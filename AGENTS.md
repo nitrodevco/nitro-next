@@ -44,6 +44,7 @@ Read only the guides the task touches.
 - Wired definitions, setup views, stores: [wired](docs/wired.md)
 - Revision updates, copied reference tables: [staying-in-step](docs/staying-in-step.md)
 - Unported or partly ported features, picking work: [feature-gaps](docs/feature-gaps.md)
+- Following client build 116 (hello features, what is left of it): [client-build-116](docs/client-build-116.md)
 - What the client does that Turbo does not answer yet: [server-gaps](docs/server-gaps.md)
 - Refactoring nitro-react, or code an open refactor touches: [refactoring](docs/refactoring.md)
 - Room rendering, water, zoom, GPU behavior: [renderer-parity](docs/renderer-parity.md)

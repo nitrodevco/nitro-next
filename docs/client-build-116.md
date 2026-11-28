@@ -1,0 +1,167 @@
+# Following client build 116
+
+Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
+`FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: `scripts/habbo-js` is the
+reference, with build 110 at `scripts/prev-110` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)). The templates Nitro Studio serves are
+build 116's, so a layout's new controls are drawn whether or not their feature is ported.
+
+## How a feature is ported
+
+Each feature so far went the same way, and the remaining ones should:
+
+1. **Read the build.** Diff the classes of the feature between `scripts/prev-110/habbo-js` and
+   `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+   `UnknownMessageEvent_11f9f7`); the message registry is
+   `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
+   build 110's registry lacks. The header ids there are build 116's and are renumbered every build:
+   reference only.
+2. **Write one wire spec** for both sides: every changed layout field by field, every new packet
+   with its header, and the behaviour the client shows. Both repositories are then written from it.
+3. **Headers.** A packet build 116 adds gets an id from the block the port and Turbo share for
+   newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
+   far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room). Earlier blocks:
+   7200, 7500, 7550, 7600.
+4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
+   feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
+   `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give
+   `tools/client-capabilities.test.mjs` both layouts, and register a feature serializer in Turbo
+   (`docs/client-features.md` there).
+5. **Records.** `scripts/drift/known.py`: `PACKETS_NOT_IN_TOOL` for new headers, `WIRE_DIFFERENCES`
+   for a parser that reads differently from the tool, `HANDLERS_PORT_ONLY` for a new listener,
+   `REFERENCE_BUILD_SKEW` for the layout (`FOLLOWS_BUNDLE` once a view binds its additions). Then
+   this page and [feature gaps](feature-gaps.md).
+6. **Check it.** The gates, then the client: a view that only needs data can be checked by putting
+   the data into its store from the page, but that does not prove the exchange.
+
+**Announcing a feature is a contract with the running server.** The hosted configuration names all
+five features in `client.capabilities`, so a feature is announced from the moment it is in `PORTED`.
+A Turbo without that feature's layout then sends the plain one and the packet misparses: with
+`avatar_collectibles` ported and an older Turbo running, the own avatar never appears in a room.
+Restart Turbo with the matching change before loading the client, or keep the configuration to the
+names the running server honours.
+
+## Done
+
+| Feature | Hello feature | Nitro | Turbo |
+|---|---|---|---|
+| The hello's feature list | - | `7b16f94b0` | `b65e578c` |
+| Room dimmer: keep furniture lights unchanged, hex colour | `room_dimmer_lights` | `7b16f94b0` | `b65e578c` |
+| Background toner hex colour, other settings layout, "Click through avatars", theme chooser in the sound settings, marketplace offer row | - | `7b16f94b0` | - |
+| Friends-only rooms (door mode 7) | - | `7b16f94b0` | `b65e578c` |
+| Pet rename, pet locations in the inventory, pet retirement | `pet_inventory_locations` | `af6ffe43e` | `b65e578c` |
+| Furni inventory sort menu; alerts and confirmations grow with their text | - | `af6ffe43e` | - |
+| Worn collectibles | `avatar_collectibles` | `a4ad1eeb2` | `94f22d61` |
+| Teleport relink | - | `a4ad1eeb2` | `94f22d61` |
+| Inventory by room (the `furni_by_room` tab) | - | `de679864d` | `5f17af28` |
+
+Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
+checked in the client with data put into their stores; the server side by Turbo's own tests.
+
+Known shortfalls in what is done:
+
+- **Worn collectibles.** Turbo has no NFT avatars, so the NFT avatar id is always empty. Clothing
+  granted without a furni (an admin grant, an import) has no number. Turbo's migration
+  `AddFigureSetSerialNumbers` applies on its next start.
+- **Teleport relink.** Refused while a former partner is kept inside another furni (a wired chest,
+  a present, a jukebox). A far partner's release is a one-way tell: one lost to a server stop leaves
+  that half pointing one way until it is relinked. The button needs `canrelink` in the furnidata
+  Nitro Studio serves; Turbo's generated furnidata writes it, an imported one does not.
+- **Pet rename.** Works from the room the player is in and from the inventory, not for a pet
+  standing in another room (the client cannot ask for that). The rule against renaming a dead
+  monsterplant is enforced only in rooms.
+- **Pet retirement.** The amount the client shows is taken as a charge
+  (`Turbo:Inventory:PetRetirementCreditsPrice`, default 0); whether Habbo charges or pays it cannot
+  be told from the client.
+- **Inventory by room.** The tab exists only with `enable_furni_by_room_fetching` (build 116's
+  `HabboInventory.unk_ff87c0`), which the hosted variables do not set yet: set it in Nitro Studio's
+  external variables (and `public/config/nitro-config.json`, then drop its `CONFIG_KEYS_PORT_ONLY`
+  entry); `?enable_furni_by_room_fetching=true` on the page turns it on for one visit. A request
+  the socket could not send is not marked failed, because the port's `send` reports nothing; only a
+  refresh after a pick-up that goes unanswered twice is. The filters start over when the inventory
+  opens (build 116 keeps them for the session). A room description longer than two lines draws over
+  the owner line, because the theme cuts an auto-sized text only sideways, not at its `height_max`
+  (31 bundled texts have that shape). Selecting a room asks for its guest room data, which the room
+  data handler applies to the room the user is in, as Flash's `RoomDataHandler` and build 116 do
+  for any answer that does not forward. Turbo has no frozen rooms (door mode 6). The rows are
+  counted by Turbo from its furniture rows, at most `Turbo:Inventory:FurniByRoomMaxRooms` (500)
+  rooms; a room hiding its owner names none unless it is the player's.
+- **The user update's extra integer** is read and written under `avatar_collectibles` by
+  assumption: nothing in the client says which feature it belongs to.
+- **Unchanged since before this work:** `tools/room-camera-sizing.test.mjs` and
+  `tools/room-canvas-flip.test.mjs` fail on the committed tree (their stubs lack an import the
+  source gained).
+
+## Left to port
+
+The class names are build 116's placeholders under `scripts/habbo-js`; the ids in brackets are that
+build's own header ids, to find the class in its registry.
+
+### Paid name change (`paid_name_change`)
+
+- Controller: `_unmatched/UnknownClass_865deb.js`.
+- Outgoing: `UnknownClass_45552f` (`string name`; 3265), `UnknownClass_c7c8b9` (one value; 308).
+- Incoming: `UnknownMessageEvent_11f9f7` (a list of `int, string`; 1499),
+  `UnknownMessageEvent_a1a1e9` (an offer: five ints, with `credits` and `currency` among them, and a
+  boolean; 2567), `UnknownMessageEvent_bc111b` (`short result`, then a name when bytes remain;
+  3821).
+- Layouts: `habbo-avatar-editor-com/avatar_editor_paid_name_change`, and the `change_own_name`
+  link `new_extended_profile` gained (`ExtendedProfileWindowCtrl`), which is drawn captionless
+  today.
+- The feature name changes no layout: `paid_name_change` appears only in the hello's list
+  (`UnknownMessageComposer_cb7170`), and no parser reads it. The client never asks for the offer
+  (`a1a1e9`) or the reserved names (`11f9f7`): the server pushes them, so the name says the client
+  has the window to push them to. On success the client sends `UnknownMessageComposer_3053d7` (no
+  values; 977) and asks for its own extended profile. The port already has the free name change
+  (`NameChangeView`, `nameChangeCommands.ts`).
+
+### Emerald and private marketplace (`private_marketplace_offers`)
+
+- Changed parsers: `MarketPlaceOffersParser` (offer type 5: a product code, then two ints),
+  `MarketPlaceOwnOffersParser`, `MarketplaceConfigurationParser` (seven more fields when bytes
+  remain), `MarketPlaceOffer`.
+- Changed composers: `GetMarketplaceOffersMessageComposer` (a sixth value, the offer source: all,
+  collectibles, furni), and a make-offer with a recipient
+  (`UnknownMakeOfferMessageComposer_41a902`; 3915).
+- Private offers: `_unmatched/UnknownClass_7924a9.js` (the logic, with open and sold states),
+  `UnknownCatalogWidget_38c375` (`marketPlacePrivateWidget`); outgoing `UnknownClass_3034bc` (1993),
+  `UnknownClass_c29012` (three ints; 1193), `UnknownClass_fff556` (1339), `UnknownClass_ce3748`
+  (2690), `UnknownClass_fa52e2` (2284), `UnknownPurchaseVipMembershipExtensionComposer_1793f2`
+  (3068), `UnknownRecycleItemsMessageComposer_0f8024` (3461) - the last two are named after the
+  composers they resemble, not what they are; incoming `UnknownMessageEvent_61a84e` and `_de6d03`
+  (offer lists; 613, 698), `_759b39` (`string result, long offerId, int price`; 2534), `_8819da`
+  (`int result, int offerId`; 790), `_ea60d3` (offer ids and a success flag; 2208), `_e994a6` (item
+  stats; 431), `_71e570` (can-make-offer result; 361).
+- Layouts: `marketplace_search_simple` / `_advanced` (the `offer_source_dropmenu`, drawn empty
+  today), `make_marketplace_offer` (the `offer_recipient` menu, drawn empty today),
+  `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers`.
+- Texts build 116 added to its defaults: `shop.marketplace.invalid.price.emeralds`,
+  `catalog.marketplace.offer.price_public_item.currency`, and the other `.emeralds` keys.
+- Ported already: the offer row's own layout. `CATALOG_LAYOUT_WIDGETS` lists `marketplace_private`
+  with no widget.
+- This is the largest of what is left; Turbo has a marketplace and emeralds to build on.
+
+### Account connections
+
+- Controller: `_unmatched/UnknownClass_04e09b.js` (providers Google and Facebook).
+- Outgoing: `UnknownClass_9d0fe0` (`byte provider, string identifier`; 1857).
+- Incoming: `UnknownMessageEvent_5f63a3` (a list of `byte provider, string identifier, string
+  email`; 490).
+- Layout: `habbo-toolbar-com/me_menu_account_connections`. Whether a hotel that is not Habbo has
+  anything to list here is the first question.
+
+### Furni area menu
+
+- `RoomDesktop` (a right click on the room canvas; `UnknownClass_e10df4`), outgoing
+  `UnknownLookToMessageComposer_d60056` (two ints; 2796), and the canvas hit tests it adds
+  (`RoomEngine` `unk_e29f49`, `ExtendedSprite` `unk_155805`).
+- Layout: `habbo-room-ui-com/furni_area_menu`.
+
+### Small or unplaced
+
+- `AchievementController` sends a new composer with no values (`UnknownClass_b50289`; 3090): not
+  looked at.
+- Third-party licences (`topics_flow_help`'s link, `third_party_licenses`): a page has its own
+  licences, so this may never apply; the link is drawn and does nothing.
+- Variable FX: 28 `xmas26` icons replace the ranch campaign's; they come with the bundle Nitro
+  Studio serves, their texts with the hotel's.
