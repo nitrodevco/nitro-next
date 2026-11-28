@@ -3,3 +3,4 @@ export * from './InfostandBot';
 export * from './InfostandFurni';
 export * from './InfostandPet';
 export * from './RoomObjectInfostandWidget';
+export * from './RoomTeleportRelinkWidget';

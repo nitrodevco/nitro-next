@@ -1,5 +1,6 @@
 import { AvatarGenderType } from '../avatar';
 import { RoomObjectUserType } from '../room';
+import { IAvatarCollectibles } from './IAvatarCollectibles';
 import { IRoomObjectData } from './IRoomObjectData';
 
 export interface IRoomUserData extends IRoomObjectData {
@@ -29,4 +30,9 @@ export interface IRoomUserData extends IRoomObjectData {
     isModerator: boolean;
     /** The user's place on the badge leaderboard, when they have one. */
     badgesRank?: number;
+    /**
+     * Build 116's `UserData.collectibles`: what a user wears that is a collectible, when the server
+     * has said (`avatar_collectibles`, or a user change).
+     */
+    collectibles?: IAvatarCollectibles | null;
 }

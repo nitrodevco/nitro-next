@@ -15,5 +15,6 @@ export * from './useRoomSessionActions';
 export * from './useRoomSettingsFormActions';
 export * from './useRoomSoundActions';
 export * from './useRoomStackingHeightMapActions';
+export * from './useRoomTeleportRelinkActions';
 export * from './useRoomUsersActions';
 export * from './useRoomWidgetActions';

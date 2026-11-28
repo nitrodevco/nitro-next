@@ -479,6 +479,7 @@ export class IncomingHeader {
     public static TalentTrackMessage = 599;
     public static TargetedOfferMessage = 697;
     public static TargetedOfferNotFoundMessage = 3978;
+    public static TeleportRelinkResultMessage = 7710;
     public static ThreadMessagesMessage = 2555;
     public static ThumbnailStatusMessage = 2261;
     public static TradeNftAssetInventoryMessage = 2522;

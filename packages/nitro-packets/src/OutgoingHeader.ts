@@ -404,6 +404,7 @@ export class OutgoingHeader {
     public static RejectMembershipRequestComposer = 3446;
     public static RejectQuestComposer = 3787;
     public static ReleaseIssuesComposer = 78;
+    public static RelinkTeleportComposer = 7710;
     public static RemoveAdminRightsFromMemberComposer = 2208;
     public static RemoveAllRightsComposer = 1713;
     public static RemoveBotFromFlatComposer = 1734;

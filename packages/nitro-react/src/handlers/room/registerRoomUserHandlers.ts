@@ -21,6 +21,10 @@ import { on, subscribeAll } from '../packetSubscriptions';
  * An ignored user carries the muted bubble while `avatar.ignored.bubble.enabled`: set as the
  * avatar arrives (`onUsers`) and whenever the ignore list changes (`onIgnoreResult`). A game's
  * number over a player's head is `onGamePlayerNumberValue`.
+ *
+ * Habbo's build 116 keeps what a user wears that is a collectible (`UserData.collectibles`), set as
+ * the user arrives (`onUsers`) and on every change of theirs (`onUserChange`); the user infostand
+ * lists it.
  */
 export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setOwnRoomIndex, setTarget, setIsOwnDancing, updateUsers, updateUserPartial, removeUser } = roomStore.getState();
@@ -80,6 +84,7 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
                             groupStatus: avatarUser.groupStatus,
                             isModerator: avatarUser.isModerator,
                             badgesRank: avatarUser.badgesRank,
+                            collectibles: avatarUser.collectibles,
                             ownerId: -1,
                             ownerName: '',
                             rarityLevel: -1,
@@ -357,6 +362,8 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
                 gender: data.gender.toUpperCase() as AvatarGenderType,
                 custom: data.customInfo,
                 activityPoints: data.achievementScore,
+                // Build 116's `onUserChange`: `userData.collectibles = event.collectibles`.
+                collectibles: data.collectibles,
                 hasSaddle: false,
                 isRiding: false,
             });

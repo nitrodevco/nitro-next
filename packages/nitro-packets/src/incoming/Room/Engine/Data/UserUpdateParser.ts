@@ -1,7 +1,16 @@
+// Body filled by hand from build 116's parser - the generator has no preserve step, so re-apply after a regeneration.
 import { AvatarActionStateType, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
+import { ClientCapability, hasClientCapability } from '../../../../ClientCapabilities';
 import { IRoomAvatarUpdate } from './IRoomAvatarUpdate';
 
+/**
+ * One entry of Flash's `UserUpdateMessageParser`. Habbo's build 116 reads one more int after the
+ * status string and throws it away; the server sends it only to a client that announced
+ * `avatar_collectibles`. Nothing in the client says which feature that int belongs to: tying it to
+ * `avatar_collectibles` is this port's and its server's assumption, so that one name selects the
+ * whole build 116 layout of the room user packets.
+ */
 export const UserUpdateParser = (wrapper: IMessageDataWrapper): IRoomAvatarUpdate => {
     const item = {
         objectId: wrapper.readInt(),
@@ -22,6 +31,9 @@ export const UserUpdateParser = (wrapper: IMessageDataWrapper): IRoomAvatarUpdat
     } as IRoomAvatarUpdate;
 
     const status = wrapper.readString();
+
+    if (hasClientCapability(ClientCapability.AvatarCollectibles)) wrapper.readInt();
+
     const parts = status.split('/');
 
     for (const part of parts) {

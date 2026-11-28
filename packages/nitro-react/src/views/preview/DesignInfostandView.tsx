@@ -58,6 +58,8 @@ export const DesignInfostandView = ({ state }: { state: string }) => {
                 onRecolor={none}
                 canLabelSettings={false}
                 onLabelSettings={none}
+                canRelink={false}
+                onRelink={none}
                 buttonsVisible={owner}
                 onMove={none}
                 onRotate={none}

@@ -1,9 +1,31 @@
-import { IMessageDataWrapper, RoomObjectUserType } from '@nitrodevco/nitro-api';
+import { IAvatarCollectibles, IMessageDataWrapper, RoomObjectUserType } from '@nitrodevco/nitro-api';
 
+import { ClientCapability, hasClientCapability } from '../../../../ClientCapabilities';
+import { AvatarCollectiblesParser } from './AvatarCollectiblesParser';
 import { IRoomAvatar } from './IRoomAvatar';
 import { IRoomAvatarBot } from './IRoomAvatarBot';
 import { IRoomAvatarRentableBot } from './IRoomAvatarRentableBot';
+import { IRoomAvatarUser } from './IRoomAvatarUser';
 import { convertSwimFigure } from './SwimFigureUtils';
+
+/**
+ * Build 116's `UsersMessageParser`, the end of a real user: a string it throws away, the worn
+ * collectibles (`Ere`), the badges rank, and an int it throws away - where every earlier client
+ * read the badges rank alone. The server sends it only to a client that announced
+ * `avatar_collectibles`.
+ */
+const UserCollectiblesTailParser = (wrapper: IMessageDataWrapper): { collectibles: IAvatarCollectibles | null; badgesRank: number } => {
+    if (!hasClientCapability(ClientCapability.AvatarCollectibles)) return { collectibles: null, badgesRank: wrapper.readInt() };
+
+    wrapper.readString();
+
+    const collectibles = AvatarCollectiblesParser(wrapper);
+    const badgesRank = wrapper.readInt();
+
+    wrapper.readInt();
+
+    return { collectibles, badgesRank };
+};
 
 /** `UsersMessageParser`'s figure for a plain bot whose own has a `/` in it. */
 const DEFAULT_BOT_FIGURE = 'hr-100-.hd-180-1.ch-876-66.lg-270-94.sh-300-64';
@@ -24,7 +46,7 @@ export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
 
     switch (avatar.avatarType) {
         case RoomObjectUserType.User: {
-            const data = {
+            const data: IRoomAvatarUser = {
                 gender: wrapper.readString(),
                 groupId: wrapper.readInt(),
                 groupStatus: wrapper.readInt(),
@@ -32,7 +54,7 @@ export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
                 swimFigure: wrapper.readString(),
                 activityPoints: wrapper.readInt(),
                 isModerator: wrapper.readBoolean(),
-                badgesRank: wrapper.readInt(),
+                ...UserCollectiblesTailParser(wrapper),
             };
 
             if (data.swimFigure !== '') avatar.figure = convertSwimFigure(data.swimFigure, avatar.figure, data.gender);

@@ -13,6 +13,7 @@ export * from './enum/RoomDoorModeEnum';
 export * from './enum/RoomModerationType';
 export * from './enum/RoomTradeModeEnum';
 export * from './enum/SecurityLevelEnum';
+export * from './IAvatarCollectibles';
 export * from './IAvatarUserInfo';
 export * from './IFurniData';
 export * from './IFurnitureData';

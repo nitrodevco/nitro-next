@@ -96,16 +96,22 @@ inventory's pets page as `inventory` now lays it out - where each pet is (`PetDa
 session that announced `pet_inventory_locations`), "Go to pet" for one in another room, the
 preview scaled down to its box - and its `retire_pet_button` (`GetPetRetirementPriceComposer`,
 `RetirePetComposer` and their answers). The pet packets are the port's own headers (7700-7702), which
-only a server that has them answers: without the price the retire button never shows.
+only a server that has them answers: without the price the retire button never shows. Worn
+collectibles: the block `UsersMessageParser` reads for a real user and the integer
+`UserUpdateMessageParser` adds (both for a session that announced `avatar_collectibles`) and the
+one `UserChangeMessageParser` always carried, listed in the user infostand's `worn_collectibles`
+(`wornCollectibleLines`). The teleport relink: the furni infostand's `relink` button, on your own
+floor furni whose furnidata says `canrelink`, and its dialog on `teleport_relink`
+(`RelinkTeleportComposer` / `TeleportRelinkResultMessage`, the port's own header 7710) - without
+`canrelink` in the furnidata Nitro Studio serves the button never shows.
 
 | Feature | What the build adds | Layouts |
 |---|---|---|
 | Emerald and private marketplace | Offers priced in emeralds (offer type 5 with a product code in `MarketPlaceOffersParser`), an offer source filter (all, collectibles, furni) that `GetMarketplaceOffersMessageComposer` sends, seven more fields in `MarketplaceConfigurationParser`, a recipient for a private offer, and the `marketplace_private` catalogue page with its `marketPlacePrivateWidget`. | `marketplace_search_simple`, `marketplace_search_advanced`, `make_marketplace_offer`, `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers` |
 | Inventory by room | A `furni_by_room` tab listing the rooms that hold the player's furni, with search, an ownership filter, visit and pick up. | `inventory` |
-| Worn collectibles | A collectibles block on `UsersMessageParser` and `UserChangeMessageParser`, shown in the user infostand's `worn_collectibles`. `UserUpdateMessageParser` also reads one more integer. | `user_view` |
 | Friends-only rooms | Door mode 7 (`roomsettings.access_rights.friends`), the `doormode_friends` radio button. | `ros_room_settings` |
 | Paid name change | The avatar editor's paid name change and the profile's `change_own_name` link. | `avatar_editor_paid_name_change`, `new_extended_profile` |
-| Teleport relink and the furni area menu | The furni infostand's `relink` button and its window; an area menu for selected furni. | `furni_view`, `teleport_relink`, `furni_area_menu` |
+| Furni area menu | An area menu for selected furni. | `furni_area_menu` |
 | Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
 | Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |
 

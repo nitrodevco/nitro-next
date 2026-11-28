@@ -40,5 +40,7 @@ export interface IFurnitureData {
     readonly tradeable: boolean;
     /** Furnidata `recyclable`: the catalogue's product view marks a furni the recycler refuses (`updateAvailabilityIndicators`). */
     readonly recyclable: boolean;
+    /** Furnidata `canrelink` (build 116, floor items): a teleport its owner may link to another of theirs - the infostand's `relink` button. */
+    readonly canRelink: boolean;
     readonly isExternalImage: boolean;
 }

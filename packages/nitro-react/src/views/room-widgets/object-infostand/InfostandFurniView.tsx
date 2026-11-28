@@ -107,6 +107,9 @@ export interface InfostandFurniViewProps {
     /** The `label_settings` button (WIN63-202610121624): a WIRED label, for whoever may modify the room's wired. */
     canLabelSettings: boolean;
     onLabelSettings: () => void;
+    /** The `relink` button (build 116): your own floor furni whose furnidata says `canrelink`, captioned `teleport.relink`. */
+    canRelink: boolean;
+    onRelink: () => void;
     /** `button_list.visible`: what `update` works out from the buttons it shows, and any client module's button. */
     buttonsVisible: boolean;
     /** Not Flash's: client modules' buttons (`api.contextMenu`, menu `furni`), after the client's own in `button_list`. */
@@ -151,7 +154,7 @@ export interface InfostandFurniViewProps {
  * Not Flash's: the window's template context says which furni it shows (`docs/template-patches.md`),
  * so a theme's patch or binding can add a line of its own (the description, say).
  */
-export const InfostandFurniView = ({ details, canMove, canRotate, canUse, canWiredInspect, canRecolor, onRecolor, canLabelSettings, onLabelSettings, pickupMode, canSaveBranding, buttonsVisible, moduleButtons = [], onMove, onRotate, onPickup, onUse, onWiredInspect, onPlaceMore, onBuy, onRent, onExtend, onBuyout, onOpenOwner, onOpenGroup, onSaveBranding, onSetCustomVariables, onClose }: InfostandFurniViewProps) => {
+export const InfostandFurniView = ({ details, canMove, canRotate, canUse, canWiredInspect, canRecolor, onRecolor, canLabelSettings, onLabelSettings, canRelink, onRelink, pickupMode, canSaveBranding, buttonsVisible, moduleButtons = [], onMove, onRotate, onPickup, onUse, onWiredInspect, onPlaceMore, onBuy, onRent, onExtend, onBuyout, onOpenOwner, onOpenGroup, onSaveBranding, onSetCustomVariables, onClose }: InfostandFurniViewProps) => {
     const t = useTranslation();
     const groupBadgeUrl = useGroupBadgeImageUrl();
     const { texture, height } = useFurnitureImageTexture(details.className, details.colorIndex, 2, RoomGeometryScaleType.ZoomedIn);
@@ -296,6 +299,8 @@ export const InfostandFurniView = ({ details, canMove, canRotate, canUse, canWir
         wired_inspect: { visible: canWiredInspect, onPointerTap: onWiredInspect },
         recolor: { visible: canRecolor, onPointerTap: onRecolor },
         label_settings: { visible: canLabelSettings, onPointerTap: onLabelSettings },
+        // `update` (build 116): the layout gives `relink` no caption; the code does, when it shows it.
+        relink: { visible: canRelink, caption: t('teleport.relink', 'Relink'), onPointerTap: onRelink },
         // The crackable's hits, and the jukebox's and the song disk's track (`set trackName` / `set authorName`).
         hits_remaining: { visible: !!details.crackable, caption: details.crackable ? t('infostand.crackable_furni.hits_remaining', '', { hits: String(details.crackable.hits), target: String(details.crackable.target) }) : '' },
         now_playing_text: { caption: t(details.jukebox?.playing ? 'infostand.jukebox.text.now.playing' : 'infostand.jukebox.text.not.playing') },

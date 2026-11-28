@@ -1,5 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
+// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+import { IAvatarCollectibles, IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
+
+import { AvatarCollectiblesParser } from './Data/AvatarCollectiblesParser';
 
 export type UserChangeMessageType = {
     objectId: number;
@@ -7,34 +9,28 @@ export type UserChangeMessageType = {
     gender: string;
     customInfo: string;
     achievementScore: number;
+    /** Build 116's `UserChangeMessageParser.collectibles`: what the user wears that is a collectible. */
+    collectibles: IAvatarCollectibles;
     badgesRank: number;
 };
 
 /**
  * Flash `UserChangeMessageParser`. Between the score and the badges rank the server sends a
- * string and a list of int triples that the client reads and throws away; they have to be
- * consumed all the same, or the rank is read from the middle of the list.
+ * string and a list of int triples. Flash reads them and throws them away; Habbo's build 116 keeps
+ * them as the user's worn collectibles (`Ere`, here `AvatarCollectiblesParser`). The layout is the
+ * same for every session - no feature of the hello changes it - so the block is always read, or
+ * the rank is read from the middle of the list.
  */
 export class UserChangeMessage implements IIncomingPacket<UserChangeMessageType> {
     public parse(wrapper: IMessageDataWrapper): UserChangeMessageType {
-        const objectId = wrapper.readInt();
-        const figure = wrapper.readString();
-        const gender = wrapper.readString().toUpperCase();
-        const customInfo = wrapper.readString();
-        const achievementScore = wrapper.readInt();
-
-        wrapper.readString();
-
-        let count = wrapper.readInt();
-
-        while (count > 0) {
-            wrapper.readInt();
-            wrapper.readInt();
-            wrapper.readInt();
-
-            count--;
-        }
-
-        return { objectId, figure, gender, customInfo, achievementScore, badgesRank: wrapper.readInt() };
+        return {
+            objectId: wrapper.readInt(),
+            figure: wrapper.readString(),
+            gender: wrapper.readString().toUpperCase(),
+            customInfo: wrapper.readString(),
+            achievementScore: wrapper.readInt(),
+            collectibles: AvatarCollectiblesParser(wrapper),
+            badgesRank: wrapper.readInt(),
+        };
     }
 }

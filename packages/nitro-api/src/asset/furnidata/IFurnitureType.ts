@@ -34,4 +34,6 @@ export interface IFurnitureType {
     rare: boolean;
     tradeable: boolean;
     recyclable: boolean;
+    /** Build 116's `canrelink`, on floor items: a teleport its owner may link to another. Absent from older furnidata. */
+    canrelink?: boolean;
 }

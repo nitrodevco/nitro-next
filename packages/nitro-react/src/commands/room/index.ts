@@ -10,6 +10,7 @@ export * from './roomCraftingCommands';
 export * from './roomDebugCommands';
 export * from './roomFurnitureCommands';
 export * from './roomPetCommands';
+export * from './roomTeleportRelinkCommands';
 export * from './roomThumbnailCameraCommands';
 export * from './roomUserCommands';
 export * from './secondaryRoomGeometry';

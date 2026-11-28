@@ -18,6 +18,7 @@ import { createRoomSessionSlice, RoomSessionSlice } from './RoomSessionSlice';
 import { createRoomSettingsFormSlice, RoomSettingsFormSlice } from './RoomSettingsFormSlice';
 import { createRoomSoundSlice, RoomSoundSlice } from './RoomSoundSlice';
 import { createRoomStackingHeightMapSlice, RoomStackingHeightMapSlice } from './RoomStackingHeightMapSlice';
+import { createRoomTeleportRelinkSlice, RoomTeleportRelinkSlice } from './RoomTeleportRelinkSlice';
 import { createRoomUsersSlice, RoomUsersSlice } from './RoomUsersSlice';
 import { createRoomWidgetSlice, RoomWidgetSlice } from './RoomWidgetSlice';
 
@@ -47,7 +48,7 @@ type Actions = {
     setRoom: (room: IRoom | undefined, options?: SetRoomOptions) => void;
 };
 
-export type RoomStore = State & Actions & RoomMouseSlice & RoomSessionSlice & RoomCameraSlice & RoomChatSlice & RoomSelectedObjectSlice & RoomStackingHeightMapSlice & RoomUsersSlice & RoomWidgetSlice & RoomDoorbellSlice & RoomPollSlice & RoomCustomUserNotificationSlice & RoomQuizSlice & RoomFriendRequestSlice & RoomSettingsFormSlice & RoomFloorPlanSlice & RoomPetsSlice & RoomBotsSlice & RoomSoundSlice & RoomChooserSlice;
+export type RoomStore = State & Actions & RoomMouseSlice & RoomSessionSlice & RoomCameraSlice & RoomChatSlice & RoomSelectedObjectSlice & RoomStackingHeightMapSlice & RoomUsersSlice & RoomWidgetSlice & RoomDoorbellSlice & RoomPollSlice & RoomCustomUserNotificationSlice & RoomQuizSlice & RoomFriendRequestSlice & RoomSettingsFormSlice & RoomFloorPlanSlice & RoomPetsSlice & RoomBotsSlice & RoomSoundSlice & RoomChooserSlice & RoomTeleportRelinkSlice;
 
 /**
  * Everything a room starts with, as a fresh deep copy: the store's own initial state with the
@@ -138,6 +139,7 @@ export const createRoomStore = (scopable: boolean = false) => createStore<RoomSt
         ...createRoomBotsSlice(set, get, store),
         ...createRoomSoundSlice(set, get, store),
         ...createRoomChooserSlice(set, get, store),
+        ...createRoomTeleportRelinkSlice(set, get, store),
     };
 });
 

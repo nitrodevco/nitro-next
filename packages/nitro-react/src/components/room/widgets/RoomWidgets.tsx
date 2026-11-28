@@ -10,7 +10,7 @@ import { FloorPlanEditorWidget } from './floor-plan-editor/FloorPlanEditorWidget
 import { RoomFriendRequestWidget } from './friend-request/RoomFriendRequestWidget';
 import { RoomFurnitureWidgets } from './furniture';
 import { FurnitureLabelWidget } from './furniture-label';
-import { RoomObjectInfostandWidget } from './object-infostand';
+import { RoomObjectInfostandWidget, RoomTeleportRelinkWidget } from './object-infostand';
 import { RoomObjectMenuWidget } from './object-menu';
 import { RoomBreedingResultWidget } from './pets/RoomBreedingResultWidget';
 import { RoomNestBreedingSuccessWidget } from './pets/RoomNestBreedingSuccessWidget';
@@ -63,6 +63,7 @@ export const RoomWidgets = () => {
             <RoomBreedingResultWidget />
             <RoomNestBreedingSuccessWidget />
             <RoomPetRenameWidget />
+            <RoomTeleportRelinkWidget />
             <RoomAdWidget />
             <RoomUserChooserWidget />
             <RoomFurniChooserWidget />

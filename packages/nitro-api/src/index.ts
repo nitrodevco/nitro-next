@@ -337,6 +337,7 @@ export * from './session/enum/RoomDoorModeEnum';
 export * from './session/enum/RoomModerationType';
 export * from './session/enum/RoomTradeModeEnum';
 export * from './session/enum/SecurityLevelEnum';
+export * from './session/IAvatarCollectibles';
 export * from './session/IAvatarUserInfo';
 export * from './session/IFurniData';
 export * from './session/IFurnitureData';

@@ -164,6 +164,7 @@ const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum): IF
         rare: furniture.rare,
         tradeable: furniture.tradeable,
         recyclable: furniture.recyclable,
+        canRelink: floor && (furniture.canrelink === true),
         isExternalImage: className.indexOf('external_image') !== -1,
     };
 };

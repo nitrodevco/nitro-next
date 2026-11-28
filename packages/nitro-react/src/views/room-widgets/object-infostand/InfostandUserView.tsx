@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { changeMotto, openClientLink, openProfile, RELATIONSHIP_BOBBA, RELATIONSHIP_HEART, RELATIONSHIP_SMILE, requestUserDetails, showGroupBadgeInfo } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoomStore } from '#base/context/room';
-import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
+import { useConfigBoolean, useConfigValue, useSystemStore, useTranslation } from '#base/context/system';
 import { useRoomUserData } from '#base/hooks';
 import { LayoutImage, TemplateBindings, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture } from '#base/theme';
-import { isHandItem } from '#base/utils';
+import { isHandItem, wornCollectibleLines } from '#base/utils';
 import { useBadgeGlowColors } from '#base/views/shared/useBadgeGlow';
 
 import { InfostandBadgeView } from './InfostandBadgeView';
@@ -15,16 +15,18 @@ import { InfostandBadgeView } from './InfostandBadgeView';
 /**
  * The infostand for a user - `InfoStandUserView`, drawn from its Flash template
  * (`habbo-room-ui-com/user_view`): their name (a link to their profile), their look and badges with
- * the group badge, their motto (editable when it is your own), their badge rank, achievement score
- * and what they carry, and who they have a relationship with. Selecting them asks for the badges and
- * relationships, which fill in a moment later.
+ * the group badge, their motto (editable when it is your own), their badge rank, the collectibles
+ * they wear (Habbo's build 116), achievement score and what they carry, and who they have a
+ * relationship with. Selecting them asks for the badges and relationships, which fill in a moment
+ * later.
  *
  * What the code sets on the layout's elements are the bindings: `setMotto`'s text, colour and pen,
  * the crocodile sticker over the avatar, the `badgesRank`, `achievementScore` and `carryItem` rows and
  * their spacers, `setRelationshipStatuses`' rows, and `createWindow`'s config gates. What it measures
  * and moves is `arrange`: the motto field `textHeight + 5` high within 23-50 and its container 3
- * higher, the hand item text `textHeight + 5`, and `updateWindow` - the border the element list's
- * height plus 20, the window the border's size. The element list follows its items itself
+ * higher, the hand item text `textHeight + 5`, the worn collectibles `ceil(textHeight) + 4`
+ * (`updateBadges2`), and `updateWindow` - the border the element list's height plus 20, the window
+ * the border's size. The element list follows its items itself
  * (`resize_on_item_update`).
  *
  * The badge widgets hold `InfostandBadgeView`, which draws the badge and names it on hover with its
@@ -80,6 +82,9 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
     const info = useRoomUserData(objectData.objectId);
     // `InfoStandUserView.badgesRank`: shown whenever the server sends a rank (>= 0) - Flash has no config gate for it.
     const badgesRank = useRoomStore(x => x.usersByRoomObjectId[objectData.objectId]?.badgesRank ?? -1);
+    // Build 116's `UserData.collectibles`, which `updateBadges2` reads off the room's user data.
+    const collectibles = useRoomStore(x => x.usersByRoomObjectId[objectData.objectId]?.collectibles);
+    const floorItems = useSystemStore(x => x.floorItems);
     const [ editingObjectId, setEditingObjectId ] = useState<number | undefined>(undefined);
     const [ motto, setMotto ] = useState('');
     const [ nameHovered, setNameHovered ] = useState(false);
@@ -150,6 +155,9 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
     // `setMotto`: your own empty motto reads as the change prompt, in the edited colour.
     const showsMottoPrompt = info.isOwnUser && !info.motto.length;
     const showsBadgesRank = badgesRank >= 0;
+    // `UserData.collectibles` is null for a blocked user.
+    const wornCollectibles = wornCollectibleLines(info.isBlocked ? null : collectibles, t('infostand.text.nft_avatar', 'NFT Avatar'), floorItems);
+    const showsWornCollectibles = wornCollectibles.length > 0;
 
     const bindings: TemplateBindings = {
         '#close': { onPointerTap: onClose },
@@ -215,6 +223,9 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
         // `onBadgesRankClicked`: the badge leaderboard.
         badges_rank_region: { visible: showsBadgesRank, onPointerTap: () => openClientLink(send, BADGE_LEADERBOARD_LINK) },
         badges_rank_text: { caption: t('infostand.text.badges_rank', '', { rank: `#${badgesRank}` }) },
+        // `updateBadges2` (build 116): a line for each collectible worn, the text and its spacer shown when there is one.
+        worn_collectibles_spacer: { visible: showsWornCollectibles },
+        worn_collectibles: { visible: showsWornCollectibles, caption: wornCollectibles.join('\n') },
         score_spacer: { visible: activityDisplayEnabled },
         score_text: { visible: activityDisplayEnabled },
         score_value: { visible: activityDisplayEnabled, caption: String(info.achievementScore) },
@@ -280,6 +291,11 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
         const handItem = find('handitem_txt');
 
         if (handItem) handItem.setHeight(handItem.textHeight + 5);
+
+        // `updateBadges2`: the text `ceil(textHeight) + 4` high.
+        const worn = find('worn_collectibles');
+
+        if (worn) worn.setHeight(Math.ceil(worn.textHeight) + 4);
 
         // `updateWindow`: the border the element list's height plus 20, the window the border's size.
         const list = find('infostand_element_list');

@@ -9,21 +9,24 @@
  * Builders Club (`InfoStandWidget.requestItemToMover`); the owner line of a Builders Club furni opens
  * that catalogue at the furni's offer, or just the catalogue (`onOwnerRegion`); and picking up a
  * Builders Club furni the Builders Club no longer offers asks first (`pickupObjectWithConfirmation`).
+ *
+ * Build 116's `relink` button opens the teleport relink dialog on the furni
+ * (`InfoStandWidget.unk_c24306`, here `openTeleportRelink`), which `RoomTeleportRelinkWidget` draws.
  */
 import { CatalogTypeEnum, CrackableDataType, FurniId, FurnitureLabelData, FurnitureSpecialType, FurnitureUsagePolicyEnum, ISimpleRoomObjectData, MapDataType, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectOperationType, RoomObjectVariableEnum, RoomWidgetEnumItemExtradataParameter } from '@nitrodevco/nitro-api';
 import { GetSongInfoComposer, SetObjectDataComposer } from '@nitrodevco/nitro-packets';
 import { useEffect, useMemo } from 'react';
 
-import { openClientLink, openGroupInfo, openProfile, openRentConfirmationWindow, requestGroupDetails, requestInfostandItemToMover, toggleCatalog } from '#base/commands';
+import { openClientLink, openGroupInfo, openProfile, openRentConfirmationWindow, openTeleportRelink, requestGroupDetails, requestInfostandItemToMover, toggleCatalog } from '#base/commands';
 import { furniKindOf } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';
 import { useIsRoomOwner, useOwnControllerLevel, useRoom, useRoomPlayTestMode, useRoomStore, useRoomWidgetActions } from '#base/context/room';
-import { useConfigBoolean, useTranslation, useWindowActions } from '#base/context/system';
+import { useConfigBoolean, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnUserId } from '#base/context/user';
 import { useWiredHasWritePermission, useWiredShowInspectButton } from '#base/context/wired';
 import { useCanPlaceWithBuildersClub, useRoomFurnitureData, useRoomObjectModify, useSecondsClock } from '#base/hooks';
-import { FURNITURE_LABEL_SETTINGS_WIDGET, FURNITURE_RECOLOR_WIDGET, getFurniturePickupMode, PICKUP_FULL, PICKUP_NONE } from '#base/utils';
+import { FURNITURE_LABEL_SETTINGS_WIDGET, FURNITURE_RECOLOR_WIDGET, getFurniturePickupMode, PICKUP_FULL, PICKUP_NONE, relinkableTeleportName } from '#base/utils';
 import { InfostandFurniDetails, InfostandFurniVariant, InfostandFurniView } from '#base/views/room-widgets/object-infostand/InfostandFurniView';
 import { useClientModuleMenuButtons } from '#base/views/room-widgets/object-menu/useClientModuleMenuButtons';
 
@@ -68,6 +71,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const placeMoreEnabled = useConfigBoolean('infostand.place_more.enabled');
     const buildersClubEnabled = useConfigBoolean('builders.club.enabled');
     const canPlaceWithBuildersClub = useCanPlaceWithBuildersClub();
+    const floorItems = useSystemStore(x => x.floorItems);
     const { modifyRoomObject } = useRoomObjectModify();
     const { openRoomWidget } = useRoomWidgetActions();
     const { showWindow, hideWindow, showConfirm } = useWindowActions();
@@ -152,6 +156,10 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const labelData = roomObject.model.getValue<FurnitureLabelData | undefined>(RoomObjectVariableEnum.FurnitureLabelData);
     const canLabelSettings = !playTestMode && !!labelData && (labelData.type === FurnitureLabelData.TYPE_LABEL) && hasWiredWritePermission;
 
+    // `update` (build 116): the relink button, outside play test mode, on your own floor furni whose furnidata says
+    // `canrelink` (`UnknownClass_0f9d2a.unk_056db1`).
+    const canRelink = !furniData.isWallItem && !playTestMode && isOwner && (relinkableTeleportName(roomObject, ownUserId, floorItems) !== null);
+
     // `RWFAM_WIRED_INSPECT`: a floor item by its id, a wall item by its negative id.
     const wiredInspectId = (category === RoomObjectCategoryEnum.Floor) ? objectId : ((category === RoomObjectCategoryEnum.Wall) ? -objectId : undefined);
 
@@ -225,6 +233,9 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
             // `RWFAM_LABEL_SETTINGS`: `RWFLE_FURNITURE_LABEL_SETTINGS_OPEN` for the label widget.
             canLabelSettings={canLabelSettings}
             onLabelSettings={() => openRoomWidget({ type: FURNITURE_LABEL_SETTINGS_WIDGET, objectId, category, objectType: roomObject.type })}
+            // `onButtonClicked`'s `relink`: `InfoStandWidget.unk_c24306`.
+            canRelink={canRelink}
+            onRelink={() => openTeleportRelink(objectId)}
             buttonsVisible={canMove || (pickupMode !== PICKUP_NONE) || canUse || canLabelSettings || canRecolor || (moduleButtons.length > 0)}
             moduleButtons={moduleButtons}
             canSaveBranding={canSaveBranding}

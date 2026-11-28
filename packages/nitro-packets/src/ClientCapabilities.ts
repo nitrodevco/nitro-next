@@ -18,6 +18,7 @@ export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCa
 
 /** The features whose packet layouts the port reads and writes. Add a name with its parsers, never before. */
 const PORTED: ReadonlySet<string> = new Set<string>([
+    ClientCapability.AvatarCollectibles,
     ClientCapability.PetInventoryLocations,
     ClientCapability.RoomDimmerLights,
 ]);

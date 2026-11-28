@@ -17,5 +17,6 @@ export * from './RoomSettingsFormSlice';
 export * from './RoomSoundSlice';
 export * from './RoomStackingHeightMapSlice';
 export * from './RoomStore';
+export * from './RoomTeleportRelinkSlice';
 export * from './RoomUsersSlice';
 export * from './RoomWidgetSlice';

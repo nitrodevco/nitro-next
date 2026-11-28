@@ -4,8 +4,12 @@
  * trailing list, the room dimmer's presets, which carry one more boolean each for a client that
  * announced `room_dimmer_lights` (`RoomDimmerPresetsMessageParser`) and none for any other, and the
  * pet inventory's `PetData`, which names the pet's room for a client that announced
- * `pet_inventory_locations` - in every packet that carries one. The pet packets build 116 added
- * (retirement, rename) are held to their layouts here too.
+ * `pet_inventory_locations` - in every packet that carries one, and the room's user packets, which
+ * for a client that announced `avatar_collectibles` carry a real user's worn collectibles between
+ * two values the client throws away (`UsersMessageParser`) and one more integer per update
+ * (`UserUpdateMessageParser`); the user change carries the collectibles for every client. The
+ * packets build 116 added (pet retirement, pet rename, teleport relink) are held to their layouts
+ * here too.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -29,6 +33,14 @@ const { PetRenameResultMessage } = load(new URL('incoming/Room/Pets/PetRenameRes
 const { GetPetRetirementPriceComposer } = load(new URL('outgoing/Inventory/Pets/GetPetRetirementPriceComposer.ts', packets), external);
 const { RetirePetComposer } = load(new URL('outgoing/Inventory/Pets/RetirePetComposer.ts', packets), external);
 const { RenamePetComposer } = load(new URL('outgoing/Room/Pets/RenamePetComposer.ts', packets), external);
+const { RelinkTeleportComposer } = load(new URL('outgoing/Room/Furniture/RelinkTeleportComposer.ts', packets), external);
+const { TeleportRelinkResultMessage } = load(new URL('incoming/Room/Furniture/TeleportRelinkResultMessage.ts', packets), external);
+const { UserChangeMessage } = load(new URL('incoming/Room/Engine/UserChangeMessage.ts', packets), external);
+
+/** The room's user parsers switch on nitro-api's enums, so those two come with their values. */
+const roomExternal = { '@nitrodevco/nitro-api': { RoomObjectUserType: { None: 0, User: 1, Pet: 2, Bot: 3, RentableBot: 4 }, AvatarActionStateType: { Walk: 'mv', Sit: 'sit', Lay: 'lay' } } };
+const { UsersMessage } = load(new URL('incoming/Room/Engine/UsersMessage.ts', packets), roomExternal);
+const { UserUpdateMessage } = load(new URL('incoming/Room/Engine/UserUpdateMessage.ts', packets), roomExternal);
 
 /** What a module loaded in its own context handed back, as values of this one. */
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -48,6 +60,7 @@ const wrapperOf = (values) => {
 
     return {
         readInt: () => take('number'),
+        readShort: () => take('number'),
         readString: () => take('string'),
         readBoolean: () => take('boolean'),
         left: () => queue.length,
@@ -66,9 +79,9 @@ await test('a hello lists its features after them: the count, then the names', (
 });
 
 await test('only configured features the port has are announced, once each', () => {
-    assert.deepEqual(plain(setClientCapabilities([ 'room_dimmer_lights', 'not_a_feature', 'room_dimmer_lights', ClientCapability.AvatarCollectibles ])), [ 'room_dimmer_lights' ]);
+    assert.deepEqual(plain(setClientCapabilities([ 'room_dimmer_lights', 'not_a_feature', 'room_dimmer_lights', ClientCapability.PaidNameChange ])), [ 'room_dimmer_lights' ]);
     assert.equal(hasClientCapability(ClientCapability.RoomDimmerLights), true);
-    assert.equal(hasClientCapability(ClientCapability.AvatarCollectibles), false);
+    assert.equal(hasClientCapability(ClientCapability.PaidNameChange), false);
 
     assert.deepEqual(plain(setClientCapabilities([])), []);
     assert.equal(hasClientCapability(ClientCapability.RoomDimmerLights), false);
@@ -185,4 +198,111 @@ await test('the pet retirement and rename packets of build 116', () => {
     assert.deepEqual(plain(new PetRetirementPriceMessage().parse(wrapperOf([ 25 ]))), { credits: 25 });
     assert.deepEqual(plain(new PetRetirementResultMessage().parse(wrapperOf([ 5, true ]))), { petId: 5, success: true });
     assert.deepEqual(plain(new PetRenameResultMessage().parse(wrapperOf([ 5, false ]))), { petId: 5, success: false });
+});
+
+/** What a user wears: an NFT avatar and two sets, one of them numbered, as `Ere` reads them. */
+const collectibles = { nftAvatarId: '4411', items: [ { figureSetId: 3501, serialNumber: 12, seriesSize: 500 }, { figureSetId: 3502, serialNumber: 0, seriesSize: 0 } ] };
+const collectibleValues = worn => [ worn.nftAvatarId, worn.items.length, ...worn.items.flatMap(item => [ item.figureSetId, item.serialNumber, item.seriesSize ]) ];
+
+/**
+ * A room's users as `UsersMessageParser` reads them: a real user, then a pet, which is read as
+ * garbage when the user before it ends early or late. `worn` is the user's collectibles for a
+ * client that announced `avatar_collectibles`, `undefined` for any other.
+ */
+const users = worn => [
+    2,
+    ...[ 7, 'Alice', 'hello', 'hd-180-1.ch-210-66', 3, 4, 5, '0.5', 2, 1 ],
+    ...[ 'F', 12, 1, 'Builders', '', 150, true ],
+    ...(worn ? [ 'thrown away', ...collectibleValues(worn), 9, 77 ] : [ 9 ]),
+    ...[ 21, 'Rex', '', '0 3 FFFFFF', 4, 6, 6, '0.0', 4, 2 ],
+    ...[ 0, 7, 'Alice', -1, false, false, false, false, false, false, 3, 'std' ],
+];
+
+const alice = { webId: 7, name: 'Alice', motto: 'hello', figure: 'hd-180-1.ch-210-66', objectId: 3, x: 4, y: 5, z: 0.5, bodyRotation: 2, avatarType: 1, gender: 'F', groupId: 12, groupStatus: 1, groupName: 'Builders', swimFigure: '', activityPoints: 150, isModerator: true, badgesRank: 9 };
+
+await test('the users of a server that was told nothing: a real user ends on the badges rank', () => {
+    setClientCapabilities([]);
+
+    const wrapper = wrapperOf(users(undefined));
+    const avatars = plain(new UsersMessage().parse(wrapper).avatars);
+
+    assert.equal(wrapper.left(), 0);
+    assert.deepEqual(avatars[0], { ...alice, collectibles: null });
+    assert.deepEqual([ avatars[1].name, avatars[1].ownerName, avatars[1].petPosture ], [ 'Rex', 'Alice', 'std' ]);
+});
+
+await test('the users for a client that announced avatar_collectibles: a string, the collectibles, the badges rank, an int', () => {
+    setClientCapabilities([ 'avatar_collectibles' ]);
+
+    const wrapper = wrapperOf(users(collectibles));
+    const avatars = plain(new UsersMessage().parse(wrapper).avatars);
+
+    assert.equal(wrapper.left(), 0);
+    assert.deepEqual(avatars[0], { ...alice, collectibles });
+    assert.deepEqual([ avatars[1].name, avatars[1].ownerName, avatars[1].petPosture ], [ 'Rex', 'Alice', 'std' ]);
+
+    setClientCapabilities([]);
+});
+
+/** Two user updates as `UserUpdateMessageParser` reads them, with or without the int after the status. */
+const updates = withExtra => [
+    2,
+    ...[ 3, 4, 5, '0.5', 2, 2, 0, '/mv 5,5,0.5/' ],
+    ...(withExtra ? [ 91 ] : []),
+    ...[ 4, 6, 6, '0.0', 4, 4, 0, '/sit 1.0 1/' ],
+    ...(withExtra ? [ 92 ] : []),
+];
+
+const checkUpdates = (data) => {
+    assert.deepEqual(data.map(update => [ update.objectId, update.sourceX, update.sourceY, update.sourceZ, update.headRotation, update.bodyRotation ]), [ [ 3, 4, 5, 0.5, 90, 90 ], [ 4, 6, 6, 0, 180, 180 ] ]);
+    assert.deepEqual([ data[0].didMove, data[0].targetX, data[0].targetY, data[0].targetZ ], [ true, 5, 5, 0.5 ]);
+    assert.deepEqual([ data[1].height, data[1].canStandUp ], [ 1, true ]);
+};
+
+await test('the user updates of a server that was told nothing: an entry ends on its status', () => {
+    setClientCapabilities([]);
+
+    const wrapper = wrapperOf(updates(false));
+
+    checkUpdates(plain(new UserUpdateMessage().parse(wrapper).updates));
+    assert.equal(wrapper.left(), 0);
+});
+
+await test('the user updates for a client that announced avatar_collectibles: one more int after the status', () => {
+    setClientCapabilities([ 'avatar_collectibles' ]);
+
+    const wrapper = wrapperOf(updates(true));
+
+    checkUpdates(plain(new UserUpdateMessage().parse(wrapper).updates));
+    assert.equal(wrapper.left(), 0);
+
+    setClientCapabilities([]);
+});
+
+await test('a user change carries the collectibles between the score and the badges rank, whatever was announced', () => {
+    const change = [ 3, 'hd-180-1', 'f', 'new motto', 150, ...collectibleValues(collectibles), 9 ];
+    const changed = { objectId: 3, figure: 'hd-180-1', gender: 'F', customInfo: 'new motto', achievementScore: 150, collectibles, badgesRank: 9 };
+
+    for (const announced of [ [], [ 'avatar_collectibles' ] ]) {
+        setClientCapabilities(announced);
+
+        const wrapper = wrapperOf(change);
+
+        assert.deepEqual(plain(new UserChangeMessage().parse(wrapper)), changed);
+        assert.equal(wrapper.left(), 0);
+    }
+
+    const bare = wrapperOf([ 3, 'hd-180-1', 'M', '', 0, '', 0, -1 ]);
+
+    assert.deepEqual(plain(new UserChangeMessage().parse(bare)).collectibles, { nftAvatarId: '', items: [] });
+    assert.equal(bare.left(), 0);
+
+    setClientCapabilities([]);
+});
+
+await test('the teleport relink packets of build 116', () => {
+    assert.deepEqual(plain(new RelinkTeleportComposer({ sourceItemId: 40, targetItemId: 41 }).compose()), [ 40, 41 ]);
+
+    assert.deepEqual(plain(new TeleportRelinkResultMessage().parse(wrapperOf([ 0 ]))), { result: 0, success: true });
+    assert.deepEqual(plain(new TeleportRelinkResultMessage().parse(wrapperOf([ 1 ]))), { result: 1, success: false });
 });
