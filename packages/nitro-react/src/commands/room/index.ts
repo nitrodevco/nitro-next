@@ -4,6 +4,7 @@ export * from './floorPlanCommands';
 export * from './freeFlowChatCommands';
 export * from './infostandPlacementCommands';
 export * from './purchasableClothingCommands';
+export * from './roomAvatarTurnCommands';
 export * from './roomChatCommands';
 export * from './roomChooserCommands';
 export * from './roomCraftingCommands';

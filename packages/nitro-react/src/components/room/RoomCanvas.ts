@@ -1,16 +1,23 @@
-/** Room canvas lifecycle and input bridge, including RoomEngine camera updates on each render tick. */
+/**
+ * Room canvas lifecycle and input bridge, including RoomEngine camera updates on each render tick.
+ * Build 116's `RoomDesktop.canvasMouseHandler` sits between the pointer and the room: a press closes
+ * the furni area menu (`_hideTransientSelectors`), a right click opens it, and a press held on the
+ * own avatar may turn it (`roomAvatarTurnCommands`), the clicks after such a turn not reaching the room.
+ */
 import { IRoomObject, MouseEventType, RoomDragEvent, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectMouseEvent, RoomRenderedEvent } from '@nitrodevco/nitro-api';
 import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelectionManager } from '@nitrodevco/nitro-renderer';
 import { FederatedPointerEvent, Point, Ticker } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 
-import { clientModuleRoomPointer, hasSecondaryRooms, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
+import { AvatarTurnState, cancelAvatarTurn, clientModuleRoomPointer, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
 import { ClientModuleRoomPointerType } from '#base/context/client-modules';
+import { useWebSocketContext } from '#base/context/communication';
 import { getRoomObjectBeingPlaced, useRoom, useRoomMouseActions, useRoomStore } from '#base/context/room';
 import { useConfigBoolean } from '#base/context/system';
 import { useRoomCamera } from '#base/hooks';
 import { ClientToStage, DOUBLE_CLICK_MS, useLatest } from '#base/theme';
 
+import { roomCanvasPointerType } from './roomCanvasPointerType';
 import { touchPlacementDrop } from './touchPlacementDrop';
 
 type MouseData = {
@@ -54,6 +61,7 @@ export const RoomCanvas = () => {
     const isDecoratingRef = useLatest(isDecorating);
     const isPlayingGameRef = useLatest(isPlayingGame);
     const zoomEnabledRef = useLatest(useConfigBoolean('zoom.enabled'));
+    const sendRef = useLatest(useWebSocketContext().send);
     const { hasAndResetCursorUpdate, hasCursorOwners } = useRoomMouseActions();
     const mouseDataRef = useRef<MouseData>({
         mouseXY: { x: 0, y: 0 },
@@ -298,6 +306,8 @@ export const RoomCanvas = () => {
 
         let didMouseMove = false;
         let isMouseDown = false;
+        // Build 116's drag to turn, for this room: the press held on the own avatar, and whether it turned it.
+        const avatarTurn: AvatarTurnState = { tracker: undefined, turned: false };
         // Flash's room double click is the native `doubleClick` (`RoomSpriteCanvas` listens for it): the second click
         // within the OS's double-click time and distance, counted by the OS when the presses happen. A mouse press's
         // own `detail` is that count; a press with none (a finger) is timed by its input stamps against the default.
@@ -348,7 +358,23 @@ export const RoomCanvas = () => {
             if (event.target !== container) dragElsewhere(event, MouseEventType.MOUSE_MOVE);
         };
 
-        const handlePointerUpOutside = (event: FederatedPointerEvent) => dragElsewhere(event, MouseEventType.MOUSE_UP);
+        // `canvasMouseHandler`'s `WME_UP_OUTSIDE`: a turn is let go of off the room, so it is not sent.
+        const handlePointerUpOutside = (event: FederatedPointerEvent) => {
+            if (event.isPrimary) cancelAvatarTurn(avatarTurn);
+
+            dragElsewhere(event, MouseEventType.MOUSE_UP);
+        };
+
+        /*
+         * `canvasMouseHandler`'s `WME_OUT`, which goes on only while a press on the own avatar is held:
+         * the pointer leaving the room ends the turn unsent, and the room hears it as the release.
+         */
+        const handlePointerLeave = (event: FederatedPointerEvent) => {
+            if (!event.isPrimary || !avatarTurn.tracker) return;
+
+            cancelAvatarTurn(avatarTurn);
+            dispatchMouseEvent(event.global.x, event.global.y, MouseEventType.MOUSE_UP, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey, isMouseDown);
+        };
 
         // Pixi does not pass the browser's `pointercancel` on: a touch the browser takes over ends the drag here.
         const handlePointerCancel = (event: PointerEvent) => {
@@ -356,6 +382,7 @@ export const RoomCanvas = () => {
 
             isMouseDown = false;
 
+            cancelAvatarTurn(avatarTurn);
             handleRoomDragging(ClientToStage(event.clientX), ClientToStage(event.clientY), MouseEventType.MOUSE_UP, false, false, false);
         };
 
@@ -423,9 +450,12 @@ export const RoomCanvas = () => {
             // position, threw the room about, and its release ended the first finger's drag.
             if (!room || !event.isPrimary) return;
 
+            // `canvasMouseHandler`: any press on the room hides the transient selectors, the furni area menu among them.
+            if (event.type === 'pointerdown') closeFurniAreaMenu();
+
             if (isTouchPlacing(event) && handleTouchPlacing(event)) return;
 
-            let eventType = event.type === 'tap' ? 'click' : event.type;
+            let eventType = roomCanvasPointerType(event);
 
             if ((eventType === 'click') && ((clickCountOf(event) % 2) === 0) && !didMouseMove) eventType = MouseEventType.DOUBLE_CLICK;
 
@@ -456,12 +486,40 @@ export const RoomCanvas = () => {
                     return;
             }
 
+            const ctrlKey = event.ctrlKey || event.metaKey;
+
+            // `canvasMouseHandler` and `unk_5d91aa`: what the drag to turn and the furni area menu take before the room.
+            switch (eventType) {
+                case MouseEventType.MOUSE_DOWN:
+                    // Flash's `WME_DOWN` is the main button's; another button's press turns nothing.
+                    if (event.button === 0) pressAvatarTurn(avatarTurn, event.global.x, event.global.y, event.altKey, ctrlKey, event.shiftKey);
+                    break;
+                case MouseEventType.MOUSE_MOVE:
+                    if (moveAvatarTurn(avatarTurn, event.global.x, event.global.y, isMouseDown)) return;
+                    break;
+                case MouseEventType.MOUSE_UP:
+                    releaseAvatarTurn(sendRef.current, avatarTurn);
+                    break;
+                case MouseEventType.MOUSE_CLICK:
+                case MouseEventType.DOUBLE_CLICK:
+                    // The release of a turn is not also a click: it would walk the avatar, or open its menu.
+                    if (avatarTurn.turned) return;
+
+                    cancelAvatarTurn(avatarTurn);
+                    break;
+                case MouseEventType.RIGHT_CLICK:
+                    // Build 116 hands the room no right click. One that opens no menu goes on as before,
+                    // for the client modules a right click on the room's empty space is offered to.
+                    if (openFurniAreaMenu(event.global.x, event.global.y)) return;
+                    break;
+            }
+
             dispatchMouseEvent(
                 event.global.x,
                 event.global.y,
                 eventType,
                 event.altKey,
-                event.ctrlKey || event.metaKey,
+                ctrlKey,
                 event.shiftKey,
                 isMouseDown,
             );
@@ -475,11 +533,13 @@ export const RoomCanvas = () => {
         container.on('rightclick', handlePointerEvent);
         container.on('globalpointermove', handleGlobalPointerMove);
         container.on('pointerupoutside', handlePointerUpOutside);
+        container.on('pointerleave', handlePointerLeave);
         window.addEventListener('pointercancel', handlePointerCancel);
 
         return () => {
             container.off('globalpointermove', handleGlobalPointerMove);
             container.off('pointerupoutside', handlePointerUpOutside);
+            container.off('pointerleave', handlePointerLeave);
             window.removeEventListener('pointercancel', handlePointerCancel);
             canvasElement.removeEventListener('mousedown', handleNativeMouseDown, true);
             GetRenderer().off('resize', resizeCanvas);

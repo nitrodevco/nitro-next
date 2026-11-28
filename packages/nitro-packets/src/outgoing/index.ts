@@ -376,6 +376,7 @@ export * from './Room/Avatar/LookToComposer';
 export * from './Room/Avatar/PassCarryItemComposer';
 export * from './Room/Avatar/PassCarryItemToPetComposer';
 export * from './Room/Avatar/SignComposer';
+export * from './Room/Avatar/TurnToComposer';
 export * from './Room/Bots/CommandBotComposer';
 export * from './Room/Bots/GetBotCommandConfigurationDataComposer';
 export * from './Room/Chat/CancelTypingComposer';

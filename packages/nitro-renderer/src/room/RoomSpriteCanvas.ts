@@ -1117,6 +1117,35 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._mouseSpriteWasHit;
     }
 
+    /**
+     * Build 116's `unk_286b30`: every object a sprite of this canvas is hit for at the screen point,
+     * front-most first and each object once - the sprites walked from the top down as
+     * `checkMouseHits` walks them, those that skip mouse handling passed over, each tested at the
+     * point the mouse events are (`handleMouseEvent`) within `tolerance` px (`containsXYWithin`).
+     * Nothing is dispatched: what is under the point is only listed.
+     */
+    public getRoomObjectsAt(x: number, y: number, tolerance: number = 0): IRoomObject[] {
+        const localX = Math.trunc((x - this._screenOffsetX) / this.displayScale);
+        const localY = Math.trunc((y - this._screenOffsetY) / this.displayScale);
+        const objects = new Map<string, IRoomObject>();
+
+        for (let spriteId = this._activeSpriteCount - 1; spriteId >= 0; spriteId--) {
+            const extendedSprite = this.getExtendedSprite(spriteId);
+
+            if (!extendedSprite || extendedSprite.skipMouseHandling) continue;
+
+            const identifier = this.getExtendedSpriteIdentifier(extendedSprite);
+
+            if (objects.has(identifier) || !extendedSprite.containsXYWithin(localX - extendedSprite.x, localY - extendedSprite.y, tolerance)) continue;
+
+            const roomObject = this._room.getRoomObjectByInstanceId(parseInt(identifier));
+
+            if (roomObject) objects.set(identifier, roomObject);
+        }
+
+        return [ ...objects.values() ];
+    }
+
     /** `checkMouseClickHits`: a click or double click, for the sprites that handle their own. */
     private checkMouseClickHits(
         x: number,

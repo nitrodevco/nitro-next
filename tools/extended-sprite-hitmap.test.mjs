@@ -208,3 +208,41 @@ await test('a render texture with an alpha provider is read from it, not the GPU
 
     assert.equal(gpuReads.length, 1);
 });
+
+/** A 10x10 frame of a palette RGBA (no GPU read), opaque only at (8, 8). */
+const toleranceSprite = (ExtendedSprite) => {
+    const size = 10;
+    const rgba = new Uint8ClampedArray(size * size * 4);
+
+    rgba[((8 * size) + 8) * 4 + 3] = 255;
+
+    const source = { resolution: 1, pixelWidth: size, width: size, height: size, hitMap: rgba };
+    const sprite = new ExtendedSprite();
+
+    sprite.texture = { source, frame: { x: 0, y: 0, width: size, height: size }, orig: { width: size, height: size }, width: size, height: size };
+
+    return sprite;
+};
+
+await test('with a tolerance, any pixel of the square round the point counts, clipped to the sprite (build 116\'s unk_155805)', () => {
+    const { ExtendedSprite } = load();
+    const sprite = toleranceSprite(ExtendedSprite);
+
+    assert.equal(sprite.containsXYWithin(8, 8, 0), true, 'the pixel itself');
+    assert.equal(sprite.containsXYWithin(5, 5, 0), false);
+    assert.equal(sprite.containsXYWithin(5, 5, 3), true, '3 px off on both axes');
+    assert.equal(sprite.containsXYWithin(5, 5, 2), false);
+    assert.equal(sprite.containsXYWithin(12, 8, 4), true, 'from outside the sprite, into it');
+    assert.equal(sprite.containsXYWithin(12, 8, 3), false);
+});
+
+await test('a mirrored sprite reaches left of its x, and the tolerance square follows it there', () => {
+    const { ExtendedSprite } = load();
+    const sprite = toleranceSprite(ExtendedSprite);
+
+    sprite.scale.x = -1;
+
+    assert.equal(sprite.containsXYWithin(-8, 8, 0), true);
+    assert.equal(sprite.containsXYWithin(-5, 8, 3), true);
+    assert.equal(sprite.containsXYWithin(5, 8, 3), false, 'nothing of it lies right of its x');
+});

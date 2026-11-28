@@ -1,7 +1,7 @@
 import { Container, Point, Texture } from 'pixi.js';
 
 import { IRoomGeometry } from './IRoomGeometry';
-import { ISortableSprite } from './object';
+import { IRoomObject, ISortableSprite } from './object';
 import { RoomObjectSpriteData } from './utils';
 
 export interface IRoomRenderingCanvas {
@@ -35,6 +35,11 @@ export interface IRoomRenderingCanvas {
         shiftKey: boolean,
         buttonDown: boolean,
     ): boolean;
+    /**
+     * Build 116's `RoomSpriteCanvas.unk_286b30`: every object a sprite is hit for at the screen point,
+     * front-most first and each once - with a tolerance, a pixel within that many of the point counts.
+     */
+    getRoomObjectsAt(x: number, y: number, tolerance?: number): IRoomObject[];
     getSortableSpriteList(): RoomObjectSpriteData[];
     getDisplayAsTexture(): Texture | undefined;
     moveLeft(): void;

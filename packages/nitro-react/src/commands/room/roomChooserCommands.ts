@@ -6,11 +6,16 @@
  * - a poster after its own `poster_<n>_name` - and carries the owner name its room object holds;
  * a user row carries the user's type. Rows with an id of 0 or less (a ghost being placed) are not
  * listed. Opening a chooser that is open builds its list again, as a second `:furni` does.
+ *
+ * Build 116's furni area menu lists the same rows for the furni under a right click
+ * (`FurniChooserWidget.unk_89b029`, `UnknownClass_2b0901`).
  */
 import { IRoomObject, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
+import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
-import { ChooserItem, getRoom, roomStore } from '#base/context/room';
-import { systemStore } from '#base/context/system';
+import { ChooserItem, FurniAreaMenuRow, getRoom, roomStore } from '#base/context/room';
+import { configBoolean, systemStore } from '#base/context/system';
+import { furniAreaMenuHitTolerance } from '#base/utils';
 
 const chooserItem = (id: number, category: RoomObjectCategoryEnum, name: string, ownerName: string | undefined, type: number = 0): ChooserItem => ({ id, category, name, ownerName, type, lowerCaseName: name.toLowerCase() });
 
@@ -51,11 +56,13 @@ const getFurniChooserItem = (object: IRoomObject | undefined, category: RoomObje
     return undefined;
 };
 
-/** `handleFurniChooserRequest` -> `onChooserContent`: every floor and wall furni of the room. */
+/** `handleFurniChooserRequest` -> `onChooserContent`: every floor and wall furni of the room. Build 116's closes its area menu first. */
 export const openFurniChooser = () => {
     const room = getRoom();
 
     if (!room) return;
+
+    closeFurniAreaMenu();
 
     const items: ChooserItem[] = [];
 
@@ -98,6 +105,76 @@ export const removeFurniChooserItem = (objectId: number, category: RoomObjectCat
     const index = furniChooserItems.findIndex(item => (item.id === objectId) && (item.category === category));
 
     if (index >= 0) setFurniChooserItems(furniChooserItems.filter((_, i) => i !== index));
+};
+
+/**
+ * `UnknownClass_2b0901.unk_79340e`: the icon a row shows - a floor furni's by its type id, a wall
+ * furni's by its type id and extras (a poster's number) - none for an object with no type id.
+ */
+const furniAreaMenuIconUrl = (object: IRoomObject, category: RoomObjectCategoryEnum): string | undefined => {
+    const typeId = object.model.getValue<number>(RoomObjectVariableEnum.FurnitureTypeId);
+
+    if (!Number.isFinite(typeId)) return undefined;
+
+    if (category === RoomObjectCategoryEnum.Wall) return GetRoomEngine().getFurnitureWallIconUrl(typeId, object.model.getValue<string>(RoomObjectVariableEnum.FurnitureExtras));
+
+    return GetRoomEngine().getFurnitureFloorIconUrl(typeId);
+};
+
+/**
+ * Build 116's furni area menu, opened by a right click on the room at the canvas point `x`, `y`
+ * (`RoomDesktop.unk_da51e0` -> `FurniChooserWidget.unk_89b029` -> `UnknownClass_2b0901.open`):
+ * not while an object is being placed or moved, nor with `overlapping.furni.selector.desktop.enabled`
+ * set off (unset is on). Any open menu closes first; then every object under the point within
+ * `round(scale * 0.2)` px of the canvas geometry's scale gives a row, front-most first, if it is a
+ * floor or wall furni with a chooser item (`getChooserItemFor`, an id above 0). No row, no menu.
+ * Whether a row's click is to close it is read as it opens (`overlapping.furni.selector.closeafterclick.desktop.enabled`,
+ * unset is on). Whether a menu opened.
+ */
+export const openFurniAreaMenu = (x: number, y: number): boolean => {
+    const room = getRoom();
+    const canvas = room?.canvas;
+    const { selectedObject, setFurniAreaMenu } = roomStore.getState();
+
+    if (!room || !canvas || selectedObject || !configBoolean('overlapping.furni.selector.desktop.enabled', true)) return false;
+
+    closeFurniAreaMenu();
+
+    const rows: FurniAreaMenuRow[] = [];
+
+    for (const object of canvas.getRoomObjectsAt(x, y, furniAreaMenuHitTolerance(canvas.geometry.scale))) {
+        const category = room.getRoomObjectCategoryForType(object.type);
+        const item = getFurniChooserItem(object, category);
+
+        if (!item || (item.id <= 0)) continue;
+
+        rows.push({ ...item, iconUrl: furniAreaMenuIconUrl(object, category) });
+    }
+
+    if (!rows.length) return false;
+
+    setFurniAreaMenu({ rows, x, y, closeAfterClick: configBoolean('overlapping.furni.selector.closeafterclick.desktop.enabled', true) });
+
+    return true;
+};
+
+/** `FurniChooserWidget._furniView2`: the area menu closes - on a press on the room, a row's click, the chooser opening. */
+export const closeFurniAreaMenu = () => {
+    if (roomStore.getState().furniAreaMenu) roomStore.getState().setFurniAreaMenu(undefined);
+};
+
+/**
+ * `onUpdateFurniChooser` (`RWROUE_FURNI_REMOVED`) -> `UnknownClass_2b0901.remove`: a furni that left
+ * the room drops its row, and the menu closes with its last.
+ */
+export const removeFurniAreaMenuRow = (objectId: number, category: RoomObjectCategoryEnum) => {
+    const { furniAreaMenu, setFurniAreaMenu } = roomStore.getState();
+
+    if (!furniAreaMenu?.rows.some(row => (row.id === objectId) && (row.category === category))) return;
+
+    const rows = furniAreaMenu.rows.filter(row => (row.id !== objectId) || (row.category !== category));
+
+    setFurniAreaMenu(rows.length ? { ...furniAreaMenu, rows } : undefined);
 };
 
 /**

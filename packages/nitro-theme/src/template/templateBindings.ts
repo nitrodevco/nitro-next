@@ -97,6 +97,11 @@ export interface TemplateBinding {
     direction?: 'up' | 'down' | 'left' | 'right';
     /** A bitmap's `rotation` in degrees, over its `rotation` var. */
     rotation?: number;
+    /**
+     * A bitmap's `IBitmapWrapperWindow.zoomX` and `zoomY` both, over its `zoom_x` / `zoom_y`: what code
+     * sets to scale the bitmap it gives the window (build 116's furni area menu fits an icon down to its box).
+     */
+    zoom?: number;
     /** A bitmap's `greyscale`, over its layout's; a `badge_image` widget's `greyscale`. */
     greyscale?: boolean;
     /** Over the layout's `style` (`IWindow.style`) - an icon's icon-set style. */
@@ -663,6 +668,7 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.background === b.background
         && a.pivot === b.pivot
         && a.rotation === b.rotation
+        && a.zoom === b.zoom
         && a.direction === b.direction
         && HANDLERS.every(handler => !a[handler] === !b[handler])
         && (a.show === b.show || (!!a.show && !!b.show && a.show.length === b.show.length && a.show.every((name, index) => name === b.show?.[index])));

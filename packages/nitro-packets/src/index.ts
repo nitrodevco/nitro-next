@@ -1317,6 +1317,7 @@ export * from './outgoing/Room/Avatar/LookToComposer';
 export * from './outgoing/Room/Avatar/PassCarryItemComposer';
 export * from './outgoing/Room/Avatar/PassCarryItemToPetComposer';
 export * from './outgoing/Room/Avatar/SignComposer';
+export * from './outgoing/Room/Avatar/TurnToComposer';
 export * from './outgoing/Room/Bots/CommandBotComposer';
 export * from './outgoing/Room/Bots/GetBotCommandConfigurationDataComposer';
 export * from './outgoing/Room/Chat/CancelTypingComposer';

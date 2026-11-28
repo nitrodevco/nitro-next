@@ -1445,7 +1445,12 @@ const bitmapFaceOf = (element: TemplateElement, context: Context, binding: Templ
             // (`WindowParser` sets it) or its code's (`IWindow.color`); white leaves it as it is.
             tint={tintOf(element, binding)}
             frame={binding?.frame}
-            bitmap={{ ...bitmapVars(element.vars), ...(binding?.pivot !== undefined && { pivot: binding.pivot }), ...(binding?.rotation !== undefined && { rotation: binding.rotation }) }}
+            bitmap={{
+                ...bitmapVars(element.vars),
+                ...(binding?.pivot !== undefined && { pivot: binding.pivot }),
+                ...(binding?.rotation !== undefined && { rotation: binding.rotation }),
+                ...(binding?.zoom !== undefined && { zoomX: binding.zoom, zoomY: binding.zoom }),
+            }}
             // `IBitmapWrapperWindow.greyscale` - the layout's `greyscale` var (a sub menu's `<name>_icon_grey`), or its code's.
             greyscale={binding?.greyscale ?? flashBool(element.vars.greyscale)}
             dynamicRole={dynamicRoleOf(element)}

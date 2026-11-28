@@ -527,6 +527,7 @@ export class OutgoingHeader {
     public static TurboCommandSuggestComposer = 30003;
     public static TurboStarterRoomPictureComposer = 30006;
     public static TurboWebSessionRequestComposer = 30011;
+    public static TurnToComposer = 7750;
     public static UnacceptTradingComposer = 1324;
     public static UnbanUserFromRoomComposer = 3989;
     public static UnblockGroupMemberComposer = 2564;

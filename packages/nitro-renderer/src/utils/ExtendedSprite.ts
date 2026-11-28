@@ -225,6 +225,32 @@ export class ExtendedSprite extends Sprite {
     }
 
     /**
+     * Build 116's `ExtendedSprite.unk_155805`: `containsXY` at the point, or, with a tolerance, at any
+     * whole pixel of the square `tolerance` px around it, clipped to the sprite's own extent - which
+     * runs left of (or above) the sprite's x for a mirrored one.
+     */
+    public containsXYWithin(x: number, y: number, tolerance: number): boolean {
+        if (this.containsXY(x, y)) return true;
+
+        if ((tolerance <= 0) || !this.texture || (this.texture === Texture.EMPTY)) return false;
+
+        const width = this.texture.width * this.scale.x;
+        const height = this.texture.height * this.scale.y;
+        const left = Math.ceil(Math.max(x - tolerance, Math.min(width, 0)));
+        const top = Math.ceil(Math.max(y - tolerance, Math.min(height, 0)));
+        const right = Math.floor(Math.min(x + tolerance, Math.max(width, 0)));
+        const bottom = Math.floor(Math.min(y + tolerance, Math.max(height, 0)));
+
+        for (let pointY = top; pointY <= bottom; pointY++) {
+            for (let pointX = left; pointX <= right; pointX++) {
+                if (this.containsXY(pointX, pointY)) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The texture's frame mask at `threshold`, read once per source version. Every sprite tests at
      * Flash's one tolerance (`MATCH_OPAQUE_PIXELS`, the others never read a pixel), so a frame
      * has one mask; another tolerance builds it again.
