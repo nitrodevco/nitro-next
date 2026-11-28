@@ -15,6 +15,11 @@
  *
  * The option ids are Flash's and name their own texts: `inventory.furni.filter.main.<id>` and
  * `inventory.furni.filter.type.<id>`.
+ *
+ * Build 116 adds a third dropmenu, `sort.options`, which orders what passed
+ * (`FurniGridView.compareItems`): the model's own order (`classic`), or by when the group was made,
+ * how many items it holds or its name - groups with unseen items first in every order but the
+ * model's. Its ids name `inventory.sort.<id>`, with the English beside each as that build has it.
  */
 import { IFurnitureData } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -25,6 +30,52 @@ import { INVENTORY_FURNI_CATEGORY_FLOOR, INVENTORY_FURNI_CATEGORY_LANDSCAPE, INV
 export const INVENTORY_FURNI_MAIN_FILTERS = [ 'all', 'floor_items', 'wall_items', 'room_layout' ] as const;
 
 export type InventoryFurniMainFilter = typeof INVENTORY_FURNI_MAIN_FILTERS[number];
+
+/** Build 116's sort options (`FurniView`'s table behind `sort.options`), in the order the dropmenu lists them, each with its default text. */
+export const INVENTORY_FURNI_SORTS = [
+    [ 'classic', 'Default order' ],
+    [ 'newest', 'Newest' ],
+    [ 'oldest', 'Oldest' ],
+    [ 'most_owned', 'Most owned' ],
+    [ 'least_owned', 'Least owned' ],
+    [ 'name_az', 'Name A\u2013Z' ],
+    [ 'name_za', 'Name Z\u2013A' ],
+] as const;
+
+export type InventoryFurniSort = typeof INVENTORY_FURNI_SORTS[number][0];
+
+/** What `compareItems` reads off a `GroupItem`: whether it has unseen items, when it was made, its item count and its name. */
+export type InventoryFurniSortSubject = {
+    hasUnseenItems: boolean;
+    /** `GroupItem`'s creation counter: the later a group was made, the higher. */
+    sequence: number;
+    itemCount: number;
+    name: string;
+};
+
+/** `FurniGridView.compareItems` (build 116) for every sort but `classic`, which leaves the model's order alone. */
+export const compareInventoryFurniGroups = (sort: InventoryFurniSort, a: InventoryFurniSortSubject, b: InventoryFurniSortSubject): number => {
+    const unseen = Number(b.hasUnseenItems) - Number(a.hasUnseenItems);
+
+    if (unseen !== 0) return unseen;
+
+    const byName = a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+
+    switch (sort) {
+        case 'newest':
+            return b.sequence - a.sequence;
+        case 'oldest':
+            return a.sequence - b.sequence;
+        case 'most_owned':
+            return (b.itemCount - a.itemCount) || byName;
+        case 'least_owned':
+            return (a.itemCount - b.itemCount) || byName;
+        case 'name_za':
+            return -byName;
+        default:
+            return byName;
+    }
+};
 
 /** `getTypeFilterIds`: the type options each main filter offers, in order. */
 const TYPE_FILTERS_FLOOR = [ 'any', 'sittable', 'layable', 'tiles_or_rugs', 'ltd', 'wired', 'credit_furni', 'clothes', 'pet_food', 'collectibles', 'tradable', 'non_tradable', 'recyclable' ] as const;
@@ -179,6 +230,8 @@ type State = {
     furniFilterType: InventoryFurniTypeFilter;
     /** The `filter` box's text; `clear_filter_button` shows while it has any. */
     furniFilterText: string;
+    /** `sort.options` (build 116): how the passed groups are ordered. */
+    furniSort: InventoryFurniSort;
 };
 
 type Actions = {
@@ -186,7 +239,8 @@ type Actions = {
     setFurniFilterMain: (main: InventoryFurniMainFilter) => void;
     setFurniFilterType: (type: InventoryFurniTypeFilter) => void;
     setFurniFilterText: (text: string) => void;
-    /** `FurniView.resetFilters` / `resetFilterOption`: everything back to `all` / `any` / no text. */
+    setFurniSort: (sort: InventoryFurniSort) => void;
+    /** `FurniView.resetFilters` / `resetFilterOption`: everything back to `all` / `any` / no text; the sort is left as chosen. */
     resetFurniFilters: () => void;
 };
 
@@ -194,6 +248,7 @@ export const InventoryFurniFilterSliceInitialState: State = {
     furniFilterMain: 'all',
     furniFilterType: 'any',
     furniFilterText: '',
+    furniSort: 'classic',
 };
 
 export type InventoryFurniFilterSlice = State & Actions;
@@ -208,5 +263,6 @@ export const createInventoryFurniFilterSlice: StateCreator<InventoryFurniFilterS
     }),
     setFurniFilterType: furniFilterType => set({ furniFilterType }),
     setFurniFilterText: furniFilterText => set({ furniFilterText }),
-    resetFurniFilters: () => set({ ...InventoryFurniFilterSliceInitialState }),
+    setFurniSort: furniSort => set({ furniSort }),
+    resetFurniFilters: () => set({ furniFilterMain: 'all', furniFilterType: 'any', furniFilterText: '' }),
 });

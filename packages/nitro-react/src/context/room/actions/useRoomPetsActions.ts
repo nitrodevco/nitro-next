@@ -19,6 +19,8 @@ const actions = {
     setNestBreedingNameRejected: state.setNestBreedingNameRejected,
     setBreedingResult: state.setBreedingResult,
     setNestBreedingSuccess: state.setNestBreedingSuccess,
+    openPetRename: state.openPetRename,
+    closePetRename: state.closePetRename,
 };
 
 export const useRoomPetsActions = () => actions;

@@ -47,6 +47,20 @@ export interface NestBreedingSuccess {
 }
 
 /**
+ * The pet infostand's rename dialog while it is up - build 116's `UnknownClass_1e4f20`, which
+ * `InfoStandWidget.unk_75caf8` opens on one pet and holds until it is answered or closed.
+ */
+export interface PetRename {
+    petId: number;
+    /** The pet's name as the dialog opened: what the field starts on and goes back to. */
+    name: string;
+    /** `RenamePetComposer` was sent and its answer has not arrived: nothing saves or closes meanwhile. */
+    pending: boolean;
+    /** How many names the server has refused, so the dialog puts the field back once for each. */
+    rejections: number;
+}
+
+/**
  * What the server has said about the pets in the room, keyed by pet id, and the breeding
  * dialogs in progress.
  */
@@ -69,6 +83,7 @@ type State = {
     nestBreeding: NestBreedingRequest | undefined;
     breedingResult: BreedingResult | undefined;
     nestBreedingSuccess: NestBreedingSuccess | undefined;
+    petRename: PetRename | undefined;
 };
 
 type Actions = {
@@ -85,6 +100,11 @@ type Actions = {
     setNestBreedingNameRejected: () => void;
     setBreedingResult: (breedingResult: BreedingResult | undefined) => void;
     setNestBreedingSuccess: (nestBreedingSuccess: NestBreedingSuccess | undefined) => void;
+    /** `InfoStandWidget.unk_75caf8`: opens the rename dialog on a pet, unless one is open. */
+    openPetRename: (petId: number, name: string) => void;
+    closePetRename: () => void;
+    /** The dialog's request went out, or its answer came - a refusal with `rejected`. */
+    setPetRenamePending: (pending: boolean, rejected?: boolean) => void;
 };
 
 export const RoomPetsSliceInitialState: State = {
@@ -96,6 +116,7 @@ export const RoomPetsSliceInitialState: State = {
     nestBreeding: undefined,
     breedingResult: undefined,
     nestBreedingSuccess: undefined,
+    petRename: undefined,
 };
 
 export type RoomPetsSlice = State & Actions;
@@ -121,4 +142,7 @@ export const createRoomPetsSlice: StateCreator<RoomPetsSlice, [], [], RoomPetsSl
     setNestBreedingNameRejected: () => set(x => (x.nestBreeding ? { nestBreeding: { ...x.nestBreeding, nameRejected: true } } : x)),
     setBreedingResult: breedingResult => set({ breedingResult }),
     setNestBreedingSuccess: nestBreedingSuccess => set({ nestBreedingSuccess }),
+    openPetRename: (petId, name) => set(x => (x.petRename ? x : { petRename: { petId, name, pending: false, rejections: 0 } })),
+    closePetRename: () => set({ petRename: undefined }),
+    setPetRenamePending: (pending, rejected = false) => set(x => (x.petRename ? { petRename: { ...x.petRename, pending, rejections: x.petRename.rejections + (rejected ? 1 : 0) } } : x)),
 });

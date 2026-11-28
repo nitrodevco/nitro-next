@@ -123,7 +123,9 @@ const SystemMessageDialogView = ({ dialog }: { dialog: SystemMessageDialog }) =>
             frame={frame}
             bindings={{
                 '': { caption: dialog.title },
-                '#DESCRIPTION': { caption: dialog.message },
+                // `AlertDialog.summary` is set on the built window, so a text taller than the layout's grows the
+                // frame with it (its `reflect_vertical_resize_to_parent`) and the buttons move down.
+                '#DESCRIPTION': { caption: dialog.message, setCaptionAfterBuild: true },
                 _alert_button_ok: { ...((dialog.okCaption !== undefined) ? { caption: dialog.okCaption } : {}), onPointerTap: confirm },
                 _alert_button_cancel: { visible: dialog.kind === 'confirm', onPointerTap: cancel },
                 ...((dialog.kind === 'alert') ? { _alert_button_custom: { visible: false } } : {}),

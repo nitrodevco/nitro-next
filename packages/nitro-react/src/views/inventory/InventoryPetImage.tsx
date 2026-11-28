@@ -2,7 +2,8 @@
  * A pet's picture in an inventory bitmap - `PetsView.getPetImage` copied into the bitmap's centre
  * (`PetsGridItem.setPetImage`, `updatePreview`): the figure's custom parts from the packet's flat
  * triples, the direction turned into degrees (`* 45`), and a monster plant in the growth posture its
- * level names.
+ * level names. Build 116's preview draws a picture larger than its bitmap scaled down to it (`fit`);
+ * the thumbs still copy theirs as it is.
  */
 import { IPetCustomPart } from '@nitrodevco/nitro-api';
 
@@ -36,13 +37,32 @@ export interface InventoryPetImageProps {
     direction: number;
     width: number;
     height: number;
+    /**
+     * Build 116's `updatePreview`: the picture drawn at `Math.min(1, width / its width, height / its
+     * height)` from the floored offset that centres it, in place of the plain copy to the centre.
+     */
+    fit?: boolean;
 }
 
 /** `setPetImage` / `updatePreview`: the render copied into the bitmap's centre. */
-export const InventoryPetImage = ({ pet, direction, width, height }: InventoryPetImageProps) => {
+export const InventoryPetImage = ({ pet, direction, width, height, fit = false }: InventoryPetImageProps) => {
     const texture = usePetImageTexture(getPetImageRequest(pet, direction));
 
     if (!texture) return null;
+
+    if (fit) {
+        const scale = Math.min(1, width / texture.width, height / texture.height);
+
+        return (
+            <pixiSprite
+                texture={texture}
+                scale={scale}
+                x={Math.floor((width - (texture.width * scale)) / 2)}
+                y={Math.floor((height - (texture.height * scale)) / 2)}
+                layout={false}
+            />
+        );
+    }
 
     return (
         <pixiSprite

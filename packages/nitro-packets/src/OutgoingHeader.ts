@@ -231,6 +231,7 @@ export class OutgoingHeader {
     public static GetPetCommandsComposer = 2778;
     public static GetPetInfoComposer = 781;
     public static GetPetInventoryComposer = 3281;
+    public static GetPetRetirementPriceComposer = 7700;
     public static GetPopularRoomTagsComposer = 3538;
     public static GetProductOfferComposer = 2108;
     public static GetPromoArticlesComposer = 2990;
@@ -416,6 +417,7 @@ export class OutgoingHeader {
     public static RemovePetFromFlatComposer = 670;
     public static RemoveRightsComposer = 1998;
     public static RemoveSaddleFromPetComposer = 2732;
+    public static RenamePetComposer = 7702;
     public static RenderRoomComposer = 754;
     public static RenderRoomThumbnailComposer = 540;
     public static RentableSpaceCancelRentComposer = 3437;
@@ -433,6 +435,7 @@ export class OutgoingHeader {
     public static ResetUnseenItemsComposer = 2723;
     public static RespectPetComposer = 3757;
     public static RespectUserComposer = 117;
+    public static RetirePetComposer = 7701;
     public static RoomAdEventTabAdClickedComposer = 2463;
     public static RoomAdEventTabViewedComposer = 33;
     public static RoomAdPurchaseInitiatedComposer = 1571;

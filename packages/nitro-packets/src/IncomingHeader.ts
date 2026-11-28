@@ -375,8 +375,11 @@ export class IncomingHeader {
     public static PetPlacingErrorMessage = 2172;
     public static PetReceivedMessage = 355;
     public static PetRemovedFromInventoryMessage = 919;
+    public static PetRenameResultMessage = 7702;
     public static PetRespectFailedMessage = 3157;
     public static PetRespectNotificationMessage = 2316;
+    public static PetRetirementPriceMessage = 7700;
+    public static PetRetirementResultMessage = 7701;
     public static PetStatusUpdateMessage = 609;
     public static PetSupplementedNotificationMessage = 2201;
     public static PhoneCollectionStateMessage = 2151;

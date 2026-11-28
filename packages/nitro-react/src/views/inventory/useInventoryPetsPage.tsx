@@ -1,6 +1,7 @@
 /**
- * The inventory's pets page - Flash `inventory/pets/PetsView` with its `PetsGridItem` thumbs
- * (`inventory_thumb_xml`), on `inventory_xml`'s `pets` window.
+ * The inventory's pets page - `inventory/pets/PetsView` with its `PetsGridItem` thumbs
+ * (`inventory_thumb_xml`), on `inventory_xml`'s `pets` window, as Habbo's build 116 has them: the
+ * layout drawn is that build's.
  *
  * - `getWindowContainer` asks for the list unless one has arrived
  *   (`HabboInventory.checkCategoryInitilization('pets')`).
@@ -18,9 +19,20 @@
  *   monster plant (in the growth posture its level names) or a type 15 - its rarity plaque, `BG_COLOR`
  *   green while it is unseen (category 3), and the `outline` while selected; a press selects it, a
  *   press that leaves the thumb drags the pet into the room.
- * - `updatePreview`: the name, the picture at direction 4 (2 for a monster plant), the type, and
- *   `preview_info` - nothing for the room's owner, else whether the room takes pets; `place_button`
- *   works for the owner, or anyone where pets are allowed (`PetsModel.placePetToRoom`).
+ * - `updatePreview`: the name, the picture at direction 4 (2 for a monster plant) - scaled down to
+ *   `preview_image` when it is larger, never up - and the type. `preview_info` says where the pet
+ *   is: "In inventory", else its room's name, else "In this room" or `Room #<id>` for a room with no
+ *   name. `place_button` shows unless the pet is in this room: "Place to room" for a pet in the
+ *   inventory, which works for the owner or anyone where pets are allowed
+ *   (`PetsModel.placePetToRoom`), and "Go to pet" for one in another room, which always works and
+ *   closes the inventory to go there. `retire_pet_button` shows for a pet in the inventory once
+ *   the price of a retirement has arrived, until one is sent for it; it asks first
+ *   (`askToRetireInventoryPet`).
+ *
+ * A pet's room is the server's for a session that announced `pet_inventory_locations`; any other
+ * session has every pet in the inventory, so it reads "In inventory" with the place button as it
+ * was. Before build 116 `preview_info` was set to whether the room takes pets and never shown (the
+ * layout hides it and nothing showed it).
  *
  * Not ported: the thumbs' smaller scale for some types (`usePetImageTexture` draws at 64), and the
  * breeding dialogs, which are a feature of their own.
@@ -28,15 +40,15 @@
 import { PetType } from '@nitrodevco/nitro-api';
 import { useEffect, useRef, useState } from 'react';
 
-import { checkPetInventoryInitialization, placeInventoryPetToRoom } from '#base/commands';
+import { askToRetireInventoryPet, checkPetInventoryInitialization, goToInventoryPetRoom, placeInventoryPetToRoom } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { UnseenItemCategory, useInventoryPetsActions, useInventoryStore, useInventoryUnseenIds } from '#base/context/inventory';
+import { canRetireInventoryPet, UnseenItemCategory, useInventoryPetsActions, useInventoryStore, useInventoryUnseenIds } from '#base/context/inventory';
 import { useIsRoomOwner, useRoomStore } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { TemplateItem } from '#base/theme';
 import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOverlayView';
 
-import { InventoryPage, InventoryPageContext, inventoryPagePath, inventoryPageState, inventoryTemplateId, inventoryThumbLook, NO_INVENTORY_PAGE } from './inventoryPage';
+import { findInventoryElement, InventoryPage, InventoryPageContext, inventoryPagePath, inventoryPageState, inventoryTemplateId, inventoryThumbLook, NO_INVENTORY_PAGE } from './inventoryPage';
 import { InventoryPetImage } from './InventoryPetImage';
 
 /** `PetsGridItem`: a type drawn at direction 2 rather than 3. */
@@ -49,10 +61,8 @@ const MONSTERPLANT_DIRECTION = 2;
 /** `filter.options` / `filter.rarity`'s "everything" entry. */
 const FILTER_ALL = -1;
 
-/** `inventory_xml`'s `bitmap` (40x40) and `preview_image` (150x152): the picture is centred in them. */
+/** `inventory_thumb_xml`'s `bitmap` (40x40): the picture is centred in it. */
 const THUMB_SIZE = 40;
-const PREVIEW_WIDTH = 150;
-const PREVIEW_HEIGHT = 152;
 
 const page = (name?: string) => inventoryPagePath('pets', name);
 
@@ -64,6 +74,10 @@ export const useInventoryPetsPage = ({ active, templates }: InventoryPageContext
     const selectedPetId = useInventoryStore(x => x.petSelectedId);
     const unseenPetIds = useInventoryUnseenIds(UnseenItemCategory.PET);
     const petsAllowed = useRoomStore(x => x.allowPets);
+    // `roomSession.roomId`: the room the user is in, none outside one.
+    const currentRoomId = useRoomStore(x => x.room?.roomId);
+    const retirementPrice = useInventoryStore(x => x.petRetirementPrice);
+    const retirementsPending = useInventoryStore(x => x.petRetirementsPending);
     const isRoomOwner = useIsRoomOwner();
     const { selectPet } = useInventoryPetsActions();
     const [ typeFilter, setTypeFilter ] = useState(FILTER_ALL);
@@ -164,8 +178,15 @@ export const useInventoryPetsPage = ({ active, templates }: InventoryPageContext
             })
         : [];
 
-    // `updatePreview`: the room's owner is told nothing, anyone else whether pets are welcome.
-    const previewInfo = isRoomOwner ? '' : t(petsAllowed ? 'inventory.pets.allowed' : 'inventory.pets.forbidden');
+    // `updatePreview`: where the pet is. A room the list gave no name for is this room (the model's
+    // own word for a pet the session has) or a bare number.
+    const petRoom = selectedPet?.room ?? null;
+    const inCurrentRoom = !!petRoom && (petRoom.id === currentRoomId);
+    const previewInfo = !petRoom
+        ? t('inventory.pets.ininventory', 'In inventory')
+        : (petRoom.name || (inCurrentRoom ? t('inventory.pets.inroom', 'In this room') : `Room #${petRoom.id}`));
+    // `preview_image`'s own size in the layout: the bitmap `updatePreview` draws the picture into.
+    const previewImage = findInventoryElement(templates, page('preview_image'));
 
     return {
         state: inventoryPageState(listInitialized, pets.length),
@@ -205,21 +226,36 @@ export const useInventoryPetsPage = ({ active, templates }: InventoryPageContext
 
             [page('preview_text')]: { caption: selectedPet?.name ?? '' },
             [page('preview_image')]: {
-                children: selectedPet && (
+                children: selectedPet && previewImage && (
                     <InventoryPetImage
                         key={selectedPet.id}
                         pet={selectedPet}
                         direction={(selectedPet.figureData.typeId === PetType.MONSTERPLANT) ? MONSTERPLANT_DIRECTION : PREVIEW_DIRECTION}
-                        width={PREVIEW_WIDTH}
-                        height={PREVIEW_HEIGHT}
+                        width={previewImage.width}
+                        height={previewImage.height}
+                        fit
                     />
                 ),
             },
             [page('preview_description')]: { caption: selectedPet ? typeLabel(selectedPet.figureData.typeId) : '' },
-            [page('preview_info')]: { caption: previewInfo },
+            [page('preview_info')]: { visible: !!selectedPet, caption: previewInfo },
             [page('place_button')]: {
-                disabled: !(selectedPet && (isRoomOwner || petsAllowed)),
-                onPointerTap: () => selectedPet && placeInventoryPetToRoom(send, selectedPet.id),
+                visible: !!selectedPet && !inCurrentRoom,
+                caption: petRoom ? t('inventory.pets.gotopet', 'Go to pet') : t('inventory.pets.placetoroom', 'Place to room'),
+                disabled: !(selectedPet && (petRoom || isRoomOwner || petsAllowed)),
+                // `startPlacingHandler2`: to the pet's room, or the pet into this one.
+                onPointerTap: () => {
+                    if (!selectedPet) return;
+
+                    if (selectedPet.room) goToInventoryPetRoom(send, selectedPet.id);
+                    else placeInventoryPetToRoom(send, selectedPet.id);
+                },
+            },
+            [page('retire_pet_button')]: {
+                // `PetsModel.unk_20f9e2`.
+                visible: canRetireInventoryPet(selectedPet, retirementPrice, retirementsPending),
+                caption: t('inventory.pets.sendtoholiday.button', 'Send to retirement'),
+                onPointerTap: () => selectedPet && askToRetireInventoryPet(send, selectedPet.id),
             },
         },
     };

@@ -22,7 +22,9 @@ import { arrangeInfostandButtons } from './infostandButtons';
  * hidden once grown - `updateStateWidget`), `setLevelText` / `updatePetRespect` hiding the level
  * and respect for a monsterplant, `setSpecialSkillLevel` showing the skill text and
  * `pet_skill_level_<getSkillLevelIndex>` only for pet type 15 under `pet.enhancements.enabled`,
- * `setRarityLevel` the rarity line for types 16 and 26, and `showButton` each command's region.
+ * `setRarityLevel` the rarity line for types 16 and 26, and `showButton` each command's region -
+ * build 116's `rename` among them, for the pet's owner unless it is a monsterplant that can be
+ * revived, its button captioned `infostand.pet.rename.title` in code.
  * The bars (`createPercentageBar`), the picture (`set image`), the countdown (`CountdownWidget`,
  * never `countdown:running` in this layout, so it shows the seconds it was given) and the rarity
  * plaque (`RarityItemPreviewOverlayWidget`'s `rarity_item_overlay_preview_xml`) go into their
@@ -68,6 +70,8 @@ export interface InfostandPetViewProps {
     /** `btn_move` / `btn_rotate`: `RWFAM_MOVE` / `RWFUAM_ROTATE` on the pet's room object. */
     onMove: () => void;
     onRotate: () => void;
+    /** `btn_rename` (build 116): `InfoStandWidget.unk_75caf8` - the rename dialog on this pet. */
+    onRename: () => void;
     onClose: () => void;
 }
 
@@ -85,7 +89,7 @@ const AVATAR_IMAGE_WIDTH = 80;
 const AVATAR_IMAGE_HEIGHT = 83;
 
 /** `button_list`'s `CMD_BUTTON_REGION`s in child order - `arrangeButtons`' order - each holding `btn_<name>`. */
-const BUTTON_REGIONS = [ 'pick', 'train', 'buy_food', 'petrespect', 'pettreat', 'kick', 'rotate', 'move' ] as const;
+const BUTTON_REGIONS = [ 'pick', 'train', 'buy_food', 'petrespect', 'pettreat', 'kick', 'rotate', 'move', 'rename' ] as const;
 
 type ButtonRegion = typeof BUTTON_REGIONS[number];
 
@@ -109,7 +113,7 @@ const formatSeconds = (value: number) => {
     return `${hours}:${twoDigits(minutes)}:${twoDigits(seconds)}`;
 };
 
-export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isOwnPet, canRemovePet, canMoveAndRotate, onRespect, onPickUp, onBuyFood, onTrain, onTreat, onMove, onRotate, onClose }: InfostandPetViewProps) => {
+export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isOwnPet, canRemovePet, canMoveAndRotate, onRespect, onPickUp, onBuyFood, onTrain, onTreat, onMove, onRotate, onRename, onClose }: InfostandPetViewProps) => {
     const t = useTranslation();
     const { texture: petTexture } = useChatPetFace(figure, posture, { scale: RoomGeometryScaleType.ZoomedIn, direction: 2 });
     // `InfoStandPetView.setSpecialSkillLevel`: `getBoolean("pet.enhancements.enabled")`.
@@ -133,8 +137,10 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
                 kick: !isMonsterplant && canRemovePet,
                 rotate: isMonsterplant && canMoveAndRotate,
                 move: isMonsterplant && canMoveAndRotate,
+                // Build 116: `showButton("rename", isOwnPet && (type != 16 || !canRevive))`.
+                rename: isOwnPet && (!isMonsterplant || !info.canRevive),
             }
-        : { pick: false, train: false, buy_food: false, petrespect: false, pettreat: false, kick: false, rotate: false, move: false };
+        : { pick: false, train: false, buy_food: false, petrespect: false, pettreat: false, kick: false, rotate: false, move: false, rename: false };
 
     const bindings: TemplateBindings = {
         '#close': { onPointerTap: onClose },
@@ -162,6 +168,8 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
         btn_pettreat: { onPointerTap: onTreat },
         btn_move: { onPointerTap: onMove },
         btn_rotate: { onPointerTap: onRotate },
+        // Build 116's `createWindow`: the caption is set in code, the layout's button has none.
+        btn_rename: { onPointerTap: onRename, caption: t('infostand.pet.rename.title', 'Rename pet') },
     };
 
     for (const region of BUTTON_REGIONS) bindings[`button_list/${region}`] = { visible: shownButtons[region] };

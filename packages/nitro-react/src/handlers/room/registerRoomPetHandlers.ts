@@ -1,7 +1,7 @@
 import { RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
-import { ConfirmBreedingRequestEventMessage, ConfirmBreedingResultEventMessage, GoToBreedingNestFailureEventMessage, IPetFigureData, NestBreedingSuccessEventMessage, PetBreedingEventMessage, PetBreedingResultEventMessage, PetCommandsMessage, PetExperienceMessage, PetFigureUpdateMessage, PetInfoMessage, PetLevelUpdateMessage, PetPlacingErrorMessage, PetStatusUpdateMessage } from '@nitrodevco/nitro-packets';
+import { ConfirmBreedingRequestEventMessage, ConfirmBreedingResultEventMessage, GoToBreedingNestFailureEventMessage, IPetFigureData, NestBreedingSuccessEventMessage, PetBreedingEventMessage, PetBreedingResultEventMessage, PetCommandsMessage, PetExperienceMessage, PetFigureUpdateMessage, PetInfoMessage, PetLevelUpdateMessage, PetPlacingErrorMessage, PetRenameResultMessage, PetStatusUpdateMessage } from '@nitrodevco/nitro-packets';
 
-import { removeBreedingPetsWaitingConfirmationAlert } from '#base/commands';
+import { onPetRenameResult, removeBreedingPetsWaitingConfirmationAlert } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { getRoom, roomStore } from '#base/context/room';
 import { systemStore } from '#base/context/system';
@@ -45,9 +45,10 @@ const petFigureString = (data: IPetFigureData) => [ data.typeId, data.paletteId,
  * What the server says about the pets in the room - `RoomUsersHandler`'s pet half, and the
  * breeding events `AvatarInfoWidgetHandler` and the inventory turned into dialogs. The full
  * picture of a pet only arrives when it is asked about; everything after that is a patch on it,
- * so a pet nobody has looked at is left alone.
+ * so a pet nobody has looked at is left alone. The answer to a rename is the infostand's rename
+ * dialog's own listener in Habbo's build 116 (`UnknownClass_1e4f20`).
  */
-export const registerRoomPetHandlers = ({ subscribe }: WebSocketConnection) => {
+export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { setPetInfo, updatePetInfo, setPetCommands, updateUserPartial, setPlantBreeding, closePlantBreeding, setNestBreeding, setNestBreedingNameRejected, setBreedingResult, setNestBreedingSuccess } = roomStore.getState();
 
     const alert = (titleKey: string, messageKey: string) => {
@@ -73,6 +74,8 @@ export const registerRoomPetHandlers = ({ subscribe }: WebSocketConnection) => {
         on(PetInfoMessage, (data) => {
             setPetInfo(data);
         }),
+
+        on(PetRenameResultMessage, data => onPetRenameResult(send, data.petId, data.success)),
 
         // Only the commands it has learned are worth offering; the rest are what it could learn.
         on(PetCommandsMessage, (data) => {

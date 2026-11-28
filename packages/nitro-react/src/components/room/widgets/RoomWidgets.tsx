@@ -16,6 +16,7 @@ import { RoomBreedingResultWidget } from './pets/RoomBreedingResultWidget';
 import { RoomNestBreedingSuccessWidget } from './pets/RoomNestBreedingSuccessWidget';
 import { RoomNestBreedingWidget } from './pets/RoomNestBreedingWidget';
 import { RoomPetBreedMenuWidget } from './pets/RoomPetBreedMenuWidget';
+import { RoomPetRenameWidget } from './pets/RoomPetRenameWidget';
 import { RoomPlantBreedingWidget } from './pets/RoomPlantBreedingWidget';
 import { RoomPollWidget } from './poll/RoomPollWidget';
 import { RoomQuizWidget } from './quiz/RoomQuizWidget';
@@ -61,6 +62,7 @@ export const RoomWidgets = () => {
             <RoomNestBreedingWidget />
             <RoomBreedingResultWidget />
             <RoomNestBreedingSuccessWidget />
+            <RoomPetRenameWidget />
             <RoomAdWidget />
             <RoomUserChooserWidget />
             <RoomFurniChooserWidget />

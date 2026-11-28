@@ -88,18 +88,23 @@ layout are drawn with nothing behind them until their feature is ported.
 Ported from it: the marketplace offer row's own layout (`marketplace_offer_row`), "Click through
 avatars" in the other settings (`collapse_avatar_actions`, kept in the browser's storage), and the
 graphics block's move to the sound settings, where the theme chooser now is, the hex colour
-inputs of the room dimmer and the background toner, and the dimmer's "keep furniture lights
+inputs of the room dimmer and the background toner, the furni inventory's sort menu (`sort.options`), and the dimmer's "keep furniture lights
 unchanged" (`room_dimmer_lights`, the first of the hello's features - see
-[packets](packets.md#layouts-a-client-asks-for)).
+[packets](packets.md#layouts-a-client-asks-for)). Of the pets: the pet infostand's `rename` button
+and its dialog on `name_configuration` (`RenamePetComposer` / `PetRenameResultMessage`); the
+inventory's pets page as `inventory` now lays it out - where each pet is (`PetData`'s room, for a
+session that announced `pet_inventory_locations`), "Go to pet" for one in another room, the
+preview scaled down to its box - and its `retire_pet_button` (`GetPetRetirementPriceComposer`,
+`RetirePetComposer` and their answers). The pet packets are the port's own headers (7700-7702), which
+only a server that has them answers: without the price the retire button never shows.
 
 | Feature | What the build adds | Layouts |
 |---|---|---|
 | Emerald and private marketplace | Offers priced in emeralds (offer type 5 with a product code in `MarketPlaceOffersParser`), an offer source filter (all, collectibles, furni) that `GetMarketplaceOffersMessageComposer` sends, seven more fields in `MarketplaceConfigurationParser`, a recipient for a private offer, and the `marketplace_private` catalogue page with its `marketPlacePrivateWidget`. | `marketplace_search_simple`, `marketplace_search_advanced`, `make_marketplace_offer`, `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers` |
-| Inventory by room | A `furni_by_room` tab listing the rooms that hold the player's furni, with search, an ownership filter, visit and pick up; a `sort.options` menu on the furni page; the room each pet is in (`PetData`) and a `retire_pet_button`. | `inventory` |
+| Inventory by room | A `furni_by_room` tab listing the rooms that hold the player's furni, with search, an ownership filter, visit and pick up. | `inventory` |
 | Worn collectibles | A collectibles block on `UsersMessageParser` and `UserChangeMessageParser`, shown in the user infostand's `worn_collectibles`. `UserUpdateMessageParser` also reads one more integer. | `user_view` |
 | Friends-only rooms | Door mode 7 (`roomsettings.access_rights.friends`), the `doormode_friends` radio button. | `ros_room_settings` |
 | Paid name change | The avatar editor's paid name change and the profile's `change_own_name` link. | `avatar_editor_paid_name_change`, `new_extended_profile` |
-| Pet rename | The pet infostand's `rename` button. | `pet_view` |
 | Teleport relink and the furni area menu | The furni infostand's `relink` button and its window; an area menu for selected furni. | `furni_view`, `teleport_relink`, `furni_area_menu` |
 | Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
 | Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |

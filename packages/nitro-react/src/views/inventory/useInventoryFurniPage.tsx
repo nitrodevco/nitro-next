@@ -62,6 +62,7 @@ import {
 import { useWebSocketContext } from '#base/context/communication';
 import {
     canOfferInventoryFurniToWiredTrade,
+    compareInventoryFurniGroups,
     getInventoryFurniRecyclableCount,
     getInventoryFurniSecondsToExpiration,
     getInventoryFurniSelectedItem,
@@ -72,6 +73,7 @@ import {
     getStuffDataChestName,
     INVENTORY_FURNI_CATEGORY_POSTER,
     INVENTORY_FURNI_MAIN_FILTERS,
+    INVENTORY_FURNI_SORTS,
     INVENTORY_RECYCLER_STATE_ACTIVE,
     InventoryFurniGroup,
     isInventoryFurniGroupWallItem,
@@ -139,6 +141,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     const filterMain = useInventoryStore(x => x.furniFilterMain);
     const filterType = useInventoryStore(x => x.furniFilterType);
     const filterText = useInventoryStore(x => x.furniFilterText);
+    const sort = useInventoryStore(x => x.furniSort);
     const userTradeActive = useInventoryStore(x => x.tradingActive);
     // `HabboInventory.canUserOfferToTrade`: a wired trade always may; a user trade as `TradingOpen` told the own side.
     const ownUserCanTrade = useInventoryStore(x => x.tradingOwnUser.canTrade);
@@ -157,7 +160,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     const rentWarningSeconds = useConfigValue<number>('purchase.rent.warning_duration_seconds') ?? DEFAULT_RENT_WARNING_SECONDS;
     // `FurniModel.isPrivateRoom`: every room session is a private room.
     const inRoom = !!useRoom();
-    const { selectFurniGroup, setFurniSelectedItemIndex, setFurniFilterMain, setFurniFilterType, setFurniFilterText } = useInventoryFurniActions();
+    const { selectFurniGroup, setFurniSelectedItemIndex, setFurniFilterMain, setFurniFilterType, setFurniFilterText, setFurniSort } = useInventoryFurniActions();
     // The `filter` box's caption, which the grid takes on Enter; a reset of the filters empties it.
     const [ filterCaption, setFilterCaption ] = useState(filterText);
     const [ appliedText, setAppliedText ] = useState(filterText);
@@ -231,8 +234,18 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         return !isNft && canOfferInventoryFurniToWiredTrade(requirement, group, getFurniData(group)?.className ?? '');
     });
 
+    // `FurniGridView.update` (build 116): the passed groups in the order `sort.options` names; a wired
+    // trade's grid keeps the model's order (`setFilterByWired`).
+    const shownGroups = ((sort === 'classic') || wiredTradeRunning)
+        ? passedGroups
+        : [ ...passedGroups ].sort((a, b) => compareInventoryFurniGroups(
+                sort,
+                { hasUnseenItems: a.hasUnseenItems, sequence: a.id, itemCount: a.items.length, name: getGroupTexts(a).name },
+                { hasUnseenItems: b.hasUnseenItems, sequence: b.id, itemCount: b.items.length, name: getGroupTexts(b).name },
+            ));
+
     // `changeToPage`: the page kept within the pages there are.
-    const { pageCount, shownPage, pageItems: pageGroups } = inventoryGridPage(passedGroups, currentPage);
+    const { pageCount, shownPage, pageItems: pageGroups } = inventoryGridPage(shownGroups, currentPage);
 
     const selectedGroup = groups.find(group => group.id === selectedGroupId);
     const selectedItem = selectedGroup ? peekInventoryFurni(selectedGroup) : undefined;
@@ -393,6 +406,13 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 options: getInventoryFurniTypeFilters(filterMain).map(id => t(`inventory.furni.filter.type.${id}`)),
                 selection: Math.max(0, getInventoryFurniTypeFilters(filterMain).indexOf(filterType)),
                 onSelect: index => setFurniFilterType(getInventoryFurniTypeFilters(filterMain)[index]),
+            },
+
+            // `populateFilterOptions` (build 116): `inventory.sort.<id>`, with that build's English where the hotel has no text.
+            [page('sort.options')]: {
+                options: INVENTORY_FURNI_SORTS.map(([ id, text ]) => t(`inventory.sort.${id}`, text)),
+                selection: Math.max(0, INVENTORY_FURNI_SORTS.findIndex(([ id ]) => id === sort)),
+                onSelect: index => setFurniSort(INVENTORY_FURNI_SORTS[index][0]),
             },
 
             [page('item_grid')]: { items: thumbs },

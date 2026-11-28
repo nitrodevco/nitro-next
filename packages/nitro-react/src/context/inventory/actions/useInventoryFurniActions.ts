@@ -16,6 +16,7 @@ const actions = {
     setFurniFilterMain: state.setFurniFilterMain,
     setFurniFilterType: state.setFurniFilterType,
     setFurniFilterText: state.setFurniFilterText,
+    setFurniSort: state.setFurniSort,
     resetFurniFilters: state.resetFurniFilters,
 };
 

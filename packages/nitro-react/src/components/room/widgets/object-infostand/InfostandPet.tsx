@@ -1,12 +1,13 @@
-import { ISimpleRoomObjectData, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectOperationType } from '@nitrodevco/nitro-api';
+import { ISimpleRoomObjectData, PetType, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectOperationType } from '@nitrodevco/nitro-api';
 import { GetPetInfoComposer, PetSelectedComposer, RemovePetFromFlatComposer, RespectPetComposer } from '@nitrodevco/nitro-packets';
 import { useEffect } from 'react';
 
 import { useWebSocketContext } from '#base/context/communication';
-import { useIsRoomOwner, useOwnControllerLevel, useRoomPetInfo, useRoomPlayTestMode, useRoomUserByObjectId } from '#base/context/room';
+import { useIsRoomOwner, useOwnControllerLevel, useRoomPetInfo, useRoomPetsActions, useRoomPlayTestMode, useRoomUserByObjectId } from '#base/context/room';
 import { useConfigBoolean, useWindowActions } from '#base/context/system';
 import { useOwnIsAnyRoomController, useOwnUserId, useUserActions, useUserStore } from '#base/context/user';
 import { useRoomObjectModify } from '#base/hooks';
+import { petTypeFromFigure } from '#base/utils';
 import { InfostandPetView } from '#base/views/room-widgets/object-infostand/InfostandPetView';
 
 /** `InfoStandWidget.UPDATE_INTERVAL_MS`. */
@@ -23,6 +24,10 @@ const UPDATE_INTERVAL_MS = 3000;
  * rights. `InfoStandPetView.update` lets a monsterplant be moved and rotated outside play test
  * mode by anyone with rights, its owner or any room controller. The buttons' actions are
  * `InfoStandWidgetHandler.processWidgetMessage`'s.
+ *
+ * Build 116's `rename` button opens the rename dialog on the pet (`InfoStandWidget.unk_75caf8`: an
+ * own pet, not a monsterplant that can be revived, and no dialog open already), which
+ * `RoomPetRenameWidget` draws; `InfoStandWidget.close` takes the dialog down with the panel.
  */
 export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomObjectData; onClose: () => void }) => {
     const { objectId } = objectData;
@@ -40,6 +45,7 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
     const { decreasePetRespects } = useUserActions();
     const { showWindow } = useWindowActions();
     const { modifyRoomObject } = useRoomObjectModify();
+    const { openPetRename, closePetRename } = useRoomPetsActions();
     const petSelectEnabled = useConfigBoolean('petSelect.enabled');
     const { send } = useWebSocketContext();
 
@@ -62,6 +68,9 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
 
         return () => clearInterval(interval);
     }, [ petId, hasInfo, send ]);
+
+    // `InfoStandWidget.close`: the rename dialog goes with the panel it was opened from.
+    useEffect(() => closePetRename, [ petId, closePetRename ]);
 
     if (!userData) return null;
 
@@ -92,6 +101,11 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
             onTreat={() => send(new RespectPetComposer({ petId }))}
             onMove={() => modifyRoomObject(objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_MOVE)}
             onRotate={() => modifyRoomObject(objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_ROTATE_POSITIVE)}
+            onRename={() => {
+                if (!info || !isOwnPet || ((petTypeFromFigure(userData.figure) === PetType.MONSTERPLANT) && info.canRevive)) return;
+
+                openPetRename(petId, info.name);
+            }}
             onClose={onClose}
         />
     );

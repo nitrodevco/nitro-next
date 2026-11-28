@@ -1000,6 +1000,10 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 alwaysShowSelection={flashBool(element.vars.always_show_selection) || undefined}
                 // Focus the code gives or takes (`ITextFieldWindow.focus()`); left alone, the user's.
                 focused={binding?.focused}
+                // A range the code selects (`ITextFieldWindow.setSelection`), once per request.
+                selectionAfterChange={binding?.selectRange?.begin}
+                selectionEndAfterChange={binding?.selectRange?.end}
+                selectionRequestId={binding?.selectRange?.request}
                 // A disabled field (`Util.disableSection`) shows its text and takes no typing.
                 editable={binding?.disabled ? false : undefined}
                 textStyle={templateTextStyle(element)}

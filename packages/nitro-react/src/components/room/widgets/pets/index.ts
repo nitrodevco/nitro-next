@@ -3,4 +3,5 @@ export * from './RoomBreedingResultWidget';
 export * from './RoomNestBreedingSuccessWidget';
 export * from './RoomNestBreedingWidget';
 export * from './RoomPetBreedMenuWidget';
+export * from './RoomPetRenameWidget';
 export * from './RoomPlantBreedingWidget';

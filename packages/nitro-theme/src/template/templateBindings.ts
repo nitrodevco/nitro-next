@@ -165,6 +165,12 @@ export interface TemplateBinding {
      * the user's own when left undefined - so code that sets it follows `onFocus` / `onBlur`.
      */
     focused?: boolean;
+    /**
+     * An input's `ITextFieldWindow.setSelection(begin, end)`: the range selected, once for each new
+     * `request` - code that selects a field's text as it opens its window (the pet rename dialog's
+     * `name_input`, preselected with the pet's name).
+     */
+    selectRange?: { begin: number; end: number; request: number };
     /** An input's `ITextFieldWindow.restrict`: the characters it takes (`'0-9'`). */
     restrict?: string;
     /** An input's `ITextFieldWindow.maxChars`, over the layout's `max_chars`; 0 for no limit. */
@@ -644,6 +650,7 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.maxChars === b.maxChars
         && a.backgroundColor === b.backgroundColor
         && a.focused === b.focused
+        && a.selectRange?.request === b.selectRange?.request
         && a.etchingColor === b.etchingColor
         && a.etchingPosition === b.etchingPosition
         && a.selection === b.selection
