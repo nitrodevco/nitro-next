@@ -20,8 +20,8 @@ Each feature so far went the same way, and the remaining ones should:
    with its header, and the behaviour the client shows. Both repositories are then written from it.
 3. **Headers.** A packet build 116 adds gets an id from the block the port and Turbo share for
    newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
-   far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room). Earlier blocks:
-   7200, 7500, 7550, 7600.
+   far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room), 7730-7732 (paid
+   name change). Earlier blocks: 7200, 7500, 7550, 7600.
 4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
    feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
    `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give
@@ -54,6 +54,7 @@ names the running server honours.
 | Worn collectibles | `avatar_collectibles` | `a4ad1eeb2` | `94f22d61` |
 | Teleport relink | - | `a4ad1eeb2` | `94f22d61` |
 | Inventory by room (the `furni_by_room` tab) | - | `de679864d` | `5f17af28` |
+| Paid name change, and the profile's change name link | `paid_name_change` | `5b76193b1` | `27e18dd3` |
 
 Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
 checked in the client with data put into their stores; the server side by Turbo's own tests.
@@ -86,6 +87,19 @@ Known shortfalls in what is done:
   for any answer that does not forward. Turbo has no frozen rooms (door mode 6). The rows are
   counted by Turbo from its furniture rows, at most `Turbo:Inventory:FurniByRoomMaxRooms` (500)
   rooms; a room hiding its owner names none unless it is the player's.
+- **Paid name change.** `paid_name_change` changes no layout: it says the client has the window,
+  and a Turbo that has it sends the offer and the reserved names with the user object, which the
+  client never asks for. Announcing it to a server without it is harmless: no offer comes, and the
+  window says changes are unavailable. The window opens with or without an offer (the own
+  profile's `change_own_name`, `avatareditor/namechange`); the avatar editor's link opens it only
+  with one, and shown by `premium.name.change.enabled` alone it does nothing, as build 116's older
+  `AvatarEditorNameChangeView` has no layout in its bundle. The message a window leaves stays for
+  its next opening, as build 116 keeps it. A request the socket could not send is taken as sent.
+  A success sends `InfoRetrieve`, so every `UserObject` listener runs its login requests again, as
+  build 116's own do (the navigator's, the friend list's). `register.name.min_length` and
+  `max_length` (3, 15) are not in `nitro-config.json`. Turbo's side: the price, the wait and the
+  reserved names limit are `Turbo:Players:NameChange`, a ban is the missing `name.change` node, and
+  a player already in a room keeps seeing their furni's old owner name until they enter again.
 - **The user update's extra integer** is read and written under `avatar_collectibles` by
   assumption: nothing in the client says which feature it belongs to.
 - **Unchanged since before this work:** `tools/room-camera-sizing.test.mjs` and
@@ -96,24 +110,6 @@ Known shortfalls in what is done:
 
 The class names are build 116's placeholders under `scripts/habbo-js`; the ids in brackets are that
 build's own header ids, to find the class in its registry.
-
-### Paid name change (`paid_name_change`)
-
-- Controller: `_unmatched/UnknownClass_865deb.js`.
-- Outgoing: `UnknownClass_45552f` (`string name`; 3265), `UnknownClass_c7c8b9` (one value; 308).
-- Incoming: `UnknownMessageEvent_11f9f7` (a list of `int, string`; 1499),
-  `UnknownMessageEvent_a1a1e9` (an offer: five ints, with `credits` and `currency` among them, and a
-  boolean; 2567), `UnknownMessageEvent_bc111b` (`short result`, then a name when bytes remain;
-  3821).
-- Layouts: `habbo-avatar-editor-com/avatar_editor_paid_name_change`, and the `change_own_name`
-  link `new_extended_profile` gained (`ExtendedProfileWindowCtrl`), which is drawn captionless
-  today.
-- The feature name changes no layout: `paid_name_change` appears only in the hello's list
-  (`UnknownMessageComposer_cb7170`), and no parser reads it. The client never asks for the offer
-  (`a1a1e9`) or the reserved names (`11f9f7`): the server pushes them, so the name says the client
-  has the window to push them to. On success the client sends `UnknownMessageComposer_3053d7` (no
-  values; 977) and asks for its own extended profile. The port already has the free name change
-  (`NameChangeView`, `nameChangeCommands.ts`).
 
 ### Emerald and private marketplace (`private_marketplace_offers`)
 
