@@ -7,7 +7,7 @@
  * the alert.
  */
 import { BinaryReader, BinaryWriter, Byte, ClientDeviceCategoryEnum, ClientPlatformEnum, EvaWireDataWrapper, IMessageDataWrapper, IncomingPacketConstructor, IOutgoingPacket, NitroLogger, Short } from '@nitrodevco/nitro-api';
-import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PingMessage, PongComposer, SSOTicketComposer } from '@nitrodevco/nitro-packets';
+import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PingMessage, PongComposer, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
 import { GetTickerTime } from '@nitrodevco/nitro-renderer';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -45,6 +45,8 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
     const { outgoingByHeader, outgoingHeaderByComposerName, registerOutgoing, unregisterOutgoing, registerManyOutgoing } = useCommunicationOutgoing();
     const socketUrl = useConfigValue<string>('socket.url') ?? '';
     const production = useConfigValue<string>('production.version') ?? '';
+    // The newer packet layouts the hotel's server honours (`ClientCapabilities.ts`); none for a server of the plain revision.
+    const configuredCapabilities = useConfigValue<string[]>('client.capabilities');
     const ws = useRef<WebSocket | undefined>(undefined);
     const wsBuffer = useRef<ArrayBuffer>(new ArrayBuffer(0));
     const listeners = useRef<Map<IncomingPacketConstructor<object>, Array<(data: object) => void>>>(new Map());
@@ -83,6 +85,7 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
                     platform: 'WEB',
                     clientPlatform: ClientPlatformEnum.Unknown,
                     deviceCategory: ClientDeviceCategoryEnum.Unknown,
+                    capabilities: setClientCapabilities(Array.isArray(configuredCapabilities) ? configuredCapabilities : []),
                 }));
 
                 trackLoginStep('client.init.handshake.ok');

@@ -1,0 +1,39 @@
+/**
+ * The features a client names in its hello, from Habbo's build 116 on
+ * (`ClientHelloMessageComposer`'s trailing list): the server sends a packet in its newer layout only
+ * to a client that said it reads it. A server of an older revision never looks at the list and
+ * keeps the older layouts, so the port announces - and reads by - only what the hotel's
+ * configuration says its server honours (`client.capabilities`), and of those only what it has
+ * ported.
+ */
+export const ClientCapability = {
+    AvatarCollectibles: 'avatar_collectibles',
+    PaidNameChange: 'paid_name_change',
+    PetInventoryLocations: 'pet_inventory_locations',
+    PrivateMarketplaceOffers: 'private_marketplace_offers',
+    RoomDimmerLights: 'room_dimmer_lights',
+} as const;
+
+export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCapability];
+
+/** The features whose packet layouts the port reads and writes. Add a name with its parsers, never before. */
+const PORTED: ReadonlySet<string> = new Set<string>([
+    ClientCapability.RoomDimmerLights,
+]);
+
+let announced: ReadonlySet<string> = new Set<string>();
+
+/**
+ * Keeps the features this session announces: the configured ones the port has, in the order given.
+ * Call it before the hello goes out; the parsers read by it from then on.
+ */
+export const setClientCapabilities = (names: readonly string[]): string[] => {
+    const kept = names.filter((name, index) => PORTED.has(name) && (names.indexOf(name) === index));
+
+    announced = new Set(kept);
+
+    return kept;
+};
+
+/** Whether the hello announced `name`, so the server sends that feature's packets in the newer layout. */
+export const hasClientCapability = (name: ClientCapabilityName): boolean => announced.has(name);

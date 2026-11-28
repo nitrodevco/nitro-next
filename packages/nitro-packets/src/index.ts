@@ -1,3 +1,4 @@
+export * from './ClientCapabilities';
 export * from './GetIncomingPackets';
 export * from './GetOutgoingPackets';
 export * from './incoming/Advertisement/InterstitialMessage';

@@ -18,9 +18,13 @@ export interface RoomColorLayerOptions {
     createTransitioner: () => ColorTransitioner;
     /** After every redraw, with whether the layer shows. */
     onRedraw?: (visible: boolean) => void;
+    /** What the layer is filled with for the colour its fade is at; `undefined` hides it. The colour itself by default. */
+    display?: (color: number) => number | undefined;
+    /** After every step of the fade, with the colour it is at. */
+    onColor?: (color: number) => void;
 }
 
-export const createRoomColorLayer = ({ label, atBack, blendMode, neutral, createTransitioner, onRedraw }: RoomColorLayerOptions) => {
+export const createRoomColorLayer = ({ label, atBack, blendMode, neutral, createTransitioner, onRedraw, display, onColor }: RoomColorLayerOptions) => {
     let layer: Graphics | undefined = undefined;
     let transitioner: ColorTransitioner | undefined = undefined;
     let color = neutral;
@@ -29,10 +33,11 @@ export const createRoomColorLayer = ({ label, atBack, blendMode, neutral, create
         if (!layer) return;
 
         const { width, height } = GetRenderer().screen;
-        const visible = (color !== neutral);
+        const shown = display ? display(color) : color;
+        const visible = (color !== neutral) && (shown !== undefined);
 
         layer.clear();
-        layer.rect(0, 0, width, height).fill(color);
+        layer.rect(0, 0, width, height).fill(shown ?? neutral);
         layer.visible = visible;
         onRedraw?.(visible);
     };
@@ -51,6 +56,7 @@ export const createRoomColorLayer = ({ label, atBack, blendMode, neutral, create
 
         color = transitioner.color;
 
+        onColor?.(color);
         redraw();
     };
 
@@ -88,5 +94,5 @@ export const createRoomColorLayer = ({ label, atBack, blendMode, neutral, create
         return true;
     };
 
-    return { fadeTo, dispose, getColor: () => color };
+    return { fadeTo, dispose, redraw, getColor: () => color };
 };

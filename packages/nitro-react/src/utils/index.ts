@@ -35,6 +35,7 @@ export * from './getTimer';
 export * from './habbiconAssets';
 export * from './habboTracking';
 export * from './handItems';
+export * from './hexColorText';
 export * from './latencyTracker';
 export * from './localizationData';
 export * from './localizationParameters';

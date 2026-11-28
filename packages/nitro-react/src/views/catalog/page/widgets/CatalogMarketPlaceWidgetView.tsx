@@ -191,8 +191,15 @@ export const CatalogMarketPlaceWidgetView = ({ tags }: CatalogWidgetProps) => {
 
     const isAdvanced = (fields.category === 'search_advanced');
     const searchTemplate = templates?.[catalogTemplateId(isAdvanced ? 'marketplace_search_advanced' : 'marketplace_search_simple')];
-    // The `offer_item` prototype: the layout's own in an embedded container, the attached view's otherwise.
-    const offerItemFrom = tags.includes('EMBEDDED') ? 'offer_item' : (templates && findTemplateChild(templates[catalogTemplateId('marketPlaceWidget')]?.elements ?? [], 'offer_item'));
+    // The `offer_item` prototype. Build 116 keeps it in a layout of its own, which `init` builds
+    // (`marketplace_offer_row` in an embedded container, `marketplace_offer_row_legacy` otherwise);
+    // before that it is the first item of `offer_list`: the layout's own in an embedded container,
+    // the attached view's otherwise.
+    const embedded = tags.includes('EMBEDDED');
+    const offerRowTemplate = templates?.[catalogTemplateId(embedded ? 'marketplace_offer_row' : 'marketplace_offer_row_legacy')];
+    const offerItemFrom = offerRowTemplate
+        ? findTemplateChild(offerRowTemplate.elements, 'offer_item')
+        : (embedded ? 'offer_item' : (templates && findTemplateChild(templates[catalogTemplateId('marketPlaceWidget')]?.elements ?? [], 'offer_item')));
 
     // The search window `selectSearchCategory` builds, as its fields are.
     const searchBindings: TemplateBindings = {

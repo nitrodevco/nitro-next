@@ -12,6 +12,7 @@ WIP does not prove that either PR works on its own.
 | Contract | Nitro side | Turbo side |
 | --- | --- | --- |
 | Protocol revision | `production.version` in the loaded client configuration | Registered `IRevision.Revision`; session selected by `ClientHelloMessageHandler` |
+| Newer packet layouts | `client.capabilities` in the loaded client configuration, announced in the hello ([packets](packets.md#layouts-a-client-asks-for)) | The session's client features, read from the hello; a feature serializer per changed composer |
 | Connection | `socket.url` | `serverOptions:WebSocketServer:listeners` and any configured proxy/TLS endpoint |
 | Authentication | `sso` URL query parameter sent by `SSOTicketComposer` | `SSOTicketMessageHandler` and `AuthenticationService` |
 | Gamedata and assets | Loaded config URLs, asset bundles and furniture definitions | Development hotel's definitions, catalog and room models |

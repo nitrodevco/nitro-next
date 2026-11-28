@@ -9,6 +9,7 @@ export class RoomObjectDimmerStateUpdateEvent extends RoomObjectEvent {
     private _effectId: number;
     private _color: number;
     private _brightness: number;
+    private _keepLights: boolean;
 
     constructor(
         object: IRoomObject,
@@ -17,6 +18,7 @@ export class RoomObjectDimmerStateUpdateEvent extends RoomObjectEvent {
         effectId: number,
         color: number,
         brightness: number,
+        keepLights: boolean = false,
     ) {
         super(RoomObjectDimmerStateUpdateEvent.DIMMER_STATE, object);
 
@@ -25,6 +27,7 @@ export class RoomObjectDimmerStateUpdateEvent extends RoomObjectEvent {
         this._effectId = effectId;
         this._color = color;
         this._brightness = brightness;
+        this._keepLights = keepLights;
     }
 
     public get state(): number {
@@ -45,5 +48,10 @@ export class RoomObjectDimmerStateUpdateEvent extends RoomObjectEvent {
 
     public get brightness(): number {
         return this._brightness;
+    }
+
+    /** Build 116: the dimmer colours the room without its lights. */
+    public get keepLights(): boolean {
+        return this._keepLights;
     }
 }

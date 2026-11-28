@@ -41,6 +41,11 @@ type State = {
     isRoomCameraFollowDisabled: boolean;
     /** `HabboMessenger.getRoomInvitesIgnored` - `AccountPreferences.roomInvitesIgnored`. */
     roomInvitesIgnored: boolean;
+    /**
+     * "Click through avatars", build 116's `habbo.avatarContextMenu.collapsed`: a plain click on a
+     * user goes to what is behind them. Kept in this browser, as that client keeps it, not on the account.
+     */
+    avatarActionsCollapsed: boolean;
     /** `HabboMessenger.getOnlineIndicatorPreference` - `AccountPreferences.onlineIndicatorPreference`: who is told when this user comes online. */
     onlineIndicatorPreference: number;
     /**
@@ -129,6 +134,7 @@ type Actions = {
     setRoomToolsCollapsed: (roomToolsCollapsed: boolean) => void;
     setRoomCameraFollowDisabled: (isRoomCameraFollowDisabled: boolean) => void;
     setRoomInvitesIgnored: (roomInvitesIgnored: boolean) => void;
+    setAvatarActionsCollapsed: (avatarActionsCollapsed: boolean) => void;
     setOnlineIndicatorPreference: (onlineIndicatorPreference: number) => void;
     setDiscordPreferences: (discordPreferences: DiscordPreferencesMessageType) => void;
     /** Flips one bit and hands back the whole word, so the caller can send it on. */
@@ -142,6 +148,17 @@ type Actions = {
     decreaseBuildersClubSecondsLeft: (seconds: number) => void;
     /** `SessionDataManager.onMysteryBoxKeys`: both colours at once, as `MysteryBoxKeysUpdateEvent` carries them. */
     setMysteryBoxKeys: (mysteryBoxColor: string, mysteryKeyColor: string) => void;
+};
+
+/** The storage key Habbo's JavaScript client keeps the switch under. */
+const AVATAR_ACTIONS_COLLAPSED_KEY = 'habbo.avatarContextMenu.collapsed';
+
+const readAvatarActionsCollapsed = (): boolean => {
+    try {
+        return (typeof window !== 'undefined') && (window.localStorage.getItem(AVATAR_ACTIONS_COLLAPSED_KEY) === 'true');
+    } catch {
+        return false;
+    }
 };
 
 const initialState: State = {
@@ -159,6 +176,7 @@ const initialState: State = {
     isAuthenticHabbo: false,
     isRoomCameraFollowDisabled: false,
     roomInvitesIgnored: false,
+    avatarActionsCollapsed: readAvatarActionsCollapsed(),
     onlineIndicatorPreference: 0,
     discordPreferences: null,
     uiFlags: 0,
@@ -198,6 +216,15 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
     setRoomToolsCollapsed: (roomToolsCollapsed: boolean) => set({ roomToolsCollapsed }),
     setRoomCameraFollowDisabled: (isRoomCameraFollowDisabled: boolean) => set({ isRoomCameraFollowDisabled }),
     setRoomInvitesIgnored: (roomInvitesIgnored: boolean) => set({ roomInvitesIgnored }),
+    setAvatarActionsCollapsed: (avatarActionsCollapsed: boolean) => {
+        try {
+            window.localStorage.setItem(AVATAR_ACTIONS_COLLAPSED_KEY, String(avatarActionsCollapsed));
+        } catch {
+            // Without storage the switch lasts for the session, as in that client.
+        }
+
+        set({ avatarActionsCollapsed });
+    },
     setOnlineIndicatorPreference: (onlineIndicatorPreference: number) => set({ onlineIndicatorPreference }),
     setDiscordPreferences: (discordPreferences: DiscordPreferencesMessageType) => set({ discordPreferences }),
     setUiFlag: (flag: UiFlagEnum, on: boolean) => {

@@ -1531,7 +1531,7 @@ export class Room implements IRoom {
         return true;
     }
 
-    public updateRoomObjectRoomColor(color: number, light: number, backgroundOnly: boolean): boolean {
+    public updateRoomObjectRoomColor(color: number, light: number, backgroundOnly: boolean, keepLights: boolean = false): boolean {
         const room = this.getRoomObjectRoom();
 
         if (!room) return false;
@@ -1539,7 +1539,7 @@ export class Room implements IRoom {
         room.processUpdateMessage(new ObjectRoomColorUpdateMessage(ObjectRoomColorUpdateMessage.BACKGROUND_COLOR, color, light, backgroundOnly));
 
         // `RoomEngine.updateObjectRoomColor`: the room view tints itself from this (`RoomUI`'s `REE_ROOM_COLOR`).
-        this.dispatchEvent(new RoomBackgroundColorEvent(this._roomId, color, light, backgroundOnly));
+        this.dispatchEvent(new RoomBackgroundColorEvent(this._roomId, color, light, backgroundOnly, keepLights));
 
         return true;
     }

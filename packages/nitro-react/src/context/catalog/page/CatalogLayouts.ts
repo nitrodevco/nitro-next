@@ -36,6 +36,9 @@ export const CATALOG_LAYOUT_WIDGETS = {
     loyalty_vip_buy: [ W.LOYALTY_VIP_BUY ],
     marketplace: [ W.MARKET_PLACE ],
     marketplace_own_items: [ W.MARKET_PLACE_OWN_ITEMS ],
+    // Build 116's private marketplace page: its one container, `marketPlacePrivateWidget`, is a widget
+    // only that build creates, and the port does not have it yet (docs/feature-gaps.md).
+    marketplace_private: [],
     monkey: [],
     petcustomization: [ W.ITEM_GRID, W.PET_PREVIEW, W.PURCHASE ],
     pets: [ W.PETS, W.ADDON_BADGE_VIEW, W.COLOUR_GRID, W.PURCHASE, W.NEW_PETS, W.COLOUR_GRID, W.PURCHASE, W.ADDON_BADGE_VIEW ],

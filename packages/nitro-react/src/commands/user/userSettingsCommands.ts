@@ -15,6 +15,9 @@ export const setRoomInvitesIgnored = (send: Send, roomInvitesIgnored: boolean) =
     send(new SetIgnoreRoomInvitesComposer({ roomInvitesIgnored }));
 };
 
+/** `collapse_avatar_actions_checkbox` (build 116): kept in the browser's storage, nothing is sent. */
+export const setAvatarActionsCollapsed = (avatarActionsCollapsed: boolean) => userStore.getState().setAvatarActionsCollapsed(avatarActionsCollapsed);
+
 /** `disable_room_camera_follow_checkbox`: `SetRoomCameraPreferencesMessageComposer` + `sessionDataManager.setRoomCameraFollowDisabled`. */
 export const setRoomCameraFollowDisabled = (send: Send, cameraFollowDisabled: boolean) => {
     send(new SetRoomCameraPreferencesComposer({ cameraFollowDisabled }));

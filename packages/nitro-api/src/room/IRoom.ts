@@ -147,7 +147,7 @@ export interface IRoom {
     updateRoomObjectFloorHeight(objectId: number, height: number): boolean;
     updateRoomObjectMask(objectId: number, add?: boolean): boolean;
     updateRoomObjectState(objectId: number, category: RoomObjectCategoryEnum): boolean;
-    updateRoomObjectRoomColor(color: number, light: number, backgroundOnly: boolean): boolean;
+    updateRoomObjectRoomColor(color: number, light: number, backgroundOnly: boolean, keepLights?: boolean): boolean;
     updateAreaHide(furniId: number, on: boolean, rootX: number, rootY: number, width: number, length: number, invert: boolean): boolean;
     addFloorHole(objectId: number): void;
     removeFloorHole(objectId: number): void;

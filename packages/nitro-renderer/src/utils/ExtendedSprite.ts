@@ -64,6 +64,8 @@ export class ExtendedSprite extends Sprite {
     /** The list last given to `setFilters`; Pixi keeps only a frozen copy of it. */
     private _sourceFilters: Filter[] | undefined = undefined;
     private _batchAdditive: boolean = false;
+    private _ownColor: number = 0xFFFFFF;
+    private _roomColor: number = 0xFFFFFF;
 
     /** The source was drawn again (a plane, a pooled render texture): every frame read from it is stale. */
     public static removeHitmap(source: TextureSource): void {
@@ -115,6 +117,33 @@ export class ExtendedSprite extends Sprite {
 
         this._batchAdditive = value;
         this.onViewUpdate();
+    }
+
+    /**
+     * The sprite's own colour under the room canvas's (`RoomSpriteCanvas.setSpriteColor`): the tint
+     * is the two multiplied, channel by channel, as build 116's `ExtendedSprite` does it.
+     */
+    public setColors(ownColor: number, roomColor: number): void {
+        if ((this._ownColor === ownColor) && (this._roomColor === roomColor) && (this.tint === this.multipliedColor)) return;
+
+        this._ownColor = ownColor;
+        this._roomColor = roomColor;
+        this.tint = this.multipliedColor;
+    }
+
+    public get ownColor(): number {
+        return this._ownColor;
+    }
+
+    private get multipliedColor(): number {
+        const own = this._ownColor;
+        const room = this._roomColor;
+
+        if (room === 0xFFFFFF) return own;
+
+        return (Math.round((((own >> 16) & 0xFF) * ((room >> 16) & 0xFF)) / 255) << 16)
+            | (Math.round((((own >> 8) & 0xFF) * ((room >> 8) & 0xFF)) / 255) << 8)
+            | Math.round(((own & 0xFF) * (room & 0xFF)) / 255);
     }
 
     public needsUpdate(geometryUpdateId: number, objectUpdateId: number): boolean {

@@ -1,12 +1,12 @@
-import { IRoomObject, MouseEventType, NitroLogger, RoomBackgroundColorEvent, RoomEngineObjectEvent, RoomObjectBadgeAssetEvent, RoomObjectCategoryEnum, RoomObjectDataRequestEvent, RoomObjectDimmerStateUpdateEvent, RoomObjectEvent, RoomObjectFloorHoleEvent, RoomObjectFurnitureActionEvent, RoomObjectHSLColorEnableEvent, RoomObjectMouseEvent, RoomObjectMoveEvent, RoomObjectRoomAdEvent, RoomObjectStateChangedEvent, RoomObjectUserType, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent, RoomSpriteMouseEvent, RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
+import { IRoomObject, MouseEventType, NitroLogger, RoomBackgroundColorEvent, RoomEngineObjectEvent, RoomObjectBadgeAssetEvent, RoomObjectCategoryEnum, RoomObjectDataRequestEvent, RoomObjectDimmerStateUpdateEvent, RoomObjectEvent, RoomObjectFloorHoleEvent, RoomObjectFurnitureActionEvent, RoomObjectHSLColorEnableEvent, RoomObjectMouseEvent, RoomObjectMoveEvent, RoomObjectOperationType, RoomObjectRoomAdEvent, RoomObjectStateChangedEvent, RoomObjectUserType, RoomObjectUserTypeName, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent, RoomSpriteMouseEvent, RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
 import { RoomDimmerPresetsMessageType } from '@nitrodevco/nitro-packets';
 import { RoomObjectUpdateMessage } from '@nitrodevco/nitro-renderer';
 import { useEffect, useRef } from 'react';
 
 import { useModerationActions } from '#base/context/moderation';
-import { useRoom, useRoomIsPlayingGame, useRoomMouseActions, useRoomUsersActions, useRoomWidget, useRoomWidgetActions } from '#base/context/room';
+import { useRoom, useRoomIsPlayingGame, useRoomMouseActions, useRoomStore, useRoomUsersActions, useRoomWidget, useRoomWidgetActions } from '#base/context/room';
 import { useConfigValue } from '#base/context/system';
-import { useOwnIsAnyRoomController, useOwnUserId } from '#base/context/user';
+import { useOwnIsAnyRoomController, useOwnUserId, useUserStore } from '#base/context/user';
 import { useRoomAdHandler, useRoomBadgeAssetHandler, useRoomEventDispatcher, useRoomEventHandler, useRoomFurnitureActionHandler, useRoomObjectInteraction, useRoomObjectSelect, useRoomWidgetRequestHandler } from '#base/hooks';
 import { handleRoomObjectSoundEvent, isRoomObjectSoundEvent } from '#base/sound';
 import { useLatest } from '#base/theme';
@@ -25,6 +25,8 @@ export const RoomEventHandler = () => {
     const room = useRoom();
     const isAnyRoomController = useOwnIsAnyRoomController();
     const isPlayingGame = useRoomIsPlayingGame();
+    const avatarActionsCollapsed = useUserStore(x => x.avatarActionsCollapsed);
+    const selectedOperation = useRoomStore(x => x.selectedObject?.operation);
     const { getMouseEventId, setMouseEventId } = useRoomMouseActions();
     const { handleRoomObjectMouseEvent } = useRoomEventHandler();
     const { changeItemState } = useRoomObjectInteraction();
@@ -111,7 +113,7 @@ export const RoomEventHandler = () => {
                 // planes only; any other effect the whole room view.
                 if (dimmer.state > 0) activeDimmerIdRef.current = dimmer.objectId;
 
-                if (activeDimmerIdRef.current === dimmer.objectId) room.updateRoomObjectRoomColor(dimmer.color, dimmer.brightness, dimmer.effectId === 2);
+                if (activeDimmerIdRef.current === dimmer.objectId) room.updateRoomObjectRoomColor(dimmer.color, dimmer.brightness, dimmer.effectId === 2, dimmer.keepLights);
 
                 // `DimmerFurniWidget.onDimmerState`: the dialog showing this dimmer follows it on and off.
                 if (dimmerRequest?.data && (dimmerRequest.objectId === dimmer.objectId)) mergeRoomWidgetData<RoomDimmerPresetsMessageType>(RoomObjectWidgetRequestEvent.DIMMER, { isOn: dimmer.state > 0 });
@@ -168,6 +170,18 @@ export const RoomEventHandler = () => {
 
     const handleRoomCanvasMouseEvent = (event: RoomSpriteMouseEvent, object: IRoomObject) => {
         if (!room || !object) return;
+
+        // Build 116's "click through avatars": a plain click on a user is dropped before it claims the
+        // event id, so what is behind them takes it - unless a game is on or an object is being placed or moved.
+        if (
+            (object.type === RoomObjectUserTypeName.User)
+            && ((event.type === MouseEventType.MOUSE_CLICK) || (event.type === MouseEventType.DOUBLE_CLICK))
+            && !event.ctrlKey && !event.altKey && !event.shiftKey
+            && !isPlayingGame
+            && avatarActionsCollapsed
+            && ((selectedOperation ?? RoomObjectOperationType.OBJECT_UNDEFINED) === RoomObjectOperationType.OBJECT_UNDEFINED)
+        )
+            return;
 
         let category = room.getRoomObjectCategoryForType(object.type);
 
@@ -316,8 +330,8 @@ export const RoomEventHandler = () => {
      * view's colorizer goes back to white; any other colour tints the whole view.
      */
     useRoomEventDispatcher<RoomBackgroundColorEvent>(RoomBackgroundColorEvent.ROOM_COLOR, (event) => {
-        if (event.bgOnly) SetRoomViewColor(0xFFFFFF, 0xFF);
-        else SetRoomViewColor(event.color, event.brightness);
+        if (event.bgOnly) SetRoomViewColor(room?.canvas, 0xFFFFFF, 0xFF);
+        else SetRoomViewColor(room?.canvas, event.color, event.brightness, event.keepLights);
     });
 
     // `disposeDesktop` on `REE_DISPOSED`: the colorizer, the toner backdrop and the dimmer followed do not outlive their room.

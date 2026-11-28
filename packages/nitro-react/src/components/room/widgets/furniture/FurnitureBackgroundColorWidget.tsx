@@ -47,6 +47,7 @@ export const FurnitureBackgroundColorWidget = () => {
 
     return (
         <FurnitureBackgroundColorView
+            key={request.objectId}
             hue={current.hue}
             saturation={current.saturation}
             lightness={current.lightness}

@@ -90,6 +90,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _usesExclusionRectangles: boolean = false;
     private _usesMask: boolean = true;
     private _backgroundVisible: boolean = true;
+    private _spriteColor: number = 0xFFFFFF;
     private _compositedByParent: boolean = false;
     private _zDirty: boolean = false;
 
@@ -353,6 +354,32 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             child.batchAdditive = false;
             child.blendMode = 'add';
         }
+    }
+
+    /**
+     * Build 116's room canvas colour (`RoomEngine.setRoomCanvasColor` there): every sprite is
+     * multiplied by it except the lights, which keep their own colour - what a room dimmer set to
+     * "keep furniture lights unchanged" colours the room with, in place of the multiply layer over
+     * the whole view.
+     */
+    public setSpriteColor(color: number): void {
+        if (color === this._spriteColor) return;
+
+        this._spriteColor = color;
+
+        if (!this._display) return;
+
+        for (const child of this._display.children) {
+            if (!(child instanceof ExtendedSprite)) continue;
+
+            // A batched additive sprite carries the normal blend; it is still a light.
+            child.setColors(child.ownColor, this.roomColorFor(child.batchAdditive ? 'add' : child.blendMode));
+        }
+    }
+
+    /** The canvas colour as a sprite of that blend takes it: white for a light (`add`, `screen`). */
+    private roomColorFor(blendMode: ExtendedSprite['blendMode']): number {
+        return ((blendMode === 'add') || (blendMode === 'screen')) ? 0xFFFFFF : this._spriteColor;
     }
 
     /**
@@ -855,7 +882,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
             if (extendedSprite.alpha !== alpha) extendedSprite.alpha = alpha;
 
-            if (extendedSprite.tint !== objectSprite.color) extendedSprite.tint = objectSprite.color;
+            extendedSprite.setColors(objectSprite.color, this.roomColorFor(objectSprite.blendMode));
 
             this.applyBlendMode(extendedSprite, objectSprite.blendMode, objectSprite.filters);
 
@@ -925,7 +952,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         extendedSprite.tag = sprite.tag;
         extendedSprite.alphaTolerance = sprite.alphaTolerance;
         extendedSprite.alpha = sprite.alpha / 255;
-        extendedSprite.tint = sprite.color;
+        extendedSprite.setColors(sprite.color, this.roomColorFor(sprite.blendMode));
         extendedSprite.x = sortableSprite.x;
         extendedSprite.y = sortableSprite.y;
         extendedSprite.offsetX = sprite.offsetX;

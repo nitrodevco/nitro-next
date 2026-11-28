@@ -123,6 +123,8 @@ const DOOR_MODES: { mode: RoomDoorModeEnum; name: string }[] = [
     { mode: RoomDoorModeEnum.Locked, name: 'doormode_doorbell' },
     { mode: RoomDoorModeEnum.Invisible, name: 'doormode_invisible' },
     { mode: RoomDoorModeEnum.Password, name: 'doormode_password' },
+    // Build 116's fifth radio button.
+    { mode: RoomDoorModeEnum.FriendsOnly, name: 'doormode_friends' },
 ];
 
 /** `setTradeModeSelection`: the entries, whose index is the trade mode. */
@@ -350,6 +352,8 @@ export const RoomSettingsView = ({
             selected: doorMode === Number(mode),
             onPointerTap: () => onSelectSetting({ doorMode: mode }),
         } ])),
+        // `populateForm`: the layout's caption is the key itself; a hotel without the text reads "Friends Only".
+        doormode_friends_label: { caption: t('roomsettings.access_rights.friends', 'Friends Only') },
         password_container: {
             visible: doorMode === Number(RoomDoorModeEnum.Password),
             children: [ errorPopup('password', 'password'), errorPopup('passwordConfirm', 'password_confirm') ],

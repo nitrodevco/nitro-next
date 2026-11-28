@@ -61,6 +61,7 @@
     "catalog.vip.gift.promo": "1,3",
     "cfh.faq.url": "",
     "classic.collectibles.hub.enabled": true,
+    "client.capabilities": [],
     "client.minimail.embed.enabled": true,
     "clothing.misc.tab.enabled": true,
     "collectibles.hub.enabled": true,

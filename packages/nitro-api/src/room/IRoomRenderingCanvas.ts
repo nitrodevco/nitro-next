@@ -9,6 +9,11 @@ export interface IRoomRenderingCanvas {
     initialize(width: number, height: number): void;
     setMask(flag: boolean): void;
     setBackgroundVisible(flag: boolean): void;
+    /**
+     * The colour every sprite of the canvas is multiplied by, except the lights (sprites drawn with
+     * the `add` or `screen` blend): a room dimmer that keeps the furniture lights unchanged. White is none.
+     */
+    setSpriteColor(color: number): void;
     /** Whether the canvas paints its black backing (`setBackgroundVisible`). */
     readonly backgroundVisible: boolean;
     /** Not Flash's: a canvas drawn inside another room canvas's room layer leaves the half-size zoom pass to that canvas. */

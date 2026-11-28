@@ -100,8 +100,11 @@ export class FurnitureRoomDimmerLogic extends FurnitureLogic {
                 brightness = 0xff;
             }
 
+            // Build 116: a sixth part, `true` while the dimmer is on and keeps the furniture lights unchanged.
+            const keepLights = (state > 0) && (parts[5]?.toLowerCase() === 'true');
+
             this.handleRoomObjectEvent(
-                new RoomObjectDimmerStateUpdateEvent(this.object, state, presetId, effectId, colorCode, brightness),
+                new RoomObjectDimmerStateUpdateEvent(this.object, state, presetId, effectId, colorCode, brightness, keepLights),
             );
 
             this._roomColorUpdated = true;

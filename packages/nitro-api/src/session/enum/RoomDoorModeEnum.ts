@@ -6,4 +6,6 @@ export enum RoomDoorModeEnum
     Invisible = 3,
     /** The NUX lobby: only ambassadors, real noobs and room controllers may enter. */
     NoobLobby = 4,
+    /** Build 116: only the owner's friends may enter (`roomsettings.access_rights.friends`). 5 and 6 are not door modes the client offers. */
+    FriendsOnly = 7,
 }

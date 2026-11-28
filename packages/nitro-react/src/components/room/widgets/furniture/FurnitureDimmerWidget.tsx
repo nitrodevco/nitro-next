@@ -1,5 +1,5 @@
 import { RoomObjectWidgetRequestEvent } from '@nitrodevco/nitro-api';
-import { RoomDimmerChangeStateComposer, RoomDimmerGetPresetsComposer, RoomDimmerPresetsMessageType, RoomDimmerSavePresetComposer } from '@nitrodevco/nitro-packets';
+import { ClientCapability, hasClientCapability, RoomDimmerChangeStateComposer, RoomDimmerGetPresetsComposer, RoomDimmerPresetsMessageType, RoomDimmerSavePresetComposer } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';
 
 import { useWebSocketContext } from '#base/context/communication';
@@ -9,9 +9,9 @@ import { FurnitureDimmerView } from '#base/views/room-widgets/furniture/Furnitur
 /** `#RRGGBB`, upper case, the shape `RoomSession.sendRoomDimmerSavePresetMessage` puts on the wire. */
 const colorHex = (color: number) => `#${color.toString(16).padStart(6, '0').toUpperCase()}`;
 
-type Mood = { color: number; brightness: number; effectId: number };
+type Mood = { color: number; brightness: number; effectId: number; keepLights: boolean };
 
-const sameMood = (a: Mood, b: Mood) => a.color === b.color && a.brightness === b.brightness && a.effectId === b.effectId;
+const sameMood = (a: Mood, b: Mood) => a.color === b.color && a.brightness === b.brightness && a.effectId === b.effectId && a.keepLights === b.keepLights;
 
 /**
  * The room dimmer. Opening it asks the server for the room's three saved moods; everything the
@@ -70,7 +70,7 @@ export const FurnitureDimmerWidget = () => {
 
     if (!preset) return null;
 
-    const moodOf = (entry: typeof preset): Mood => saved[entry.id] ?? { color: entry.color, brightness: entry.light, effectId: entry.type };
+    const moodOf = (entry: typeof preset): Mood => saved[entry.id] ?? { color: entry.color, brightness: entry.light, effectId: entry.type, keepLights: entry.keepLights };
 
     const current = draft ?? moodOf(preset);
 
@@ -86,6 +86,7 @@ export const FurnitureDimmerWidget = () => {
             colorHex: colorHex(current.color),
             brightness: current.brightness,
             apply,
+            keepLights: current.keepLights,
             objectId,
         }));
     };
@@ -93,7 +94,7 @@ export const FurnitureDimmerWidget = () => {
     /** Lights your own room with the mood being edited, without telling anyone else. */
     const preview = (next: Mood) => {
         setDraft(next);
-        room.updateRoomObjectRoomColor(next.color, next.brightness, next.effectId === 2);
+        room.updateRoomObjectRoomColor(next.color, next.brightness, next.effectId === 2, next.keepLights);
     };
 
     // Flash `DimmerView.onTabClick` stores the mood being left, unapplied, before it shows the next.
@@ -108,21 +109,24 @@ export const FurnitureDimmerWidget = () => {
 
         const mood = moodOf(chosen);
 
-        room.updateRoomObjectRoomColor(mood.color, mood.brightness, mood.effectId === 2);
+        room.updateRoomObjectRoomColor(mood.color, mood.brightness, mood.effectId === 2, mood.keepLights);
     };
 
     return (
         <FurnitureDimmerView
+            key={objectId}
             presets={presetData.presets}
             selectedPresetId={presetId}
             isOn={presetData.isOn}
             color={current.color}
             brightness={current.brightness}
             effectId={current.effectId}
+            keepLights={hasClientCapability(ClientCapability.RoomDimmerLights) ? current.keepLights : undefined}
             onSelectPreset={selectPreset}
             onChangeColor={color => preview({ ...current, color })}
             onChangeBrightness={brightness => preview({ ...current, brightness })}
             onChangeEffect={effectId => preview({ ...current, effectId })}
+            onChangeKeepLights={keepLights => preview({ ...current, keepLights })}
             onApply={() => store(true)}
             onToggle={() => send(new RoomDimmerChangeStateComposer({ objectId }))}
             onClose={() => closeRoomWidget(RoomObjectWidgetRequestEvent.DIMMER)}

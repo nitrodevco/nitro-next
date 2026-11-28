@@ -76,6 +76,34 @@ each fixed widget reads (its Look and widgets tab). Anything else is raw JSON on
 | `achievementcompetition_prizes`, `achievementcompetition_hall_of_fame` | The prizes are the running goal's progress; `GetCommunityGoalHallOfFame` is answered. `ForwardToACompetitionRoom`, the hall of fame's room link, has an empty handler. | Goal prizes are the Community goals tab's prize bands. |
 | `dailyquest`, `habbotalentspromo`, `safetyquizpromo`, and the generic widget's daily quest, concurrent-user and competition elements | `GetDailyQuest`, `GetConcurrentUsersGoalProgress`, `GetConcurrentUsersReward`, `GetIsUserPartOfCompetition`, `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` have empty handlers, so these show nothing past their first state. | Editors for quests, talent tracks, the safety quiz and concurrent-user goals, once those systems exist. |
 
+## Client build 116
+
+What Habbo's JavaScript client added in build 116 (`116_classic-js-0466043546d4`, protocol
+`FLASH34`) that the port does not follow. None of it is in the AS3, so `scripts/habbo-js` is the
+reference, with build 110 at `scripts/prev-110` to diff against. Each needs its packets, and most
+need Turbo to answer them. The layouts are listed in `known.REFERENCE_BUILD_SKEW`; a view draws the
+template Nitro Studio serves, which is this build's, so the new controls that are visible in a
+layout are drawn with nothing behind them until their feature is ported.
+
+Ported from it: the marketplace offer row's own layout (`marketplace_offer_row`), "Click through
+avatars" in the other settings (`collapse_avatar_actions`, kept in the browser's storage), and the
+graphics block's move to the sound settings, where the theme chooser now is, the hex colour
+inputs of the room dimmer and the background toner, and the dimmer's "keep furniture lights
+unchanged" (`room_dimmer_lights`, the first of the hello's features - see
+[packets](packets.md#layouts-a-client-asks-for)).
+
+| Feature | What the build adds | Layouts |
+|---|---|---|
+| Emerald and private marketplace | Offers priced in emeralds (offer type 5 with a product code in `MarketPlaceOffersParser`), an offer source filter (all, collectibles, furni) that `GetMarketplaceOffersMessageComposer` sends, seven more fields in `MarketplaceConfigurationParser`, a recipient for a private offer, and the `marketplace_private` catalogue page with its `marketPlacePrivateWidget`. | `marketplace_search_simple`, `marketplace_search_advanced`, `make_marketplace_offer`, `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers` |
+| Inventory by room | A `furni_by_room` tab listing the rooms that hold the player's furni, with search, an ownership filter, visit and pick up; a `sort.options` menu on the furni page; the room each pet is in (`PetData`) and a `retire_pet_button`. | `inventory` |
+| Worn collectibles | A collectibles block on `UsersMessageParser` and `UserChangeMessageParser`, shown in the user infostand's `worn_collectibles`. `UserUpdateMessageParser` also reads one more integer. | `user_view` |
+| Friends-only rooms | Door mode 7 (`roomsettings.access_rights.friends`), the `doormode_friends` radio button. | `ros_room_settings` |
+| Paid name change | The avatar editor's paid name change and the profile's `change_own_name` link. | `avatar_editor_paid_name_change`, `new_extended_profile` |
+| Pet rename | The pet infostand's `rename` button. | `pet_view` |
+| Teleport relink and the furni area menu | The furni infostand's `relink` button and its window; an area menu for selected furni. | `furni_view`, `teleport_relink`, `furni_area_menu` |
+| Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
+| Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |
+
 ## Views not yet drawn from their Flash template
 
 Every window whose Flash layout is in the bundles draws from it through `TemplateWindow` (see

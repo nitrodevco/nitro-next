@@ -73,6 +73,26 @@ as a bare string) and `WiredMovementsMessage` (three of its four item layouts). 
   `WIRE_DIFFERENCES` in `scripts/drift/known.py` with the reason - after reading the Flash
   parser, not instead of it.
 
+### Layouts a client asks for
+
+From build 116 Habbo's client lists features after the four values of its hello
+(`avatar_collectibles`, `paid_name_change`, `pet_inventory_locations`,
+`private_marketplace_offers`, `room_dimmer_lights`), and the server sends a packet in its newer
+layout only to a client that named the feature. These changes are not tails read
+`if (bytesAvailable)`: the dimmer's presets gain a boolean inside their loop, the room's users a
+block in the middle of each. A server of the plain revision never looks at the list, so reading the
+newer layout from it parses garbage.
+
+`nitro-packets/src/ClientCapabilities.ts` holds what this session announced. The hotel's
+configuration names the features its server honours (`client.capabilities`, none by default);
+`setClientCapabilities` keeps those the port has ported, the hello sends them
+(`ClientHelloComposer`, which sends no list at all for none), and a parser whose layout changes
+reads by `hasClientCapability(...)` - never by what happens to be left in the packet. To port a
+feature: write its layouts behind its name, add the name to `PORTED` in the same change, give
+`tools/client-capabilities.test.mjs` both layouts, and record the difference from the tool in
+`WIRE_DIFFERENCES`. Turbo's side is its client features (`docs/client-features.md` there): a
+feature serializer per changed composer, chosen for a session that announced the feature.
+
 A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it
 parses short, is registered all the same, and goes unnoticed until something consumes it (fifteen
 once sat in the tree). Replace one with the tool's body (and the `Data/` helpers it imports) or

@@ -9,6 +9,8 @@ export type RoomDimmerSavePresetComposerType = {
     brightness: number;
     /** Whether to light the room with this preset straight away, or only store it. */
     apply: boolean;
+    /** Build 116's "keep furniture lights unchanged"; every earlier client sends false here. */
+    keepLights?: boolean;
     objectId: number;
 };
 
@@ -22,8 +24,7 @@ export class RoomDimmerSavePresetComposer implements IOutgoingPacket<RoomDimmerS
             this.params.colorHex,
             this.params.brightness,
             this.params.apply,
-            // Flash sends a second, always-false flag here that the server ignores.
-            false,
+            this.params.keepLights ?? false,
             this.params.objectId,
         ];
     }

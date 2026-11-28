@@ -6,6 +6,7 @@ import { ColorConverter, IRoomRenderingCanvas } from '@nitrodevco/nitro-api';
 import { ColorTransitioner } from '@nitrodevco/nitro-renderer';
 
 import { createRoomColorLayer } from './roomColorLayer';
+import { getRoomLightColor, onRoomLightColor } from './roomLightColor';
 
 let roomCanvas: IRoomRenderingCanvas | undefined = undefined;
 
@@ -14,14 +15,25 @@ let roomCanvas: IRoomRenderingCanvas | undefined = undefined;
  * paints its own black backing where Flash's canvas was transparent over the stage, so while the
  * toner shows that backing is put away, and it comes back with the black. The fade starts from
  * black at brightness 0.
+ *
+ * Under a dimmer that keeps the furniture lights unchanged (build 116) the wrapper is filled with
+ * the toner's colour multiplied by the dimmer's, channel by channel (`RoomDesktop`'s background
+ * fill), since no multiply layer covers it then.
  */
+const multiply = (color: number, by: number): number => (Math.round((((color >> 16) & 0xFF) * ((by >> 16) & 0xFF)) / 255) << 16)
+    | (Math.round((((color >> 8) & 0xFF) * ((by >> 8) & 0xFF)) / 255) << 8)
+    | Math.round(((color & 0xFF) * (by & 0xFF)) / 255);
+
 const backdrop = createRoomColorLayer({
     label: 'room-background-color',
     atBack: true,
     neutral: 0,
     createTransitioner: () => new ColorTransitioner(0, 0),
     onRedraw: visible => roomCanvas?.setBackgroundVisible(!visible),
+    display: color => ((getRoomLightColor() === 0xFFFFFF) ? color : multiply(color, getRoomLightColor())),
 });
+
+onRoomLightColor(() => backdrop.redraw());
 
 /**
  * `RoomDesktop.setRoomBackgroundColor`: the colour a background toner puts *behind* the room.
