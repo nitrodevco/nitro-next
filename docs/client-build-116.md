@@ -21,7 +21,7 @@ Each feature so far went the same way, and the remaining ones should:
 3. **Headers.** A packet build 116 adds gets an id from the block the port and Turbo share for
    newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
    far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room), 7730-7732 (paid
-   name change). Earlier blocks: 7200, 7500, 7550, 7600.
+   name change), 7740-7744 (private marketplace). Earlier blocks: 7200, 7500, 7550, 7600.
 4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
    feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
    `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give
@@ -55,6 +55,7 @@ names the running server honours.
 | Teleport relink | - | `a4ad1eeb2` | `94f22d61` |
 | Inventory by room (the `furni_by_room` tab) | - | `de679864d` | `5f17af28` |
 | Paid name change, and the profile's change name link | `paid_name_change` | `5b76193b1` | `27e18dd3` |
+| Marketplace: the search's offer source, the configuration's tail and offer type 5 read, the private marketplace (its two pages, received and sent lists, buy and take back, the private make offer), the public price line's currency | `private_marketplace_offers` | `9c8d12a35` | `4b57d949` |
 
 Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
 checked in the client with data put into their stores; the server side by Turbo's own tests.
@@ -100,6 +101,18 @@ Known shortfalls in what is done:
   `max_length` (3, 15) are not in `nitro-config.json`. Turbo's side: the price, the wait and the
   reserved names limit are `Turbo:Players:NameChange`, a ban is the missing `name.change` node, and
   a player already in a room keeps seeing their furni's old owner name until they enter again.
+- **Private marketplace.** `private_marketplace_offers` changes no layout: type 5 is read by its
+  value and the private packets are asked for only by the port. The pages are the client's own (-2
+  "Private for me", -3 "My private offers"), put beside `marketplace_offers` in the normal
+  catalogue's index and shown whatever the server supports; one without private offers leaves them
+  on "Could not load offers. Try Refresh." after 15 s. A request the socket could not send is taken
+  as sent, so `catalog.marketplace.private.send_failed` never shows. A recipient is any friend in
+  the friend list as the window opened; Turbo refuses anyone else (result 7), whatever their client
+  can show. The rows' width is read before the rows go in, which the bundled 17 px scrollbar leaves
+  at 340 either way. Emerald offers are read only: a type-5 row shows its price in Emeralds but no
+  name or icon, and buying it would take the credit route. Turbo's side: private offers never
+  expire, are in no public search, list or price, and "Collectibles" in the search's Type filter
+  are the limited editions, as Turbo has no NFT offers.
 - **The user update's extra integer** is read and written under `avatar_collectibles` by
   assumption: nothing in the client says which feature it belongs to.
 - **Unchanged since before this work:** `tools/room-camera-sizing.test.mjs` and
@@ -111,31 +124,16 @@ Known shortfalls in what is done:
 The class names are build 116's placeholders under `scripts/habbo-js`; the ids in brackets are that
 build's own header ids, to find the class in its registry.
 
-### Emerald and private marketplace (`private_marketplace_offers`)
+### Emerald marketplace (NFT)
 
-- Changed parsers: `MarketPlaceOffersParser` (offer type 5: a product code, then two ints),
-  `MarketPlaceOwnOffersParser`, `MarketplaceConfigurationParser` (seven more fields when bytes
-  remain), `MarketPlaceOffer`.
-- Changed composers: `GetMarketplaceOffersMessageComposer` (a sixth value, the offer source: all,
-  collectibles, furni), and a make-offer with a recipient
-  (`UnknownMakeOfferMessageComposer_41a902`; 3915).
-- Private offers: `_unmatched/UnknownClass_7924a9.js` (the logic, with open and sold states),
-  `UnknownCatalogWidget_38c375` (`marketPlacePrivateWidget`); outgoing `UnknownClass_3034bc` (1993),
-  `UnknownClass_c29012` (three ints; 1193), `UnknownClass_fff556` (1339), `UnknownClass_ce3748`
-  (2690), `UnknownClass_fa52e2` (2284), `UnknownPurchaseVipMembershipExtensionComposer_1793f2`
-  (3068), `UnknownRecycleItemsMessageComposer_0f8024` (3461) - the last two are named after the
-  composers they resemble, not what they are; incoming `UnknownMessageEvent_61a84e` and `_de6d03`
-  (offer lists; 613, 698), `_759b39` (`string result, long offerId, int price`; 2534), `_8819da`
-  (`int result, int offerId`; 790), `_ea60d3` (offer ids and a success flag; 2208), `_e994a6` (item
-  stats; 431), `_71e570` (can-make-offer result; 361).
-- Layouts: `marketplace_search_simple` / `_advanced` (the `offer_source_dropmenu`, drawn empty
-  today), `make_marketplace_offer` (the `offer_recipient` menu, drawn empty today),
-  `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers`.
-- Texts build 116 added to its defaults: `shop.marketplace.invalid.price.emeralds`,
-  `catalog.marketplace.offer.price_public_item.currency`, and the other `.emeralds` keys.
-- Ported already: the offer row's own layout. `CATALOG_LAYOUT_WIDGETS` lists `marketplace_private`
-  with no widget.
-- This is the largest of what is left; Turbo has a marketplace and emeralds to build on.
+- Selling an `nft_` item (`MarketplaceModel.unk_f4fb4d`, window `make_nft_marketplace_offer`,
+  outgoing `UnknownClass_c29012` 1193, answer `_71e570` 361), buying by product code
+  (`UnknownClass_3034bc` 1993, answer `_759b39` 2534 with `SUCCESS` / `NOT_ENOUGH_EMERALDS`),
+  emerald item stats (`UnknownClass_fff556` 1339, answer `_e994a6` 431), the emerald balance
+  (2138), the emerald texts in the details pane, confirmation and own offers, and icons and names
+  by the offer's furni kind.
+- Unreachable while the configuration tail leaves emerald selling off and no server sends type 5;
+  the parsers already read type 5 and the tail. Habbo's alone: Turbo has no NFT offers.
 
 ### Account connections
 

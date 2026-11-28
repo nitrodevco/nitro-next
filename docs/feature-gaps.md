@@ -84,7 +84,7 @@ each feature left, and how one is ported - is in [client build 116](client-build
 
 | Feature | What the build adds | Layouts |
 |---|---|---|
-| Emerald and private marketplace | Offers priced in emeralds (offer type 5 with a product code in `MarketPlaceOffersParser`), an offer source filter (all, collectibles, furni) that `GetMarketplaceOffersMessageComposer` sends, seven more fields in `MarketplaceConfigurationParser`, a recipient for a private offer, and the `marketplace_private` catalogue page with its `marketPlacePrivateWidget`. | `marketplace_search_simple`, `marketplace_search_advanced`, `make_marketplace_offer`, `make_nft_marketplace_offer`, `layout_marketplace_private`, `private_marketplace_offers` |
+| Emerald marketplace | Offers priced in emeralds (type 5, read but not shown beyond the price line): selling an `nft_` item, buying by product code, emerald item stats and balance. The private marketplace and the offer source filter are ported. | `make_nft_marketplace_offer` |
 | Furni area menu | An area menu for selected furni. | `furni_area_menu` |
 | Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
 | Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |
