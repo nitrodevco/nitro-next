@@ -21,7 +21,8 @@ Each feature so far went the same way, and the remaining ones should:
 3. **Headers.** A packet build 116 adds gets an id from the block the port and Turbo share for
    newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
    far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room), 7730-7732 (paid
-   name change), 7740-7744 (private marketplace). Earlier blocks: 7200, 7500, 7550, 7600.
+   name change), 7740-7744 (private marketplace), 7750 (drag to turn). Earlier blocks: 7200, 7500,
+   7550, 7600.
 4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
    feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
    `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give
@@ -56,6 +57,7 @@ names the running server honours.
 | Inventory by room (the `furni_by_room` tab) | - | `de679864d` | `5f17af28` |
 | Paid name change, and the profile's change name link | `paid_name_change` | `5b76193b1` | `27e18dd3` |
 | Marketplace: the search's offer source, the configuration's tail and offer type 5 read, the private marketplace (its two pages, received and sent lists, buy and take back, the private make offer), the public price line's currency | `private_marketplace_offers` | `9c8d12a35` | `4b57d949` |
+| Room desktop: the furni area menu (a right click lists the furni under the cursor) and the drag that turns the own avatar | - | `d449da2ec` | `3e002a81` |
 
 Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
 checked in the client with data put into their stores; the server side by Turbo's own tests.
@@ -113,6 +115,23 @@ Known shortfalls in what is done:
   name or icon, and buying it would take the credit route. Turbo's side: private offers never
   expire, are in no public search, list or price, and "Collectibles" in the search's Type filter
   are the limited editions, as Turbo has no NFT offers.
+- **Furni area menu and drag to turn.** Neither changes a layout, so neither has a hello feature: a
+  server without TurnTo (7750) drops the turn, and the avatar stays turned on the client until the
+  server next updates it. Turbo now writes the sit status as Habbo does, `sit <h> 1` on the floor
+  and `sit <h> 0` on a seat, so the own avatar menu's Stand button and the drag that turns a floor
+  sitter both work against it; an older Turbo wrote `sit <h>` alone, which reads as a seat. Both
+  `overlapping.furni.selector.*` keys are read with unset as on, as build 116 reads them;
+  `nitro-config.json` sets neither. The hit test takes the point the room's mouse events are tested
+  at, in whole canvas pixels, where build 116 tests the unrounded point. A poster's row shows the
+  placeholder: build 116 asks for a wall icon with the object's `furniture_extras`, which a poster
+  in a room does not have, and the icon host has no plain `poster_icon.png`. Build 116 starts no
+  turn in a game session, which this client has none of. The menu floats over every window, and only
+  a press on the room closes it, as in build 116. Pixi hands its `rightclick` listeners an event
+  still typed `click`, so the room took every right click for a click (it walked and selected) until
+  now; `RoomCanvas` tells them apart by the button. A right click that opens no menu still goes on
+  to the room and the client modules (`api.room.onUnhandledPointer`), where build 116 passes none
+  on. Only a press of the main button starts a turn (Flash's `WME_DOWN`), though the room still
+  hears another button's press, as before.
 - **The user update's extra integer** is read and written under `avatar_collectibles` by
   assumption: nothing in the client says which feature it belongs to.
 - **Unchanged since before this work:** `tools/room-camera-sizing.test.mjs` and
@@ -143,13 +162,6 @@ build's own header ids, to find the class in its registry.
   email`; 490).
 - Layout: `habbo-toolbar-com/me_menu_account_connections`. Whether a hotel that is not Habbo has
   anything to list here is the first question.
-
-### Furni area menu
-
-- `RoomDesktop` (a right click on the room canvas; `UnknownClass_e10df4`), outgoing
-  `UnknownLookToMessageComposer_d60056` (two ints; 2796), and the canvas hit tests it adds
-  (`RoomEngine` `unk_e29f49`, `ExtendedSprite` `unk_155805`).
-- Layout: `habbo-room-ui-com/furni_area_menu`.
 
 ### Small or unplaced
 
