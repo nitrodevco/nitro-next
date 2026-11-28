@@ -25,6 +25,7 @@ export * from './flatCategoryName';
 export * from './floorPlanModel';
 export * from './floorPlanTiles';
 export * from './FriendlyTime';
+export * from './furniByRoom';
 export * from './furnitureData';
 export * from './furnitureOwner';
 export * from './furniturePickupMode';

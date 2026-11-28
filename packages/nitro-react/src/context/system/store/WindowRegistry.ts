@@ -46,7 +46,7 @@ export type WindowRegistry = {
     user_profile: { userId?: number };
 
     /** The page the inventory opens on (`categoryViewId`). */
-    inventory: { tab?: 'furni' | 'collectibles' | 'pets' | 'bots' | 'badges' };
+    inventory: { tab?: 'furni' | 'furni_by_room' | 'collectibles' | 'pets' | 'bots' | 'badges' };
 
     /** The avatar's effects wardrobe, opened from the avatar's own menu in the room. */
     avatar_effects: NoWindowParams;

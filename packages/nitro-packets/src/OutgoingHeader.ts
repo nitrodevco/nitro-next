@@ -370,6 +370,7 @@ export class OutgoingHeader {
     public static PetSelectedComposer = 1497;
     public static PhotoCompetitionComposer = 3216;
     public static PickIssuesComposer = 3087;
+    public static PickUpAllItemsFromRoomComposer = 7721;
     public static PickupObjectComposer = 913;
     public static PlaceBotComposer = 853;
     public static PlaceObjectComposer = 575;
@@ -428,6 +429,7 @@ export class OutgoingHeader {
     public static RequestABadgeComposer = 918;
     public static RequestCameraConfigurationComposer = 3483;
     public static RequestFriendComposer = 3498;
+    public static RequestFurniByRoomComposer = 7720;
     public static RequestFurniInventoryComposer = 281;
     public static RequestFurniInventoryWhenNotInRoomComposer = 3943;
     public static RequestRoomPropertySetComposer = 3645;

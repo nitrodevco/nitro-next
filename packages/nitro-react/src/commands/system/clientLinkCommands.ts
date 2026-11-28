@@ -55,7 +55,7 @@ const decodeBase64Text = (value: string): string => {
     return new TextDecoder().decode(Uint8Array.from(binary, char => char.charCodeAt(0)));
 };
 
-const INVENTORY_TABS: WindowParams<'inventory'>['tab'][] = [ 'furni', 'pets', 'bots', 'badges' ];
+const INVENTORY_TABS: WindowParams<'inventory'>['tab'][] = [ 'furni', 'furni_by_room', 'pets', 'bots', 'badges' ];
 
 /** `RoomToolsWidget`'s one-click zoom, carried through `useRoomZoom`'s room engine event flow. */
 const toggleRoomZoomLink = () => {
@@ -287,6 +287,9 @@ export const openClientLink = (send: Send, link: string) => {
         case 'inventory': {
             if (parts[1] === 'open') {
                 const tab = INVENTORY_TABS.find(x => x === parts[2]);
+
+                // Build 116's `InventoryMainView.toggleCategoryView`: no By Room tab, and nothing opens, without `enable_furni_by_room_fetching`.
+                if ((tab === 'furni_by_room') && !configBoolean('enable_furni_by_room_fetching')) return;
 
                 showWindow('inventory', { tab: tab ?? 'furni' });
 

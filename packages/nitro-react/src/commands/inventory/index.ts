@@ -2,6 +2,7 @@
 export * from './inventoryBadgeCommands';
 export * from './inventoryBotsCommands';
 export * from './inventoryCommands';
+export * from './inventoryFurniByRoomCommands';
 export * from './inventoryMarketplaceCommands';
 export * from './inventoryPetsCommands';
 export * from './inventoryTradingCommands';

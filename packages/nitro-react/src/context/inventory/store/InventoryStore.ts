@@ -1,7 +1,8 @@
 /**
  * The inventory store - what Flash's `HabboInventory` models keep between packets, one slice each:
  * the furni model (`FurniModel`) with the filters its page's search box and dropmenus set, the
- * badges (`BadgesModel`), pets (`PetsModel`) and bots (`BotsModel`) the other three tabs draw, the
+ * rooms build 116's By Room tab lists (`UnknownClass_8f8603`), the badges (`BadgesModel`), pets
+ * (`PetsModel`) and bots (`BotsModel`) the other three tabs draw, the
  * user-to-user trade (`TradingModel`), and the marketplace (`MarketplaceModel`) and recycler
  * (`RecyclerModel`) models the furni page works with, the object mover flag the three placing
  * pages share, and the unseen item tracker (`UnseenItemTracker`) the furni and badge lists and
@@ -15,6 +16,7 @@ import { createStore } from 'zustand';
 
 import { createInventoryBadgesSlice, InventoryBadgesSlice } from './InventoryBadgesSlice';
 import { createInventoryBotsSlice, InventoryBotsSlice } from './InventoryBotsSlice';
+import { createInventoryFurniByRoomSlice, InventoryFurniByRoomSlice } from './InventoryFurniByRoomSlice';
 import { createInventoryFurniFilterSlice, InventoryFurniFilterSlice } from './InventoryFurniFilterSlice';
 import { createInventoryFurniSlice, InventoryFurniSlice } from './InventoryFurniSlice';
 import { createInventoryMarketplaceSlice, InventoryMarketplaceSlice } from './InventoryMarketplaceSlice';
@@ -29,17 +31,18 @@ import { createInventoryUnseenSlice, InventoryUnseenSlice } from './InventoryUns
  * brings back (`onHabboToolbarEvent` toggles that category; a collectibles page toggles furni).
  */
 interface InventoryLastPageSlice {
-    lastPage: 'furni' | 'pets' | 'bots' | 'badges';
+    lastPage: 'furni' | 'furni_by_room' | 'pets' | 'bots' | 'badges';
     setLastPage: (lastPage: InventoryLastPageSlice['lastPage']) => void;
 }
 
-export type InventoryStore = InventoryLastPageSlice & InventoryFurniSlice & InventoryFurniFilterSlice & InventoryBadgesSlice & InventoryPetsSlice & InventoryBotsSlice & InventoryTradingSlice & InventoryPlacementSlice & InventoryMarketplaceSlice & InventoryRecyclerSlice & InventoryUnseenSlice;
+export type InventoryStore = InventoryLastPageSlice & InventoryFurniSlice & InventoryFurniFilterSlice & InventoryFurniByRoomSlice & InventoryBadgesSlice & InventoryPetsSlice & InventoryBotsSlice & InventoryTradingSlice & InventoryPlacementSlice & InventoryMarketplaceSlice & InventoryRecyclerSlice & InventoryUnseenSlice;
 
 export const createInventoryStore = () => createStore<InventoryStore>()((set, get, store) => ({
     lastPage: 'furni',
     setLastPage: lastPage => set({ lastPage }),
     ...createInventoryFurniSlice(set, get, store),
     ...createInventoryFurniFilterSlice(set, get, store),
+    ...createInventoryFurniByRoomSlice(set, get, store),
     ...createInventoryBadgesSlice(set, get, store),
     ...createInventoryPetsSlice(set, get, store),
     ...createInventoryBotsSlice(set, get, store),

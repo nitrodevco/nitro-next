@@ -32,8 +32,8 @@ import { systemStore } from '#base/context/system';
 /** `InventoryView`'s frame id: the window `isMainViewActive` asks about. */
 const INVENTORY_FRAME_ID = 'inventory';
 
-/** The inventory's pages (`InventoryMainView`'s tab names) whose unseen items a switch away resets. */
-export type InventoryUnseenPage = 'furni' | 'rentables' | 'pets' | 'badges' | 'collectibles' | 'bots';
+/** The inventory's pages (`InventoryMainView`'s tab names) whose unseen items a switch away resets; `furni_by_room` has none. */
+export type InventoryUnseenPage = 'furni' | 'furni_by_room' | 'rentables' | 'pets' | 'badges' | 'collectibles' | 'bots';
 
 /** `UnseenItemTracker.resetCategory`: the category is seen, and the server told so if it held anything. */
 export const resetInventoryUnseenCategory = (send: Send, category: number) => {

@@ -15,7 +15,7 @@ import { registerBadgeLeaderboardHandlers, registerGroupForumHandlers, registerG
 import { registerHabbiconHandlers } from './habbicons';
 import { registerHelpHandlers } from './help';
 import { registerElementPointerHandlers } from './hints';
-import { registerInventoryBadgesHandlers, registerInventoryBotsHandlers, registerInventoryFurniHandlers, registerInventoryMarketplaceHandlers, registerInventoryPetsHandlers, registerInventoryTradingHandlers, registerInventoryUnseenHandlers } from './inventory';
+import { registerInventoryBadgesHandlers, registerInventoryBotsHandlers, registerInventoryFurniByRoomHandlers, registerInventoryFurniHandlers, registerInventoryMarketplaceHandlers, registerInventoryPetsHandlers, registerInventoryTradingHandlers, registerInventoryUnseenHandlers } from './inventory';
 import { registerModerationHandlers, registerModerationIssueHandlers } from './moderation';
 import { registerNavigatorHandlers, registerRaidProtectionHandlers, registerRoomQueueHandlers } from './navigator';
 import { registerAlertDialogHandlers, registerNotificationHandlers, registerSingularNotificationHandlers } from './notifications';
@@ -208,6 +208,8 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerSelfDonationHandlers(socket),
         bridgeWiredTradingLifecycle(socket),
         registerInventoryFurniHandlers(socket),
+        // Build 116's By Room tab of the inventory (`UnknownClass_8f8603`).
+        registerInventoryFurniByRoomHandlers(socket),
         registerInventoryBadgesHandlers(socket),
         registerAchievementHandlers(socket),
         // `RewardTrackController`, a component of the quest engine: the tracks the server sends unasked.

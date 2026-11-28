@@ -3,6 +3,7 @@ export * from './useInventoryActions';
 export * from './useInventoryBadgesActions';
 export * from './useInventoryBotsActions';
 export * from './useInventoryFurniActions';
+export * from './useInventoryFurniByRoomActions';
 export * from './useInventoryMarketplaceActions';
 export * from './useInventoryPetsActions';
 export * from './useInventoryPlacementActions';

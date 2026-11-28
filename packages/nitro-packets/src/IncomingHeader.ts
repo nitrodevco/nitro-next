@@ -148,6 +148,7 @@ export class IncomingHeader {
     public static FriendListUpdateMessage = 2663;
     public static FriendNotificationMessage = 2242;
     public static FriendRequestsMessage = 310;
+    public static FurniByRoomInventoryMessage = 7720;
     public static FurniListAddOrUpdateMessage = 128;
     public static FurniListInvalidateMessage = 1640;
     public static FurniListMessage = 1049;
@@ -383,6 +384,7 @@ export class IncomingHeader {
     public static PetStatusUpdateMessage = 609;
     public static PetSupplementedNotificationMessage = 2201;
     public static PhoneCollectionStateMessage = 2151;
+    public static PickUpAllItemsFromRoomResultMessage = 7721;
     public static PingMessage = 2503;
     public static PlayListMessage = 1743;
     public static PlayListSongAddedMessage = 2292;

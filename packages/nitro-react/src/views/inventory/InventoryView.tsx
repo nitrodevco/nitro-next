@@ -7,8 +7,12 @@
  * - `getWindow`: the frame opens at `DEFAULT_VIEW_LOCATION` (120,150) and scales only with
  *   `inventory.allow.scaling`; every page is taken out of `contentArea` (`extractWindow`) and only
  *   the selected one is put back (`setViewToCategory`), which is each page window's `visible` here.
- *   The tabs are taken out and re-added in layout order - furni, collectibles, rentables, pets,
- *   badges, bots: `collectibles` only with `web3trade.enabled` and only while a trade runs
+ *   The tabs are taken out and re-added in layout order - furni, furni_by_room, collectibles,
+ *   rentables, pets, badges, bots: `furni_by_room` (build 116's By Room tab, captioned
+ *   `inventory.furnibyroom.title` on itself and on its `furni_by_room_tab_caption`) only with
+ *   `enable_furni_by_room_fetching` - without it `toggleCategoryView` opens nothing for that page
+ *   (so does the `inventory/open` link here), and a window left on it shows the furni page -
+ *   `collectibles` only with `web3trade.enabled` and only while a trade runs
  *   (`showCollectiblesTab`), `rentables` never (`HabboInventory.mergeRentFurni` is always true, so
  *   rented furni are on the furni page), `bots` only with `inventory.bots.enabled`.
  * - `disableNonTradingTabs`: while a trade runs, every tab but furni and collectibles is disabled
@@ -39,7 +43,7 @@ import { useEffect, useMemo } from 'react';
 import { resetInventoryUnseenCounters } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { UnseenItemCategory, useInventoryActions, useInventoryTradingActive, useInventoryUnseenItemCount } from '#base/context/inventory';
-import { useConfigBoolean, useWindowActions, useWindowParams, WindowParams } from '#base/context/system';
+import { useConfigBoolean, useTranslation, useWindowActions, useWindowParams, WindowParams } from '#base/context/system';
 import { TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useTemplate, useTemplateLibrary } from '#base/theme';
 import { getLowestPoint } from '#base/views/shared/flashWindowUtils';
 
@@ -49,13 +53,14 @@ import { useInventoryTradingDockHeight } from './trading/inventoryTradingLayout'
 import { useInventoryBadgesPage } from './useInventoryBadgesPage';
 import { useInventoryBotsPage } from './useInventoryBotsPage';
 import { useInventoryCollectiblesPage } from './useInventoryCollectiblesPage';
+import { useInventoryFurniByRoomPage } from './useInventoryFurniByRoomPage';
 import { useInventoryFurniPage } from './useInventoryFurniPage';
 import { useInventoryPetsPage } from './useInventoryPetsPage';
 
 type InventoryTab = NonNullable<WindowParams<'inventory'>['tab']>;
 
 /** `getWindow`'s tab order, as the layout has the tabs. */
-const TABS: readonly InventoryTab[] = [ 'furni', 'collectibles', 'pets', 'badges', 'bots' ];
+const TABS: readonly InventoryTab[] = [ 'furni', 'furni_by_room', 'collectibles', 'pets', 'badges', 'bots' ];
 
 /** `InventoryMainView.COUNTER_MARGIN`. */
 const COUNTER_MARGIN = 3;
@@ -75,10 +80,13 @@ const DEFAULT_VIEW_LOCATION = { x: 120, y: 150 };
 const COUNTER_TEMPLATE = 'habbo-window-manager-com/unseen_item_counter_xml';
 
 export const InventoryView = () => {
-    const { tab: activeTab = 'furni' } = useWindowParams('inventory');
+    const { tab: requestedTab = 'furni' } = useWindowParams('inventory');
     const { toggleWindow, showWindow, updateWindowParams } = useWindowActions();
     const allowScaling = useConfigBoolean('inventory.allow.scaling');
     const botsEnabled = useConfigBoolean('inventory.bots.enabled');
+    // `HabboInventory.unk_ff87c0` (build 116).
+    const furniByRoomEnabled = useConfigBoolean('enable_furni_by_room_fetching');
+    const activeTab = ((requestedTab === 'furni_by_room') && !furniByRoomEnabled) ? 'furni' : requestedTab;
     const web3TradeEnabled = useConfigBoolean('web3trade.enabled');
     // `HabboInventory.tradingActive`: either trade.
     const tradingActive = useInventoryTradingActive();
@@ -92,6 +100,7 @@ export const InventoryView = () => {
     const templates = useTemplateLibrary(INVENTORY_LIBRARY);
     const counterTemplate = useTemplate(COUNTER_TEMPLATE);
     const { send } = useWebSocketContext();
+    const t = useTranslation();
 
     const docked = dockHeight > 0;
 
@@ -116,6 +125,7 @@ export const InventoryView = () => {
     const pageContext = (page: InventoryPageName) => ({ active: !!templates && (activeTab === page), templates: templates ?? {} });
     const pages: Record<InventoryPageName, InventoryPage> = {
         furni: useInventoryFurniPage(pageContext('furni')),
+        furni_by_room: useInventoryFurniByRoomPage(pageContext('furni_by_room')),
         collectibles: useInventoryCollectiblesPage(pageContext('collectibles')),
         pets: useInventoryPetsPage(pageContext('pets')),
         bots: useInventoryBotsPage(pageContext('bots')),
@@ -125,6 +135,8 @@ export const InventoryView = () => {
     if (!templates) return null;
 
     const shownTabs = TABS.filter((tab) => {
+        if (tab === 'furni_by_room') return furniByRoomEnabled;
+
         if (tab === 'collectibles') return web3TradeEnabled && tradingActive;
         if (tab === 'bots') return botsEnabled;
 
@@ -135,12 +147,16 @@ export const InventoryView = () => {
     const tabItem = (tab: InventoryTab): TemplateItem => {
         const count = unseenCounts[tab] ?? 0;
         const disabled = tradingActive && (tab !== 'furni') && (tab !== 'collectibles');
+        // `getWindow`: the By Room tab's caption is set on the tab and on its label.
+        const caption = (tab === 'furni_by_room') ? t('inventory.furnibyroom.title', 'By Room') : undefined;
 
         return {
             key: tab,
             from: `tabs/${tab}`,
             bindings: {
+                ...(caption ? { furni_by_room_tab_caption: { caption } } : {}),
                 '': {
+                    caption,
                     selected: activeTab === tab,
                     alpha: disabled ? DISABLED_ALPHA : undefined,
                     // `WE_SELECTED`: the page changes only when the tab is another one.
