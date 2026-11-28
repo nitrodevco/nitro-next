@@ -6,6 +6,8 @@
  *
  * Six Flash members are obfuscated (`§_-O2U§`, `§_-F1H§`, `§_-L1N§`, `§_-u1I§`, `§_-02B§`,
  * `§_-82I§`); they are named here after their value. `drift/enums.py` holds the values to Flash's.
+ * `MARKET_PLACE_PRIVATE` is build 116's (its export names it `LOYALTY_VIP_BUY2`), which the AS3 has
+ * no case for (`known.CATALOG_WIDGETS_PORT_ONLY`).
  */
 export const CatalogWidgetEnum = {
     ACTIVITY_POINT_DISPLAY: 'activityPointDisplayWidget',
@@ -29,6 +31,7 @@ export const CatalogWidgetEnum = {
     MAD_MONEY: 'madMoneyWidget',
     MARKET_PLACE: 'marketPlaceWidget',
     MARKET_PLACE_OWN_ITEMS: 'marketPlaceOwnItemsWidget',
+    MARKET_PLACE_PRIVATE: 'marketPlacePrivateWidget',
     NEW_PETS: 'newPetsWidget',
     PETS: 'petsWidget',
     PET_PREVIEW: 'petPreviewWidget',

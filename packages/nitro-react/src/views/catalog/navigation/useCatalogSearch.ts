@@ -14,9 +14,13 @@ import { showCatalogPage } from '#base/commands';
 import { CatalogPage, useCatalogActions, useCatalogRootNode, useCatalogStore, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
 import { useSystemStore } from '#base/context/system';
 import { useCatalogOfferActions } from '#base/hooks';
+import { isPrivateMarketplacePageId } from '#base/utils';
 
 /** `performSearch` stops at this many offers. */
 const MAX_SEARCH_RESULTS = 400;
+
+/** Build 116's `CatalogNavigator.pageId`: a visible page of the server's, or a private marketplace page. */
+const isSearchPage = (node: ICatalogNode) => node.visible && ((node.pageId > 0) || isPrivateMarketplacePageId(node.pageId));
 
 /** `CatalogNavigator.isSearchMatch`. */
 const isSearchMatch = (search: string, furniLines: string[], matchedPageIds: Set<number>, node: ICatalogNode) => {
@@ -31,7 +35,7 @@ const isSearchMatch = (search: string, furniLines: string[], matchedPageIds: Set
 
 /** `CatalogNavigator.includeVisibleSubtree`. */
 const includeVisibleSubtree = (node: ICatalogNode, marked: Set<ICatalogNode>) => {
-    if (node.visible && (node.pageId > 0)) marked.add(node);
+    if (isSearchPage(node)) marked.add(node);
 
     for (const child of node.children) includeVisibleSubtree(child, marked);
 };
@@ -43,7 +47,7 @@ const includeVisibleSubtree = (node: ICatalogNode, marked: Set<ICatalogNode>) =>
  * its own - it is where the walk starts, and the root's page id is whatever the server writes.
  */
 const markSearchNodes = (search: string, furniLines: string[], matchedPageIds: Set<number>, node: ICatalogNode, marked: Set<ICatalogNode>, isRoot: boolean): boolean => {
-    const isPage = !isRoot && node.visible && (node.pageId > 0);
+    const isPage = !isRoot && isSearchPage(node);
 
     if (isPage && isSearchMatch(search, furniLines, matchedPageIds, node)) {
         includeVisibleSubtree(node, marked);

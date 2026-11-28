@@ -16,7 +16,7 @@
  * sell-outs - are in their own files or wait for the pages and dialogs that read them; each is
  * listed in `drift/known.py`'s `HANDLERS_UNHANDLED` with what it waits for.
  */
-import { FurnitureTypeEnum, ICatalogNode, IPurchasableOffer } from '@nitrodevco/nitro-api';
+import { CatalogTypeEnum, FurnitureTypeEnum, ICatalogNode, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { CatalogIndexMessage, CatalogPageMessage, CatalogPublishedMessage, NotEnoughBalanceMessage, ProductOfferEventMessage, PurchaseErrorMessage, PurchaseNotAllowedMessage, PurchaseOKMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';
 
@@ -26,7 +26,7 @@ import { catalogPurchaseStore } from '#base/context/catalog-purchase';
 import { WebSocketConnection } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { systemStore, translate as t } from '#base/context/system';
-import { getOfferProduct, processCatalogOffer } from '#base/utils';
+import { findPrivateMarketplaceParent, getOfferProduct, processCatalogOffer, withPrivateMarketplacePages } from '#base/utils';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
@@ -59,15 +59,22 @@ export const registerCatalogHandlers = (store: StoreApi<CatalogStore>, { subscri
             else notificationStore.getState().addNotification(t('catalog.alert.published.description'), 'info', 'if_icon_temp_png');
         }),
 
-        /** `onCatalogIndex`: the node tree, each node's depth and parent, and every offer's nodes. */
+        /**
+         * `onCatalogIndex`: the node tree, each node's depth and parent, and every offer's nodes. Build
+         * 116's `CatalogNavigator.buildIndexNode` gives the normal catalogue's node that holds
+         * `marketplace_offers` the two private marketplace pages beside it (`withPrivateMarketplacePages`).
+         */
         on(CatalogIndexMessage, (data) => {
             if (data.catalogType !== store.getState().catalogType) return;
 
             const offers: Record<number, ICatalogNode[]> = {};
+            const privateMarketplaceParent = (data.catalogType === CatalogTypeEnum.Normal) ? findPrivateMarketplaceParent(data.root) : undefined;
 
             const getNode = (node: ICatalogNode, depth: number, parent: ICatalogNode | undefined) => {
                 node.depth = depth;
                 node.parent = parent;
+
+                if (node === privateMarketplaceParent) node.children.splice(0, node.children.length, ...withPrivateMarketplacePages(node, t));
 
                 for (const offerId of node.offerIds) {
                     if (offers[offerId] !== undefined) offers[offerId].push(node);

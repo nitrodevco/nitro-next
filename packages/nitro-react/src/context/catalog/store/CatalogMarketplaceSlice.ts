@@ -12,27 +12,46 @@
  * way Flash's do to the call (the public widget closes its details view). `removeOfferIds` is the
  * own list losing those offers.
  *
+ * Build 116's `MarketPlaceLogic` also holds the private offer list (`_latestOffers2`, an
+ * `UnknownClass_7924a9`): whether its window is up in a private page (`unk_34fdd3`), which list it
+ * shows (`_direction`), the offers of the last list (`_offers`, `undefined` while one is asked for),
+ * whether the asking failed (`unk_45d8da`) and the offers whose buy or take back is waiting for its
+ * answer (`obf_Y2o`; their timers, and the list's, are `catalogMarketplaceCommands`'). Each change
+ * that would have the list `render()` again counts `marketplacePrivateRenderSerial`: a row's button
+ * a confirmation was opened from is gone once it moves on. Only those commands write this part.
+ *
  * Flash's logic lives as long as the catalogue component and survives a republished catalogue
  * (`HabboCatalog.reset` leaves it alone), so `resetCatalog` does not reset this slice.
  */
+import { IPrivateMarketplaceOffer } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-import { MarketplaceItemStats, MarketplaceOfferData } from '#base/utils';
+import { MARKETPLACE_OFFER_SOURCE_ALL, MarketplaceItemStats, MarketplaceOfferData, PrivateMarketplaceDirection } from '#base/utils';
 
-/** `MarketPlaceLogic.requestOffers`' arguments, kept for `refreshOffers`. */
+/** `MarketPlaceLogic.requestOffers`' arguments, kept for `refreshOffers` - build 116's with the offer source (`_catalog22`). */
 export interface MarketplaceSearch {
     minPrice: number;
     maxPrice: number;
     searchString: string;
     sortType: number;
     combineUniques: boolean;
+    offerSource: number;
 }
 
 /** `MarketplaceConfirmationDialog.showConfirmation(type, offer)`. */
 export interface MarketplaceConfirmation {
     type: number;
     offer: MarketplaceOfferData;
+    /**
+     * Build 116's third argument, the callback a private offer's buy hands it
+     * (`UnknownClass_7924a9.unk_4991f1`): the private list's render serial when it opened, and its
+     * buy button buys the private offer instead. `undefined` for a public offer.
+     */
+    privateListSerial?: number;
 }
+
+/** The private list's state the commands change together. */
+type MarketplacePrivateList = Pick<State, 'marketplacePrivateOpen' | 'marketplacePrivateDirection' | 'marketplacePrivateOffers' | 'marketplacePrivateLoadFailed'>;
 
 type State = {
     marketplaceOffers: MarketplaceOfferData[] | undefined;
@@ -49,6 +68,12 @@ type State = {
     marketplaceItemStats: MarketplaceItemStats | undefined;
     marketplaceSearch: MarketplaceSearch;
     marketplaceConfirmation: MarketplaceConfirmation | undefined;
+    marketplacePrivateOpen: boolean;
+    marketplacePrivateDirection: PrivateMarketplaceDirection;
+    marketplacePrivateOffers: readonly IPrivateMarketplaceOffer[] | undefined;
+    marketplacePrivateLoadFailed: boolean;
+    marketplacePrivatePending: readonly number[];
+    marketplacePrivateRenderSerial: number;
 };
 
 type Actions = {
@@ -68,6 +93,9 @@ type Actions = {
     setMarketplaceItemStats: (stats: MarketplaceItemStats) => void;
     setMarketplaceSearch: (search: MarketplaceSearch) => void;
     setMarketplaceConfirmation: (confirmation: MarketplaceConfirmation | undefined) => void;
+    /** A change to the private list that `render()`s it: the serial counts on. */
+    setMarketplacePrivateList: (update: Partial<MarketplacePrivateList>) => void;
+    setMarketplacePrivatePending: (pending: readonly number[]) => void;
 };
 
 export const CatalogMarketplaceSliceInitialState: State = {
@@ -83,8 +111,14 @@ export const CatalogMarketplaceSliceInitialState: State = {
     marketplaceStatsCategory: 0,
     marketplaceStatsFurniTypeId: 0,
     marketplaceItemStats: undefined,
-    marketplaceSearch: { minPrice: 0, maxPrice: 0, searchString: '', sortType: -1, combineUniques: true },
+    marketplaceSearch: { minPrice: 0, maxPrice: 0, searchString: '', sortType: -1, combineUniques: true, offerSource: MARKETPLACE_OFFER_SOURCE_ALL },
     marketplaceConfirmation: undefined,
+    marketplacePrivateOpen: false,
+    marketplacePrivateDirection: 'received',
+    marketplacePrivateOffers: undefined,
+    marketplacePrivateLoadFailed: false,
+    marketplacePrivatePending: [],
+    marketplacePrivateRenderSerial: 0,
 };
 
 export type CatalogMarketplaceSlice = State & Actions;
@@ -108,4 +142,6 @@ export const createCatalogMarketplaceSlice: StateCreator<CatalogMarketplaceSlice
     setMarketplaceItemStats: marketplaceItemStats => set({ marketplaceItemStats }),
     setMarketplaceSearch: marketplaceSearch => set({ marketplaceSearch }),
     setMarketplaceConfirmation: marketplaceConfirmation => set({ marketplaceConfirmation }),
+    setMarketplacePrivateList: update => set(x => ({ ...update, marketplacePrivateRenderSerial: x.marketplacePrivateRenderSerial + 1 })),
+    setMarketplacePrivatePending: marketplacePrivatePending => set({ marketplacePrivatePending }),
 });

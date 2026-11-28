@@ -5,7 +5,8 @@
  *   category counts as initialised (`onMarketplaceConfiguration`).
  * - `MarketplaceCanMakeOfferResultMessage`: `proceedOfferMaking` - the offer dialog, an alert or
  *   the token offer.
- * - `MarketplaceMakeOfferResultMessage`: `endOfferMaking` - the result alert.
+ * - `MarketplaceMakeOfferResultMessage`: `endOfferMaking` - the result alert; build 116's
+ *   `PrivateMarketplaceMakeOfferResultMessage`, the private offer's, ends it the same way.
  * - `MarketplaceItemStatsMessage`: `setItemStats`, for the offer dialog's price lines.
  * - `NotEnoughBalanceMessage`: `onNotEnoughCredits` - a token purchase that failed gives up.
  * - `UserRightsMessage`: with the configuration already held, it is asked for again
@@ -14,7 +15,7 @@
  * The catalogue answers `MarketplaceConfigurationMessage`, `MarketplaceMakeOfferResultMessage`
  * and `MarketplaceItemStatsMessage` too, for its own side (`registerCatalogMarketplaceHandlers`).
  */
-import { MarketplaceCanMakeOfferResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, NotEnoughBalanceMessage, UserRightsMessage } from '@nitrodevco/nitro-packets';
+import { MarketplaceCanMakeOfferResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, NotEnoughBalanceMessage, PrivateMarketplaceMakeOfferResultMessage, UserRightsMessage } from '@nitrodevco/nitro-packets';
 
 import { endMarketplaceOfferMaking, onMarketplaceNotEnoughCredits, proceedMarketplaceOfferMaking, requestMarketplaceConfiguration, setMarketplaceOfferItemStats } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
@@ -44,6 +45,8 @@ export const registerInventoryMarketplaceHandlers = ({ send, subscribe }: WebSoc
         on(MarketplaceCanMakeOfferResultMessage, data => proceedMarketplaceOfferMaking(send, data.resultCode)),
 
         on(MarketplaceMakeOfferResultMessage, data => endMarketplaceOfferMaking(data.result)),
+
+        on(PrivateMarketplaceMakeOfferResultMessage, data => endMarketplaceOfferMaking(data.result)),
 
         on(MarketplaceItemStatsMessage, data => setMarketplaceOfferItemStats(createMarketplaceItemStats(data))),
 

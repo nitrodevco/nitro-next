@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { confirmMarketplacePurchase } from '#base/commands';
-import { useCatalogMarketplaceActions, useCatalogStore } from '#base/context/catalog';
+import { confirmMarketplacePurchase, confirmPrivateMarketplacePurchase } from '#base/commands';
+import { useCatalogMarketplaceActions, useCatalogStore, useCatalogStoreApi } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useSystemStore, useTranslation } from '#base/context/system';
 import { TemplateWindow } from '#base/theme';
@@ -25,12 +25,15 @@ const DISCLAIMER_HEIGHT = 24;
  * before buy is enabled (`setDisclaimerAccepted`); without it (the hotel's value) the `disclaimer`
  * container is disposed and the window loses its height. Buy sends
  * `BuyMarketplaceOfferMessageComposer` and closes the dialog, as the close button and cancel do.
+ * Build 116 hands the dialog a callback for a private offer (`showConfirmation`'s third argument,
+ * here `privateListSerial`): its buy buys that offer instead (`confirmPrivateMarketplacePurchase`).
  * The dialog belongs to the marketplace logic, not the page, so it stays up when the catalogue closes.
  */
 export const CatalogMarketplaceConfirmationView = () => {
     const confirmation = useCatalogStore(x => x.marketplaceConfirmation);
     const averagePricePeriod = useCatalogStore(x => x.marketplaceAveragePricePeriod);
     const { setMarketplaceConfirmation } = useCatalogMarketplaceActions();
+    const store = useCatalogStoreApi();
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const wallItems = useSystemStore(x => x.wallItems);
@@ -55,7 +58,9 @@ export const CatalogMarketplaceConfirmationView = () => {
     const hide = () => setMarketplaceConfirmation(undefined);
 
     const buy = () => {
-        confirmMarketplacePurchase(send, offer.offerId);
+        if (confirmation.privateListSerial !== undefined) confirmPrivateMarketplacePurchase(send, store, offer.offerId, confirmation.privateListSerial);
+        else confirmMarketplacePurchase(send, offer.offerId);
+
         hide();
     };
 

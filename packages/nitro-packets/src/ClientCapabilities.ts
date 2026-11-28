@@ -19,12 +19,15 @@ export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCa
 /**
  * The features whose packet layouts the port reads and writes. Add a name with its parsers, never
  * before. `paid_name_change` changes no layout: it tells the server the client has the window to
- * push the offer and the reserved names to.
+ * push the offer and the reserved names to. Nor does `private_marketplace_offers` change one the
+ * port reads by it: it tells the server the client parses offer type 5 in the offer lists (read by
+ * the type's value) and has the private marketplace pages, whose packets only it asks for.
  */
 const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.AvatarCollectibles,
     ClientCapability.PaidNameChange,
     ClientCapability.PetInventoryLocations,
+    ClientCapability.PrivateMarketplaceOffers,
     ClientCapability.RoomDimmerLights,
 ]);
 

@@ -398,6 +398,11 @@ export class IncomingHeader {
     public static PostMessage = 1935;
     public static PostThreadMessage = 324;
     public static PresentOpenedMessage = 1300;
+    public static PrivateMarketplaceBuyResultMessage = 7743;
+    public static PrivateMarketplaceCancelResultMessage = 7744;
+    public static PrivateMarketplaceMakeOfferResultMessage = 7740;
+    public static PrivateMarketplaceOffersReceivedMessage = 7741;
+    public static PrivateMarketplaceOffersSentMessage = 7742;
     public static ProductOfferMessage = 953;
     public static PromoArticlesMessage = 147;
     public static PurchaseErrorMessage = 1854;

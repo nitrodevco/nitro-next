@@ -5,10 +5,11 @@ import { useState } from 'react';
 import { makeMarketplaceOffer, releaseMarketplaceOfferItems } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniItem, useInventoryMarketplaceActions, useInventoryStore } from '#base/context/inventory';
-import { useFurnitureData, useTranslation, useWindowActions } from '#base/context/system';
+import { useFurnitureData, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
+import { useUserStore } from '#base/context/user';
 import { useFurnitureImageTexture } from '#base/hooks';
 import { Box, TemplateBindings, TemplateWindow } from '#base/theme';
-import { calculateMarketplaceFinalPrice } from '#base/utils';
+import { calculateMarketplaceFinalPrice, getMarketplacePrivateOfferLine, getMarketplaceRecipients, MARKETPLACE_PRIVATE_OFFER_TEXT } from '#base/utils';
 import { LimitedItemPreviewOverlayView } from '#base/views/shared/LimitedItemPreviewOverlayView';
 import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOverlayView';
 
@@ -60,7 +61,12 @@ interface InventoryMakeMarketplaceOfferViewProps {
  * (`${<wall|room>Item.name|desc.<type>}`, a poster's `${poster_<id>_name|desc}`; the layout keeps
  * the description hidden), the expiry (`expiration_info_days`, the configuration's hours in days),
  * `sellinmarketplace.amount` naming the most that can go in one offer, and the two inputs taking
- * digits only. A limited item shows its plaque (`unique_item_overlay_widget`,
+ * digits only. Build 116's `showOffer` adds who the offer is for: `recipient_label`
+ * (`inventory.marketplace.offer.recipient`) and the `offer_recipient` menu - "Public offer"
+ * (`shop.marketplace.public.offer`), then every friend by name as the window opened
+ * (`getMarketplaceRecipients`). A friend chosen puts the private offer's line
+ * (`getMarketplacePrivateOfferLine`) where the expiry was, and the public offer puts the expiry
+ * back. A limited item shows its plaque (`unique_item_overlay_widget`,
  * `limited_item_overlay_preview`) and an item with a rarity level its rarity plaque
  * (`rarity_item_overlay_widget`).
  *
@@ -74,19 +80,28 @@ interface InventoryMakeMarketplaceOfferViewProps {
  * `final_price` shows `sell.in.marketplace.revenue.label` with what the seller gets
  * (`calculateFinalPrice`) - or, under the minimum, `shop.marketplace.invalid.price` with the post
  * button disabled. Posting asks for confirmation (`showConfirmation`: `inventory.marketplace.confirm_offer.*`,
- * the `.multiple` text for more than one item) and closes the window; the confirmation's OK makes
- * the offer (`makeOffer`), and every way out releases the locked items (`releaseItems`).
+ * the `.multiple` text for more than one item, given the currency `inventory.marketplace.currency.credits`
+ * since build 116, and a private offer's line after it) and closes the window; the confirmation's
+ * OK makes the offer for the friend chosen, if any (`makeOffer`), and every way out releases the
+ * locked items (`releaseItems`).
  */
 export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: InventoryMakeMarketplaceOfferViewProps) => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const configuration = useInventoryStore(x => x.marketplaceConfiguration);
     const stats = useInventoryStore(x => x.marketplaceViewStats);
+    const friends = useUserStore(x => x.friends);
+    const hasPrivateOfferText = useSystemStore(x => x.localizations[MARKETPLACE_PRIVATE_OFFER_TEXT] !== undefined);
     const { showConfirm } = useWindowActions();
     const { setMarketplaceView } = useInventoryMarketplaceActions();
     const [ priceText, setPriceText ] = useState('');
     // `showMakeOffer`: `amount_input.text = _offerAmount` (1).
     const [ amountText, setAmountText ] = useState('1');
+    // `showOffer`'s `unk_0a6417`: the friends as the window opened, and the menu's entry - 0 the public offer.
+    const [ recipients ] = useState(() => getMarketplaceRecipients(friends));
+    const [ recipientSelection, setRecipientSelection ] = useState(0);
+    const recipient = recipients[recipientSelection - 1];
+    const privateOfferLine = (name: string) => getMarketplacePrivateOfferLine(name, hasPrivateOfferText, t);
 
     /** `clickHandler`'s `cancel_make_offer_button` / `header_button_close`: `releaseItems`, then `disposeView`. */
     const close = () => {
@@ -122,19 +137,23 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         ? `${t('sell.in.marketplace.revenue.label')}: ${calculateMarketplaceFinalPrice(price, configuration.sellingFeePercentage, configuration.halfTaxLimit)}`
         : t('shop.marketplace.invalid.price', '', { minPrice: String(configuration.offerMinPrice), maxPrice: String(configuration.offerMaxPrice) });
 
-    // `make_offer_button`: the price and amount read, `showConfirmation`, then `disposeView`.
+    // `make_offer_button`: the price, the amount and the recipient read, `showConfirmation`, then `disposeView`.
     const post = () => {
         const offerPrice = toInt(priceText);
         const amount = parseOfferAmount(amountText);
         const finalPrice = calculateMarketplaceFinalPrice(offerPrice, configuration.sellingFeePercentage, configuration.halfTaxLimit);
         const key = (amount > 1) ? 'inventory.marketplace.confirm_offer.info.multiple' : 'inventory.marketplace.confirm_offer.info';
-        const text = (amount > 1)
-            ? t(key, key, { amount: String(amount), furniname: furniName, price: String(offerPrice), total: String(finalPrice * amount) })
-            : t(key, key, { furniname: furniName, price: String(finalPrice) });
+        const currency = t('inventory.marketplace.currency.credits');
+        let text = (amount > 1)
+            ? t(key, key, { amount: String(amount), furniname: furniName, price: String(offerPrice), total: String(finalPrice * amount), currency })
+            : t(key, key, { furniname: furniName, price: String(finalPrice), currency });
+        const recipientUserId = recipient ? recipient.id : null;
 
-        // `confirmationCallback`: OK makes the offer; either way the items are released.
+        if (recipient) text += `\n\n${privateOfferLine(recipient.name)}`;
+
+        // `confirmationCallback`: OK makes the offer, for the recipient when there is one; either way the items are released.
         showConfirm(t('inventory.marketplace.confirm_offer.title', 'inventory.marketplace.confirm_offer.title'), text, () => {
-            makeMarketplaceOffer(send, offerPrice, amount);
+            makeMarketplaceOffer(send, offerPrice, amount, recipientUserId);
             releaseMarketplaceOfferItems();
         }, { onCancel: releaseMarketplaceOfferItems });
 
@@ -180,8 +199,14 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         // `setText("furni_name" / "furni_desc", "${key}")`.
         furni_name: { caption: `\${${nameKey}}` },
         furni_desc: { caption: `\${${descKey}}` },
-        // The parameters `showMakeOffer` registers before the window is built.
-        expiration_info: { caption: t('inventory.marketplace.make_offer.expiration_info_days', '', { days: String(configuration.expirationHours / 24) }) },
+        // The parameters `showMakeOffer` registers before the window is built; a recipient chosen replaces the expiry (`offer_recipient`'s `WE_SELECTED`).
+        expiration_info: { caption: recipient ? privateOfferLine(recipient.name) : t('inventory.marketplace.make_offer.expiration_info_days', '', { days: String(configuration.expirationHours / 24) }) },
+        recipient_label: { caption: t('inventory.marketplace.offer.recipient', 'Sell to') },
+        offer_recipient: {
+            options: [ t('shop.marketplace.public.offer', 'Public offer'), ...recipients.map(entry => entry.name) ],
+            selection: recipientSelection,
+            onSelect: setRecipientSelection,
+        },
         amount_request: { caption: t('sellinmarketplace.amount', '', { max_amount: String(maxAmount) }) },
         // `restrict = "0-9"`; `WE_CHANGE` -> `checkPrice`.
         price_input: { caption: priceText, restrict: '0-9', onChange: value => checkPrice(value, amountText) },

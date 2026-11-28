@@ -7,9 +7,10 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useSystemStore, useTranslation } from '#base/context/system';
 import { useAccountSafetyLocked } from '#base/context/user';
 import { findTemplateChild, useTemplateLibrary } from '#base/theme';
-import { getMarketplaceOfferTexts, MarketplaceOfferData } from '#base/utils';
+import { getMarketplaceOfferTexts, getMarketplacePublicPriceText, MARKETPLACE_OFFER_SOURCE_ALL, MARKETPLACE_OFFER_SOURCE_OPTIONS, MarketplaceOfferData, resolveMarketplaceOfferSource } from '#base/utils';
 import { CatalogMarketplaceOfferDetailsView } from '#base/views/catalog/marketplace/CatalogMarketplaceOfferDetailsView';
 import { marketplaceOfferImageBindings } from '#base/views/catalog/marketplace/marketplaceOfferImage';
+import { marketplaceOfferUsageStateBinding } from '#base/views/catalog/marketplace/marketplaceOfferRow';
 
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
@@ -18,10 +19,6 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 /** `MAX_SEARCH_STRING_LENGTH` / `MAX_PRICE_STRING_LENGTH`: the inputs are cut at these on every change. */
 const MAX_SEARCH_STRING_LENGTH = 40;
 const MAX_PRICE_STRING_LENGTH = 10;
-
-/** `USABLE_USED_TEXT_COLOR` / `USABLE_UNUSED_TEXT_COLOR`, as text colours. */
-const USABLE_USED_TEXT_COLOR = 0xCC0000;
-const USABLE_UNUSED_TEXT_COLOR = 0x1E9B39;
 
 /** `search_selector`'s three buttons and the sort types `selectSearchCategory` gives each. */
 type SearchCategory = 'search_by_activity' | 'search_by_value' | 'search_advanced';
@@ -34,7 +31,7 @@ const SORT_TYPES: Record<SearchCategory, readonly number[]> = {
     search_advanced: [ 1, 2, 3, 4, 5, 6 ],
 };
 
-/** The fields `doSearch` reads off the search container. */
+/** The fields `doSearch` reads off the search container, and build 116's offer source (`unk_899ab4`), which outlives it. */
 interface SearchFields {
     category: SearchCategory;
     sortSelection: number;
@@ -42,15 +39,17 @@ interface SearchFields {
     searchInput: string;
     minPriceInput: string;
     maxPriceInput: string;
+    offerSource: number;
 }
 
 type Translate = (key: string, defaultValue?: string, replacements?: Record<string, string>) => string;
 
 /**
  * `addListItem`: one clone of the `offer_item` prototype `init` took out of `offer_list` - the name,
- * the (layout-hidden) description, the price and average, the offer count, the usage state of a
- * usable offer (red when used, green when not), the icon and its overlays, and buy disabled while
- * the account is safety locked.
+ * the (layout-hidden) description, the price with its currency and the average
+ * (`getMarketplacePublicPriceText`), the offer count, the usage state of a usable offer (red when
+ * used, green when not), the icon and its overlays, and buy disabled while the account is safety
+ * locked.
  */
 const offerItem = (from: string | TemplateElement, offer: MarketplaceOfferData, safetyLocked: boolean, t: Translate, wallItems: Parameters<typeof getMarketplaceOfferTexts>[1], onBuy: () => void, onMore: () => void): TemplateItem => {
     const { name, description } = getMarketplaceOfferTexts(offer, wallItems, t);
@@ -61,11 +60,9 @@ const offerItem = (from: string | TemplateElement, offer: MarketplaceOfferData, 
         bindings: {
             item_name: { caption: name },
             item_desc: { caption: description },
-            item_price: { caption: t('catalog.marketplace.offer.price_public_item', '', { price: String(offer.price), average: (offer.averagePrice !== 0) ? String(offer.averagePrice) : ' - ' }) },
+            item_price: { caption: getMarketplacePublicPriceText(offer, t) },
             offer_count: { caption: t('catalog.marketplace.offer_count', '', { count: String(offer.offerCount) }) },
-            item_usage_state: offer.isUsable
-                ? { visible: true, caption: t(offer.isUsed ? 'catalog.marketplace.offer.used' : 'catalog.marketplace.offer.unused'), color: offer.isUsed ? USABLE_USED_TEXT_COLOR : USABLE_UNUSED_TEXT_COLOR }
-                : { visible: false, caption: '' },
+            item_usage_state: marketplaceOfferUsageStateBinding(offer, t),
             ...marketplaceOfferImageBindings(offer, true),
             buy_button: { disabled: safetyLocked, onPointerTap: onBuy },
             more_button: { onPointerTap: onMore },
@@ -84,14 +81,17 @@ const offerItem = (from: string | TemplateElement, offer: MarketplaceOfferData, 
  *   `marketplace_search_advanced` into it (`selectSearchCategory2` sizing the container to it - see
  *   `arrange`): its inputs start empty, the `sort_dropmenu` lists
  *   `catalog.marketplace.sort.<type>` for the category's sort types with the first selected, and the
- *   `combine_uniques_checkbox` keeps its state. That selection is a `WE_SELECTED`, which searches in
- *   the two simple categories; the advanced one waits for its search button. (Flash's rebuilt
- *   checkbox also fires a `WE_SELECTED` of its own before the dropmenu is populated, which sends one
- *   search more with the default sort type ahead of this one; the port sends only the one whose
- *   answer is shown.)
- * - `doSearch`: the price inputs (empty is -1), the text, the selected sort type (1 when none) and
- *   the combine checkbox go to `MarketPlaceLogic.requestOffers`; the status says "searching" until
- *   the next list arrives. The search button does nothing while the text is the
+ *   `combine_uniques_checkbox` keeps its state. Build 116 then searches once, in the two simple
+ *   categories (`_dontGetOffers` holds back the `WE_SELECTED`s of the controls it rebuilds, which the
+ *   AS3 build let through - its checkbox's sent one search more ahead of this one); the advanced one
+ *   waits for its search button.
+ * - Build 116's `offer_source_dropmenu` (`unk_b01b95`) lists `All`, `Collectibles` and `Furni` - in
+ *   English, not texts - with the offer source chosen, which every category keeps. Choosing one keeps
+ *   it (`resolveMarketplaceOfferSource`) and searches in the two simple categories. The client
+ *   filters nothing itself: the server answers what the source means.
+ * - `doSearch`: the price inputs (empty is -1), the text, the selected sort type (1 when none), the
+ *   combine checkbox and the offer source go to `MarketPlaceLogic.requestOffers`; the status says
+ *   "searching" until the next list arrives. The search button does nothing while the text is the
  *   `catalog.marketplace.search_name` label.
  * - A list arriving (`listUpdatedNotify`) closes the details view and fills the list
  *   (`addListItem`): the status gives the hit count, and how many are shown when fewer than all.
@@ -110,7 +110,7 @@ export const CatalogMarketPlaceWidgetView = ({ tags }: CatalogWidgetProps) => {
     const totalItemsFound = useCatalogStore(x => x.marketplaceTotalItemsFound);
     const offersSerial = useCatalogStore(x => x.marketplaceOffersSerial);
     const safetyLocked = useAccountSafetyLocked();
-    const [ fields, setFields ] = useState<SearchFields>({ category: 'search_by_activity', sortSelection: 0, combineUniques: true, searchInput: '', minPriceInput: '', maxPriceInput: '' });
+    const [ fields, setFields ] = useState<SearchFields>({ category: 'search_by_activity', sortSelection: 0, combineUniques: true, searchInput: '', minPriceInput: '', maxPriceInput: '', offerSource: MARKETPLACE_OFFER_SOURCE_ALL });
     // Bumped by each `selectSearchCategory`, which builds the search window anew.
     const [ searchBuild, setSearchBuild ] = useState(0);
     // The list serial the last search was sent at: "searching" until a newer list arrives.
@@ -133,7 +133,7 @@ export const CatalogMarketPlaceWidgetView = ({ tags }: CatalogWidgetProps) => {
         const minPrice = (!isAdvanced || (next.minPriceInput === '')) ? -1 : parseInt(next.minPriceInput, 10);
         const maxPrice = (!isAdvanced || (next.maxPriceInput === '')) ? -1 : parseInt(next.maxPriceInput, 10);
 
-        setSearchSerial(requestMarketplaceOffers(send, store, minPrice, maxPrice, isAdvanced ? next.searchInput : '', sortType, next.combineUniques));
+        setSearchSerial(requestMarketplaceOffers(send, store, minPrice, maxPrice, isAdvanced ? next.searchInput : '', sortType, next.combineUniques, next.offerSource));
     };
 
     // `init` -> `displayMainView`: the activity search, run once.
@@ -152,6 +152,15 @@ export const CatalogMarketPlaceWidgetView = ({ tags }: CatalogWidgetProps) => {
 
     const selectSort = (sortSelection: number) => {
         const next = { ...fields, sortSelection };
+
+        setFields(next);
+
+        if (next.category !== 'search_advanced') doSearch(next);
+    };
+
+    // `onWidgetEvent`'s `offer_source_dropmenu`.
+    const selectOfferSource = (selection: number) => {
+        const next = { ...fields, offerSource: resolveMarketplaceOfferSource(selection) };
 
         setFields(next);
 
@@ -204,6 +213,7 @@ export const CatalogMarketPlaceWidgetView = ({ tags }: CatalogWidgetProps) => {
     // The search window `selectSearchCategory` builds, as its fields are.
     const searchBindings: TemplateBindings = {
         sort_dropmenu: { options: SORT_TYPES[fields.category].map(type => `\${catalog.marketplace.sort.${type}}`), selection: fields.sortSelection, onSelect: selectSort },
+        offer_source_dropmenu: { options: MARKETPLACE_OFFER_SOURCE_OPTIONS, selection: fields.offerSource, onSelect: selectOfferSource },
         combine_uniques_checkbox: { selected: fields.combineUniques, onPointerTap: toggleCombineUniques },
     };
 

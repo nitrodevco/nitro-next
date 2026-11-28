@@ -7,13 +7,15 @@
  * The flow: `sell` asks the server whether the user may sell (`GetMarketplaceCanMakeOffer`); the
  * answer (`proceedOfferMaking`) locks every sellable item of the group and opens the offer dialog,
  * or says why not, or offers tokens. Posting sends the price, the type and up to the chosen number
- * of the locked items (`MakeOffer`); the result is an alert. Every way out releases the locks.
+ * of the locked items (`MakeOffer`) - since build 116 to one friend instead, when the offer names a
+ * recipient (`MakePrivateMarketplaceOffer`); the result is an alert. Every way out releases the locks.
  */
-import { BuyMarketplaceTokensComposer, GetMarketplaceCanMakeOfferComposer, GetMarketplaceConfigurationComposer, GetMarketplaceItemStatsComposer, MakeOfferComposer } from '@nitrodevco/nitro-packets';
+import { BuyMarketplaceTokensComposer, GetMarketplaceCanMakeOfferComposer, GetMarketplaceConfigurationComposer, GetMarketplaceItemStatsComposer, MakeOfferComposer, MakePrivateMarketplaceOfferComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
 import { getSelectedFurniGroup, INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniGroup, InventoryFurniItem, inventoryStore } from '#base/context/inventory';
 import { configInteger, systemStore } from '#base/context/system';
+import { userStore } from '#base/context/user';
 import { MARKETPLACE_FURNI_TYPE_FLOOR, MARKETPLACE_FURNI_TYPE_WALL, MARKETPLACE_MAKE_OFFER_RESULT_OK, MARKETPLACE_STATS_CATEGORY_FLOOR, MARKETPLACE_STATS_CATEGORY_UNIQUE, MARKETPLACE_STATS_CATEGORY_WALL, MarketplaceItemStats } from '#base/utils';
 
 /** `MarketplaceModel.DEFAULT_BULK_OFFER_LIMIT`. */
@@ -49,11 +51,14 @@ export const releaseMarketplaceOfferItems = () => {
     setMarketplaceOfferGroupId(-1);
 };
 
-/** `MarketplaceView.showAlert`: the locks are released as the alert closes (`closeAlert`). */
-const showMarketplaceAlert = (title: string, message: string) => {
+/**
+ * `MarketplaceView.showAlert`: the texts of the two keys - build 116's English for them where it
+ * gives one - and the locks released as the alert closes (`closeAlert`).
+ */
+const showMarketplaceAlert = (title: string, message: string, titleFallback: string = '', messageFallback: string = '') => {
     const { getLocalizationValue, showAlert } = systemStore.getState();
 
-    showAlert(getLocalizationValue(title), getLocalizationValue(message), { onClose: releaseMarketplaceOfferItems });
+    showAlert(getLocalizationValue(title, titleFallback), getLocalizationValue(message, messageFallback), { onClose: releaseMarketplaceOfferItems });
 };
 
 /** `requestInitialization`: the configuration. */
@@ -185,16 +190,23 @@ export const buyMarketplaceTokens = (send: Send) => {
     inventoryStore.getState().setMarketplaceBuyingTokens(true);
 };
 
-/** `makeOffer`: the price, the furni type and up to `amount` of the locked items' room item ids; the locks go. */
-export const makeMarketplaceOffer = (send: Send, price: number, amount: number) => {
+/**
+ * `makeOffer`: the price, the furni type and up to `amount` of the locked items' room item ids; the
+ * locks go. Build 116's third argument is the friend a private offer is for: sent with it while
+ * that is still a friend, else the alert that a friend must receive it (`inventory.marketplace.result.7`).
+ */
+export const makeMarketplaceOffer = (send: Send, price: number, amount: number, recipientUserId: number | null = null) => {
     const items = inventoryStore.getState().marketplaceOfferItems;
 
     if (!items || !items.length) return;
 
     const count = Math.max(1, Math.min(amount, items.length));
     const itemRefs = items.slice(0, count).map(item => item.ref);
+    const furniType = items[0].isWallItem ? MARKETPLACE_FURNI_TYPE_WALL : MARKETPLACE_FURNI_TYPE_FLOOR;
 
-    send(new MakeOfferComposer({ price, furniType: items[0].isWallItem ? MARKETPLACE_FURNI_TYPE_WALL : MARKETPLACE_FURNI_TYPE_FLOOR, itemRefs }));
+    if (recipientUserId === null) send(new MakeOfferComposer({ price, furniType, itemRefs }));
+    else if (userStore.getState().friends[recipientUserId]) send(new MakePrivateMarketplaceOfferComposer({ price, furniType, itemRefs, recipientUserId }));
+    else showMarketplaceAlert('inventory.marketplace.result.title.failure', 'inventory.marketplace.result.7', 'Marketplace offer failed', 'Choose a friend to receive this offer.');
 
     releaseMarketplaceOfferItems();
 };

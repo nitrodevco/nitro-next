@@ -9,6 +9,7 @@ import { CatalogRequestedPageUtilities, ICatalogNode } from '@nitrodevco/nitro-a
 import { catalogInvisiblePageVisited, loadCatalogPage } from '#base/commands';
 import { getCatalogWindowName, isNonTabbedCatalog, useCatalogActions, useCatalogRootNode, useCatalogStore, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
+import { isPrivateMarketplacePageId } from '#base/utils';
 
 import { useWindowVisibility } from '../system';
 import { useCatalogNodeActions } from './useCatalogNodeActions';
@@ -26,13 +27,14 @@ export const useCatalogNavigation = () => {
 
     /**
      * `CatalogNavigator.getPathToNodeWithLayout`: from a tab, the way down to the first visible
-     * page that has a layout - through folders (page id -1) if need be. Empty when there is none.
+     * page that has a layout - through folders (page id -1) if need be; since build 116 a private
+     * marketplace page is one. Empty when there is none.
      */
     const getPathToNodeWithLayout = (node: ICatalogNode): ICatalogNode[] => {
         for (const child of node.children) {
             if (!child.visible) continue;
 
-            if (child.pageId > -1) return [ child ];
+            if ((child.pageId > -1) || isPrivateMarketplacePageId(child.pageId)) return [ child ];
 
             if (child.children.length) {
                 const path = getPathToNodeWithLayout(child);
@@ -95,7 +97,8 @@ export const useCatalogNavigation = () => {
         setActiveNodes(nodes);
         setOpenNodes([ ...open ]);
 
-        if (targetNode.pageId > -1) loadCatalogPage(send, store, targetNode.pageId, offerId);
+        // Build 116 opens a private marketplace page as one of the server's.
+        if ((targetNode.pageId > -1) || isPrivateMarketplacePageId(targetNode.pageId)) loadCatalogPage(send, store, targetNode.pageId, offerId);
     };
 
     /**

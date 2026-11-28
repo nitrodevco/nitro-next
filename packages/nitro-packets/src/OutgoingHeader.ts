@@ -32,6 +32,7 @@ export class OutgoingHeader {
     public static BuyHabbiconComposer = 63;
     public static BuyMarketplaceOfferComposer = 416;
     public static BuyMarketplaceTokensComposer = 3195;
+    public static BuyPrivateMarketplaceOfferComposer = 7743;
     public static CallForHelpComposer = 2005;
     public static CallForHelpFromForumMessageComposer = 1272;
     public static CallForHelpFromForumThreadComposer = 1327;
@@ -42,6 +43,7 @@ export class OutgoingHeader {
     public static CancelEventComposer = 1428;
     public static CancelMarketplaceOfferComposer = 1884;
     public static CancelPetBreedingComposer = 1409;
+    public static CancelPrivateMarketplaceOfferComposer = 7744;
     public static CancelQuestComposer = 3306;
     public static CancelTypingComposer = 3844;
     public static CanCreateRoomComposer = 2540;
@@ -233,6 +235,8 @@ export class OutgoingHeader {
     public static GetPetInventoryComposer = 3281;
     public static GetPetRetirementPriceComposer = 7700;
     public static GetPopularRoomTagsComposer = 3538;
+    public static GetPrivateMarketplaceOffersReceivedComposer = 7741;
+    public static GetPrivateMarketplaceOffersSentComposer = 7742;
     public static GetProductOfferComposer = 2108;
     public static GetPromoArticlesComposer = 2990;
     public static GetQuestsComposer = 1093;
@@ -309,6 +313,7 @@ export class OutgoingHeader {
     public static LockAllChestsComposer = 2850;
     public static LookToComposer = 2020;
     public static MakeOfferComposer = 2742;
+    public static MakePrivateMarketplaceOfferComposer = 7740;
     public static MarkCatalogNewAdditionsPageOpenedComposer = 266;
     public static MessengerInitComposer = 595;
     public static MintItemComposer = 2112;

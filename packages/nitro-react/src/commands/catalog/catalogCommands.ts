@@ -14,7 +14,7 @@ import { Send } from '#base/context/communication';
 import { GameTokensOffer } from '#base/context/game-tokens';
 import { configBoolean } from '#base/context/system';
 import { userStore } from '#base/context/user';
-import { calculateBundlePrice, gameTokensOfferAsPurchasableOffer } from '#base/utils';
+import { calculateBundlePrice, gameTokensOfferAsPurchasableOffer, isPrivateMarketplacePageId, PRIVATE_MARKETPLACE_LAYOUT } from '#base/utils';
 
 import { isHabbiconOfferOwned, showHabbiconAlreadyOwnedAlert } from '../habbicons/habbiconCommands';
 import { showNotEnoughActivityPointsAlert, showNotEnoughCreditsAlert } from './catalogClubCommands';
@@ -30,11 +30,23 @@ export const getCatalogNodesByOfferId = (offersToNodes: Record<number, ICatalogN
     return onlyVisible ? nodes.filter(node => node.visible) : nodes;
 };
 
-/** `HabboCatalog.loadCatalogPage`: ask for a page and mark the window busy until it arrives. */
+/**
+ * `HabboCatalog.loadCatalogPage`: ask for a page and mark the window busy until it arrives. Build
+ * 116's private marketplace pages are the client's own: shown at once on `marketplace_private`,
+ * with nothing asked of the server.
+ */
 export const loadCatalogPage = (send: Send, store: CatalogStoreApi, pageId: number, offerId: number) => {
-    if (pageId < 0) return;
-
     const { catalogType, setIsBusy, setActivePageId } = store.getState();
+
+    if (isPrivateMarketplacePageId(pageId)) {
+        setActivePageId(pageId);
+        setIsBusy(false);
+        showCatalogPage(store, pageId, PRIVATE_MARKETPLACE_LAYOUT, { imageDatas: [], textDatas: [] }, [], -1, false);
+
+        return;
+    }
+
+    if (pageId < 0) return;
 
     setIsBusy(true);
     setActivePageId(pageId);

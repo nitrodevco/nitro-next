@@ -50,6 +50,7 @@ import { CatalogItemGridWidgetView } from './widgets/CatalogItemGridWidgetView';
 import { CatalogLimitedItemWidgetView } from './widgets/CatalogLimitedItemWidgetView';
 import { CatalogLoyaltyVipBuyWidgetView } from './widgets/CatalogLoyaltyVipBuyWidgetView';
 import { CatalogMarketPlaceOwnItemsWidgetView } from './widgets/CatalogMarketPlaceOwnItemsWidgetView';
+import { CatalogMarketPlacePrivateWidgetView } from './widgets/CatalogMarketPlacePrivateWidgetView';
 import { CatalogMarketPlaceWidgetView } from './widgets/CatalogMarketPlaceWidgetView';
 import { CatalogNewPetsWidgetView } from './widgets/CatalogNewPetsWidgetView';
 import { CatalogPetPreviewWidgetView } from './widgets/CatalogPetPreviewWidgetView';
@@ -125,6 +126,7 @@ export const CATALOG_WIDGET_VIEWS: Partial<Record<CatalogWidgetId, ComponentType
     [CatalogWidgetEnum.LOYALTY_VIP_BUY]: CatalogLoyaltyVipBuyWidgetView,
     [CatalogWidgetEnum.MARKET_PLACE]: CatalogMarketPlaceWidgetView,
     [CatalogWidgetEnum.MARKET_PLACE_OWN_ITEMS]: CatalogMarketPlaceOwnItemsWidgetView,
+    [CatalogWidgetEnum.MARKET_PLACE_PRIVATE]: CatalogMarketPlacePrivateWidgetView,
     [CatalogWidgetEnum.RECYCLER]: CatalogRecyclerWidgetView,
     [CatalogWidgetEnum.RECYCLER_PRIZES]: CatalogRecyclerPrizesWidgetView,
     [CatalogWidgetEnum.RECOLORABLE_FURNITURE]: CatalogRecolorableFurnitureWidgetView,

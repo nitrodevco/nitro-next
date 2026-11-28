@@ -18,11 +18,23 @@
  * - `MarketplaceConfigurationMessage`: the average price period the texts name.
  * - `MarketplaceMakeOfferResultMessage`: a new offer of one's own makes the catalogue repeat its
  *   last search (the inventory answers the same packet for its own dialog).
+ *
+ * And the four of build 116's private offer list, which its `HabboCatalog` hands to the
+ * `MarketPlaceLogic` (`unk_043f33`, `unk_bd9242`, `unk_ce5158`) and that to its list
+ * (`UnknownClass_7924a9`) - what each does is `catalogMarketplaceCommands`':
+ *
+ * - `PrivateMarketplaceOffersReceivedMessage` / `PrivateMarketplaceOffersSentMessage`: the list of
+ *   that direction, shown only while the window is up asking for it (`unk_6bd937`).
+ * - `PrivateMarketplaceBuyResultMessage` / `PrivateMarketplaceCancelResultMessage`: `onBuyResult` /
+ *   `onCancelResult` - the offers let go, an alert unless it worked, the list asked for again.
+ *
+ * The private offer's make-offer result is the inventory's (`registerInventoryMarketplaceHandlers`);
+ * build 116's catalogue answers no make-offer result, public or private.
  */
-import { MarketplaceBuyOfferResultMessage, MarketplaceCancelAllOffersResultMessage, MarketplaceCancelOfferResultMessage, MarketplaceClearOwnHistoryResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, MarketPlaceOffersMessage, MarketPlaceOwnOffersMessage } from '@nitrodevco/nitro-packets';
+import { MarketplaceBuyOfferResultMessage, MarketplaceCancelAllOffersResultMessage, MarketplaceCancelOfferResultMessage, MarketplaceClearOwnHistoryResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, MarketPlaceOffersMessage, MarketPlaceOwnOffersMessage, PrivateMarketplaceBuyResultMessage, PrivateMarketplaceCancelResultMessage, PrivateMarketplaceOffersReceivedMessage, PrivateMarketplaceOffersSentMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';
 
-import { refreshMarketplaceOffers } from '#base/commands';
+import { onPrivateMarketplaceBuyResult, onPrivateMarketplaceCancelResult, onPrivateMarketplaceOffers, refreshMarketplaceOffers } from '#base/commands';
 import { CatalogStore } from '#base/context/catalog';
 import { WebSocketConnection } from '#base/context/communication';
 import { systemStore } from '#base/context/system';
@@ -136,5 +148,13 @@ export const registerCatalogMarketplaceHandlers = (store: StoreApi<CatalogStore>
         on(MarketplaceMakeOfferResultMessage, (data) => {
             if (data.result === MARKETPLACE_MAKE_OFFER_RESULT_OK) refreshMarketplaceOffers(send, store);
         }),
+
+        on(PrivateMarketplaceOffersReceivedMessage, data => onPrivateMarketplaceOffers(store, 'received', data.offers)),
+
+        on(PrivateMarketplaceOffersSentMessage, data => onPrivateMarketplaceOffers(store, 'sent', data.offers)),
+
+        on(PrivateMarketplaceBuyResultMessage, data => onPrivateMarketplaceBuyResult(send, store, data.result, data.offerId)),
+
+        on(PrivateMarketplaceCancelResultMessage, data => onPrivateMarketplaceCancelResult(send, store, data.success, data.offerIds)),
     ]);
 };
