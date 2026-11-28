@@ -48,6 +48,7 @@ export const UserProfileComponent = () => {
             onRooms={() => searchRoomsByOwner(send, profile.userName)}
             onChangeLooks={() => showWindow('avatar_editor')}
             onChangeBadges={() => showWindow('inventory', { tab: 'badges' })}
+            onChangeName={() => openClientLink(send, 'avatareditor/namechange')}
             onBadgeCount={() => openClientLink(send, 'badge_leaderboard/0/-1/0')}
             onOpenProfile={openUserId => openProfile(send, openUserId)}
             // `onSelectGroup`: the group chosen, its details asked for.

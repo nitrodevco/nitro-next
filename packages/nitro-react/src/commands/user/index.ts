@@ -9,5 +9,6 @@ export * from './messengerCommands';
 export * from './nameChangeCommands';
 export * from './nuxCommands';
 export * from './onboardingCommands';
+export * from './paidNameChangeCommands';
 export * from './userSettingsCommands';
 export * from './wordFilterCommands';

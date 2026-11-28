@@ -6,6 +6,7 @@ import { createUserChatCommandsSlice, UserChatCommandsSlice } from './UserChatCo
 import { createUserEffectsSlice, UserEffectsSlice } from './UserEffectsSlice';
 import { createUserFriendsSlice, UserFriendsSlice } from './UserFriendsSlice';
 import { createUserInfoSlice, UserInfoSlice } from './UserInfoSlice';
+import { createUserPaidNameChangeSlice, UserPaidNameChangeSlice } from './UserPaidNameChangeSlice';
 import { createUserPurseSlice, UserPurseSlice } from './UserPurseSlice';
 import { createUserSocialSlice, UserSocialSlice } from './UserSocialSlice';
 import { createUserSoundSettingsSlice, UserSoundSettingsSlice } from './UserSoundSettingsSlice';
@@ -14,7 +15,7 @@ import { createUserWordFilterSlice, UserWordFilterSlice } from './UserWordFilter
 /**
  * The user store: everything about the logged-in account - `SessionDataManager`'s rights, perks,
  * preferences and availability, plus the info, friends, purse, effects, social, sound settings,
- * word filter and chat command slices.
+ * word filter, chat command and paid name change slices.
  */
 type State = {
     tags: string[];
@@ -196,7 +197,7 @@ const initialState: State = {
     mysteryKeyColor: '',
 };
 
-export type UserStore = State & Actions & UserInfoSlice & UserFriendsSlice & UserPurseSlice & UserEffectsSlice & UserSocialSlice & UserSoundSettingsSlice & UserWordFilterSlice & UserChatCommandsSlice;
+export type UserStore = State & Actions & UserInfoSlice & UserFriendsSlice & UserPurseSlice & UserEffectsSlice & UserSocialSlice & UserSoundSettingsSlice & UserWordFilterSlice & UserChatCommandsSlice & UserPaidNameChangeSlice;
 
 export const createUserStore = () => createStore<UserStore>()((set, get, store) => ({
     ...initialState,
@@ -252,6 +253,7 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
     ...createUserSoundSettingsSlice(set, get, store),
     ...createUserWordFilterSlice(set, get, store),
     ...createUserChatCommandsSlice(set, get, store),
+    ...createUserPaidNameChangeSlice(set, get, store),
 }));
 
 /**

@@ -4,6 +4,8 @@ export * from './Avatar/ChangeUserNameComposer';
 export * from './Avatar/ChangeUserNameInRoomComposer';
 export * from './Avatar/CheckUserNameComposer';
 export * from './Avatar/GetWardrobeComposer';
+export * from './Avatar/PurchaseNameChangeComposer';
+export * from './Avatar/ReleaseReservedNameComposer';
 export * from './Avatar/SaveWardrobeOutfitComposer';
 export * from './Camera/PhotoCompetitionComposer';
 export * from './Camera/PublishPhotoComposer';

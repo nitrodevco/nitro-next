@@ -16,9 +16,14 @@ export const ClientCapability = {
 
 export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCapability];
 
-/** The features whose packet layouts the port reads and writes. Add a name with its parsers, never before. */
+/**
+ * The features whose packet layouts the port reads and writes. Add a name with its parsers, never
+ * before. `paid_name_change` changes no layout: it tells the server the client has the window to
+ * push the offer and the reserved names to.
+ */
 const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.AvatarCollectibles,
+    ClientCapability.PaidNameChange,
     ClientCapability.PetInventoryLocations,
     ClientCapability.RoomDimmerLights,
 ]);

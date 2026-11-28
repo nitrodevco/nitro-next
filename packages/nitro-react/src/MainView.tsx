@@ -30,6 +30,7 @@ import { UserProfileComponent } from './components/user-profile';
 import { registerHandlers } from './handlers';
 import { useRegisterHandlers } from './hooks';
 import { Box, ModalLayer, TooltipLayer, WindowLayer } from './theme';
+import { PaidNameChangeView } from './views/avatar-editor/PaidNameChangeView';
 import { BadgeLeaderboardView } from './views/badge-leaderboard/BadgeLeaderboardView';
 import { CampaignCalendarView } from './views/campaign/CampaignCalendarView';
 import { MallOfferMinimizedView } from './views/catalog/targeted-offers/MallOfferMinimizedView';
@@ -222,6 +223,8 @@ export const MainView = () => {
                     <PetTrainingView />
                     {/* `NameChangeView`: drawn only while shown. */}
                     <NameChangeView />
+                    {/* Build 116's paid name change: drawn only while shown. */}
+                    <PaidNameChangeView />
                     {/* The client modules' windows: drawn only while open. */}
                     <ClientModuleWindowsView />
                     <UserProfileComponent />

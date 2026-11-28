@@ -44,6 +44,7 @@ export * from './marketplace';
 export * from './monsterPlantPosture';
 export * from './onboardingAvatarEditor';
 export * from './openWebPage';
+export * from './paidNameChange';
 export * from './petTypeFromFigure';
 export * from './previewHost';
 export * from './recolorablePalette';

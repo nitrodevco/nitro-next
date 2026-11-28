@@ -4,9 +4,11 @@
  * - `refreshHeader`: the figure, name, motto, creation date, activity points (where shown), last
  *   login and friend count; the online, offline or hidden icon; "me" or "friend" with its tick, the
  *   sent request text, or the add-friend button where one may be asked; the change looks and badges
- *   links on the viewer's own profile; level, badge count and rank; the block button on anyone
- *   else's, and the blocked overlay while they are blocked (its link unblocks). A profile hidden from
- *   the viewer shows `full_profile_hidden` instead of the groups.
+ *   links on the viewer's own profile, and build 116's change name link beside them
+ *   (`change_own_name`, captioned `avatareditor.name.change.title`, sending
+ *   `avatareditor/namechange`); level, badge count and rank; the block button on anyone else's, and
+ *   the blocked overlay while they are blocked (its link unblocks). A profile hidden from the viewer
+ *   shows `full_profile_hidden` instead of the groups.
  * - `onUserBadges`: the five selected badges; hovering one shows its details to its right
  *   (`showBadgeInfo`, `extended_profile_badge_details`). A badge of a standalone rarity tier glows
  *   (`BadgeImageWidget.playGlow`, `BadgeGlowImage`) as the profile shows - `setSelectedBadge` with
@@ -51,6 +53,8 @@ export interface UserProfileViewProps {
     onRooms: () => void;
     onChangeLooks: () => void;
     onChangeBadges: () => void;
+    /** Build 116's `change_own_name`, on the viewer's own profile only. */
+    onChangeName: () => void;
     onBadgeCount: () => void;
     onSelectGroup: (groupId: number) => void;
     onOpenProfile: (userId: number) => void;
@@ -89,6 +93,7 @@ export const UserProfileView = ({
     onRooms,
     onChangeLooks,
     onChangeBadges,
+    onChangeName,
     onBadgeCount,
     onSelectGroup,
     onOpenProfile,
@@ -254,6 +259,10 @@ export const UserProfileView = ({
                     change_own_attributes: { visible: isSelf },
                     change_looks: { onPointerTap: onChangeLooks },
                     change_badges: { onPointerTap: onChangeBadges },
+                    change_own_name: {
+                        caption: t('avatareditor.name.change.title', 'Change name'),
+                        onPointerTap: () => isSelf && onChangeName(),
+                    },
                     ...Array.from({ length: BADGE_SLOTS }, (unused, slot) => badgeBindings(slot)).reduce((all, slot) => ({ ...all, ...slot }), {}),
                     ...RELATIONSHIP_NAMES.map(relationshipBindings).reduce((all, row) => ({ ...all, ...row }), {}),
                     rooms_button: { onPointerTap: onRooms },

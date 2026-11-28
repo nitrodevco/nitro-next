@@ -362,6 +362,8 @@ export class IncomingHeader {
     public static OpenMessage = 1426;
     public static OpenPetPackageRequestedMessage = 247;
     public static OpenPetPackageResultMessage = 1511;
+    public static PaidNameChangeOfferMessage = 7730;
+    public static PaidNameChangeResultMessage = 7732;
     public static PerkAllowancesMessage = 3939;
     public static PetAddedToInventoryMessage = 1738;
     public static PetBreedingMessage = 2621;
@@ -425,6 +427,7 @@ export class IncomingHeader {
     public static RentableSpaceRentOkMessage = 3942;
     public static RentableSpaceStatusMessage = 27;
     public static RequestSpamWallPostItMessage = 2031;
+    public static ReservedNamesMessage = 7731;
     public static RespectNotificationMessage = 3401;
     public static RestoreClientMessage = 2008;
     public static RewardTrackClaimResultMessage = 3381;

@@ -36,6 +36,7 @@ import { openSpecialItemsDisplay } from '../special-items/specialItemsCommands';
 import { findNewFriends } from '../user/friendBarCommands';
 import { openMessengerConversation } from '../user/messengerCommands';
 import { hideNoobLobbyOffer, showNoobLobbyOffer } from '../user/nuxCommands';
+import { openPaidNameChange } from '../user/paidNameChangeCommands';
 import { setRoomCameraFollowDisabled, setRoomInvitesIgnored } from '../user/userSettingsCommands';
 import { openWiredRewardView, openWiredSelfDonation } from '../wired-trading/wiredTradingCommands';
 import { openHabboPage } from './habboPagesCommands';
@@ -302,6 +303,13 @@ export const openClientLink = (send: Send, link: string) => {
         case 'avatareditor': {
             if (parts[1] === 'open') {
                 showWindow('avatar_editor');
+
+                return;
+            }
+
+            // Build 116's `namechange`: the paid name change, with or without an offer.
+            if (parts[1] === 'namechange') {
+                openPaidNameChange();
 
                 return;
             }

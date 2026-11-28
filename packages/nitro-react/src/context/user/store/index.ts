@@ -6,6 +6,7 @@ export * from './UserChatCommandsSlice';
 export * from './UserEffectsSlice';
 export * from './UserFriendsSlice';
 export * from './UserInfoSlice';
+export * from './UserPaidNameChangeSlice';
 export * from './UserPurseSlice';
 export * from './UserSocialSlice';
 export * from './UserSoundSettingsSlice';

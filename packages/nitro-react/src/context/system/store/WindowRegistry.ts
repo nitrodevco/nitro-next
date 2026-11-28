@@ -34,6 +34,11 @@ export type WindowRegistry = {
     /** The quest list (`QuestsList`), from the progression menu or a `questengine/quests` link. */
     quests: NoWindowParams;
     avatar_editor: AvatarEditorWindowParams;
+    /**
+     * Build 116's paid name change (`UnknownClass_865deb`), from the avatar editor's
+     * `avatar_name_change` or an `avatareditor/namechange` link - `openPaidNameChange`.
+     */
+    paid_name_change: NoWindowParams;
     catalog: CatalogWindowParams;
     /** The Builders Club catalogue (`toggleCatalog("BUILDERS_CLUB")`) - see `getCatalogWindowName`. */
     builders_catalog: CatalogWindowParams;

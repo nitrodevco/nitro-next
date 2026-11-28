@@ -5,6 +5,7 @@ export * from './registerChatCommandHandlers';
 export * from './registerFriendBarHandlers';
 export * from './registerMessengerHandlers';
 export * from './registerOnboardingHandlers';
+export * from './registerPaidNameChangeHandlers';
 export * from './registerPurseHandlers';
 export * from './registerUserInfoHandlers';
 export * from './registerUserSocialHandlers';

@@ -390,6 +390,7 @@ export class OutgoingHeader {
     public static PurchaseFromCatalogAsGiftComposer = 3684;
     public static PurchaseFromCatalogComposer = 900;
     public static PurchaseMintTokenComposer = 2130;
+    public static PurchaseNameChangeComposer = 7732;
     public static PurchasePhotoComposer = 904;
     public static PurchaseRewardTrackPremiumComposer = 2717;
     public static PurchaseRoomAdComposer = 1676;
@@ -405,6 +406,7 @@ export class OutgoingHeader {
     public static RejectMembershipRequestComposer = 3446;
     public static RejectQuestComposer = 3787;
     public static ReleaseIssuesComposer = 78;
+    public static ReleaseReservedNameComposer = 7731;
     public static RelinkTeleportComposer = 7710;
     public static RemoveAdminRightsFromMemberComposer = 2208;
     public static RemoveAllRightsComposer = 1713;

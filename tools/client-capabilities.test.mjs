@@ -79,12 +79,23 @@ await test('a hello lists its features after them: the count, then the names', (
 });
 
 await test('only configured features the port has are announced, once each', () => {
-    assert.deepEqual(plain(setClientCapabilities([ 'room_dimmer_lights', 'not_a_feature', 'room_dimmer_lights', ClientCapability.PaidNameChange ])), [ 'room_dimmer_lights' ]);
+    assert.deepEqual(plain(setClientCapabilities([ 'room_dimmer_lights', 'not_a_feature', 'room_dimmer_lights', ClientCapability.PrivateMarketplaceOffers ])), [ 'room_dimmer_lights' ]);
     assert.equal(hasClientCapability(ClientCapability.RoomDimmerLights), true);
-    assert.equal(hasClientCapability(ClientCapability.PaidNameChange), false);
+    assert.equal(hasClientCapability(ClientCapability.PrivateMarketplaceOffers), false);
 
     assert.deepEqual(plain(setClientCapabilities([])), []);
     assert.equal(hasClientCapability(ClientCapability.RoomDimmerLights), false);
+});
+
+await test('the hosted list announces the four features the port has, in its order: paid_name_change changes no layout and is announced all the same', () => {
+    const hosted = [ 'avatar_collectibles', 'paid_name_change', 'pet_inventory_locations', 'private_marketplace_offers', 'room_dimmer_lights' ];
+    const kept = plain(setClientCapabilities(hosted));
+
+    assert.deepEqual(kept, [ 'avatar_collectibles', 'paid_name_change', 'pet_inventory_locations', 'room_dimmer_lights' ]);
+    assert.equal(hasClientCapability(ClientCapability.PaidNameChange), true);
+    assert.deepEqual(hello(kept), [ 'WIN63', 'WEB', 0, 0, 4, ...kept ]);
+
+    setClientCapabilities([]);
 });
 
 /** Two presets, the dimmer on, item 7 - with or without the boolean a preset ends on. */
