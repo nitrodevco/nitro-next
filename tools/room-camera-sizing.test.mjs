@@ -361,14 +361,41 @@ await test('a room dragged wholly off the canvas brings back the avatar in it', 
     assert.ok(f.camera.targetLocation);
 });
 
-// `RoomEngine.updateRoomCameras` runs no camera without a target object; the port's resting camera
-// moves on its own reasons only (its first update, the canvas or the room changing size).
-await test('with nothing to follow, a room dragged wholly off the canvas stays there', () => {
+// `RoomEngine.updateRoomCameras` runs no camera without a target object. The port's resting camera
+// moves for its first update, the canvas or the room changing size, and a room lost off the canvas.
+await test('with nothing to follow, a room dragged partly off the canvas stays there, Me icon or not', () => {
     const f = fixture({ follow: true, hasTarget: false });
+    f.updateRoomCamera(1);
+    drag(f, -1200);
+    for (let frame = 2; frame < 30; frame++) f.updateRoomCamera(frame);
+    f.state.cameraResetRequests++;
+    f.render().updateRoomCamera(30);
+    assert.equal(f.camera.targetLocation, undefined);
+    assert.equal(f.camera.currentLocation.x, 1200, 'the room stays where it was dragged');
+});
+
+await test('with nothing to follow, a room dragged wholly off the canvas is brought back', () => {
+    for (const [ dx, dy ] of [ [ -2000, 0 ], [ 2000, 0 ], [ 0, -2000 ], [ 0, 2000 ] ]) {
+        const f = fixture({ follow: true, hasTarget: false });
+        f.updateRoomCamera(1);
+        f.canvas.screenOffsetY += dy;
+        f.bounds.y += dy;
+        drag(f, dx);
+        f.updateRoomCamera(2);
+        assert.ok(f.camera.targetLocation, `${dx},${dy}: the camera takes a target`);
+        for (let frame = 3; (frame < 300) && f.camera.targetLocation; frame++) f.updateRoomCamera(frame);
+        assert.equal(f.camera.targetLocation, undefined, `${dx},${dy}: and reaches it`);
+        const back = f.bounds.clone();
+        back.x += -f.camera.currentLocation.x - f.canvas.screenOffsetX;
+        back.y += -f.camera.currentLocation.y - f.canvas.screenOffsetY;
+        assert.ok(back.right > 0 && back.bottom > 0 && back.left < f.canvas.width && back.top < f.canvas.height, `${dx},${dy}: room back on the canvas at ${JSON.stringify(f.camera.currentLocation)}`);
+    }
+});
+
+await test('without follow, a lost room with nothing to follow is not moved', () => {
+    const f = fixture({ follow: true, hasTarget: false, disabledByUser: true });
     f.updateRoomCamera(1);
     drag(f, -2000);
     for (let frame = 2; frame < 30; frame++) f.updateRoomCamera(frame);
-    assert.equal(f.camera.targetLocation, undefined);
-    assert.equal(f.camera.currentLocation.x, 2000, 'the room stays where it was dragged');
-    assert.ok(f.offsets.every(({ x, y }) => (x === -2000) && (y === 0)), `offsets ${JSON.stringify(f.offsets)}`);
+    assert.equal(f.camera.currentLocation.x, 2000);
 });

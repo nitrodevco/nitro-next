@@ -18,8 +18,9 @@
  * does a room drawn wholly off the canvas: `RoomCamera.reset` only makes the next update run. That
  * update moves the camera for what any update moves it for - the target outside the active zone,
  * or the canvas or the room changing size - so a stationary avatar dragged out of view is brought
- * back and one still in view is left where it is. A room with nothing to follow stays where it
- * was dragged, as Flash runs no camera without a target object.
+ * back and one still in view is left where it is. A room with nothing to follow is brought back
+ * too once it is wholly off the canvas, and otherwise stays where it was dragged; that is the
+ * port's own, as Flash runs no camera without a target object.
  */
 import { IRoom, IVector3D, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomZoomEvent, Vector3d } from '@nitrodevco/nitro-api';
 import { Room } from '@nitrodevco/nitro-renderer';
@@ -222,7 +223,9 @@ export const useRoomCamera = () => {
         const viewport = new Rectangle(0, 0, canvas.width, canvas.height);
         const roomBounds = room.getRoomObjectBoundingRectangle(Room.ROOM_OBJECT_ID, RoomObjectCategoryEnum.Room);
 
-        if (roomBounds && (roomBounds.right < 0 || roomBounds.bottom < 0 || roomBounds.left >= viewport.width || roomBounds.top >= viewport.height)) cameraData.geometryUpdateId = -1;
+        const roomOffCanvas = !!roomBounds && (roomBounds.right < 0 || roomBounds.bottom < 0 || roomBounds.left >= viewport.width || roomBounds.top >= viewport.height);
+
+        if (roomOffCanvas) cameraData.geometryUpdateId = -1;
 
         const targetObject = room.getRoomObject(targetId, targetCategory);
         const goalLocation = targetObject?.getLocation() ?? getCameraInitLocation() ?? new Vector3d();
@@ -396,8 +399,15 @@ export const useRoomCamera = () => {
         const roomSizeChanged = cameraData.roomSize.w !== roomBounds.width || cameraData.roomSize.h !== roomBounds.height;
         const activeZoneChanged = cameraData.screenSize.w !== canvas.width || cameraData.screenSize.h !== canvas.height;
 
+        /*
+         * Not Flash's, which runs no camera without a target object: a room with nothing to follow
+         * that was dragged wholly off the canvas is brought back. One with a target comes back through
+         * the active zone, as Flash's does.
+         */
+        const restingRoomLost = (targetObject === undefined) && roomOffCanvas;
+
         // A reset (`geometryUpdateId` -1) is not among these: it only made this update run.
-        if (outOfActiveZoneX || outOfActiveZoneY || horizontalFitChanged || verticalFitChanged || roomSizeChanged || activeZoneChanged) {
+        if (outOfActiveZoneX || outOfActiveZoneY || horizontalFitChanged || verticalFitChanged || roomSizeChanged || activeZoneChanged || restingRoomLost) {
             cameraData.limitedLocation = { x: clampedX, y: clampedY };
 
             setCameraTarget(currentPosition);
