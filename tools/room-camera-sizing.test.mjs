@@ -16,7 +16,7 @@ const load = (source, dependencies) => {
 };
 const { Vector3d } = load(readFileSync(new URL('../packages/nitro-api/src/utils/Vector3d.ts', import.meta.url), 'utf8'), {});
 const source = readFileSync(new URL('../packages/nitro-react/src/hooks/room/useRoomCamera.ts', import.meta.url), 'utf8');
-const fixture = ({ width = 800, height = 600, small = false, follow = false, disabled = false, disabledByUser = false, followEnabled = true, configuredSpeed = 12, cameraStart = undefined } = {}) => {
+const fixture = ({ width = 800, height = 600, small = false, follow = false, disabled = false, disabledByUser = false, followEnabled = true, configuredSpeed = 12, cameraStart = undefined, hasTarget = true } = {}) => {
     let ref;
     const target = new Vector3d(10, 10, 0);
     const bounds = small ? new Rectangle(250, 200, 100, 100) : new Rectangle(-500, -500, 2000, 1600);
@@ -25,7 +25,7 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
     const canvas = { width, height, scale: 1, geometry, screenOffsetX: 0, screenOffsetY: 0 };
     const offsets = [];
     const values = { RoomMinX: -100, RoomMaxX: 100, RoomMinY: -100, RoomMaxY: 100 };
-    const room = { canvas, getRoomObjectBoundingRectangle: () => bounds.clone(), getRoomObject: () => ({ getLocation: () => target }), getRoomValue: key => values[key], setRoomInstanceRenderingCanvasOffset: value => offsets.push(value) };
+    const room = { canvas, getRoomObjectBoundingRectangle: () => bounds.clone(), getRoomObject: () => (hasTarget ? { getLocation: () => target } : undefined), getRoomValue: key => values[key], setRoomInstanceRenderingCanvasOffset: value => offsets.push(value) };
     const variables = Object.fromEntries(Object.keys(values).map(key => [ key, key ]));
     // `cameraResetRequests` is the store's count of Me-icon resets (`RoomCamera.reset`); none asked for here.
     const state = { targetId: 1, targetCategory: 100, cameraFollowDisabled: disabled, followDuration: follow ? 1000 : 0, cameraResetRequests: 0 };
@@ -33,7 +33,8 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
         '@nitrodevco/nitro-api': { Vector3d, RoomGeometryScaleType: { ZoomedIn: 64 }, RoomObjectVariableEnum: variables, RoomObjectCategoryEnum: { Room: 0 }, RoomDraggedEvent: { ROOM_DRAGGED: 'drag' }, RoomZoomEvent: { ROOM_ZOOM: 'zoom' }, RoomEngineEvent: class { static ROOM_ZOOMED = 'zoomed'; } },
         '@nitrodevco/nitro-renderer': { Room: { ROOM_OBJECT_ID: 0 } },
         'pixi.js': { Matrix, Point, Rectangle },
-        react: { useRef: value => (ref = { current: value }) },
+        // React's: a render after the first gets the same ref back.
+        react: { useRef: value => (ref ??= { current: value }) },
         '#base/context/room': { useRoom: () => room, useRoomStore: select => select(state) },
         '#base/context/system': {
             useConfigValue: key => key === 'room.camera.follow_user' ? followEnabled : configuredSpeed,
@@ -44,10 +45,12 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
         './useRoomEventDispatcher': { useRoomEventDispatcher() {} },
         '#base/commands': { takeRoomCameraStart: value => ((value === room) ? cameraStart : undefined) },
     });
-    const hook = useRoomCamera();
+    // A render reads the store as it is then: one after `state` changes is a new render.
+    const render = () => useRoomCamera();
+    const hook = render();
     // A camera already on this room; one with a start is a room just entered, whose camera is made on the first update.
     if (!cameraStart) Object.assign(ref.current, { room, currentLocation: new Vector3d(), screenSize: { w: width, h: height }, roomSize: { w: bounds.width, h: bounds.height }, geometryUpdateId: 1 });
-    return { ...hook, camera: ref.current, cameraRef: ref, canvas, geometry, target, offsets, bounds, locations };
+    return { ...hook, render, state, camera: ref.current, cameraRef: ref, canvas, geometry, target, offsets, bounds, locations };
 };
 
 // The case that needed it: the session walks into a room a client module drew beside the last one; its first frame must not jump.
@@ -315,4 +318,57 @@ await test('zoom 2 keeps the camera stationary until zoom 1 resumes following th
     f.updateRoomCamera(2);
     assert.ok(f.offsets.length > 0);
     assert.notEqual(f.camera.currentLocation.x, 0);
+});
+
+/** The room dragged `dx` across, the avatar with it, and the camera left where the drag left it (`handleRoomDragging`). */
+const drag = (f, dx) => {
+    f.canvas.screenOffsetX += dx;
+    f.bounds.x += dx;
+    f.camera.currentLocation = new Vector3d(-f.canvas.screenOffsetX, -f.canvas.screenOffsetY, 0);
+};
+
+// `RoomEngine.onToolbarClicked`: `RoomCamera.reset` makes the next update run, and it moves the camera
+// for what any update moves it for. The reset itself is not one of those reasons.
+await test('the Me icon leaves the camera where it is while the avatar is in view', () => {
+    const f = fixture({ follow: true });
+    f.updateRoomCamera(1);
+    drag(f, 200);
+    f.updateRoomCamera(2);
+    f.state.cameraResetRequests++;
+    f.render().updateRoomCamera(3);
+    assert.equal(f.camera.targetLocation, undefined, 'an avatar inside the tracking margins is no reason to move');
+    assert.equal(f.camera.currentLocation.x, -200, 'the room stays where it was dragged');
+});
+
+await test('the Me icon brings back a stationary avatar the room was dragged away from', () => {
+    const f = fixture({ follow: true });
+    f.updateRoomCamera(1);
+    // Past the 300 px the tracking margins leave either side of an 800 px canvas.
+    drag(f, 400);
+    f.updateRoomCamera(2);
+    assert.equal(f.camera.targetLocation, undefined, 'nothing the camera watches changed');
+    f.state.cameraResetRequests++;
+    f.render().updateRoomCamera(3);
+    assert.ok(f.camera.targetLocation, 'out of view, the avatar is followed again');
+    assert.ok(f.camera.currentLocation.x > -400, 'and the camera starts back towards it');
+});
+
+await test('a room dragged wholly off the canvas brings back the avatar in it', () => {
+    const f = fixture({ follow: true });
+    f.updateRoomCamera(1);
+    drag(f, -2000);
+    f.updateRoomCamera(2);
+    assert.ok(f.camera.targetLocation);
+});
+
+// `RoomEngine.updateRoomCameras` runs no camera without a target object; the port's resting camera
+// moves on its own reasons only (its first update, the canvas or the room changing size).
+await test('with nothing to follow, a room dragged wholly off the canvas stays there', () => {
+    const f = fixture({ follow: true, hasTarget: false });
+    f.updateRoomCamera(1);
+    drag(f, -2000);
+    for (let frame = 2; frame < 30; frame++) f.updateRoomCamera(frame);
+    assert.equal(f.camera.targetLocation, undefined);
+    assert.equal(f.camera.currentLocation.x, 2000, 'the room stays where it was dragged');
+    assert.ok(f.offsets.every(({ x, y }) => (x === -2000) && (y === 0)), `offsets ${JSON.stringify(f.offsets)}`);
 });

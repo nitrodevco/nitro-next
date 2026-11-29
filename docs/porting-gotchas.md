@@ -134,6 +134,11 @@ are Flash's; the port's camera is nitro-react's `useRoomCamera` over nitro-rende
   later movement. A React ticker must see the latest committed callback after identity arrives.
   `useEffectEvent` typechecked but failed at runtime in the Pixi reconciler installed at the time;
   verify runtime support before adopting it.
+- **A reset makes the camera look, not move.** `RoomCamera.reset` sets `geometryUpdateId` to -1,
+  which only makes the next `updateRoomCamera` run. The camera sets a target only when the target
+  object is outside the active zone or the canvas or room changes size. The Me icon
+  (`RoomEngine.onToolbarClicked`) and a room drawn wholly off the canvas both reset it. Reading -1
+  as a reason to move re-centred an avatar that was still in view.
 - **Dimensions have different meanings.** AS3 `RoomSpriteCanvas.width/height` include `_scale`;
   Nitro exposes unscaled dimensions. `RoomEngine.updateRoomCamera` saves full canvas dimensions
   before shrinking its tracking rectangle. Carry units through comparisons and normalization.

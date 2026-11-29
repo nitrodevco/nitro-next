@@ -13,7 +13,13 @@
  * (`normalizeScreenOffsetForScale`): every change of scale re-reads it from the canvas
  * (`syncRoomCameraLocationToCanvasOffset`, on `REE_ROOM_ZOOMED`), and so does the end of a drag.
  * Left raw, a room dragged while zoomed jumped sideways on the first camera update back at scale 1.
- * The Me toolbar icon has it look for the target again (`RoomEngine.onToolbarClicked`).
+ *
+ * The Me toolbar icon has it look for the target again (`RoomEngine.onToolbarClicked`), and so
+ * does a room drawn wholly off the canvas: `RoomCamera.reset` only makes the next update run. That
+ * update moves the camera for what any update moves it for - the target outside the active zone,
+ * or the canvas or the room changing size - so a stationary avatar dragged out of view is brought
+ * back and one still in view is left where it is. A room with nothing to follow stays where it
+ * was dragged, as Flash runs no camera without a target object.
  */
 import { IRoom, IVector3D, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomZoomEvent, Vector3d } from '@nitrodevco/nitro-api';
 import { Room } from '@nitrodevco/nitro-renderer';
@@ -207,7 +213,7 @@ export const useRoomCamera = () => {
 
         const cameraData = cameraDataRef.current;
 
-        // `RoomCamera.reset`: asked to look again, the camera takes its target afresh on this update.
+        // `RoomCamera.reset`: asked to look again, the camera works out this update though nothing changed.
         if (cameraData.resetRequests !== cameraResetRequests) {
             cameraData.resetRequests = cameraResetRequests;
             cameraData.geometryUpdateId = -1;
@@ -390,7 +396,8 @@ export const useRoomCamera = () => {
         const roomSizeChanged = cameraData.roomSize.w !== roomBounds.width || cameraData.roomSize.h !== roomBounds.height;
         const activeZoneChanged = cameraData.screenSize.w !== canvas.width || cameraData.screenSize.h !== canvas.height;
 
-        if (outOfActiveZoneX || outOfActiveZoneY || horizontalFitChanged || verticalFitChanged || roomSizeChanged || activeZoneChanged || cameraData.geometryUpdateId === -1) {
+        // A reset (`geometryUpdateId` -1) is not among these: it only made this update run.
+        if (outOfActiveZoneX || outOfActiveZoneY || horizontalFitChanged || verticalFitChanged || roomSizeChanged || activeZoneChanged) {
             cameraData.limitedLocation = { x: clampedX, y: clampedY };
 
             setCameraTarget(currentPosition);
