@@ -81,9 +81,10 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 - A tools test loads the repository's TypeScript through `tools/load-source.mjs` (esbuild):
   `loadModule` for one module and its stubs, `createLoader` for a module and the real sources it
   imports. A test of a module that needs no stubs lives in its package's `test/` and imports it
-  (nitro-renderer and nitro-packets have one now). `yarn test` runs the packages' tests, Nitro
-  Studio's aside, then the tools tests, and CI runs `yarn test`. Nine tools tests keep a loader of
-  their own: lazily built stubs, methods lifted out of a class, a source rewritten before it runs.
+  (nitro-renderer and nitro-packets have one now). `yarn test` (`tools/run-tests.mjs`) runs the
+  packages' tests, bundled, and the tools tests together, Nitro Studio's aside, and CI runs
+  `yarn test`. Nine tools tests keep a loader of their own: lazily built stubs, methods lifted out
+  of a class, a source rewritten before it runs.
 - nitro-react's tests are typechecked by its `typecheck` script (and CI) through
   `test/tsconfig.json`: `composite` off, so the sources they import need no listing, and `node`
   types beside `vite/client`, which the app's own program leaves out.

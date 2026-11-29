@@ -72,7 +72,7 @@ For code changes, run these gates on the assembled candidate:
 npx tsc -p packages/nitro-react/tsconfig.typecheck.json --noEmit
 npx tsc -p packages/nitro-react/test/tsconfig.json --noEmit
 npx tsc -p packages/nitro-theme/tsconfig.json --noEmit
-npx eslint <changed-code-files>
+node tools/lint.mjs <changed-code-files>
 node tools/store-access.mjs
 node tools/dead-code.mjs
 

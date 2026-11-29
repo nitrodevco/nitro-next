@@ -63,8 +63,13 @@ same environment variables.
 
 ## Tool availability
 
-`corepack yarn test` runs every package's tests (`packages/*/test`) and then the tools tests, as CI
-does; Nitro Studio's suites are its own (`node test/unit.ts` in its folder) and are left out.
+`corepack yarn test` runs every package's tests (`packages/*/test`) and the tools tests in one
+`node --test`, as CI does; Nitro Studio's suites are its own (`node test/unit.ts` in its folder) and
+are left out. It is `tools/run-tests.mjs`, which bundles the package tests with esbuild before they
+run: `node tools/run-tests.mjs nitro-react` runs only the test files whose path names
+`nitro-react`, and a `--test-*` option goes to `node --test`. `corepack yarn lint` is
+`tools/lint.mjs`: ESLint with a process per package, several at once, as CI lints; given files, it
+lints each with its own package's process (the AGENTS.md gate).
 Shared test and diagnostic scripts are in the [tools directory](../tools/); the two with written
 guides are `hotel-view-reference.md` and `profile-visual-check.md`. [Nitro Studio](nitro-studio.md)
 documents its workflow whether or not it is checked out. Scripts and external inputs the topic

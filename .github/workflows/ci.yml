@@ -97,25 +97,27 @@ jobs:
         run: yarn install --no-immutable
 
       # PRs reuse the results of files unchanged since the last branch push; pushes lint every
-      # file (a type change can break a file it did not touch) and save the cache.
+      # file (a type change can break a file it did not touch) and save the cache. tools/lint.mjs
+      # keeps one cache file per process in the .eslintcache folder.
       - name: Restore lint cache
         if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .eslintcache
-          key: eslint-v1-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json') }}-${{ github.sha }}
+          key: eslint-v2-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json', 'tools/lint.mjs') }}-${{ github.sha }}
           restore-keys: |
-            eslint-v1-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json') }}-
+            eslint-v2-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json', 'tools/lint.mjs') }}-
 
+      # A process per package, three at a time on the runner's 16 GB (tools/lint.mjs).
       - name: Lint
-        run: yarn eslint . --cache --cache-strategy content --cache-location .eslintcache
+        run: yarn lint --cache --cache-strategy content --cache-location .eslintcache
 
       - name: Save lint cache
         if: github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .eslintcache
-          key: eslint-v1-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json') }}-${{ github.sha }}
+          key: eslint-v2-${{ hashFiles('yarn.lock', 'eslint.config.js', 'tsconfig*.json', 'packages/*/tsconfig*.json', 'tools/lint.mjs') }}-${{ github.sha }}
 
   test:
     name: test
@@ -137,6 +139,6 @@ jobs:
       - name: Install
         run: yarn install --no-immutable
 
-      # Every package's tests, then the tools tests: what `yarn test` runs anywhere.
+      # Every package's tests and the tools tests (tools/run-tests.mjs): what `yarn test` runs anywhere.
       - name: Tests
         run: yarn test

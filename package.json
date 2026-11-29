@@ -9,9 +9,9 @@
     "scripts": {
         "build": "yarn workspaces foreach --all -pt run build",
         "typecheck": "yarn workspaces foreach --all -pt run typecheck",
-        "test": "yarn workspaces foreach --all --exclude @nitrodevco/nitro-studio --parallel run test && node --test \"tools/*.test.mjs\"",
-        "lint": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js .",
-        "lint:fix": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js . --fix",
+        "test": "node tools/run-tests.mjs",
+        "lint": "node tools/lint.mjs",
+        "lint:fix": "node tools/lint.mjs --fix",
         "clean": "yarn workspaces foreach --all -pt run clean",
         "dev": "yarn workspace @nitrodevco/nitro-react dev",
         "build-client": "yarn workspace @nitrodevco/nitro-react build",
