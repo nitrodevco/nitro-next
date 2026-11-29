@@ -1,0 +1,17 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "nitro-react",
+            "runtimeExecutable": "yarn",
+            "runtimeArgs": [ "workspace", "@nitrodevco/nitro-react", "dev" ],
+            "port": 3000
+        },
+        {
+            "name": "nitro-react-3012",
+            "runtimeExecutable": "yarn",
+            "runtimeArgs": [ "workspace", "@nitrodevco/nitro-react", "vite", "--host", "--port", "3012", "--strictPort" ],
+            "port": 3012
+        }
+    ]
+}
