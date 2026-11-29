@@ -637,14 +637,15 @@ by; none for an element no key reaches), tag, name, style, tags (`#icon`), rect
 Beside them, the **window map** (`tools/window-map.mjs`, read from the client's source): `windows`
 are what a player sees as a window - a template whose root is a `frame`, a frame Nitro draws itself
 (by its frame id), and the main template of a view nothing else holds (the toolbar, the purse, the
-infostand) - each with its English `name` (its caption's text, from `--texts` or the config's
+infostand; each of them when several are as large, as the ecotron box's two cards) - each with its English `name` (its caption's text, from `--texts` or the config's
 `gamedata.urls.externalTexts`), its `area` (Catalogue, Navigator, Inventory, Toolbar & purse, Room,
 Chat, Friends & messenger, Groups, Wired, Help & moderation, Games, Hotel view, Loading), its title's
 text key (`caption`), the source file that opens it and the `parts` drawn inside it. `parts` lists,
 per part (a grid item, a catalogue page layout, a widget, a list row), the windows it is drawn in,
-so "shared by 15 windows" is `windows.length`. A part belongs to the windows of the file naming it,
-or of the files above it by imports (through the barrels, and only through files importing what
-names it). `unused` lists the templates the client never draws; `orphans` those drawn but in no
+so "shared by 3 windows" is `windows.length`. A part belongs to the windows of the file whose code
+names it (a name in a comment is none), or of the files above it by imports (through the barrels,
+and only through files importing what names it or another export of the file that uses it).
+`unused` lists the templates the client never draws; `orphans` those drawn but in no
 window.
 
 ```json
@@ -670,8 +671,8 @@ A draft's patch file may name `base`, where its owner's files are: a theme the h
 yet has no entry in `templates.patches`, and a picture its ops bind by a relative path
 (`styles/logo.png`) is read beside it.
 
-The admin panel's **Windows & skins** page (Plugins > Windows & skins) reads these files through the
-server, so the element tree, skins and text keys are there without the inspector. Windows Nitro
+The admin panel's **Theme studio** and **Skins** page (Appearance > Themes) read these files through
+the server, so the element tree, skins and text keys are there without the inspector. Windows Nitro
 draws with React components rather than a template use the same skins but are not listed.
 
 The extension inspector reads the same: an Alt-clicked element's card shows its `style`, each skin

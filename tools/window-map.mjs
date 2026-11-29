@@ -7,7 +7,7 @@
  * - What a source file draws: the template ids it names (`'habbo-catalog-com/purse_xml'`), an asset name with
  *   its library in reach (`catalogTemplateId('badgeGridItem')`, the library named in the file or a file it
  *   imports), a template literal standing for a family (`layout_${name}`: every `layout_*` of the library),
- *   and a `<Frame id>` of Nitro's own.
+ *   and a `<Frame id>` of Nitro's own - in its code: a name in a comment is none of them.
  * - Which file holds which: the imports, through the barrels (`#base/theme`'s `export *`) to the file that
  *   exports the name. A file's OWNERS are the nearest files above it, by imports, that draw something.
  * - A window: a template whose root is a `frame` (Flash's window type), a frame of Nitro's own, and the main
@@ -141,7 +141,128 @@ export const readTexts = async (from) => {
 
 const SOURCE = /\.(tsx?)$/;
 
-/** Every source file of the client (not the preview host's own), by absolute path, with its text. */
+/** The words after which a `/` begins a regular expression, not a division. */
+const BEFORE_EXPRESSION = new Set([ 'return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'yield', 'await', 'else', 'do' ]);
+
+/** Whether the `/` at `at` begins an expression: after an operator or opening punctuation, `=>` or such a word (`<` not: a JSX closing tag). */
+const startsExpression = (text, at) => {
+    let before = at - 1;
+
+    while ((before >= 0) && /\s/.test(text[before])) before--;
+
+    if (before < 0) return true;
+
+    const char = text[before];
+
+    if (char === '>') return text[before - 1] === '=';
+
+    if ('(,=:[!&|?{;+-*%~^'.includes(char)) return true;
+
+    const word = /[A-Za-z]+$/.exec(text.slice(Math.max(0, before - 10), before + 1))?.[0];
+
+    return !!word && BEFORE_EXPRESSION.has(word) && !/[\w$.]/.test(text[before - word.length] ?? '');
+};
+
+/** Past the regular expression whose `/` is at `at` (its flags too), or past the `/` alone when the line ends before one closes. */
+const regexEnd = (text, at) => {
+    let inClass = false;
+
+    for (let end = at + 1; (end < text.length) && (text[end] !== '\n'); end++) {
+        const char = text[end];
+
+        if (char === '\\') end++;
+        else if (char === '[') inClass = true;
+        else if (char === ']') inClass = false;
+        else if ((char === '/') && !inClass) {
+            end++;
+
+            while (/[a-z]/.test(text[end] ?? '')) end++;
+
+            return end;
+        }
+    }
+
+    return at + 1;
+};
+
+/**
+ * The source with its comments blanked out - each of their characters a space, their line breaks kept,
+ * so every offset stays where it was. A template, an import or a library a comment names is not one the
+ * code uses: `CatalogLayouts.ts`'s docblock naming `layout_frontpage_featured` made that layout a part of
+ * every catalogue dialog importing `catalogTemplates.ts`. Strings are stepped over to their closing quote
+ * or the line's end (a quote in JSX text opens none past it), template literals with their `${}` holes, a
+ * regular expression where an expression starts (`replace(/"/g, '')`: its quote opens no string), and a
+ * backslash outside them takes the next character.
+ */
+export const withoutComments = (text) => {
+    const out = text.split('');
+    const blank = (from, to) => {
+        for (let at = from; at < to; at++) if (out[at] !== '\n' && out[at] !== '\r') out[at] = ' ';
+    };
+    // Per `${` hole open, the braces opened inside it: the `}` that closes none ends the hole.
+    const holes = [];
+    let inTemplate = false;
+    let at = 0;
+
+    while (at < text.length) {
+        const char = text[at];
+
+        if (inTemplate) {
+            if (char === '\\') at += 2;
+            else if (char === '`') {
+                inTemplate = false;
+                at++;
+            } else if ((char === '$') && (text[at + 1] === '{')) {
+                holes.push(0);
+                inTemplate = false;
+                at += 2;
+            } else at++;
+
+            continue;
+        }
+
+        const next = text[at + 1];
+
+        if ((char === '/') && (next === '/')) {
+            const end = text.indexOf('\n', at);
+            const to = (end < 0) ? text.length : end;
+
+            blank(at, to);
+            at = to;
+        } else if ((char === '/') && (next === '*')) {
+            const end = text.indexOf('*/', at + 2);
+            const to = (end < 0) ? text.length : end + 2;
+
+            blank(at, to);
+            at = to;
+        } else if ((char === '/') && startsExpression(text, at)) at = regexEnd(text, at);
+        else if (char === '\\') at += 2;
+        else if ((char === '\'') || (char === '"')) {
+            at++;
+
+            while ((at < text.length) && (text[at] !== char) && (text[at] !== '\n')) at += (text[at] === '\\') ? 2 : 1;
+
+            at++;
+        } else if (char === '`') {
+            inTemplate = true;
+            at++;
+        } else if ((char === '{') && holes.length) {
+            holes[holes.length - 1]++;
+            at++;
+        } else if ((char === '}') && holes.length) {
+            if (holes.at(-1) === 0) {
+                holes.pop();
+                inTemplate = true;
+            } else holes[holes.length - 1]--;
+
+            at++;
+        } else at++;
+    }
+
+    return out.join('');
+};
+
+/** Every source file of the client (not the preview host's own), by absolute path, with its text, comments blanked out. */
 const readSources = (src) => {
     const files = new Map();
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
@@ -149,7 +270,7 @@ const readSources = (src) => {
 
         if (entry.isDirectory()) return (file !== path.join(src, 'views', 'preview')) && walk(file);
 
-        if (SOURCE.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) files.set(file, fs.readFileSync(file, 'utf8'));
+        if (SOURCE.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) files.set(file, withoutComments(fs.readFileSync(file, 'utf8')));
     });
 
     walk(src);
@@ -326,6 +447,26 @@ export const buildWindowMap = ({ templates, src, nitroFrames, texts }) => {
             if (nitroFrames[id]) add(`frame:${id}`, match.index);
         }
 
+        // A name in one export is also the file's other exports' that use it (`catalogGridItem` calls
+        // `gridItemTemplateName`, which names the grid items): files importing either reach it.
+        const spans = exportsAt.map((entry, index) => ({ name: entry.name, text: text.slice(entry.at, exportsAt[index + 1]?.at ?? text.length) }));
+        const uses = (span, name) => new RegExp(`(?<![\\w$])${name.replace(/\$/g, '\\$')}(?![\\w$])`).test(span.text);
+
+        for (const named of bySymbol.values()) {
+            if (named.has('*')) continue;
+
+            for (let grew = true; grew;) {
+                grew = false;
+
+                for (const span of spans) {
+                    if (!named.has(span.name) && [ ...named ].some(name => uses(span, name))) {
+                        named.add(span.name);
+                        grew = true;
+                    }
+                }
+            }
+        }
+
         if (found.size) {
             draws.set(file, found);
             symbols.set(file, bySymbol);
@@ -379,12 +520,14 @@ export const buildWindowMap = ({ templates, src, nitroFrames, texts }) => {
     for (const [ file, found ] of draws) {
         const own = [ ...found ].filter(id => id.startsWith('frame:') || isFrame(templates[id]) || OWN_WINDOWS.has(id));
 
-        // A file nothing above draws is a window of its own: its largest template, when it opens no frame.
+        // A file nothing above draws is a window of its own: its largest template, when it opens no frame - each
+        // of them when several are as large (the ecotron box's card, or the Furnimatic's: one of the two is drawn).
         if (!own.length && !owners.get(file).size) {
             const size = id => rootOf(templates[id]).width * rootOf(templates[id]).height;
-            const [ largest ] = [ ...found ].filter(id => templates[id]).sort((a, b) => size(b) - size(a));
+            const drawnHere = [ ...found ].filter(id => templates[id]);
+            const largest = Math.max(...drawnHere.map(size));
 
-            if (largest) own.push(largest);
+            own.push(...drawnHere.filter(id => size(id) === largest));
         }
 
         if (own.length) windowsOf.set(file, own);
