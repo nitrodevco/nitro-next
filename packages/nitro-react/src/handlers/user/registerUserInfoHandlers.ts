@@ -9,7 +9,7 @@ import { TURBO_CLIENT_MESSAGES_CAPABILITY, TURBO_CLIENT_MODULES_CAPABILITY, TURB
 import { WebSocketConnection } from '#base/context/communication';
 import { TURBO_STARTER_ROOMS_CAPABILITY } from '#base/context/onboarding';
 import { configBoolean, systemStore } from '#base/context/system';
-import { SOUND_VOLUME_SCALE, TURBO_CHAT_COMMANDS_CAPABILITY, TURBO_PERMISSION_NODES_CAPABILITY, userStore } from '#base/context/user';
+import { SOUND_VOLUME_SCALE, TURBO_CHAT_COMMANDS_CAPABILITY, TURBO_EFFECT_SELECTED_CAPABILITY, TURBO_PERMISSION_NODES_CAPABILITY, userStore } from '#base/context/user';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
@@ -53,7 +53,7 @@ export const registerUserInfoHandlers = ({ send, subscribe }: WebSocketConnectio
             // `DiscordSettingsController.initComponent` asks once, in the same burst as the rest.
             send(new GetDiscordPreferencesComposer({}));
             // The client's own, then the ones its client modules add (asked again when those change).
-            if (!configBoolean('turbo.extensions.disabled')) clientModuleCapabilities.start(capabilities => send(new TurboClientCapabilitiesComposer({ capabilities })), [ { name: TURBO_PERMISSION_NODES_CAPABILITY, version: 1 }, { name: TURBO_CHAT_COMMANDS_CAPABILITY, version: 1 }, { name: TURBO_STARTER_ROOMS_CAPABILITY, version: 1 }, { name: TURBO_BUG_REPORT_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_ERRORS_CAPABILITY, version: 1 }, { name: TURBO_LIVE_NOTICES_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_MODULES_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_MESSAGES_CAPABILITY, version: 1 }, { name: TURBO_WEB_SESSION_CAPABILITY, version: 1 } ]);
+            if (!configBoolean('turbo.extensions.disabled')) clientModuleCapabilities.start(capabilities => send(new TurboClientCapabilitiesComposer({ capabilities })), [ { name: TURBO_PERMISSION_NODES_CAPABILITY, version: 1 }, { name: TURBO_CHAT_COMMANDS_CAPABILITY, version: 1 }, { name: TURBO_STARTER_ROOMS_CAPABILITY, version: 1 }, { name: TURBO_BUG_REPORT_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_ERRORS_CAPABILITY, version: 1 }, { name: TURBO_LIVE_NOTICES_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_MODULES_CAPABILITY, version: 1 }, { name: TURBO_CLIENT_MESSAGES_CAPABILITY, version: 1 }, { name: TURBO_WEB_SESSION_CAPABILITY, version: 1 }, { name: TURBO_EFFECT_SELECTED_CAPABILITY, version: 1 } ]);
         }),
 
         // A Turbo server that declined `permission.nodes` leaves the gates on the level.

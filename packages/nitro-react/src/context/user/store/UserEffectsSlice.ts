@@ -6,6 +6,13 @@ import { effectsAfterActivated, effectsAfterAdded, effectsAfterExpired, effectsA
 export type { UserAvatarEffect } from './avatarEffectsModel';
 
 /**
+ * Asks Turbo for Habbo's `AvatarEffectSelected`, the effect the player now wears, which marks it in
+ * use here. Turbo sends it only to a client that asks, because Flash's avatar editor throws on it:
+ * see Turbo's `docs/client-capabilities.md`.
+ */
+export const TURBO_EFFECT_SELECTED_CAPABILITY = 'effects.selected';
+
+/**
  * The avatar effects the user owns and the one last worn - what the inventory's `EffectsModel`
  * keeps; the list logic is in `avatarEffectsModel`.
  */

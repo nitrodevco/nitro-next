@@ -3,6 +3,7 @@ import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
 import { adoptSecondaryRoom, keepRoomBeingLeft, leaveRoomAsNewUser, onRoomSessionForNoobLobbyOffer } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
+import { navigatorStore } from '#base/context/navigator';
 import { roomStore } from '#base/context/room';
 import { systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
@@ -50,6 +51,10 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
     const enterRoom = (roomId: number, force: boolean = false) => {
         if (!force && currentRoomId === roomId) return;
 
+        // The queue window is the session's (`RoomUI` makes it with the room desktop): a new
+        // session starts without one, and the server sends its own line's status if it has one.
+        navigatorStore.getState().setRoomQueue(undefined);
+
         let keepPrevious = false;
 
         if (currentRoomId !== 0) {
@@ -76,6 +81,9 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
 
     // RSE_ENDED: resetCurrentRoom(); disposeRoom(session.roomId); the landing view comes back
     const leaveRoom = () => {
+        // The queue window goes with the session's room desktop.
+        navigatorStore.getState().setRoomQueue(undefined);
+
         if (currentRoomId !== 0) {
             deselectAllEffects();
             // A room a module keeps is kept beside another room, not over the hotel view.
