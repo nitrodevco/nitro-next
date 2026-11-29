@@ -10,7 +10,7 @@ server answer from a client bug.
 can be in both, the server's half here and the client's there.
 
 As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revision20260909`:
-15 packets sent and 51 listened to. Update the list when a gap is closed on either side.
+15 packets sent and 42 listened to. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -58,27 +58,21 @@ name them.
 | Area | Messages | Turbo |
 |---|---|---|
 | Hotel view | `IsUserPartOfCompetition` | never sent |
-| Room: spectators | `YouAreSpectator`, `YouAreNotSpectator` | never sent |
 | Room: chat | `SpecialSystemChat` | no serializer |
 | Room: furniture | `UseObject`, `GamePlayerValue` | never sent |
-| Room: notifications | `CustomUserNotification` | never sent |
 | Room: mystery boxes | `ShowMysteryBoxWait`, `CancelMysteryBoxWait`, `GotMysteryBoxPrize` | never sent |
 | Room: bots | `BotSkillListUpdate` | never sent |
-| Room: queue | `RoomQueueStatus` | never sent |
-| Room: sound | `PlayListSongAdded` | never sent |
 | Navigator | `ShowEnforceRoomCategoryDialog` | never sent |
-| Inventory | `FurniListRemoveMultiple` | never sent |
 | Catalogue | `FurniRentOrBuyoutOffer` | never sent |
 | Recycler | `RecyclerStatus`, `RecyclerPrizes`, `RecyclerFinished` | no serializer |
 | Offer centre | `OfferRewardDelivered` | never sent |
 | Game tokens | `SnowWarGameTokens` | never sent |
 | Game centre | `Game2GameLongData`, `Game2InArenaQueue`, `Game2UserBlocked` | never sent |
 | Quests | `CitizenshipVipOfferPromoEnabled` | never sent |
-| User and account | `InClientLink` (its serializer writes nothing), `EmailStatusResult`, `AvatarEffectSelected` | never sent |
+| User and account | `InClientLink` (its serializer writes nothing), `EmailStatusResult` | never sent |
 | Chat styles | `UserPurchasableChatStyleChanged` | no serializer |
 | Messenger | `MiniMailNew`, `MiniMailUnreadCount` | never sent |
 | Notifications | `RoomMessageNotification`, `ElementPointer` (the hint arrow), `EpicPopup` | never sent |
-| Hotel status | `InfoHotelClosed`, `LoginFailedHotelClosed` | never sent |
 | NFT collectibles | `CollectibleMintableItemResult`, `NftBonusItemClaimResult`, `NftRewardItemClaimResult`, `NftTransferAssetsResult` | never sent |
 | NFT collectibles | `NftClaimResult`, `NftStorePurchase`, `RedeemNftLootBoxState`, `RedeemNftLootBoxResult` | no serializer |
 | Trading | `TradeSilverSet`, `TradeSilverFee`, `TradingOtherNotAllowed` (never sent), `TradeNftAssets`, `TradeNftAssetInventory` (no serializer) | |

@@ -157,16 +157,20 @@ build's own header ids, to find the class in its registry.
 ### Account connections
 
 - Controller: `_unmatched/UnknownClass_04e09b.js` (providers Google and Facebook).
-- Outgoing: `UnknownClass_9d0fe0` (`byte provider, string identifier`; 1857).
-- Incoming: `UnknownMessageEvent_5f63a3` (a list of `byte provider, string identifier, string
-  email`; 490).
-- Layout: `habbo-toolbar-com/me_menu_account_connections`. Whether a hotel that is not Habbo has
-  anything to list here is the first question.
+- Outgoing: the list request, with no values (2587), and the unlink (`UnknownClass_9d0fe0`,
+  `byte provider, string identifier`; 1857). The build's names call the list request
+  `GetAchievementsComposer`: it has the same empty body as build 110's achievements request, and
+  the name matcher gave it that name. The achievements window sends the other empty composer,
+  `UnknownClass_b50289` (3090), where build 110 sent `GetAchievementsComposer`, so the
+  achievements request is unchanged and has nothing to port.
+- Incoming: the list (`UnknownMessageEvent_5f63a3`, a list of `byte provider, string identifier,
+  string email`; 490), and the unlink's status (2823, named `SeasonalCalendarDailyOfferMessageEvent_2`
+  by the same matcher): success, safety locked, or the last sign-in method.
+- Layout: `habbo-toolbar-com/me_menu_account_connections`. A hotel that is not Habbo has nothing to
+  list here unless it signs players in with Google or Facebook; Turbo does not.
 
 ### Small or unplaced
 
-- `AchievementController` sends a new composer with no values (`UnknownClass_b50289`; 3090): not
-  looked at.
 - Third-party licences (`topics_flow_help`'s link, `third_party_licenses`): a page has its own
   licences, so this may never apply; the link is drawn and does nothing.
 - Variable FX: 28 `xmas26` icons replace the ranch campaign's; they come with the bundle Nitro
