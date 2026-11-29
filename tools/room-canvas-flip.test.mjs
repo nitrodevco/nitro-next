@@ -112,7 +112,12 @@ const hookFixture = (enabled = true) => {
     const c = fixture();
     Object.defineProperties(c, { width: { get: () => c._width }, height: { get: () => c._height }, scale: { get: () => c._scale } });
     const events = [];
-    const room = { roomId: 4, canvas: c, eventDispatcher: { dispatchEvent: e => events.push(e) } };
+    // As the room's own dispatcher does, an event reaches the hook's listeners for its type: the camera
+    // follows a flip from the `ROOM_ZOOMED` it announces (`syncRoomCameraLocationToCanvasOffset`).
+    const room = { roomId: 4, canvas: c, eventDispatcher: { dispatchEvent: (e) => {
+        events.push(e);
+        listeners[e.type]?.(e);
+    } } };
     class Vector3d {
         constructor(x = 0, y = 0, z = 0) {
             Object.assign(this, { x, y, z });

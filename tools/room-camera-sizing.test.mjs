@@ -27,7 +27,8 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
     const values = { RoomMinX: -100, RoomMaxX: 100, RoomMinY: -100, RoomMaxY: 100 };
     const room = { canvas, getRoomObjectBoundingRectangle: () => bounds.clone(), getRoomObject: () => ({ getLocation: () => target }), getRoomValue: key => values[key], setRoomInstanceRenderingCanvasOffset: value => offsets.push(value) };
     const variables = Object.fromEntries(Object.keys(values).map(key => [ key, key ]));
-    const state = { targetId: 1, targetCategory: 100, cameraFollowDisabled: disabled, followDuration: follow ? 1000 : 0 };
+    // `cameraResetRequests` is the store's count of Me-icon resets (`RoomCamera.reset`); none asked for here.
+    const state = { targetId: 1, targetCategory: 100, cameraFollowDisabled: disabled, followDuration: follow ? 1000 : 0, cameraResetRequests: 0 };
     const { useRoomCamera } = load(source, {
         '@nitrodevco/nitro-api': { Vector3d, RoomGeometryScaleType: { ZoomedIn: 64 }, RoomObjectVariableEnum: variables, RoomObjectCategoryEnum: { Room: 0 }, RoomDraggedEvent: { ROOM_DRAGGED: 'drag' }, RoomZoomEvent: { ROOM_ZOOM: 'zoom' }, RoomEngineEvent: class { static ROOM_ZOOMED = 'zoomed'; } },
         '@nitrodevco/nitro-renderer': { Room: { ROOM_OBJECT_ID: 0 } },
@@ -251,8 +252,11 @@ await test('the installed room ticker and resize listener use the latest camera 
             return ref;
         } },
         '#base/context/room': { useRoom: () => room, useRoomStore: select => select({}), useRoomMouseActions: () => ({ hasAndResetCursorUpdate: () => false }) },
+        '#base/context/system': { useConfigBoolean: () => false },
+        '#base/context/communication': { useWebSocketContext: () => ({ send() {} }) },
         '#base/hooks': { useRoomCamera: () => ({ updateRoomCamera: callback }) },
         './touchPlacementDrop': { touchPlacementDrop: { objectId: -1, category: -1 } },
+        './roomCanvasPointerType': { roomCanvasPointerType: event => event.type },
         'pixi.js': { Point: class {} },
         '#base/commands': { clientModuleRoomPointer: { has: () => false, offer: () => false }, hasSecondaryRooms: () => false, roomPlaneTileAt: () => undefined, secondaryRoomTileAt: () => undefined },
     });
