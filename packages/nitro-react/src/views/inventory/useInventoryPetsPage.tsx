@@ -15,8 +15,9 @@
  *   the next update - Enter, or a filter picked - and clears on Escape or `clear_filter_button`.
  * - `updateGrid`: a pet that leaves the grid takes the selection with it, and the first one shown
  *   is selected instead (`selectFirst`).
- * - A thumb (`PetsGridItem`): the pet's picture centred in `bitmap`, at direction 3 - 2 for a
- *   monster plant (in the growth posture its level names) or a type 15 - its rarity plaque, `BG_COLOR`
+ * - A thumb (`PetsGridItem`): the pet's head centred in `bitmap`, at direction 3 - a horse, monster
+ *   plant, gnome, leprechaun or cow is drawn whole, and a horse or a
+ *   monster plant (in the growth posture its level names) at direction 2 - its rarity plaque, `BG_COLOR`
  *   green while it is unseen (category 3), and the `outline` while selected; a press selects it, a
  *   press that leaves the thumb drags the pet into the room.
  * - `updatePreview`: the name, the picture at direction 4 (2 for a monster plant) - scaled down to
@@ -34,8 +35,10 @@
  * was. Before build 116 `preview_info` was set to whether the room takes pets and never shown (the
  * layout hides it and nothing showed it).
  *
- * Not ported: the thumbs' smaller scale for some types (`usePetImageTexture` draws at 64), and the
- * breeding dialogs, which are a feature of their own.
+ * The thumbs Flash asks for at scale 32 - a horse, monster plant, gnome or leprechaun - are the 64
+ * render at half its size: no scale-32 assets are published.
+ *
+ * Not ported: the breeding dialogs, which are a feature of their own.
  */
 import { PetType } from '@nitrodevco/nitro-api';
 import { useEffect, useRef, useState } from 'react';
@@ -51,8 +54,13 @@ import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOver
 import { findInventoryElement, InventoryPage, InventoryPageContext, inventoryPagePath, inventoryPageState, inventoryTemplateId, inventoryThumbLook, NO_INVENTORY_PAGE } from './inventoryPage';
 import { InventoryPetImage } from './InventoryPetImage';
 
-/** `PetsGridItem`: a type drawn at direction 2 rather than 3. */
-const PET_TYPE_THUMB_DIRECTION_2 = 15;
+/**
+ * `PetsGridItem`: the types a thumb draws whole - every other is the head alone - and of those the
+ * ones it asks for at scale 32, drawn here at half the 64 render's size. A horse and a monster plant
+ * also face direction 2.
+ */
+const WHOLE_THUMB_TYPES: readonly number[] = [ PetType.HORSE, PetType.MONSTERPLANT, PetType.GNOME, PetType.LEPRECHAUN, PetType.COW ];
+const SMALL_THUMB_TYPES: readonly number[] = [ PetType.HORSE, PetType.MONSTERPLANT, PetType.GNOME, PetType.LEPRECHAUN ];
 /** `PetsGridItem` / `updatePreview`'s directions, as `getPetImage` turns them into degrees (`* 45`). */
 const THUMB_DIRECTION = 3;
 const PREVIEW_DIRECTION = 4;
@@ -137,8 +145,8 @@ export const useInventoryPetsPage = ({ active, templates }: InventoryPageContext
     const thumbTemplate = templates[inventoryTemplateId('inventory_thumb_xml')];
     const thumbs: TemplateItem[] = thumbTemplate
         ? visiblePets.map((pet) => {
-                const isMonsterplant = pet.figureData.typeId === PetType.MONSTERPLANT;
-                const direction = (isMonsterplant || (pet.figureData.typeId === PET_TYPE_THUMB_DIRECTION_2)) ? MONSTERPLANT_DIRECTION : THUMB_DIRECTION;
+                const typeId = pet.figureData.typeId;
+                const direction = ((typeId === PetType.MONSTERPLANT) || (typeId === PetType.HORSE)) ? MONSTERPLANT_DIRECTION : THUMB_DIRECTION;
 
                 return {
                     key: String(pet.id),
@@ -168,6 +176,8 @@ export const useInventoryPetsPage = ({ active, templates }: InventoryPageContext
                                     direction={direction}
                                     width={THUMB_SIZE}
                                     height={THUMB_SIZE}
+                                    headOnly={!WHOLE_THUMB_TYPES.includes(typeId)}
+                                    halfSize={SMALL_THUMB_TYPES.includes(typeId)}
                                 />
                             ),
                         },

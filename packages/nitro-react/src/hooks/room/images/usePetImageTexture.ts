@@ -18,7 +18,7 @@ import { useOwnedEngineTexture } from './useRoomEngineTexture';
  */
 export const usePetImageTexture = (request: PetImageRequest | undefined, onImageReady?: () => void): Texture | undefined => {
     const type = request ? GetRoomContentLoader().getPetNameForType(request.typeId) : undefined;
-    const value = request ? petImageValue(request.typeId, request.paletteId, request.color, false, request.customParts) : '';
+    const value = request ? petImageValue(request.typeId, request.paletteId, request.color, request.headOnly ?? false, request.customParts) : '';
     const direction = request?.direction ?? 0;
     // `getPetImage`'s last argument: a monster plant is drawn at the growth stage its level names.
     const posture = request?.posture ?? '';

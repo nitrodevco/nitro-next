@@ -45,6 +45,8 @@ export interface PetImageRequest {
     readonly posture?: string;
     /** `getPetImage`'s scale: 64 (the catalogue's) unless given - `PetImageUtility` asks for 32. */
     readonly scale?: RoomGeometryScaleType.ZoomedIn | RoomGeometryScaleType.ZoomedOut;
+    /** `getPetImage`'s seventh argument turned round: Flash passes `false` for the head alone (the value's ` head`). */
+    readonly headOnly?: boolean;
 }
 
 /** What `showPurchaseConfirmation` hands the dialog (`PurchaseConfirmationDialog.showOffer`). */
