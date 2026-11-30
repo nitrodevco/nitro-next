@@ -19,6 +19,7 @@ import { useSyncExternalStore } from 'react';
 
 import { reportClientExtension } from '#base/commands/client-modules/clientExtensionReports';
 import { translate } from '#base/context/system';
+import { patchFileBase } from '#base/theme/patchFileBase';
 import { checkTemplatePatchFontFaces } from '#base/theme/templateFontFaces';
 import { parseObject, resolveStyles } from '#base/theme/templateStyles';
 
@@ -712,6 +713,8 @@ export const templatePatchList = (): readonly TemplatePatch[] => patches;
 
 interface TemplatePatchFile {
     patches?: { template: string; ops: TemplatePatchOp[]; order?: number }[];
+    /** Where its owner's files are, read against the file's own address: what a relative `asset` is read beside (Turbo names `../assets/`, its plugin's `wwwroot/`). */
+    base?: string;
 }
 
 /** The patch files loaded per owner, so a changed `templates.patches` loads only what changed. */
@@ -719,8 +722,9 @@ const filePatches = new Map<string, { url: string; dispose: () => void }>();
 
 /**
  * Loads the declarative patch files a hotel names in `templates.patches` (`{ "<plugin key>": "<url>" }`,
- * or that object as JSON text): each file's patches are added under its key, the owner. A file that
- * does not load or is not a patch file is logged and adds nothing; the others still apply. Theme
+ * or that object as JSON text): each file's patches are added under its key, the owner, a relative
+ * asset read from the `base` the file names (`patchFileBase`). A file that does not load or is not
+ * a patch file is logged and adds nothing; the others still apply. Theme
  * style values (`templates.styles`, `{ "<plugin key>:<name>": value }`) fill the `${style:name}`
  * the files name. A file at a new address replaces its owner's last once it is in, so a window drawn
  * meanwhile keeps the last; `again` reads every file again (live reload, the style values changed).
@@ -760,8 +764,8 @@ export const loadTemplatePatchFiles = async (value: unknown, styleValues?: unkno
 
             if (missing.size > 0) NitroLogger.warn('TemplatePatches', `${owner}'s patch file names styles the hotel has no value of: ${[ ...missing ].join(', ')}.`);
 
-            // A `bind` op names what any of the file's patches adds by its short name, and reads a relative asset from beside the file.
-            const base = new URL(url, window.location.href).href;
+            // A `bind` op names what any of the file's patches adds by its short name, and reads a relative asset from the file's base.
+            const base = patchFileBase(file, url, window.location.href);
             const added = templatePatchAddedNames(owner, file.patches.flatMap(patch => (Array.isArray(patch.ops) ? patch.ops : [])));
             const disposers = file.patches.map(patch => addTemplatePatch({ owner, template: patch.template, ops: patch.ops ?? [], order: patch.order }, { base, added }));
 
@@ -807,9 +811,9 @@ export const previewTemplatePatchFiles = async (value: unknown, styleValues: unk
         if (!Array.isArray(file?.patches)) continue;
 
         const url = files[owner];
-        // A theme the hotel gives no one yet has no entry: its draft names where its files are (`base`), for its pictures.
+        // The draft names where its owner's files are (`base`), for its pictures: the entry's file is not beside them, and a theme the hotel gives no one yet has none.
         const own = (draft as { base?: unknown } | null)?.base;
-        const base = new URL((typeof url === 'string') && url.length ? url : (typeof own === 'string') && own.length ? own : '.', window.location.href).href;
+        const base = new URL((typeof own === 'string') && own.length ? own : (typeof url === 'string') && url.length ? url : '.', window.location.href).href;
         const list = file.patches.filter(patch => patch && (typeof patch.template === 'string'));
         const added = templatePatchAddedNames(owner, list.flatMap(patch => (Array.isArray(patch.ops) ? patch.ops : [])));
 

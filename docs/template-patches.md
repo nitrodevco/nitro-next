@@ -200,8 +200,8 @@ origin when wrapped.
 
 - **A plugin with no code** (a theme): `wwwroot/template-patches.json` in its folder. Turbo lists it
   for clients in the merged variable `templates.patches` (`{ "<plugin key>": "<url>" }`) while the
-  plugin is loaded; the plugin names it nowhere. Clients load the files at startup and again when
-  one changes (Live reload, below).
+  plugin is loaded, at `/gamedata/plugins/<plugin key>/patches/<hash>`; the plugin names it nowhere.
+  Clients load the files at startup and again when one changes (Live reload, below).
 
   ```json
   { "patches": [ { "template": "habbo-toolbar-com/purse_xml", "order": -10, "ops": [
@@ -355,9 +355,12 @@ placeholders filled each time the window (or row) is drawn:
 
 A value that is exactly one placeholder keeps its type (`"selected": "${ctx.selected}"` is a
 boolean, a colour a number); a placeholder inside text is written into it. A **relative `asset`** is
-a file beside the patch file: in the plugin's own `wwwroot` (for a hotel's patch, the hotel's own
+a file of the patch file's `base`: in the plugin's own `wwwroot` (for a hotel's patch, the hotel's own
 served files - staff upload them on Plugins > Hotel theme > Images and paste the path shown,
-`styles/tab0.png`; for a module's `api.templates.patch`, its base). An absolute address
+`styles/tab0.png`; for a module's `api.templates.patch`, its base). The file Turbo serves names
+`"base": "../assets/"`, read against its own address: `styles/tab0.png` loads from
+`/gamedata/plugins/<plugin key>/assets/styles/tab0.png`, where Turbo serves the plugin's files. A
+file that names no `base` (one a plugin points at itself) is read beside it. An absolute address
 (`https://...`, `/...`, a `${...}` the window fills from the hotel's variables) is used as is.
 
 The catalogue's tabs drawn as icons by a theme with no code - the bitmap added and bound in one file,
@@ -667,9 +670,10 @@ A window editor asks it for every element at once (`{ window: 'design', boxes: t
 what is drawn inside it, named in its own template, with each drawing's position in page CSS pixels
 (each of a list's rows) and its tag, name and tags. The admin panel's Theme studio draws its
 multi-select outlines, marquee, guides to other elements and debug rects, names and tags from them.
-A draft's patch file may name `base`, where its owner's files are: a theme the hotel gives no player
-yet has no entry in `templates.patches`, and a picture its ops bind by a relative path
-(`styles/logo.png`) is read beside it.
+A draft's patch file may name `base`, where its owner's files are (the panel takes it from Turbo's
+`GET /plugins/{key}/patches`): a picture its ops bind by a relative path (`styles/logo.png`) is read
+there, not beside the file its entry in `templates.patches` names, and a theme the hotel gives no
+player yet has no entry at all.
 
 The admin panel's **Theme studio** (Appearance > Themes: its windows, layers and skins) reads these
 files through the server, so the element tree, skins and text keys are there without the inspector. Windows Nitro
