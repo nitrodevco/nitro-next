@@ -5,7 +5,10 @@
  * and gets its theme's merged variables (`templates.patches`, `asset.overlays`, ...) when they are not
  * the ones it loaded, which it reads in their place - so the first frame is already the player's
  * theme. The answer also lists the themes the player may choose, for the chooser in the other
- * settings window; a choice is the named message `turbo.theme.choose` and is drawn from the next load.
+ * settings window; a choice is the named message `turbo.theme.choose`, after which the server sends
+ * the player their new look (`turbo.theme.changed`) and live reload draws it (`themeLive.ts`). The page
+ * is not reloaded for it: the login used up its ticket (a reusable one aside), so it would not log in
+ * again.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useSyncExternalStore } from 'react';
