@@ -2,7 +2,7 @@
  * Not Flash's: `asset.overlays`, the hotel variable a theme replaces single bitmaps of a library with -
  * one frame's art, one icon - instead of shipping a copy of the whole library. `{ "<library>/<asset>":
  * "<url>" }`, the object or the object as JSON text; Turbo merges each plugin's entries in, a file of
- * its `wwwroot` named by its path (turbo-cloud `docs/extensions.md`).
+ * its `wwwroot/src/` named by its path (turbo-cloud `docs/extensions.md`).
  *
  * The asset is named as the library's bundle has it: a bitmap of the library's own by its asset name
  * (`habbo-room-ui-com/roomtools_gear` is the texture `habbo-room-ui-com-roomtools_gear`), a sprite of

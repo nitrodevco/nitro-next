@@ -70,7 +70,7 @@ text naming it passes the face through as `fontFamily` and draws in browser text
   `antiAliasType`, Volter's normal layout adds it after every glyph as the advanced one does
   (`layoutNormalText`).
 - A theme's own font files are the config's `text.fonts`: `{ "<family>": "<url>" }` (Turbo gives a
-  plugin's `wwwroot` file its address, and a font staff upload on the panel's Theme tab is the
+  plugin's `wwwroot/src/` file its address, and a font staff upload on the panel's Theme tab is the
   hotel's entry). `loadTextFonts` (`theme/textFonts.ts`) adds each to `document.fonts` as that
   family before the first text - awaited at boot beside `preloadFlashFonts`, at most 5 s - so a
   style override's `fontFamily` or a layout's `font_face` can name it. The exact renderer has none

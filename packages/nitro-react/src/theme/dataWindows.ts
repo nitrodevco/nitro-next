@@ -1,5 +1,5 @@
 /**
- * Not Flash's: windows a plugin defines as data, with no module - its `wwwroot/windows/<name>.json`,
+ * Not Flash's: windows a plugin defines as data, with no module - its `wwwroot/src/windows/<name>.json`,
  * listed by the hotel in `templates.windows` (`{ "<plugin key>/<name>": "<url>" }`). A file holds a
  * template in the shape the template bundles carry, what its named buttons do (`close`, or open an
  * in-client `link`) and where players open it from (`entries`: the me menu, the toolbar). Its
@@ -27,7 +27,7 @@ export interface DataWindowButton {
 export interface DataWindowEntry {
     where: 'memenu' | 'toolbar';
     caption?: string;
-    /** A toolbar icon's address: a file of the plugin's wwwroot by its path there, or a url. */
+    /** A toolbar icon's address: a file of the plugin's wwwroot/src by its path there, or a url. */
     icon?: string;
     tooltip?: string;
 }
@@ -55,7 +55,7 @@ const isNumber = (value: unknown): value is number => (typeof value === 'number'
 
 const resolve = (value: string, base: string) => (RELATIVE_IMAGE.test(value) ? new URL(value, base).href : value);
 
-/** An element as `TemplateView` draws it: its `vars` and `children` always there, a relative image read from the plugin's wwwroot. */
+/** An element as `TemplateView` draws it: its `vars` and `children` always there, a relative image read from the plugin's wwwroot/src. */
 const readElement = (value: unknown, base: string): TemplateElement | undefined => {
     if (!isObject(value) || (typeof value.tag !== 'string') || !isNumber(value.x) || !isNumber(value.y) || !isNumber(value.width) || !isNumber(value.height)) return undefined;
 
@@ -176,7 +176,7 @@ export const loadDataWindowFiles = async (value: unknown) => {
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-            // A relative image is a file of the plugin's wwwroot by its path there, as a patch file's is: the folder above `windows/`.
+            // A relative image is a file of the plugin's wwwroot/src by its path there, as a patch file's is: the folder above `windows/`.
             const window = readDataWindow(id, await response.json(), new URL('..', new URL(url, globalThis.location?.href)).href);
 
             if (typeof window === 'string') throw new Error(window);
@@ -193,8 +193,8 @@ export const loadDataWindowFiles = async (value: unknown) => {
 
 /**
  * Where a plugin's files are, from the files the hotel lists of it (`templates.windows`, else its
- * `templates.patches` file, which is in its `wwwroot/`): what a draft's relative image is read from.
- * The page's own address for a plugin the hotel lists nothing of.
+ * `templates.patches` file, which Turbo serves at `<its files>/patches/<hash>`): what a draft's
+ * relative image is read from. The page's own address for a plugin the hotel lists nothing of.
  */
 export const pluginFilesBase = (owner: string, windowsValue: unknown, patchesValue: unknown) => {
     const read = (value: unknown) => {
@@ -211,7 +211,7 @@ export const pluginFilesBase = (owner: string, windowsValue: unknown, patchesVal
     const patches = read(patchesValue)[owner];
 
     if (window) return new URL('..', new URL(window, here)).href;
-    if ((typeof patches === 'string') && patches.length) return new URL('.', new URL(patches, here)).href;
+    if ((typeof patches === 'string') && patches.length) return new URL('..', new URL(patches, here)).href;
 
     return here;
 };

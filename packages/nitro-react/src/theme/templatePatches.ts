@@ -713,7 +713,7 @@ export const templatePatchList = (): readonly TemplatePatch[] => patches;
 
 interface TemplatePatchFile {
     patches?: { template: string; ops: TemplatePatchOp[]; order?: number }[];
-    /** Where its owner's files are, read against the file's own address: what a relative `asset` is read beside (Turbo names `../assets/`, its plugin's `wwwroot/`). */
+    /** Where its owner's files are, read against the file's own address: what a relative `asset` is read beside (Turbo names `../`, its plugin's `wwwroot/src/`). */
     base?: string;
 }
 

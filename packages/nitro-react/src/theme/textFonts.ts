@@ -1,7 +1,7 @@
 /**
  * Not Flash's: `text.fonts`, the hotel variable a theme gives the client font files with -
  * `{ "<family>": "<url>" }`, the object or the object as JSON text; Turbo merges each plugin's entries
- * in, a file of its `wwwroot` named by its path. Each is added to `document.fonts` as that family
+ * in, a file of its `wwwroot/src/` named by its path. Each is added to `document.fonts` as that family
  * before the first text is drawn, so a text style's `fontFamily` (`text.styles.overrides`) or a
  * layout's `font_face` names it. The exact renderer draws only the faces the client ships, so a text
  * in one of these is browser text, in the theme's face.

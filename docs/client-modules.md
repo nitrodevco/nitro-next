@@ -99,7 +99,7 @@ export default defineModule({
 | --- | --- |
 | `defineModule({ activate, deactivate? })` | The module's default export, typed |
 | `useApi()` | The API the module was activated with, from any component or helper |
-| `assetUrl(path)` | A file beside the module in its plugin's `wwwroot/` (`new URL(path, api.baseUrl)`) |
+| `assetUrl(path)` | A file beside the module in its plugin's `wwwroot/src/` (`new URL(path, api.baseUrl)`) |
 | `defineChannel<T>(key)`, `useChannel(channel)` | `api.channels` for one key, typed with what is published on it (`publish`, `subscribe`, `get`), and its value in a component, redrawn when it changes |
 | `type ClientModuleApi`, `ClientModuleWindowProps`, ... | The API's types (`src/api.d.ts`) |
 | `type ClientModuleMessageOf<typeof schema>` | A plugin message's data, typed from its schema written `as const` (`ClientModuleMessageSchema`, the JSON `client.messages` sends) |
@@ -299,7 +299,7 @@ the revolving `client.starting.revolving` lines), `textWidth` the width it wraps
 `fillBottom` for a two-tone fill, and `percentColor` the percentage's colour. `order` lists the
 parts top to bottom (`logo`, `text`, `bar`, `percent`; one left out follows in Habbo's order),
 each the gap of its kind below the one before (10, the percentage 5). A value of the wrong type is
-ignored. A theme plugin names its pictures by their path in its `wwwroot/` (`"loading/logo.png"`);
+ignored. A theme plugin names its pictures by their path in its `wwwroot/src/` (`"loading/logo.png"`);
 Turbo gives clients their address. The shape is the SDK's `ClientModuleLoadingScreen`, for a theme
 that writes its variables from a script.
 

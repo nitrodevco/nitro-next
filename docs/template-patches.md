@@ -355,16 +355,16 @@ placeholders filled each time the window (or row) is drawn:
 
 A value that is exactly one placeholder keeps its type (`"selected": "${ctx.selected}"` is a
 boolean, a colour a number); a placeholder inside text is written into it. A **relative `asset`** is
-a file of the patch file's `base`: in the plugin's own `wwwroot` (for a hotel's patch, the hotel's own
-served files - staff upload them on Plugins > Hotel theme > Images and paste the path shown,
-`styles/tab0.png`; for a module's `api.templates.patch`, its base). The file Turbo serves names
-`"base": "../assets/"`, read against its own address: `styles/tab0.png` loads from
-`/gamedata/plugins/<plugin key>/assets/styles/tab0.png`, where Turbo serves the plugin's files. A
+a file of the patch file's `base`: in the plugin's own `wwwroot/src/` (for a hotel's patch, the
+hotel's own served files - staff upload them on Plugins > Hotel theme > Images and paste the path
+shown, `styles/tab0.png`; for a module's `api.templates.patch`, its base). The file Turbo serves
+names `"base": "../"`, read against its own address: `styles/tab0.png` loads from
+`/gamedata/plugins/<plugin key>/styles/tab0.png`, the plugin's `wwwroot/src/styles/tab0.png`. A
 file that names no `base` (one a plugin points at itself) is read beside it. An absolute address
 (`https://...`, `/...`, a `${...}` the window fills from the hotel's variables) is used as is.
 
 The catalogue's tabs drawn as icons by a theme with no code - the bitmap added and bound in one file,
-the icons in its `wwwroot/icons/`:
+the icons in its `wwwroot/src/icons/`:
 
 ```json
 { "patches": [ { "template": "habbo-catalog-com/catalog_ubuntu_with_tabs", "ops": [
@@ -469,7 +469,7 @@ out from the window before it, ops in their order. The rules are the module `arr
 
 ## Windows as data
 
-A plugin with no code can bring its own windows: each `wwwroot/windows/<name>.json` in its folder
+A plugin with no code can bring its own windows: each `wwwroot/src/windows/<name>.json` in its folder
 (`<name>`: small letters, digits, `-`, `_`). Turbo lists them for clients in the merged variable
 `templates.windows` (`{ "<plugin key>/<name>": "<url>" }`) while the plugin is loaded; the plugin
 names them nowhere. The panel's Theme studio makes them (**New window**: from a starter, blank, or a
@@ -491,7 +491,7 @@ copy of a game window) in the theme staff work on.
 - `template` is a template in the template bundles' shape (`templateData.ts`), drawn like any
   template window from the window manager's skins, so it looks like the game's. Its id is
   **`<plugin key>/windows/<name>`**: patches, bindings, arranges and the inspector reach it by that
-  id as they reach `<library>/<asset>`. A relative `asset_uri` is a path in the plugin's `wwwroot/`
+  id as they reach `<library>/<asset>`. A relative `asset_uri` is a path in the plugin's `wwwroot/src/`
   (`styles/frank.png`), as in a patch file; `${image.library.url}...` is filled from the hotel's
   variables.
 - `buttons`: what a named element does when clicked - `{ "close": true }` closes the window,
@@ -584,7 +584,7 @@ border skin) by its sprite name, `theme-...` (the frames of the bundle's `theme_
 The bitmap loads with the library's bundle and replaces the library's before anything draws it, in
 a frame's nine-slice and shadow alike. Keep its size: a frame's slice rects are the sheet sprite's
 (another size is used and logged). One that fails to load is logged and the library's own stays. A
-plugin names a file of its `wwwroot/` by path (`"frame.png"`); Turbo gives clients its address.
+plugin names a file of its `wwwroot/src/` by path (`"frame.png"`); Turbo gives clients its address.
 Staff need no file of their own: Turbo's base theme `habbo` names the common frame and border
 sprites as image styles (turbo-cloud `docs/plugin-data.md`), so Plugins > Hotel theme uploads their
 art, and a theme with `"extends": "habbo"` gets it as defaults.
@@ -709,7 +709,7 @@ builds compile the check out.
 3. Alt+Shift-click to copy the overlay entry. Draw each sprite at the size the card gives, keeping
    the nine-slice corners where they were (the slice rects are the sheet's), and save it under the
    name in the entry.
-4. Put the files in your plugin's `wwwroot/` and the entry in its `gamedata/external_variables.json`
+4. Put the files in your plugin's `wwwroot/src/` and the entry in its `gamedata/external_variables.json`
    (or a `theme.json` image property with that `overlay`, so staff can swap it: turbo-cloud
    `docs/plugin-data.md`). A frame's art is tinted by the window's colour (`colorize` pieces), so
    paint it light, or set the colour with `frame.overrides`.
