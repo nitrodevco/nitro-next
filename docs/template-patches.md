@@ -641,7 +641,9 @@ Beside them, the **window map** (`tools/window-map.mjs`, read from the client's 
 preview host's `preview/` and `views/preview`): `windows`
 are what a player sees as a window - a template whose root is a `frame`, a frame Nitro draws itself
 (by its frame id), and the main template of a view nothing else holds (the toolbar, the purse, the
-infostand; each of them when several are as large, as the ecotron box's two cards) - each with its English `name` (its caption's text, from `--texts` or the config's
+infostand; each of them when several are as large, as the ecotron box's two cards; never a menu the view
+opens over it, as the toolbar's me menu and progression menu, which are windows of their own with none of
+the view's parts) - each with its English `name` (its caption's text, from `--texts` or the config's
 `gamedata.urls.externalTexts`), its `area` (Catalogue, Navigator, Inventory, Toolbar & purse, Room,
 Chat, Friends & messenger, Groups, Wired, Help & moderation, Games, Hotel view, Loading), its title's
 text key (`caption`), the source file that opens it and the `parts` drawn inside it. `parts` lists,

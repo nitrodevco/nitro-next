@@ -1,7 +1,8 @@
 /**
  * The window map (`tools/window-map.mjs`): what the client's source draws is read from its code, never its
  * comments; a file's equally large templates are each a window; a name in one export reaches the files
- * importing another export of its file that uses it; and the preview host's files draw nothing.
+ * importing another export of its file that uses it; the preview host's files draw nothing; and the
+ * toolbar's menus are windows of their own, not the toolbar's.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -132,4 +133,33 @@ await test('the preview host\'s logic and views draw nothing: a state named like
     assert.deepEqual(map.windows['lib-com/other_frame'].parts, []);
     assert.ok(!map.parts['lib-com/memenu']);
     assert.ok(map.unused.includes('lib-com/memenu'));
+});
+
+await test('the toolbar\'s bar is its window, and the menus it opens over it are windows with none of its parts', () => {
+    const bar = 'habbo-toolbar-com/bottom_bar_left_xml';
+    const background = 'habbo-toolbar-com/bottom_background_border_xml';
+    const meMenu = 'habbo-toolbar-com/me_menu_new_view_xml';
+    const progMenu = 'habbo-toolbar-com/prog_menu_view_xml';
+    const friendBar = 'habbo-friend-bar-com/new_bar_xml';
+    // The bundles' sizes: the me menu (546 x 53) is a little larger than the bar (623 x 46).
+    const map = mapOf({
+        [bar]: template('container', 623, 46),
+        [background]: template('border', 293, 54),
+        [meMenu]: template('border', 546, 53),
+        [progMenu]: template('border', 362, 53),
+        [friendBar]: template('container', 300, 48),
+    }, {
+        'views/friend-bar/FriendBarView.tsx': `export const FriendBarView = () => '${friendBar}';`,
+        'views/toolbar/ToolbarView.tsx': [
+            'import { FriendBarView } from \'../friend-bar/FriendBarView\';',
+            `export const ToolbarView = () => [ '${background}', '${bar}', FriendBarView(), '${meMenu}', '${progMenu}' ];`,
+        ].join('\n'),
+    });
+
+    assert.equal(map.windows[bar].name, 'Toolbar');
+    assert.deepEqual(map.windows[bar].parts, [ friendBar, background ]);
+    assert.deepEqual([ map.windows[meMenu].name, map.windows[meMenu].parts ], [ 'Me menu', [] ]);
+    assert.deepEqual([ map.windows[progMenu].name, map.windows[progMenu].parts ], [ 'Progression menu', [] ]);
+    assert.deepEqual(map.parts[friendBar].windows, [ bar ]);
+    assert.ok(!map.parts[meMenu] && !map.parts[progMenu]);
 });

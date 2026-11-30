@@ -12,8 +12,9 @@
  *   exports the name. A file's OWNERS are the nearest files above it, by imports, that draw something.
  * - A window: a template whose root is a `frame` (Flash's window type), a frame of Nitro's own, and the main
  *   template of a file no other drawing file holds (the toolbar, the purse, the infostand: the largest
- *   template it names). Every other template a file names is a part of that file's windows, or of its
- *   owners' windows when it has none, up the imports.
+ *   template it names, but a menu it opens over it, like the toolbar's me menu, which is a window of its
+ *   own). Every other template a file names is a part of that file's windows, or of its owners' windows
+ *   when it has none, up the imports.
  * - A window's name: its caption's text in English (`${catalog.title}` -> "Catalogue", from `--texts` or the
  *   config's `gamedata.urls.externalTexts`), else a name made from its asset; its area: the feature folder of
  *   the file that draws it, else its library.
@@ -99,7 +100,9 @@ const LIBRARY_AREAS = {
 
 /** Names for windows whose caption names no text (a frame of Nitro's own, a window with no title). */
 const CURATED_NAMES = {
-    'habbo-toolbar-com/toolbar_xml': 'Toolbar',
+    'habbo-toolbar-com/bottom_bar_left_xml': 'Toolbar',
+    'habbo-toolbar-com/me_menu_new_view_xml': 'Me menu',
+    'habbo-toolbar-com/prog_menu_view_xml': 'Progression menu',
     'habbo-toolbar-com/purse_xml': 'Purse',
     'habbo-room-ui-com/furni_view': 'Furni info (infostand)',
     'habbo-room-ui-com/jukebox_view': 'Jukebox info (infostand)',
@@ -116,6 +119,14 @@ const CURATED_NAMES = {
  * a window a player sees, none a part of another.
  */
 const OWN_WINDOWS = new Set([ 'habbo-room-ui-com/furni_view', 'habbo-room-ui-com/jukebox_view', 'habbo-room-ui-com/songdisk_view', 'habbo-room-ui-com/crackable_furni_view' ]);
+
+/**
+ * Menus a view opens over the window it draws: each a window of its own, but not the view's. Its window is
+ * still its largest other template, and its parts are that window's, not the menus'. The toolbar opens the me
+ * menu and the progression menu over its bar (`ToolbarExtendedMenu`); taken as the toolbar's largest template,
+ * the me menu was its window, with the bar, the friend bar and the progression menu drawn inside it.
+ */
+const MENUS = new Set([ 'habbo-toolbar-com/me_menu_new_view_xml', 'habbo-toolbar-com/prog_menu_view_xml' ]);
 
 /** The hotel's texts (`key=value` lines) from a file or an address; empty when neither gives any. */
 export const readTexts = async (from) => {
@@ -520,23 +531,27 @@ export const buildWindowMap = ({ templates, src, nitroFrames, texts }) => {
     const owners = new Map([ ...draws.keys() ].map(file => [ file, ownersOf(file) ]));
     const relative = file => path.relative(src, file).split(path.sep).join('/');
 
-    // The windows each file opens.
+    // The windows each file opens, and the menus it opens over them (`MENUS`).
     const windowsOf = new Map();
+    const menusOf = new Map();
 
     for (const [ file, found ] of draws) {
-        const own = [ ...found ].filter(id => id.startsWith('frame:') || isFrame(templates[id]) || OWN_WINDOWS.has(id));
+        const menus = [ ...found ].filter(id => MENUS.has(id));
+        const own = [ ...found ].filter(id => !MENUS.has(id) && (id.startsWith('frame:') || isFrame(templates[id]) || OWN_WINDOWS.has(id)));
 
-        // A file nothing above draws is a window of its own: its largest template, when it opens no frame - each
-        // of them when several are as large (the ecotron box's card, or the Furnimatic's: one of the two is drawn).
+        // A file nothing above draws is a window of its own: its largest template but its menus, when it opens no
+        // frame - each of them when several are as large (the ecotron box's card, or the Furnimatic's: one of the two is drawn).
         if (!own.length && !owners.get(file).size) {
             const size = id => rootOf(templates[id]).width * rootOf(templates[id]).height;
-            const drawnHere = [ ...found ].filter(id => templates[id]);
+            const drawnHere = [ ...found ].filter(id => templates[id] && !MENUS.has(id));
             const largest = Math.max(...drawnHere.map(size));
 
             own.push(...drawnHere.filter(id => size(id) === largest));
         }
 
         if (own.length) windowsOf.set(file, own);
+
+        if (menus.length) menusOf.set(file, menus);
     }
 
     /** The windows a file's parts belong to: its own, else its owners', up the imports (`id`: the owners using what names it). */
@@ -558,7 +573,7 @@ export const buildWindowMap = ({ templates, src, nitroFrames, texts }) => {
     /** A view or a component: what draws a window, over a command or a table naming it (`clientModuleMenus`). */
     const isView = at => /^(views|components)\//.test(relative(at));
 
-    for (const [ file, own ] of windowsOf) {
+    for (const [ file, own ] of [ ...windowsOf, ...menusOf ]) {
         for (const id of own) {
             if (!firstFile.has(id) || (!isView(firstFile.get(id)) && isView(file))) firstFile.set(id, file);
         }
