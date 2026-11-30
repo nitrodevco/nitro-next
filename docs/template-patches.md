@@ -671,8 +671,8 @@ A draft's patch file may name `base`, where its owner's files are: a theme the h
 yet has no entry in `templates.patches`, and a picture its ops bind by a relative path
 (`styles/logo.png`) is read beside it.
 
-The admin panel's **Theme studio** and **Skins** page (Appearance > Themes) read these files through
-the server, so the element tree, skins and text keys are there without the inspector. Windows Nitro
+The admin panel's **Theme studio** (Appearance > Themes: its windows, layers and skins) reads these
+files through the server, so the element tree, skins and text keys are there without the inspector. Windows Nitro
 draws with React components rather than a template use the same skins but are not listed.
 
 The extension inspector reads the same: an Alt-clicked element's card shows its `style`, each skin

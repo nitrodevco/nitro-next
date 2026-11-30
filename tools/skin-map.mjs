@@ -9,8 +9,8 @@
  * Beside it, `template-index.json`: every template window with its element tree - each element's key (what a
  * patch's `element` or a binding names it by), tag, name, style, rect, caption and the text keys it shows -
  * and the frames of the windows Nitro draws itself - and the window map (`tools/window-map.mjs`): the windows a player
- * sees, by area and friendly name, and the parts each draws inside. The admin panel's theme studio and Skins
- * page read both through the server, so a theme author finds a window's names there rather than in the client.
+ * sees, by area and friendly name, and the parts each draws inside. The admin panel's theme studio (its windows
+ * and skins) reads both through the server, so a theme author finds a window's names there rather than in the client.
  *
  * The bundles come from `asset.bundles.templates` (`%libname%` the library) of the client's
  * `nitro-config.json`, or `--from`: that url form, or a folder of `<library>.nitro` files. The libraries
