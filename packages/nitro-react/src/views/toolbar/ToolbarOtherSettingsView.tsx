@@ -9,22 +9,35 @@
  * checkbox itself, as `onButtonClicked` reads it. Opened from the settings list under the purse.
  *
  * The options list is as high as the rows it shows, `back_btn` sits 12 under it and the window ends
- * 12 under the button (`OtherSettingsView`'s layout pass after `createWindow`). The graphics renderer
- * block this window had until build 110, which held the theme chooser here, is in the sound settings
- * window since build 116 (`ToolbarSoundSettingsView`).
+ * 12 under the button (`OtherSettingsView`'s layout pass after `createWindow`).
+ *
+ * Not Flash's: while the hotel lets this player draw another theme than its default (`themeSession`),
+ * the list ends in the theme chooser - the online notification's own label and menu, cloned. The menu
+ * lists "Hotel default" and the themes they may choose, and a pick is kept the moment it is made, as
+ * every setting here is (`turbo.theme.choose`). The server then sends the player their new look and
+ * live reload draws it over what is open (`themeLive`), with no reload: the login used up the page's
+ * ticket (a reusable one aside), so a reload would not log in again. A refused pick puts the menu back
+ * and shows the server's reason under it, in the sound settings layout's own word-wrapped status line
+ * (`graphics_renderer_status`) narrowed to the list. Until build 110 the chooser filled this window's
+ * `graphics_settings` block; build 116 moved that block to the sound settings layout, 292 wide, wider
+ * than this window's 222 list.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setWiredWhisperDisabled } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useWiredStore } from '#base/context/wired';
-import { findTemplateChild, useTemplate } from '#base/theme';
+import { findTemplateChild, TemplateItem, useTemplate } from '#base/theme';
+import { chooseTheme, useThemeSession } from '#base/theme/themeSession';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 
 const TEMPLATE_ID = 'habbo-toolbar-com/me_menu_other_settings_xml';
+
+/** Where the theme chooser's status line comes from: the graphics block's, under the renderer menu. */
+const STATUS_TEMPLATE_ID = 'habbo-toolbar-com/me_menu_sound_settings_xml';
 
 /** The gap `OtherSettingsView` leaves under the options list and under `back_btn`. */
 const MARGIN = 12;
@@ -47,8 +60,15 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const phoneCollectionStatus = useConfigValue<number>('phone.collection.status') ?? 0;
     const avatarActionsCollapsed = useUserStore(x => x.avatarActionsCollapsed);
     const template = useTemplate(TEMPLATE_ID);
+    const statusTemplate = useTemplate(STATUS_TEMPLATE_ID);
+    const themes = useThemeSession();
     // Flash hides the button on the click and never shows it again for this window.
     const [ phoneResetSent, setPhoneResetSent ] = useState(false);
+    // The theme picked and not answered yet, which the menu shows meanwhile; and why the server refused one.
+    const [ themePending, setThemePending ] = useState<string | undefined>(undefined);
+    const [ themeStatus, setThemeStatus ] = useState('');
+    // Only the last pick's answer is shown: an earlier one's is overtaken.
+    const lastThemePick = useRef<string | undefined>(undefined);
 
     const showPhoneReset = !phoneResetSent && smsVerificationEnabled && (phoneVerificationStatus !== PHONE_STATUS_DONE)
         && ((phoneCollectionStatus === PHONE_STATUS_DONE) || (smsButtonEnabled && (phoneCollectionStatus === PHONE_STATUS_NONE)));
@@ -59,7 +79,60 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const rows = (options?.children ?? []).filter(row => !row.hidden
         && ((row.name !== 'disable_room_camera_follow') || cameraFollowEnabled)
         && ((row.name !== 'btn_reset_phone_number_collection') || showPhoneReset));
-    const optionsHeight = rows.reduce((height, row) => height + row.height, 0) + (Math.max(0, rows.length - 1) * Number(options?.vars.spacing ?? 0));
+
+    // The theme chooser's rows, after the list's own: a label, the menu and, after a refusal, the reason.
+    const themeLabel = options && findTemplateChild(options.children, 'online_indicator_preference_label');
+    const themeMenu = options && findTemplateChild(options.children, 'online_indicator_preference');
+    const themeStatusLine = statusTemplate && findTemplateChild(statusTemplate.elements, 'graphics_renderer_status');
+    const showThemeStatus = !!themeStatus && !!themeStatusLine;
+    const themeRows = (themes?.choices.length && themeLabel && themeMenu) ? [ themeLabel, themeMenu, ...((showThemeStatus && themeStatusLine) ? [ themeStatusLine ] : []) ] : [];
+    const themeKeys = [ '', ...(themes?.choices.map(choice => choice.key) ?? []) ];
+    const themeKey = themePending ?? themes?.chosen ?? '';
+
+    const pickTheme = (index: number) => {
+        const key = themeKeys[index] ?? '';
+
+        if (key === themeKey) return;
+
+        lastThemePick.current = key;
+        setThemePending(key);
+        setThemeStatus('');
+        chooseTheme(key, (ok, message) => {
+            if (lastThemePick.current !== key) return;
+
+            setThemePending(undefined);
+
+            if (!ok) setThemeStatus(message);
+        });
+    };
+
+    const themeItems: TemplateItem[] = themeRows.length
+        ? [
+                { key: 'theme_label', from: 'online_indicator_preference_label', bindings: { '': { caption: t('turbo.theme.chooser.title', 'Theme') } } },
+                {
+                    key: 'theme_menu',
+                    from: 'online_indicator_preference',
+                    bindings: {
+                        '': {
+                            options: [ t('turbo.theme.chooser.default', 'Hotel default'), ...(themes?.choices.map(choice => choice.name) ?? []) ],
+                            selection: Math.max(0, themeKeys.indexOf(themeKey)),
+                            onSelect: pickTheme,
+                        },
+                    },
+                },
+                ...((showThemeStatus && themeStatusLine)
+                    ? [ {
+                            key: 'theme_status',
+                            from: themeStatusLine,
+                            bindings: { '': { caption: themeStatus } },
+                            arrange: ({ root }) => root()?.setWidth(options?.width ?? themeStatusLine.width),
+                        } ]
+                    : []),
+            ]
+        : [];
+
+    const shown = [ ...rows, ...themeRows ];
+    const optionsHeight = shown.reduce((height, row) => height + row.height, 0) + (Math.max(0, shown.length - 1) * Number(options?.vars.spacing ?? 0));
     const backY = (options?.y ?? 0) + optionsHeight + MARGIN;
 
     return (
@@ -69,6 +142,7 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
             height={backButton ? (backY + backButton.height + MARGIN) : undefined}
             arrange={({ find }) => find('back_btn')?.setY(backY)}
             bindings={{
+                other_settings_options: { added: themeItems },
                 ignore_room_invites_checkbox: { selected: roomInvitesIgnored, onPointerTap: () => setRoomInvitesIgnored(send, !roomInvitesIgnored) },
                 disable_room_camera_follow: { visible: cameraFollowEnabled },
                 disable_room_camera_follow_checkbox: { selected: cameraFollowDisabled, onPointerTap: () => setRoomCameraFollowDisabled(send, !cameraFollowDisabled) },

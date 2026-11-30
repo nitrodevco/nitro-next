@@ -15,30 +15,19 @@
  * less the button's is the whole range, and `setValue` puts it back where the volume says.
  *
  * Since build 116 the layout also holds the `graphics_settings` block (a renderer menu, an "Apply and
- * reload" button and a status line), shown there only under the desktop host and never here. Not
- * Flash's: while the hotel lets this player draw another theme than its default (`themeSession`), that
- * block is the theme chooser - its menu lists "Hotel default" and the themes they may choose, its
- * button keeps the choice and reloads, so the new theme is drawn from the first frame. The block is
- * placed as `SoundSettingsView` places it: as high as its status line reaches when there is one, to
- * the top of that line otherwise, `back_btn` right under it and the window 10 under the button.
+ * reload" button and a status line), shown there only under the desktop host and never here. The
+ * theme chooser is in the other settings window (`ToolbarOtherSettingsView`).
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
 
 import { previewSoundVolumes, saveSoundVolumes } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useSliderKnobDrag } from '#base/hooks';
-import { findTemplateChild, LayoutImage, TemplateBindings, TemplateWindows, useLatest, useTemplate } from '#base/theme';
-import { chooseTheme, useThemeSession } from '#base/theme/themeSession';
+import { LayoutImage, TemplateBindings, TemplateWindows, useLatest } from '#base/theme';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
-
-const TEMPLATE_ID = 'habbo-toolbar-com/me_menu_sound_settings_xml';
-
-/** What `SoundSettingsView` leaves under `back_btn` once the graphics block is shown. */
-const BOTTOM_MARGIN = 10;
 
 /** `slider_movement_area` and the `slider_button` in it - their difference is `_referenceWidth`. */
 const REFERENCE_WIDTH = 144 - 12;
@@ -56,7 +45,6 @@ const knobPosition = (volume: number): number => Math.trunc(REFERENCE_WIDTH * cl
 const icon = (name: string) => LayoutImage(`habbo-window-manager-com/toolbar_memenu_settings_${name}.png`);
 
 export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) => {
-    const t = useTranslation();
     const { send } = useWebSocketContext();
     const uiVolume = useUserStore(x => x.uiVolume);
     const furniVolume = useUserStore(x => x.furniVolume);
@@ -65,13 +53,6 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
     // snapped when let go - only a volume set from elsewhere moves it (Flash's `setValue`).
     const [ dragged, setDragged ] = useState<{ row: Row; x: number } | null>(null);
     const knobDrag = useSliderKnobDrag();
-    const template = useTemplate(TEMPLATE_ID);
-    const themes = useThemeSession();
-    const showThemes = !!themes?.choices.length;
-    const themeKeys = [ '', ...(themes?.choices.map(choice => choice.key) ?? []) ];
-    const [ themePick, setThemePick ] = useState<number | undefined>(undefined);
-    const [ themeStatus, setThemeStatus ] = useState('');
-    const themeIndex = themePick ?? Math.max(0, themeKeys.indexOf(themes?.chosen ?? ''));
 
     const volumes: Record<Row, number> = { ui_volume_container: uiVolume, furni_volume_container: furniVolume, trax_volume_container: traxVolume };
 
@@ -125,50 +106,15 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
         bindings[`${row}/slider_button`] = { onPointerDown: event => startDrag(row, event) };
     }
 
-    // The theme chooser, in the graphics block.
-    const graphics = template && findTemplateChild(template.elements, 'graphics_settings');
-    const status = graphics && findTemplateChild(graphics.children, 'graphics_renderer_status');
-    const backButton = template && findTemplateChild(template.elements, 'back_btn');
-    const showGraphics = showThemes && !!graphics && !!status && !!backButton;
-    const graphicsHeight = status ? (status.y + (themeStatus ? status.height : 0)) : 0;
-    const backY = (graphics?.y ?? 0) + graphicsHeight;
-
-    if (showGraphics) {
-        bindings.graphics_settings = { visible: true };
-        bindings.graphics_renderer_label = { caption: t('turbo.theme.chooser.title', 'Theme') };
-        bindings.graphics_renderer = {
-            options: [ t('turbo.theme.chooser.default', 'Hotel default'), ...(themes?.choices.map(choice => choice.name) ?? []) ],
-            selection: themeIndex,
-            onSelect: (index) => {
-                setThemePick(index);
-                setThemeStatus('');
-            },
-        };
-        bindings.graphics_renderer_status = { visible: !!themeStatus, caption: themeStatus };
-        bindings.graphics_renderer_apply = {
-            caption: t('turbo.theme.chooser.apply', 'Apply and reload'),
-            onPointerTap: () => chooseTheme(themeKeys[themeIndex] ?? '', (ok, message) => {
-                if (ok) window.location.reload();
-                else setThemeStatus(message);
-            }),
-        };
-    }
-
+    // `MeMenuSoundSettingsSlider.setValue`: the knob's x in its movement area.
     const arrange = ({ find }: TemplateWindows) => {
-        // `MeMenuSoundSettingsSlider.setValue`: the knob's x in its movement area.
         for (const row of ROWS) find(`${row}/slider_button`)?.setX(knobX(row));
-
-        if (!showGraphics) return;
-
-        find('graphics_settings')?.setHeight(graphicsHeight);
-        find('back_btn')?.setY(backY);
     };
 
     return (
         <ToolbarSettingsWindow
             windowId="toolbar_sound_settings"
-            templateId={TEMPLATE_ID}
-            height={(showGraphics && backButton) ? (backY + backButton.height + BOTTOM_MARGIN) : undefined}
+            templateId="habbo-toolbar-com/me_menu_sound_settings_xml"
             bindings={bindings}
             arrange={arrange}
         />

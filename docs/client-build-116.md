@@ -48,7 +48,7 @@ names the running server honours.
 |---|---|---|---|
 | The hello's feature list | - | `7b16f94b0` | `b65e578c` |
 | Room dimmer: keep furniture lights unchanged, hex colour | `room_dimmer_lights` | `7b16f94b0` | `b65e578c` |
-| Background toner hex colour, other settings layout, "Click through avatars", theme chooser in the sound settings, marketplace offer row | - | `7b16f94b0` | - |
+| Background toner hex colour, other settings layout, "Click through avatars", marketplace offer row | - | `7b16f94b0` | - |
 | Friends-only rooms (door mode 7) | - | `7b16f94b0` | `b65e578c` |
 | Pet rename, pet locations in the inventory, pet retirement | `pet_inventory_locations` | `af6ffe43e` | `b65e578c` |
 | Furni inventory sort menu; alerts and confirmations grow with their text | - | `af6ffe43e` | - |

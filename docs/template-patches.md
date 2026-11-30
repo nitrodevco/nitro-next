@@ -736,10 +736,11 @@ admin panel lists it on the plugin. A hotel drops a plugin's file with an empty 
 ## Live reload
 
 When staff change the look a player draws - their theme's patches, style values, images, fonts, the
-hotel's texts, or which theme they get - Turbo sends the named message `turbo.theme.changed { theme,
-revision, url }` (turbo-cloud `docs/plugin-data.md`, "Live reload"), and `theme/themeLive.ts` reads
-the look at `url` (`{ theme, variables }`) and redraws what changed in the open windows, with no
-reload and the room session kept:
+hotel's texts, or which theme they get - or the player picks another theme in the other settings
+window, Turbo sends the named message `turbo.theme.changed { theme, revision, url }` (turbo-cloud
+`docs/plugin-data.md`, "Live reload"), and `theme/themeLive.ts` reads the look at `url`
+(`{ theme, variables }`) and redraws what changed in the open windows, with no reload and the room
+session kept:
 
 | Changed | Drawn by |
 | --- | --- |
