@@ -637,7 +637,8 @@ by; none for an element no key reaches), tag, name, style, tags (`#icon`), rect
   "frames": { "wired-setup": [ "0", "102", "3" ] } }
 ```
 
-Beside them, the **window map** (`tools/window-map.mjs`, read from the client's source): `windows`
+Beside them, the **window map** (`tools/window-map.mjs`, read from the client's source, not the
+preview host's `preview/` and `views/preview`): `windows`
 are what a player sees as a window - a template whose root is a `frame`, a frame Nitro draws itself
 (by its frame id), and the main template of a view nothing else holds (the toolbar, the purse, the
 infostand; each of them when several are as large, as the ecotron box's two cards) - each with its English `name` (its caption's text, from `--texts` or the config's

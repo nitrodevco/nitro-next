@@ -19,7 +19,8 @@
  *   the file that draws it, else its library.
  *
  * Templates the client never draws are `unused` (Habbo's windows not ported yet); a template drawn but owned
- * by no window is an `orphan`. Pure Node, no TypeScript: `skin-map.mjs` passes the templates it read.
+ * by no window is an `orphan`. The preview host (`preview/`, `views/preview`) is not the client: what it
+ * names is not drawn. Pure Node, no TypeScript: `skin-map.mjs` passes the templates it read.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -262,13 +263,18 @@ export const withoutComments = (text) => {
     return out.join('');
 };
 
-/** Every source file of the client (not the preview host's own), by absolute path, with its text, comments blanked out. */
+/**
+ * Every source file of the client, by absolute path, with its text, comments blanked out - not the preview
+ * host's own, its logic (`preview/`) or its views (`views/preview`): `designStates.ts` names the windows it
+ * shows and a state `memenu`, which made the room's `memenu` template a part of each of those windows.
+ */
 const readSources = (src) => {
     const files = new Map();
+    const previewHost = new Set([ path.join(src, 'preview'), path.join(src, 'views', 'preview') ]);
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
         const file = path.join(dir, entry.name);
 
-        if (entry.isDirectory()) return (file !== path.join(src, 'views', 'preview')) && walk(file);
+        if (entry.isDirectory()) return !previewHost.has(file) && walk(file);
 
         if (SOURCE.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) files.set(file, withoutComments(fs.readFileSync(file, 'utf8')));
     });

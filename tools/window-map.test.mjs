@@ -1,7 +1,7 @@
 /**
  * The window map (`tools/window-map.mjs`): what the client's source draws is read from its code, never its
- * comments; a file's equally large templates are each a window; and a name in one export reaches the files
- * importing another export of its file that uses it.
+ * comments; a file's equally large templates are each a window; a name in one export reaches the files
+ * importing another export of its file that uses it; and the preview host's files draw nothing.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -107,4 +107,29 @@ await test('a name in one export reaches the files importing another export of i
 
     assert.deepEqual(map.windows['lib-com/main_frame'].parts, [ 'lib-com/grid_item' ]);
     assert.deepEqual(map.orphans, [ 'lib-com/other_item' ]);
+});
+
+await test('the preview host\'s logic and views draw nothing: a state named like a template is no part', () => {
+    const map = mapOf({
+        'lib-com/main_frame': template('frame'),
+        'lib-com/other_frame': template('frame'),
+        'lib-com/memenu': template('container', 10, 10),
+    }, {
+        'views/main/MainView.tsx': 'export const MainView = () => \'lib-com/main_frame\';',
+        'views/other/OtherView.tsx': 'export const OtherView = () => \'lib-com/other_frame\';',
+        'preview/designStates.ts': [
+            'export const MAIN_WINDOW = \'lib-com/main_frame\';',
+            'export const OTHER_WINDOW = \'lib-com/other_frame\';',
+            'export const STATES = [ { id: \'memenu\', tab: \'memenu\' } ];',
+        ].join('\n'),
+        'views/preview/DesignMainView.tsx': [
+            'import { MAIN_WINDOW } from \'../../preview/designStates\';',
+            'export const DesignMainView = () => [ MAIN_WINDOW, \'lib-com/memenu\' ];',
+        ].join('\n'),
+    });
+
+    assert.deepEqual(map.windows['lib-com/main_frame'].parts, []);
+    assert.deepEqual(map.windows['lib-com/other_frame'].parts, []);
+    assert.ok(!map.parts['lib-com/memenu']);
+    assert.ok(map.unused.includes('lib-com/memenu'));
 });
