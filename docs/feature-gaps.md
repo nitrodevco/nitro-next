@@ -88,6 +88,14 @@ each feature left, and how one is ported - is in [client build 116](client-build
 | Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
 | Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |
 
+## Client build 128
+
+Build 128's changes over build 116 that apply to a page are followed: the rebuilt paid name change,
+the private marketplace's search, sort and recall all, the make offer friend search, the pets'
+location filter and holidays, the worn collectible cards, the furni area menu's units, the habbicon
+price rows, the link guards and the renderer's fixes. What each changed, where the port has it and
+what was left out is in [client build 128](client-build-128.md).
+
 ## Views not yet drawn from their Flash template
 
 Every window whose Flash layout is in the bundles draws from it through `TemplateWindow` (see

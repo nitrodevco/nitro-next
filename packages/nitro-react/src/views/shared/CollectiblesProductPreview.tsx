@@ -155,6 +155,7 @@ const EffectPreview = ({ figure, gender, effectId, slot }: { figure: string; gen
         <RoomPreviewer
             key={`${figure}:${effectId}`}
             roomId={slot.roomId}
+            disposesRoom
             onReady={(api) => {
                 api.addAvatar(figure, effectId, gender);
                 api.rotateAvatar(false);

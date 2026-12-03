@@ -20,9 +20,19 @@ export interface IPetData {
     rarityLevel: number;
     /**
      * Build 116's room of the pet, `null` while it is in the inventory (a room id of -1). The server
-     * sends it only to a client that announced `pet_inventory_locations`; `null` otherwise.
+     * sends it only to a client that announced `pet_inventory_locations`, and only in the inventory's
+     * packets (not the respect notification's, from build 128); `null` otherwise.
      */
     room: IPetDataRoom | null;
+}
+
+/** Build 128's second argument to `PetData`. */
+export interface PetDataParserOptions {
+    /**
+     * `includesRoom`, true by default: the packet carries the room after the rarity level. Build 128's
+     * `PetRespectNotificationParser` is the one that passes false - its pet has no room.
+     */
+    includesRoom?: boolean;
 }
 
 /** Build 116's `PetData`: the room id after the rarity level, and the room's texts unless it is -1. */
@@ -34,11 +44,15 @@ const PetDataRoomParser = (wrapper: IMessageDataWrapper): IPetDataRoom | null =>
     return { id, name: wrapper.readString(), description: wrapper.readString() };
 };
 
-export const PetDataParser = (wrapper: IMessageDataWrapper): IPetData => ({
+/**
+ * `PetData`: the room is read only where the packet carries it (`includesRoom`) and the server sends
+ * it (`pet_inventory_locations`).
+ */
+export const PetDataParser = (wrapper: IMessageDataWrapper, { includesRoom = true }: PetDataParserOptions = {}): IPetData => ({
     id: wrapper.readInt(),
     name: wrapper.readString(),
     figureData: PetFigureDataParser(wrapper),
     level: wrapper.readInt(),
     rarityLevel: wrapper.readInt(),
-    room: hasClientCapability(ClientCapability.PetInventoryLocations) ? PetDataRoomParser(wrapper) : null,
+    room: (includesRoom && hasClientCapability(ClientCapability.PetInventoryLocations)) ? PetDataRoomParser(wrapper) : null,
 });

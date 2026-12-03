@@ -1,7 +1,9 @@
 /**
  * The unseen item tracker's side that talks to the server - Flash `inventory/UnseenItemTracker`
- * (`resetCategory`, `resetCategoryIfEmpty`, `removeUnseen`, `setUnseenItem`) and the models'
- * `resetUnseenItems` that call it:
+ * (`resetCategory`, `resetCategoryIfEmpty`, `removeUnseen`) and the models' `resetUnseenItems`
+ * that call it. Its `setUnseenItem` is not carried: build 116's habbicon controller used it for
+ * category 8, build 128's keeps its own set, and the one caller left (the moderation tool's badge)
+ * is not ported.
  *
  * - `resetCategory` sends `ResetUnseenItemsComposer` only when the category held anything;
  *   `resetCategoryIfEmpty` sends it only when it holds nothing (which is how a removal that
@@ -47,15 +49,6 @@ export const resetInventoryUnseenCategoryIfEmpty = (send: Send, category: number
 
 /** `UnseenItemTracker.removeUnseen`: true when the id was unseen. The server is not told. */
 export const removeInventoryUnseenItem = (category: number, id: number): boolean => inventoryStore.getState().removeUnseenItem(category, id);
-
-/** `UnseenItemTracker.setUnseenItem`: one id becomes unseen on the client's own say-so. */
-export const setInventoryUnseenItem = (category: number, id: number) => {
-    const { addUnseenItems, updateFurniUnseenThumbs } = inventoryStore.getState();
-
-    addUnseenItems(category, [ id ]);
-    // `onUnseenItemsUpdate`: the pets', bots' and badges' marks and every count are read from the store.
-    updateFurniUnseenThumbs();
-};
 
 /**
  * `FurniModel.resetUnseenItems`: the furni page is always `furni` here (the rentables page is not

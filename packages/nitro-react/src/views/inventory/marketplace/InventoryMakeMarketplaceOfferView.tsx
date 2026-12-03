@@ -5,13 +5,15 @@ import { useState } from 'react';
 import { makeMarketplaceOffer, releaseMarketplaceOfferItems } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniItem, useInventoryMarketplaceActions, useInventoryStore } from '#base/context/inventory';
-import { useFurnitureData, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
+import { useFurnitureData, useTranslation, useWindowActions } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useFurnitureImageTexture } from '#base/hooks';
 import { Box, TemplateBindings, TemplateWindow } from '#base/theme';
-import { calculateMarketplaceFinalPrice, getMarketplacePrivateOfferLine, getMarketplaceRecipients, MARKETPLACE_PRIVATE_OFFER_TEXT } from '#base/utils';
+import { calculateMarketplaceFinalPrice, getMarketplaceRecipients, MarketplaceRecipient } from '#base/utils';
 import { LimitedItemPreviewOverlayView } from '#base/views/shared/LimitedItemPreviewOverlayView';
 import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOverlayView';
+
+import { filterMarketplaceRecipients } from './marketplaceRecipients';
 
 /** `furni_image`'s size in the layout: the bitmap `setFurniImage` draws the picture into. */
 const FURNI_IMAGE_SIZE = 70;
@@ -61,14 +63,17 @@ interface InventoryMakeMarketplaceOfferViewProps {
  * (`${<wall|room>Item.name|desc.<type>}`, a poster's `${poster_<id>_name|desc}`; the layout keeps
  * the description hidden), the expiry (`expiration_info_days`, the configuration's hours in days),
  * `sellinmarketplace.amount` naming the most that can go in one offer, and the two inputs taking
- * digits only. Build 116's `showOffer` adds who the offer is for: `recipient_label`
- * (`inventory.marketplace.offer.recipient`) and the `offer_recipient` menu - "Public offer"
- * (`shop.marketplace.public.offer`), then every friend by name as the window opened
- * (`getMarketplaceRecipients`). A friend chosen puts the private offer's line
- * (`getMarketplacePrivateOfferLine`) where the expiry was, and the public offer puts the expiry
- * back. A limited item shows its plaque (`unique_item_overlay_widget`,
- * `limited_item_overlay_preview`) and an item with a rarity level its rarity plaque
- * (`rarity_item_overlay_widget`).
+ * digits only. Build 116's `showOffer` adds who the offer is for, which build 128 finds by name
+ * (`unk_0a64172`): the `offer_recipient` menu lists what `recipient_search` holds
+ * (`filterMarketplaceRecipients`) of the friends by name as the window opened (`getMarketplaceRecipients`)
+ * - "Public offer" (`shop.marketplace.public.offer`) and the first six while the search is empty -
+ * and starts on the public offer. Each change of the search lists the menu anew and keeps what was
+ * chosen only while it is still listed; with nothing chosen the menu reads `sellinmarketplace.select_friend`,
+ * or `friendlist.search.nofriendsfound` with nothing listed. The choice (`WE_SELECTED`) puts its line
+ * where the expiry is: the expiry for the public offer, "Offered to: <friend>" for a friend
+ * (`unk_0cf5ad`), the menu's caption for nothing. `recipient_label` keeps the layout's caption. A
+ * limited item shows its plaque (`unique_item_overlay_widget`, `limited_item_overlay_preview`) and an
+ * item with a rarity level its rarity plaque (`rarity_item_overlay_widget`).
  *
  * `resetPriceStats` hides the three price lines until `updateItemStats` brings the item's stats:
  * each line then shows only for a value above 0 (`updatePriceStatLine`), and `copy suggested
@@ -79,11 +84,11 @@ interface InventoryMakeMarketplaceOfferViewProps {
  * maximum, the amount is kept between 1 and the maximum amount (`parseOfferAmount`), and
  * `final_price` shows `sell.in.marketplace.revenue.label` with what the seller gets
  * (`calculateFinalPrice`) - or, under the minimum, `shop.marketplace.invalid.price` with the post
- * button disabled. Posting asks for confirmation (`showConfirmation`: `inventory.marketplace.confirm_offer.*`,
- * the `.multiple` text for more than one item, given the currency `inventory.marketplace.currency.credits`
- * since build 116, and a private offer's line after it) and closes the window; the confirmation's
- * OK makes the offer for the friend chosen, if any (`makeOffer`), and every way out releases the
- * locked items (`releaseItems`).
+ * button disabled; in build 128 it is disabled too while no recipient is chosen. Posting asks for
+ * confirmation (`showConfirmation`: `inventory.marketplace.confirm_offer.*`, the `.multiple` text for
+ * more than one item, given build 128's currency `catalog.marketplace.offer.credits`, and a private
+ * offer's line after it) and closes the window; the confirmation's OK makes the offer for the friend
+ * chosen, if any (`makeOffer`), and every way out releases the locked items (`releaseItems`).
  */
 export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: InventoryMakeMarketplaceOfferViewProps) => {
     const { send } = useWebSocketContext();
@@ -91,17 +96,30 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
     const configuration = useInventoryStore(x => x.marketplaceConfiguration);
     const stats = useInventoryStore(x => x.marketplaceViewStats);
     const friends = useUserStore(x => x.friends);
-    const hasPrivateOfferText = useSystemStore(x => x.localizations[MARKETPLACE_PRIVATE_OFFER_TEXT] !== undefined);
     const { showConfirm } = useWindowActions();
     const { setMarketplaceView } = useInventoryMarketplaceActions();
     const [ priceText, setPriceText ] = useState('');
     // `showMakeOffer`: `amount_input.text = _offerAmount` (1).
     const [ amountText, setAmountText ] = useState('1');
-    // `showOffer`'s `unk_0a6417`: the friends as the window opened, and the menu's entry - 0 the public offer.
-    const [ recipients ] = useState(() => getMarketplaceRecipients(friends));
-    const [ recipientSelection, setRecipientSelection ] = useState(0);
-    const recipient = recipients[recipientSelection - 1];
-    const privateOfferLine = (name: string) => getMarketplacePrivateOfferLine(name, hasPrivateOfferText, t);
+    // `unk_0a64172`'s `local3`: the friends by name as the window opened.
+    const [ friendsByName ] = useState(() => getMarketplaceRecipients(friends));
+    const [ searchText, setSearchText ] = useState('');
+    // What the menu has chosen: `null` the public offer, `undefined` nothing (`selection` -1). `local7(true)` starts on the public offer.
+    const [ chosen, setChosen ] = useState<MarketplaceRecipient | null | undefined>(null);
+    // `unk_0a6417`: what the menu lists, and where the choice is in it.
+    const listed = filterMarketplaceRecipients(friendsByName, searchText);
+    const selection = (chosen === undefined) ? -1 : listed.indexOf(chosen);
+    // `local7`'s caption, which the menu shows while nothing is chosen.
+    const menuCaption = listed.length ? t('sellinmarketplace.select_friend', 'Select a friend') : t('friendlist.search.nofriendsfound', 'No friends found');
+    // `unk_0cf5ad`.
+    const privateOfferLine = (name: string) => `${t('shop.marketplace.offered_to.label', 'Offered to:')} ${name}`;
+
+    // `recipient_search`'s `WE_CHANGE` -> `local7(false)`: the menu listed anew, the choice kept only while it is still listed.
+    const changeSearch = (text: string) => {
+        setSearchText(text);
+
+        if ((chosen !== undefined) && !filterMarketplaceRecipients(friendsByName, text).includes(chosen)) setChosen(undefined);
+    };
 
     /** `clickHandler`'s `cancel_make_offer_button` / `header_button_close`: `releaseItems`, then `disposeView`. */
     const close = () => {
@@ -137,19 +155,21 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         ? `${t('sell.in.marketplace.revenue.label')}: ${calculateMarketplaceFinalPrice(price, configuration.sellingFeePercentage, configuration.halfTaxLimit)}`
         : t('shop.marketplace.invalid.price', '', { minPrice: String(configuration.offerMinPrice), maxPrice: String(configuration.offerMaxPrice) });
 
-    // `make_offer_button`: the price, the amount and the recipient read, `showConfirmation`, then `disposeView`.
+    // `make_offer_button`: the price, the amount and the recipient read - nothing at all while none is chosen - `showConfirmation`, then `disposeView`.
     const post = () => {
+        if (selection < 0) return;
+
         const offerPrice = toInt(priceText);
         const amount = parseOfferAmount(amountText);
         const finalPrice = calculateMarketplaceFinalPrice(offerPrice, configuration.sellingFeePercentage, configuration.halfTaxLimit);
         const key = (amount > 1) ? 'inventory.marketplace.confirm_offer.info.multiple' : 'inventory.marketplace.confirm_offer.info';
-        const currency = t('inventory.marketplace.currency.credits');
+        const currency = t('catalog.marketplace.offer.credits');
         let text = (amount > 1)
             ? t(key, key, { amount: String(amount), furniname: furniName, price: String(offerPrice), total: String(finalPrice * amount), currency })
             : t(key, key, { furniname: furniName, price: String(finalPrice), currency });
-        const recipientUserId = recipient ? recipient.id : null;
+        const recipientUserId = chosen ? chosen.id : null;
 
-        if (recipient) text += `\n\n${privateOfferLine(recipient.name)}`;
+        if (chosen) text += `\n\n${privateOfferLine(chosen.name)}`;
 
         // `confirmationCallback`: OK makes the offer, for the recipient when there is one; either way the items are released.
         showConfirm(t('inventory.marketplace.confirm_offer.title', 'inventory.marketplace.confirm_offer.title'), text, () => {
@@ -178,6 +198,12 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
     const isLimited = (item.stuffData.uniqueNumber > 0);
     const rarityLevel = item.stuffData.rarityLevel;
 
+    // `offer_recipient`'s `WE_SELECTED`: the expiry for the public offer, the friend's line for a friend, the menu's caption for nothing.
+    let expiration = menuCaption;
+
+    if (chosen === null) expiration = t('inventory.marketplace.make_offer.expiration_info_days', '', { days: String(configuration.expirationHours / 24) });
+    else if (chosen) expiration = privateOfferLine(chosen.name);
+
     const bindings: TemplateBindings = {
         furni_image: { children: <OfferItemImage item={item} /> },
         // `uniqueSerialNumber > 0`: the limited plaque with the serial and series size.
@@ -199,13 +225,16 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         // `setText("furni_name" / "furni_desc", "${key}")`.
         furni_name: { caption: `\${${nameKey}}` },
         furni_desc: { caption: `\${${descKey}}` },
-        // The parameters `showMakeOffer` registers before the window is built; a recipient chosen replaces the expiry (`offer_recipient`'s `WE_SELECTED`).
-        expiration_info: { caption: recipient ? privateOfferLine(recipient.name) : t('inventory.marketplace.make_offer.expiration_info_days', '', { days: String(configuration.expirationHours / 24) }) },
-        recipient_label: { caption: t('inventory.marketplace.offer.recipient', 'Sell to') },
+        // The days `showOffer` registers; the line of what the menu has chosen.
+        expiration_info: { caption: expiration },
+        // `recipient_search`: `WE_CHANGE` lists the menu anew.
+        recipient_search: { caption: searchText, onChange: changeSearch },
+        // `local7`: the listed friends' names, the public offer's `shop.marketplace.public.offer`; the caption shows while nothing is chosen.
         offer_recipient: {
-            options: [ t('shop.marketplace.public.offer', 'Public offer'), ...recipients.map(entry => entry.name) ],
-            selection: recipientSelection,
-            onSelect: setRecipientSelection,
+            caption: (selection < 0) ? menuCaption : undefined,
+            options: listed.map(entry => entry?.name ?? t('shop.marketplace.public.offer', 'Public offer')),
+            selection,
+            onSelect: index => setChosen(listed[index]),
         },
         amount_request: { caption: t('sellinmarketplace.amount', '', { max_amount: String(maxAmount) }) },
         // `restrict = "0-9"`; `WE_CHANGE` -> `checkPrice`.
@@ -216,7 +245,8 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         suggested_price: statLine(stats?.suggestedPrice, () => t('inventory.marketplace.make_offer.suggested_price', '', { price: String(stats?.suggestedPrice) })),
         copy_suggested_price_button: { visible: stats ? (stats.suggestedPrice > 0) : true, onPointerTap: copySuggestedPrice },
         final_price: { caption: finalPriceText },
-        make_offer_button: { disabled: !priceValid, onPointerTap: post },
+        // `checkPrice`: disabled under the minimum price, and with no recipient chosen.
+        make_offer_button: { disabled: !priceValid || (selection < 0), onPointerTap: post },
         cancel_make_offer_button: { onPointerTap: close },
     };
 

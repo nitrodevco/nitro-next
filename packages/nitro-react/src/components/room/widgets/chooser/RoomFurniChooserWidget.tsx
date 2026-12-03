@@ -1,6 +1,6 @@
-import { RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
+import { RoomObjectCategoryEnum, RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
 
-import { addFurniChooserItem, closeFurniAreaMenu, closeFurniChooser, removeFurniAreaMenuRow, removeFurniChooserItem } from '#base/commands';
+import { addFurniChooserItem, closeFurniAreaMenu, closeFurniChooser, isUserChooserDisabled, removeFurniAreaMenuRow, removeFurniChooserItem } from '#base/commands';
 import { useRoomStore } from '#base/context/room';
 import { useRoomEventDispatcher, useRoomObjectSelect } from '#base/hooks';
 import { FurniAreaMenuView } from '#base/views/room-widgets/chooser/FurniAreaMenuView';
@@ -16,6 +16,9 @@ import { FurniChooserView } from '#base/views/room-widgets/chooser/FurniChooserV
  * click on the room opens (`openFurniAreaMenu`): a furni that leaves the room drops its row there
  * too, and a row's click closes the menu - unless `overlapping.furni.selector.closeafterclick.desktop.enabled`
  * was set off as it opened - and then selects that furni as a chooser row does (`UnknownClass_2b0901.open`).
+ * Build 128 lists the users, pets and bots there too: one that leaves the room drops its row
+ * (`_furniView32` on `RWROUE_USER_REMOVED`), and a unit's row selects nothing while the room has the
+ * user chooser off for this user (`isChooserDisabled`), though its click still closes the menu.
  */
 export const RoomFurniChooserWidget = () => {
     const items = useRoomStore(x => x.furniChooserItems);
@@ -27,6 +30,7 @@ export const RoomFurniChooserWidget = () => {
         removeFurniAreaMenuRow(event.objectId, event.category);
         removeFurniChooserItem(event.objectId, event.category);
     }, (!!items || !!areaMenu));
+    useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>(RoomWidgetUpdateRoomObjectEvent.USER_REMOVED, event => removeFurniAreaMenuRow(event.objectId, event.category), !!areaMenu);
 
     return (
         <>
@@ -45,7 +49,7 @@ export const RoomFurniChooserWidget = () => {
                     onChoose={(row) => {
                         if (areaMenu.closeAfterClick) closeFurniAreaMenu();
 
-                        selectObject(row.id, row.category);
+                        if ((row.category !== RoomObjectCategoryEnum.Unit) || !isUserChooserDisabled()) selectObject(row.id, row.category);
                     }}
                 />
             )}

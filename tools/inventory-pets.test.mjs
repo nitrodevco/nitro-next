@@ -1,8 +1,9 @@
 /**
- * The inventory's pets as Habbo's build 116 has them (`inventory/pets/PetsModel`): one list request
- * at a time, where a pet is - the server's word for a session that announced
- * `pet_inventory_locations`, the model's own for a pet the room session has - and a pet's
- * retirement. Without the feature the list is the inventory alone, as before build 116.
+ * The inventory's pets as Habbo's build 128 has them (`inventory/pets/PetsModel`, unchanged from
+ * build 116): one list request at a time, where a pet is - the server's word for a session that
+ * announced `pet_inventory_locations`, the model's own for a pet the room session has - and a pet's
+ * holiday (build 116's retirement), confirmed in `PetsView`'s `pet_holiday_confirm`. Without the
+ * feature the list is the inventory alone, as before build 116.
  *
  * Runs the real slice and command modules with the room, the dialogs and the packets stubbed.
  */
@@ -35,7 +36,7 @@ const world = ({ locations = false } = {}) => {
 
     Object.assign(state, slice.createInventoryPetsSlice(set));
 
-    const log = { sent: [], confirms: [], alerts: [], closedDialogs: [], hidden: [], links: [] };
+    const log = { sent: [], alerts: [], hidden: [], links: [] };
     const room = { current: undefined, isRoomOwner: false, allowPets: false, petIds: [] };
     const composer = name => class {
         constructor(params) {
@@ -64,9 +65,7 @@ const world = ({ locations = false } = {}) => {
             systemStore: {
                 getState: () => ({
                     hideWindow: name => log.hidden.push(name),
-                    closeDialog: id => log.closedDialogs.push(id),
                     showAlert: (title, message) => log.alerts.push({ title, message }),
-                    showConfirm: (title, message, onConfirm, options) => log.confirms.push({ title, message, onConfirm, options }),
                 }),
             },
         },
@@ -225,7 +224,21 @@ await test('a pet in a room is not placed: its button goes there instead', () =>
     assert.deepEqual(log.links, [ 'navigator/goto/31' ]);
 });
 
-await test('a retirement is offered once its price is known, asked about, sent once and answered', () => {
+await test('a thumb dragged out of the grid places nothing for anyone but the room\'s owner', () => {
+    const { log, room, commands, send } = world();
+
+    room.current = { roomId: 7 };
+    room.allowPets = true;
+    commands.onPetInventory(send, list(pet(1)));
+
+    assert.equal(commands.placeInventoryPetToRoom(send, 1, true), true);
+    assert.deepEqual(log.sent, []);
+
+    assert.equal(commands.placeInventoryPetToRoom(send, 1), true);
+    assert.deepEqual(log.sent, [ 'PlacePet:1' ]);
+});
+
+await test('a holiday is offered once its price is known, asked about in pet_holiday_confirm, sent once and answered', () => {
     const { state, log, room, commands, send } = world();
     const canRetire = id => load('nitro-react/src/context/inventory/store/InventoryPetsSlice', { zustand: {}, '@nitrodevco/nitro-packets': {}, './inventorySelection': {} })
         .canRetireInventoryPet(state.pets.find(held => held.id === id), state.petRetirementPrice, state.petRetirementsPending);
@@ -233,32 +246,41 @@ await test('a retirement is offered once its price is known, asked about, sent o
     commands.onPetInventory(send, list(pet(1), pet(2)));
     assert.equal(canRetire(1), false);
 
-    commands.askToRetireInventoryPet(send, 1);
-    assert.equal(log.confirms.length, 0);
+    assert.equal(commands.askToRetireInventoryPet(1), false);
+    assert.equal(state.petHolidayConfirm, null);
 
     state.setPetRetirementPrice(0);
     assert.equal(canRetire(1), true);
-    commands.askToRetireInventoryPet(send, 1);
-    assert.equal(log.confirms[0].title, 'Send pet to retirement');
-    assert.equal(log.confirms[0].message, 'pet1\n\nSend this pet to retirement permanently?');
+    assert.equal(commands.askToRetireInventoryPet(1), true);
+    assert.deepEqual(plain(state.petHolidayConfirm), { petId: 1, caption: 'Send your pet to holiday?', message: 'pet1\n\nSend this pet on holiday permanently?' });
 
+    // One is up: another press - for this pet or another - leaves it as it was built.
     state.setPetRetirementPrice(25);
-    state.setPetRetirementDialogId(4);
-    commands.askToRetireInventoryPet(send, 1);
-    assert.deepEqual(log.closedDialogs, [ 4 ]);
-    assert.equal(log.confirms[1].message, 'pet1\n\nSend this pet to retirement permanently?\n\n25 credits');
+    assert.equal(commands.askToRetireInventoryPet(2), false);
+    assert.equal(state.petHolidayConfirm.petId, 1);
+    assert.equal(state.petHolidayConfirm.message, 'pet1\n\nSend this pet on holiday permanently?');
 
-    log.confirms[1].onConfirm();
-    log.confirms[1].onConfirm();
+    // Cancel and the header close send nothing.
+    commands.closeInventoryPetHolidayConfirm();
+    assert.equal(state.petHolidayConfirm, null);
+    assert.deepEqual(log.sent, []);
+
+    commands.askToRetireInventoryPet(1);
+    assert.equal(state.petHolidayConfirm.message, 'pet1\n\nSend this pet on holiday permanently?\n\n25 credits');
+
+    commands.confirmInventoryPetHoliday(send);
+    commands.confirmInventoryPetHoliday(send);
+    assert.equal(state.petHolidayConfirm, null);
     assert.deepEqual(log.sent, [ 'RetirePet:1' ]);
     assert.equal(canRetire(1), false);
 
-    // Waiting for its answer, it is not placed either.
+    // Waiting for its answer, it is neither offered again nor placed.
+    assert.equal(commands.askToRetireInventoryPet(1), false);
     room.allowPets = true;
     assert.equal(commands.placeInventoryPetToRoom(send, 1), false);
 
     commands.onPetRetirementResult(1, false);
-    assert.deepEqual(log.alerts, [ { title: 'Send pet to retirement', message: 'The pet could not be sent to retirement.' } ]);
+    assert.deepEqual(log.alerts, [ { title: 'Send your pet to holiday?', message: 'Your pet could not be sent on holiday.' } ]);
     assert.deepEqual(plain(state.pets.map(held => held.id)), [ 1, 2 ]);
     assert.equal(canRetire(1), true);
 
@@ -266,10 +288,17 @@ await test('a retirement is offered once its price is known, asked about, sent o
     commands.onPetRetirementResult(2, true);
     assert.deepEqual(plain(state.pets.map(held => held.id)), [ 1, 2 ]);
 
-    log.confirms[1].onConfirm();
+    // A confirmation whose pet has gone meanwhile sends nothing.
+    commands.askToRetireInventoryPet(2);
+    commands.onPetInventory(send, list(pet(1)));
+    commands.confirmInventoryPetHoliday(send);
+    assert.deepEqual(log.sent, [ 'RetirePet:1' ]);
+
+    commands.askToRetireInventoryPet(1);
+    commands.confirmInventoryPetHoliday(send);
     commands.requestPetInventory(send);
     commands.onPetRetirementResult(1, true);
-    assert.deepEqual(plain(state.pets.map(held => held.id)), [ 2 ]);
+    assert.deepEqual(plain(state.pets.map(held => held.id)), []);
     assert.equal(state.petInventoryStale, true);
     assert.equal(log.alerts.length, 1);
 });

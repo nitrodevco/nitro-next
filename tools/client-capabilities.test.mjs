@@ -4,7 +4,8 @@
  * trailing list, the room dimmer's presets, which carry one more boolean each for a client that
  * announced `room_dimmer_lights` (`RoomDimmerPresetsMessageParser`) and none for any other, and the
  * pet inventory's `PetData`, which names the pet's room for a client that announced
- * `pet_inventory_locations` - in every packet that carries one, and the room's user packets, which
+ * `pet_inventory_locations` - in the inventory's packets that carry one (build 128's respect
+ * notification reads its `PetData` with `includesRoom: false`), and the room's user packets, which
  * for a client that announced `avatar_collectibles` carry a real user's worn collectibles between
  * two values the client throws away (`UsersMessageParser`) and one more integer per update
  * (`UserUpdateMessageParser`); the user change carries the collectibles for every client. The
@@ -157,12 +158,15 @@ const petValues = (pet, room) => [
     ...((room === undefined) ? [] : (room ? [ room.id, room.name, room.description ] : [ -1 ])),
 ];
 
-/** Every packet that carries a `PetData`, with the values around it and where its pets end up. */
+/**
+ * Every packet that carries a `PetData`, with the values around it and where its pets end up -
+ * `includesRoom: false` for build 128's respect notification, whose `PetData` never has the room.
+ */
 const petPackets = [
     { packet: PetInventoryEventMessage, values: pets => [ 1, 0, pets.length, ...pets.flat() ], read: data => [ ...data.fragment.values() ] },
     { packet: PetAddedToInventoryEventMessage, values: pets => [ ...pets[0], true ], read: data => [ data.pet ] },
     { packet: PetReceivedMessage, values: pets => [ false, ...pets[0] ], read: data => [ data.pet ] },
-    { packet: PetRespectNotificationEventMessage, values: pets => [ 2, 77, ...pets[0] ], read: data => [ data.petData ] },
+    { packet: PetRespectNotificationEventMessage, values: pets => [ 2, 77, ...pets[0] ], read: data => [ data.petData ], includesRoom: false },
 ];
 
 await test('the pets of a server that was told nothing end on their rarity level, and are in no room', () => {
@@ -180,7 +184,20 @@ await test('the pets of a server that was told nothing end on their rarity level
 await test('the pets for a client that announced pet_inventory_locations: the room id after the rarity level, its texts unless it is -1', () => {
     setClientCapabilities([ 'pet_inventory_locations' ]);
 
-    for (const { packet, values, read } of petPackets) {
+    for (const { packet, values, read, includesRoom = true } of petPackets) {
+        if (!includesRoom) {
+            // No room whatever was announced; one an older server still sends is left unread at the end.
+            const without = wrapperOf(values([ petValues(plant) ]));
+            const withRoom = wrapperOf(values([ petValues(plant, plantRoom) ]));
+
+            assert.deepEqual(plain(read(new packet().parse(without))), [ { ...plant, room: null } ], packet.name);
+            assert.equal(without.left(), 0, packet.name);
+            assert.deepEqual(plain(read(new packet().parse(withRoom))), [ { ...plant, room: null } ], packet.name);
+            assert.equal(withRoom.left(), 3, packet.name);
+
+            continue;
+        }
+
         const inInventory = wrapperOf(values([ petValues(dog, null), petValues(plant, plantRoom) ]));
         const pets = plain(read(new packet().parse(inInventory)));
 

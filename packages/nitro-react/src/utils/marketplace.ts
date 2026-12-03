@@ -59,8 +59,9 @@ export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_NORMAL = 1;
 export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_HIGHER = 2;
 export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_3 = 3;
 
-/** `MarketplaceMakeOfferResult`'s success. */
+/** `MarketplaceMakeOfferResult`'s success, and the result build 128's `MarketplaceView.showResult` words as an item that cannot be traded. */
 export const MARKETPLACE_MAKE_OFFER_RESULT_OK = 1;
+export const MARKETPLACE_MAKE_OFFER_RESULT_NOT_TRADEABLE = 5;
 
 /** `MarketPlaceLogic.resolveStatsRequestCategory`'s answers: a floor item, a wall item, a limited item. */
 export const MARKETPLACE_STATS_CATEGORY_FLOOR = 1;
@@ -312,65 +313,6 @@ export const createPrivateMarketplaceOfferData = (offer: IPrivateMarketplaceOffe
     statusTime: NaN,
 });
 
-/** What `render` writes into a private offer's row. */
-export interface PrivateMarketplaceRowTexts {
-    /** `item_name`: the furni's name, `Furniture #<id>` without one. */
-    name: string;
-    /** `item_desc`: who the offer is to (sent list) or from (received list) - the friend's name, else `Habbo #<id>`. */
-    description: string;
-    /** `item_price`: in credits. */
-    price: string;
-}
-
-export const getPrivateMarketplaceRowTexts = (offer: IPrivateMarketplaceOffer, direction: PrivateMarketplaceDirection, friends: Readonly<Record<number, { name: string }>>, wallItems: Record<number, IFurnitureData>, localize: MarketplaceLocalize): PrivateMarketplaceRowTexts => {
-    const sent = (direction === 'sent');
-    const userId = sent ? offer.recipientUserId : offer.sellerUserId;
-    const userName = friends[userId]?.name ?? `Habbo #${userId}`;
-    const nameKey = getMarketplaceNameLocalizationKey(createPrivateMarketplaceOfferData(offer), wallItems);
-
-    return {
-        name: localize(nameKey, `Furniture #${offer.furniId}`),
-        description: (sent ? localize('shop.marketplace.private.offer.recipient', 'To %name%') : localize('shop.marketplace.private.offer.sender', 'From %name%')).replace('%name%', userName),
-        price: localize('catalog.marketplace.offer.price_own_item', 'Price: %price% Credits').replace('%price%', String(offer.price)),
-    };
-};
-
-/** What a private offer's `buy_button` does: buy it (received list), take it back (sent list), or nothing. */
-export type PrivateMarketplaceRowAction = 'buy' | 'take_back' | undefined;
-
-/**
- * `render`'s `buy_button`: an open offer's `Buy` in the received list and `Take back` in the sent
- * one, disabled while a request for it is out; a sold offer's `Sold` and any other's `Expired`,
- * disabled.
- */
-export const getPrivateMarketplaceRowButton = (offer: IPrivateMarketplaceOffer, direction: PrivateMarketplaceDirection, pending: readonly number[], localize: MarketplaceLocalize): { caption: string; disabled: boolean; action: PrivateMarketplaceRowAction } => {
-    if (offer.status === MARKETPLACE_OFFER_STATUS_ONGOING) {
-        return (direction === 'sent')
-            ? { caption: localize('catalog.marketplace.redeem', 'Take back'), disabled: pending.includes(offer.offerId), action: 'take_back' }
-            : { caption: localize('buy', 'Buy'), disabled: pending.includes(offer.offerId), action: 'buy' };
-    }
-
-    return {
-        caption: (offer.status === MARKETPLACE_OFFER_STATUS_SOLD) ? localize('catalog.marketplace.offer.sold', 'Sold') : localize('catalog.marketplace.offer.expired', 'Expired'),
-        disabled: true,
-        action: undefined,
-    };
-};
-
-/**
- * `render`'s `status` and `offers`: the status shows while no offer does - the load failed, it is
- * loading, or the list is empty - and the list while one does.
- */
-export const getPrivateMarketplaceStatus = (offers: readonly unknown[] | undefined, loadFailed: boolean, localize: MarketplaceLocalize): { statusVisible: boolean; statusText: string; listVisible: boolean } => {
-    let statusText: string;
-
-    if (loadFailed) statusText = localize('catalog.marketplace.private.load_failed', 'Could not load offers. Try Refresh.');
-    else if (!offers) statusText = localize('generic.loading', 'Loading…');
-    else statusText = localize('catalog.marketplace.no_items', 'No offers.');
-
-    return { statusVisible: !offers?.length, statusText, listVisible: !!offers?.length };
-};
-
 /** One friend an offer can be made to. */
 export interface MarketplaceRecipient {
     id: number;
@@ -385,15 +327,3 @@ export interface MarketplaceRecipient {
 export const getMarketplaceRecipients = (friends: Readonly<Record<number, { playerId: number; name: string }>>): MarketplaceRecipient[] => Object.values(friends)
     .map(friend => ({ id: friend.playerId, name: friend.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
-
-/** The text `MarketplaceView.unk_0cf5ad` reads, whose `%friend%` is the recipient. */
-export const MARKETPLACE_PRIVATE_OFFER_TEXT = 'inventory.marketplace.confirm_offer.private';
-
-/**
- * `unk_0cf5ad`: what a private offer says of its recipient - the hotel's
- * `inventory.marketplace.confirm_offer.private` (`hasText`) with `friend`, else build 116's own
- * sentence.
- */
-export const getMarketplacePrivateOfferLine = (name: string, hasText: boolean, translate: (key: string, defaultValue: string, replacements: Record<string, string>) => string): string => (hasText
-    ? translate(MARKETPLACE_PRIVATE_OFFER_TEXT, '', { friend: name })
-    : `Private offer for ${name}.`);

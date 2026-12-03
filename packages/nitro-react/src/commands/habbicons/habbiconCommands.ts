@@ -17,7 +17,8 @@
  *   messenger's picker (`MessengerHabbiconPicker`, `MainView`): `openHabbiconHub`,
  *   `noteHabbiconUsed`, `isUnseenHabbicon`, `removeUnseenHabbicon`, `resetUnseenHabbicons`,
  *   `getUnseenHabbiconCount`, and the store's `ownedHabbicons` / `recentHabbiconIds` /
- *   `shopItems`; the selector's pick is `triggerHabbicon`. The messenger's picker is not ported.
+ *   `shopItems` / `unseenHabbiconIds`; the selector's pick is `triggerHabbicon`. The messenger's
+ *   picker is not ported.
  *
  * The server this client talks to (turbo-cloud) has the habbicon headers but no handler or
  * sender for any of them, so nothing answers the requests below yet; this follows Flash.
@@ -29,13 +30,11 @@ import type { Texture } from 'pixi.js';
 
 import { Send } from '#base/context/communication';
 import { HabbiconEntryModel, HabbiconSetModel, habbiconsStore } from '#base/context/habbicons';
-import { getUnseenItemCount, inventoryStore, isUnseenItem, UnseenItemCategory } from '#base/context/inventory';
 import { configBoolean, systemStore } from '#base/context/system';
 import { textureFromCanvas } from '#base/theme';
 import { cutHabbiconFrame, dimHabbiconPreview, getOfferProduct, HABBICON_COLLECTION_ICON_OUTLINE, HABBICONS_COLLECTION_ICONS_SPRITESHEET_FILE, HABBICONS_METADATA_FILE, HABBICONS_SPRITESHEET_FILE, outlineHabbiconBitmap, parseHabbiconMetadata, resolveHabbiconAssetRoot } from '#base/utils';
 
 import { resetPlacedOfferData } from '../catalog/catalogPlacementCommands';
-import { removeInventoryUnseenItem, resetInventoryUnseenCategory, resetInventoryUnseenCategoryIfEmpty } from '../inventory/inventoryUnseenCommands';
 
 /** `HabbiconController.habbiconsEnabled`. */
 export const habbiconsEnabled = (): boolean => configBoolean('habbicons.enabled');
@@ -43,11 +42,11 @@ export const habbiconsEnabled = (): boolean => configBoolean('habbicons.enabled'
 /** The asset manager name a habbicon's preview is kept under, for a caller that wants it by name (a notification bubble). */
 export const habbiconPreviewAssetName = (habbiconId: number): string => `habbicon_preview_${habbiconId}`;
 
-/** `openHabbiconHub`: the unseen habbicons are seen, and the hub comes up. */
-export const openHabbiconHub = (send: Send) => {
+/** `openHabbiconHub`: the unseen habbicons are seen, and the hub comes up. Nothing is sent since build 128 (`resetUnseenHabbicons`). */
+export const openHabbiconHub = () => {
     if (!habbiconsEnabled()) return;
 
-    resetUnseenHabbicons(send);
+    resetUnseenHabbicons();
     systemStore.getState().showWindow('habbicons');
 };
 
@@ -86,34 +85,42 @@ export const noteHabbiconUsed = (habbiconId: number) => {
     notifyHabbiconChange('recent', habbiconId);
 };
 
-/** `isUnseenHabbicon`: `unseenItemTracker.isUnseen(8, id)`. */
-export const isUnseenHabbicon = (habbiconId: number): boolean => isUnseenItem(inventoryStore.getState().unseenItems, UnseenItemCategory.HABBICONS, habbiconId);
+/** `isUnseenHabbicon`: the habbicon is in the controller's unseen set (`_ownInventory`). */
+export const isUnseenHabbicon = (habbiconId: number): boolean => habbiconsStore.getState().unseenHabbiconIds.includes(habbiconId);
 
-/** `unseenHabbiconCount`: `unseenItemTracker.getCount(8)`. */
-export const getUnseenHabbiconCount = (): number => getUnseenItemCount(inventoryStore.getState().unseenItems, UnseenItemCategory.HABBICONS);
+/** `unseenHabbiconCount`: how many the unseen set holds. */
+export const getUnseenHabbiconCount = (): number => habbiconsStore.getState().unseenHabbiconIds.length;
 
-/** `removeUnseenHabbicon`: `removeUnseen(8, id)`, then `resetCategoryIfEmpty(8)` - which tells the server whenever nothing is left unseen. */
-export const removeUnseenHabbicon = (send: Send, habbiconId: number) => {
-    removeInventoryUnseenItem(UnseenItemCategory.HABBICONS, habbiconId);
-    resetInventoryUnseenCategoryIfEmpty(send, UnseenItemCategory.HABBICONS);
+/**
+ * `removeUnseenHabbicon`: the habbicon leaves the unseen set. Build 116 removed it from the
+ * inventory's category 8 and told the server once the category was empty; build 128 tells it
+ * nothing.
+ */
+export const removeUnseenHabbicon = (habbiconId: number) => {
+    habbiconsStore.getState().removeUnseenHabbicon(habbiconId);
 };
 
-/** `resetUnseenHabbicons`: `resetCategory(8)`, which does nothing when nothing is unseen. */
-export const resetUnseenHabbicons = (send: Send) => resetInventoryUnseenCategory(send, UnseenItemCategory.HABBICONS);
+/**
+ * `resetUnseenHabbicons`: the unseen set is emptied, and nothing is sent (build 116 reset the
+ * inventory's category 8, which told the server; build 128 has no such category).
+ */
+export const resetUnseenHabbicons = () => {
+    habbiconsStore.getState().resetUnseenHabbicons();
+};
 
-/** `buyHabbicon`: the purchase result that follows is the controller's (`_pendingPurchaseRefresh`). */
 /**
  * `HabbiconSelector.onHabbiconClicked`: the habbicon is seen and used (`removeUnseenHabbicon`,
  * `noteHabbiconUsed`), and shown over the user in the room (`TriggerHabbiconMessageComposer`) - the
  * server answers the room with `RoomUseHabbicon`.
  */
 export const triggerHabbicon = (send: Send, habbiconId: number) => {
-    removeUnseenHabbicon(send, habbiconId);
+    removeUnseenHabbicon(habbiconId);
     noteHabbiconUsed(habbiconId);
 
     send(new TriggerHabbiconComposer({ habbiconId }));
 };
 
+/** `buyHabbicon`: the purchase result that follows is the controller's (`_pendingPurchaseRefresh`). */
 export const buyHabbicon = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 

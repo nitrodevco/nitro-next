@@ -1,9 +1,11 @@
 /**
  * What the inventory's pets page does - the methods of `inventory/pets/PetsModel` that talk to the
- * server, the room engine or the room session, as Habbo's build 116 has them: `requestInitialization`
- * (through `HabboInventory.checkCategoryInitilization`), `requestPetInventory`, the list and the
- * single pets `IncomingMessages` hands it, `placePetToRoom`, going to a pet's room and sending a
- * pet to retirement.
+ * server, the room engine or the room session, as Habbo's build 128 has them (the model is build
+ * 116's): `requestInitialization` (through `HabboInventory.checkCategoryInitilization`),
+ * `requestPetInventory`, the list and the single pets `IncomingMessages` hands it, `placePetToRoom`,
+ * going to a pet's room and sending a pet on holiday - build 116's retirement, which the packets and
+ * the model still call it, worded as a holiday from build 128 and confirmed in `PetsView`'s own
+ * `pet_holiday_confirm` dialog.
  *
  * Placing follows Flash exactly: the room's owner drags the pet in through the object mover, so
  * the pet is placed where it is dropped; anyone else may only drop it where the room allows pets,
@@ -163,10 +165,11 @@ export const getInventoryPetFigureString = (figureData: { typeId: number; palett
 /**
  * `PetsModel.placePetToRoom`: the room's owner drags it in through the object mover (which hides
  * the inventory until the pet is dropped); anyone else sends the place packet, and only where the
- * room allows pets. A pet that is in a room already, or on its way to retirement, is not placed.
- * Returns whether anything was started.
+ * room allows pets - but not for a thumb dragged out of the grid (`dragged`, the model's second
+ * argument), which places nothing for them, though it answers true. A pet that is in a room
+ * already, or on its way to retirement, is not placed. Returns whether anything was started.
  */
-export const placeInventoryPetToRoom = (send: Send, petId: number): boolean => {
+export const placeInventoryPetToRoom = (send: Send, petId: number, dragged = false): boolean => {
     const { pets, petRetirementsPending } = inventoryStore.getState();
     const pet = pets.find(held => held.id === petId);
 
@@ -189,7 +192,7 @@ export const placeInventoryPetToRoom = (send: Send, petId: number): boolean => {
 
     if (!allowPets) return false;
 
-    send(new PlacePetComposer({ petId: pet.id, x: 0, y: 0 }));
+    if (!dragged) send(new PlacePetComposer({ petId: pet.id, x: 0, y: 0 }));
 
     return true;
 };
@@ -208,8 +211,8 @@ export const goToInventoryPetRoom = (send: Send, petId: number) => {
 };
 
 /**
- * `PetsModel.unk_a8173e` (build 116): the retirement is sent for a pet that may be retired, which
- * then waits for its answer - the button goes and the pet cannot be placed meanwhile.
+ * `PetsModel.unk_a8173e`: the retirement is sent for a pet that may be sent on holiday, which then
+ * waits for its answer - the button goes and the pet cannot be placed meanwhile.
  */
 const retireInventoryPet = (send: Send, petId: number) => {
     const { pets, petRetirementPrice, petRetirementsPending, setPetRetirementPending } = inventoryStore.getState();
@@ -221,36 +224,56 @@ const retireInventoryPet = (send: Send, petId: number) => {
 };
 
 /**
- * `PetsView.unk_19da8c` (build 116), the retire button: a confirmation under the retirement title
- * naming the pet, then the question, then - only when retiring costs something - the price in
- * credits, a blank line between each. A confirmation still up is replaced. Its ok sends the
- * retirement.
+ * `PetsView.unk_19da8c` (build 128), the holiday button: the `pet_holiday_confirm` dialog, built
+ * for a pet that may be sent - captioned with the holiday title, its `message` the pet's name, then
+ * the question, then - only when the holiday costs something - the price (the raw text of
+ * `inventory.trading.info.creditvalue` with `%value%` replaced), a blank line between each. Only
+ * while none is up: a second press leaves the first as it is, where build 116 replaced its
+ * confirmation. The page draws it (`InventoryPetHolidayConfirmView`) and presses this only once its
+ * layout has loaded, as Flash builds nothing without it. Returns whether it opened.
  */
-export const askToRetireInventoryPet = (send: Send, petId: number) => {
-    const { pets, petRetirementPrice, petRetirementsPending, petRetirementDialogId, setPetRetirementDialogId } = inventoryStore.getState();
+export const askToRetireInventoryPet = (petId: number): boolean => {
+    const { pets, petRetirementPrice, petRetirementsPending, petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
     const pet = pets.find(held => held.id === petId);
 
-    if (!pet || (petRetirementPrice === null) || !canRetireInventoryPet(pet, petRetirementPrice, petRetirementsPending)) return;
+    if (petHolidayConfirm || !pet || (petRetirementPrice === null) || !canRetireInventoryPet(pet, petRetirementPrice, petRetirementsPending)) return false;
 
-    const { showConfirm, closeDialog } = systemStore.getState();
+    const description = t('inventory.pets.sendtoholiday.description', 'Send this pet on holiday permanently?');
+    const price = (petRetirementPrice > 0) ? `\n\n${t('inventory.trading.info.creditvalue', '%value% credits').replace('%value%', String(petRetirementPrice))}` : '';
 
-    if (petRetirementDialogId !== undefined) closeDialog(petRetirementDialogId);
+    setPetHolidayConfirm({
+        petId: pet.id,
+        caption: t('inventory.pets.sendtoholiday.title', 'Send your pet to holiday?'),
+        message: `${pet.name}\n\n${description}${price}`,
+    });
 
-    const description = t('inventory.pets.sendtoholiday.description', 'Send this pet to retirement permanently?');
-    const price = (petRetirementPrice > 0) ? `\n\n${petRetirementPrice} ${t('inventory.marketplace.currency.credits', 'credits')}` : '';
+    return true;
+};
 
-    setPetRetirementDialogId(showConfirm(
-        t('inventory.pets.sendtoholiday.title', 'Send pet to retirement'),
-        `${pet.name}\n\n${description}${price}`,
-        () => retireInventoryPet(send, pet.id),
-        { onClose: () => setPetRetirementDialogId(undefined) },
-    ));
+/** The holiday confirmation's `cancel` and header close (`dispose()`): it goes, and nothing is sent. */
+export const closeInventoryPetHolidayConfirm = () => {
+    const { petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
+
+    if (petHolidayConfirm) setPetHolidayConfirm(null);
 };
 
 /**
- * `PetsModel.unk_75a0db` (build 116), the answer to a retirement that was waiting for one: the pet
- * leaves the list - and a list on its way is out of date - or `PetsView.unk_4a82ca` says it could
- * not be retired.
+ * The holiday confirmation's `ok`: it goes, then the holiday is sent for its pet if that pet may
+ * still be sent (`PetsModel.unk_a8173e`).
+ */
+export const confirmInventoryPetHoliday = (send: Send) => {
+    const { petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
+
+    if (!petHolidayConfirm) return;
+
+    setPetHolidayConfirm(null);
+    retireInventoryPet(send, petHolidayConfirm.petId);
+};
+
+/**
+ * `PetsModel.unk_75a0db`, the answer to a retirement that was waiting for one: the pet leaves the
+ * list - and a list on its way is out of date - or `PetsView.unk_4a82ca` (build 128's wording) says
+ * it could not be sent on holiday.
  */
 export const onPetRetirementResult = (petId: number, success: boolean) => {
     const { petRetirementsPending, petInventoryRequested, removePet, setPetRetirementPending, setPetInventoryRequest } = inventoryStore.getState();
@@ -260,7 +283,7 @@ export const onPetRetirementResult = (petId: number, success: boolean) => {
     setPetRetirementPending(petId, false);
 
     if (!success) {
-        systemStore.getState().showAlert(t('inventory.pets.sendtoholiday.title', 'Send pet to retirement'), t('inventory.pets.sendtoholiday.error', 'The pet could not be sent to retirement.'));
+        systemStore.getState().showAlert(t('inventory.pets.sendtoholiday.title', 'Send your pet to holiday?'), t('inventory.pets.sendtoholiday.error', 'Your pet could not be sent on holiday.'));
 
         return;
     }

@@ -12,22 +12,25 @@
  *   40x40 square while none is loaded), a line saying whether it is claimable, claimed or still
  *   locked, and `reward_action_button` - "Claimed" once owned, else "Claim", its section disabled
  *   unless claimable (`claimHabbicon`).
- * - `reward_buy_container`: the set's price, its currency icon and `reward_buy_button`
- *   (`openHabbiconSetPurchaseConfirmation`), only while the set can be bought and its reward is
- *   neither owned nor claimable (`isRewardBuyable`).
+ * - `reward_buy_container`: the set's price - build 128's two rows, credits and activity points
+ *   (`habbiconPrice`), their icons fitted and centred (`arrangeHabbiconRewardPrice`) - and
+ *   `reward_buy_button` (`openHabbiconSetPurchaseConfirmation`), only while the set can be bought
+ *   and its reward is neither owned nor claimable (`isRewardBuyable`); the price is written only
+ *   then.
  *
  * `rewardTile` is `null` in Flash, so the reward's frame never opens the item popup.
  */
 import { FederatedPointerEvent, Texture } from 'pixi.js';
 
 import { claimHabbicon, openHabbiconSetPurchaseConfirmation } from '#base/commands';
-import { formatHabbiconPrice, getHabbiconPriceCurrency, getHabbiconSetProgressRatio, HabbiconEntryModel, HabbiconSetModel } from '#base/context/habbicons';
+import { getHabbiconSetProgressRatio, HabbiconEntryModel, HabbiconSetModel } from '#base/context/habbicons';
 import { useTranslation } from '#base/context/system';
-import { Region, TemplateBindings, TemplateItem, ThemeImage } from '#base/theme';
+import { Region, TemplateBindings, TemplateItem, TemplateWindows, ThemeImage } from '#base/theme';
 import { getCurrencyIconStyle } from '#base/utils';
 
+import { HABBICON_REWARD_PRICE, habbiconPriceBindings } from './habbiconPrice';
 import { HabbiconProgressBarView } from './HabbiconProgressBarView';
-import { hideHabbiconProgressBar } from './habbiconTemplate';
+import { fitHabbiconPriceIcons, hideHabbiconProgressBar } from './habbiconTemplate';
 import { habbiconEmptyTileItem, habbiconTileItem } from './habbiconTileItems';
 
 /** `HabbiconSetPageView.VISIBLE_SLOT_COUNT`. */
@@ -105,14 +108,20 @@ const rewardPanelBindings = (set: HabbiconSetModel, { t, send, config, previews 
             },
         },
         reward_buy_container: { visible: buyable },
-        reward_buy_price: { caption: formatHabbiconPrice(set.priceCredits, set.priceActivityPoints) },
-        reward_buy_currency_icon: { style: String(getCurrencyIconStyle(getHabbiconPriceCurrency(set.priceActivityPoints, set.activityPointType), config, false)) },
+        ...(buyable && habbiconPriceBindings(HABBICON_REWARD_PRICE, set.priceCredits, set.priceActivityPoints, getCurrencyIconStyle(set.activityPointType, config, false))),
         reward_buy_button: {
             onPointerTap: () => {
                 if (isRewardBuyable(set, reward)) openHabbiconSetPurchaseConfirmation(set);
             },
         },
     };
+};
+
+/** `HabbiconRewardPanelView.refresh`'s `fitToSize` and `center` of the price's icons, while the reward can be bought. */
+export const arrangeHabbiconRewardPrice = (windows: TemplateWindows, set: HabbiconSetModel | undefined, config: Record<string, unknown>) => {
+    if (!set || !isRewardBuyable(set, set.rewardHabbicon)) return;
+
+    fitHabbiconPriceIcons(windows, HABBICON_REWARD_PRICE, getCurrencyIconStyle(set.activityPointType, config, false));
 };
 
 export const habbiconSetPageBindings = (options: HabbiconSetPageBindingsOptions): TemplateBindings => {

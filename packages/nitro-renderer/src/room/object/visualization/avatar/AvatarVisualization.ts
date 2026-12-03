@@ -598,6 +598,11 @@ export class AvatarVisualization
      * Flash `getSpriteList`: the avatar as the camera's server render draws it (`SpriteDataCollector`
      * places these at the avatar's spot) - its figure's parts, its effect's sprites at the normal
      * size, and the shadow sprite last.
+     *
+     * Build 128 `AvatarVisualization.getSpriteList`: the shadow's z is its depth relative to the
+     * avatar sprite's. An avatar that cannot stand up has its room sprite moved by the effect's
+     * `avatar` sprite offset (in `update`), which the figure's parts here do not take, so the
+     * effect's sprites and the shadow are moved back by that offset to keep their place on it.
      */
     public override getSpriteList(): RoomObjectSpriteData[] {
         if (!this._avatarImage) return [];
@@ -613,15 +618,26 @@ export class AvatarVisualization
             shadow.name = shadowSprite.name;
             shadow.width = shadowSprite.width;
             shadow.height = shadowSprite.height;
+            shadow.z = shadowSprite.relativeDepth - (this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR)?.relativeDepth ?? 0);
         }
 
         const sprites = this._avatarImage.getServerRenderData();
+        const spriteDataList = this._avatarImage.getSprites();
+        const direction = this._avatarImage.getDirection();
         // Flash places the effect sprites for the large (64) avatar, whatever the room's zoom
         const scale = 64;
+        let avatarOffsetY = 0;
 
-        for (const spriteData of this._avatarImage.getSprites()) {
+        if (!this._canStandUp) {
+            for (const spriteData of spriteDataList) {
+                if (spriteData.id === AvatarVisualization.AVATAR_SPRITE_TAG) avatarOffsetY += spriteData.getDirectionOffsetY(direction) + (this._avatarImage.getLayerData(spriteData)?.dy ?? 0);
+            }
+        }
+
+        if (shadow) shadow.y -= avatarOffsetY;
+
+        for (const spriteData of spriteDataList) {
             const layerData = this._avatarImage.getLayerData(spriteData);
-            const direction = this._avatarImage.getDirection();
 
             let frameNumber = 0;
             let offsetX = spriteData.getDirectionOffsetX(direction);
@@ -647,7 +663,7 @@ export class AvatarVisualization
             const sprite = new RoomObjectSpriteData();
 
             sprite.x = asset.offsetX - (scale / 2) + offsetX;
-            sprite.y = asset.offsetY + offsetY;
+            sprite.y = asset.offsetY + offsetY - avatarOffsetY;
 
             if (spriteData.hasStaticY) sprite.y += this._verticalOffset * scale / (2 * AvatarVisualization.BASE_Y_SCALE);
 
@@ -655,6 +671,8 @@ export class AvatarVisualization
 
             sprite.name = assetName;
             sprite.z = (this._isLaying ? AvatarVisualization.AVATAR_SPRITE_LAYING_DEPTH : 0) - 0.001 * this.totalSprites * offsetZ;
+            // Build 128's nudge: an effect sprite no longer ties with a figure part at the same z
+            sprite.z += 37e-12;
             sprite.width = asset.rectangle ? asset.rectangle.width : 60;
             sprite.height = asset.rectangle ? asset.rectangle.height : 60;
 

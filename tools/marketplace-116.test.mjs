@@ -2,11 +2,13 @@
  * The marketplace of Habbo's build 116: the search's sixth value (the offer source), the
  * configuration's seven-field tail, offer type 5 (an emerald offer) in the search and the own offers,
  * and the private marketplace's ten packets under the port's own headers (7740 to 7744, the same id
- * both ways); the pure parts in `utils/marketplace.ts` (the offer source, the public price line, the
- * private pages in the catalogue index, what a private row shows, the recipients of an offer); and
- * the private list's life over the real slice and commands (`catalogMarketplaceCommands`) - asking for
- * a list, the 15-second timers, buying and taking back with their confirmations and pending offers,
- * and the answers - and a private offer made from the inventory (`inventoryMarketplaceCommands`).
+ * both ways) and build 128's recall all (7745 out); the pure parts in `utils/marketplace.ts` (the
+ * offer source, the public price line, the private pages in the catalogue index, the recipients of
+ * an offer); and the private list's life over the real slice and commands
+ * (`catalogMarketplaceCommands`) - asking for a list, the 15-second timers, buying, taking back and
+ * build 128's recall all, search and sort, with their confirmations and pending requests, and the
+ * answers - and a private offer made from the inventory (`inventoryMarketplaceCommands`). What a
+ * private row shows is `packages/nitro-react/test/privateMarketplaceRows.test.ts`'s.
  *
  * Runs the real modules with the stores, the dialogs, the timers and the composers stubbed.
  */
@@ -66,7 +68,7 @@ const legacy = (text, unique) => (unique ? int(256) + str(text) + int(unique[0])
 /** A packet body read by the client's own wrapper. */
 const wire = (parts, header) => new EvaWireDataWrapper(header, new BinaryReader(Uint8Array.from(Buffer.from(parts.join(''), 'hex')).buffer));
 
-await test('the private marketplace has the port\'s own headers, 7740 to 7744, the same id both ways', () => {
+await test('the private marketplace has the port\'s own headers, 7740 to 7744 the same id both ways, and 7745 out', () => {
     assert.equal(OutgoingHeader.MakePrivateMarketplaceOfferComposer, 7740);
     assert.equal(IncomingHeader.PrivateMarketplaceMakeOfferResultMessage, 7740);
     assert.equal(OutgoingHeader.GetPrivateMarketplaceOffersReceivedComposer, 7741);
@@ -77,6 +79,8 @@ await test('the private marketplace has the port\'s own headers, 7740 to 7744, t
     assert.equal(IncomingHeader.PrivateMarketplaceBuyResultMessage, 7743);
     assert.equal(OutgoingHeader.CancelPrivateMarketplaceOfferComposer, 7744);
     assert.equal(IncomingHeader.PrivateMarketplaceCancelResultMessage, 7744);
+    // Build 128's recall all, answered by the cancel result.
+    assert.equal(OutgoingHeader.RecallAllPrivateMarketplaceOffersComposer, 7745);
 });
 
 await test('a search sends the price range, the text, the sort, the combine flag, then the offer source', () => {
@@ -273,42 +277,15 @@ await test('the private pages join the first visible node holding marketplace_of
 const OFFER = { recipientUserId: 9, sellerUserId: 8, offerId: 31, status: 1, furniType: 1, furniId: 500, extraData: '', stuffData: undefined, price: 100, timeLeftMinutes: 0, averagePrice: 90, isUsable: false, isUsed: false };
 const FRIENDS = { 8: { playerId: 8, name: 'bob' }, 12: { playerId: 12, name: 'Alice' }, 13: { playerId: 13, name: 'carl' } };
 
-await test('a private row: the furni\'s name, who it is from or to (a friend, else Habbo #id), and the price in credits', () => {
-    assert.deepEqual(plain(utils.getPrivateMarketplaceRowTexts(OFFER, 'received', FRIENDS, {}, localize)), { name: 'Throne', description: 'From bob', price: 'Price: 100 Credits' });
-    assert.deepEqual(plain(utils.getPrivateMarketplaceRowTexts({ ...OFFER, furniId: 501, furniType: 2 }, 'sent', FRIENDS, {}, localize)), { name: 'Furniture #501', description: 'To Habbo #9', price: 'Price: 100 Credits' });
-
+await test('a private offer as a marketplace offer: one of it on offer, its price and average', () => {
     const data = utils.createPrivateMarketplaceOfferData(OFFER);
 
     assert.deepEqual([ data.offerId, data.offerCount, data.price, data.averagePrice ], [ 31, 1, 100, 90 ]);
 });
 
-await test('a private row\'s button: buy or take back while open, disabled while pending; sold, or expired for anything else', () => {
-    const button = (offer, direction, pending = []) => plain(utils.getPrivateMarketplaceRowButton(offer, direction, pending, localize));
-
-    assert.deepEqual(button(OFFER, 'received'), { caption: 'Buy', disabled: false, action: 'buy' });
-    assert.deepEqual(button(OFFER, 'sent'), { caption: 'Take back', disabled: false, action: 'take_back' });
-    assert.deepEqual(button(OFFER, 'received', [ 31 ]), { caption: 'Buy', disabled: true, action: 'buy' });
-    assert.deepEqual(button({ ...OFFER, status: 2 }, 'sent'), { caption: 'Sold', disabled: true });
-    assert.deepEqual(button({ ...OFFER, status: 3 }, 'received'), { caption: 'Expired', disabled: true });
-});
-
-await test('a private list\'s status: failed, loading, or no offers while none shows, and the list once one does', () => {
-    const status = (offers, failed = false) => plain(utils.getPrivateMarketplaceStatus(offers, failed, localize));
-
-    assert.deepEqual(status(undefined, true), { statusVisible: true, statusText: 'Could not load offers. Try Refresh.', listVisible: false });
-    assert.deepEqual(status(undefined), { statusVisible: true, statusText: 'Loading…', listVisible: false });
-    assert.deepEqual(status([]), { statusVisible: true, statusText: 'No offers.', listVisible: false });
-    assert.deepEqual(status([ OFFER ]), { statusVisible: false, statusText: 'No offers.', listVisible: true });
-});
-
-await test('the recipients are every friend by name; a private offer\'s line is the hotel\'s text or build 116\'s sentence', () => {
+await test('the recipients are every friend by name', () => {
     assert.deepEqual(plain(utils.getMarketplaceRecipients(FRIENDS)).map(recipient => recipient.name), [ 'Alice', 'bob', 'carl' ].sort((a, b) => a.localeCompare(b)));
     assert.deepEqual(plain(utils.getMarketplaceRecipients(FRIENDS))[0], { id: 12, name: 'Alice' });
-
-    const translate = (key, fallback, params) => `${key}:${params.friend}`;
-
-    assert.equal(utils.getMarketplacePrivateOfferLine('bob', false, translate), 'Private offer for bob.');
-    assert.equal(utils.getMarketplacePrivateOfferLine('bob', true, translate), 'inventory.marketplace.confirm_offer.private:bob');
 });
 
 /** A composer stub that records its name and params. */
@@ -333,6 +310,7 @@ const COMPOSERS = [
     'GetPrivateMarketplaceOffersSentComposer',
     'MakeOfferComposer',
     'MakePrivateMarketplaceOfferComposer',
+    'RecallAllPrivateMarketplaceOffersComposer',
 ];
 const packetStubs = Object.fromEntries(COMPOSERS.map(name => [ name, composer(name.replace('Composer', '')) ]));
 
@@ -476,7 +454,7 @@ await test('buying a received offer: the safety lock\'s alert, too few credits, 
     commands.confirmPrivateMarketplacePurchase(send, store, 31, confirmation.privateListSerial);
     commands.confirmPrivateMarketplacePurchase(send, store, 31, confirmation.privateListSerial);
     assert.deepEqual(log.sent.slice(1), [ 'BuyPrivateMarketplaceOffer:{"offerId":31}' ]);
-    assert.deepEqual(plain(state.marketplacePrivatePending), [ 31 ]);
+    assert.deepEqual(plain(state.marketplacePrivatePending), [ { key: 31, direction: 'received' } ]);
 
     // Nothing more is asked while it is pending.
     commands.buyPrivateMarketplaceOffer(store, utils.createPrivateMarketplaceOfferData(OFFER));
@@ -505,7 +483,7 @@ await test('a confirmation opened before the list was rebuilt, or once it closed
 });
 
 await test('a buy\'s answer lets the offer go, says what went wrong, and asks for the received list again', () => {
-    for (const [ result, alerts ] of [ [ 1, [] ], [ 4, [ NOT_ENOUGH ] ], [ 2, [ 'Marketplace | This private offer could not be purchased.' ] ] ]) {
+    for (const [ result, alerts ] of [ [ 1, [] ], [ 4, [ NOT_ENOUGH ] ], [ 2, [ 'Marketplace | There was a problem processing your purchase. Please retry.' ] ] ]) {
         const { state, store, log, timers, commands, send } = world();
 
         commands.openPrivateMarketplaceOffers(send, store, 'received');
@@ -547,11 +525,11 @@ await test('taking a sent offer back is confirmed first, sent on OK, and its ans
     commands.openPrivateMarketplaceOffers(send, store, 'sent');
     commands.onPrivateMarketplaceOffers(store, 'sent', [ OFFER ]);
     commands.takeBackPrivateMarketplaceOffer(send, store, 31);
-    assert.deepEqual(log.confirms.map(confirm => [ confirm.title, confirm.message ]), [ [ 'My private offers', 'Take back this private offer?' ] ]);
+    assert.deepEqual(log.confirms.map(confirm => [ confirm.title, confirm.message ]), [ [ 'My private offers', 'Are you sure you want to recall this item from the marketplace?' ] ]);
 
     log.confirms[0].onConfirm();
     assert.deepEqual(log.sent.slice(1), [ 'CancelPrivateMarketplaceOffer:{"offerId":31}' ]);
-    assert.deepEqual(plain(state.marketplacePrivatePending), [ 31 ]);
+    assert.deepEqual(plain(state.marketplacePrivatePending), [ { key: 31, direction: 'sent' } ]);
 
     // Nothing more while it is pending.
     commands.takeBackPrivateMarketplaceOffer(send, store, 31);
@@ -617,4 +595,163 @@ await test('an offer made from the inventory: public without a recipient, privat
     assert.deepEqual(alerts, [ 'Marketplace offer failed | Choose a friend to receive this offer.' ]);
     assert.equal(inventory.released, 6);
     assert.equal(inventory.marketplaceOfferItems, undefined);
+});
+
+const SENT_OPEN = { ...OFFER, offerId: 41 };
+const SENT_SOLD = { ...OFFER, offerId: 42, status: 2 };
+const RECALL_TEXT = 'Take back all your open private offers, including offers outside this search?';
+
+await test('128: recall all is confirmed, sent on OK, renders the list, and locks the sent rows and itself until its answer', () => {
+    const { state, store, log, timers, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN, SENT_SOLD ]);
+    assert.equal(commands.canRecallAllPrivateMarketplaceOffers(state.marketplacePrivateDirection, state.marketplacePrivateOffers, state.marketplacePrivatePending), true);
+
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    assert.deepEqual(log.confirms.map(confirm => [ confirm.title, confirm.message ]), [ [ 'My private offers', RECALL_TEXT ] ]);
+
+    const serial = state.marketplacePrivateRenderSerial;
+
+    log.confirms[0].onConfirm();
+    assert.deepEqual(log.sent.slice(1), [ 'RecallAllPrivateMarketplaceOffers' ]);
+    assert.deepEqual(plain(state.marketplacePrivatePending), [ { key: 'all', direction: 'sent' } ]);
+    assert.equal(state.marketplacePrivateRenderSerial, serial + 1, 'the recall renders the list');
+    assert.equal(commands.canRecallAllPrivateMarketplaceOffers(state.marketplacePrivateDirection, state.marketplacePrivateOffers, state.marketplacePrivatePending), false);
+    assert.equal(commands.isPrivateMarketplaceRequestPending(state.marketplacePrivatePending, 'all'), true);
+
+    // Nothing more - no recall, no take back - while it is pending.
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    commands.takeBackPrivateMarketplaceOffer(send, store, 41);
+    assert.equal(log.confirms.length, 1);
+
+    // A second OK on the same confirmation sends nothing.
+    log.confirms[0].onConfirm();
+    assert.equal(log.sent.filter(entry => entry === 'RecallAllPrivateMarketplaceOffers').length, 1);
+
+    // The answer: every offer taken back, the lock gone, the sent list asked for again.
+    commands.onPrivateMarketplaceCancelResult(send, store, true, [ 41 ]);
+    assert.deepEqual(plain(state.marketplacePrivatePending), []);
+    assert.deepEqual(log.alerts, []);
+    assert.deepEqual(log.sent.slice(-1), [ 'GetPrivateMarketplaceOffersSent' ]);
+    assert.deepEqual([ ...timers.timers.values() ].map(timer => timer.ms), [ 15000 ], 'only the list is waited for');
+});
+
+await test('128: a failed recall alerts cancel_failed; an unanswered one is let go after 15 seconds and the sent list asked for again', () => {
+    const failed = world();
+
+    failed.commands.openPrivateMarketplaceOffers(failed.send, failed.store, 'sent');
+    failed.commands.onPrivateMarketplaceOffers(failed.store, 'sent', [ SENT_OPEN ]);
+    failed.commands.recallAllPrivateMarketplaceOffers(failed.send, failed.store);
+    failed.log.confirms[0].onConfirm();
+    failed.commands.onPrivateMarketplaceCancelResult(failed.send, failed.store, false, []);
+    assert.deepEqual(plain(failed.state.marketplacePrivatePending), []);
+    assert.deepEqual(failed.log.alerts, [ 'Marketplace | This private offer could not be cancelled.' ]);
+
+    const { state, store, log, timers, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN ]);
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    log.confirms[0].onConfirm();
+    timers.fireAll();
+    assert.deepEqual(plain(state.marketplacePrivatePending), []);
+    assert.deepEqual(log.sent, [ 'GetPrivateMarketplaceOffersSent', 'RecallAllPrivateMarketplaceOffers', 'GetPrivateMarketplaceOffersSent' ]);
+});
+
+await test('128: recall all asks nothing outside the sent list, without an open offer, or while a take back is pending', () => {
+    const received = world();
+
+    received.commands.openPrivateMarketplaceOffers(received.send, received.store, 'received');
+    received.commands.onPrivateMarketplaceOffers(received.store, 'received', [ OFFER ]);
+    received.commands.recallAllPrivateMarketplaceOffers(received.send, received.store);
+    assert.equal(received.log.confirms.length, 0);
+
+    const sold = world();
+
+    sold.commands.openPrivateMarketplaceOffers(sold.send, sold.store, 'sent');
+    sold.commands.onPrivateMarketplaceOffers(sold.store, 'sent', [ SENT_SOLD ]);
+    sold.commands.recallAllPrivateMarketplaceOffers(sold.send, sold.store);
+    assert.equal(sold.log.confirms.length, 0);
+
+    const { state, store, log, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN, { ...SENT_OPEN, offerId: 43 } ]);
+    commands.takeBackPrivateMarketplaceOffer(send, store, 41);
+    log.confirms[0].onConfirm();
+    assert.equal(commands.canRecallAllPrivateMarketplaceOffers(state.marketplacePrivateDirection, state.marketplacePrivateOffers, state.marketplacePrivatePending), false);
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    assert.equal(log.confirms.length, 1);
+
+    // A buy still pending from the received list does not lock the recall.
+    const mixed = world();
+
+    mixed.commands.openPrivateMarketplaceOffers(mixed.send, mixed.store, 'received');
+    mixed.commands.onPrivateMarketplaceOffers(mixed.store, 'received', [ OFFER ]);
+    mixed.commands.buyPrivateMarketplaceOffer(mixed.store, utils.createPrivateMarketplaceOfferData(OFFER));
+    mixed.commands.confirmPrivateMarketplacePurchase(mixed.send, mixed.store, 31, mixed.state.marketplaceConfirmation.privateListSerial);
+    mixed.commands.closePrivateMarketplaceOffers(mixed.store);
+    mixed.commands.openPrivateMarketplaceOffers(mixed.send, mixed.store, 'sent');
+    mixed.commands.onPrivateMarketplaceOffers(mixed.store, 'sent', [ SENT_OPEN ]);
+    assert.deepEqual(plain(mixed.state.marketplacePrivatePending), [ { key: 31, direction: 'received' } ]);
+    assert.equal(mixed.commands.canRecallAllPrivateMarketplaceOffers(mixed.state.marketplacePrivateDirection, mixed.state.marketplacePrivateOffers, mixed.state.marketplacePrivatePending), true);
+});
+
+await test('128: a recall confirmed after its window closed, even once another opened, sends nothing; a list arriving meanwhile does not stop it', () => {
+    const { store, log, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN ]);
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    commands.closePrivateMarketplaceOffers(store);
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN ]);
+    log.confirms[0].onConfirm();
+    assert.equal(log.sent.filter(entry => entry === 'RecallAllPrivateMarketplaceOffers').length, 0);
+
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    commands.requestPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN ]);
+    log.confirms[1].onConfirm();
+    assert.equal(log.sent.filter(entry => entry === 'RecallAllPrivateMarketplaceOffers').length, 1);
+});
+
+await test('128: a take back is not asked, nor sent on OK, while the recall is pending', () => {
+    const { store, log, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'sent');
+    commands.onPrivateMarketplaceOffers(store, 'sent', [ SENT_OPEN, { ...SENT_OPEN, offerId: 43 } ]);
+    commands.takeBackPrivateMarketplaceOffer(send, store, 41);
+    commands.recallAllPrivateMarketplaceOffers(send, store);
+    // The recall's confirmation is asked (no sent request is out yet), then OK'd: the take back's OK sends nothing after.
+    log.confirms[1].onConfirm();
+    log.confirms[0].onConfirm();
+    assert.deepEqual(log.sent.slice(1), [ 'RecallAllPrivateMarketplaceOffers' ]);
+});
+
+await test('128: a search keeps the field trimmed and in lower case, a sort its entry; both render, and closing clears them', () => {
+    const { state, store, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'received');
+
+    const serial = state.marketplacePrivateRenderSerial;
+
+    commands.searchPrivateMarketplaceOffers(store, '  Throne ');
+    commands.sortPrivateMarketplaceOffers(store, 2);
+    assert.deepEqual([ state.marketplacePrivateQuery, state.marketplacePrivateSort, state.marketplacePrivateRenderSerial ], [ 'throne', 2, serial + 2 ]);
+
+    commands.closePrivateMarketplaceOffers(store);
+    assert.deepEqual([ state.marketplacePrivateQuery, state.marketplacePrivateSort ], [ '', 0 ]);
+});
+
+await test('128: a search makes a buy confirmed afterwards buy nothing, as the rows were rendered again', () => {
+    const { state, store, log, commands, send } = world();
+
+    commands.openPrivateMarketplaceOffers(send, store, 'received');
+    commands.onPrivateMarketplaceOffers(store, 'received', [ OFFER ]);
+    commands.buyPrivateMarketplaceOffer(store, utils.createPrivateMarketplaceOfferData(OFFER));
+    commands.searchPrivateMarketplaceOffers(store, 'throne');
+    commands.confirmPrivateMarketplacePurchase(send, store, 31, state.marketplaceConfirmation.privateListSerial);
+    assert.deepEqual(log.sent, [ 'GetPrivateMarketplaceOffersReceived' ]);
 });

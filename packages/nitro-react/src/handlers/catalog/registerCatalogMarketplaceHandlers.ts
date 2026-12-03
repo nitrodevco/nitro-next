@@ -26,7 +26,9 @@
  * - `PrivateMarketplaceOffersReceivedMessage` / `PrivateMarketplaceOffersSentMessage`: the list of
  *   that direction, shown only while the window is up asking for it (`unk_6bd937`).
  * - `PrivateMarketplaceBuyResultMessage` / `PrivateMarketplaceCancelResultMessage`: `onBuyResult` /
- *   `onCancelResult` - the offers let go, an alert unless it worked, the list asked for again.
+ *   `onCancelResult` - the offers let go, an alert unless it worked, the list asked for again. The
+ *   cancel result answers a take back and build 128's recall of every sent offer
+ *   (`RecallAllPrivateMarketplaceOffersComposer`) alike, and lets the recall go too.
  *
  * The private offer's make-offer result is the inventory's (`registerInventoryMarketplaceHandlers`);
  * build 116's catalogue answers no make-offer result, public or private.

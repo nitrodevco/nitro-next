@@ -3,9 +3,9 @@ import { GetObjectDataForFlags, GetObjectDataFromWrapper, IMessageDataWrapper, I
 
 /** One private marketplace offer: an offer a seller made to one friend, for credits. */
 export interface IPrivateMarketplaceOffer {
-    /** `unk_55a2da`: who the offer is for - "To %name%" in the sent list. */
+    /** `unk_55a2da`: who the offer is for - "Offered to:" in the sent list. */
     recipientUserId: number;
-    /** `ownerAvatarId`: who made it - "From %name%" in the received list. */
+    /** `ownerAvatarId`: who made it - "Offered by:" in the received list. */
     sellerUserId: number;
     offerId: number;
     /** 1 open, 2 sold; anything else shows as expired. */
@@ -16,7 +16,7 @@ export interface IPrivateMarketplaceOffer {
     extraData: string;
     stuffData: IObjectData | undefined;
     price: number;
-    /** Parsed, and not shown by build 116. */
+    /** Not shown by build 116; build 128 shows an open offer's as "Time left: ...". */
     timeLeftMinutes: number;
     averagePrice: number;
     isUsable: boolean;
@@ -24,7 +24,7 @@ export interface IPrivateMarketplaceOffer {
 }
 
 /**
- * Build 116's `UnknownClass_d7fa0e`, the parser of both private offer lists: a count, then per offer
+ * Build 116's `UnknownClass_d7fa0e` (unchanged in build 128), the parser of both private offer lists: a count, then per offer
  * the recipient, the seller, the offer id, its status and type, the furni type id, the type's body
  * (1 and 4 stuff data, 4 then whether it was used; 2 its extra data; 3 its serial and series size),
  * the price, the time left and the average price. There is no type 5 here: private offers are

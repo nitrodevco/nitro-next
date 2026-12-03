@@ -34,6 +34,13 @@ export interface RoomPreviewerOptions {
      * changes, so a taller hairstyle grows upward rather than pushing the avatar down.
      */
     anchor?: PointData;
+    /**
+     * Build 128's `RoomPreviewerWidget.dispose`: a `room_previewer` widget disposes its previewer room
+     * (`RoomEngine.disposeRoom`, which sends no `REE_DISPOSED` for it), so the room goes once the last
+     * previewer on it unmounts and the next one builds it afresh. The catalogue's and the inventory's
+     * own `RoomPreviewer`s keep theirs, as Flash's do.
+     */
+    disposesRoom?: boolean;
 }
 
 /** The last object a consumer asked the preview to show - replayed into a room that arrives or is recreated later. */
@@ -112,8 +119,9 @@ const getPreviewerRoom = (roomId: number): IRoom => {
  * state, scaled to fit. The same logic serves both render targets - only how the frame reaches
  * the screen differs, see `RoomPreviewerTarget`.
  */
-export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPreviewerTarget | null>, { transparent = false, scale, showWalls = false, showFloor = false, anchor }: RoomPreviewerOptions = {}): RoomPreviewerApi => {
+export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPreviewerTarget | null>, { transparent = false, scale, showWalls = false, showFloor = false, anchor, disposesRoom = false }: RoomPreviewerOptions = {}): RoomPreviewerApi => {
     const room: IRoom | undefined = getPreviewerRoom(roomId);
+    const disposesRoomRef = useLatest(disposesRoom);
     const mountedMasterRef = useRef<PixiContainer | undefined>(undefined);
     const avatarDirection = useRef(AVATAR_DEFAULT_DIRECTION);
     // The object the consumer last asked for. A room can be recreated empty on a `roomId` change,
@@ -652,7 +660,15 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
 
             previewerMounts.set(room, mounts);
 
-            if (!mounts) room.eventHandler.setRoomObjectEventHandler(undefined);
+            if (!mounts) {
+                room.eventHandler.setRoomObjectEventHandler(undefined);
+
+                // After the commit's other effects: a previewer mounting on the same room in the same
+                // commit (a page switch) has counted itself by then, and keeps it.
+                if (disposesRoomRef.current) queueMicrotask(() => {
+                    if (!previewerMounts.get(room)) GetRoomEngine().disposeRoom(room.roomId);
+                });
+            }
 
             GetTicker().remove(tick);
             layoutNode?.off('layout', onLayout);

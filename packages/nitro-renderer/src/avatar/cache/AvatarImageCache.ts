@@ -170,7 +170,8 @@ export class AvatarImageCache {
                         point.y = (layer.dy / 2);
                     }
 
-                    frame = layer.animationFrame;
+                    // Build 128: a `frameSource="counter"` layer keeps the counter's frame
+                    if (!(layer instanceof AvatarAnimationLayerData) || !layer.frameFromCounter) frame = layer.animationFrame;
 
                     if (layer.action) action = layer.action;
 

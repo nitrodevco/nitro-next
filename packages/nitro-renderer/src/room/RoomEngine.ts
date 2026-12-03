@@ -135,7 +135,8 @@ export class RoomEngine implements IRoomEngine {
     /**
      * Flash `RoomEngine.disposeRoom` removes the room from its map (`§_-C2o§.remove(identifier)`)
      * before disposing it, so a later `createRoom` for the same id builds a fresh room rather than
-     * handing back a disposed one.
+     * handing back a disposed one. Its `REE_DISPOSED` comes from `Room.dispose`, which sends none
+     * for a previewer's room (build 128).
      */
     public disposeRoom(roomId: number): void {
         const room = this._rooms.get(roomId);

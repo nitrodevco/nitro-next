@@ -4,7 +4,8 @@
  *
  * - `UserHabbicons` (`onUserHabbicons`): the owned list is replaced. Once a list has been seen,
  *   a habbicon that is new in a stored state, or one that went from claimable to owned, is
- *   `handleNewOwnedHabbicon`'d: marked unseen and announced with a `habbicon_received` bubble
+ *   `handleNewOwnedHabbicon`'d: marked unseen in the controller's own set (build 128; build 116
+ *   used the inventory's category 8) and announced with a `habbicon_received` bubble
  *   (`notification.new.habbicon`, its preview as the icon, `habbicons/open` on click).
  * - `UserHabbiconStatusChanged`: one habbicon's state; a stored state keeps it (a new one, or a
  *   claimed one, is announced), any other drops it, and the shop data follows
@@ -15,20 +16,18 @@
  *   listener is folded in here. The avatar logic writes the `figure_habbicon*` variables, spins
  *   the spinning duck, and the avatar visualization draws the habbicon as its stacked
  *   `HabbiconBubble` addition.
- * - `PurchaseOK` / `PurchaseError` / `PurchaseNotAllowed`: after a buy or claim of the
- *   controller's own (`_pendingPurchaseRefresh`), an OK closes the purchase confirmation and asks
- *   for the shop data again; a failure lets the confirmation be pressed again after its delay.
- *
- * The server this client talks to (turbo-cloud) has every habbicon packet as an empty stub.
+ * - `PurchaseOK` / `NotEnoughBalance` / `PurchaseError` / `PurchaseNotAllowed`: after a buy or
+ *   claim of the controller's own (`_pendingPurchaseRefresh`), an OK closes the purchase
+ *   confirmation and asks for the shop data again; too little balance (build 128's
+ *   `onNotEnoughBalance`) closes it; a failure lets it be pressed again after its delay.
  */
 import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
-import { HabbiconInfoMessage, HabbiconShopDataMessage, PurchaseErrorMessage, PurchaseNotAllowedMessage, PurchaseOKMessage, RoomUseHabbiconMessage, UserHabbiconsMessage, UserHabbiconStatusChangedMessage } from '@nitrodevco/nitro-packets';
+import { HabbiconInfoMessage, HabbiconShopDataMessage, NotEnoughBalanceMessage, PurchaseErrorMessage, PurchaseNotAllowedMessage, PurchaseOKMessage, RoomUseHabbiconMessage, UserHabbiconsMessage, UserHabbiconStatusChangedMessage } from '@nitrodevco/nitro-packets';
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 
-import { closeHabbiconPurchaseConfirmation, getHabbiconShopData, habbiconPreviewAssetName, habbiconsEnabled, loadHabbiconAssets, setInventoryUnseenItem } from '#base/commands';
+import { closeHabbiconPurchaseConfirmation, getHabbiconShopData, habbiconPreviewAssetName, habbiconsEnabled, loadHabbiconAssets } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { habbiconsStore, isClaimedHabbiconTransition, isStoredHabbiconState } from '#base/context/habbicons';
-import { UnseenItemCategory } from '#base/context/inventory';
 import { notificationStore } from '#base/context/notifications';
 import { getRoom } from '#base/context/room';
 import { systemStore } from '#base/context/system';
@@ -50,9 +49,9 @@ const showNewHabbiconNotification = (habbiconId: number) => {
     notificationStore.getState().addNotification(text, 'habbicon_received', image, 'habbicons/open');
 };
 
-/** `handleNewOwnedHabbicon`: `unseenItemTracker.setUnseenItem(8, id)`, then the bubble. */
+/** `handleNewOwnedHabbicon`: the habbicon joins the unseen set (once), and the bubble shows (every time). */
 const handleNewOwnedHabbicon = (habbiconId: number) => {
-    setInventoryUnseenItem(UnseenItemCategory.HABBICONS, habbiconId);
+    habbiconsStore.getState().addUnseenHabbicon(habbiconId);
     showNewHabbiconNotification(habbiconId);
 };
 
@@ -133,6 +132,14 @@ export const registerHabbiconHandlers = ({ send, subscribe }: WebSocketConnectio
             setPendingPurchaseRefresh(false);
             closeHabbiconPurchaseConfirmation();
             getHabbiconShopData(send, true);
+        }),
+
+        // `onNotEnoughBalance`: the confirmation goes, the shop data stays as it is.
+        on(NotEnoughBalanceMessage, () => {
+            if (!habbiconsStore.getState().pendingPurchaseRefresh) return;
+
+            setPendingPurchaseRefresh(false);
+            closeHabbiconPurchaseConfirmation();
         }),
 
         on(PurchaseErrorMessage, onPurchaseFailed),

@@ -1,10 +1,13 @@
 import { Texture } from 'pixi.js';
 import { useEffect, useState } from 'react';
 
-import { FurniAreaMenuRow } from '#base/context/room';
+import { FurniAreaMenuIcon, FurniAreaMenuRow } from '#base/context/room';
+import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
-import { findTemplateChild, FloatingPopup, LayoutWindow, loadTexture, TemplateItem, TemplateWindow, TemplateWindows, useTemplate } from '#base/theme';
+import { findTemplateChild, FloatingPopup, LayoutWindow, loadTexture, TemplateBinding, TemplateItem, TemplateWindow, TemplateWindows, useTemplate } from '#base/theme';
 import { placeFurniAreaMenu } from '#base/utils';
+
+import { FurniAreaMenuFace, FurniAreaMenuObjectImage } from './FurniAreaMenuIcons';
 
 const TEMPLATE = 'habbo-room-ui-com/furni_area_menu';
 /** The layout's row, taken out of its list as the prototype of every row (`removeListItemAt(0)`). */
@@ -12,6 +15,9 @@ const ROW = 'furni_row';
 const ICON = 'furni_icon';
 /** `open`'s `WME_OVER`: a row under the pointer turns 4283327600 (`IWindow.color`, 0xAARRGGBB); off it, its layout's colour again. */
 const ROW_HOVER_COLOR = 0xFF4E6470;
+
+/** What a unit's icon draws, so a row whose icon changes waits for the new one before its placeholder hides. */
+const unitIconKey = (icon: Exclude<FurniAreaMenuIcon, { kind: 'furni' }>): string => ((icon.kind === 'face') ? `face|${icon.figure}` : `object|${icon.objectType}|${icon.figure}`);
 
 /** The scrollable list's `_ITEMLIST` (`scrollableWindow`), narrowed while its scrollbar shows. */
 const innerList = (list: LayoutWindow | undefined): (LayoutWindow & { container?: LayoutWindow }) | undefined => {
@@ -38,11 +44,16 @@ export interface FurniAreaMenuViewProps {
 }
 
 /**
- * Build 116's furni area menu - `UnknownClass_2b0901` on its `furni_area_menu` template: a row per
- * furni under the right click, front-most first, each a clone of the layout's `furni_row` named
- * `<category>-<id>`, its tooltip and its `furni_name` the furni's name, and a link cursor over it
- * (`open`). A row's icon is the furni's, scaled down to fit `furni_icon` and never up, the
- * `placeholder` hidden once it is in (`unk_79340e`); until then, or with none, the placeholder shows.
+ * The furni area menu - `UnknownClass_2b0901` on its `furni_area_menu` template: a row per object
+ * under the right click, front-most first - the furni, and since build 128 the users, pets and bots -
+ * each a clone of the layout's `furni_row` named `<category>-<id>`, its tooltip and its
+ * `furni_name` the object's name, and a link cursor over it (`open`). A blocked user's row reads
+ * `infostand.blocked_user` instead, and has no icon.
+ *
+ * A row's icon (`unk_79340e`): a furni's icon, scaled down to fit `furni_icon` and never up; a
+ * user's or a bot's face; a pet's room object image, fitted as a furni icon is
+ * (`FurniAreaMenuIcons`). The `placeholder` hides once the icon is in; until then, or with none,
+ * it shows.
  *
  * Laid out as `layout` does: at most 8 rows tall, scrolling past them, beside the cursor and inside
  * the room view (`placeFurniAreaMenu`), floating over the room as a desktop window of its own. It
@@ -50,12 +61,15 @@ export interface FurniAreaMenuViewProps {
  * `RoomDesktop._hideTransientSelectors` does, and a press on another window leaves it open.
  */
 export const FurniAreaMenuView = ({ rows, x, y, onChoose }: FurniAreaMenuViewProps) => {
+    const t = useTranslation();
     const template = useTemplate(TEMPLATE);
     const { width: viewWidth, height: viewHeight } = useViewportSize();
     const [ hovered, setHovered ] = useState<string | undefined>(undefined);
     // Each icon once it has loaded, by its url: `unk_79340e`'s `imageReady`.
     const [ icons, setIcons ] = useState<ReadonlyMap<string, Texture>>(() => new Map());
-    const urls = [ ...new Set(rows.map(row => row.iconUrl).filter((url): url is string => !!url)) ].sort().join('\n');
+    // The unit rows whose face or room object image is in, by row and image (`unitIconKey`).
+    const [ shownUnitIcons, setShownUnitIcons ] = useState<ReadonlySet<string>>(() => new Set());
+    const urls = [ ...new Set(rows.map(row => ((row.icon?.kind === 'furni') ? row.icon.url : undefined)).filter((url): url is string => !!url)) ].sort().join('\n');
 
     useEffect(() => {
         if (!urls) return;
@@ -84,26 +98,64 @@ export const FurniAreaMenuView = ({ rows, x, y, onChoose }: FurniAreaMenuViewPro
     const spacing = (typeof list.vars.spacing === 'number') ? list.vars.spacing : 0;
     const rect = placeFurniAreaMenu({ rowCount: rows.length, rowHeight: row.height, spacing, width: list.width, anchorX: x, anchorY: y, viewWidth, viewHeight });
 
-    const items: TemplateItem[] = rows.map((furni) => {
-        const key = `${furni.category}-${furni.id}`;
-        const texture = furni.iconUrl ? icons.get(furni.iconUrl) : undefined;
-        // `unk_79340e`: `zoomX = zoomY = min(1, width / bitmap.width, height / bitmap.height)`.
-        const zoom = (texture && icon) ? Math.min(1, icon.width / texture.width, icon.height / texture.height) : 1;
+    const iconWidth = icon?.width ?? 0;
+    const iconHeight = icon?.height ?? 0;
+
+    const items: TemplateItem[] = rows.map((entry) => {
+        const key = `${entry.category}-${entry.id}`;
+        // `open`: a blocked user is named so, wherever the row shows the name.
+        const label = entry.blocked ? t('infostand.blocked_user', 'Blocked user') : entry.name;
+        const rowIcon = entry.icon;
+        let iconBinding: TemplateBinding | undefined;
+        let iconShown = false;
+
+        if (rowIcon?.kind === 'furni') {
+            const texture = icons.get(rowIcon.url);
+
+            // `unk_79340e`: `zoomX = zoomY = min(1, width / bitmap.width, height / bitmap.height)`.
+            iconBinding = { asset: texture ? rowIcon.url : undefined, zoom: texture ? Math.min(1, iconWidth / texture.width, iconHeight / texture.height) : 1 };
+            iconShown = !!texture;
+        } else if (rowIcon) {
+            const shownKey = `${key}|${unitIconKey(rowIcon)}`;
+            const onShown = () => setShownUnitIcons(current => (current.has(shownKey) ? current : new Set(current).add(shownKey)));
+
+            iconBinding = {
+                children: (rowIcon.kind === 'face')
+                    ? (
+                            <FurniAreaMenuFace
+                                figure={rowIcon.figure}
+                                width={iconWidth}
+                                height={iconHeight}
+                                onShown={onShown}
+                            />
+                        )
+                    : (
+                            <FurniAreaMenuObjectImage
+                                objectType={rowIcon.objectType}
+                                figure={rowIcon.figure}
+                                width={iconWidth}
+                                height={iconHeight}
+                                onShown={onShown}
+                            />
+                        ),
+            };
+            iconShown = shownUnitIcons.has(shownKey);
+        }
 
         return {
             key,
             from: ROW,
             bindings: {
                 '': {
-                    tooltip: furni.name,
+                    tooltip: label,
                     color: (hovered === key) ? ROW_HOVER_COLOR : undefined,
-                    onPointerTap: () => onChoose(furni),
+                    onPointerTap: () => onChoose(entry),
                     onPointerOver: () => setHovered(key),
                     onPointerOut: () => setHovered(current => ((current === key) ? undefined : current)),
                 },
-                furni_name: { caption: furni.name },
-                [ICON]: { asset: texture ? furni.iconUrl : undefined, zoom },
-                placeholder: { visible: !texture },
+                furni_name: { caption: label },
+                ...(iconBinding && { [ICON]: iconBinding }),
+                placeholder: { visible: !iconShown },
             },
         };
     });

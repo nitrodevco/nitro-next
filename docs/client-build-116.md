@@ -1,28 +1,31 @@
 # Following client build 116
 
 Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
-`FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: `scripts/habbo-js` is the
-reference, with build 110 at `scripts/prev-110` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). The templates Nitro Studio serves are
-build 116's, so a layout's new controls are drawn whether or not their feature is ported.
+`FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: build 116 is kept at
+`scripts/prev-116`, with build 110 at `scripts/prev-110` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 128,
+which carries every class name below over except where [client build 128](client-build-128.md)
+says otherwise. The templates images.nitrodev.co serves, which turbo-admin builds, are newer than
+build 116 (build 128's from 2026-12-03), so a layout's new controls are drawn whether or not their
+feature is ported.
 
 ## How a feature is ported
 
 Each feature so far went the same way, and the remaining ones should:
 
-1. **Read the build.** Diff the classes of the feature between `scripts/prev-110/habbo-js` and
-   `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+1. **Read the build.** Diff the classes of the feature between the previous build's tree
+   (`scripts/prev-116/habbo-js` for build 128) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
    `UnknownMessageEvent_11f9f7`); the message registry is
    `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
-   build 110's registry lacks. The header ids there are build 116's and are renumbered every build:
+   the previous build's registry lacks. The header ids there are renumbered every build:
    reference only.
 2. **Write one wire spec** for both sides: every changed layout field by field, every new packet
    with its header, and the behaviour the client shows. Both repositories are then written from it.
-3. **Headers.** A packet build 116 adds gets an id from the block the port and Turbo share for
-   newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
+3. **Headers.** A packet a newer client adds gets an id from the block the port and Turbo share
+   for newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
    far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room), 7730-7732 (paid
-   name change), 7740-7744 (private marketplace), 7750 (drag to turn). Earlier blocks: 7200, 7500,
-   7550, 7600.
+   name change), 7740-7744 (private marketplace), 7745 (its recall all, build 128: outgoing only,
+   answered by 7744), 7750 (drag to turn). Earlier blocks: 7200, 7500, 7550, 7600.
 4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
    feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
    `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give
@@ -70,7 +73,8 @@ Known shortfalls in what is done:
 - **Teleport relink.** Refused while a former partner is kept inside another furni (a wired chest,
   a present, a jukebox). A far partner's release is a one-way tell: one lost to a server stop leaves
   that half pointing one way until it is relinked. The button needs `canrelink` in the furnidata
-  Nitro Studio serves; Turbo's generated furnidata writes it, an imported one does not.
+  the hotel serves (`https://nitrodev.co/gamedata/furnidata_json/0`, where 59 items have it); Turbo's
+  generated furnidata writes it, an imported one does not.
 - **Pet rename.** Works from the room the player is in and from the inventory, not for a pet
   standing in another room (the client cannot ask for that). The rule against renaming a dead
   monsterplant is enforced only in rooms.
@@ -78,9 +82,10 @@ Known shortfalls in what is done:
   (`Turbo:Inventory:PetRetirementCreditsPrice`, default 0); whether Habbo charges or pays it cannot
   be told from the client.
 - **Inventory by room.** The tab exists only with `enable_furni_by_room_fetching` (build 116's
-  `HabboInventory.unk_ff87c0`), which the hosted variables do not set yet: set it in Nitro Studio's
-  external variables (and `public/config/nitro-config.json`, then drop its `CONFIG_KEYS_PORT_ONLY`
-  entry); `?enable_furni_by_room_fetching=true` on the page turns it on for one visit. A request
+  `HabboInventory.unk_ff87c0`), which the hotel's variables
+  (`https://nitrodev.co/gamedata/external_variables/0`, the development page's config) set, so the
+  development page offers the tab; `public/config/nitro-config.json` carries it too, as it mirrors
+  the hotel's variables, and `?enable_furni_by_room_fetching=false` turns it off for one visit. A request
   the socket could not send is not marked failed, because the port's `send` reports nothing; only a
   refresh after a pick-up that goes unanswered twice is. The filters start over when the inventory
   opens (build 116 keeps them for the session). A room description longer than two lines draws over
@@ -140,8 +145,8 @@ Known shortfalls in what is done:
 
 ## Left to port
 
-The class names are build 116's placeholders under `scripts/habbo-js`; the ids in brackets are that
-build's own header ids, to find the class in its registry.
+The class names are build 116's placeholders under `scripts/prev-116/habbo-js` (build 128 keeps
+them all); the ids in brackets are build 116's own header ids, to find the class in its registry.
 
 ### Emerald marketplace (NFT)
 
@@ -173,5 +178,6 @@ build's own header ids, to find the class in its registry.
 
 - Third-party licences (`topics_flow_help`'s link, `third_party_licenses`): a page has its own
   licences, so this may never apply; the link is drawn and does nothing.
-- Variable FX: 28 `xmas26` icons replace the ranch campaign's; they come with the bundle Nitro
-  Studio serves, their texts with the hotel's.
+- Variable FX: 28 `xmas26` icons replace the ranch campaign's; they come with the
+  `habbo-room-object-visualization-lib` bundle images.nitrodev.co serves, their texts with the
+  hotel's.

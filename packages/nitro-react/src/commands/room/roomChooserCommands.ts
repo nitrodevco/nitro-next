@@ -7,14 +7,16 @@
  * a user row carries the user's type. Rows with an id of 0 or less (a ghost being placed) are not
  * listed. Opening a chooser that is open builds its list again, as a second `:furni` does.
  *
- * Build 116's furni area menu lists the same rows for the furni under a right click
- * (`FurniChooserWidget.unk_89b029`, `UnknownClass_2b0901`).
+ * The furni area menu lists the same rows for what is under a right click
+ * (`FurniChooserWidget.unk_89b029`, `UnknownClass_2b0901`): the furni since build 116, and since
+ * build 128 the users, pets and bots too, by the user chooser's rows.
  */
-import { IRoomObject, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
+import { IRoomObject, IRoomUserData, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectUserTypeUtils, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
-import { ChooserItem, FurniAreaMenuRow, getRoom, roomStore } from '#base/context/room';
+import { ChooserItem, FurniAreaMenuIcon, FurniAreaMenuRow, getRoom, roomStore } from '#base/context/room';
 import { configBoolean, systemStore } from '#base/context/system';
+import { userStore } from '#base/context/user';
 import { furniAreaMenuHitTolerance } from '#base/utils';
 
 const chooserItem = (id: number, category: RoomObjectCategoryEnum, name: string, ownerName: string | undefined, type: number = 0): ChooserItem => ({ id, category, name, ownerName, type, lowerCaseName: name.toLowerCase() });
@@ -108,28 +110,56 @@ export const removeFurniChooserItem = (objectId: number, category: RoomObjectCat
 };
 
 /**
- * `UnknownClass_2b0901.unk_79340e`: the icon a row shows - a floor furni's by its type id, a wall
- * furni's by its type id and extras (a poster's number) - none for an object with no type id.
+ * `UnknownClass_2b0901.unk_79340e` for a furni: a floor furni's icon by its type id, a wall furni's
+ * by its type id and extras (a poster's number) - none for an object with no type id.
  */
-const furniAreaMenuIconUrl = (object: IRoomObject, category: RoomObjectCategoryEnum): string | undefined => {
+const furniAreaMenuFurniIcon = (object: IRoomObject, category: RoomObjectCategoryEnum): FurniAreaMenuIcon | undefined => {
     const typeId = object.model.getValue<number>(RoomObjectVariableEnum.FurnitureTypeId);
 
     if (!Number.isFinite(typeId)) return undefined;
 
-    if (category === RoomObjectCategoryEnum.Wall) return GetRoomEngine().getFurnitureWallIconUrl(typeId, object.model.getValue<string>(RoomObjectVariableEnum.FurnitureExtras));
+    const url = (category === RoomObjectCategoryEnum.Wall)
+        ? GetRoomEngine().getFurnitureWallIconUrl(typeId, object.model.getValue<string>(RoomObjectVariableEnum.FurnitureExtras))
+        : GetRoomEngine().getFurnitureFloorIconUrl(typeId);
 
-    return GetRoomEngine().getFurnitureFloorIconUrl(typeId);
+    return url ? { kind: 'furni', url } : undefined;
 };
 
 /**
- * Build 116's furni area menu, opened by a right click on the room at the canvas point `x`, `y`
+ * Build 128's `UnknownClass_2b0901.unk_79340e` for a unit: a user's or a bot's face from its room
+ * object's figure (none without one), any other unit's (a pet's) room object image.
+ */
+const furniAreaMenuUnitIcon = (object: IRoomObject): FurniAreaMenuIcon | undefined => {
+    const figure = object.model.getValue<string>(RoomObjectVariableEnum.Figure) ?? '';
+
+    // `RoomObjectUserTypes.getVisualizationType(type) == USER`: a bot is drawn as a user.
+    if (RoomObjectUserTypeUtils.getAvatarRealTypeByName(object.type) === RoomObjectUserType.User) return figure.length ? { kind: 'face', figure } : undefined;
+
+    return { kind: 'object', objectType: object.type, figure };
+};
+
+/** `UserChooserWidgetHandler.getChooserItemFor` (build 128): the unit's row, by its room user data. */
+const getUserChooserItem = (user: IRoomUserData): ChooserItem => chooserItem(user.objectId, RoomObjectCategoryEnum.Unit, user.name, undefined, Number(user.userType));
+
+/**
+ * `UserChooserWidgetHandler.unk_0c46c3` (build 128): the unit is a user (not a pet or a bot) the
+ * session has blocked.
+ */
+const isBlockedUser = (user: IRoomUserData): boolean => (user.userType === RoomObjectUserType.User) && userStore.getState().blockedUserIds.includes(user.webID);
+
+/**
+ * The furni area menu, opened by a right click on the room at the canvas point `x`, `y`
  * (`RoomDesktop.unk_da51e0` -> `FurniChooserWidget.unk_89b029` -> `UnknownClass_2b0901.open`):
  * not while an object is being placed or moved, nor with `overlapping.furni.selector.desktop.enabled`
  * set off (unset is on). Any open menu closes first; then every object under the point within
- * `round(scale * 0.2)` px of the canvas geometry's scale gives a row, front-most first, if it is a
- * floor or wall furni with a chooser item (`getChooserItemFor`, an id above 0). No row, no menu.
- * Whether a row's click is to close it is read as it opens (`overlapping.furni.selector.closeafterclick.desktop.enabled`,
- * unset is on). Whether a menu opened.
+ * `round(scale * 0.2)` px of the canvas geometry's scale gives a row, front-most first:
+ * - a floor or wall furni with a chooser item (`getChooserItemFor`, an id above 0), with its icon;
+ * - since build 128, a user, pet or bot with room user data, by the user chooser's row - none while
+ *   the user chooser is disabled (`isChooserDisabled`, read once as the menu opens). A blocked user
+ *   has no icon and is named `infostand.blocked_user` (`FurniAreaMenuView`); the rest have theirs.
+ *
+ * No row, no menu. Whether a row's click is to close it is read as it opens
+ * (`overlapping.furni.selector.closeafterclick.desktop.enabled`, unset is on). Whether a menu opened.
  */
 export const openFurniAreaMenu = (x: number, y: number): boolean => {
     const room = getRoom();
@@ -141,14 +171,28 @@ export const openFurniAreaMenu = (x: number, y: number): boolean => {
     closeFurniAreaMenu();
 
     const rows: FurniAreaMenuRow[] = [];
+    const listsUnits = !isUserChooserDisabled();
 
     for (const object of canvas.getRoomObjectsAt(x, y, furniAreaMenuHitTolerance(canvas.geometry.scale))) {
         const category = room.getRoomObjectCategoryForType(object.type);
+
+        if (category === RoomObjectCategoryEnum.Unit) {
+            const user = listsUnits ? roomStore.getState().usersByRoomObjectId[object.id] : undefined;
+
+            if (!user) continue;
+
+            const blocked = isBlockedUser(user);
+
+            rows.push({ ...getUserChooserItem(user), icon: blocked ? undefined : furniAreaMenuUnitIcon(object), blocked });
+
+            continue;
+        }
+
         const item = getFurniChooserItem(object, category);
 
         if (!item || (item.id <= 0)) continue;
 
-        rows.push({ ...item, iconUrl: furniAreaMenuIconUrl(object, category) });
+        rows.push({ ...item, icon: furniAreaMenuFurniIcon(object, category), blocked: false });
     }
 
     if (!rows.length) return false;
@@ -164,8 +208,9 @@ export const closeFurniAreaMenu = () => {
 };
 
 /**
- * `onUpdateFurniChooser` (`RWROUE_FURNI_REMOVED`) -> `UnknownClass_2b0901.remove`: a furni that left
- * the room drops its row, and the menu closes with its last.
+ * `onUpdateFurniChooser` (`RWROUE_FURNI_REMOVED`), and build 128's `_furniView32` on
+ * `RWROUE_USER_REMOVED` too -> `UnknownClass_2b0901.remove`: an object that left the room drops its
+ * row, and the menu closes with its last.
  */
 export const removeFurniAreaMenuRow = (objectId: number, category: RoomObjectCategoryEnum) => {
     const { furniAreaMenu, setFurniAreaMenu } = roomStore.getState();
@@ -203,7 +248,7 @@ export const openUserChooser = () => {
     for (const object of room.getRoomObjectsForCategory(RoomObjectCategoryEnum.Unit)) {
         const user = usersByRoomObjectId[object.id];
 
-        if (user) items.push(chooserItem(user.objectId, RoomObjectCategoryEnum.Unit, user.name, undefined, Number(user.userType)));
+        if (user) items.push(getUserChooserItem(user));
     }
 
     setUserChooserItems(sortItems(items));

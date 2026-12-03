@@ -12,8 +12,9 @@
  * Flash's `resetItems` (`ResetUnseenItemIdsComposer`) is not carried: no class in the client calls
  * it, so the composer is complete but nothing sends it.
  *
- * `UnseenItemCategory` is the obfuscated `inventory/enum/§_-q1O§`, whole; `drift/constants.py`
- * holds it to the class.
+ * `UnseenItemCategory` is the obfuscated `inventory/enum/§_-q1O§` as build 128 has it
+ * (`UnseenItemCategoryEnum`): build 128 drops the habbicons' 8 (`§_-IW§`), as its
+ * `HabbiconController` keeps the unseen habbicons itself. `drift/constants.py` holds it to the class.
  */
 import { StateCreator } from 'zustand';
 
@@ -26,8 +27,6 @@ export class UnseenItemCategory {
     public static readonly BOT = 5;
     public static readonly GAMES = 6;
     public static readonly COLLECTIBLES = 7;
-    /** `§_-IW§`: what `HabbiconController` tracks its new habbicons under. */
-    public static readonly HABBICONS = 8;
     /** The categories the inventory's own count (`HabboUnseenItemsUpdatedEvent.inventoryCount`) sums. */
     public static readonly INVENTORY_CATEGORIES = [ 1, 2, 3, 4, 5 ];
 }

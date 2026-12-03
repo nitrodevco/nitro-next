@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import { habbiconPreviewAssetName } from '#base/commands';
 import { HabbiconState, useHabbiconsStore } from '#base/context/habbicons';
-import { isUnseenItem, UnseenItemCategory, useInventoryStore } from '#base/context/inventory';
 import { useTranslation } from '#base/context/system';
 import { Box, FloatingPopup, Region, TemplateBindings, TemplateItem, TemplateWindow } from '#base/theme';
 import { UnseenItemCounterView } from '#base/views/shared/UnseenItemCounterView';
@@ -100,7 +99,7 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
     // The recently used, as they are when the picker opens.
     const liveRecentIds = useHabbiconsStore(x => x.recentHabbiconIds);
     const [ recentIds ] = useState(liveRecentIds);
-    const unseenItems = useInventoryStore(x => x.unseenItems);
+    const unseenHabbiconIds = useHabbiconsStore(x => x.unseenHabbiconIds);
     const t = useTranslation();
     const [ query, setQuery ] = useState('');
     const [ hovered, setHovered ] = useState<string | undefined>(undefined);
@@ -161,7 +160,7 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
     const slotItem = (sectionKey: string, entry: PickerEntry | undefined, index: number): TemplateItem => {
         const key = `${sectionKey}:${index}`;
         const hasPreview = !!entry && !!previews[entry.habbiconId];
-        const unseen = !!entry && isUnseenItem(unseenItems, UnseenItemCategory.HABBICONS, entry.habbiconId);
+        const unseen = !!entry && unseenHabbiconIds.includes(entry.habbiconId);
 
         return {
             key,

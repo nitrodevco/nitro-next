@@ -1186,6 +1186,7 @@ export * from './outgoing/Marketplace/GetPrivateMarketplaceOffersReceivedCompose
 export * from './outgoing/Marketplace/GetPrivateMarketplaceOffersSentComposer';
 export * from './outgoing/Marketplace/MakeOfferComposer';
 export * from './outgoing/Marketplace/MakePrivateMarketplaceOfferComposer';
+export * from './outgoing/Marketplace/RecallAllPrivateMarketplaceOffersComposer';
 export * from './outgoing/Marketplace/RedeemMarketplaceOfferCreditsComposer';
 export * from './outgoing/Moderator/CloseIssueDefaultActionComposer';
 export * from './outgoing/Moderator/CloseIssuesComposer';

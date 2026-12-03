@@ -104,19 +104,13 @@ export const findHabbiconEntryByHabbiconId = (album: HabbiconAlbumModel, habbico
 /** `HabbiconView.hasHabbiconPrice`. */
 export const hasHabbiconPrice = (entry: HabbiconEntryModel | undefined): boolean => !!entry && ((entry.priceCredits > 0) || (entry.priceActivityPoints > 0));
 
-/** `HabbiconView.formatPrice` (and the popup's, the reward panel's and the confirmation's `formatPriceAmount`). */
-export const formatHabbiconPrice = (credits: number, activityPoints: number): string => {
-    if ((credits > 0) && (activityPoints > 0)) return `${credits}c + ${activityPoints}`;
-    if (credits > 0) return credits.toString();
-
-    return Math.max(0, activityPoints).toString();
-};
-
-/** `§_-u1R§.CREDITS`: the currency type `getPriceIconStyle` asks for when a price has no activity points. */
+/**
+ * `§_-u1R§.CREDITS`: the currency the purchase confirmation's set value rows name with a `c`
+ * (`getSetCurrencyType`, `formatInlinePrice`). Build 128 shows a price in two rows, credits and
+ * activity points (`views/habbicons/habbiconPrice`); `HabbiconView`'s own `formatPrice` and
+ * `getPriceIconStyle`, which wrote it as one amount, are left there uncalled and not carried.
+ */
 export const HABBICON_PRICE_CREDITS = 7;
-
-/** `getPriceIconStyle`: the activity point icon when the price has activity points, else credits. */
-export const getHabbiconPriceCurrency = (activityPoints: number, activityPointType: number): number => ((activityPoints > 0) ? activityPointType : HABBICON_PRICE_CREDITS);
 
 const localizeOr = (sources: HabbiconAlbumSources, key: string, fallback: string): string => {
     const value = sources.localize(key, fallback);

@@ -41,6 +41,7 @@ import {
     RoomEngineFurnitureLabelEvent,
     RoomEngineObjectEvent,
     RoomGeometryScaleType,
+    RoomId,
     RoomObjectCategoryEnum,
     RoomObjectFurnitureActionEvent,
     RoomObjectLogicType,
@@ -250,7 +251,8 @@ export class Room implements IRoom {
 
         this._disposed = true;
 
-        this.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, this._roomId));
+        // Build 128 `RoomEngine.disposeRoom`: a previewer's room goes without a `REE_DISPOSED`
+        if (!RoomId.isRoomPreviewerId(this._roomId)) this.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, this._roomId));
     }
 
     public getRoomCanvas(width: number, height: number, scale: RoomGeometryScaleType): IRoomRenderingCanvas {

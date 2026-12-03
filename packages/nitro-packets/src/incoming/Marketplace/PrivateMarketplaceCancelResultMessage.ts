@@ -4,8 +4,9 @@ import { IIncomingPacket, IMessageDataWrapper, ParseInts } from '@nitrodevco/nit
 /**
  * Build 116's `UnknownMessageEvent_ea60d3`, whose parser (`_obf/EU/ObfClass_a1o`) reads as the
  * public recall-all result does (`MarketplaceCancelAllOffersResultMessage`): the answer to
- * `CancelPrivateMarketplaceOfferComposer` - the offers it is for, then whether they were taken back
- * (`UnknownClass_7924a9.onCancelResult`). The header is the port's own (7744).
+ * `CancelPrivateMarketplaceOfferComposer`, and to build 128's `RecallAllPrivateMarketplaceOffersComposer`
+ * - the offers it is for, then whether they were taken back (`UnknownClass_7924a9.onCancelResult`).
+ * The header is the port's own (7744).
  */
 export type PrivateMarketplaceCancelResultMessageType = {
     offerIds: number[];

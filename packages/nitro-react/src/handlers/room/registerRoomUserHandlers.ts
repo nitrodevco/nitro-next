@@ -325,15 +325,24 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
          * the id still -1, and `onUsers`' own-user branch is missed for the whole session. Adopting
          * the avatar when the user object lands keeps `ownRoomIndex` and the avatar's `own_user`
          * flag right whichever order the two arrive in.
+         *
+         * First, build 128's `RoomUsersHandler.onUserObject2`: a user object with a name other than
+         * the one the room knows its user by renames that user (`updateNameByIndex`) - the paid name
+         * change asks for the user object again once a change succeeds.
          */
         on(UserObjectMessage, (data) => {
             const room = getRoom();
 
             if (!room) return;
 
-            const own = roomStore.getState().getUserByWebId(data.userInfo.userId, RoomObjectUserType.User);
+            const { userId, name } = data.userInfo;
+            const own = roomStore.getState().getUserByWebId(userId, RoomObjectUserType.User);
 
-            if (!own || (roomStore.getState().ownRoomIndex === own.objectId)) return;
+            if (!own) return;
+
+            if (name && (own.name !== name)) updateUserPartial(own.objectId, { name });
+
+            if (roomStore.getState().ownRoomIndex === own.objectId) return;
 
             setOwnRoomIndex(own.objectId);
             setTarget(own.objectId, RoomObjectCategoryEnum.Unit);

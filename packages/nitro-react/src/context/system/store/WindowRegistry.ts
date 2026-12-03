@@ -35,8 +35,9 @@ export type WindowRegistry = {
     quests: NoWindowParams;
     avatar_editor: AvatarEditorWindowParams;
     /**
-     * Build 116's paid name change (`UnknownClass_865deb`), from the avatar editor's
-     * `avatar_name_change` or an `avatareditor/namechange` link - `openPaidNameChange`.
+     * Build 128's paid name change (`_unmatched/UnknownClass_b2d590`), from an
+     * `avatareditor/namechange` link - the own profile's `change_own_name`; build 128 never shows
+     * the avatar editor's `avatar_name_change` - `openPaidNameChange`.
      */
     paid_name_change: NoWindowParams;
     catalog: CatalogWindowParams;

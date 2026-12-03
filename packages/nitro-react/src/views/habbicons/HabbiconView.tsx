@@ -40,9 +40,9 @@ import { useConfigData, useTranslation } from '#base/context/system';
 import { Box, ClientPointToStage, getGlobalRect, TemplateRect, TemplateWindow, useTemplateFrame } from '#base/theme';
 
 import { arrangeHabbiconTrayGroups, habbiconCollectionTrayBindings } from './habbiconCollectionTrayBindings';
-import { habbiconPopupBindings, placeHabbiconPopup } from './habbiconPopupBindings';
+import { arrangeHabbiconPopupPrice, habbiconPopupBindings, placeHabbiconPopup } from './habbiconPopupBindings';
 import { HabbiconProgressBarView } from './HabbiconProgressBarView';
-import { habbiconSetPageBindings } from './habbiconSetPageBindings';
+import { arrangeHabbiconRewardPrice, habbiconSetPageBindings } from './habbiconSetPageBindings';
 import { habbiconSetRailItems } from './habbiconSetRailItems';
 import { HABBICON_VIEW_TEMPLATE, hideHabbiconProgressBar } from './habbiconTemplate';
 
@@ -229,6 +229,7 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
     };
 
     const allSets = (tab === HabbiconTabMode.ALL_SETS);
+    const popupMode = resolveHabbiconPopupMode(popupEntry);
     const tileCallbacks = { activeTileId: popup?.tileId, hoveredTileId, onTileClick, onTileHover };
 
     return (
@@ -303,7 +304,7 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
                 },
                 ...habbiconPopupBindings({
                     entry: popupEntry,
-                    mode: resolveHabbiconPopupMode(popupEntry),
+                    mode: popupMode,
                     t,
                     config,
                     onAction: onPopupAction,
@@ -312,6 +313,12 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
             }}
             arrange={(windows) => {
                 arrangeHabbiconTrayGroups(windows);
+
+                if (allSets) arrangeHabbiconRewardPrice(windows, selectedSet, config);
+
+                // `configurePopup` lays out the price before `positionPopup` places the popup.
+                if (popupEntry && (popupMode === HabbiconPopupMode.PURCHASE)) arrangeHabbiconPopupPrice(windows, popupEntry, config);
+
                 popupRectRef.current = (popup && popupEntry) ? placeHabbiconPopup(windows, popup.tile) : undefined;
             }}
         />

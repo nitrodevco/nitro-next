@@ -42,16 +42,14 @@
  * The effects tab: `useAvatarEditorEffects`; the NFT outfits: `useAvatarEditorNfts`; `save`:
  * `useAvatarEditorSave`.
  *
- * - `avatar_name_change` shows once build 116's paid name change has an offer
- *   (`_avatarEditorNameChangeView`), or with `premium.name.change.enabled`; pressed with an offer it
- *   opens that window (`openPaidNameChange`). Without one build 116 opens the older
- *   `AvatarEditorNameChangeView`, whose layout (`avatar_editor_name_change`) is only in the AS3, not
- *   in the `habbo-avatar-editor-com` bundle it builds from - so it opens nothing there, nor here.
+ * - `avatar_name_change` never shows: build 128's `createWindow` hides it once the session is up, so
+ *   its click is out of reach and `premium.name.change.enabled` is no longer read. The paid name
+ *   change opens from the own profile's `change_own_name` (`avatareditor/namechange`).
  */
 import { AvatarEditorCategory, AvatarFigurePartType, AvatarGenderType, RoomId } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { closeAvatarEditorEffect, hasAvatarEditorInvalidClubItems, hasAvatarEditorInvalidSellableItems, markAvatarEditorInitialised, openClubCenter, openPaidNameChange, requestAvatarEditorData, returnAvatarEditorFromBooth, saveWardrobeOutfit, stripAvatarEditorClubItems, stripAvatarEditorInvalidSellableItems } from '#base/commands';
+import { closeAvatarEditorEffect, hasAvatarEditorInvalidClubItems, hasAvatarEditorInvalidSellableItems, markAvatarEditorInitialised, openClubCenter, requestAvatarEditorData, returnAvatarEditorFromBooth, saveWardrobeOutfit, stripAvatarEditorClubItems, stripAvatarEditorInvalidSellableItems } from '#base/commands';
 import { RoomPreviewer, RoomPreviewerHandle } from '#base/components';
 import { DEFAULT_WARDROBE_SLOTS, useAvatarEditorActions, useAvatarEditorStore, WARDROBE_SLOTS_KEY } from '#base/context/avatar-editor';
 import { useWebSocketContext } from '#base/context/communication';
@@ -207,8 +205,6 @@ export const AvatarEditor = () => {
     const { parts, palettes } = useAvatarEditorData(activeSetType);
     const { hide } = useWindowVisibility('avatar_editor');
     const miscEnabled = useConfigBoolean('clothing.misc.tab.enabled');
-    const premiumNameChange = useConfigBoolean('premium.name.change.enabled');
-    const paidNameChangeAvailable = useUserStore(x => x.paidNameChangeOffer !== null);
     const effectsEnabled = useConfigBoolean('effects.in.avatar.editor');
     const maxWardrobeSlots = useConfigValue<number>(WARDROBE_SLOTS_KEY) ?? DEFAULT_WARDROBE_SLOTS;
     // `generateDataContent`: the `GET_MORE` thumb with `avatareditor.support.sellablefurni`. This hotel
@@ -405,8 +401,8 @@ export const AvatarEditor = () => {
 
     const viewBindings: TemplateBindings = {
         avatar_name: { caption: name },
-        // `createWindow` / `windowEventProc`'s `avatar_name_change`.
-        avatar_name_change: { visible: paidNameChangeAvailable || premiumNameChange, onPointerTap: () => paidNameChangeAvailable && openPaidNameChange() },
+        // `createWindow`: hidden, so `windowEventProc`'s `avatar_name_change` is never reached.
+        avatar_name_change: { visible: false },
         // `setSideContent('wardrobe')` / `'nothing'`.
         // `setViewToCategory`: disabled on the NFT tab.
         wardrobe: { disabled: shownCategory === AvatarEditorCategory.Nfts, onPointerTap: () => setWardrobeVisible(!wardrobeVisible) },
@@ -567,6 +563,7 @@ export const AvatarEditor = () => {
                     roomId={RoomId.TEMP_ROOM_AVATAR_EDITOR}
                     scale={AVATAR_WIDGET_ZOOM}
                     anchor={AVATAR_ANCHOR}
+                    disposesRoom
                     layout={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
                 />
             ),

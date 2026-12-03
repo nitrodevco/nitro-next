@@ -22,12 +22,13 @@ import { useEffect, useState } from 'react';
 
 import { buyHabbicon, buyHabbiconCollection } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { formatHabbiconPrice, getHabbiconPriceCurrency, HABBICON_PRICE_CREDITS, HabbiconEntryModel, HabbiconPurchaseConfirmation, HabbiconState, useHabbiconsStore } from '#base/context/habbicons';
+import { HABBICON_PRICE_CREDITS, HabbiconEntryModel, HabbiconPurchaseConfirmation, HabbiconState, useHabbiconsStore } from '#base/context/habbicons';
 import { useConfigData, useTranslation } from '#base/context/system';
-import { Region, TemplateBindings, TemplateWindow, ThemeImage, useTemplateFrame } from '#base/theme';
+import { Region, TemplateBindings, TemplateWindow, TemplateWindows, ThemeImage, useTemplateFrame } from '#base/theme';
 import { getCurrencyIconStyle } from '#base/utils';
 
-import { HABBICON_PURCHASE_CONFIRMATION_TEMPLATE } from './habbiconTemplate';
+import { HABBICON_CONFIRMATION_PRICE, habbiconPriceBindings } from './habbiconPrice';
+import { fitHabbiconPriceIcons, HABBICON_PURCHASE_CONFIRMATION_TEMPLATE } from './habbiconTemplate';
 
 /** `RETRY_ENABLE_DELAY_MS`. */
 const RETRY_ENABLE_DELAY_MS = 500;
@@ -83,11 +84,13 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
 
     const frame = useTemplateFrame({ id: 'habbicon-purchase-confirmation', centered: true, rememberPosition: false, onClose: close });
 
-    /** `updatePrice`: the amount and the big currency icon. */
-    const price = (credits: number, activityPoints: number, activityPointType: number): TemplateBindings => ({
-        price_amount: { caption: formatHabbiconPrice(credits, activityPoints) },
-        price_icon: { style: String(getCurrencyIconStyle(getHabbiconPriceCurrency(activityPoints, activityPointType), config, true)) },
-    });
+    // `updatePrice`'s price: the item's or the set's, and the big icon of its activity point type.
+    const priced = (request.mode === 'habbicon') ? request.item : request.set;
+    const activityPointsIconStyle = getCurrencyIconStyle(priced.activityPointType, config, true);
+    const price = habbiconPriceBindings(HABBICON_CONFIRMATION_PRICE, priced.priceCredits, priced.priceActivityPoints, activityPointsIconStyle);
+
+    /** `updatePrice`'s `fitToSize` and `center` of both icons. */
+    const arrange = (windows: TemplateWindows) => fitHabbiconPriceIcons(windows, HABBICON_CONFIRMATION_PRICE, activityPointsIconStyle);
 
     let bindings: TemplateBindings;
 
@@ -116,7 +119,7 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
             normal_price_row: { visible: false },
             discount_row: { visible: false },
             price_label: { caption: '${catalog.purchase.confirmation.dialog.cost}' },
-            ...price(item.priceCredits, item.priceActivityPoints, item.activityPointType),
+            ...price,
         };
     } else {
         // `updateSetUI`.
@@ -138,7 +141,7 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
                     : t('habbicon_purchase.confirm.set.receive', 'You\'ll receive %count% Habbicons', { count: String(missing.length) }),
             },
             price_label: { caption: '${habbicon_purchase.confirm.set_price}' },
-            ...price(set.priceCredits, set.priceActivityPoints, set.activityPointType),
+            ...price,
             normal_price_row: { visible: individualPrice > setPrice },
             normal_price_amount: { caption: formatInlinePrice(individualPrice, currency) },
             discount_row: { visible: (individualPrice - setPrice) > 0 },
@@ -153,6 +156,7 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
         <TemplateWindow
             id={HABBICON_PURCHASE_CONFIRMATION_TEMPLATE}
             frame={frame}
+            arrange={arrange}
             bindings={{
                 ...bindings,
                 product_image: {

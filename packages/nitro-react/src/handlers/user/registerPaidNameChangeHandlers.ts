@@ -1,8 +1,9 @@
 /**
- * The four listeners of build 116's paid name change (`UnknownClass_865deb`'s constructor): the
- * offer and the reserved names the server pushes to a client that announced `paid_name_change`,
+ * The listeners of build 128's paid name change (`_unmatched/UnknownClass_b2d590`'s constructor):
+ * the offer and the reserved names the server pushes to a client that announced `paid_name_change`,
  * the answer to the window's check, and a change's result. What each does is
- * `paidNameChangeCommands`.
+ * `paidNameChangeCommands`. Its fifth, on `UserRightsMessageEvent`, only refreshes the window: the
+ * club it reads is the user store's here, which the open window watches.
  *
  * `CheckUserNameResult` also answers the new user flow's name box and the free name change
  * (`registerOnboardingHandlers`); this one takes only the answer for the name its window is
@@ -21,7 +22,7 @@ export const registerPaidNameChangeHandlers = ({ send, subscribe }: WebSocketCon
     const { setPaidNameChangeOffer } = userStore.getState();
 
     return subscribeAll(subscribe, [
-        // The offer is kept as it arrives; the window, open or not, follows it (`refresh`).
+        // The offer is kept as it arrives, the window open or not; an open window is refreshed on it (`refresh`).
         on(PaidNameChangeOfferMessage, data => setPaidNameChangeOffer(data.offer)),
 
         on(ReservedNamesMessage, data => onReservedNames(data.reservedNames)),

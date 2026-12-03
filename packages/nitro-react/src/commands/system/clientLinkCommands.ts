@@ -273,7 +273,7 @@ export const openClientLink = (send: Send, link: string) => {
         }
         // `HabbiconController.linkReceived`: `habbicons/open`, with `habbicons.enabled` on.
         case 'habbicons': {
-            if (parts[1] === 'open') openHabbiconHub(send);
+            if (parts[1] === 'open') openHabbiconHub();
 
             return;
         }
@@ -307,7 +307,7 @@ export const openClientLink = (send: Send, link: string) => {
                 return;
             }
 
-            // Build 116's `namechange`: the paid name change, with or without an offer.
+            // `namechange`, which the own profile's `change_own_name` sends: build 128's paid name change (`open`), with or without an offer.
             if (parts[1] === 'namechange') {
                 openPaidNameChange();
 

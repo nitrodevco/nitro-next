@@ -2,6 +2,12 @@ import { AvatarBodyPartType, AvatarFigurePartType, IActionDefinition, IActiveAct
 
 import { ActiveActionData } from '../actions';
 
+/**
+ * A frame part as build 128's `AnimationLayerData` reads it. Its `frameSource` attribute is not in
+ * nitro-api's `IAssetAnimationFramePart` yet, and Nitro Studio's effect conversion does not carry it.
+ */
+type AvatarAnimationFramePart = IAssetAnimationFramePart & { frameSource?: string };
+
 /** Port of Flash `AnimationLayerData` (the avatar's, not the room's). */
 export class AvatarAnimationLayerData implements IAnimationLayerData {
     public static BODYPART: string = 'bodypart';
@@ -10,6 +16,8 @@ export class AvatarAnimationLayerData implements IAnimationLayerData {
     private _id: AvatarBodyPartType | string;
     private _action: IActiveActionData;
     private _animationFrame: number;
+    /** Build 128's `frameSource="counter"`: the layer keeps the counter's frame instead of its own `frame`. */
+    private _frameFromCounter: boolean;
     private _dx: number;
     private _dy: number;
     private _dz: number;
@@ -18,9 +26,10 @@ export class AvatarAnimationLayerData implements IAnimationLayerData {
     private _base: string;
     private _items: Map<AvatarFigurePartType, string>;
 
-    constructor(part: IAssetAnimationFramePart, type: string, definition: IActionDefinition | undefined) {
+    constructor(part: AvatarAnimationFramePart, type: string, definition: IActionDefinition | undefined) {
         this._id = part.id;
         this._animationFrame = part.frame ?? 0;
+        this._frameFromCounter = (part.frameSource === 'counter');
         this._dx = part.dx ?? 0;
         this._dy = part.dy ?? 0;
         this._dz = part.dz ?? 0;
@@ -50,6 +59,10 @@ export class AvatarAnimationLayerData implements IAnimationLayerData {
 
     public get animationFrame(): number {
         return this._animationFrame;
+    }
+
+    public get frameFromCounter(): boolean {
+        return this._frameFromCounter;
     }
 
     public get dx(): number {

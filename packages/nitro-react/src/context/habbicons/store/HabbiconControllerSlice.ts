@@ -7,9 +7,11 @@
  * `HabbiconInfo` is written back into the shop data - are ported as the transitions below; Flash
  * mutated the shared parser objects in place, here each change builds new ones.
  *
- * Which habbicons are new is not kept here: Flash reaches the inventory's `UnseenItemTracker`
- * (category 8) through `HabboInventory.unseenItemTracker`, and so does the port
- * (`inventoryStore`'s `unseenItems`, through `habbiconCommands`).
+ * Which habbicons are new is build 128's `_ownInventory`, a set the controller keeps itself
+ * (`handleNewOwnedHabbicon`, `removeUnseenHabbicon`, `resetUnseenHabbicons`), where build 116 kept
+ * them in the inventory's `UnseenItemTracker` as category 8 - so seeing them tells the server
+ * nothing any more. Its `hce_unseen_habbicons_updated` needs no event here: the readers read
+ * `unseenHabbiconIds`.
  *
  * `change` is the last `HabbiconControllerEvent` the hub reacts to: its `habbiconId` and
  * `collectionId` pick what `HabbiconView.onControllerDataUpdated` refreshes.
@@ -46,6 +48,8 @@ type State = {
     shopDataRequested: boolean;
     /** A buy or claim was sent, and the next purchase result is the controller's. */
     pendingPurchaseRefresh: boolean;
+    /** `_ownInventory`: the habbicons that are new to the user, in the order they came, each once. */
+    unseenHabbiconIds: number[];
     change: HabbiconControllerChange;
 };
 
@@ -60,6 +64,12 @@ type Actions = {
     setShopItem: (item: IHabbiconShopItem) => void;
     setShopDataRequested: (requested: boolean) => void;
     setPendingPurchaseRefresh: (pending: boolean) => void;
+    /** `handleNewOwnedHabbicon`'s `_ownInventory.add`: true when the habbicon was not unseen yet. */
+    addUnseenHabbicon: (habbiconId: number) => boolean;
+    /** `removeUnseenHabbicon`'s `_ownInventory.delete`: true when it was unseen. */
+    removeUnseenHabbicon: (habbiconId: number) => boolean;
+    /** `resetUnseenHabbicons`' `_ownInventory.clear`: true when any was unseen. */
+    resetUnseenHabbicons: () => boolean;
     /** `addRecentHabbiconId`: moved (or added) to the front, the list cut at `HABBICON_RECENT_LIMIT`. */
     addRecentHabbiconId: (habbiconId: number) => void;
     /** Dispatches a `HabbiconControllerEvent`. */
@@ -75,6 +85,7 @@ export const HabbiconControllerSliceInitialState: State = {
     hasLoadedShopData: false,
     shopDataRequested: false,
     pendingPurchaseRefresh: false,
+    unseenHabbiconIds: [],
     change: { seq: 0, type: 'shop', habbiconId: 0, collectionId: 0 },
 };
 
@@ -143,7 +154,7 @@ const updateCachedShopItemState = (current: ShopState, habbiconId: number, habbi
 
 const nextChange = (change: HabbiconControllerChange, type: HabbiconControllerChange['type'], habbiconId: number = 0, collectionId: number = 0): HabbiconControllerChange => ({ seq: change.seq + 1, type, habbiconId, collectionId });
 
-export const createHabbiconControllerSlice: StateCreator<HabbiconControllerSlice, [], [], HabbiconControllerSlice> = set => ({
+export const createHabbiconControllerSlice: StateCreator<HabbiconControllerSlice, [], [], HabbiconControllerSlice> = (set, get) => ({
     ...HabbiconControllerSliceInitialState,
     setOwnedHabbicons: (ownedHabbicons, recentHabbiconIds) => set({ ownedHabbicons, recentHabbiconIds: [ ...recentHabbiconIds ], hasLoadedOwnedHabbicons: true }),
     setHabbiconStatus: (habbiconId, habbiconState) => set((x) => {
@@ -170,6 +181,27 @@ export const createHabbiconControllerSlice: StateCreator<HabbiconControllerSlice
     }),
     setShopDataRequested: shopDataRequested => set({ shopDataRequested }),
     setPendingPurchaseRefresh: pendingPurchaseRefresh => set({ pendingPurchaseRefresh }),
+    addUnseenHabbicon: (habbiconId) => {
+        if (get().unseenHabbiconIds.includes(habbiconId)) return false;
+
+        set(x => ({ unseenHabbiconIds: [ ...x.unseenHabbiconIds, habbiconId ] }));
+
+        return true;
+    },
+    removeUnseenHabbicon: (habbiconId) => {
+        if (!get().unseenHabbiconIds.includes(habbiconId)) return false;
+
+        set(x => ({ unseenHabbiconIds: x.unseenHabbiconIds.filter(id => id !== habbiconId) }));
+
+        return true;
+    },
+    resetUnseenHabbicons: () => {
+        if (!get().unseenHabbiconIds.length) return false;
+
+        set({ unseenHabbiconIds: [] });
+
+        return true;
+    },
     addRecentHabbiconId: (habbiconId) => {
         if (habbiconId <= 0) return;
 

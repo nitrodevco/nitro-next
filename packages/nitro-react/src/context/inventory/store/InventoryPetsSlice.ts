@@ -1,9 +1,9 @@
 /**
- * The inventory's pets - `inventory/pets/PetsModel` of Habbo's build 116 and the `PetsGridItem`
- * thumbs its `PetsView` draws: every pet the user owns, which one is selected, and whether the list
- * has arrived (`isListInitialized`, which `HabboInventory` also keeps as the pets category's init
- * flag). The model's methods that read the room or send a packet are `inventoryPetsCommands`,
- * which write what they work out here.
+ * The inventory's pets - `inventory/pets/PetsModel` of Habbo's build 128 (unchanged from build 116)
+ * and the `PetsGridItem` thumbs its `PetsView` draws: every pet the user owns, which one is
+ * selected, and whether the list has arrived (`isListInitialized`, which `HabboInventory` also
+ * keeps as the pets category's init flag). The model's methods that read the room or send a packet
+ * are `inventoryPetsCommands`, which write what they work out here.
  *
  * - `updatePets` is the model's list update with a complete list (the fragments joined by
  *   `registerInventoryPetsHandlers`): pets gone are removed, the rest replaced in place or added
@@ -16,9 +16,11 @@
  *   somebody else's room (the model's second map).
  * - `petInventoryRequested` / `petInventoryStale` are the model's two request flags: a list is on
  *   its way, and what it will hold is already out of date, so it is asked for again when it lands.
- * - `petRetirementPrice` is what sending a pet to retirement costs, `null` until the server says;
- *   `petRetirementsPending` the pets a retirement was sent for and not answered, and
- *   `petRetirementDialogId` the confirmation `PetsView` holds so that a newer one replaces it.
+ * - `petRetirementPrice` is what sending a pet on holiday (build 116's retirement, the packets'
+ *   name) costs, `null` until the server says; `petRetirementsPending` the pets a holiday was sent
+ *   for and not answered, and `petHolidayConfirm` the `pet_holiday_confirm` dialog build 128's
+ *   `PetsView` holds while it is up (`unk_1b6b68`) - what it was built to say, which stays as it
+ *   was whatever the list does meanwhile.
  * - `petsAllowed` is `updatePetsAllowed`: the room's `allowPets` flag, which is what lets the
  *   preview's place button work. It is written by the room's permission handler, not by a pet
  *   packet.
@@ -37,6 +39,15 @@ export type InventoryPet = IPetData;
 
 /** `PetData.room`: where a pet that is not in the inventory stands. */
 export type InventoryPetRoom = IPetDataRoom;
+
+/** The holiday confirmation `PetsView.unk_19da8c` (build 128) builds: for which pet, and the texts it set as it built it. */
+export interface InventoryPetHolidayConfirm {
+    petId: number;
+    /** The frame's caption. */
+    caption: string;
+    /** `message`'s text: the pet's name, the question and the price. */
+    message: string;
+}
 
 type State = {
     /** The owned pets in grid order. */
@@ -57,8 +68,8 @@ type State = {
     petRetirementPrice: number | null;
     /** The pets whose retirement was sent and not answered. */
     petRetirementsPending: number[];
-    /** The retirement confirmation that is up, by its dialog id. */
-    petRetirementDialogId: number | undefined;
+    /** The holiday confirmation that is up, `null` for none. */
+    petHolidayConfirm: InventoryPetHolidayConfirm | null;
 };
 
 type Actions = {
@@ -77,12 +88,12 @@ type Actions = {
     setPetInventoryRequest: (requested: boolean, stale: boolean) => void;
     setPetRetirementPrice: (credits: number) => void;
     setPetRetirementPending: (petId: number, pending: boolean) => void;
-    setPetRetirementDialogId: (dialogId: number | undefined) => void;
+    setPetHolidayConfirm: (confirm: InventoryPetHolidayConfirm | null) => void;
 };
 
 /**
- * `PetsModel.unk_20f9e2`: a pet can be sent to retirement once the price is known, while it is in
- * the inventory and no retirement of it is waiting for its answer.
+ * `PetsModel.unk_20f9e2`: a pet can be sent on holiday once the price is known, while it is in the
+ * inventory and no holiday of it is waiting for its answer.
  */
 export const canRetireInventoryPet = (pet: InventoryPet | undefined, price: number | null, pending: readonly number[]): boolean => !!pet && (price !== null) && !pet.room && !pending.includes(pet.id);
 
@@ -96,7 +107,7 @@ export const InventoryPetsSliceInitialState: State = {
     petInventoryStale: false,
     petRetirementPrice: null,
     petRetirementsPending: [],
-    petRetirementDialogId: undefined,
+    petHolidayConfirm: null,
 };
 
 export type InventoryPetsSlice = State & Actions;
@@ -148,5 +159,5 @@ export const createInventoryPetsSlice: StateCreator<InventoryPetsSlice, [], [], 
 
         return { petRetirementsPending: pending ? [ ...others, petId ] : others };
     }),
-    setPetRetirementDialogId: petRetirementDialogId => set({ petRetirementDialogId }),
+    setPetHolidayConfirm: petHolidayConfirm => set({ petHolidayConfirm }),
 });

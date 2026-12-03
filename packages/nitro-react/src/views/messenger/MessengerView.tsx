@@ -328,7 +328,7 @@ export const MessengerView = () => {
                     }}
                     // `onOpenHubClicked`: `openHabbiconHub`, then `hide()`.
                     onOpenHub={() => {
-                        openHabbiconHub(send);
+                        openHabbiconHub();
                         closePicker();
                     }}
                     onClose={closePicker}

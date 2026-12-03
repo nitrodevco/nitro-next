@@ -3,8 +3,9 @@
  * `habbicon_item_popup` in its `habbicon_popup_layer`.
  *
  * `configurePopup` by `HabbiconPopupMode.resolve`: the habbicon's name, then
- * - purchase: `habbicon.popup.desc.not_owned` and `habbicon_popup_bottom_bar` - its price, the
- *   currency icon and the buy button;
+ * - purchase: `habbicon.popup.desc.not_owned` and `habbicon_popup_bottom_bar` - its price in two
+ *   rows (build 128: credits, activity points; `habbiconPrice`), their icons in one column 4px
+ *   past the wider amount shown (`arrangeHabbiconPopupPrice`), and the buy button;
  * - info (a reward, or a habbicon without a price): what it is - owned, claim or locked;
  * - claim / add to favourites (green) / remove from favourites (`#7a0030`): the action button.
  *
@@ -13,10 +14,13 @@
  * shows. The hub hides it on a press outside it and the tile (not within 75ms of showing it) and on
  * any mouse wheel (`onStageMouseDown`, `onStageMouseWheel`).
  */
-import { formatHabbiconPrice, getHabbiconPriceCurrency, HabbiconEntryModel, HabbiconPopupMode, HabbiconPopupModeName } from '#base/context/habbicons';
+import { HabbiconEntryModel, HabbiconPopupMode, HabbiconPopupModeName } from '#base/context/habbicons';
 import { useTranslation } from '#base/context/system';
 import { TemplateBindings, TemplateRect, TemplateWindows } from '#base/theme';
 import { getCurrencyIconStyle } from '#base/utils';
+
+import { HABBICON_POPUP_PRICE, habbiconPopupPriceIconX, habbiconPriceBindings, habbiconPriceRows } from './habbiconPrice';
+import { fitHabbiconPriceIcons } from './habbiconTemplate';
 
 /** `HABBICON_POPUP_HORIZONTAL_MARGIN`, `HABBICON_POPUP_VERTICAL_OFFSET`. */
 const HORIZONTAL_MARGIN = 4;
@@ -77,12 +81,24 @@ export const habbiconPopupBindings = ({ entry, mode, t, config, onAction, onBuy 
             ...(!described && { caption: actionCaption, color: actionColor }),
             onPointerTap: () => onAction(entry, mode),
         },
-        ...(purchase && {
-            habbicon_popup_price: { caption: formatHabbiconPrice(entry.priceCredits, entry.priceActivityPoints) },
-            habbicon_popup_currency_icon: { style: String(getCurrencyIconStyle(getHabbiconPriceCurrency(entry.priceActivityPoints, entry.activityPointType), config, false)) },
-        }),
+        ...(purchase && habbiconPriceBindings(HABBICON_POPUP_PRICE, entry.priceCredits, entry.priceActivityPoints, getCurrencyIconStyle(entry.activityPointType, config, false))),
         habbicon_popup_buy_button: { onPointerTap: () => onBuy(entry) },
     };
+};
+
+/**
+ * `configurePopup`'s purchase price, laid out: both icons fitted and centred in their boxes, and the
+ * boxes moved 4px past the wider of the amounts shown.
+ */
+export const arrangeHabbiconPopupPrice = (windows: TemplateWindows, entry: HabbiconEntryModel, config: Record<string, unknown>) => {
+    const { find } = windows;
+
+    fitHabbiconPriceIcons(windows, HABBICON_POPUP_PRICE, getCurrencyIconStyle(entry.activityPointType, config, false));
+
+    const x = habbiconPopupPriceIconX(habbiconPriceRows(entry.priceCredits, entry.priceActivityPoints), find(HABBICON_POPUP_PRICE.credits)?.width ?? 0, find(HABBICON_POPUP_PRICE.activityPoints)?.width ?? 0);
+
+    find(HABBICON_POPUP_PRICE.creditsIcon)?.parent?.setX(x);
+    find(HABBICON_POPUP_PRICE.activityPointsIcon)?.parent?.setX(x);
 };
 
 /**

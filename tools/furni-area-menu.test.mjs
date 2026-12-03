@@ -1,9 +1,10 @@
 /**
- * Build 116's furni area menu (`RoomDesktop.unk_da51e0`, `FurniChooserWidget.unk_89b029`,
+ * The furni area menu (`RoomDesktop.unk_da51e0`, `FurniChooserWidget.unk_89b029`,
  * `UnknownClass_2b0901`): where it is put beside the cursor (`utils/furniAreaMenu.ts`), the canvas
  * hit test that lists every object under a point (`RoomSpriteCanvas.getRoomObjectsAt`, build 116's
- * `unk_286b30`), and the menu's rows over the real chooser commands - which objects give one, the
- * gates that open no menu, and a removed furni dropping its row.
+ * `unk_286b30`), and the menu's rows over the real chooser commands - which objects give one (the
+ * furni since build 116; the users, pets and bots since build 128, with a face, a room object image
+ * or, for a blocked user, nothing), the gates that open no menu, and a removed object dropping its row.
  *
  * Runs the real modules with the room, the canvas's sprites and the stores stubbed.
  */
@@ -116,25 +117,42 @@ const ROOM = 0;
 const TYPE_ID = 'furniture_type_id';
 const OWNER = 'furniture_owner_name';
 const EXTRAS = 'furniture_extras';
+const FIGURE = 'figure';
+const CHOOSER_DISABLED = 'chooser_disabled';
+/** `RoomObjectUserType`. */
+const USER = 1;
+const PET = 2;
+const BOT = 3;
 
 const object = (id, type, values = {}) => ({ id, type, model: { getValue: key => values[key] } });
 
-const setup = ({ hits = [], config = {}, selectedObject = undefined, scale = 64 } = {}) => {
-    const state = { selectedObject, furniAreaMenu: undefined, furniChooserItems: undefined };
+/** A unit's room user data, by its room object id. */
+const user = (objectId, name, userType, webID = objectId) => ({ objectId, name, userType, webID });
+
+const setup = ({ hits = [], config = {}, selectedObject = undefined, scale = 64, users = {}, blocked = [], chooserDisabled = 0, controllerLevel = 0 } = {}) => {
+    const state = { selectedObject, furniAreaMenu: undefined, furniChooserItems: undefined, usersByRoomObjectId: users, controllerLevel };
     const tolerances = [];
 
     state.setFurniAreaMenu = menu => (state.furniAreaMenu = menu);
     state.setFurniChooserItems = items => (state.furniChooserItems = items);
 
-    const categories = { chair: FLOOR, table: FLOOR, poster: WALL, shelf: WALL, user: UNIT, room: ROOM };
+    const categories = { chair: FLOOR, table: FLOOR, poster: WALL, shelf: WALL, user: UNIT, bot: UNIT, dog: UNIT, room: ROOM };
     const room = {
         canvas: { geometry: { scale }, getRoomObjectsAt: (x, y, tolerance) => (tolerances.push({ x, y, tolerance }), hits) },
         getRoomObjectCategoryForType: type => categories[type.replace(/[0-9]+$/, '')],
         getRoomObjectsForCategory: () => [],
+        getRoomValue: key => ((key === CHOOSER_DISABLED) ? chooserDisabled : undefined),
     };
     const exports = {};
     const modules = {
-        '@nitrodevco/nitro-api': { RoomControllerLevelEnum: { None: 0, Guest: 1 }, RoomObjectCategoryEnum: { Floor: FLOOR, Wall: WALL, Unit: UNIT }, RoomObjectVariableEnum: { FurnitureTypeId: TYPE_ID, FurnitureOwnerName: OWNER, FurnitureExtras: EXTRAS } },
+        '@nitrodevco/nitro-api': {
+            RoomControllerLevelEnum: { None: 0, Guest: 1 },
+            RoomObjectCategoryEnum: { Floor: FLOOR, Wall: WALL, Unit: UNIT },
+            RoomObjectUserType: { User: USER, Pet: PET, Bot: BOT },
+            // `getRealType`: a bot is drawn as a user.
+            RoomObjectUserTypeUtils: { getAvatarRealTypeByName: type => ({ user: USER, bot: USER, rentable_bot: USER, pet: PET })[type] },
+            RoomObjectVariableEnum: { FurnitureTypeId: TYPE_ID, FurnitureOwnerName: OWNER, FurnitureExtras: EXTRAS, Figure: FIGURE, ChooserDisabled: CHOOSER_DISABLED },
+        },
         '@nitrodevco/nitro-renderer': { GetRoomEngine: () => ({ getFurnitureFloorIconUrl: typeId => `floor/${typeId}`, getFurnitureWallIconUrl: (typeId, extra) => `wall/${typeId}/${extra}` }) },
         '#base/context/room': { getRoom: () => room, roomStore: { getState: () => state } },
         '#base/context/system': {
@@ -142,6 +160,7 @@ const setup = ({ hits = [], config = {}, selectedObject = undefined, scale = 64 
             // `configBoolean(key, true)`: unset is on.
             configBoolean: (key, fallback) => config[key] ?? fallback,
         },
+        '#base/context/user': { userStore: { getState: () => ({ blockedUserIds: blocked }) } },
         '#base/utils': { furniAreaMenuHitTolerance },
     };
 
@@ -150,27 +169,82 @@ const setup = ({ hits = [], config = {}, selectedObject = undefined, scale = 64 
     return { commands: exports, state, tolerances };
 };
 
-const rowsOf = state => state.furniAreaMenu && [ ...state.furniAreaMenu.rows ].map(row => ({ id: row.id, category: row.category, name: row.name, iconUrl: row.iconUrl }));
+const rowsOf = state => state.furniAreaMenu && [ ...state.furniAreaMenu.rows ].map(row => ({ id: row.id, category: row.category, name: row.name, icon: row.icon && { ...row.icon }, blocked: row.blocked }));
 
 await test('a right click lists the floor and wall furni under it, front-most first, with their names and icons', () => {
     const hits = [
         object(5, 'chair', { [TYPE_ID]: 1, [OWNER]: 'bob' }),
-        object(9, 'user'),
         object(6, 'poster5', { [TYPE_ID]: 4, [EXTRAS]: '5' }),
         object(7, 'shelf', { [TYPE_ID]: 3, [EXTRAS]: '' }),
         object(-1, 'table', { [TYPE_ID]: 2 }),
+        object(8, 'table'),
         object(0, 'room'),
     ];
     const { commands, state, tolerances } = setup({ hits });
 
     assert.equal(commands.openFurniAreaMenu(300, 200), true);
     assert.deepEqual(rowsOf(state), [
-        { id: 5, category: FLOOR, name: 'Chair', iconUrl: 'floor/1' },
-        { id: 6, category: WALL, name: 'Poster five', iconUrl: 'wall/4/5' },
-        { id: 7, category: WALL, name: 'Shelf', iconUrl: 'wall/3/' },
-    ], 'no row for the user, the ghost being placed (id -1) or the room');
+        { id: 5, category: FLOOR, name: 'Chair', icon: { kind: 'furni', url: 'floor/1' }, blocked: false },
+        { id: 6, category: WALL, name: 'Poster five', icon: { kind: 'furni', url: 'wall/4/5' }, blocked: false },
+        { id: 7, category: WALL, name: 'Shelf', icon: { kind: 'furni', url: 'wall/3/' }, blocked: false },
+        { id: 8, category: FLOOR, name: 'table', icon: undefined, blocked: false },
+    ], 'no row for the ghost being placed (id -1) or the room; no icon without a type id');
     assert.deepEqual({ x: state.furniAreaMenu.x, y: state.furniAreaMenu.y, closeAfterClick: state.furniAreaMenu.closeAfterClick }, { x: 300, y: 200, closeAfterClick: true });
     assert.deepEqual({ ...tolerances[0] }, { x: 300, y: 200, tolerance: 13 });
+});
+
+await test('build 128: the users, pets and bots under it are listed too, by their room user data, in their place', () => {
+    const hits = [
+        object(9, 'user', { [FIGURE]: 'hd-180-1' }),
+        object(5, 'chair', { [TYPE_ID]: 1 }),
+        object(10, 'dog', { [FIGURE]: '0 0 ffffff' }),
+        object(11, 'bot', { [FIGURE]: 'hd-190-1' }),
+        object(12, 'user', { [FIGURE]: '' }),
+        object(13, 'user', { [FIGURE]: 'hd-200-1' }),
+    ];
+    const users = { 9: user(9, 'Alice', USER), 10: user(10, 'Rex', PET), 11: user(11, 'Frank', BOT), 12: user(12, 'Nobody', USER) };
+    const { commands, state } = setup({ hits, users });
+
+    assert.equal(commands.openFurniAreaMenu(1, 1), true);
+    assert.deepEqual(rowsOf(state), [
+        { id: 9, category: UNIT, name: 'Alice', icon: { kind: 'face', figure: 'hd-180-1' }, blocked: false },
+        { id: 5, category: FLOOR, name: 'Chair', icon: { kind: 'furni', url: 'floor/1' }, blocked: false },
+        { id: 10, category: UNIT, name: 'Rex', icon: { kind: 'object', objectType: 'dog', figure: '0 0 ffffff' }, blocked: false },
+        { id: 11, category: UNIT, name: 'Frank', icon: { kind: 'face', figure: 'hd-190-1' }, blocked: false },
+        { id: 12, category: UNIT, name: 'Nobody', icon: undefined, blocked: false },
+    ], 'a bot gets a face as a user does, a figure-less user no icon, a unit with no user data no row');
+    assert.equal(state.furniAreaMenu.rows[0].type, USER, 'a unit row carries its user type, as the user chooser\'s does');
+});
+
+await test('a blocked user is a row without an icon; only a user is ever blocked', () => {
+    const hits = [ object(9, 'user', { [FIGURE]: 'hd-180-1' }), object(11, 'bot', { [FIGURE]: 'hd-190-1' }) ];
+    const users = { 9: user(9, 'Alice', USER, 900), 11: user(11, 'Frank', BOT, 900) };
+    const { commands, state } = setup({ hits, users, blocked: [ 900 ] });
+
+    commands.openFurniAreaMenu(1, 1);
+
+    assert.deepEqual(rowsOf(state), [
+        { id: 9, category: UNIT, name: 'Alice', icon: undefined, blocked: true },
+        { id: 11, category: UNIT, name: 'Frank', icon: { kind: 'face', figure: 'hd-190-1' }, blocked: false },
+    ]);
+});
+
+await test('while the room disables the user chooser, the units are left out - but not for one with rights', () => {
+    const hits = [ object(9, 'user', { [FIGURE]: 'hd-180-1' }), object(5, 'chair', { [TYPE_ID]: 1 }) ];
+    const users = { 9: user(9, 'Alice', USER) };
+    const disabled = setup({ hits, users, chooserDisabled: 1 });
+
+    disabled.commands.openFurniAreaMenu(1, 1);
+    assert.deepEqual(rowsOf(disabled.state).map(row => row.id), [ 5 ]);
+
+    const unitsOnly = setup({ hits: [ hits[0] ], users, chooserDisabled: 1 });
+
+    assert.equal(unitsOnly.commands.openFurniAreaMenu(1, 1), false, 'no row, no menu');
+
+    const rights = setup({ hits, users, chooserDisabled: 1, controllerLevel: 1 });
+
+    rights.commands.openFurniAreaMenu(1, 1);
+    assert.deepEqual(rowsOf(rights.state).map(row => row.id), [ 9, 5 ]);
 });
 
 await test('whether a row\'s click closes the menu is read as it opens: unset is on', () => {
@@ -189,11 +263,11 @@ await test('zoomed out, the tolerance is the smaller scale\'s', () => {
     assert.equal(tolerances[0].tolerance, 6);
 });
 
-await test('no furni under the click, an object being placed or moved, or the menu switched off: no menu, and an open one stays', () => {
+await test('nothing listable under the click, an object being placed or moved, or the menu switched off: no menu, and an open one stays', () => {
     const chair = object(5, 'chair', { [TYPE_ID]: 1 });
-    const empty = setup({ hits: [ object(9, 'user') ] });
+    const empty = setup({ hits: [ object(9, 'user'), object(0, 'room') ] });
 
-    assert.equal(empty.commands.openFurniAreaMenu(1, 1), false);
+    assert.equal(empty.commands.openFurniAreaMenu(1, 1), false, 'a unit without room user data gives no row');
     assert.equal(empty.state.furniAreaMenu, undefined);
 
     const placing = setup({ hits: [ chair ], selectedObject: { objectId: 1 } });
@@ -218,13 +292,15 @@ await test('a right click that finds nothing still closes the menu that was open
     assert.equal(state.furniAreaMenu, undefined);
 });
 
-await test('a furni that leaves the room drops its row, and the menu closes with the last; opening the chooser closes it', () => {
-    const hits = [ object(5, 'chair', { [TYPE_ID]: 1 }), object(5, 'shelf', { [TYPE_ID]: 3 }) ];
-    const { commands, state } = setup({ hits });
+await test('an object that leaves the room drops its row, and the menu closes with the last; opening the chooser closes it', () => {
+    const hits = [ object(5, 'chair', { [TYPE_ID]: 1 }), object(5, 'shelf', { [TYPE_ID]: 3 }), object(5, 'user', { [FIGURE]: 'hd-180-1' }) ];
+    const { commands, state } = setup({ hits, users: { 5: user(5, 'Alice', USER) } });
 
     commands.openFurniAreaMenu(1, 1);
+    assert.equal(state.furniAreaMenu.rows.length, 3);
+
     commands.removeFurniAreaMenuRow(5, UNIT);
-    assert.equal(state.furniAreaMenu.rows.length, 2, 'another category\'s object of the same id is not the row');
+    assert.deepEqual(rowsOf(state).map(row => row.category), [ FLOOR, WALL ], 'another category\'s object of the same id is not the row');
 
     commands.removeFurniAreaMenuRow(5, FLOOR);
     assert.deepEqual(rowsOf(state).map(row => row.category), [ WALL ]);

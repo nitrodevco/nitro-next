@@ -245,6 +245,7 @@ export * from './Marketplace/GetPrivateMarketplaceOffersReceivedComposer';
 export * from './Marketplace/GetPrivateMarketplaceOffersSentComposer';
 export * from './Marketplace/MakeOfferComposer';
 export * from './Marketplace/MakePrivateMarketplaceOfferComposer';
+export * from './Marketplace/RecallAllPrivateMarketplaceOffersComposer';
 export * from './Marketplace/RedeemMarketplaceOfferCreditsComposer';
 export * from './Moderator/CloseIssueDefaultActionComposer';
 export * from './Moderator/CloseIssuesComposer';

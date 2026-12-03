@@ -15,10 +15,12 @@
  * Build 116's `MarketPlaceLogic` also holds the private offer list (`_latestOffers2`, an
  * `UnknownClass_7924a9`): whether its window is up in a private page (`unk_34fdd3`), which list it
  * shows (`_direction`), the offers of the last list (`_offers`, `undefined` while one is asked for),
- * whether the asking failed (`unk_45d8da`) and the offers whose buy or take back is waiting for its
- * answer (`obf_Y2o`; their timers, and the list's, are `catalogMarketplaceCommands`'). Each change
- * that would have the list `render()` again counts `marketplacePrivateRenderSerial`: a row's button
- * a confirmation was opened from is gone once it moves on. Only those commands write this part.
+ * whether the asking failed (`unk_45d8da`) and the requests waiting for their answer (`obf_Y2o`; their
+ * timers, and the list's, are `catalogMarketplaceCommands`'). Build 128's list adds the search it
+ * filters by (`_query`) and the price order its window's `price_sort` picks, and its requests include
+ * the recall of every sent offer. Each change that would have the list `render()` again counts
+ * `marketplacePrivateRenderSerial`: a row's button a confirmation was opened from is gone once it
+ * moves on. Only those commands write this part.
  *
  * Flash's logic lives as long as the catalogue component and survives a republished catalogue
  * (`HabboCatalog.reset` leaves it alone), so `resetCatalog` does not reset this slice.
@@ -50,8 +52,20 @@ export interface MarketplaceConfirmation {
     privateListSerial?: number;
 }
 
-/** The private list's state the commands change together. */
-type MarketplacePrivateList = Pick<State, 'marketplacePrivateOpen' | 'marketplacePrivateDirection' | 'marketplacePrivateOffers' | 'marketplacePrivateLoadFailed'>;
+/**
+ * What a private list's request waits for its answer under (`obf_Y2o`'s keys): an offer's buy or take
+ * back by the offer's id, build 128's recall of every sent offer by `'all'`.
+ */
+export type PrivateMarketplacePendingKey = number | 'all';
+
+/** One of `obf_Y2o`'s entries without its timer: the request, and the list it was sent from. */
+export interface PrivateMarketplacePending {
+    key: PrivateMarketplacePendingKey;
+    direction: PrivateMarketplaceDirection;
+}
+
+/** The private list's state whose change `render()`s it: the commands change it together. */
+type MarketplacePrivateList = Pick<State, 'marketplacePrivateOpen' | 'marketplacePrivateDirection' | 'marketplacePrivateOffers' | 'marketplacePrivateLoadFailed' | 'marketplacePrivatePending' | 'marketplacePrivateQuery' | 'marketplacePrivateSort'>;
 
 type State = {
     marketplaceOffers: MarketplaceOfferData[] | undefined;
@@ -72,7 +86,11 @@ type State = {
     marketplacePrivateDirection: PrivateMarketplaceDirection;
     marketplacePrivateOffers: readonly IPrivateMarketplaceOffer[] | undefined;
     marketplacePrivateLoadFailed: boolean;
-    marketplacePrivatePending: readonly number[];
+    marketplacePrivatePending: readonly PrivateMarketplacePending[];
+    /** `_query`: the search, trimmed and in lower case; `''` lists every offer. */
+    marketplacePrivateQuery: string;
+    /** `price_sort.selection`: 0 its "Sort by:" entry, unsorted; 1 the dearest first, 2 the cheapest. */
+    marketplacePrivateSort: number;
     marketplacePrivateRenderSerial: number;
 };
 
@@ -95,7 +113,8 @@ type Actions = {
     setMarketplaceConfirmation: (confirmation: MarketplaceConfirmation | undefined) => void;
     /** A change to the private list that `render()`s it: the serial counts on. */
     setMarketplacePrivateList: (update: Partial<MarketplacePrivateList>) => void;
-    setMarketplacePrivatePending: (pending: readonly number[]) => void;
+    /** A request waited for or let go, which renders nothing in Flash (the button is disabled in place). */
+    setMarketplacePrivatePending: (pending: readonly PrivateMarketplacePending[]) => void;
 };
 
 export const CatalogMarketplaceSliceInitialState: State = {
@@ -118,6 +137,8 @@ export const CatalogMarketplaceSliceInitialState: State = {
     marketplacePrivateOffers: undefined,
     marketplacePrivateLoadFailed: false,
     marketplacePrivatePending: [],
+    marketplacePrivateQuery: '',
+    marketplacePrivateSort: 0,
     marketplacePrivateRenderSerial: 0,
 };
 

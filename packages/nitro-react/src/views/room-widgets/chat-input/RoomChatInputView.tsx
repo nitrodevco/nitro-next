@@ -5,7 +5,6 @@ import { IChatStyle } from '#base/chat';
 import { openClientLink, openHabbiconHub, resetUnseenHabbicons, runClientModuleChatCommand, runRoomChatCommand, runWiredChatCommand, sayChat, sendChatTyping, setChatFontSizeMode, setPreferredChatStyle, shoutChat, trackEventLogOncePerSession, triggerHabbicon, whisperChat, withSelectedAvatarName } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { HabbiconsStore, useHabbiconsStore } from '#base/context/habbicons';
-import { getUnseenItemCount, UnseenItemCategory, useInventoryStore } from '#base/context/inventory';
 import { useRoom, useRoomIsSpectating, useRoomStore } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnHasClub, useOwnIsAmbassador, useUserStore } from '#base/context/user';
@@ -152,7 +151,8 @@ export const RoomChatInputView = () => {
     const selectedAvatarName = useRoomStore(x => x.usersByRoomObjectId[selectedAvatarId]?.name ?? '');
     const customStylesEnabled = useConfigBoolean('custom.chat.styles.enabled');
     const habbiconsEnabled = useConfigBoolean('habbicons.enabled');
-    const unseenHabbicons = useInventoryStore(x => getUnseenItemCount(x.unseenItems, UnseenItemCategory.HABBICONS));
+    // `updateHabbiconUnseenCounter`: the controller's own unseen set since build 128.
+    const unseenHabbicons = useHabbiconsStore(x => x.unseenHabbiconIds.length);
     const setIconCollectionId = useHabbiconsStore(resolveHabbiconButtonSetIconCollectionId);
     const hasSetIcon = useHabbiconsStore(x => !!x.outlinedCollectionIcons[setIconCollectionId]);
     const setIconAsset = hasSetIcon ? `habbicon_collection_icon_outlined_${setIconCollectionId}` : undefined;
@@ -337,7 +337,7 @@ export const RoomChatInputView = () => {
         habbiconsGuard.markClosed();
         setHabbiconsAnchor(null);
 
-        if (resetUnseen) resetUnseenHabbicons(send);
+        if (resetUnseen) resetUnseenHabbicons();
     };
 
     /**
@@ -647,7 +647,7 @@ export const RoomChatInputView = () => {
                     }}
                     // `onOpenHubClicked`: `openHabbiconHub`, then `hide()`.
                     onOpenHub={() => {
-                        openHabbiconHub(send);
+                        openHabbiconHub();
                         closeHabbicons(true);
                     }}
                     onClose={() => closeHabbicons(true)}

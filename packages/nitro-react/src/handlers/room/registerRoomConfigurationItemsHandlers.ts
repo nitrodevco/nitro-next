@@ -1,7 +1,7 @@
 import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { ConfigurationItemStatesMessage } from '@nitrodevco/nitro-packets';
 
-import { closeUserChooser, isUserChooserDisabled } from '#base/commands';
+import { closeFurniAreaMenu, closeUserChooser, isUserChooserDisabled } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { getRoom, roomStore } from '#base/context/room';
 
@@ -15,7 +15,8 @@ import { on, subscribeAll } from '../packetSubscriptions';
  * and free furni movements - are mirrored into the store, since a room value does not re-render
  * anything. `ChooserDisabled` stays on the room: the user chooser reads it when it opens or refreshes
  * (`activeRoomHasChooserDisabled`), and an open chooser closes when the room turns it off for a user without
- * rights (WIN63-202610191507 UserChooserWidgetHandler.as:90-96 -> UserChooserWidget.onHideWidget).
+ * rights (WIN63-202610191507 UserChooserWidgetHandler.as:90-96 -> UserChooserWidget.onHideWidget), and so
+ * does the furni area menu, which lists the users too since build 128 (`FurniChooserWidget.unk_a806a4`).
  */
 export const registerRoomConfigurationItemsHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setIsHanditemControlBlocked, setIsFreeFurniMovementsMode } = roomStore.getState();
@@ -31,7 +32,10 @@ export const registerRoomConfigurationItemsHandlers = ({ subscribe }: WebSocketC
             room.setRoomValue(RoomObjectVariableEnum.FreeFurniMovementsMode, data.freeFurniMovementsEnabled ? 1 : 0);
             room.setInvisibleFurni(data.invisibleFurni);
 
-            if (isUserChooserDisabled()) closeUserChooser();
+            if (isUserChooserDisabled()) {
+                closeUserChooser();
+                closeFurniAreaMenu();
+            }
 
             setIsHanditemControlBlocked(data.isHanditemControlBlocked);
             setIsFreeFurniMovementsMode(data.freeFurniMovementsEnabled);

@@ -63,6 +63,12 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   The template engine draws such a child through its clipping ancestor's escape layer
   (`ClipEscapeContext`, the frame's own in `FrameContentClip`); `ContentArea` still crops at the
   frame's rectangle.
+- **A dialog goes beside the window that raises it, not in its template.** A `ModalDialog` (or any
+  frame) handed to a template binding's `children` is drawn through that template's render layers:
+  inside the window's clip and under the modal backdrop, so it shows nothing and logs nothing.
+  Mount it next to the window's view and read what it shows from the store, as
+  `InventoryPetHolidayConfirmView` is mounted in `InventoryComponent`. Flash's dialogs belong to
+  their controller and usually outlive the window anyway.
 
 ## Reference material
 

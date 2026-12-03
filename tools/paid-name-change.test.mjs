@@ -1,10 +1,16 @@
 /**
- * The paid name change of Habbo's build 116 (`UnknownClass_865deb`): its five packets on the wire
- * (the port's headers 7730 to 7732, the same id both ways), why a change is blocked, the price, when
- * a checked name is free, what the window enables and what a failure says (`utils/paidNameChange.ts`),
- * and the controller's life over the real slice and commands - the window opening on the user's
- * name, a check and the one answer it takes, the change with its confirmation and result, the
- * release with its confirmation and the list that ends it, and what closing the window keeps.
+ * The paid name change of Habbo's build 128 (`_unmatched/UnknownClass_b2d590`): its five packets on
+ * the wire, unchanged from build 116 (the port's headers 7730 to 7732, the same id both ways), and
+ * the controller's life over the real slice and commands (`paidNameChangeCommands`) - the window
+ * opening empty on the name form and watching the user store until it closes, a check refused while
+ * a change is blocked and the one answer it takes (a reserved name or the own name in other case
+ * available, a change not allowed never), the change with its one confirmation, checked again on its
+ * OK, and its result, the release by id with its confirmation and the list that ends it, and what
+ * closing keeps.
+ *
+ * What a change requires and when an answer makes a name available are
+ * `packages/nitro-react/test/paidNameChange.test.ts`'s; "Currently <name>" over the field is the
+ * view's (`PaidNameChangeView`).
  *
  * Runs the real modules with the stores, the dialogs and the packets stubbed.
  */
@@ -83,82 +89,59 @@ await test('a release sends the reserved name\'s id, a change the name', () => {
 
 const utils = load('nitro-react/src/utils/paidNameChange');
 
-/** Build 116's English for every key, but for the two the hotel has here. */
-const TEXTS = { 'purse.coins': 'Credits', 'tooltip.diamonds': 'Diamonds' };
-const localize = (key, fallback) => TEXTS[key] ?? fallback;
+/**
+ * The hotel's texts: its own for the own name, the parameter filled, and the catalogue's name for
+ * diamonds; one that comes back as its own placeholder, for which build 128's English shows, as it
+ * does for every key the hotel lacks.
+ */
+const TEXTS = {
+    'hotel_merge.name_change.current': 'You are already called %name%.',
+    'tooltip.diamonds': 'diamonds',
+    'achievements.activitypoint.5': '${achievements.activitypoint.5}',
+};
 
+/** `getLocalizationValue`: the hotel's text for the key, else the fallback, its parameters filled. */
+const translate = (key, fallback, parameters = {}) => (TEXTS[key] ?? fallback).replace(/%(\w+)%/g, (match, parameter) => parameters[parameter] ?? match);
+
+/** 50 credits and 10 diamonds, three reserved names at most, no cooldown. */
 const OFFER = { cooldownDays: 0, reservedNamesLimit: 3, credits: 50, activityPoints: 10, activityPointType: 5, banned: false };
+const BOB = { id: 11, name: 'Bob' };
+const CARL = { id: 12, name: 'Carl' };
+const DAVE = { id: 13, name: 'Dave' };
 
-await test('a change is blocked by the first that applies: no offer, banned, a cooldown, no club, the reserved names limit', () => {
-    const reason = (offer, hasClub = true, reserved = 0) => utils.paidNameChangeBlockReason(offer, hasClub, reserved, localize);
+const CHECKING = 'Checking username…';
+const AVAILABLE = name => `Habbo name ${name} is free, so you can get it.`;
+const IN_USE = 'Sorry, the name you picked is already in use.';
+const NOT_ALLOWED = 'The hotel does not allow a username change on this account.';
+const WENT_WRONG = 'Something went wrong when changing your name. Please try again later. You didn\'t lose any credits or diamonds.';
+const PROCESSING = 'Processing purchase';
+const TITLE = 'Change your name';
 
-    assert.equal(reason(null, false), 'Username changes are unavailable.');
-    assert.equal(reason({ ...OFFER, banned: true, cooldownDays: 4 }, false, 9), 'Your account cannot change its username.');
-    assert.equal(reason({ ...OFFER, cooldownDays: 4 }, false, 9), 'You can change your username in 4 day(s).');
-    assert.equal(reason(OFFER, false, 9), 'You need Habbo Club to change your username.');
-    assert.equal(reason(OFFER, true, 3), 'Release a reserved name before changing your username.');
-    assert.equal(reason(OFFER, true, 2), '');
-    // A limit of 0 is none.
-    assert.equal(reason({ ...OFFER, reservedNamesLimit: 0 }, true, 99), '');
-});
-
-await test('the price: credits and activity points by the catalogue\'s name, else diamonds or points, joined, or free', () => {
-    const price = (offer, name = '') => utils.paidNameChangePrice(offer, name, localize);
-
-    assert.equal(price(OFFER, 'Diamonds'), '50 Credits + 10 Diamonds');
-    assert.equal(price({ ...OFFER, credits: 0 }), '10 diamonds');
-    assert.equal(price({ ...OFFER, credits: 0, activityPointType: 0 }), '10 points');
-    assert.equal(price({ ...OFFER, activityPoints: 0 }), '50 Credits');
-    assert.equal(price({ ...OFFER, credits: 0, activityPoints: 0 }), 'Free');
-    assert.equal(price(null), '');
-});
-
-await test('a checked name is free by the server\'s 0, as one of the user\'s reserved names, or as the own name in other case', () => {
-    const reserved = [ { id: 11, name: 'Bob' } ];
-    const free = (resultCode, name) => utils.isPaidNameChangeNameFree(resultCode, name, reserved, 'Alice');
-
-    assert.equal(free(0, 'Carl'), true);
-    assert.equal(free(6, 'Carl'), false);
-    assert.equal(free(6, 'Bob'), true);
-    // A reserved name counts only as it is spelled.
-    assert.equal(free(6, 'BOB'), false);
-    assert.equal(free(6, 'ALICE'), true);
-    assert.equal(free(6, 'Alice'), false);
-});
-
-await test('what refresh enables: nothing while busy, the name and check while unblocked, confirm once checked, release with a name', () => {
-    const controls = (kind, blocked = false, reserved = 0, length = 5) => plain(utils.paidNameChangeControls(kind, blocked, reserved, length, 3));
-
-    assert.deepEqual(controls('idle'), { nameEnabled: true, checked: false, checkEnabled: true, releaseEnabled: false });
-    assert.deepEqual(controls('idle', false, 0, 2), { nameEnabled: true, checked: false, checkEnabled: false, releaseEnabled: false });
-    assert.deepEqual(controls('checked', false, 1), { nameEnabled: true, checked: true, checkEnabled: false, releaseEnabled: true });
-    assert.deepEqual(controls('idle', true, 1), { nameEnabled: false, checked: false, checkEnabled: false, releaseEnabled: true });
-    assert.deepEqual(controls('checked', true, 1), { nameEnabled: false, checked: false, checkEnabled: false, releaseEnabled: true });
-
-    for (const kind of [ 'checking', 'purchasing', 'releasing' ]) assert.deepEqual(controls(kind, false, 1), { nameEnabled: false, checked: false, checkEnabled: false, releaseEnabled: false }, kind);
-});
-
-await test('a failed change: a name in use or reserved is unavailable, anything else failed', () => {
-    assert.equal(utils.paidNameChangeFailureText(3, localize), 'This username is unavailable. Try another.');
-    assert.equal(utils.paidNameChangeFailureText(4, localize), 'This username is unavailable. Try another.');
-
-    for (const result of [ 2, 5, 6, 9 ]) assert.equal(utils.paidNameChangeFailureText(result, localize), 'Your username could not be changed.', String(result));
-});
-
-/** A user store on the real slice, and the commands over it: Alice (7), in Habbo Club, with the window closed. */
-const world = ({ offer = OFFER, clubLevel = 2, reserved = [] } = {}) => {
+/**
+ * A user store on the real slice, and the commands over it: Alice (7), in Habbo Club, with 100
+ * credits and 20 of each activity point, the offer and the reserved names arrived (`reserved: null`
+ * for a list still to come), and the window closed.
+ */
+const world = ({ offer = OFFER, reserved = [], clubLevel = 1, credits = 100, activityPoints = { 0: 20, 5: 20 }, config = {} } = {}) => {
     const slice = load('nitro-react/src/context/user/store/UserPaidNameChangeSlice');
-    const state = { name: 'Alice', userId: 7, clubLevel };
-    const set = update => Object.assign(state, (typeof update === 'function') ? update(state) : update);
+    const listeners = new Set();
+    const state = { name: 'Alice', userId: 7, clubLevel, credits, activityPoints };
+
+    /** zustand's `setState`: the update merged in, then every listener told. */
+    const set = (update) => {
+        Object.assign(state, (typeof update === 'function') ? update(state) : update);
+
+        for (const listener of [ ...listeners ]) listener();
+    };
 
     Object.assign(state, slice.createUserPaidNameChangeSlice(set));
 
     if (offer) state.setPaidNameChangeOffer(offer);
-    state.setReservedNames(reserved);
 
-    const log = { sent: [], confirms: [], closedDialogs: [], front: [] };
+    if (reserved) state.setReservedNames([ ...reserved ]);
+
+    const log = { sent: [], confirms: [], closed: [], front: [] };
     const system = { visibleWindows: {} };
-    const config = { 'activitypoint.name.5': 'tooltip.diamonds' };
     const composer = name => class {
         constructor(params) {
             this.name = name;
@@ -181,6 +164,7 @@ const world = ({ offer = OFFER, clubLevel = 2, reserved = [] } = {}) => {
             configString: key => config[key] ?? '',
             systemStore: {
                 getState: () => ({
+                    localizations: TEXTS,
                     visibleWindows: system.visibleWindows,
                     showWindow: (name) => {
                         system.visibleWindows = { ...system.visibleWindows, [name]: {} };
@@ -193,30 +177,54 @@ const world = ({ offer = OFFER, clubLevel = 2, reserved = [] } = {}) => {
                     },
                     bringWindowToFront: id => log.front.push(id),
                     showConfirm: (title, message, onConfirm, options) => {
-                        log.confirms.push({ title, message, onConfirm, options });
+                        const id = log.confirms.length + 1;
 
-                        return log.confirms.length;
+                        log.confirms.push({ id, title, message, onConfirm, options, up: true });
+
+                        return id;
                     },
-                    closeDialog: id => log.closedDialogs.push(id),
+                    closeDialog: (id) => {
+                        log.closed.push(id);
+                        log.confirms[id - 1].up = false;
+                    },
                 }),
             },
-            translate: localize,
+            translate,
         },
-        '#base/context/user': { PAID_NAME_CHANGE_FRAME_ID: slice.PAID_NAME_CHANGE_FRAME_ID, userStore: { getState: () => state } },
+        '#base/context/user': {
+            getPaidNameChangeRequirements: slice.getPaidNameChangeRequirements,
+            isPaidNameChangeNameAvailable: slice.isPaidNameChangeNameAvailable,
+            PAID_NAME_CHANGE_CHECK_RESULT: slice.PAID_NAME_CHANGE_CHECK_RESULT,
+            PAID_NAME_CHANGE_FRAME_ID: slice.PAID_NAME_CHANGE_FRAME_ID,
+            userStore: {
+                getState: () => state,
+                subscribe: (listener) => {
+                    listeners.add(listener);
+
+                    return () => listeners.delete(listener);
+                },
+            },
+        },
         '#base/utils': utils,
     });
 
-    const send = packet => log.sent.push(packet.params && Object.keys(packet.params).length ? `${packet.name}:${JSON.stringify(packet.params)}` : packet.name);
+    const send = packet => log.sent.push(Object.keys(packet.params).length ? `${packet.name}:${JSON.stringify(packet.params)}` : packet.name);
 
-    /** The confirmation last put up is answered: `ok` runs its ok, then it closes. */
+    /** What the confirmations up say: their title, their message and whether they are modal. */
+    const confirmsUp = () => log.confirms.filter(confirm => confirm.up).map(confirm => [ confirm.title, confirm.message, confirm.options.modal ]);
+
+    /** The confirmation last put up, answered as `SystemDialogsView` answers it: taken down, its OK run on `ok`, then its close. */
     const answer = (ok) => {
         const confirm = log.confirms.at(-1);
+
+        assert.ok(confirm?.up, 'a confirmation is up');
+        confirm.up = false;
 
         if (ok) confirm.onConfirm();
         confirm.options.onClose(ok ? 'WE_OK' : 'WE_CANCEL');
     };
 
-    /** The window opened, a name typed and checked, and the server's answer for it. */
+    /** The window opened (or brought to the front), a name typed and checked, and the server's answer for it. */
     const checked = (name, resultCode = 0) => {
         commands.openPaidNameChange();
         commands.editPaidNameChangeName(name);
@@ -224,167 +232,334 @@ const world = ({ offer = OFFER, clubLevel = 2, reserved = [] } = {}) => {
         commands.onPaidNameChangeNameChecked(resultCode, name.trim());
     };
 
-    return { state, log, system, config, commands, send, answer, checked };
+    return { state, set, listeners, log, system, config, commands, send, confirmsUp, answer, checked };
 };
 
-const AVAILABLE = 'This username is available.';
-const INVALID = 'This username is unavailable. Try another.';
-
-await test('the window opens on the user\'s name, with or without an offer, and comes to the front when it is up', () => {
-    const { state, log, system, commands } = world({ offer: null });
+await test('the window opens empty on the name form, with or without an offer, comes to the front when up, and watches the user store until it closes', () => {
+    const { state, listeners, log, system, commands } = world({ offer: null });
 
     commands.openPaidNameChange();
     assert.ok(system.visibleWindows.paid_name_change);
-    assert.equal(state.paidNameChangeInput, 'Alice');
+    assert.equal(state.paidNameChangeInput, '');
+    assert.equal(state.paidNameChangeReservations, false);
+    assert.equal(listeners.size, 1);
 
+    // Without an offer a change is unavailable: nothing is checked.
     commands.editPaidNameChangeName('Alicia');
+    commands.checkPaidNameChangeName(() => assert.fail('sent'));
+
+    // Up already, it only comes to the front, the field and the face as they were.
+    commands.showPaidNameChangeReservations(true);
     commands.openPaidNameChange();
     assert.deepEqual(log.front, [ 'paid_name_change' ]);
     assert.equal(state.paidNameChangeInput, 'Alicia');
+    assert.equal(state.paidNameChangeReservations, true);
+    assert.equal(listeners.size, 1);
 
-    // Without an offer nothing is checked.
-    commands.checkPaidNameChangeName(() => assert.fail('sent'));
+    commands.closePaidNameChange();
+    assert.ok(!system.visibleWindows.paid_name_change);
+    assert.equal(state.paidNameChangeReservations, false);
+    assert.equal(listeners.size, 0);
+
+    // The next opening starts empty again.
+    commands.openPaidNameChange();
+    assert.equal(state.paidNameChangeInput, '');
+    assert.equal(listeners.size, 1);
 });
 
-await test('a check: refused while blocked or short, the own name only says so, else the trimmed name is asked about', () => {
-    const blocked = world({ clubLevel: 0 });
+await test('a check is refused while the store blocks a change - no offer, banned, the reserved names to come, a cooldown, no club, the price unpaid, the slots full - and asked once nothing does', () => {
+    const blocked = {
+        'no offer': { offer: null },
+        banned: { offer: { ...OFFER, banned: true } },
+        'the reserved names to come': { reserved: null },
+        'a cooldown': { offer: { ...OFFER, cooldownDays: 2 } },
+        'no club': { clubLevel: 0 },
+        'the credits short': { credits: 49 },
+        'the diamonds short': { activityPoints: { 0: 99, 5: 9 } },
+        'the slots full': { reserved: [ BOB, CARL, DAVE ] },
+    };
 
-    blocked.commands.openPaidNameChange();
-    blocked.commands.editPaidNameChangeName('Bobby');
-    blocked.commands.checkPaidNameChangeName(blocked.send);
-    assert.deepEqual(blocked.log.sent, []);
+    for (const [ why, options ] of Object.entries(blocked)) {
+        const { state, log, commands, send } = world(options);
 
+        commands.openPaidNameChange();
+        commands.editPaidNameChangeName('Bobby');
+        commands.checkPaidNameChangeName(send);
+        assert.deepEqual(log.sent, [], why);
+        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, why);
+    }
+
+    // VIP is club, the purse exactly the price, one slot left.
+    const { state, log, commands, send } = world({ clubLevel: 2, credits: 50, activityPoints: { 5: 10 }, reserved: [ BOB, CARL ] });
+
+    commands.openPaidNameChange();
+    commands.editPaidNameChangeName('Bobby');
+    commands.checkPaidNameChangeName(send);
+    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bobby' });
+});
+
+await test('a check: the trimmed name, at least register.name.min_length long, asked about once; the own name exactly only says so', () => {
     const { state, log, config, commands, send } = world();
 
     commands.openPaidNameChange();
-    commands.checkPaidNameChangeName(send);
-    assert.equal(state.paidNameChangeMessage, 'This is your current username.');
-    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
-
     commands.editPaidNameChangeName(' Bo ');
     commands.checkPaidNameChangeName(send);
-    // `register.name.min_length` lowers the limit.
+    assert.deepEqual(log.sent, []);
+
     config['register.name.min_length'] = 2;
     commands.checkPaidNameChangeName(send);
     assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bo"}' ]);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bo' });
+    assert.equal(state.paidNameChangeMessage, CHECKING);
 
-    commands.editPaidNameChangeName('  Bobby ');
-    assert.equal(state.paidNameChangeState.kind, 'checking', 'typing while a check is out does not drop it');
-    assert.equal(state.paidNameChangeMessage, '');
+    // Nothing else is asked while it is out.
+    commands.checkPaidNameChangeName(send);
+    assert.equal(log.sent.length, 1);
+
+    const own = world();
+
+    own.commands.openPaidNameChange();
+    own.commands.editPaidNameChangeName(' Alice ');
+    own.commands.checkPaidNameChangeName(own.send);
+    assert.deepEqual(own.log.sent, []);
+    assert.deepEqual(plain(own.state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(own.state.paidNameChangeMessage, 'You are already called Alice.');
+
+    // In other case it is a name like any other.
+    own.commands.editPaidNameChangeName('alice');
+    assert.equal(own.state.paidNameChangeMessage, '');
+    own.commands.checkPaidNameChangeName(own.send);
+    assert.deepEqual(own.log.sent, [ 'CheckUserName:{"name":"alice"}' ]);
 });
 
-await test('only the answer for the name being checked counts, case aside, and takes its spelling', () => {
+await test('only the answer for the name being checked counts, case aside: a free name goes into the field in its spelling and is checked', () => {
     const { state, log, commands, send } = world();
 
     commands.openPaidNameChange();
     commands.editPaidNameChangeName('  Bobby ');
     commands.checkPaidNameChangeName(send);
-    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
-    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bobby' });
-    assert.equal(state.paidNameChangeMessage, 'Checking username…');
 
-    // Nothing else is asked while it is out, and another name's answer is not this one.
-    commands.checkPaidNameChangeName(send);
     commands.onPaidNameChangeNameChecked(0, 'Carl');
-    assert.equal(log.sent.length, 1);
-    assert.equal(state.paidNameChangeState.kind, 'checking');
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bobby' });
+    assert.equal(state.paidNameChangeMessage, CHECKING);
 
     commands.onPaidNameChangeNameChecked(0, 'BOBBY');
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'BOBBY' });
     assert.equal(state.paidNameChangeInput, 'BOBBY');
-    assert.equal(state.paidNameChangeMessage, AVAILABLE);
+    assert.equal(state.paidNameChangeMessage, AVAILABLE('BOBBY'));
 
     // A second answer finds nothing being checked.
-    commands.onPaidNameChangeNameChecked(6, 'BOBBY');
-    assert.equal(state.paidNameChangeState.kind, 'checked');
+    commands.onPaidNameChangeNameChecked(5, 'BOBBY');
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'BOBBY' });
 
-    // Editing the field drops the check and the message.
+    // Typing drops the check and the message.
     commands.editPaidNameChangeName('BOBBYS');
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
     assert.equal(state.paidNameChangeMessage, '');
+    assert.equal(log.sent.length, 1);
 });
 
-await test('a name the server refuses is unavailable, the field kept; one answered after the window closed is not checked', () => {
-    const { state, system, commands } = world({ reserved: [ { id: 11, name: 'Bob' } ] });
+await test('a name in use or not a name is the user\'s to take as one of their reserved names or their own in other case; a change not allowed never is', () => {
+    const { state, commands, checked } = world({ reserved: [ BOB ] });
+
+    checked('Bob', 5);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bob' });
+    assert.equal(state.paidNameChangeMessage, AVAILABLE('Bob'));
+
+    checked('ALICE', 4);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'ALICE' });
+
+    for (const name of [ 'Bob', 'ALICE', 'Zed' ]) {
+        checked(name, 6);
+        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, name);
+        assert.equal(state.paidNameChangeInput, name, name);
+        assert.equal(state.paidNameChangeMessage, NOT_ALLOWED, name);
+    }
+
+    // Refused, the name can be checked again.
+    commands.checkPaidNameChangeName(() => {});
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Zed' });
+});
+
+await test('a refused name says why, the field kept: too short or a bad format, too long, not a name, in use, not allowed, anything else', () => {
+    const { state, checked } = world();
+    const texts = {
+        1: 'Sorry, the name you picked is too short.',
+        2: 'Sorry, the name you picked is too short.',
+        3: 'Sorry, the name you picked is too long.',
+        4: 'Sorry, the name you picked cannot be used.',
+        5: IN_USE,
+        6: NOT_ALLOWED,
+        7: 'We\'re currently having technical problems verifying new Habbo names. Please try again in a few minutes!',
+    };
+
+    for (const [ resultCode, text ] of Object.entries(texts)) {
+        checked('Zed', Number(resultCode));
+        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, resultCode);
+        assert.equal(state.paidNameChangeInput, 'Zed', resultCode);
+        assert.equal(state.paidNameChangeMessage, text, resultCode);
+    }
+});
+
+await test('an answer after the window closed is not the window\'s: the check went with it', () => {
+    const { state, commands, send } = world();
 
     commands.openPaidNameChange();
-    commands.editPaidNameChangeName('Zed');
-    commands.checkPaidNameChangeName(() => {});
-    commands.onPaidNameChangeNameChecked(6, 'zed');
-    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
-    assert.equal(state.paidNameChangeInput, 'Zed');
-    assert.equal(state.paidNameChangeMessage, INVALID);
-
-    // One of the user's reserved names is theirs to take back, whatever the server said.
-    commands.editPaidNameChangeName('bob');
-    commands.checkPaidNameChangeName(() => {});
-    commands.onPaidNameChangeNameChecked(6, 'Bob');
-    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bob' });
-
-    commands.editPaidNameChangeName('ALICE');
-    commands.checkPaidNameChangeName(() => {});
+    commands.editPaidNameChangeName('Bobby');
+    commands.checkPaidNameChangeName(send);
     commands.closePaidNameChange();
-    assert.ok(!system.visibleWindows.paid_name_change);
-    commands.onPaidNameChangeNameChecked(6, 'alice');
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
-    assert.equal(state.paidNameChangeInput, 'ALICE', 'the closed window\'s field keeps its spelling');
-    assert.equal(state.paidNameChangeMessage, AVAILABLE);
+    assert.equal(state.paidNameChangeMessage, '');
+
+    commands.onPaidNameChangeNameChecked(0, 'bobby');
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(state.paidNameChangeInput, 'Bobby');
+    assert.equal(state.paidNameChangeMessage, '');
+
+    commands.openPaidNameChange();
+    assert.equal(state.paidNameChangeInput, '');
+    assert.equal(state.paidNameChangeMessage, '');
 });
 
-await test('a change: the checked name with its price confirmed, one confirmation at a time, sent on its OK', () => {
-    const { state, log, commands, send, answer, checked } = world();
+await test('the store changing under the open window: a change blocked drops a check under way or done with its message, and the confirmation of a checked name', () => {
+    const { state, set, log, commands, send, confirmsUp, checked } = world();
+
+    // The offer comes again with a cooldown while a check is out; its answer finds nothing being checked.
+    commands.openPaidNameChange();
+    commands.editPaidNameChangeName('Bobby');
+    commands.checkPaidNameChangeName(send);
+    state.setPaidNameChangeOffer({ ...OFFER, cooldownDays: 3 });
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(state.paidNameChangeMessage, '');
+
+    commands.onPaidNameChangeNameChecked(0, 'Bobby');
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+
+    // The club ends while a checked name's confirmation is up.
+    state.setPaidNameChangeOffer(OFFER);
+    checked('Bobby');
+    commands.confirmPaidNameChange(send);
+    set({ clubLevel: 0 });
+    assert.deepEqual(log.closed, [ 1 ]);
+    assert.deepEqual(confirmsUp(), []);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(state.paidNameChangeMessage, '');
+
+    // What leaves a change unblocked leaves a check alone.
+    set({ clubLevel: 1 });
+    checked('Bobby');
+    set({ credits: 60 });
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
+    assert.equal(state.paidNameChangeMessage, AVAILABLE('Bobby'));
+});
+
+await test('with the reserved names showing, a change blocked keeps a release\'s confirmation up', () => {
+    const { state, set, log, commands, send, answer, checked } = world({ reserved: [ BOB, CARL ] });
+
+    checked('Bobby');
+    commands.showPaidNameChangeReservations(true);
+    commands.releaseReservedName(send, CARL.id);
+    set({ credits: 0 });
+    assert.deepEqual(log.closed, []);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+
+    answer(true);
+    assert.deepEqual(log.sent.slice(1), [ 'ReleaseReservedName:{"reservedNameId":12}' ]);
+});
+
+await test('a change: the checked name confirmed with its price, one confirmation at a time; cancelled nothing is sent, OK sends it', () => {
+    const { state, log, commands, send, confirmsUp, answer, checked } = world({ reserved: [ BOB ], config: { 'activitypoint.name.5': 'tooltip.diamonds' } });
 
     checked('Bobby');
     commands.confirmPaidNameChange(send);
     commands.confirmPaidNameChange(send);
-    assert.deepEqual(log.confirms.map(confirm => [ confirm.title, confirm.message, confirm.options.modal ]), [ [ 'Change username', 'Change your username to Bobby for 50 Credits + 10 Diamonds?', true ] ]);
+    assert.deepEqual(confirmsUp(), [ [ TITLE, 'Are you sure you want to change your name?\nYour new name will be: Bobby\nPrice: 50 Credits + 10 diamonds', true ] ]);
 
     answer(false);
     assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
-    assert.equal(state.paidNameChangeState.kind, 'checked');
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
 
     commands.confirmPaidNameChange(send);
     answer(true);
     assert.deepEqual(log.sent.slice(1), [ 'PurchaseNameChange:{"name":"Bobby"}' ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'purchasing' });
-    assert.equal(state.paidNameChangeMessage, 'Changing username…');
+    assert.equal(state.paidNameChangeMessage, PROCESSING);
 
-    // Nothing is checked or confirmed while it is out.
+    // Nothing is checked, confirmed or released while it is out.
     commands.checkPaidNameChangeName(send);
     commands.confirmPaidNameChange(send);
+    commands.releaseReservedName(send, BOB.id);
     assert.equal(log.sent.length, 2);
     assert.equal(log.confirms.length, 2);
 });
 
-await test('a check dropped while its confirmation is up sends nothing on OK', () => {
-    const { log, commands, send, answer, checked } = world();
+await test('the price confirmed: the credits and the activity points by the catalogue\'s name, else Diamonds for type 5 or points, joined, or free', () => {
+    const priceOf = (offer, config = {}) => {
+        const { log, commands, send, checked } = world({ offer, config });
 
-    checked('Bobby');
-    commands.confirmPaidNameChange(send);
-    commands.editPaidNameChangeName('Bobb');
-    answer(true);
-    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
-});
-
-await test('a success closes the window and asks for the user object and the own profile; a failure says why', () => {
-    const { state, log, system, commands, send, answer, checked } = world();
-
-    for (const [ result, message ] of [ [ 3, INVALID ], [ 4, INVALID ], [ 5, 'Your username could not be changed.' ], [ 9, 'Your username could not be changed.' ] ]) {
         checked('Bobby');
         commands.confirmPaidNameChange(send);
-        answer(true);
-        commands.onPaidNameChangeResult(send, result);
-        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, String(result));
-        assert.equal(state.paidNameChangeMessage, message, String(result));
-        assert.ok(system.visibleWindows.paid_name_change);
-    }
+
+        return log.confirms[0].message.split('\n')[2];
+    };
+
+    assert.equal(priceOf(OFFER, { 'activitypoint.name.5': 'tooltip.diamonds' }), 'Price: 50 Credits + 10 diamonds');
+    assert.equal(priceOf(OFFER), 'Price: 50 Credits + 10 Diamonds');
+    assert.equal(priceOf({ ...OFFER, credits: 0, activityPointType: 0 }), 'Price: 10 points');
+    assert.equal(priceOf({ ...OFFER, activityPoints: 0 }), 'Price: 50 Credits');
+    assert.equal(priceOf({ ...OFFER, credits: 0, activityPoints: 0 }), 'Price: Free!');
+});
+
+await test('the OK sends the change only for the same check of the same name, at the same price', () => {
+    // The check dropped while the confirmation is up.
+    const dropped = world();
+
+    dropped.checked('Bobby');
+    dropped.commands.confirmPaidNameChange(dropped.send);
+    dropped.commands.editPaidNameChangeName('Bobb');
+    dropped.answer(true);
+    assert.deepEqual(dropped.log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+
+    // Another name checked meanwhile: its confirmation waits for this one, whose OK sends nothing.
+    const other = world();
+
+    other.checked('Bobby');
+    other.commands.confirmPaidNameChange(other.send);
+    other.checked('Carl');
+    other.commands.confirmPaidNameChange(other.send);
+    assert.equal(other.log.confirms.length, 1);
+
+    other.answer(true);
+    assert.deepEqual(other.log.sent, [ 'CheckUserName:{"name":"Bobby"}', 'CheckUserName:{"name":"Carl"}' ]);
+    assert.deepEqual(plain(other.state.paidNameChangeState), { kind: 'checked', name: 'Carl' });
+
+    other.commands.confirmPaidNameChange(other.send);
+    other.answer(true);
+    assert.deepEqual(other.log.sent.slice(2), [ 'PurchaseNameChange:{"name":"Carl"}' ]);
+
+    // The price changed meanwhile, still paid for.
+    const repriced = world();
+
+    repriced.checked('Bobby');
+    repriced.commands.confirmPaidNameChange(repriced.send);
+    repriced.state.setPaidNameChangeOffer({ ...OFFER, credits: 60 });
+    repriced.answer(true);
+    assert.deepEqual(repriced.log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(plain(repriced.state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
+});
+
+await test('a success closes the window and asks for the user object and the own profile', () => {
+    const { state, listeners, log, system, commands, send, answer, checked } = world();
 
     checked('Bobby');
     commands.confirmPaidNameChange(send);
     answer(true);
     log.sent.length = 0;
+
     commands.onPaidNameChangeResult(send, 1);
     assert.ok(!system.visibleWindows.paid_name_change);
+    assert.equal(listeners.size, 0);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
     assert.equal(state.paidNameChangeMessage, '');
     assert.deepEqual(log.sent, [ 'InfoRetrieve', 'GetExtendedProfile:{"userId":7,"openProfile":false}' ]);
@@ -394,73 +569,115 @@ await test('a success closes the window and asks for the user object and the own
     assert.equal(log.sent.length, 2);
 });
 
-await test('closing takes the confirmation and a check with it, keeps the message, and still hears a change under way', () => {
+await test('a failed change says why in the open window: a name in use or reserved is taken, anything else went wrong', () => {
+    const { state, system, commands, send, answer, checked } = world();
+
+    for (const [ result, message ] of [ [ 3, IN_USE ], [ 4, IN_USE ], [ 2, WENT_WRONG ], [ 5, WENT_WRONG ], [ 6, WENT_WRONG ], [ 9, WENT_WRONG ] ]) {
+        checked('Bobby');
+        commands.confirmPaidNameChange(send);
+        answer(true);
+        commands.onPaidNameChangeResult(send, result);
+        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, String(result));
+        assert.equal(state.paidNameChangeMessage, message, String(result));
+        assert.equal(state.paidNameChangeInput, 'Bobby', String(result));
+        assert.ok(system.visibleWindows.paid_name_change, String(result));
+    }
+});
+
+await test('closing takes the confirmation, the check and the message with it; a change under way is still answered, its message kept for the next opening', () => {
     const { state, log, system, commands, send, answer, checked } = world();
 
     checked('Bobby');
     commands.confirmPaidNameChange(send);
+    commands.showPaidNameChangeReservations(true);
     commands.closePaidNameChange();
-    assert.deepEqual(log.closedDialogs, [ 1 ]);
+    assert.deepEqual(log.closed, [ 1 ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
-    assert.equal(state.paidNameChangeMessage, AVAILABLE);
+    assert.equal(state.paidNameChangeMessage, '');
+    assert.equal(state.paidNameChangeReservations, false);
 
-    // The next opening starts on the user's name again, under the message the last one left.
-    commands.openPaidNameChange();
-    assert.equal(state.paidNameChangeInput, 'Alice');
-    assert.equal(state.paidNameChangeMessage, AVAILABLE);
-
-    commands.editPaidNameChangeName('Bobby');
-    commands.checkPaidNameChangeName(send);
-    commands.onPaidNameChangeNameChecked(0, 'Bobby');
+    checked('Bobby');
     commands.confirmPaidNameChange(send);
     answer(true);
     commands.closePaidNameChange();
-    assert.deepEqual(log.closedDialogs, [ 1 ], 'no confirmation up to close');
+    assert.deepEqual(log.closed, [ 1 ], 'no confirmation up to close');
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'purchasing' });
+    assert.equal(state.paidNameChangeMessage, PROCESSING);
 
-    commands.onPaidNameChangeResult(send, 1);
+    commands.onPaidNameChangeResult(send, 3);
+    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(state.paidNameChangeMessage, IN_USE);
     assert.ok(!system.visibleWindows.paid_name_change);
+
+    commands.openPaidNameChange();
+    assert.equal(state.paidNameChangeInput, '');
+    assert.equal(state.paidNameChangeMessage, IN_USE);
+
+    // Closed during a change that succeeds, the window is asked to close again and the user object and profile are asked for.
+    checked('Bobby');
+    commands.confirmPaidNameChange(send);
+    answer(true);
+    commands.closePaidNameChange();
+    commands.onPaidNameChangeResult(send, 1);
+    assert.equal(state.paidNameChangeMessage, '');
     assert.deepEqual(log.sent.slice(-2), [ 'InfoRetrieve', 'GetExtendedProfile:{"userId":7,"openProfile":false}' ]);
 });
 
-await test('a release: the reserved name shown, confirmed and sent by its id; the next list ends it', () => {
-    const reserved = [ { id: 11, name: 'Bob' }, { id: 12, name: 'Carl' } ];
-    const { state, log, commands, send, answer } = world({ reserved });
+await test('a release: the reserved name by its id confirmed, sent on OK and over with the next list; nothing else while it is out', () => {
+    const { state, log, commands, send, confirmsUp, answer } = world({ reserved: [ BOB, CARL ] });
 
     commands.openPaidNameChange();
-    // "No reserved names" shown: nothing to release.
-    commands.releaseReservedName(send, undefined);
+    commands.showPaidNameChangeReservations(true);
+    commands.releaseReservedName(send, 99);
     assert.deepEqual(log.confirms, []);
 
-    commands.releaseReservedName(send, state.reservedNames[1]);
-    assert.deepEqual(log.confirms.map(confirm => [ confirm.title, confirm.message ]), [ [ 'Change username', 'Release Carl? Another Habbo will be able to use it.' ] ]);
+    commands.releaseReservedName(send, CARL.id);
+    commands.releaseReservedName(send, BOB.id);
+    assert.deepEqual(confirmsUp(), [ [ TITLE, 'Are you sure you want to free up this name for other Habbos to use?\nCarl', true ] ]);
 
+    answer(false);
+    assert.deepEqual(log.sent, []);
+
+    commands.releaseReservedName(send, CARL.id);
     answer(true);
     assert.deepEqual(log.sent, [ 'ReleaseReservedName:{"reservedNameId":12}' ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'releasing' });
+    assert.equal(state.paidNameChangeMessage, '');
 
-    // Nothing is checked or released while it is out.
     commands.editPaidNameChangeName('Bobby');
     commands.checkPaidNameChangeName(send);
-    commands.releaseReservedName(send, state.reservedNames[0]);
+    commands.releaseReservedName(send, BOB.id);
     assert.equal(log.sent.length, 1);
-    assert.equal(log.confirms.length, 1);
+    assert.equal(log.confirms.length, 2);
 
-    commands.onReservedNames([ { id: 11, name: 'Bob' } ]);
-    assert.deepEqual(plain(state.reservedNames), [ { id: 11, name: 'Bob' } ]);
+    commands.onReservedNames([ BOB ]);
+    assert.deepEqual(plain(state.reservedNames), [ BOB ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' });
+    assert.equal(state.paidNameChangeReservations, true);
 });
 
-await test('a release confirmed for a name the list no longer holds sends nothing; a list leaves a check alone', () => {
-    const { state, log, commands, send, answer, checked } = world({ reserved: [ { id: 11, name: 'Bob' } ] });
+await test('a release confirmed after a new list sends nothing; one that frees a slot lets a change be checked, and a list leaves a check alone', () => {
+    const { state, log, commands, send, answer } = world({ reserved: [ BOB, CARL, DAVE ] });
 
+    // The slots are full: nothing is checked.
     commands.openPaidNameChange();
-    commands.releaseReservedName(send, state.reservedNames[0]);
-    commands.onReservedNames([ { id: 11, name: 'Bob' } ]);
+    commands.editPaidNameChangeName('Bobby');
+    commands.checkPaidNameChangeName(send);
+    assert.deepEqual(log.sent, []);
+
+    // The list came again while the confirmation was up: the name it asked about is not in it.
+    commands.releaseReservedName(send, BOB.id);
+    commands.onReservedNames([ { ...BOB }, { ...CARL }, { ...DAVE } ]);
     answer(true);
     assert.deepEqual(log.sent, []);
 
-    checked('Bobby');
-    commands.onReservedNames([]);
+    commands.releaseReservedName(send, BOB.id);
+    answer(true);
+    commands.onReservedNames([ CARL, DAVE ]);
+    commands.checkPaidNameChangeName(send);
+    assert.deepEqual(log.sent, [ 'ReleaseReservedName:{"reservedNameId":11}', 'CheckUserName:{"name":"Bobby"}' ]);
+
+    commands.onPaidNameChangeNameChecked(0, 'Bobby');
+    commands.onReservedNames([ CARL ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
 });

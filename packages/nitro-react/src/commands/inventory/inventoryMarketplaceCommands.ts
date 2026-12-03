@@ -16,7 +16,7 @@ import { Send } from '#base/context/communication';
 import { getSelectedFurniGroup, INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniGroup, InventoryFurniItem, inventoryStore } from '#base/context/inventory';
 import { configInteger, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
-import { MARKETPLACE_FURNI_TYPE_FLOOR, MARKETPLACE_FURNI_TYPE_WALL, MARKETPLACE_MAKE_OFFER_RESULT_OK, MARKETPLACE_STATS_CATEGORY_FLOOR, MARKETPLACE_STATS_CATEGORY_UNIQUE, MARKETPLACE_STATS_CATEGORY_WALL, MarketplaceItemStats } from '#base/utils';
+import { MARKETPLACE_FURNI_TYPE_FLOOR, MARKETPLACE_FURNI_TYPE_WALL, MARKETPLACE_MAKE_OFFER_RESULT_NOT_TRADEABLE, MARKETPLACE_MAKE_OFFER_RESULT_OK, MARKETPLACE_STATS_CATEGORY_FLOOR, MARKETPLACE_STATS_CATEGORY_UNIQUE, MARKETPLACE_STATS_CATEGORY_WALL, MarketplaceItemStats } from '#base/utils';
 
 /** `MarketplaceModel.DEFAULT_BULK_OFFER_LIMIT`. */
 const DEFAULT_BULK_OFFER_LIMIT = 500;
@@ -211,8 +211,14 @@ export const makeMarketplaceOffer = (send: Send, price: number, amount: number, 
     releaseMarketplaceOfferItems();
 };
 
-/** `endOfferMaking` -> `MarketplaceView.showResult`: `result.title.success` or `.failure`, and `inventory.marketplace.result.<n>`. */
-export const endMarketplaceOfferMaking = (result: number) => showMarketplaceAlert((result === MARKETPLACE_MAKE_OFFER_RESULT_OK) ? 'inventory.marketplace.result.title.success' : 'inventory.marketplace.result.title.failure', `inventory.marketplace.result.${result}`);
+/**
+ * `endOfferMaking` -> `MarketplaceView.showResult`: `result.title.success` or `.failure`, and
+ * `inventory.marketplace.result.<n>` - for result 5, `shop.marketplace.item.not.tradeable` (build 128).
+ */
+export const endMarketplaceOfferMaking = (result: number) => showMarketplaceAlert(
+    (result === MARKETPLACE_MAKE_OFFER_RESULT_OK) ? 'inventory.marketplace.result.title.success' : 'inventory.marketplace.result.title.failure',
+    (result === MARKETPLACE_MAKE_OFFER_RESULT_NOT_TRADEABLE) ? 'shop.marketplace.item.not.tradeable' : `inventory.marketplace.result.${result}`,
+);
 
 /** `setItemStats`: only the stats of the furni the dialog asked about reach it. */
 export const setMarketplaceOfferItemStats = (stats: MarketplaceItemStats) => {
