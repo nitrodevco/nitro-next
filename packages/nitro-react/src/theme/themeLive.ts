@@ -1,9 +1,10 @@
 /**
  * Not Flash's: live reload (Turbo's `docs/plugin-data.md`, "Live reload"). When staff change the look a
  * player draws - their theme's patches, style values, images, fonts, the hotel's texts, or which theme
- * they get - the server sends the Turbo named message `turbo.theme.changed { theme, revision, url }`;
- * the client reads the new look at `url` (`{ theme, variables }`: its theme's merged variables and the
- * hotel's texts address) and draws it over what is open, with no reload and the room session kept:
+ * they get - or the player chooses another theme in the other settings (`themeSession`), the server
+ * sends the Turbo named message `turbo.theme.changed { theme, revision, url }`; the client reads the
+ * new look at `url` (`{ theme, variables }`: its theme's merged variables and the hotel's texts
+ * address) and draws it over what is open, with no reload and the room session kept:
  * the patch files read again (`loadTemplatePatchFiles`, every one when the style values changed), the
  * bitmaps an overlay replaces swapped (`reapplyAssetOverlays`), the fonts and text style overrides set
  * again, the frame overrides read from the variables, the plugins' data windows read again
