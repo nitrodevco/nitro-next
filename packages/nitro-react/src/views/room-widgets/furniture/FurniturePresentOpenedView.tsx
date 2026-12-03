@@ -20,6 +20,8 @@ export interface FurniturePresentOpenedViewProps {
     showKeepInRoom: boolean;
     showPlaceInRoom: boolean;
     showPutInInventory: boolean;
+    /** `close_button`, which build 123's layout adds: shown for builders club furni placed nowhere. */
+    showClose: boolean;
     onKeepInRoom: () => void;
     onPlaceInRoom: () => void;
     onPutInInventory: () => void;
@@ -40,14 +42,15 @@ export interface FurniturePresentOpenedViewProps {
  *   trusted sender) of its height (`updateAvatarImageContainer`).
  *
  * `updateRoomAndInventoryButtons` then shows whichever of `keep_in_room_button`,
- * `place_in_room_button` and `put_in_inventory_button` the widget offers, the `separator` only for an
- * unknown sender and `give_container` only for a known one, and fits the frame to its content
- * (`resizeToFitContent`) once the lists are arranged.
+ * `place_in_room_button` and `put_in_inventory_button` the widget offers, `close_button` (build
+ * 123's layout, build 128's code) where it offers none of them for builders club furni, the
+ * `separator` only for an unknown sender and `give_container` only for a known one, and fits the
+ * frame to its content (`resizeToFitContent`) once the lists are arranged.
  *
  * The head does not open the sender's profile (`onSenderImageClick`): the port has no extended
  * profile to show.
  */
-export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onClose }: FurniturePresentOpenedViewProps) => {
+export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, showClose, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onClose }: FurniturePresentOpenedViewProps) => {
     const t = useTranslation();
     const knownSender = !!senderName.length;
     const head = useAvatarImageTexture((knownSender && senderFigure) ? senderFigure : undefined, AvatarGenderType.Male, { headOnly: true, direction: 2 });
@@ -94,6 +97,7 @@ export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSe
                 keep_in_room_button: { visible: showKeepInRoom, onPointerTap: onKeepInRoom },
                 place_in_room_button: { visible: showPlaceInRoom, onPointerTap: onPlaceInRoom },
                 put_in_inventory_button: { visible: showPutInInventory, onPointerTap: onPutInInventory },
+                close_button: { visible: showClose, onPointerTap: onClose },
                 separator: { visible: !knownSender },
                 give_container: { visible: knownSender },
             }}

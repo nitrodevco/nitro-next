@@ -19,6 +19,9 @@ const SPACES_CLASS_NAMES = [ 'floor', 'landscape', 'wallpaper' ];
 /** `requestSelectedFurniPlacement`: the wallpaper, floor and landscape categories, which never go to the mover. */
 const ROOM_PLANE_CATEGORIES = [ 2, 3, 4 ];
 
+/** Build 128's `e3e`: the product codes of builders club furni. */
+const BUILDERS_CLUB_PRODUCT_PREFIXES = [ 'builders_club', 'loyalty_bc' ];
+
 /**
  * An opened gift - the `showGiftOpenedInterface` half of `PresentFurniWidget`, with what
  * `FurniturePresentWidgetHandler.processEvent` makes of `RSPE_PRESENT_OPENED`:
@@ -37,7 +40,9 @@ const ROOM_PLANE_CATEGORIES = [ 2, 3, 4 ];
  *   `placedInRoom` when an object of that id leaves the room. Keep shows while it is in the room,
  *   place while it is not, put in inventory always - none of the three for a room plane item or
  *   club. While placed it is selected in the room (`selectGiftedObject`): a pet by its user's
- *   `webID`, anything else as floor furni.
+ *   `webID`, anything else as floor furni. Build 128 adds a gift of builders club furni that was
+ *   placed nowhere (`placedItemId <= 0`, a `builders_club` or `loyalty_bc` product code): none
+ *   of the three either, and `close_button` instead.
  * - Keep closes. Place sends the inventory's floor item `-placedItemId` or wall item
  *   `placedItemId` to the room's object mover (`HabboInventory.requestSelectedFurniToMover`, never
  *   for a wallpaper, floor or landscape category), or places the pet as the inventory's pets page
@@ -84,6 +89,9 @@ export const FurniturePresentOpenedWidget = () => {
     const floorFurniData = contents ? floorItems[contents.classId] : undefined;
     const isSpacesItem = !!wallFurniData && SPACES_CLASS_NAMES.includes(wallFurniData.className);
     const isClubItem = contents?.itemType === 'h';
+    // Build 128's `updateRoomAndInventoryButtons`: `placedItemId <= 0 && e3e(productCode)`.
+    const isBuildersClubItem = !!contents && (contents.placedItemId <= 0) && BUILDERS_CLUB_PRODUCT_PREFIXES.some(prefix => contents.productCode.startsWith(prefix));
+    const noRoomButtons = isSpacesItem || isClubItem || isBuildersClubItem;
     const petFigure = (contents && (contents.itemType !== 'i') && !isClubItem && (contents.placedItemType === 'p') && contents.petFigureString.length) ? new PetFigureData(contents.petFigureString) : undefined;
     const petTexture = usePetImageTexture(petFigure && { typeId: petFigure.typeId, paletteId: petFigure.paletteId, color: petFigure.color, direction: 90, customParts: petFigure.customParts, scale: (petFigure.typeId === 15) ? RoomGeometryScaleType.ZoomedOut : RoomGeometryScaleType.ZoomedIn });
     const furniImage = useFurnitureImageTexture((contents && (contents.itemType !== 'i') && !isClubItem && !petFigure) ? floorFurniData?.className : undefined, floorFurniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn, 0);
@@ -208,9 +216,10 @@ export const FurniturePresentOpenedWidget = () => {
             trustedSender={data.trustedSender}
             message={message}
             icon={icon}
-            showKeepInRoom={contents.placedInRoom && !isSpacesItem && !isClubItem}
-            showPlaceInRoom={!contents.placedInRoom && !isSpacesItem && !isClubItem}
-            showPutInInventory={!isSpacesItem && !isClubItem}
+            showKeepInRoom={contents.placedInRoom && !noRoomButtons}
+            showPlaceInRoom={!contents.placedInRoom && !noRoomButtons}
+            showPutInInventory={!noRoomButtons}
+            showClose={isBuildersClubItem}
             onKeepInRoom={onClose}
             onPlaceInRoom={onPlaceInRoom}
             onPutInInventory={onPutInInventory}

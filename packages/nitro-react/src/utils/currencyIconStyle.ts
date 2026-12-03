@@ -18,9 +18,11 @@ export const CURRENCY_TYPE_SILVER = 1000;
  * `1001` emeralds; the seasonal types (101-105) take their icon from the currency the hotel names
  * in `seasonalcurrency.id.<type>`, and anything else from `currencyiconstyle.<size>.<type>`.
  * `SEASONAL_CURRENCY_ICONS` is `createSeasonalCurrencyIconMap()` - `[small, big]` per currency.
+ * Snowflakes' small icon is build 128's 88 (13x13), where the AS3 and build 116 use 27 for both
+ * sizes: the served theme's icon set has 88.
  */
 const SEASONAL_CURRENCY_ICONS: Record<string, [ number, number ]> = {
-    snowflakes: [ 27, 27 ],
+    snowflakes: [ 88, 27 ],
     horseshoes: [ 31, 30 ],
     nuts: [ 39, 38 ],
     stars: [ 45, 44 ],

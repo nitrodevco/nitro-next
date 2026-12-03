@@ -687,6 +687,11 @@ export class LayoutWindow {
      */
     public setSpacing(_spacing: number): void {}
 
+    /** `IItemListWindow.spacing` read back: the gap between a list's items. 0 for any other window. */
+    public getSpacing(): number {
+        return 0;
+    }
+
     /** `IItemListWindow.arrangeListItems`: the list arranged again. Nothing for any other window. */
     public arrangeListItems(): void {}
 }
@@ -1012,6 +1017,11 @@ class ListWindow extends LayoutWindow {
 
         this._spacing = spacing;
         this.arrange();
+    }
+
+    /** `ItemListController.get spacing`. */
+    public override getSpacing(): number {
+        return this._spacing;
     }
 
     /** `ItemListController.arrangeListItems`. */
