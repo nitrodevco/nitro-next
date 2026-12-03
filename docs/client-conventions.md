@@ -270,9 +270,10 @@ counts as a new warning at the verification gate.
 - Config flags (`useConfigBoolean('infostand.motto.change.enabled')`) gate features the way the
   Flash `getBoolean(...)` / `getProperty(...)` calls did, with Flash's key - never a new name
   (`badge.leaderboard.enabled` hid a badge rank Flash shows unconditionally). Flash reads them from
-  the hotel's `external_variables`; this client does not load that file, so every key the hotel
-  sets and the port reads goes into `public/config/nitro-config.json` with the hotel's value
-  (Nitro Studio's `gamedata/ExternalVariables.json`). A missing one is silently Flash's default
+  the hotel's `external_variables`, which the development page loads as its whole config
+  (`index.html`'s `nitro.config.url`, `https://nitrodev.co/gamedata/external_variables/0`);
+  `public/config/nitro-config.json` carries every key the hotel sets and the port reads, with the
+  hotel's value. A key missing from both is silently Flash's default
   (`wired.menu.enabled` kept the wired menu off in the user's own room). Read a flag with
   `useConfigBoolean` (`configBoolean` outside React), never `=== true`, which reads a hotel's `"1"`
   or `"true"` as off; like `getBoolean` it is false for an unset key unless given a `fallback`.

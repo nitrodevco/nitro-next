@@ -18,8 +18,9 @@ node scripts/build-asset-bundles.ts nitro-layouts fonts        # or just these
 | `loading-screen` | loose | `assets/loading-screen` - the loading screen's frame and photos, loaded by name before anything else and unloaded (`unloadAssetBundle`) once the client replaces the screen |
 | `sounds` | loose | the `.mp3` sounds under `assets/sounds`, loaded by name the first time one plays |
 
-The window templates are Nitro Studio's (see [Nitro Studio](nitro-studio.md)), one bundle per Flash
-library, named after it and loaded from `asset.bundles.templates` with `%libname%` the library
+The window templates are built in turbo-admin from a client release and served from
+images.nitrodev.co, one bundle per Flash library, named after it and loaded from
+`asset.bundles.templates` with `%libname%` the library
 (`loadTemplateBundle`). Each holds `templates.json` - the library's `<layout>`s converted by the
 theme's `layoutToTemplate`, keyed `<library>/<asset>` (`habbo-toolbar-com/purse_xml`) - and every
 bitmap of the library, including those no layout names, named `<library>-<asset>`: the art views

@@ -4,9 +4,10 @@ A window or widget draws the Flash layout its controller builds, as data: `Templ
 `src/theme`) loads the template with `useTemplate`, and the theme's `TemplateView` draws each
 element as the theme component for its type, at the rect the layout gives it. A template's id is
 `<library>/<asset>`, the asset the controller builds the window from (`getAssetByName("purse_xml")`
-is `habbo-toolbar-com/purse_xml`). Nitro Studio converts every `<layout>` of a library with the
-theme's `layoutToTemplate` into that library's template bundle (named after the library, from
-`asset.bundles.templates`); see [Asset bundles](asset-bundles.md).
+is `habbo-toolbar-com/purse_xml`). Every `<layout>` of a library is converted to the theme's
+`layoutToTemplate` shape in that library's template bundle (named after the library, from
+`asset.bundles.templates`), which turbo-admin builds from a client release and images.nitrodev.co
+serves; see [Asset bundles](asset-bundles.md).
 
 What the controller does with its named elements (`findChildByName`) comes in as `bindings`: a
 caption, whether it shows, a click, the children it adds to a container. What it does once the
