@@ -14,7 +14,7 @@ import {
     RoomSpriteMouseEvent,
     Vector3d,
 } from '@nitrodevco/nitro-api';
-import { Container, Graphics, Matrix, Point, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { ColorMatrix, ColorMatrixFilter, Container, Filter, Graphics, Matrix, Point, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 
 import { ExtendedSprite, GetTicker, TextureUtils } from '../utils';
 import { RoomObjectCache, RoomObjectCacheItem } from './object';
@@ -110,6 +110,33 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _averageRenderTime: number = 0;
     private _haltedTime: number = 0;
     private _renderTime: number = 0;
+
+    /** Build 135's highlighted object (`unk_6c297422`): the identifier its sprites carry, its object's instance id. */
+    private _highlightIdentifier: string | null = null;
+    /** The highlight as the last frame drew it (`unk_02908c2`): sprites of either get their filters again when they differ. */
+    private _drawnHighlightIdentifier: string | null = null;
+    /** `unk_8fce1b`: a user's or bot's highlight, which tints only its avatar sprites. */
+    private _highlightAvatarOnly: boolean = false;
+    /** `unk_8773c02` and `unk_58fab9`: the tint for an object's every sprite, and the avatar sprites' at 0.8 alpha. */
+    private _highlightFilter: ColorMatrixFilter | undefined = undefined;
+    private _avatarHighlightFilter: ColorMatrixFilter | undefined = undefined;
+
+    private static readonly AVATAR_HIGHLIGHT_ALPHA = 0.8;
+
+    /**
+     * `ColorMatrixFilter_3` of build 135's highlight colour matrix (`unk_f569ba`): every channel kept
+     * and Flash's offsets of 39 red, 152 green and 117 blue added, which Pixi takes as shares of 255
+     * (`fn_6eed70`); the alpha row multiplies by `alpha`.
+     */
+    private static createHighlightFilter(alpha: number): ColorMatrixFilter {
+        const filter = new ColorMatrixFilter();
+        // Rows red, green, blue, alpha.
+        const matrix: ColorMatrix = [ 1, 0, 0, 0, 39 / 255, 0, 1, 0, 0, 152 / 255, 0, 0, 1, 0, 117 / 255, 0, 0, 0, alpha, 0 ];
+
+        filter.matrix = matrix;
+
+        return filter;
+    }
 
     /** The JS port's 24 ms and 18 ms against its 60 fps frame: into and out of frame skipping. */
     private static readonly RUNNING_SLOW_ENTER_RATIO = 24 / (1000 / 60);
@@ -264,6 +291,22 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         }
 
         if (this._eventCache) this._eventCache.clear();
+
+        // Build 135 destroys both highlight filters as its sprites go.
+        this._highlightFilter?.destroy();
+        this._highlightFilter = undefined;
+        this._avatarHighlightFilter?.destroy();
+        this._avatarHighlightFilter = undefined;
+    }
+
+    /**
+     * Build 135's `unk_8a41b3`, which `RoomEngine.unk_5f0bea` calls for the chooser row under the
+     * pointer: the object whose sprites are tinted from the next frame on, none for `null`. With
+     * `avatarOnly` (a user's or a bot's avatar) only its avatar sprites are, at 0.8 alpha.
+     */
+    public setHighlightedObject(object: IRoomObject | null, avatarOnly: boolean): void {
+        this._highlightIdentifier = object ? `${object.instanceId}` : null;
+        this._highlightAvatarOnly = avatarOnly;
     }
 
     public initialize(width: number, height: number): void {
@@ -528,6 +571,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             iterator++;
         }
 
+        this._drawnHighlightIdentifier = this._highlightIdentifier;
+
         this.cleanSprites(spriteCount);
 
         this._renderTime = performance.now() - renderStart;
@@ -675,8 +720,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._objectCache.getPlaneSortableSprites();
     }
 
+    /** An object left the room (Flash `unk_171274`, from `RoomRenderer.removeRoomObject`): its highlight goes with it. */
     public removeFromCache(identifier: number): void {
         this._objectCache.removeObjectCache(identifier);
+
+        if (`${identifier}` === this._highlightIdentifier) this.setHighlightedObject(null, false);
     }
 
     /** Join the existing depth-sorted pixels before reducing the room to half size. */
@@ -716,8 +764,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         const visualization = object.visualization as IRoomObjectSpriteVisualization;
 
+        // Flash drops the cache itself here: the object is still in the room, and keeps its highlight.
         if (!visualization) {
-            this.removeFromCache(object.instanceId);
+            this._objectCache.removeObjectCache(object.instanceId);
 
             return 0;
         }
@@ -731,7 +780,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         const vector = locationCache.updateLocation(object, this._geometry);
 
         if (!vector) {
-            this.removeFromCache(object.instanceId);
+            this._objectCache.removeObjectCache(object.instanceId);
 
             return 0;
         }
@@ -804,6 +853,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             }
 
             sortableSprite.sprite = sprite;
+            // Build 135: an additional sprite is never highlighted.
+            sortableSprite.additional = index >= sprites.length;
 
             if (
                 sprite.spriteType === RoomObjectSpriteTypeEnum.Avatar
@@ -866,17 +917,15 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             return true;
         }
 
-        if (
-            extendedSprite.needsUpdate(objectSprite.id, objectSprite.updateCounter)
-            || RoomEnterEffect.isVisualizationOn()
-        ) {
+        const needsUpdate = extendedSprite.needsUpdate(objectSprite.id, objectSprite.updateCounter) || RoomEnterEffect.isVisualizationOn();
+
+        if (needsUpdate) {
             extendedSprite.tag = objectSprite.tag;
             extendedSprite.alphaTolerance = objectSprite.alphaTolerance;
             extendedSprite.label = sprite.name;
             extendedSprite.varyingDepth = objectSprite.varyingDepth;
             extendedSprite.clickHandling = objectSprite.clickHandling;
             extendedSprite.skipMouseHandling = objectSprite.skipMouseHandling;
-            extendedSprite.setFilters(objectSprite.filters);
 
             const alpha = objectSprite.alpha / 255;
 
@@ -897,6 +946,17 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             } else if (extendedSprite.scale.y !== 1) extendedSprite.scale.y = 1;
 
             this.updateEnterRoomEffect(extendedSprite, objectSprite);
+
+            update = true;
+        }
+
+        // Build 135: the filters again with every update, and for the sprites of the object the
+        // highlight moved to or from since the last frame.
+        const highlightMoved = (this._highlightIdentifier !== this._drawnHighlightIdentifier)
+            && ((sprite.name === this._highlightIdentifier) || (sprite.name === this._drawnHighlightIdentifier));
+
+        if (needsUpdate || highlightMoved) {
+            this.updateSpriteFilters(extendedSprite, sprite, objectSprite);
 
             update = true;
         }
@@ -961,7 +1021,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         extendedSprite.varyingDepth = sprite.varyingDepth;
         extendedSprite.clickHandling = sprite.clickHandling;
         extendedSprite.skipMouseHandling = sprite.skipMouseHandling;
-        extendedSprite.setFilters(sprite.filters);
+        this.updateSpriteFilters(extendedSprite, sortableSprite, sprite);
         this.applyBlendMode(extendedSprite, sprite.blendMode, sprite.filters);
 
         if (!textureSet) extendedSprite.setTexture(sprite.texture);
@@ -1022,11 +1082,32 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         }
     }
 
+    /**
+     * Build 135's `updateSpriteFilters`: the sprite's own filters, and after them the highlight when
+     * it is of the highlighted object, not an additional sprite and drawn normally - for a user's or
+     * bot's avatar only its avatar sprites, at 0.8 alpha.
+     */
+    private updateSpriteFilters(extendedSprite: ExtendedSprite, sortableSprite: SortableSprite, objectSprite: IRoomObjectSprite): void {
+        let highlight: Filter | undefined = undefined;
+
+        if ((sortableSprite.name === this._highlightIdentifier) && !sortableSprite.additional && (objectSprite.blendMode === 'normal')) {
+            if (!this._highlightAvatarOnly) {
+                highlight = (this._highlightFilter ??= RoomSpriteCanvas.createHighlightFilter(1));
+            } else if ((objectSprite.spriteType === RoomObjectSpriteTypeEnum.Avatar) || (objectSprite.spriteType === RoomObjectSpriteTypeEnum.AvatarOwn)) {
+                highlight = (this._avatarHighlightFilter ??= RoomSpriteCanvas.createHighlightFilter(RoomSpriteCanvas.AVATAR_HIGHLIGHT_ALPHA));
+            }
+        }
+
+        extendedSprite.setFilters(highlight ? [ ...(objectSprite.filters ?? []), highlight ] : objectSprite.filters);
+    }
+
     private cleanSprite(sprite: ExtendedSprite, _arg_2: boolean): void {
         if (!sprite) return;
 
         if (!_arg_2) {
             sprite.setTexture(Texture.EMPTY);
+            // Build 135: a pooled sprite keeps no filters.
+            sprite.setFilters(undefined);
         } else {
             if (sprite.parent) sprite.parent.removeChild(sprite);
 

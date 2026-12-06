@@ -9,7 +9,7 @@ import { useDragTrigger } from './drag/useDragTrigger';
 import { dynamicStyleBoxProps, DynamicStyleProvider, useDynamicStyleEffect, useHostDynamicStyleEffect } from './dynamicstyle';
 import { useThemeVariant } from './hooks';
 import { ColorLayer, ShadowLayer } from './layer';
-import { compose, DynamicStyleRole, expandSides, ThemeProps, ThemeVariant, wrapTextChildren } from './utils';
+import { compose, DynamicStyleRole, expandSides, PointerHandler, ThemeProps, ThemeVariant, wrapTextChildren } from './utils';
 
 export type RegionVariant = ThemeVariant;
 
@@ -65,6 +65,11 @@ export interface RegionProps extends ThemeProps<RegionVariant> {
     dropToLayout?: boolean;
     /** A `dragTarget` that is an item of an auto-arranging list, put back on the list's axis after each move (`useDragTarget`). */
     arrangedIn?: 'vertical' | 'horizontal';
+    /**
+     * `WME_MOVE`: the pointer moving over the region or one of its children. It does not make the
+     * region a mouse target: pair it with another handler or `interactive`.
+     */
+    onPointerMove?: PointerHandler;
     children?: ReactNode;
 }
 
@@ -120,6 +125,7 @@ export const Region: ForwardRefExoticComponent<RegionProps & RefAttributes<PixiC
         onPointerUp,
         onPointerUpOutside,
         onPointerTap,
+        onPointerMove,
     }, ref) => {
         const drag = useDragTarget(dragTarget, { boundToParentRect, dropToLayout, arrangedIn });
         const startDrag = useDragTrigger(dragTrigger, drag.controller);
@@ -174,6 +180,7 @@ export const Region: ForwardRefExoticComponent<RegionProps & RefAttributes<PixiC
                 // A drag target's move rides on top of any dynamic style nudge.
                 {...(dragTarget && { x: (boxProps.x ?? 0) + drag.offset.x, y: (boxProps.y ?? 0) + drag.offset.y })}
                 {...handlers}
+                onPointerMove={onPointerMove}
                 cursor={cursor ?? handlers.cursor}
             >
                 {dropShadow && <ShadowLayer {...dropShadow} />}

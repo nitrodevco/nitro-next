@@ -3,9 +3,11 @@
 What Habbo's JavaScript client build 128 (`128_classic-js-20a475fd1557`, exported 2026-12-02) changes
 over build 116, and where the port stands with it. The protocol (`FLASH34`), the hello's feature
 list, the wire format and the launcher's host API (`hostApiVersion` 1) are unchanged. Build 128 is
-`scripts/habbo-js`, with build 116 at `scripts/prev-116` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)); where build 116's own port stands,
-and how a feature is ported, is in [client build 116](client-build-116.md).
+kept at `scripts/prev-128`, with build 116 at `scripts/prev-116` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 135,
+which keeps the class names below except where [client build 135](client-build-135.md) says
+otherwise. Where build 116's own port stands, and how a feature is ported, is in
+[client build 116](client-build-116.md).
 
 ## The templates images.nitrodev.co serves
 

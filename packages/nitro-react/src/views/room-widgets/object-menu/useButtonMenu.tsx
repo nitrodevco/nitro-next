@@ -42,7 +42,10 @@ export interface ShowButtonOptions {
  *
  * `showButton` enables the row's `button` (or a VIP advert's), colours its `label`, and shows its
  * `icon` only for a VIP advert or a ducket row - so a sub-page's arrow, which no menu passes either
- * for, is hidden. `buttonEventProc` colours a `button` blue while the pointer is over it; a menu
+ * for, is hidden. Its `icon_vip` is left as the layout has it: build 135 only ever shows it (for a VIP
+ * advert, where the layout shows it already) and moved the club rows' marks into the layout
+ * (`own_avatar_menu`'s `icon_vip` and `icon_hc`); no layout has an `icon_ducket`.
+ * `buttonEventProc` colours a `button` blue while the pointer is over it; a menu
  * whose own procedure keeps `WME_OVER` from it (`AvatarMenuView`) passes `recolorsOnHover` false. A
  * disabled window takes no mouse events, so a disabled row never turns blue.
  */

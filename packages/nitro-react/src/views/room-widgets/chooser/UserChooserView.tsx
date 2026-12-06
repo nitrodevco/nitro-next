@@ -1,7 +1,7 @@
 import { RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
 
-import { ChooserItem } from '#base/context/room';
+import { ChooserHighlight, ChooserItem } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
@@ -21,19 +21,25 @@ const WINDOW_WIDTH = 290;
  */
 const typeOfSelection = (selection: number) => ((selection === 3) ? Number(RoomObjectUserType.RentableBot) : selection);
 
+const rowId = (item: ChooserItem) => `${item.type}-${item.id}`;
+
 export interface UserChooserViewProps {
     items: readonly ChooserItem[];
     onChoose: (item: ChooserItem) => void;
     onClose: () => void;
+    /** Build 135: the row whose object the room tints, while this chooser holds the highlight. */
+    highlight: ChooserHighlight | undefined;
+    /** Build 135's `onRowHoveredCallback`: the row under the pointer, `null` once none is. */
+    onHover: (item: ChooserItem | null) => void;
 }
 
 /**
  * The user chooser - `UsersView` on `new_user_chooser_view`: everyone in the room in a table
  * (`TableView`: name, type), filtered by the search text in the name and by the type picked in
  * `type_dropdown`, whose entries come with the layout; a row's click selects that user in the room
- * (`ChooserWidgetBase.choose`).
+ * (`ChooserWidgetBase.choose`). Since build 135 the row under the pointer tints its user in the room.
  */
-export const UserChooserView = ({ items, onChoose, onClose }: UserChooserViewProps) => {
+export const UserChooserView = ({ items, onChoose, onClose, highlight, onHover }: UserChooserViewProps) => {
     const t = useTranslation();
     const { width: viewportWidth } = useViewportSize();
     const [ search, setSearch ] = useState('');
@@ -43,6 +49,7 @@ export const UserChooserView = ({ items, onChoose, onClose }: UserChooserViewPro
     const needle = search.toLowerCase();
     const type = typeOfSelection(typeSelection);
     const rows = items.filter(item => (!needle.length || (item.lowerCaseName.indexOf(needle) !== -1)) && ((type <= 0) || (item.type === type)));
+    const hoveredRow = highlight && rows.find(item => (item.id === highlight.id) && (item.category === highlight.category));
 
     const columns: TableColumn[] = [
         { id: COLUMN_USER_NAME, title: t('new_user_chooser.col.name', 'new_user_chooser.col.name'), widthFactor: 0.65, alignment: 'left' },
@@ -69,9 +76,11 @@ export const UserChooserView = ({ items, onChoose, onClose }: UserChooserViewPro
                         <TableView
                             columns={columns}
                             rows={rows}
-                            getRowId={item => `${item.type}-${item.id}`}
+                            getRowId={rowId}
                             getCell={getCell}
                             onRowClicked={onChoose}
+                            hoveredId={hoveredRow ? rowId(hoveredRow) : null}
+                            onRowHovered={onHover}
                             layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
                         />
                     ),

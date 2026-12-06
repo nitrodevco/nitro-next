@@ -14,7 +14,11 @@
  *   of the measured contents box, less `SCROLLBAR_OFFSET` while the list scrolls.
  * - `TableView.trySelect`, `onHover`, `onEnterNewCellValue` -> `onRowClicked`, `onRowSelected`,
  *   `onRowHovered`, `onCellEdit`. As in `setObjects` / `clear`, a selected or hovered row that
- *   leaves the data reports `null`.
+ *   leaves the data reports `null`. Build 135's `TableRowView` hovers a row on `WME_MOVE` too and
+ *   lets it go only for a window outside it (`windowIsChild`), and its table lets the hovered row go
+ *   as the list scrolls (`onScrolled`), as the row moves to another index (`setObjects`) and as its
+ *   view is recycled (`manageRowViews`). `hoveredId` lets a caller take the hover off a row
+ *   (`UsersView._disposed3` -> `onHover(null)`).
  * - `TableView.scrollToTop` / `resetScrollingNextUpdate` -> `scrollResetKey`.
  * - `TableView.getGlobalRowRectangle` -> the second argument of `onRowHovered`.
  * - `TableRowView.updateColor` -> zebra rows, grey when selected, blue when selected and the
@@ -37,7 +41,7 @@
  * client. Not carried over: the row pool and the `DeBouncer`; React reuses the cells by key.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useTranslation } from '#base/context/system';
 import { Border, Box, BoxLayout, getGlobalRect, GlobalRect, isDoubleClick, Region, ScrollArea, TextInput, ThemeImage, ThemeText, useLatest, useLayoutSize, useOutsideClick } from '#base/theme';
@@ -188,6 +192,11 @@ export interface TableViewProps<T extends object> {
     onRowSelected?: (row: T | null) => void;
     /** `onRowHoveredCallback`, with the row's on-screen box (`getGlobalRowRectangle`). */
     onRowHovered?: (row: T | null, rect: GlobalRect | null) => void;
+    /**
+     * Pass to follow a hover the caller keeps (`null` for none): a row it is not, the table takes
+     * the hover off without reporting it, and the pointer moving over the row hovers it again.
+     */
+    hoveredId?: string | null;
     /** `onCellEditCallback`. */
     onCellEdit?: (row: T, columnId: string, value: string) => void;
     /** The `table_container` box. Fills its flex parent when omitted; pass `{ width, height }` for a fixed table. */
@@ -400,7 +409,7 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
     );
 };
 
-export const TableView = <T extends object>({ columns, rows, getRowId, getCell, showHeader = true, canSelect = true, selectedId: controlledSelectedId, emptyText, scrollResetKey, scrollVariant, onRowClicked, onRowSelected, onRowHovered, onCellEdit, layout }: TableViewProps<T>) => {
+export const TableView = <T extends object>({ columns, rows, getRowId, getCell, showHeader = true, canSelect = true, selectedId: controlledSelectedId, emptyText, scrollResetKey, scrollVariant, onRowClicked, onRowSelected, onRowHovered, hoveredId: controlledHoveredId, onCellEdit, layout }: TableViewProps<T>) => {
     const t = useTranslation();
     const [ contentsNode, setContentsNode ] = useState<PixiContainer | null>(null);
     const [ ownSelectedId, setOwnSelectedId ] = useState<string | null>(null);
@@ -411,10 +420,15 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
     const listRef = useRef<PixiContainer | null>(null);
     const rowsRef = useRef<PixiContainer | null>(null);
     const hoveredId = useRef<string | null>(null);
+    // The hovered row's index as it was hovered (`TableRowModel.i`), and a `WME_OUT` waiting to learn where the pointer went.
+    const hoveredIndex = useRef(-1);
+    const pendingOut = useRef<string | null>(null);
+    const lastScrollTop = useRef<number | undefined>(undefined);
     const contents = useLayoutSize(contentsNode);
 
     const onRowSelectedRef = useLatest(onRowSelected);
     const onRowHoveredRef = useLatest(onRowHovered);
+    const getRowIdRef = useLatest(getRowId);
 
     const isControlled = (controlledSelectedId !== undefined);
     const selectedId = isControlled ? controlledSelectedId : ownSelectedId;
@@ -435,13 +449,42 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         if (selectionLosses) onRowSelectedRef.current?.(null);
     }, [ selectionLosses ]);
 
-    // TableView.setObjects / clear: the hovered row is no longer among the objects.
-    useEffect(() => {
-        if ((hoveredId.current === null) || rowIds.has(hoveredId.current)) return;
+    // TableView.onHover: the row the pointer is over, reported as it changes.
+    const setHovered = useCallback((row: T | null, index: number, target: PixiContainer | null) => {
+        const id = row ? getRowIdRef.current(row) : null;
 
-        hoveredId.current = null;
-        onRowHoveredRef.current?.(null, null);
+        if (hoveredId.current === id) return;
+
+        hoveredId.current = id;
+        hoveredIndex.current = index;
+        onRowHoveredRef.current?.(row, (row && target) ? getGlobalRect(target) : null);
+    }, [ getRowIdRef, onRowHoveredRef ]);
+
+    // TableView.setObjects / clear: the hovered row is no longer among the objects, or (build 135) at another index.
+    useEffect(() => {
+        if (hoveredId.current === null) return;
+
+        const index = rowIds.has(hoveredId.current) ? rows.findIndex(row => getRowId(row) === hoveredId.current) : -1;
+
+        if (index !== hoveredIndex.current) setHovered(null, -1, null);
     }, [ rowIds ]);
+
+    // A caller's hover (`hoveredId`) that left the row: taken off it unreported.
+    useLayoutEffect(() => {
+        if ((controlledHoveredId === undefined) || (controlledHoveredId === hoveredId.current)) return;
+
+        hoveredId.current = controlledHoveredId;
+        hoveredIndex.current = (controlledHoveredId === null) ? -1 : rows.findIndex(row => getRowId(row) === controlledHoveredId);
+    }, [ controlledHoveredId ]);
+
+    // Build 135's `onScrolled`: the list moving lets the hovered row go. The scroll area reports its offset on mount too.
+    const handleScrollChange = useCallback((offset: number) => {
+        setScrollTop(offset);
+
+        if ((lastScrollTop.current !== undefined) && (lastScrollTop.current !== offset)) setHovered(null, -1, null);
+
+        lastScrollTop.current = offset;
+    }, [ setHovered ]);
 
     // TableRowView.onClickAway: a press anywhere but on a row takes the focus colour off the selection.
     useOutsideClick(listRef, () => setRowHasFocus(false), rowHasFocus);
@@ -463,14 +506,32 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         onRowSelected?.(row);
     };
 
-    // TableRowView.onHoverOver / onHoverOut -> TableView.onHover
-    const handleRowHover = (row: T | null, event: FederatedPointerEvent) => {
-        const id = row ? getRowId(row) : null;
+    // TableRowView.onHoverOver (`WME_OVER`, and since build 135 `WME_MOVE`) -> TableView.onHover
+    const handleRowOver = (row: T, index: number, event: FederatedPointerEvent) => {
+        pendingOut.current = null;
+        setHovered(row, index, event.currentTarget);
+    };
 
-        if (hoveredId.current === id) return;
+    /*
+     * TableRowView.onHoverOut: build 135 lets the row go only when the pointer went to a window outside
+     * it (`windowIsChild(container, event.related)`). Pixi sends the `pointerout` before the
+     * `pointerover` of where the pointer went, which reaches the row as it bubbles from a child of
+     * its own; so the out waits until the pointer's move is over.
+     */
+    const handleRowOut = (row: T) => {
+        const id = getRowId(row);
 
-        hoveredId.current = id;
-        onRowHovered?.(row, row ? getGlobalRect(event.currentTarget) : null);
+        if (hoveredId.current !== id) return;
+
+        pendingOut.current = id;
+
+        queueMicrotask(() => {
+            if (pendingOut.current !== id) return;
+
+            pendingOut.current = null;
+
+            if (hoveredId.current === id) setHovered(null, -1, null);
+        });
     };
 
     // TableView.updateTableItemsHeight / onScrollBarVisibilityMayHaveChanged / rowWidth / getCellWidth
@@ -483,6 +544,11 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
     const [ firstRow, lastRow ] = getWiredTableVisibleRange(rows.length, scrollTop, listHeight);
     const topSpace = firstRow * ROW_HEIGHT;
     const bottomSpace = Math.max(0, rows.length - 1 - lastRow) * ROW_HEIGHT;
+
+    // Build 135's `manageRowViews`: the hovered row's view recycled, out of the mounted range.
+    useEffect(() => {
+        if ((hoveredId.current !== null) && ((hoveredIndex.current < firstRow) || (hoveredIndex.current > lastRow))) setHovered(null, -1, null);
+    }, [ firstRow, lastRow, setHovered ]);
 
     return (
         <Border
@@ -516,7 +582,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
                         ref={listRef}
                         variant={scrollVariant}
                         scrollResetKey={scrollResetKey}
-                        onScrollChange={setScrollTop}
+                        onScrollChange={handleScrollChange}
                         layout={{ flex: 1, gap: SCROLLBAR_OFFSET - SCROLLBAR_WIDTH }}
                         contentLayout={{ position: 'relative', width: '100%', flexDirection: 'column' }}
                     >
@@ -540,8 +606,9 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
                                         backgroundColor={color}
                                         cursor="default"
                                         onPointerDown={() => handleRowDown(row)}
-                                        onPointerOver={event => handleRowHover(row, event)}
-                                        onPointerOut={event => handleRowHover(null, event)}
+                                        onPointerOver={event => handleRowOver(row, index, event)}
+                                        onPointerMove={event => handleRowOver(row, index, event)}
+                                        onPointerOut={() => handleRowOut(row)}
                                         layout={{ width: rowWidth, height: ROW_HEIGHT, flexShrink: 0, flexDirection: 'row' }}
                                     >
                                         {columns.map((column, columnIndex) => {

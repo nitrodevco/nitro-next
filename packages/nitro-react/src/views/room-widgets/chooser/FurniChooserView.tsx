@@ -1,7 +1,7 @@
 import { FurniId } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
 
-import { ChooserItem } from '#base/context/room';
+import { ChooserHighlight, ChooserItem } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
@@ -24,10 +24,16 @@ const chooserItemOwner = (item: ChooserItem): string | undefined => {
     return item.ownerName;
 };
 
+const rowId = (item: ChooserItem) => `${item.category}-${item.id}`;
+
 export interface FurniChooserViewProps {
     items: readonly ChooserItem[];
     onChoose: (item: ChooserItem) => void;
     onClose: () => void;
+    /** Build 135: the row whose object the room tints, while this chooser holds the highlight. */
+    highlight: ChooserHighlight | undefined;
+    /** Build 135's `onRowHoveredCallback`: the row under the pointer, `null` once none is. */
+    onHover: (item: ChooserItem | null) => void;
 }
 
 /**
@@ -37,9 +43,10 @@ export interface FurniChooserViewProps {
  * room (`ChooserWidgetBase.choose`). `constructOwners` fills the drop menu with "all" and each
  * owner once, and disables it at half blend when there is only one owner to pick; the pick goes
  * back to "all" when the owners change. A Builders Club or temporary furni's owner column reads
- * "-" (`FurniChooserTableObject`), though its owner still names it in the drop menu.
+ * "-" (`FurniChooserTableObject`), though its owner still names it in the drop menu. Since build 135
+ * the row under the pointer tints its furni in the room.
  */
-export const FurniChooserView = ({ items, onChoose, onClose }: FurniChooserViewProps) => {
+export const FurniChooserView = ({ items, onChoose, onClose, highlight, onHover }: FurniChooserViewProps) => {
     const t = useTranslation();
     const { width: viewportWidth } = useViewportSize();
     const [ search, setSearch ] = useState('');
@@ -61,6 +68,7 @@ export const FurniChooserView = ({ items, onChoose, onClose }: FurniChooserViewP
     // `populateWithFilters`.
     const words = search.toLowerCase().split(' ');
     const rows = items.filter(item => words.every(word => item.lowerCaseName.indexOf(word) !== -1) && ((selectedOwner === undefined) || ((chooserItemOwner(item) ?? '') === selectedOwner)));
+    const hoveredRow = highlight && rows.find(item => (item.id === highlight.id) && (item.category === highlight.category));
 
     const columns: TableColumn[] = [
         { id: COLUMN_FURNI_NAME, title: t('new_furni_chooser.col.name', 'new_furni_chooser.col.name'), widthFactor: 0.5, alignment: 'left' },
@@ -104,9 +112,11 @@ export const FurniChooserView = ({ items, onChoose, onClose }: FurniChooserViewP
                         <TableView
                             columns={columns}
                             rows={rows}
-                            getRowId={item => `${item.category}-${item.id}`}
+                            getRowId={rowId}
                             getCell={getCell}
                             onRowClicked={onChoose}
+                            hoveredId={hoveredRow ? rowId(hoveredRow) : null}
+                            onRowHovered={onHover}
                             layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
                         />
                     ),

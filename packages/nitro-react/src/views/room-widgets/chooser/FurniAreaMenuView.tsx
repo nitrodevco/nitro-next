@@ -1,10 +1,10 @@
 import { Texture } from 'pixi.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FurniAreaMenuIcon, FurniAreaMenuRow } from '#base/context/room';
+import { ChooserHighlight, FurniAreaMenuIcon, FurniAreaMenuRow } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
-import { findTemplateChild, FloatingPopup, LayoutWindow, loadTexture, TemplateBinding, TemplateItem, TemplateWindow, TemplateWindows, useTemplate } from '#base/theme';
+import { findTemplateChild, FloatingPopup, LayoutWindow, loadTexture, TemplateBinding, TemplateItem, TemplateWindow, TemplateWindows, useLatest, useTemplate } from '#base/theme';
 import { placeFurniAreaMenu } from '#base/utils';
 
 import { FurniAreaMenuFace, FurniAreaMenuObjectImage } from './FurniAreaMenuIcons';
@@ -13,7 +13,7 @@ const TEMPLATE = 'habbo-room-ui-com/furni_area_menu';
 /** The layout's row, taken out of its list as the prototype of every row (`removeListItemAt(0)`). */
 const ROW = 'furni_row';
 const ICON = 'furni_icon';
-/** `open`'s `WME_OVER`: a row under the pointer turns 4283327600 (`IWindow.color`, 0xAARRGGBB); off it, its layout's colour again. */
+/** `unk_2b6b64`: the hovered row turns 4283327600 (`IWindow.color`, 0xAARRGGBB); `_disposed3` gives it its layout's colour again. */
 const ROW_HOVER_COLOR = 0xFF4E6470;
 
 /** What a unit's icon draws, so a row whose icon changes waits for the new one before its placeholder hides. */
@@ -41,6 +41,10 @@ export interface FurniAreaMenuViewProps {
     x: number;
     y: number;
     onChoose: (row: FurniAreaMenuRow) => void;
+    /** Build 135: the row whose object the room tints, while the menu holds the highlight. */
+    highlight: ChooserHighlight | undefined;
+    /** Build 135's `unk_2b6b64` / `_disposed3`: the row under the pointer, `null` once the menu lets it go. */
+    onHover: (row: FurniAreaMenuRow | null) => void;
 }
 
 /**
@@ -59,12 +63,19 @@ export interface FurniAreaMenuViewProps {
  * the room view (`placeFurniAreaMenu`), floating over the room as a desktop window of its own. It
  * has no click-away of its own: a press on the room closes it (`RoomCanvas`), as
  * `RoomDesktop._hideTransientSelectors` does, and a press on another window leaves it open.
+ *
+ * The hovered row is the one that holds the room's highlight (build 135): the pointer over a row
+ * or moving on it takes it (`unk_2b6b64`), and leaving that row, its click and the list's scroll let
+ * it go (`_disposed3`), as does another chooser's row taking it over.
  */
-export const FurniAreaMenuView = ({ rows, x, y, onChoose }: FurniAreaMenuViewProps) => {
+export const FurniAreaMenuView = ({ rows, x, y, onChoose, highlight, onHover }: FurniAreaMenuViewProps) => {
     const t = useTranslation();
     const template = useTemplate(TEMPLATE);
     const { width: viewWidth, height: viewHeight } = useViewportSize();
-    const [ hovered, setHovered ] = useState<string | undefined>(undefined);
+    const hovered = highlight && `${highlight.category}-${highlight.id}`;
+    const hoveredRef = useLatest(hovered);
+    // A row's `WME_OUT` waiting to learn whether the pointer only went onto a window of the same row.
+    const pendingOut = useRef<string | undefined>(undefined);
     // Each icon once it has loaded, by its url: `unk_79340e`'s `imageReady`.
     const [ icons, setIcons ] = useState<ReadonlyMap<string, Texture>>(() => new Map());
     // The unit rows whose face or room object image is in, by row and image (`unitIconKey`).
@@ -149,9 +160,35 @@ export const FurniAreaMenuView = ({ rows, x, y, onChoose }: FurniAreaMenuViewPro
                 '': {
                     tooltip: label,
                     color: (hovered === key) ? ROW_HOVER_COLOR : undefined,
-                    onPointerTap: () => onChoose(entry),
-                    onPointerOver: () => setHovered(key),
-                    onPointerOut: () => setHovered(current => ((current === key) ? undefined : current)),
+                    // `open`'s `WME_CLICK`: the hover goes before the row is chosen.
+                    onPointerTap: () => {
+                        onHover(null);
+                        onChoose(entry);
+                    },
+                    // `WME_OVER` and `WME_MOVE` -> `unk_2b6b64`.
+                    onPointerOver: () => {
+                        pendingOut.current = undefined;
+                        onHover(entry);
+                    },
+                    onPointerMove: () => {
+                        pendingOut.current = undefined;
+                        onHover(entry);
+                    },
+                    // `WME_OUT` of the hovered row -> `_disposed3`. Pixi's out comes before the over of
+                    // where the pointer went, which reaches the row when that is one of its own windows.
+                    onPointerOut: () => {
+                        if (hoveredRef.current !== key) return;
+
+                        pendingOut.current = key;
+
+                        queueMicrotask(() => {
+                            if (pendingOut.current !== key) return;
+
+                            pendingOut.current = undefined;
+
+                            if (hoveredRef.current === key) onHover(null);
+                        });
+                    },
                 },
                 furni_name: { caption: label },
                 ...(iconBinding && { [ICON]: iconBinding }),
@@ -172,7 +209,8 @@ export const FurniAreaMenuView = ({ rows, x, y, onChoose }: FurniAreaMenuViewPro
                 id={TEMPLATE}
                 width={rect.width}
                 height={rect.height}
-                bindings={{ '': { items } }}
+                // `scrollableWindow`'s `WE_SCROLL` -> `_disposed3`.
+                bindings={{ '': { items, onScroll: () => onHover(null) } }}
                 arrange={arrange}
             />
         </FloatingPopup>

@@ -2,15 +2,14 @@
  * `utils/wornCollectibles`: build 128's worn collectibles on the user infostand. The clothing
  * `InfoStandUserView.updateBadges2` lists - each entry with a serial above zero that a
  * `figure_purchasable_set` furni names in its custom params, once per name and serial - the cards
- * `UnknownClass_16f02a.open` fills for each badge, `update`'s cut of the NFT token, and where `open`
- * puts the cards.
+ * `UnknownClass_16f02a.open` fills for each badge, and where `open` puts the cards.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { FurnitureSpecialType, IAvatarCollectible, IAvatarCollectibles, IFurnitureData } from '@nitrodevco/nitro-api';
 
-import { placeWornCollectibleCards, wornCollectibleCards, WornCollectibleCardsPlacement, WornCollectibleItem, wornCollectibleItems, wornNftSerialCaption } from '../src/utils/wornCollectibles';
+import { placeWornCollectibleCards, wornCollectibleCards, WornCollectibleCardsPlacement, WornCollectibleItem, wornCollectibleItems } from '../src/utils/wornCollectibles';
 
 const furni = (id: number, localizedName: string, customParams: string, specialType: number = FurnitureSpecialType.FigurePurchasableSet): [ number, IFurnitureData ] => [ id, { id, localizedName, customParams, specialType } as IFurnitureData ];
 
@@ -73,15 +72,6 @@ void test('the LTD badge opens a card per item: "serial / size", or the serial a
         { name: 'Dragon Outfit', serial: '7', furniId: 11 },
     ]);
     assert.deepEqual(wornCollectibleCards('ltd', '', [ { furniId: 10, name: 'Golden Crown', serial: 3, size: -1 } ], 'NFT Avatar'), [ { name: 'Golden Crown', serial: '3', furniId: 10 } ]);
-});
-
-void test('the token is cut to its first three characters once its text is wider than the field less 4', () => {
-    // 5 per character, the field 44 wide: 40 is the most that is not cut.
-    const widthOf = (text: string) => text.length * 5;
-
-    assert.equal(wornNftSerialCaption('1234567', widthOf, 44), '#1234567');
-    assert.equal(wornNftSerialCaption('12345678', widthOf, 44), '#123…');
-    assert.equal(wornNftSerialCaption('0xABCDEF0123', widthOf, 44), '#0xA…');
 });
 
 const place = (overrides: Partial<WornCollectibleCardsPlacement>) => placeWornCollectibleCards({

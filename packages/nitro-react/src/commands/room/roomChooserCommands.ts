@@ -10,14 +10,17 @@
  * The furni area menu lists the same rows for what is under a right click
  * (`FurniChooserWidget.unk_89b029`, `UnknownClass_2b0901`): the furni since build 116, and since
  * build 128 the users, pets and bots too, by the user chooser's rows.
+ *
+ * Since build 135 the row under the pointer, in any of the three, tints its object in the room
+ * (`hoverChooserRow`).
  */
 import { IRoomObject, IRoomUserData, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectUserTypeUtils, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
-import { ChooserItem, FurniAreaMenuIcon, FurniAreaMenuRow, getRoom, roomStore } from '#base/context/room';
+import { ChooserHighlightOwner, ChooserItem, FurniAreaMenuIcon, FurniAreaMenuRow, getRoom, roomStore } from '#base/context/room';
 import { configBoolean, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
-import { furniAreaMenuHitTolerance } from '#base/utils';
+import { chooserHighlightsAvatarOnly, furniAreaMenuHitTolerance, nextChooserHighlight } from '#base/utils';
 
 const chooserItem = (id: number, category: RoomObjectCategoryEnum, name: string, ownerName: string | undefined, type: number = 0): ChooserItem => ({ id, category, name, ownerName, type, lowerCaseName: name.toLowerCase() });
 
@@ -79,7 +82,11 @@ export const openFurniChooser = () => {
     roomStore.getState().setFurniChooserItems(sortItems(items));
 };
 
-export const closeFurniChooser = () => roomStore.getState().setFurniChooserItems(undefined);
+/** Not Flash's: build 135's furni chooser closing on a hovered row leaves the room's tint on until the next hover; here it goes with it. */
+export const closeFurniChooser = () => {
+    clearChooserHighlight('furniChooser');
+    roomStore.getState().setFurniChooserItems(undefined);
+};
 
 /**
  * `onUpdateFurniChooser` (`RWROUE_FURNI_ADDED`) -> `RWRWM_FURNI_CHOOSER_ADD` -> `onChooserContentAdded`:
@@ -202,9 +209,15 @@ export const openFurniAreaMenu = (x: number, y: number): boolean => {
     return true;
 };
 
-/** `FurniChooserWidget._furniView2`: the area menu closes - on a press on the room, a row's click, the chooser opening. */
+/**
+ * `FurniChooserWidget._furniView2`: the area menu closes - on a press on the room, a row's click, the
+ * chooser opening. Build 135's `UnknownClass_2b0901.dispose` takes its highlight off first.
+ */
 export const closeFurniAreaMenu = () => {
-    if (roomStore.getState().furniAreaMenu) roomStore.getState().setFurniAreaMenu(undefined);
+    if (!roomStore.getState().furniAreaMenu) return;
+
+    clearChooserHighlight('furniAreaMenu');
+    roomStore.getState().setFurniAreaMenu(undefined);
 };
 
 /**
@@ -216,6 +229,9 @@ export const removeFurniAreaMenuRow = (objectId: number, category: RoomObjectCat
     const { furniAreaMenu, setFurniAreaMenu } = roomStore.getState();
 
     if (!furniAreaMenu?.rows.some(row => (row.id === objectId) && (row.category === category))) return;
+
+    // Build 135: whichever row it hovers, the menu takes its highlight off first.
+    clearChooserHighlight('furniAreaMenu');
 
     const rows = furniAreaMenu.rows.filter(row => (row.id !== objectId) || (row.category !== category));
 
@@ -254,9 +270,58 @@ export const openUserChooser = () => {
     setUserChooserItems(sortItems(items));
 };
 
-export const closeUserChooser = () => roomStore.getState().setUserChooserItems(undefined);
+/** Not Flash's: the tint of a hovered row goes as the chooser closes (`closeFurniChooser`). */
+export const closeUserChooser = () => {
+    clearChooserHighlight('userChooser');
+    roomStore.getState().setUserChooserItems(undefined);
+};
 
 /** `onUpdateUserChooser`'s delayed request: the list is built again, if the chooser is still open. */
 export const refreshUserChooser = () => {
     if (roomStore.getState().userChooserItems) openUserChooser();
+};
+
+/**
+ * Build 135's `RoomEngine.unk_5f0bea`: the room's canvas tints the item's object from its next frame
+ * on (`RoomSpriteCanvas.unk_8a41b3`), or nothing for none - a user's or a bot's avatar alone
+ * (`chooserHighlightsAvatarOnly`).
+ */
+const highlightRoomObject = (item: { id: number; category: RoomObjectCategoryEnum } | undefined) => {
+    const room = getRoom();
+    const canvas = room?.canvas;
+
+    if (!room || !canvas) return;
+
+    const object = item ? (room.getRoomObject(item.id, item.category) ?? null) : null;
+
+    canvas.setHighlightedObject(object, !!item && chooserHighlightsAvatarOnly(item.category, object?.type));
+};
+
+/**
+ * Build 135's `RoomDesktop.unk_6d2c5e`, which a chooser calls as the row under the pointer changes
+ * (`TableView.onRowHoveredCallback`; the area menu's `unk_2b6b64` and `_disposed3`): that row's
+ * object is tinted in the room until it leaves the pointer. One chooser holds the highlight at a
+ * time - a row of another takes it over, and the one that held it takes its own hover off its row
+ * (`_ownRoomEngine4` -> the view's `_disposed3`; here the views follow `chooserHighlight`) - and
+ * a chooser that drops a row while it does not hold the highlight changes nothing.
+ */
+export const hoverChooserRow = (owner: ChooserHighlightOwner, item: { id: number; category: RoomObjectCategoryEnum } | undefined) => {
+    const { chooserHighlight, setChooserHighlight } = roomStore.getState();
+    const change = nextChooserHighlight(chooserHighlight, owner, item);
+
+    if (!change.changed) return;
+
+    setChooserHighlight(change.highlight);
+    highlightRoomObject(change.highlight);
+};
+
+/**
+ * Build 135's `RoomDesktop._ownRoomEngine4`: the chooser that holds the highlight - or only `owner`,
+ * when given - takes its hover off its row, and the room its tint. The stage losing the pointer
+ * (`MOUSE_LEAVE`, `pointerCancel`) does it, as does a chooser that closes while it holds it.
+ */
+export const clearChooserHighlight = (owner?: ChooserHighlightOwner) => {
+    const holder = roomStore.getState().chooserHighlight?.owner;
+
+    if (holder && (!owner || (holder === owner))) hoverChooserRow(holder, undefined);
 };

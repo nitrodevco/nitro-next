@@ -10,6 +10,9 @@ export class SortableSprite implements ISortableSprite {
     private _y: number = 0;
     private _z: number = 0;
 
+    /** Build 135: one of its visualization's additional sprites, which a highlight leaves as it is. */
+    public additional: boolean = false;
+
     public dispose(): void {
         this._z = -SortableSprite.Z_INFINITY;
         this._sprite = null!;

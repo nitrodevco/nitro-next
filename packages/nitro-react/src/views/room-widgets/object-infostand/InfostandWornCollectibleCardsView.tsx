@@ -11,27 +11,36 @@ const TEMPLATE = 'habbo-room-ui-com/worn_collectible_cards';
 const CARD = 'card';
 const ICON = 'icon';
 
-/** `unk_c97dfe`: each text `ceil(textHeight) + 4` high, the card at least 5 longer than its serial. */
+/** `unk_c97dfe`: each text `ceil(textHeight) + 4` high, the card at least 10 higher than the two (build 135). */
 const TEXT_PADDING = 4;
-const CARD_BOTTOM_SPACING = 5;
+const CARD_TEXT_MARGIN = 10;
 
 /** `getFurnitureIcon(furniId)`: a floor furni's icon. */
 const furniIconUrl = (furniId: number): string => GetRoomEngine().getFurnitureFloorIconUrl(furniId) ?? '';
 
 const contains = (rect: GlobalRect, x: number, y: number) => (x >= rect.x) && (x < (rect.x + rect.width)) && (y >= rect.y) && (y < (rect.y + rect.height));
 
-/** `unk_c97dfe`: the name above the serial, each its text's height, the card grown to hold them. */
+/**
+ * `unk_c97dfe`: the name above the serial, each its text's height, the card grown to hold them; build
+ * 135 centres the two texts and the icon in the card's height.
+ */
 const arrangeCard = ({ find, root }: TemplateWindows) => {
     const name = find('item_name');
     const serial = find('serial');
+    const icon = find(ICON);
     const card = root();
 
     if (!name || !serial || !card) return;
 
     name.setHeight(Math.ceil(name.textHeight) + TEXT_PADDING);
-    serial.setY(name.y + name.height);
     serial.setHeight(Math.ceil(serial.textHeight) + TEXT_PADDING);
-    card.setHeight(Math.max(card.height, serial.y + serial.height + CARD_BOTTOM_SPACING));
+
+    const textHeight = name.height + serial.height;
+
+    card.setHeight(Math.max(card.height, textHeight + CARD_TEXT_MARGIN));
+    name.setY(Math.floor((card.height - textHeight) / 2));
+    serial.setY(name.y + name.height);
+    icon?.setY(Math.floor((card.height - icon.height) / 2));
 };
 
 export interface InfostandWornCollectibleCardsViewProps {
@@ -51,7 +60,8 @@ export interface InfostandWornCollectibleCardsViewProps {
  * `UnknownClass_16f02a.open` builds on the desktop for a user infostand's worn collectible badge.
  *
  * Each card is a clone of the list's `card` (`unk_c97dfe`): `item_name` and `serial` each
- * `ceil(textHeight) + 4` high, the serial under the name, the card `max(height, serial.bottom + 5)`;
+ * `ceil(textHeight) + 4` high, the serial under the name, the card at least 10 higher than the two,
+ * and since build 135 the texts and the icon centred in its height;
  * its `icon` is `icon_nft` for the NFT avatar's card, else the furni's icon once it is in
  * (`imageReady`), scaled down to fit the window and never up. The window is as high as its cards,
  * at most the desktop's height, placed left of the infostand or right of it where there is no room

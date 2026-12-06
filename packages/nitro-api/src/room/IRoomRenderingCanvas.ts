@@ -40,6 +40,12 @@ export interface IRoomRenderingCanvas {
      * front-most first and each once - with a tolerance, a pixel within that many of the point counts.
      */
     getRoomObjectsAt(x: number, y: number, tolerance?: number): IRoomObject[];
+    /**
+     * Build 135's `RoomSpriteCanvas.unk_8a41b3`: the object the chooser row under the pointer tints
+     * from the next frame on, none for `null`; `avatarOnly` (a user's or bot's) tints only its avatar
+     * sprites, at 0.8 alpha.
+     */
+    setHighlightedObject(object: IRoomObject | null, avatarOnly: boolean): void;
     getSortableSpriteList(): RoomObjectSpriteData[];
     getDisplayAsTexture(): Texture | undefined;
     moveLeft(): void;

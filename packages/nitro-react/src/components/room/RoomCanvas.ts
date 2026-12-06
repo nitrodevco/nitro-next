@@ -9,7 +9,7 @@ import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelec
 import { FederatedPointerEvent, Point, Ticker } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 
-import { AvatarTurnState, cancelAvatarTurn, clientModuleRoomPointer, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
+import { AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, clientModuleRoomPointer, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
 import { ClientModuleRoomPointerType } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { getRoomObjectBeingPlaced, useRoom, useRoomMouseActions, useRoomStore } from '#base/context/room';
@@ -376,6 +376,9 @@ export const RoomCanvas = () => {
             dispatchMouseEvent(event.global.x, event.global.y, MouseEventType.MOUSE_UP, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey, isMouseDown);
         };
 
+        // Build 135's `RoomDesktop._ownRoomEngine3` on the stage's `MOUSE_LEAVE` and `pointerCancel`: a chooser row's highlight goes.
+        const handleStageLeave = () => clearChooserHighlight();
+
         // Pixi does not pass the browser's `pointercancel` on: a touch the browser takes over ends the drag here.
         const handlePointerCancel = (event: PointerEvent) => {
             if (!isMouseDown || !event.isPrimary) return;
@@ -535,12 +538,16 @@ export const RoomCanvas = () => {
         container.on('pointerupoutside', handlePointerUpOutside);
         container.on('pointerleave', handlePointerLeave);
         window.addEventListener('pointercancel', handlePointerCancel);
+        canvasElement.addEventListener('pointerleave', handleStageLeave);
+        window.addEventListener('pointercancel', handleStageLeave);
 
         return () => {
             container.off('globalpointermove', handleGlobalPointerMove);
             container.off('pointerupoutside', handlePointerUpOutside);
             container.off('pointerleave', handlePointerLeave);
             window.removeEventListener('pointercancel', handlePointerCancel);
+            canvasElement.removeEventListener('pointerleave', handleStageLeave);
+            window.removeEventListener('pointercancel', handleStageLeave);
             canvasElement.removeEventListener('mousedown', handleNativeMouseDown, true);
             GetRenderer().off('resize', resizeCanvas);
             GetTicker().remove(tick);

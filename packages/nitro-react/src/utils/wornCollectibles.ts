@@ -1,5 +1,5 @@
 /**
- * The collectibles a user wears, as build 128's user infostand shows them: two badges that open cards
+ * The collectibles a user wears, as the user infostand shows them since build 128: two badges that open cards
  * (`UnknownClass_16f02a`, which `InfoStandUserView` makes over its `info_border`). The data comes from
  * the room's user data (`UserData.collectibles`, `null` for a blocked user or while the server has
  * not said), read under the `avatar_collectibles` capability.
@@ -11,8 +11,8 @@
  *   one of the same pair is dropped whatever its size; one no furni names is skipped. The NFT
  *   avatar's token is handed over beside it, as it is.
  * - `wornCollectibleCards` is what `open` fills the cards with for the badge under the pointer.
- * - `wornNftSerialCaption` is `update`'s `nft_serial` text, and `placeWornCollectibleCards` where
- *   `open` puts the cards.
+ * - `placeWornCollectibleCards` is where `open` puts the cards. Build 128's badge showed the NFT
+ *   avatar's token in `nft_serial`; build 135's footer has no such field, and its token shows on the card alone.
  *
  * Pure: the furni table comes in as the system store holds it. Flash takes the first matching furni
  * in furnidata order; the table is keyed by id, so here it is the lowest id that matches.
@@ -42,12 +42,6 @@ export interface WornCollectibleCard {
     /** The furni whose icon the card shows; none for the NFT avatar's card, which shows `icon_nft`. */
     furniId?: number;
 }
-
-/** `update`: `nft_serial` is cut once its text is wider than the field less this. */
-const NFT_SERIAL_MARGIN = 4;
-
-/** `update`: what a cut `nft_serial` keeps of the token. */
-const NFT_SERIAL_CUT_LENGTH = 3;
 
 /** `open`: the cards stand this far from the infostand's border. */
 const CARDS_GAP = 4;
@@ -87,17 +81,6 @@ export const wornCollectibleCards = (trigger: WornCollectibleTrigger, token: str
         serial: (item.size > 0) ? `${item.serial} / ${item.size}` : String(item.serial),
         furniId: item.furniId,
     }));
-};
-
-/**
- * `UnknownClass_16f02a.update`: `nft_serial` reads `#<token>`, cut to `#`, the token's first three
- * characters and an ellipsis when that text (`textWidthOf`, `TextField.textWidth`) is wider than the
- * field less 4.
- */
-export const wornNftSerialCaption = (token: string, textWidthOf: (text: string) => number, fieldWidth: number): string => {
-    const caption = `#${token}`;
-
-    return (textWidthOf(caption) > (fieldWidth - NFT_SERIAL_MARGIN)) ? `#${token.slice(0, NFT_SERIAL_CUT_LENGTH)}…` : caption;
 };
 
 /** What `open` places the cards by, in screen coordinates (`getGlobalRectangle`). */

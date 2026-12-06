@@ -19,7 +19,7 @@
  */
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { Container as PixiContainer, Graphics as PixiGraphics, RenderLayer } from 'pixi.js';
-import { createContext, memo, ReactNode, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { createContext, memo, ReactNode, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Border } from '../Border';
 import { Box, BoxLayout } from '../Box';
@@ -1384,6 +1384,7 @@ const isRegion = (element: TemplateElement, binding: TemplateBinding | undefined
     || !!element.dynamicStyle
     || !!binding?.onPointerOver
     || !!binding?.onPointerOut
+    || !!binding?.onPointerMove
     || !!binding?.onPointerDown
     || !!binding?.onPointerUp
     || (!!binding?.onPointerTap && !CLICKABLE_FACES.has(element.tag));
@@ -1781,6 +1782,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
                 onPointerTap={CLICKABLE_FACES.has(element.tag) ? undefined : binding?.onPointerTap}
                 onPointerOver={binding?.onPointerOver}
                 onPointerOut={binding?.onPointerOut}
+                onPointerMove={binding?.onPointerMove}
                 onPointerDown={binding?.onPointerDown}
                 onPointerUp={binding?.onPointerUp}
                 alpha={alpha}
@@ -2040,7 +2042,16 @@ const ScrolledList = ({ element, context, rect, scroll, flow, alpha, binding, fa
     const step = Math.max(1, Math.floor(viewport.height / 4));
     const reach = step;
     const [ band, setBand ] = useState(0);
-    const onScrollChange = useCallback((offset: number) => setBand(Math.floor(offset / step)), [ step ]);
+    // The scroll area reports its offset on mount too: `onScroll` hears only a move from the last one.
+    const lastOffset = useRef<number | undefined>(undefined);
+    const onScroll = binding?.onScroll;
+    const onScrollChange = useCallback((offset: number) => {
+        setBand(Math.floor(offset / step));
+
+        if ((lastOffset.current !== undefined) && (lastOffset.current !== offset)) onScroll?.();
+
+        lastOffset.current = offset;
+    }, [ step, onScroll ]);
     const top = band * step;
     const inView = (child: TemplateElement) => {
         const at = context.store.get(child)?.rect ?? child;

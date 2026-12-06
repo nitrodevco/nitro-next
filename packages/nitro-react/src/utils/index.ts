@@ -12,6 +12,7 @@ export * from './catalogPets';
 export * from './catalogProductImages';
 export * from './catalogSeasonalCurrency';
 export * from './chatCommandCompletion';
+export * from './chooserHighlight';
 export * from './clamp';
 export * from './clientDiagnostics';
 export * from './clockTicker';

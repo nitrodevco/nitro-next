@@ -4,7 +4,8 @@
  * chooser: Flash builds the window with the first content and disposes it on close. Kept per room,
  * as Flash's widgets go with the room's desktop. Beside them, the furni area menu, which
  * `FurniChooserWidget` holds too (`_furniView3`, build 116; build 128 lists the room's users,
- * pets and bots in it as well).
+ * pets and bots in it as well). And since build 135, which of them has the row under the pointer
+ * whose object the room tints (`RoomDesktop.unk_c444fc`).
  */
 import { RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -51,22 +52,38 @@ export interface FurniAreaMenu {
     closeAfterClick: boolean;
 }
 
+/** Build 135: a chooser that can hold the room's highlight - the furni chooser, the user chooser, the furni area menu. */
+export type ChooserHighlightOwner = 'furniChooser' | 'userChooser' | 'furniAreaMenu';
+
+/**
+ * Build 135: the chooser row under the pointer, whose room object the room tints
+ * (`RoomDesktop.unk_6d2c5e`), and the chooser that shows it (`unk_c444fc`).
+ */
+export interface ChooserHighlight {
+    owner: ChooserHighlightOwner;
+    id: number;
+    category: RoomObjectCategoryEnum;
+}
+
 type State = {
     furniChooserItems: ChooserItem[] | undefined;
     userChooserItems: ChooserItem[] | undefined;
     furniAreaMenu: FurniAreaMenu | undefined;
+    chooserHighlight: ChooserHighlight | undefined;
 };
 
 type Actions = {
     setFurniChooserItems: (furniChooserItems: ChooserItem[] | undefined) => void;
     setUserChooserItems: (userChooserItems: ChooserItem[] | undefined) => void;
     setFurniAreaMenu: (furniAreaMenu: FurniAreaMenu | undefined) => void;
+    setChooserHighlight: (chooserHighlight: ChooserHighlight | undefined) => void;
 };
 
 export const RoomChooserSliceInitialState: State = {
     furniChooserItems: undefined,
     userChooserItems: undefined,
     furniAreaMenu: undefined,
+    chooserHighlight: undefined,
 };
 
 export type RoomChooserSlice = State & Actions;
@@ -76,4 +93,5 @@ export const createRoomChooserSlice: StateCreator<RoomChooserSlice, [], [], Room
     setFurniChooserItems: furniChooserItems => set({ furniChooserItems }),
     setUserChooserItems: userChooserItems => set({ userChooserItems }),
     setFurniAreaMenu: furniAreaMenu => set({ furniAreaMenu }),
+    setChooserHighlight: chooserHighlight => set({ chooserHighlight }),
 });

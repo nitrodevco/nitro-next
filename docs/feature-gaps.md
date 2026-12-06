@@ -96,6 +96,12 @@ location filter and holidays, the worn collectible cards, the furni area menu's 
 price rows, the link guards and the renderer's fixes. What each changed, where the port has it and
 what was left out is in [client build 128](client-build-128.md).
 
+## Client build 135
+
+Build 135's changes that apply to a page are followed: the chooser rows' highlight of their object
+in the room and the user infostand's collectible footer. The Canvas 2D renderer fallback is not; see
+[client build 135](client-build-135.md).
+
 ## Views not yet drawn from their Flash template
 
 Every window whose Flash layout is in the bundles draws from it through `TemplateWindow` (see

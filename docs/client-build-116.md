@@ -3,18 +3,18 @@
 Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
 `FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: build 116 is kept at
 `scripts/prev-116`, with build 110 at `scripts/prev-110` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 128,
-which carries every class name below over except where [client build 128](client-build-128.md)
-says otherwise. The templates images.nitrodev.co serves, which turbo-admin builds, are newer than
-build 116 (build 128's from 2026-12-03), so a layout's new controls are drawn whether or not their
-feature is ported.
+[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 135,
+which carries every class name below over except where [client build 128](client-build-128.md) and
+[client build 135](client-build-135.md) say otherwise. The templates images.nitrodev.co serves, which
+turbo-admin builds, are newer than build 116 (build 133's from 2026-12-06), so a layout's new controls
+are drawn whether or not their feature is ported.
 
 ## How a feature is ported
 
 Each feature so far went the same way, and the remaining ones should:
 
 1. **Read the build.** Diff the classes of the feature between the previous build's tree
-   (`scripts/prev-116/habbo-js` for build 128) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+   (`scripts/prev-128/habbo-js` for build 135) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
    `UnknownMessageEvent_11f9f7`); the message registry is
    `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
    the previous build's registry lacks. The header ids there are renumbered every build:
@@ -145,8 +145,8 @@ Known shortfalls in what is done:
 
 ## Left to port
 
-The class names are build 116's placeholders under `scripts/prev-116/habbo-js` (build 128 keeps
-them all); the ids in brackets are build 116's own header ids, to find the class in its registry.
+The class names are build 116's placeholders under `scripts/prev-116/habbo-js` (builds 128 and 135
+keep them all); the ids in brackets are build 116's own header ids, to find the class in its registry.
 
 ### Emerald marketplace (NFT)
 

@@ -7,8 +7,8 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useRoomStore } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useSystemStore, useTranslation } from '#base/context/system';
 import { useRoomUserData } from '#base/hooks';
-import { findTemplateChild, LayoutImage, measureTemplateText, TemplateBindings, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture, useTemplate } from '#base/theme';
-import { isHandItem, wornCollectibleCards, wornCollectibleItems, WornCollectibleTrigger, wornNftSerialCaption } from '#base/utils';
+import { LayoutImage, LayoutWindow, TemplateBindings, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture } from '#base/theme';
+import { isHandItem, wornCollectibleCards, wornCollectibleItems, WornCollectibleTrigger } from '#base/utils';
 import { useBadgeGlowColors } from '#base/views/shared/useBadgeGlow';
 
 import { InfostandBadgeView } from './InfostandBadgeView';
@@ -30,11 +30,12 @@ import { useInfostandWornCollectibleCards } from './useInfostandWornCollectibleC
  * height plus 20, the window the border's size. The element list follows its items itself
  * (`resize_on_item_update`).
  *
- * The collectibles worn are build 128's two badges over the avatar (`UnknownClass_16f02a`, made over
- * `info_border`, and `updateBadges2`): `nft_trigger` with the NFT avatar's token, `ltd_trigger` for
- * the numbered clothing, each shown when there is one, the LTD badge moved to the top of the avatar
- * beside the NFT badge. Over a badge, or pinned by a click on it, its cards open left of the
- * infostand (`useInfostandWornCollectibleCards`, `InfostandWornCollectibleCardsView`).
+ * The collectibles worn are two badges (`UnknownClass_16f02a`, made over `info_border`, and
+ * `updateBadges2`): `nft_trigger` for the NFT avatar, `ltd_trigger` for the numbered clothing, each
+ * shown when there is one. Build 135 puts them in `collectible_footer`, a strip under the avatar that
+ * shows with either: the portrait and the avatar's profile link end where it starts, both badges stand
+ * side by side, and one alone is centred in it. Over a badge, or pinned by a click on it, its cards
+ * open left of the infostand (`useInfostandWornCollectibleCards`, `InfostandWornCollectibleCardsView`).
  *
  * The badge widgets hold `InfostandBadgeView`, which draws the badge and names it on hover with its
  * owner count (`showBadgeInfo`'s details); a `badge_image` binding draws the badge only. `home_icon`
@@ -87,8 +88,13 @@ const AVATAR_DIRECTION = 4;
 
 const TEMPLATE = 'habbo-room-ui-com/user_view';
 
-/** `UnknownClass_16f02a.update`: beside the NFT badge the LTD badge stands at this `y`, else at its layout's. */
-const LTD_TRIGGER_Y_BESIDE_NFT = 3;
+/** `WindowController.center`: the window in the middle of its parent, rounded. */
+const centerInParent = (window: LayoutWindow) => {
+    if (!window.parent) return;
+
+    window.setX(Math.round((window.parent.width / 2) - (window.width / 2)));
+    window.setY(Math.round((window.parent.height / 2) - (window.height / 2)));
+};
 
 export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProps) => {
     const info = useRoomUserData(objectData.objectId);
@@ -113,8 +119,6 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
     const avatar = useAvatarImageTexture(info?.figure || undefined, info?.gender ?? AvatarGenderType.Male, { cropped: true, direction: AVATAR_DIRECTION });
     // Not Flash's: who is shown, for extensions that skin the infostand by it (`docs/template-patches.md`).
     const templateContext = info ? { type: 'user', userId: info.webId, name: info.name, figure: info.figure, gender: info.gender, isOwnUser: info.isOwnUser } : undefined;
-    // The layout as it is drawn, for `nft_serial`'s measure (`update`).
-    const template = useTemplate(TEMPLATE, templateContext);
 
     const webId = info?.webId ?? -1;
     const glowColorOf = useBadgeGlowColors();
@@ -178,10 +182,7 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
     const wornItems = wornCollectibleItems(shownCollectibles, floorItems);
     const showsNftBadge = nftToken.length > 0;
     const showsLtdBadge = wornItems.length > 0;
-    const nftSerial = template && findTemplateChild(template.elements, 'nft_serial');
-    const nftSerialCaption = nftSerial
-        ? wornNftSerialCaption(nftToken, text => measureTemplateText(nftSerial, text, undefined)?.textWidth ?? 0, nftSerial.width)
-        : `#${nftToken}`;
+    const showsCollectibleFooter = showsNftBadge || showsLtdBadge;
     const cards = openCards ? wornCollectibleCards(openCards.trigger, nftToken, wornItems, t('infostand.text.nft_avatar', 'NFT Avatar')) : [];
 
     // `UnknownClass_16f02a`'s constructor: over, out and click on each badge.
@@ -256,11 +257,11 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
         // `onBadgesRankClicked`: the badge leaderboard.
         badges_rank_region: { visible: showsBadgesRank, onPointerTap: () => openClientLink(send, BADGE_LEADERBOARD_LINK) },
         badges_rank_text: { caption: t('infostand.text.badges_rank', '', { rank: `#${badgesRank}` }) },
-        // `UnknownClass_16f02a.update`: each badge shown when it has something, with its icon (`setAsset`), the NFT
-        // badge with the token; a box filling the border for `open`'s `_border.getGlobalRectangle`.
+        // `UnknownClass_16f02a.update`: each badge shown when it has something, with its icon (`setAsset`),
+        // and their footer with either; a box filling the border for `open`'s `_border.getGlobalRectangle`.
+        collectible_footer: { visible: showsCollectibleFooter },
         nft_trigger: wornBadge('nft', showsNftBadge),
-        nft_icon: { asset: LayoutImage('habbo-room-ui-com/icon_nft.png') },
-        nft_serial: { caption: nftSerialCaption },
+        nft_icon: { asset: LayoutImage('habbo-room-ui-com/icon_nft_small.png') },
         ltd_trigger: wornBadge('ltd', showsLtdBadge),
         ltd_icon: { asset: LayoutImage('habbo-room-ui-com/icon_ltd.png') },
         info_border: {
@@ -338,8 +339,25 @@ export const InfostandUserView = ({ objectData, onClose }: InfostandUserViewProp
 
         if (handItem) handItem.setHeight(handItem.textHeight + 5);
 
-        // `UnknownClass_16f02a.update`: `ltd_trigger.y = nft_trigger.visible ? 3 : <its layout's y>`.
-        if (showsNftBadge) find('ltd_trigger')?.setY(LTD_TRIGGER_Y_BESIDE_NFT);
+        // `UnknownClass_16f02a.update` (build 135): with the footer, the portrait ends where it starts and
+        // the profile link above it, else the portrait at its bottom and the link its layout's height;
+        // the two badges side by side from the NFT badge's layout `x`, or the one shown centred.
+        const footer = find('collectible_footer');
+        const nftTrigger = find('nft_trigger');
+        const ltdTrigger = find('ltd_trigger');
+
+        if (footer) {
+            const profileLink = find('avatar_image_profile_link');
+
+            find('portrait_background')?.setHeight(showsCollectibleFooter ? footer.y : (footer.y + footer.height));
+
+            if (profileLink && showsCollectibleFooter) profileLink.setHeight(footer.y - profileLink.y);
+        }
+
+        if (nftTrigger && ltdTrigger) {
+            if (showsNftBadge && showsLtdBadge) ltdTrigger.setX(nftTrigger.x + nftTrigger.width);
+            else if (showsCollectibleFooter) centerInParent(showsNftBadge ? nftTrigger : ltdTrigger);
+        }
 
         // `updateWindow`: the border the element list's height plus 20, the window the border's size.
         const list = find('infostand_element_list');

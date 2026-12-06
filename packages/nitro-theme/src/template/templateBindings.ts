@@ -154,6 +154,8 @@ export interface TemplateBinding {
     /** `WME_OVER` / `WME_OUT` on the element. */
     onPointerOver?: (event: FederatedPointerEvent) => void;
     onPointerOut?: (event: FederatedPointerEvent) => void;
+    /** `WME_MOVE`: the pointer moving over the element or one of its children. */
+    onPointerMove?: (event: FederatedPointerEvent) => void;
     /** `WME_DOWN` / `WME_UP` on the element. */
     onPointerDown?: (event: FederatedPointerEvent) => void;
     onPointerUp?: (event: FederatedPointerEvent) => void;
@@ -219,6 +221,8 @@ export interface TemplateBinding {
      * (`MainView`'s `WE_RELOCATED`, which pages in older entries).
      */
     onReachStart?: () => void;
+    /** A scrollable list's content scrolled (`WE_SCROLL` on its `scrollableWindow`); not for where it starts. */
+    onScroll?: () => void;
     /** An input taking the focus (`WE_FOCUSED`). */
     onFocus?: () => void;
     /** A text's etching colour (`ITextWindow.etchingColor`), `0xAARRGGBB`; 0 for none. */
@@ -607,7 +611,7 @@ export const bindElements = (targets: ReadonlyMap<string, TemplateElement>, bind
 };
 
 /** The handlers a binding carries: each is handed to the element as one stable function that calls the latest. */
-const HANDLERS = [ 'onPointerTap', 'onDoubleClick', 'onPointerOver', 'onPointerOut', 'onPointerDown', 'onPointerUp', 'onChange', 'onEnter', 'onKeyDown', 'onBlur', 'onFocus', 'onSelect', 'onLink', 'onReachStart' ] as const;
+const HANDLERS = [ 'onPointerTap', 'onDoubleClick', 'onPointerOver', 'onPointerOut', 'onPointerMove', 'onPointerDown', 'onPointerUp', 'onChange', 'onEnter', 'onKeyDown', 'onBlur', 'onFocus', 'onSelect', 'onLink', 'onReachStart', 'onScroll' ] as const;
 
 type TemplateHandler = typeof HANDLERS[number];
 

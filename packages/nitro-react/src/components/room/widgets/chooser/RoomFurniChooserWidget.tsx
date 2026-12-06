@@ -1,6 +1,6 @@
 import { RoomObjectCategoryEnum, RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
 
-import { addFurniChooserItem, closeFurniAreaMenu, closeFurniChooser, isUserChooserDisabled, removeFurniAreaMenuRow, removeFurniChooserItem } from '#base/commands';
+import { addFurniChooserItem, closeFurniAreaMenu, closeFurniChooser, hoverChooserRow, isUserChooserDisabled, removeFurniAreaMenuRow, removeFurniChooserItem } from '#base/commands';
 import { useRoomStore } from '#base/context/room';
 import { useRoomEventDispatcher, useRoomObjectSelect } from '#base/hooks';
 import { FurniAreaMenuView } from '#base/views/room-widgets/chooser/FurniAreaMenuView';
@@ -19,10 +19,13 @@ import { FurniChooserView } from '#base/views/room-widgets/chooser/FurniChooserV
  * Build 128 lists the users, pets and bots there too: one that leaves the room drops its row
  * (`_furniView32` on `RWROUE_USER_REMOVED`), and a unit's row selects nothing while the room has the
  * user chooser off for this user (`isChooserDisabled`), though its click still closes the menu.
+ * Since build 135 the row under the pointer, in either, tints its object in the room (`hoverChooserRow`).
  */
 export const RoomFurniChooserWidget = () => {
     const items = useRoomStore(x => x.furniChooserItems);
     const areaMenu = useRoomStore(x => x.furniAreaMenu);
+    const chooserHighlight = useRoomStore(x => ((x.chooserHighlight?.owner === 'furniChooser') ? x.chooserHighlight : undefined));
+    const areaMenuHighlight = useRoomStore(x => ((x.chooserHighlight?.owner === 'furniAreaMenu') ? x.chooserHighlight : undefined));
     const { selectObject } = useRoomObjectSelect();
 
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>(RoomWidgetUpdateRoomObjectEvent.FURNI_ADDED, event => addFurniChooserItem(event.objectId, event.category), !!items);
@@ -39,6 +42,8 @@ export const RoomFurniChooserWidget = () => {
                     items={items}
                     onChoose={item => selectObject(item.id, item.category)}
                     onClose={closeFurniChooser}
+                    highlight={chooserHighlight}
+                    onHover={item => hoverChooserRow('furniChooser', item ?? undefined)}
                 />
             )}
             {areaMenu && (
@@ -51,6 +56,8 @@ export const RoomFurniChooserWidget = () => {
 
                         if ((row.category !== RoomObjectCategoryEnum.Unit) || !isUserChooserDisabled()) selectObject(row.id, row.category);
                     }}
+                    highlight={areaMenuHighlight}
+                    onHover={row => hoverChooserRow('furniAreaMenu', row ?? undefined)}
                 />
             )}
         </>
