@@ -14,17 +14,17 @@
  * The kit's dropdown reads id -1 as "nothing selected", so the "not applicable" entry Flash selects
  * by that id shows as the dropdown's caption instead - the same text in the same place.
  *
- * Colour captions get the dynamic or (outside the number display) metallic prefix; the icon list
- * is `STANDARD_ICON_IDS`, plus the ranch campaign icons when `wired.variablefx.campaign.icons.enabled`
- * is set or the user has security level 4.
+ * Colour captions get the dynamic or (outside the number display) metallic prefix. The style and the
+ * icon are picked in build 116's drop-down with sub menus, a campaign's in one of its own
+ * (`VariableFxIconOptions`).
  */
 import { VariableFxPaintColors } from '@nitrodevco/nitro-renderer';
+import { Fragment } from 'react';
 
-import { ClientGates, useClientGate } from '#base/context/user';
-import { getVariableFxCategory, getVariableFxSubRendererOptions, VARIABLE_FX_CATEGORY_NUMBER_DISPLAY, variableFxCategoryUsesColorSelector, variableFxCategoryUsesIconSelector, variableFxCategoryUsesRendererSelector, variableFxCategoryUsesSegmentsSelector, variableFxCategoryUsesSubRendererSelector, variableFxCategoryUsesWidthSelector, variableFxCurrentStyle, VariableFxOption, variableFxRendererSupportsSegments, variableFxSegmentRendererId, VariableFxState, WiredDropdownOption, WiredElementContext } from '#base/wired';
+import { getVariableFxCategory, getVariableFxSubRendererOptions, VARIABLE_FX_CATEGORY_NUMBER_DISPLAY, VARIABLE_FX_ICON_IDS, variableFxCategoryUsesColorSelector, variableFxCategoryUsesIconSelector, variableFxCategoryUsesRendererSelector, variableFxCategoryUsesSegmentsSelector, variableFxCategoryUsesSubRendererSelector, variableFxCategoryUsesWidthSelector, variableFxCurrentStyle, variableFxIconOptions, VariableFxOption, variableFxRendererSupportsSegments, variableFxSegmentRendererId, VariableFxState, variableFxStyleOptions, WiredDropdownOption, WiredElementContext } from '#base/wired';
 
 import { useWiredCaption } from '../../../../kit/useWiredCaption';
-import { WiredDropdown } from '../../../../kit/WiredDropdown';
+import { WiredHierarchicalDropdown } from '../../../../kit/WiredHierarchicalDropdown';
 import { WiredNamedDropdown } from '../../../../kit/WiredNamedDropdown';
 import { WiredPaddedContainer } from '../../../../kit/WiredPaddedContainer';
 import { WiredSection } from '../../../../kit/WiredSection';
@@ -37,12 +37,6 @@ import { VariableFxPreviewBlock } from './VariableFxPreviewBlock';
 const NOT_APPLICABLE_OPTION_ID = -1;
 const METALLIC_COLOR_PREFIX_KEY = 'wiredfurni.params.variablefx.color.prefix.metallic';
 const DYNAMIC_COLOR_PREFIX_KEY = 'wiredfurni.params.variablefx.color.prefix.dynamic';
-const ICON_LOCALIZATION_PREFIX = 'wiredfurni.params.variablefx.icon.';
-const CAMPAIGN_ICONS_ENABLED_KEY = 'wired.variablefx.campaign.icons.enabled';
-
-const STANDARD_ICON_IDS = [ '', 'battery', 'burning', 'cash', 'cooldown', 'droplet', 'energy', 'eye', 'fish', 'food', 'freezing', 'gems', 'gold', 'health', 'honor', 'magic', 'mana', 'poison', 'repairing', 'reputation', 'shield', 'stamina', 'star_power', 'stealth', 'timeleft', 'upgrading', 'wooden_logs' ];
-/** `§_-N26§`. */
-const CAMPAIGN_ICON_IDS = [ 'ranch.aubergine', 'ranch.carrot', 'ranch.corn', 'ranch.egg', 'ranch.grape', 'ranch.potato', 'ranch.pumpkin', 'ranch.sapling', 'ranch.tomato', 'ranch.wheat' ];
 
 const SEGMENTS_OPTIONS: WiredDropdownOption[] = [
     { id: 0, label: '${wiredfurni.params.variablefx.visualization.segments.not_specified}' },
@@ -55,8 +49,9 @@ const ICON_ALIGNMENT_OPTIONS: WiredDropdownOption[] = [
     { id: 2, label: '${wiredfurni.params.variablefx.icon_alignment.double}' },
 ];
 
-const NOT_APPLICABLE_CAPTION = '${wiredfurni.params.variablefx.not_applicable}';
-const NOT_APPLICABLE_OPTIONS: WiredDropdownOption[] = [ { id: NOT_APPLICABLE_OPTION_ID, label: NOT_APPLICABLE_CAPTION } ];
+const ICON_NAME = '${wiredfurni.params.variablefx.visualization.icon}';
+const ICON_OPTIONS = variableFxIconOptions();
+const NOT_APPLICABLE_OPTIONS: WiredDropdownOption[] = [ { id: NOT_APPLICABLE_OPTION_ID, label: '${wiredfurni.params.variablefx.not_applicable}' } ];
 
 const optionVector = (options: readonly VariableFxOption[]): WiredDropdownOption[] => options.map(option => ({ id: option.id, label: '${' + option.key + '}' }));
 
@@ -77,18 +72,9 @@ const colorDisplayString = (option: VariableFxOption, categoryId: number): strin
     return (prefix === null) ? '${' + option.key + '}' : '${' + prefix + '} ${' + option.key + '}';
 };
 
-/** `iconDisplayString` - a campaign icon is prefixed with its campaign's name. */
-const iconDisplayString = (icon: string): string => {
-    const dot = icon.indexOf('.');
-
-    if (dot === -1) return '${' + ICON_LOCALIZATION_PREFIX + icon + '}';
-
-    return '${' + ICON_LOCALIZATION_PREFIX + icon.substring(0, dot) + '} ${' + ICON_LOCALIZATION_PREFIX + icon + '}';
-};
-
 /** One named dropdown as `refreshForStyle` leaves it. */
 interface VisualizationSelector {
-    key: 'colorId' | 'widthId' | 'rendererId' | 'subRendererId' | 'segments' | 'icon' | 'iconAlignment';
+    key: 'colorId' | 'widthId' | 'rendererId' | 'subRendererId' | 'segments' | 'iconAlignment';
     name: string;
     options: WiredDropdownOption[];
     selected: number;
@@ -107,16 +93,13 @@ export interface VariableFxVisualizationSettingsProps {
 export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChange }: VariableFxVisualizationSettingsProps) => {
     const style = useWiredStyle();
     const caption = useWiredCaption();
-    const campaignIconsAllowed = useClientGate(ClientGates.VariableFxCampaignIcons);
-    const icons = (ctx.configBoolean(CAMPAIGN_ICONS_ENABLED_KEY) || campaignIconsAllowed) ? [ ...STANDARD_ICON_IDS, ...CAMPAIGN_ICON_IDS ] : STANDARD_ICON_IDS;
-    const iconOptions = icons.map((icon, index) => ({ id: index, label: (icon === '') ? '${wiredfurni.params.variablefx.icon.none}' : iconDisplayString(icon) }));
-    const iconOptionId = Math.max(0, icons.indexOf(state.icon));
 
     const category = getVariableFxCategory(state.categoryId);
     const current = variableFxCurrentStyle(state);
     const subRenderers = getVariableFxSubRendererOptions(current);
     const segmentsSupported = variableFxRendererSupportsSegments(variableFxSegmentRendererId(state));
     const segmentsSet = segmentsSupported && (state.segments > 0);
+    const usesIcon = variableFxCategoryUsesIconSelector(state.categoryId);
 
     const selectors: VisualizationSelector[] = [
         {
@@ -160,31 +143,20 @@ export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChan
             disabled: !segmentsSupported,
         },
         {
-            key: 'icon',
-            name: '${wiredfurni.params.variablefx.visualization.icon}',
-            options: current.supportsIcon ? iconOptions : NOT_APPLICABLE_OPTIONS,
-            selected: current.supportsIcon ? iconOptionId : NOT_APPLICABLE_OPTION_ID,
-            visible: variableFxCategoryUsesIconSelector(state.categoryId),
-            disabled: !current.supportsIcon,
-        },
-        {
             key: 'iconAlignment',
             name: '${wiredfurni.params.variablefx.visualization.icon_alignment}',
             options: current.supportsIcon ? ICON_ALIGNMENT_OPTIONS : NOT_APPLICABLE_OPTIONS,
             selected: current.supportsIcon ? state.iconAlignment : NOT_APPLICABLE_OPTION_ID,
-            visible: variableFxCategoryUsesIconSelector(state.categoryId),
+            visible: usesIcon,
             disabled: !current.supportsIcon,
         },
     ];
+    const shown = selectors.filter(selector => selector.visible);
 
     // `alignSelectorNames` - every shown name as wide as the widest.
     const nameFormat = wiredTextFormat(style.templates.text);
-    const nameWidth = selectors.filter(selector => selector.visible).reduce((width, selector) => Math.max(width, measureWiredText(caption(selector.name), nameFormat) ?? 0), 0);
-
-    const select = (selector: VisualizationSelector, id: number) => {
-        if (selector.key === 'icon') onChange({ icon: ((id >= 0) && (id < icons.length)) ? icons[id] : '' });
-        else onChange({ [selector.key]: id });
-    };
+    const names = [ ...shown.map(selector => selector.name), ...(usesIcon ? [ ICON_NAME ] : []) ];
+    const nameWidth = names.reduce((width, name) => Math.max(width, measureWiredText(caption(name), nameFormat) ?? 0), 0);
 
     return (
         <WiredSection
@@ -192,11 +164,10 @@ export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChan
             title="${wiredfurni.params.variablefx.visualization.style}"
             titleYOffset={style.namedDropdownOffset}
             headerOptionLeft={(
-                <WiredDropdown
-                    options={category.styles.map(entry => ({ id: entry.id, label: '${' + entry.localizationKey + '}' }))}
-                    selected={state.styleId}
-                    onSelect={styleId => onChange({ styleId })}
-                    caption=""
+                <WiredHierarchicalDropdown
+                    options={variableFxStyleOptions(category.styles)}
+                    value={String(state.styleId)}
+                    onSelect={styleId => onChange({ styleId: Number(styleId) })}
                 />
             )}
         >
@@ -228,17 +199,38 @@ export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChan
                                 color={style.softTextColor}
                             />
                             <WiredSimpleList spacing={style.genericVerticalSpacing}>
-                                {selectors.filter(selector => selector.visible).map(selector => (
-                                    <WiredNamedDropdown
-                                        key={selector.key}
-                                        name={selector.name}
-                                        nameWidth={nameWidth}
-                                        options={selector.options}
-                                        selected={selector.selected}
-                                        onSelect={id => select(selector, id)}
-                                        caption={(selector.options === NOT_APPLICABLE_OPTIONS) ? NOT_APPLICABLE_CAPTION : undefined}
-                                        disabled={selector.disabled}
-                                    />
+                                {shown.map(selector => (
+                                    <Fragment key={selector.key}>
+                                        {/* The icon's own row comes before its alignment. */}
+                                        {(selector.key === 'iconAlignment') && (
+                                            <WiredSimpleList
+                                                vertical={false}
+                                                centerVertically
+                                            >
+                                                <WiredText
+                                                    text={ICON_NAME}
+                                                    mode="stretch"
+                                                    width={nameWidth}
+                                                />
+                                                <WiredHierarchicalDropdown
+                                                    options={ICON_OPTIONS}
+                                                    // `init`: an icon the picker does not list shows as none.
+                                                    value={VARIABLE_FX_ICON_IDS.includes(state.icon) ? state.icon : ''}
+                                                    onSelect={icon => onChange({ icon })}
+                                                    disabled={!current.supportsIcon}
+                                                />
+                                            </WiredSimpleList>
+                                        )}
+                                        <WiredNamedDropdown
+                                            name={selector.name}
+                                            nameWidth={nameWidth}
+                                            options={selector.options}
+                                            selected={selector.selected}
+                                            onSelect={id => onChange({ [selector.key]: id })}
+                                            caption={selector.options.find(option => option.id === NOT_APPLICABLE_OPTION_ID)?.label}
+                                            disabled={selector.disabled}
+                                        />
+                                    </Fragment>
                                 ))}
                             </WiredSimpleList>
                         </WiredSimpleList>

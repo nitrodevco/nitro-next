@@ -61,12 +61,18 @@ names the running server honours.
 | Paid name change, and the profile's change name link | `paid_name_change` | `5b76193b1` | `27e18dd3` |
 | Marketplace: the search's offer source, the configuration's tail and offer type 5 read, the private marketplace (its two pages, received and sent lists, buy and take back, the private make offer), the public price line's currency | `private_marketplace_offers` | `9c8d12a35` | `4b57d949` |
 | Room desktop: the furni area menu (a right click lists the furni under the cursor) and the drag that turns the own avatar | - | `d449da2ec` | `3e002a81` |
+| Variable FX: the drop-down with sub menus for the style and the icon, the Christmas icons and styles, the ranch icons for everyone | - | `HierarchicalDropdown` | `b6ee1316` |
 
 Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
 checked in the client with data put into their stores; the server side by Turbo's own tests.
 
 Known shortfalls in what is done:
 
+- **Variable FX.** Turbo saves and sends the Christmas icons, status bar styles 22 and 23 and boss
+  bar style 2 only from its matching change on; an older one refuses the status bar styles. Build
+  116 has no gate on a campaign's icons, so the AS3's `wired.variablefx.campaign.icons.enabled` is
+  gone. The art comes with the `habbo-room-object-visualization-lib` bundle images.nitrodev.co
+  serves, the texts with the hotel's.
 - **Worn collectibles.** Turbo has no NFT avatars, so the NFT avatar id is always empty. Clothing
   granted without a furni (an admin grant, an import) has no number. Turbo's migration
   `AddFigureSetSerialNumbers` applies on its next start.
@@ -178,6 +184,3 @@ keep them all); the ids in brackets are build 116's own header ids, to find the 
 
 - Third-party licences (`topics_flow_help`'s link, `third_party_licenses`): a page has its own
   licences, so this may never apply; the link is drawn and does nothing.
-- Variable FX: 28 `xmas26` icons replace the ranch campaign's; they come with the
-  `habbo-room-object-visualization-lib` bundle images.nitrodev.co serves, their texts with the
-  hotel's.

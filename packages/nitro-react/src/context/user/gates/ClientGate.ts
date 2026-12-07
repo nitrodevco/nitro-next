@@ -62,8 +62,6 @@ export const ClientGates = {
     RoomCreateStaffOptions: { node: null, level: SecurityLevelEnum.Employee },
     /** `RoomSettingsCtrl` - the "door mode overridden" notice is not shown to staff (security 4). No server node. */
     RoomSettingsStaff: { node: null, level: SecurityLevelEnum.Employee },
-    /** `VariableFxVisualizationSettingsPreset` - the campaign icons (security 4). No server node. */
-    VariableFxCampaignIcons: { node: null, level: SecurityLevelEnum.Employee },
     /** `ChatInputWidgetHandler` - `:kick` / `:mute` left to the server, `:aalert` / `:avisit` without being an ambassador (security 4). No server node. */
     ChatStaffCommands: { node: null, level: SecurityLevelEnum.Employee },
     /** `ChatInputWidgetHandler` `:reload` / `:rollback` - any room's wired state (security 5). No server node. */

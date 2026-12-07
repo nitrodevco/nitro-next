@@ -261,6 +261,9 @@ counts as a new warning at the verification gate.
   Its width comes from its `layout` (a size, or a fill), never from its caption: a caption longer
   than the menu is cut before the arrow, as Flash cuts the title label. The open list still grows
   to its widest entry. Wrap it for a feature (`WiredDropdown`); do not build another list popup.
+- A drop menu with sub menus is the theme's `HierarchicalDropdown` (in a wired dialog,
+  `WiredHierarchicalDropdown`): a tree of `HierarchicalOption`s, where an option with `children`
+  opens a column beside its row. Use it only where Habbo does, which is the variable FX editor.
 - Every `Frame` stays unrendered until its size and position settle (`useRevealWhenSettled`), so
   a window never flashes small in a corner first. Content that keeps changing still shows after
   12 frames.

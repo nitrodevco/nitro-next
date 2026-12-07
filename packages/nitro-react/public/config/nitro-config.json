@@ -509,7 +509,6 @@
     "wired.menu.enabled": true,
     "wired.timezones": "Europe/London,America/Antigua,America/Barbados,America/Guyana,America/Jamaica,America/Puerto_Rico,Australia/Adelaide,Australia/Brisbane,Australia/Darwin,Australia/Eucla,Australia/Lord_Howe,Australia/Perth,Australia/Sydney,Canada/Atlantic,Canada/Central,Canada/Eastern,Canada/Mountain,Canada/Newfoundland,Canada/Pacific,Canada/Saskatchewan,Canada/Yukon,Pacific/Auckland,US/Alaska,US/Aleutian,US/Arizona,US/Central,US/East-Indiana,US/Eastern,US/Hawaii,US/Indiana-Starke,US/Michigan,US/Mountain,US/Pacific,US/Samoa",
     "wired.ui_picker_enabled": false,
-    "wired.variablefx.campaign.icons.enabled": false,
     "wired.variables.context_visible": true,
     "zendesk.url": "",
     "zoom.enabled": true

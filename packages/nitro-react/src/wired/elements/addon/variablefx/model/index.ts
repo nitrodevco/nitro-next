@@ -2,6 +2,7 @@
 export * from './VariableFxCategoryDefinition';
 export * from './VariableFxEditorEnums';
 export * from './VariableFxEditorMetadata';
+export * from './VariableFxIconOptions';
 export * from './VariableFxOption';
 export * from './VariableFxPreviewStatus';
 export * from './VariableFxState';
