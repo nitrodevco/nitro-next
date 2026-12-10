@@ -16,11 +16,6 @@ it set none; git history keeps the details.
   `themeLive`, `themeSession`, `dataWindows`), against "no feature code in `theme/`". Move the
   runtime to its own `src/client-modules/` as `chat/`, `sound/` and `preview/` are, and leave in
   `commands/` only functions that send packets and write stores.
-- **nitro-theme's template monoliths** (M, `packages/nitro-theme/src/template`).
-  `TemplateView.tsx` is 2,261 lines, of which `ElementContent` is 452 and `ownFaceOf` 404: split
-  the faces by element type. `templateLayout.ts` is 1,995 lines holding about ten Flash window
-  classes (`LayoutWindow` 531, `ListWindow`, `GridWindow`, `ScrollableWindow`, `BoxSizerWindow`,
-  ...): one file per class, as nitro-renderer keeps its ports.
 - **Nitro Studio's copies** (the Studio repository's change). Its pet figure builder
   (`preview/engine/chat.ts`) can use nitro-renderer's `petImageValue`, and its chat copies
   (`src/lib/chatBubble.ts`, `src/lib/flashText.ts`, `src/preview/engine/chat.ts`) can import
@@ -70,6 +65,16 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 - A large view keeps its logic in hooks beside it (`useChatInputCompletion`, `useProductPreview`,
   `useAvatarEditorSave`, ...); the collectibles commands are nine `collectibles*Commands.ts`, one
   per section.
+- nitro-theme's template code is one module per part, beside its two entry points
+  (`packages/nitro-theme/src/template`). `templateLayout.ts` builds and lays out the windows, and
+  each Flash window class is a file of `layout/` (`LayoutWindow`, `ListWindow`, `GridWindow`,
+  `ScrollableWindow`, ...), made by `createLayoutWindow`; a composite window is handed that factory
+  rather than importing it, so no module of `layout/` imports the one that imports it.
+  `TemplateView.tsx` is the component, `view/ElementView.tsx` one element and its subtree, and a
+  window type's face is a `TemplateFace` in `view/faces/`, registered by tag in one of its records
+  (`BUTTON_FACES`, `TEXT_FACES`, ...) - a new type adds a face there, not a `case`. A component has
+  a file of its own (the lint's fast-refresh rule), and `layout/` keeps its type-only imports as
+  `import type`, as `tools/template-layout.test.mjs` runs it under Node's own TypeScript loading.
 - The chat definitions (`ChatStyleDefinitions`, `ChatConstants`, `ChatMarkup`, `ChatTabLayout`,
   `ChatBubbleText`) are nitro-theme's `src/chat`.
 - `Send` is exported once, from `context/communication/WebSocketContext.ts`.

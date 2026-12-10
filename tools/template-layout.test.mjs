@@ -1,11 +1,25 @@
 /**
- * Window template layout (`nitro-theme/src/template/templateLayout.ts`) against the AS3 it ports:
+ * Window template layout (`nitro-theme/src/template/templateLayout.ts` and `layout/`) against the AS3 it ports:
  * `WindowController` (`setRectangle`, `update`, `_Str_10618`, `_Str_14067`, `_Str_9294`),
  * `TextLabelController.refresh`, `TextController.refreshTextImage`, `ItemListController` and
  * `WindowParser.parseSingleWindowEntity` (2020 dump, `com/sulake/core/window`).
  */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+
+// The bundler resolves the source's extensionless relative imports (`./layout/LayoutWindow`); Node's own
+// TypeScript loading needs the file name, so a relative import from a .ts file tries `<name>.ts`.
+registerHooks({ resolve: (specifier, context, next) => {
+    if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts') && !/\.[cm]?[jt]sx?$/.test(specifier)) {
+        const url = new URL(`${specifier}.ts`, context.parentURL);
+
+        if (existsSync(url)) return next(url.href, context);
+    }
+
+    return next(specifier, context);
+} });
 
 const { LayoutWindow, buildTemplateWindows, layoutTemplate, linkTemplateScrollbars } = await import('../packages/nitro-theme/src/template/templateLayout.ts');
 
@@ -344,7 +358,7 @@ await test('a grid with resize_on_item_update takes its rows\' height', () => {
 });
 
 const { layoutToTemplate } = await import('../packages/nitro-theme/src/template/layoutToTemplate.ts');
-const { existsSync, readFileSync } = await import('node:fs');
+const { readFileSync } = await import('node:fs');
 
 /**
  * A layout from the git-ignored local reference bundles (`scripts/habbo-js-resources`, docs/development.md),
