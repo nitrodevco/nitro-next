@@ -145,7 +145,7 @@ export const createApp = (services: ImagerServices): Hono => {
     const indexPage = renderIndexPage(services);
 
     /** A pet or furniture: parsed, drawn once per request key, and a request it cannot draw answered with why. */
-    const roomObject = <T extends { format: ImageFormat }>(kind: string, parse: (query: Record<string, string>) => T, key: (request: T) => string, renderer: RoomObjectRenderer<T> | undefined) => async (c: Context) => {
+    const roomObject = <T extends { format: ImageFormat }>(kind: string, parse: (query: Record<string, string | undefined>) => T, key: (request: T) => string, renderer: RoomObjectRenderer<T> | undefined) => async (c: Context) => {
         if (!renderer) return c.text(`This imager draws no ${kind}: it has no ${kind} bundles configured`, 404);
 
         try {

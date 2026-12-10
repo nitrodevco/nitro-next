@@ -18,13 +18,13 @@
         "@nitrodevco/nitro-api": "workspace:*",
         "@nitrodevco/nitro-renderer": "workspace:*",
         "@pixi/layout": "^3.2.1",
-        "@pixi/react": "patch:@pixi/react@npm%3A8.0.5#~/.yarn/patches/@pixi-react-npm-8.0.5-b9686ce1cd.patch",
-        "pixi.js": "^8.18.1",
+        "@pixi/react": "patch:@pixi/react@npm%3A9.0.0#~/.yarn/patches/@pixi-react-npm-9.0.0-dda0e173be.patch",
+        "pixi.js": "^8.23.0",
         "react": "^19.3.1",
         "yoga-layout": "^3.2.1"
     },
     "devDependencies": {
-        "@types/react": "^19.3.0",
+        "@types/react": "^19.3.3",
         "@typescript/native": "npm:typescript@^7.0.2",
         "tsx": "^4.23.15",
         "typescript": "npm:@typescript/typescript6@^6.0.2"

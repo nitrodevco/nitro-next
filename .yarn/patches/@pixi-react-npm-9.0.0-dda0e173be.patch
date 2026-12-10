@@ -45,10 +45,10 @@ index ca5a92a4a95ea8d543f63ca8f4b0c2be0439569e..3f90bb2f8760fb481b1337d5d4a09cfc
        return;
      }
 diff --git a/lib/helpers/removeChild.js b/lib/helpers/removeChild.js
-index 47c25cb7d7028d8e11d0556f00b7a54f3f10a436..c29e4bbcf67ea100b30d769497545c57aab118db 100644
+index 896fd278219bb36f129269630d43e5d56509e1fa..a4e11d9fc6d9dfd1d8e931a851ea0d1f965bd463 100644
 --- a/lib/helpers/removeChild.js
 +++ b/lib/helpers/removeChild.js
-@@ -5,12 +5,28 @@ var detach = require('./detach.js');
+@@ -4,10 +4,26 @@ var hostChildren = require('./hostChildren.js');
  var log = require('./log.js');
  
  "use strict";
@@ -68,21 +68,19 @@ index 47c25cb7d7028d8e11d0556f00b7a54f3f10a436..c29e4bbcf67ea100b30d769497545c57
 +  }
 +  instance.destroy();
 +}
- function removeChild(_parentInstance, childInstance) {
+ function removeChild(parentInstance, childInstance) {
    log.log("info", "lifecycle::removeChild");
-   if (childInstance instanceof pixi_js.Filter) {
-     detach.detach(childInstance);
-   }
+   hostChildren.removeHostChild(parentInstance, childInstance);
 -  childInstance.destroy();
 +  destroyInstance(childInstance);
  }
  
  exports.removeChild = removeChild;
 diff --git a/lib/helpers/removeChild.mjs b/lib/helpers/removeChild.mjs
-index ee3385b8c354112c68c51d8a67a65cadfeafb070..c6b5e9a9cdd5475a67d4f37c07db1c87bf3be9eb 100644
+index 59b729a29c20ca7fe5270834903d87a6399d30ec..caca8cb8f005bdc45148293f4cf92a662f95041a 100644
 --- a/lib/helpers/removeChild.mjs
 +++ b/lib/helpers/removeChild.mjs
-@@ -3,12 +3,28 @@ import { detach } from './detach.mjs';
+@@ -2,10 +2,26 @@ import { removeHostChild } from './hostChildren.mjs';
  import { log } from './log.mjs';
  
  "use strict";
@@ -102,11 +100,9 @@ index ee3385b8c354112c68c51d8a67a65cadfeafb070..c6b5e9a9cdd5475a67d4f37c07db1c87
 +  }
 +  instance.destroy();
 +}
- function removeChild(_parentInstance, childInstance) {
+ function removeChild(parentInstance, childInstance) {
    log("info", "lifecycle::removeChild");
-   if (childInstance instanceof Filter) {
-     detach(childInstance);
-   }
+   removeHostChild(parentInstance, childInstance);
 -  childInstance.destroy();
 +  destroyInstance(childInstance);
  }

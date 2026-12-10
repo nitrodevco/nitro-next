@@ -11,12 +11,12 @@
     },
     "dependencies": {
         "@hono/node-server": "^2.1.11",
-        "@napi-rs/canvas": "^1.2.0",
+        "@napi-rs/canvas": "^1.2.1",
         "@nitrodevco/nitro-api": "workspace:*",
         "@nitrodevco/nitro-renderer": "workspace:*",
         "gifenc": "^1.0.3",
-        "hono": "^4.13.20",
-        "pixi.js": "^8.18.1"
+        "hono": "^5.0.1",
+        "pixi.js": "^8.23.0"
     },
     "devDependencies": {
         "@typescript/native": "npm:typescript@^7.0.2",

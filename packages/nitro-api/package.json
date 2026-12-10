@@ -15,7 +15,7 @@
         "typecheck": "tsc -p tsconfig.json --noEmit"
     },
     "peerDependencies": {
-        "pixi.js": "^8.18.1"
+        "pixi.js": "^8.23.0"
     },
     "devDependencies": {
         "@typescript/native": "npm:typescript@^7.0.2",
