@@ -6,7 +6,18 @@ export interface IFurnitureData {
     readonly fullName: string;
     readonly className: string;
     readonly category: string;
+    /** The name shown: the active `:lang` language's furnidata name when it gives one (`translatedName`), else `originalName`. */
     readonly localizedName: string;
+    /** Build 136's `FurnitureData.localizedName2`: the furnidata's own name, which the catalogue, inventory and wired searches also match. */
+    readonly originalName: string;
+    /** Build 136's `FurnitureData._product`: the name the active `:lang` language's furnidata gives the class, when it gives one. */
+    readonly translatedName?: string;
+    /**
+     * Build 136's `FurnitureData.obf_ai2`: the language `localizedName` is in - the active `:lang`
+     * language's code for a translated name, or for every name while that language's furnidata is
+     * the one loaded - else undefined. A Turkish (`tr`) name is searched in Turkish case.
+     */
+    readonly nameLanguage?: string;
     readonly description: string;
     readonly revision: number;
     readonly tileSizeX: number;

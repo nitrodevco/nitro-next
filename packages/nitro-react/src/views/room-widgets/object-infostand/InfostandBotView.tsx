@@ -3,8 +3,10 @@ import { FederatedPointerEvent } from 'pixi.js';
 import { useState } from 'react';
 
 import { useBadgeImageUrl, useTranslation } from '#base/context/system';
-import { FloatingPopup, getGlobalRect, TemplateBindings, TemplateWindow, TemplateWindows, useAvatarImageTexture } from '#base/theme';
+import { getGlobalRect, GlobalRect, TemplateBindings, TemplateWindow, TemplateWindows, useAvatarImageTexture } from '#base/theme';
 import { isHandItem } from '#base/utils';
+import { BadgeDetailsPopup } from '#base/views/shared/BadgeDetailsPopup';
+import { useBadgeDetails } from '#base/views/shared/useBadgeDetails';
 
 import { arrangeInfostandButtons } from './infostandButtons';
 
@@ -20,10 +22,12 @@ import { arrangeInfostandButtons } from './infostandButtons';
  * params then centre it in `grey_bg` (or the backdrop region), as the layout's 34 x 84 rect is.
  *
  * `bot_view`'s `badge_0` is the bot badge (`update` -> `updateBadges([ "BOT" ])`); hovering it is
- * `showBadgeInfo`, which builds `badge_details` and places it left of the badge. The code looks its
- * `name` and `description` up with `getChildByName`, which finds only direct children - and both are
- * inside `details_list` - so neither is filled and the window stays its layout's empty 25 high
- * border, as it is drawn here. `rentable_bot_view`'s `badge` has no hover. `motto_text` is an `input`
+ * `showBadgeInfo`, which builds `badge_details` and places it left of the badge (`BadgeDetailsPopup`).
+ * Up to build 135 the code looked its `name` and `description` up with `getChildByName`, which finds
+ * only direct children - both are inside `details_list` - so the window stayed its layout's empty 25
+ * high border; build 136 finds them (`findChildByName`), hides an empty description and makes the
+ * window `details_list.y + details_list.height + 6` high, as the user's details. `rentable_bot_view`'s
+ * `badge` has no hover. `motto_text` is an `input`
  * the code never reads; it is drawn read-only. `home_icon` is a bitmap nothing fills.
  */
 export interface InfostandBotViewProps {
@@ -65,15 +69,12 @@ const BORDER_PADDING = 20;
 /** `button_list`'s `CMD_BUTTON_REGION`s in the layout's order, each holding its `CMD_BUTTON` of the same name. */
 const BUTTON_REGIONS = [ 'whisper', 'ignore', 'unignore', 'move', 'rotate', 'pick' ] as const;
 
-/** `badge_details`' window: where `showBadgeInfo` puts it, left of the badge and centred on it. */
-const BADGE_DETAILS_WIDTH = 263;
-const BADGE_DETAILS_HEIGHT = 25;
-
 export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerName, carryItem, canMove = false, canPickUp = false, onMove, onRotate, onPickUp, onClose }: InfostandBotViewProps) => {
     const t = useTranslation();
     const badgeUrl = useBadgeImageUrl();
     const avatar = useAvatarImageTexture(figure, gender, { cropped: true, direction: 4 });
-    const [ badgeDetails, setBadgeDetails ] = useState<{ x: number; y: number } | null>(null);
+    const badgeDetails = useBadgeDetails();
+    const [ badgeAnchor, setBadgeAnchor ] = useState<GlobalRect | null>(null);
 
     // `setCarryItem`: the text and its spacer shown only for a real hand item.
     const carriesItem = isHandItem(carryItem);
@@ -125,12 +126,8 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
             avatar_image: { children: avatarImage },
             badge_0: {
                 asset: botBadge,
-                onPointerOver: (event: FederatedPointerEvent) => {
-                    const rect = getGlobalRect(event.currentTarget);
-
-                    setBadgeDetails({ x: rect.x - BADGE_DETAILS_WIDTH, y: Math.trunc(rect.y + ((rect.height - BADGE_DETAILS_HEIGHT) / 2)) });
-                },
-                onPointerOut: () => setBadgeDetails(null),
+                onPointerOver: (event: FederatedPointerEvent) => setBadgeAnchor(getGlobalRect(event.currentTarget)),
+                onPointerOut: () => setBadgeAnchor(null),
             },
             motto_text: { caption: motto, disabled: true },
             handitem_spacer: { visible: carriesItem },
@@ -170,14 +167,13 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
                     arrange={arrange}
                     context={{ type: 'bot', name, figure, gender }}
                 />
-                {badgeDetails && (
-                    <FloatingPopup
-                        x={badgeDetails.x}
-                        y={badgeDetails.y}
-                        onOutsideClick={() => setBadgeDetails(null)}
-                    >
-                        <TemplateWindow id="habbo-room-ui-com/badge_details" />
-                    </FloatingPopup>
+                {badgeAnchor && (
+                    <BadgeDetailsPopup
+                        templateId="habbo-room-ui-com/badge_details"
+                        anchor={badgeAnchor}
+                        side="left"
+                        details={badgeDetails(BOT_BADGE)}
+                    />
                 )}
             </>
         );

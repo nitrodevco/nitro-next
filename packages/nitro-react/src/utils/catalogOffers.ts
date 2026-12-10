@@ -108,6 +108,18 @@ export const getOfferProductData = (localizationId: string, furnitureData: IFurn
 };
 
 /**
+ * Build 136's `Offer.localizationName` / `FurnitureOffer.localizationName`: the furni's name in the
+ * active language (`furnitureData._product`) comes before the product data's, for a furni offer
+ * and for an offer of one product (`PRICING_MODEL_SINGLE`). The furni data is looked up again, as
+ * Flash's furni data takes the names when they change and an offer's product keeps it.
+ */
+export const getOfferTranslatedName = (offer: IPurchasableOffer, product: IProduct | undefined, lookup: FurnitureDataLookup): string | undefined => {
+    if (!product || (!offer.isLazy && (offer.pricingModel !== CatalogPricingModelEnum.Single))) return undefined;
+
+    return getFurnitureDataForProductType(lookup, product.productType, product.classId)?.translatedName;
+};
+
+/**
  * An offer of `CatalogPageMessage` / `ProductOfferMessage` as a page offer - `HabboCatalog.onCatalogPage`:
  * every product becomes a `Product` whatever its type (furniture data only where the furni data
  * knows the class), an offer with no products is dropped unless it is a Builders Club one, and a
@@ -195,7 +207,8 @@ export const processFurnitureAsOffer = (furnitureData: IFurnitureData, lookup: C
         pricingModel: CatalogPricingModelEnum.Furniture,
         pricingType: CatalogPricingTypeEnum.None,
         offerId: offerId ?? (rent ? furnitureData.rentOfferId : furnitureData.purchaseOfferId),
-        localizationId: `roomItem.name.${furnitureData.id}`,
+        // Build 136: a wall item's name is `wallItem.name.<id>`.
+        localizationId: `${(furnitureData.type === FurnitureTypeEnum.Wall) ? 'wallItem' : 'roomItem'}.name.${furnitureData.id}`,
         priceInCredits: 0,
         priceInActivityPoints: 0,
         activityPointType: 0,

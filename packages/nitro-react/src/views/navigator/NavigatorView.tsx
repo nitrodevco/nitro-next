@@ -82,6 +82,8 @@ const DOOR_MODE_ASSETS: Record<number, string> = {
     1: 'habbo-window-manager-com-newnavigator_doormode_doorbell_small',
     2: 'habbo-window-manager-com-newnavigator_doormode_password_small',
     3: 'habbo-window-manager-com-newnavigator_doormode_invisible_small',
+    // Build 136: friends only (`RoomDoorModeEnum.FriendsOnly`).
+    7: 'habbo-window-manager-com-newnavigator_doormode_friends_small',
 };
 
 /** The colour helpers' `#rrggbb` as the number a binding's `color` takes. */

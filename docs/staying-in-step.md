@@ -28,7 +28,7 @@ bundles as well (`HABBO_RESOURCES=../prev-95/habbo-js-resources sh run-all.sh`) 
 silences its asset by name, so a later release's change to it goes unreported (build 128 dropped
 the `worn_collectibles` text behind `user_view_xml`'s entry), and a layout the AS3 lacks
 (`private_marketplace_offers`) is held to nothing. After an export, also diff the previous build's
-bundles against the new ones (`diff -rq ../prev-128/habbo-js-resources ../habbo-js-resources`) and
+bundles against the new ones (`diff -rq ../prev-135/habbo-js-resources ../habbo-js-resources`) and
 look for each changed layout's name under `packages/`.
 
 | What | Source of truth | How it gets here |

@@ -6,10 +6,10 @@ import { playSongDiskPreview, requestOfficialSongId, requestSongInfoWithoutSampl
 import { CatalogWidgetEventEnum, useCatalogStore } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoomStore } from '#base/context/room';
-import { useBadgeImageUrl, useConfigData, useTranslation } from '#base/context/system';
+import { useBadgeImageUrl, useConfigData, useSystemStore, useTranslation } from '#base/context/system';
 import { useCatalogWidgetEvent, useFurnitureImageTexture } from '#base/hooks';
 import { ThemeImage, useTemplateLibrary } from '#base/theme';
-import { getOfferProduct, twoDigits } from '#base/utils';
+import { getOfferProduct, getOfferTranslatedName, twoDigits } from '#base/utils';
 
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CATALOG_LIBRARY } from '../catalogTemplates';
@@ -71,6 +71,8 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const product = offer ? getOfferProduct(offer) : undefined;
+    // `localizationName`: the furni's name in the active language first (build 136).
+    const translatedName = useSystemStore(x => (offer ? getOfferTranslatedName(offer, product, x) : undefined));
 
     // `onOfficialSongIdMessageEvent`: the answer for the code asked for is the song.
     const currentSongId = ((songId === 0) && (officialSongIds[officialSongId] !== undefined)) ? officialSongIds[officialSongId] : songId;
@@ -162,7 +164,7 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
                                 ),
                             }
                         : {},
-                    ctlg_product_name: { caption: offer ? (product?.productData?.name ?? t(offer.localizationId)) : '', color: 0x000000 },
+                    ctlg_product_name: { caption: offer ? (translatedName ?? product?.productData?.name ?? t(offer.localizationId)) : '', color: 0x000000 },
                     ctlg_description: { caption: offer ? (product?.productData?.description ?? '') : '', color: 0x000000 },
                     ctlg_song_length: { caption: lengthCaption },
                     playPreviewContainer: { visible: playPreviewVisible },

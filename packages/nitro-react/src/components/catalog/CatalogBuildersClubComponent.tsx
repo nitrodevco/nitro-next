@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useCatalogRootNode, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
-import { useConfigBoolean, useIsWindowVisible } from '#base/context/system';
+import { useConfigBoolean, useIsWindowVisible, useWindowParams } from '#base/context/system';
 import { bridgeCatalogRoomChanged, registerCatalogBuildersClubHandlers, registerCatalogHandlers } from '#base/handlers';
 import { useCatalogPageRequest, useCatalogPurchaseFlow, useRegisterHandlers, useRoomEventDispatcher } from '#base/hooks';
 import { CatalogView } from '#base/views/catalog/CatalogView';
@@ -21,6 +21,10 @@ import { CatalogView } from '#base/views/catalog/CatalogView';
  * room is selected while `builders.club.enabled` is on (`onObjectSelected`), so the infostand
  * knows the membership before the catalogue was ever opened. Then it shows the window -
  * `catalog_ubuntu`, which `CatalogView` draws for this catalogue type.
+ *
+ * Build 136 (`toggleCatalog`'s `"manual"`): once that first count is asked for, every later opening
+ * of the window asks again - but not its reopening after a placement (`reopenedByPlacement`), and
+ * not a toggle that hides it, as build 135 did on any toggle.
  */
 export const CatalogBuildersClubComponent = () => {
     const isVisible = useIsWindowVisible('builders_catalog');
@@ -30,6 +34,8 @@ export const CatalogBuildersClubComponent = () => {
     const store = useCatalogStoreApi();
     const { send } = useWebSocketContext();
     const furniCountRequested = useRef(false);
+    const wasVisible = useRef(isVisible);
+    const { reopenedByPlacement } = useWindowParams('builders_catalog');
 
     useRegisterHandlers(socket => registerCatalogHandlers(store, socket));
     useRegisterHandlers(socket => registerCatalogBuildersClubHandlers(store, socket));
@@ -50,6 +56,15 @@ export const CatalogBuildersClubComponent = () => {
     useRoomEventDispatcher(RoomEngineObjectEvent.SELECTED, () => {
         if (buildersClubEnabled && !rootNode) requestIndex();
     });
+
+    // Before the index request below, so the first opening's count is that request's only.
+    useEffect(() => {
+        const opened = isVisible && !wasVisible.current;
+
+        wasVisible.current = isVisible;
+
+        if (opened && furniCountRequested.current && !reopenedByPlacement) send(new BuildersClubQueryFurniCountComposer({}));
+    }, [ isVisible ]);
 
     useEffect(() => {
         if (!isVisible || rootNode) return;

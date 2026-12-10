@@ -1,6 +1,7 @@
 /**
- * The badge details window two views show while the pointer is over a badge - the infostand's
- * (`InfoStandUserView`, `habbo-room-ui-com/badge_details`) and the extended profile's
+ * The badge details window the views show while the pointer is over a badge - the infostand's
+ * (`InfoStandUserView`, and from build 136 `InfoStandBotView`'s bot badge,
+ * `habbo-room-ui-com/badge_details`) and the extended profile's
  * (`ExtendedProfileWindowCtrl`, `habbo-groups-com/extended_profile_badge_details`), each built
  * from its own layout and filled by its `populateBadgeDetails`:
  *

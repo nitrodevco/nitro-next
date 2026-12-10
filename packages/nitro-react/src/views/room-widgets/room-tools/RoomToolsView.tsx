@@ -8,7 +8,9 @@
  *   `button_share` and the rest by their layout names); the others are hidden, `button_zoom` as in the
  *   layout. A row's press is the widget's (`onWindowEvent`'s `WME_CLICK` by name).
  * - `updateZoomControls`: `zoom_text` is `room.zoom.text` with the level as its `%zoom_level%`, and
- *   `zoom_in_btn` / `zoom_out_btn` disabled where the room cannot zoom further.
+ *   `zoom_in_btn` / `zoom_out_btn` disabled where the room cannot zoom further. Build 136
+ *   (`unk_822a61`, again on `LANGUAGE_CHANGED`): the text only while the active language has it
+ *   (`getRawValue`, not empty nor the key itself), else the bare level.
  * - `updateRoomHistoryButtons`: `button_history_back` / `_forward` disabled where there is no room
  *   that way, `button_history` (the list, `toggleHistory`) until somewhere else has been visited.
  * - `updatePosition` sums the heights of the visible rows and makes the window, the list,
@@ -26,6 +28,7 @@
  */
 import { ReactNode } from 'react';
 
+import { useRawTranslation } from '#base/context/system';
 import { easeOutCubic, useTween } from '#base/hooks';
 import { Box, getLayoutListItems, TemplateBinding, TemplateBindings, TemplateWindow, TemplateWindows } from '#base/theme';
 
@@ -62,6 +65,9 @@ export interface RoomToolsViewProps {
 
 const TOOLBAR_TEMPLATE = 'habbo-room-ui-com/room_tools_toolbar_xml';
 
+/** `RoomToolsToolbarCtrl.unk_e78453`: the zoom readout's text. */
+const ZOOM_TEXT_KEY = 'room.zoom.text';
+
 /** The rows `setElementVisible` shows or hides; the widget's are shown. */
 const ROW_NAMES = [ 'button_achievements', 'button_settings', 'button_chat_history', 'button_like', 'button_camera', 'button_share' ];
 
@@ -95,6 +101,10 @@ export const RoomToolsView = ({
     const offsetX = useTween(collapsed ? COLLAPSED_OFFSET_X : 0, ANIMATION_DURATION_MS, easeOutCubic);
     // `updateVisuals`: `window_bg` stays drawn while the column is still sliding shut.
     const sliding = offsetX !== (collapsed ? COLLAPSED_OFFSET_X : 0);
+
+    const { raw } = useRawTranslation();
+    const zoomText = raw(ZOOM_TEXT_KEY, '');
+    const zoomLevelText = String(zoomLevel);
 
     const rows: TemplateBindings = {};
 
@@ -146,13 +156,14 @@ export const RoomToolsView = ({
             {history}
             <TemplateWindow
                 id={TOOLBAR_TEMPLATE}
-                parameters={{ 'room.zoom.text': { zoom_level: String(zoomLevel) } }}
+                parameters={{ [ZOOM_TEXT_KEY]: { zoom_level: zoomLevelText } }}
                 bindings={{
                     window_bg: { visible: !collapsed || sliding },
                     side_bar_collapse: { visible: !collapsed },
                     side_bar_expand: { visible: collapsed },
                     button_collapse: { onPointerTap: onToggleCollapsed },
                     button_expand: { onPointerTap: onToggleCollapsed },
+                    zoom_text: { caption: (zoomText && (zoomText !== ZOOM_TEXT_KEY)) ? `\${${ZOOM_TEXT_KEY}}` : zoomLevelText },
                     zoom_in_btn: { disabled: !canZoomIn, onPointerTap: onZoomIn },
                     zoom_out_btn: { disabled: !canZoomOut, onPointerTap: onZoomOut },
                     ...rows,

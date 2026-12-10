@@ -102,6 +102,13 @@ Build 135's changes that apply to a page are followed: the chooser rows' highlig
 in the room and the user infostand's collectible footer. The Canvas 2D renderer fallback is not; see
 [client build 135](client-build-135.md).
 
+## Client build 136
+
+Build 136's changes that apply to a page are followed: furni names and texts in the language `:lang`
+activates, searches that match a name's original and its Turkish case, and the build's small fixes.
+The Builders Club addon and loyalty widgets, a trax song disk's inventory name and the old
+navigator's friends-only door mode are not; see [client build 136](client-build-136.md).
+
 ## Views not yet drawn from their Flash template
 
 Every window whose Flash layout is in the bundles draws from it through `TemplateWindow` (see

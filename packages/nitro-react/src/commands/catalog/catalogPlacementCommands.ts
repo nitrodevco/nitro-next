@@ -373,8 +373,16 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
         if (event.category === RoomObjectCategoryEnum.Floor) send(new BuildersClubPlaceRoomItemComposer({ pageId, offerId: offer.offerId, extraParam: product.extraParam, x: event.x, y: event.y, direction: event.direction }));
         else if (event.category === RoomObjectCategoryEnum.Wall) send(new BuildersClubPlaceWallItemComposer({ pageId, offerId: offer.offerId, extraParam: product.extraParam, location: event.wallLocation }));
 
-        if (repeatPlacement) requestSelectedItemToMover(store, callbackReceiver, offer, true);
-        else systemStore.getState().toggleWindow(getCatalogWindowName(CatalogTypeEnum.BuildersClub));
+        if (repeatPlacement) {
+            requestSelectedItemToMover(store, callbackReceiver, offer, true);
+        } else {
+            // `toggleCatalog("BUILDERS_CLUB", false, true, "placement")` (build 136): not a manual open.
+            const { visibleWindows, showWindow, hideWindow } = systemStore.getState();
+            const windowName = getCatalogWindowName(CatalogTypeEnum.BuildersClub);
+
+            if (visibleWindows[windowName]) hideWindow(windowName);
+            else showWindow(windowName, { reopenedByPlacement: true });
+        }
 
         return;
     }

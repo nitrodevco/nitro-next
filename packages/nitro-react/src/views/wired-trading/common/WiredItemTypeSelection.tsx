@@ -7,12 +7,15 @@
  *
  * - The furni code of the selection (read only, 150 wide): the type's full class name, or
  *   `poster*<id>` for a legacy poster; a type the furni data does not know shows no code.
- * - A search field (220 characters, 150 wide): from two characters on, the rows whose name or code
- *   contains the whole text (Flash splits the text into words and then tests the whole text for
- *   each - kept as is); below two, everything.
+ * - A search field (220 characters, 150 wide): from two characters on, the rows whose name, original
+ *   name or code contains the whole text (Flash splits the text into words and then tests the whole
+ *   text for each - kept as is); below two, everything. Build 136: a name in Turkish is lower-cased
+ *   and matched in Turkish case, and the furni's original name (`localizedName2`) matches too.
  * - The table (350x234 in Flash, as wide as the section here): name 50%, code 30%, floor/wall 20%,
  *   every floor type with a class name, every wall type but `poster`, and one row per poster id
- *   of `POSTER_IDS` when the hotel has the poster type; sorted by name. A row click selects.
+ *   of `POSTER_IDS` when the hotel has the poster type; sorted by name. A row click selects. Build
+ *   136 (`_roomEvents22`): a poster's name is the active language's, else the boot's, else its key;
+ *   the rows follow the furni names and the language as they change.
  * - Under it, how many rows show (`wiredcontracts.element.show_count`), half blended.
  *
  * Used by `AddEditContractElement` and the sandbox `SelfDonationTool`; the chest element editors
@@ -21,10 +24,10 @@
 import type { IChestItemType, IFurnitureData } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
 
-import { useSystemStore, useTranslation } from '#base/context/system';
+import { useRawTranslation, useSystemStore, useTranslation } from '#base/context/system';
 import { useWiredChestItemIconUrl } from '#base/hooks';
 import { Border, Box, ThemeImage } from '#base/theme';
-import { getFurnitureData } from '#base/utils';
+import { getFurnitureData, isTurkishName, searchLowerCase } from '#base/utils';
 import { TableCell, TableColumn, TableView } from '#base/views/shared/table/TableView';
 import { WiredFloatVertically } from '#base/views/wired-setup/kit/WiredFloatVertically';
 import { WiredNamedTextInput } from '#base/views/wired-setup/kit/WiredNamedTextInput';
@@ -45,25 +48,32 @@ interface ItemTypeRow {
     localizedName: string;
     /** `_displayCode`. */
     code: string;
-    /** `§_-ai§`: the name in lower case, for the search. */
+    /** `§_-ai§`: the name in lower case - its own language's (build 136) - for the search. */
     lowerName: string;
+    /** Build 136's `unk_519b79`: the furni's original name in lower case. */
+    lowerOriginalName: string;
+    /** Build 136's `obf_ai2`: the language the name is in. */
+    nameLanguage: string | undefined;
 }
+
+/** A poster's name and the language it is in (`_roomEvents22`). */
+type PosterName = { name: string; language?: string };
 
 /** `identifier`. */
 const rowId = (row: ItemTypeRow) => `${row.type.isWallItem ? '1-' : '0-'}${row.code}`;
 
-/** `matchesSubstring`. */
-const matches = (row: ItemTypeRow, text: string) => (row.lowerName.indexOf(text) !== -1) || (row.code.indexOf(text) !== -1);
+/** `matchesSubstring` (build 136): the name by the Turkish needle when it is Turkish, else the plain one. */
+const matches = (row: ItemTypeRow, text: string, turkishText: string) => row.lowerName.includes(isTurkishName(row.nameLanguage) ? turkishText : text) || row.lowerOriginalName.includes(text) || row.code.includes(text);
 
 /** `createAllFurnis`. */
-const createAllFurnis = (floorItems: Record<number, IFurnitureData>, wallItems: Record<number, IFurnitureData>, localize: (key: string) => string): ItemTypeRow[] => {
+const createAllFurnis = (floorItems: Record<number, IFurnitureData>, wallItems: Record<number, IFurnitureData>, getPosterName: (posterId: number) => PosterName): ItemTypeRow[] => {
     const rows: ItemTypeRow[] = [];
-    const add = (type: IChestItemType, localizedName: string, code: string) => rows.push({ type, localizedName, code, lowerName: localizedName.toLowerCase() });
+    const add = (type: IChestItemType, localizedName: string, code: string, originalName: string, nameLanguage: string | undefined) => rows.push({ type, localizedName, code, lowerName: searchLowerCase(localizedName, nameLanguage), lowerOriginalName: originalName.toLowerCase(), nameLanguage });
 
     for (const item of Object.values(floorItems)) {
         if (item.fullName === '') continue;
 
-        add({ isWallItem: false, typeId: item.id, legacyPosterId: '' }, item.localizedName || item.fullName, item.fullName);
+        add({ isWallItem: false, typeId: item.id, legacyPosterId: '' }, item.localizedName || item.fullName, item.fullName, item.originalName, item.nameLanguage);
     }
 
     let posterTypeId = -1;
@@ -75,11 +85,15 @@ const createAllFurnis = (floorItems: Record<number, IFurnitureData>, wallItems: 
             continue;
         }
 
-        add({ isWallItem: true, typeId: item.id, legacyPosterId: '' }, item.localizedName || item.fullName, item.fullName);
+        add({ isWallItem: true, typeId: item.id, legacyPosterId: '' }, item.localizedName || item.fullName, item.fullName, item.originalName, item.nameLanguage);
     }
 
     if (posterTypeId !== -1) {
-        for (const posterId of POSTER_IDS) add({ isWallItem: true, typeId: posterTypeId, legacyPosterId: String(posterId) }, localize(`poster_${posterId}_name`), `poster*${posterId}`);
+        for (const posterId of POSTER_IDS) {
+            const { name, language } = getPosterName(posterId);
+
+            add({ isWallItem: true, typeId: posterTypeId, legacyPosterId: String(posterId) }, name, `poster*${posterId}`, '', language);
+        }
     }
 
     return rows.sort((a, b) => a.localizedName.localeCompare(b.localizedName));
@@ -108,6 +122,7 @@ export interface WiredItemTypeSelectionProps {
 /** `ItemTypeSelectionPreset`. */
 export const WiredItemTypeSelection = ({ selected, onSelect, resetKey }: WiredItemTypeSelectionProps) => {
     const t = useTranslation();
+    const { raw, boot, languageOf } = useRawTranslation();
     const floorItems = useSystemStore(x => x.floorItems);
     const wallItems = useSystemStore(x => x.wallItems);
     const [ search, setSearch ] = useState('');
@@ -118,9 +133,18 @@ export const WiredItemTypeSelection = ({ selected, onSelect, resetKey }: WiredIt
         setSearch('');
     }
 
-    const allFurnis = createAllFurnis(floorItems, wallItems, key => t(key, key));
+    /** `_roomEvents22`: the active language's poster name, else the boot's, else its key. */
+    const getPosterName = (posterId: number): PosterName => {
+        const key = `poster_${posterId}_name`;
+        const name = raw(key, '');
+
+        return name ? { name, language: languageOf(key) } : { name: boot(key, key) };
+    };
+
+    const allFurnis = createAllFurnis(floorItems, wallItems, getPosterName);
     const text = search.toLowerCase();
-    const rows = (text.length < MIN_SEARCH_LENGTH) ? allFurnis : allFurnis.filter(row => matches(row, text));
+    const turkishText = searchLowerCase(search, 'tr');
+    const rows = (search.length < MIN_SEARCH_LENGTH) ? allFurnis : allFurnis.filter(row => matches(row, text, turkishText));
     const selectedCode = getWiredItemTypeCode(selected, floorItems, wallItems);
 
     const columns: TableColumn[] = [

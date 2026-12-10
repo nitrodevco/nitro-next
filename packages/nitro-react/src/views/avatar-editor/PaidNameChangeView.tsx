@@ -21,8 +21,8 @@
  *
  * The preview's name is the trimmed field - the user's own while it is empty or a change is blocked -
  * as the room's chat bubble in the user's chat style (`RoomUI.unk_040816`: the normal style where
- * `custom.chat.styles.enabled` is off) while the user is in a room they are not spectating, else in
- * `name_balloon`. Build 128 also takes a chat style picked in the chat input and not sent yet
+ * `custom.chat.styles.enabled` is off) unless the user is spectating a room - from build 136 outside
+ * a room too, with their own figure - else in `name_balloon`. Build 128 also takes a chat style picked in the chat input and not sent yet
  * (`ChatStyleSelector.unk_b0dd5e`), which the chat input keeps to itself here, and the normal style in
  * a game session, which the port has none of.
  */
@@ -84,7 +84,8 @@ const PaidNameChangeWindow = () => {
     const localize = useMemo(() => createPaidNameChangeLocalizer(localizations, t), [ localizations, t ]);
     const styleId = customChatStyles ? preferredChatStyle : CHAT_STYLE_DEFAULT_ID;
     const chatStyle = useChatStyle(styleId);
-    const bubbleShown = !!room && !spectating && !!chatStyle;
+    // `RoomUI.unk_80cb9a`: none for a spectator - and from build 136 one outside a room too.
+    const bubbleShown = (!room || !spectating) && !!chatStyle;
 
     const { configInteger, configString } = configReader(config);
     const minLength = configInteger(PAID_NAME_CHANGE_MIN_LENGTH_KEY, PAID_NAME_CHANGE_MIN_LENGTH);

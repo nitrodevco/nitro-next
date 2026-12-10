@@ -1,7 +1,7 @@
 import { FurnitureUsagePolicyEnum, GetObjectDataForFlags, IFurniData, IFurnitureData, IRoomObjectModel, RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 
 import { useRoom } from '#base/context/room';
-import { useSystemStore, useTranslation } from '#base/context/system';
+import { useRawTranslation, useSystemStore, useTranslation } from '#base/context/system';
 import { getFurnitureData } from '#base/utils';
 
 import { useRoomObjectModelVersion } from './useRoomObjectModelVersion';
@@ -27,6 +27,9 @@ const readFurnitureModel = (model: IRoomObjectModel, _version: string) => {
  * Everything the UI wants to know about one furniture object, joined from its room object model
  * and the furniture data the client loaded: name and description (a poster takes its own from
  * the localization), owner, usage policy, group and the parsed stuff data.
+ *
+ * Build 136 (`InfoStandFurniView`'s name): a poster's name is read in the active language
+ * (`getRawValue(key, unk_003f47(key, key))`) and again as the language changes.
  */
 export const useRoomFurnitureData = (objectId: number, category: RoomObjectCategoryEnum) => {
     const room = useRoom();
@@ -34,6 +37,7 @@ export const useRoomFurnitureData = (objectId: number, category: RoomObjectCateg
     const wallItems = useSystemStore(x => x.wallItems);
     const roomObject = room?.getRoomObject(objectId, category);
     const t = useTranslation();
+    const { textInLanguage } = useRawTranslation();
     const modelVersion = useRoomObjectModelVersion(objectId, category);
 
     if (!roomObject) return undefined;
@@ -47,7 +51,7 @@ export const useRoomFurnitureData = (objectId: number, category: RoomObjectCateg
     if (roomObject.type.indexOf('poster') === 0) {
         const posterId = parseInt(roomObject.type.replace('poster', ''));
 
-        name = t(`poster_${posterId}_name`);
+        name = textInLanguage(`poster_${posterId}_name`, `poster_${posterId}_name`);
         description = t(`poster_${posterId}_desc`);
     } else {
         if ((category === RoomObjectCategoryEnum.Floor) || (category === RoomObjectCategoryEnum.Wall)) furnitureData = getFurnitureData({ floorItems, wallItems }, typeId, (category === RoomObjectCategoryEnum.Wall));

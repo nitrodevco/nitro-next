@@ -21,9 +21,11 @@ type AvatarEditorWindowParams = {
 /**
  * The catalogue opened on a page (by id or name) or an offer - a page id with an offer id opens that
  * page with the offer picked (`openCatalogPageById(pageId, offerId)`); `roomAdExtension`: the room ad page
- * opened in extended mode (`openRoomAdCatalogPageInExtendedMode`).
+ * opened in extended mode (`openRoomAdCatalogPageInExtendedMode`); `reopenedByPlacement`: the builders
+ * club catalogue shown again once its offer was put down (build 136's `toggleCatalog(..., "placement")`),
+ * which asks for no furni count.
  */
-type CatalogWindowParams = { pageId?: number; pageName?: string; offerId?: number; roomAdExtension?: CatalogRoomAdExtension };
+type CatalogWindowParams = { pageId?: number; pageName?: string; offerId?: number; roomAdExtension?: CatalogRoomAdExtension; reopenedByPlacement?: boolean };
 
 /**
  * Every window the client can show, with the parameters it is opened with - `showWindow(name,

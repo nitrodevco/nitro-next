@@ -21,12 +21,21 @@
  * language straight away (`updateAllListeners`); here those are the template windows, which read
  * the store's localizations. Text a view set from code keeps the language it was set in until it
  * is set again, as in Flash.
+ *
+ * Build 136 (`loadLocalizationFromURL2`): a definition's `/gamedata/hashes` is asked for as
+ * `/gamedata/hashes2` first, the url as given only when that fails; a later `:lang` leaves an
+ * earlier one's files unread; and the definition becomes the active one only once its texts are
+ * in. Those texts are then kept as the language's own (`languageTexts`, what `getRawValue` reads)
+ * beside the boot's (`bootLocalizations`), and the language's furnidata names its furni
+ * (`refreshLanguageFurnitureNames`, on `LANGUAGE_CHANGED`).
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 
 import { configString, systemStore } from '#base/context/system';
 import { loadTemplateBundle, normalizeLocalizationMap, parseLocalizationData } from '#base/utils';
+
+import { refreshLanguageFurnitureNames } from './furnitureDataCommands';
 
 /** The library the default localizations are embedded in, whose bundle carries every language's (`loadTemplateBundle`). */
 const LOCALIZATION_LIBRARY = 'habbo-localization-com';
@@ -148,7 +157,10 @@ export const initializeLocalizations = async (externalTexts: Record<string, stri
 
     activeLanguage = defaults?.language ?? '';
 
-    systemStore.getState().setLocalization(resolveLocalizationReferences({ ...defaults?.texts, ...hotelTexts }));
+    const { setLocalization, setBootLocalizations } = systemStore.getState();
+
+    setBootLocalizations(hotelTexts);
+    setLocalization(resolveLocalizationReferences({ ...defaults?.texts, ...hotelTexts }));
 };
 
 /**
@@ -297,12 +309,35 @@ const fetchExternalTexts = async (url: string): Promise<string> => {
     return await response.text();
 };
 
+/** Build 136's `unk_bfa8ff`: each definition load's number - only the latest one's files are read on. */
+let localizationGeneration = 0;
+
+/** Build 136: the hashes path a definition's url is asked for as `hashes2` first. */
+const HASHES_PATH = /\/gamedata\/hashes(?=[?#]|$)/;
+
+/** `GameDataResources.parse` of the file at `url`; undefined when it does not load, does not parse or is not `isValid`. */
+const fetchGameDataResources = async (url: string): Promise<GameDataResources | undefined> => {
+    try {
+        const response = await fetch(url);
+
+        return response.ok ? parseGameDataResources(await response.text()) : undefined;
+    } catch {
+        return undefined;
+    }
+};
+
 /**
- * `CoreLocalizationManager.loadLocalizationFromURL` then `onLocalizationReady`: the hashes, then
- * the external texts they point at, laid over the current texts. Flash's `parseLocalizationData`
- * stores no empty value, so an empty one here leaves the old text as it is.
+ * Build 136's `CoreLocalizationManager.loadLocalizationFromURL2` for a definition: the hashes
+ * (`hashes2` first, then the url as given), then the external texts they point at, laid over the
+ * current texts - unless a later definition load started meanwhile. Flash's `parseLocalizationData`
+ * stores no empty value, so an empty one here leaves the old text as it is. The texts in, they are
+ * the active language's own and its furnidata names the furni (`SessionDataManager.unk_39afaf`).
  */
-const loadLocalizationFromUrl = async (hashesUrl: string): Promise<boolean> => {
+const loadLocalizationFromUrl = async (definition: LocalizationDefinition): Promise<boolean> => {
+    const generation = ++localizationGeneration;
+    const isCurrent = () => (generation === localizationGeneration);
+    const hashesUrl = definition.url;
+
     if (!hashesUrl) {
         NitroLogger.error('[CoreLocalizationManager] Localization hashes URL was null or empty!');
 
@@ -310,8 +345,12 @@ const loadLocalizationFromUrl = async (hashesUrl: string): Promise<boolean> => {
     }
 
     try {
-        const response = await fetch(hashesUrl);
-        const resources = response.ok ? parseGameDataResources(await response.text()) : undefined;
+        const preferredUrl = hashesUrl.replace(HASHES_PATH, '/gamedata/hashes2');
+        let resources = await fetchGameDataResources(preferredUrl);
+
+        if (!resources && (preferredUrl !== hashesUrl) && isCurrent()) resources = await fetchGameDataResources(hashesUrl);
+
+        if (!isCurrent()) return false;
 
         if (!resources) {
             NitroLogger.error(`[CoreLocalizationManager] No valid game data hashes at ${hashesUrl}`);
@@ -321,7 +360,7 @@ const loadLocalizationFromUrl = async (hashesUrl: string): Promise<boolean> => {
 
         const body = await fetchExternalTexts(`${resources.urls.external_texts}/${resources.hashes.external_texts}`);
 
-        if (!isLocalizationData(body)) return false;
+        if (!isCurrent() || !isLocalizationData(body)) return false;
 
         const localizations = parseLocalizationData(body);
 
@@ -330,10 +369,13 @@ const loadLocalizationFromUrl = async (hashesUrl: string): Promise<boolean> => {
         }
 
         const shown = { ...localizations, ...themeTexts() };
+        const { setLocalization, setLanguageTexts } = systemStore.getState();
 
         hotelTexts = { ...hotelTexts, ...shown };
 
-        systemStore.getState().setLocalization(shown);
+        setLocalization(shown);
+        setLanguageTexts(definition.languageCode, localizations);
+        refreshLanguageFurnitureNames(resources.urls.furnidata ?? '', resources.hashes.furnidata ?? '');
 
         return true;
     } catch (err) {
@@ -354,7 +396,7 @@ export const activateLocalizationDefinition = (name: string): boolean => {
     const swapped = !!name && activateDefaultLocalizations(name);
     const definition = getLocalizationDefinitions().get(name);
 
-    if (definition) void loadLocalizationFromUrl(definition.url);
+    if (definition) void loadLocalizationFromUrl(definition);
 
     return swapped || !!definition;
 };

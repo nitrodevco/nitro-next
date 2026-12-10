@@ -11,7 +11,8 @@
  *   bubble width or `chat_balloon`, its pointer at its middle (`repositionPointer(width >> 1)`), drawn
  *   at the bottom centre of `chat_balloon` (its `pivot_point`). The window shows it only while the
  *   user is in a room they are not spectating and the style is in the library; else `name_balloon`
- *   holds the name.
+ *   holds the name. Build 136 shows it outside a room too: said by no one in the room, with the
+ *   user's own figure (`ChatItem`'s forced figure, its colour the figure's - `getNewChatBubble`).
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { chatBubbleWidthFromSetting } from '@nitrodevco/nitro-theme/chat';
@@ -20,7 +21,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { ChatBubbleData } from '#base/chat';
 import { RoomPreviewer, RoomPreviewerHandle } from '#base/components';
-import { useOwnRoomObjectId } from '#base/context/room';
+import { useOwnRoomObjectId, useRoom } from '#base/context/room';
 import { useOwnUserFigure, useOwnUserGender, useUserStore } from '#base/context/user';
 import { useChatBubbleVisual } from '#base/hooks';
 import { useTemplateWindowRect } from '#base/theme';
@@ -73,6 +74,8 @@ export interface PaidNameChangePreviewBubbleProps {
 export const PaidNameChangePreviewBubble = ({ name, styleId }: PaidNameChangePreviewBubbleProps) => {
     const rect = useTemplateWindowRect();
     const objectId = useOwnRoomObjectId();
+    const inRoom = !!useRoom();
+    const ownFigure = useOwnUserFigure();
     const roomBubbleWidth = useUserStore(x => x.chatBubbleWidth);
     const data = useMemo<ChatBubbleData>(() => ({
         id: 0,
@@ -86,7 +89,9 @@ export const PaidNameChangePreviewBubble = ({ name, styleId }: PaidNameChangePre
         timestamp: 0,
         extraParam: 0,
         forcedUserName: escapeName(name),
-    }), [ objectId, styleId, name ]);
+        // `unk_80cb9a` with no room session: the user's own figure.
+        forcedFigure: inRoom ? undefined : (ownFigure || undefined),
+    }), [ objectId, styleId, name, inRoom, ownFigure ]);
     const boxWidth = rect?.width ?? 0;
     const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(data, Math.min(chatBubbleWidthFromSetting(roomBubbleWidth), boxWidth));
 

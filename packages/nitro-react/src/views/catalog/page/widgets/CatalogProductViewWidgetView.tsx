@@ -8,10 +8,10 @@ import { requestSelectedItemToMover } from '#base/commands';
 import { AvatarImage, RoomPreviewer, RoomPreviewerHandle } from '#base/components';
 import { getCatalogPageImage, getCatalogPageText, useCatalogStoreApi } from '#base/context/catalog';
 import { useHabbiconPreview } from '#base/context/habbicons';
-import { useBadgeImageUrl, useConfigData, useConfigValue, useTranslation } from '#base/context/system';
+import { useBadgeImageUrl, useConfigData, useConfigValue, useSystemStore, useTranslation } from '#base/context/system';
 import { ROOM_PREVIEWER_OBJECT_ID } from '#base/hooks';
 import { Box, Region, ThemeImage, useLayoutSize, useTemplateLibrary } from '#base/theme';
-import { getOfferProduct } from '#base/utils';
+import { getOfferProduct, getOfferTranslatedName } from '#base/utils';
 import { CollectiblesPreviewSlots, CollectiblesProductPreview } from '#base/views/shared/CollectiblesProductPreview';
 
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
@@ -184,6 +184,8 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
     const avatarPose = useProductPreviewAvatarPose(previewerRef, zoom);
     const { offer, canvasVisible, previewImage, productImagePreview, priceBox, previewMode, showLastSelection } = useProductPreview(page, roomCanvasEnabled, previewerRef, avatarPose);
     const product = offer ? getOfferProduct(offer) : undefined;
+    // `localizationName`: the furni's name in the active language first (build 136).
+    const translatedName = useSystemStore(x => (offer ? getOfferTranslatedName(offer, product, x) : undefined));
 
     // `onFloorFurnitureRotationAvailabilityFrame`: whether the floor item can turn, checked every frame.
     useEffect(() => {
@@ -339,7 +341,7 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
             toggle_preview_zoom: { visible: avatarControls, disabled: !avatarControls, onPointerTap: togglePreviewZoom },
             toggle_preview_magic: { visible: avatarControls, disabled: !avatarControls, onPointerTap: cyclePreviewAvatarAction },
             bundleGrid: { visible: bundleProducts.length > 0, items: templates ? bundleProducts.map((item, index) => bundleProductItem(item, String(index), templates)) : [] },
-            ctlg_product_name: { caption: offer ? (product?.productData?.name ?? t(offer.localizationId)) : '', color: textColor },
+            ctlg_product_name: { caption: offer ? (translatedName ?? product?.productData?.name ?? t(offer.localizationId)) : '', color: textColor },
             ctlg_description: { caption: offer ? (product?.productData?.description ?? t(offer.localizationId)) : (getCatalogPageText(page, 'ctlg_description') ?? ''), color: textColor },
             tradeable_icon: { visible: availabilityShown && !furnitureData.tradeable },
             recyclable_icon: { visible: availabilityShown && (!furnitureData.recyclable || !furnitureData.tradeable) },

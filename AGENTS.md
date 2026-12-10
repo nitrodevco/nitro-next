@@ -47,6 +47,7 @@ Read only the guides the task touches.
 - Following client build 116 (hello features, what is left of it): [client-build-116](docs/client-build-116.md)
 - What client build 128 changed, and the templates images.nitrodev.co serves: [client-build-128](docs/client-build-128.md)
 - What client build 135 changed: [client-build-135](docs/client-build-135.md)
+- What client build 136 changed: [client-build-136](docs/client-build-136.md)
 - What the client does that Turbo does not answer yet: [server-gaps](docs/server-gaps.md)
 - Refactoring nitro-react, or code an open refactor touches: [refactoring](docs/refactoring.md)
 - Room rendering, water, zoom, GPU behavior: [renderer-parity](docs/renderer-parity.md)

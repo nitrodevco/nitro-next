@@ -71,7 +71,10 @@ import {
     getInventoryFurniUnlockedCount,
     getNextInventoryFurniItemIndex,
     getStuffDataChestName,
+    INVENTORY_FURNI_CATEGORY_FLOOR,
+    INVENTORY_FURNI_CATEGORY_LANDSCAPE,
     INVENTORY_FURNI_CATEGORY_POSTER,
+    INVENTORY_FURNI_CATEGORY_WALLPAPER,
     INVENTORY_FURNI_MAIN_FILTERS,
     INVENTORY_FURNI_SORTS,
     INVENTORY_RECYCLER_STATE_ACTIVE,
@@ -84,7 +87,7 @@ import {
     useInventoryTradingActive,
 } from '#base/context/inventory';
 import { useRoom } from '#base/context/room';
-import { useConfigBoolean, useConfigValue, useSystemStore, useTranslation } from '#base/context/system';
+import { useConfigBoolean, useConfigValue, useRawTranslation, useSystemStore, useTranslation } from '#base/context/system';
 import { useAccountSafetyLocked } from '#base/context/user';
 import { useWiredTradingStore } from '#base/context/wired-trading';
 import { useClock } from '#base/hooks';
@@ -115,6 +118,16 @@ const ROOM_LAYOUT_CATEGORIES = [ 2, 3, 4 ];
 /** `updateActionButtons`: the categories `use_btn` is offered for - the pet products a pet in the room can take. */
 const USE_PRODUCT_CATEGORIES: number[] = [ FurnitureSpecialType.PetSaddle, FurnitureSpecialType.PetCustomPart, FurnitureSpecialType.PetCustomPartShampoo, FurnitureSpecialType.PetShampoo, FurnitureSpecialType.MonsterplantRevival ];
 
+/**
+ * `GroupItem.unk_68b83b` (build 136): the texts the room layout papers are named by - `<key>.name`
+ * and `<key>.desc`, read in the active language (`getRawValue(key, unk_003f47(key))`).
+ */
+const ROOM_LAYOUT_TEXT_KEYS: Record<number, string> = {
+    [INVENTORY_FURNI_CATEGORY_WALLPAPER]: 'inventory.furni.item.wallpaper',
+    [INVENTORY_FURNI_CATEGORY_FLOOR]: 'inventory.furni.item.floor',
+    [INVENTORY_FURNI_CATEGORY_LANDSCAPE]: 'inventory.furni.item.landscape',
+};
+
 /** The wall item type whose picture paging (`nextItemButton`, `viewItemButton`) is offered for any type containing it. */
 const EXTERNAL_IMAGE_TYPE = 'external_image_wallitem';
 
@@ -134,6 +147,7 @@ const page = (name?: string) => inventoryPagePath('furni', name);
 export const useInventoryFurniPage = ({ active, templates }: InventoryPageContext): InventoryPage => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
+    const { raw, textInLanguage, languageOf } = useRawTranslation();
     const groups = useInventoryStore(x => x.furniGroups);
     const selectedGroupId = useInventoryStore(x => x.furniSelectedGroupId);
     const selectedItemIndex = useInventoryStore(x => x.furniSelectedItemIndex);
@@ -201,21 +215,29 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     /** `GroupItem.furniData`. */
     const getFurniData = (group: InventoryFurniGroup): IFurnitureData | undefined => getFurnitureData({ floorItems, wallItems }, group.typeId, isInventoryFurniGroupWallItem(group));
 
-    /** `GroupItem.getFurniItemName` / `getFurniItemDesc`: a poster by its poster id, anything else by its furni data. */
-    const getGroupTexts = (group: InventoryFurniGroup): { name: string; description: string } => {
+    /**
+     * `GroupItem.name` / `description` and the name's language (build 136's `unk_56a2bc`): a room
+     * layout paper by its own texts and a poster by its poster id, both in the active language (the
+     * poster's description as shown), anything else by its furni data.
+     */
+    const getGroupTexts = (group: InventoryFurniGroup): { name: string; nameLanguage: string | undefined; description: string } => {
         const item = peekInventoryFurni(group);
 
-        if (!item) return { name: '', description: '' };
+        if (!item) return { name: '', nameLanguage: undefined, description: '' };
+
+        const layoutKey = ROOM_LAYOUT_TEXT_KEYS[group.category];
+
+        if (layoutKey) return { name: textInLanguage(`${layoutKey}.name`), nameLanguage: languageOf(`${layoutKey}.name`), description: textInLanguage(`${layoutKey}.desc`) };
 
         if (group.category === INVENTORY_FURNI_CATEGORY_POSTER) {
             const posterId = item.stuffData.getLegacyString();
 
-            return { name: t(`poster_${posterId}_name`), description: t(`poster_${posterId}_desc`) };
+            return { name: textInLanguage(`poster_${posterId}_name`), nameLanguage: languageOf(`poster_${posterId}_name`), description: t(`poster_${posterId}_desc`) };
         }
 
         const furniData = getFurniData(group);
 
-        return { name: furniData?.localizedName ?? '', description: furniData?.description ?? '' };
+        return { name: furniData?.localizedName ?? '', nameLanguage: furniData?.nameLanguage, description: furniData?.description ?? '' };
     };
 
     // `FurniGridView.update`: the groups that pass every filter, in the model's order.
@@ -408,9 +430,10 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 onSelect: index => setFurniFilterType(getInventoryFurniTypeFilters(filterMain)[index]),
             },
 
-            // `populateFilterOptions` (build 116): `inventory.sort.<id>`, with that build's English where the hotel has no text.
+            // `populateFilterOptions` (build 116): `inventory.sort.<id>`, with that build's English where the hotel has no text -
+            // from build 136 read in the active language (`getRawValue`), the selection kept as the language changes.
             [page('sort.options')]: {
-                options: INVENTORY_FURNI_SORTS.map(([ id, text ]) => t(`inventory.sort.${id}`, text)),
+                options: INVENTORY_FURNI_SORTS.map(([ id, text ]) => raw(`inventory.sort.${id}`, text)),
                 selection: Math.max(0, INVENTORY_FURNI_SORTS.findIndex(([ id ]) => id === sort)),
                 onSelect: index => setFurniSort(INVENTORY_FURNI_SORTS[index][0]),
             },

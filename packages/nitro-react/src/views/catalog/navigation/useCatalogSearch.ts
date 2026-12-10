@@ -2,10 +2,17 @@
  * The catalogue search - Flash's `HabboCatalog.onSearchInputEvent` / `performSearch`: the field's
  * text, and 300 ms after it changes the matching pages for the navigation list
  * (`CatalogNavigator.filter`) and the matching offers as a search page (`CatalogPage.MODE_SEARCH`,
- * `default_3x3`). A furni matches by its localized name or its product's name; in the builders
- * club catalogue only one available to it, found by its builders club offer, and one it has no
- * offer for still matches the pages of its furni line. The input's own timing (Flash searches 50 ms
- * after a key once the text is three long, or on Enter) is not this.
+ * `default_3x3`). A furni matches by its name, its original name or its product's name; in the
+ * builders club catalogue only one available to it, found by its builders club offer, and one it
+ * has no offer for still matches the pages of its furni line. The input's own timing (Flash
+ * searches 50 ms after a key once the text is three long, or on Enter) is not this.
+ *
+ * Build 136 (`ensureSearchEntries`, `matchesSearchEntry`): a furni named in the active language
+ * keeps its original name as a term too, and a Turkish name is matched with a Turkish lower-case
+ * needle (`StringUtil.toLocaleLowerCase(text, "tr")`) in place of the plain one. When the names
+ * change (`SESSION_DATA_FURNITURE_NAMES_CHANGED`, `HabboCatalog.onFurnitureNamesChanged`) a shown
+ * search page is searched again at once, keeping its selected offer (`showSearchResults(offers,
+ * true)`); the other pages read the names live.
  */
 import { CatalogTypeEnum, ICatalogNode, IFurnitureData, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { useEffect, useState } from 'react';
@@ -14,7 +21,7 @@ import { showCatalogPage } from '#base/commands';
 import { CatalogPage, useCatalogActions, useCatalogRootNode, useCatalogStore, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
 import { useSystemStore } from '#base/context/system';
 import { useCatalogOfferActions } from '#base/hooks';
-import { isPrivateMarketplacePageId } from '#base/utils';
+import { getOfferProduct, isPrivateMarketplacePageId, isTurkishName, searchLowerCase } from '#base/utils';
 
 /** `performSearch` stops at this many offers. */
 const MAX_SEARCH_RESULTS = 400;
@@ -75,6 +82,52 @@ const addSearchNodesToList = (node: ICatalogNode, marked: Set<ICatalogNode>, nod
     }
 };
 
+/** `HabboCatalog.addSearchTerm`: a lower-cased term, once. */
+const addSearchTerm = (terms: string[], term: string) => {
+    const normalized = term.toLocaleLowerCase();
+
+    if (normalized.length && !terms.includes(normalized)) terms.push(normalized);
+};
+
+/**
+ * `ensureSearchEntries`: the furni's shown name - unless it is Turkish, which is matched with the
+ * Turkish needle instead - its original name when it is Turkish or another, and its product's name.
+ */
+const getSearchEntry = (furnitureData: IFurnitureData, productName: string) => {
+    const terms: string[] = [];
+    const name = furnitureData.localizedName;
+    const isTurkish = isTurkishName(furnitureData.nameLanguage);
+
+    if (!isTurkish) addSearchTerm(terms, name);
+
+    if (isTurkish || (furnitureData.originalName !== name)) addSearchTerm(terms, furnitureData.originalName);
+
+    addSearchTerm(terms, productName);
+
+    return { terms, turkishName: isTurkish ? searchLowerCase(name, 'tr') : '' };
+};
+
+/**
+ * `CatalogViewer.showSearchResults(offers, true)`: the offer to select again - the new results' one
+ * with the selected offer's id and product.
+ */
+const getKeptOfferId = (activePage: CatalogPage | undefined, offers: IPurchasableOffer[]) => {
+    if (!activePage || (activePage.mode !== CatalogPage.MODE_SEARCH)) return -1;
+
+    const selected = activePage.offers.find(offer => (offer.offerId === activePage.selectedOfferId));
+    const product = selected ? getOfferProduct(selected) : undefined;
+
+    if (!selected || !product) return -1;
+
+    const kept = offers.find((offer) => {
+        const offerProduct = getOfferProduct(offer);
+
+        return (offer.offerId === selected.offerId) && (offerProduct?.productType === product.productType) && (offerProduct.classId === product.classId);
+    });
+
+    return kept?.offerId ?? -1;
+};
+
 export const useCatalogSearch = () => {
     const [ searchValue, setSearchValue ] = useState('');
     const floorItems = useSystemStore(x => x.floorItems);
@@ -105,74 +158,86 @@ export const useCatalogSearch = () => {
         return undefined;
     };
 
-    useEffect(() => {
-        // `normalizeSearchText`.
-        const search = searchValue?.toLocaleLowerCase();
+    /** `performSearch(text, keepSelection)`. */
+    const performSearch = (searchText: string, keepSelection: boolean) => {
+        if (!rootNode) return;
 
-        if (!search || !search.length) {
+        // `normalizeSearchText`, and the Turkish needle (`StringUtil.toLocaleLowerCase(text, "tr")`).
+        const search = searchText.toLocaleLowerCase();
+        const turkishSearch = searchLowerCase(searchText, 'tr');
+        const furnitureDatas: Record<number, IFurnitureData> = { ...floorItems, ...wallItems };
+        const purchasableOffers: IPurchasableOffer[] = [];
+        const foundFurniLines: string[] = [];
+        const matchedPageIds = new Set<number>();
+
+        for (const furnitureData of Object.values(furnitureDatas)) {
+            if (!furnitureData) continue;
+
+            if ((catalogType === CatalogTypeEnum.BuildersClub) && !furnitureData.availableForBuildersClub) continue;
+
+            if ((catalogType === CatalogTypeEnum.Normal) && furnitureData.excludeDynamic) continue;
+
+            // `matchesSearchEntry`.
+            const { terms, turkishName } = getSearchEntry(furnitureData, productData[furnitureData.className]?.name ?? '');
+
+            if (!turkishName.includes(turkishSearch) && !terms.some(term => term.indexOf(search) >= 0)) continue;
+
+            const found = getSearchResultOffer(furnitureData);
+
+            if (found) {
+                // `addMatchingNodesForOffer`: its pages match, whatever the furni's class.
+                for (const node of getVisibleOfferNodes(found.offerId)) matchedPageIds.add(node.pageId);
+
+                // `isExcludedFromFurnitureSearchResults`: the builders club's own `bc_` furni.
+                if (furnitureData.className.startsWith('bc_')) continue;
+
+                const offer = processAsOffer(furnitureData, found.offerId, found.isRent);
+
+                if (offer) purchasableOffers.push(offer);
+
+                if (purchasableOffers.length >= MAX_SEARCH_RESULTS) break;
+            } else if ((catalogType === CatalogTypeEnum.BuildersClub) && (furnitureData.furniLine !== '')) {
+                const furniLine = furnitureData.furniLine.toLocaleLowerCase();
+
+                if (foundFurniLines.indexOf(furniLine) < 0) foundFurniLines.push(furniLine);
+            }
+        }
+
+        const marked = new Set<ICatalogNode>();
+        const nodes: ICatalogNode[] = [];
+
+        markSearchNodes(search, foundFurniLines, matchedPageIds, rootNode, marked, true);
+        addSearchNodesToList(rootNode, marked, nodes);
+
+        setSearchResult({
+            searchValue: search,
+            offers: purchasableOffers,
+            nodes,
+        });
+
+        const keptOfferId = keepSelection ? getKeptOfferId(store.getState().activePage, purchasableOffers) : -1;
+
+        showCatalogPage(store, -1, 'default_3x3', { imageDatas: [], textDatas: [] }, purchasableOffers, keptOfferId, false, CatalogPage.MODE_SEARCH);
+    };
+
+    useEffect(() => {
+        if (!searchValue.length) {
             setSearchResult(undefined);
 
             return;
         }
 
-        const timeout = setTimeout(() => {
-            if (!rootNode) return;
-
-            const furnitureDatas: Record<number, IFurnitureData> = { ...floorItems, ...wallItems };
-            const purchasableOffers: IPurchasableOffer[] = [];
-            const foundFurniLines: string[] = [];
-            const matchedPageIds = new Set<number>();
-
-            for (const furnitureData of Object.values(furnitureDatas)) {
-                if (!furnitureData) continue;
-
-                if ((catalogType === CatalogTypeEnum.BuildersClub) && !furnitureData.availableForBuildersClub) continue;
-
-                if ((catalogType === CatalogTypeEnum.Normal) && furnitureData.excludeDynamic) continue;
-
-                // `ensureSearchEntries`: the furni's localized name and its product's name.
-                const searchTerms = [ furnitureData.localizedName, productData[furnitureData.className]?.name ?? '' ].map(term => term.toLocaleLowerCase()).filter(term => term.length);
-
-                if (!searchTerms.some(term => term.indexOf(search) >= 0)) continue;
-
-                const found = getSearchResultOffer(furnitureData);
-
-                if (found) {
-                    // `addMatchingNodesForOffer`: its pages match, whatever the furni's class.
-                    for (const node of getVisibleOfferNodes(found.offerId)) matchedPageIds.add(node.pageId);
-
-                    // `isExcludedFromFurnitureSearchResults`: the builders club's own `bc_` furni.
-                    if (furnitureData.className.startsWith('bc_')) continue;
-
-                    const offer = processAsOffer(furnitureData, found.offerId, found.isRent);
-
-                    if (offer) purchasableOffers.push(offer);
-
-                    if (purchasableOffers.length >= MAX_SEARCH_RESULTS) break;
-                } else if ((catalogType === CatalogTypeEnum.BuildersClub) && (furnitureData.furniLine !== '')) {
-                    const furniLine = furnitureData.furniLine.toLocaleLowerCase();
-
-                    if (foundFurniLines.indexOf(furniLine) < 0) foundFurniLines.push(furniLine);
-                }
-            }
-
-            const marked = new Set<ICatalogNode>();
-            const nodes: ICatalogNode[] = [];
-
-            markSearchNodes(search, foundFurniLines, matchedPageIds, rootNode, marked, true);
-            addSearchNodesToList(rootNode, marked, nodes);
-
-            setSearchResult({
-                searchValue: search,
-                offers: purchasableOffers,
-                nodes,
-            });
-
-            showCatalogPage(store, -1, 'default_3x3', { imageDatas: [], textDatas: [] }, purchasableOffers, -1, false, CatalogPage.MODE_SEARCH);
-        }, 300);
+        const timeout = setTimeout(() => performSearch(searchValue, false), 300);
 
         return () => clearTimeout(timeout);
     }, [ offersToNodes, catalogType, rootNode, searchValue ]);
+
+    // `onFurnitureNamesChanged`: a shown search page is searched again with the new names.
+    useEffect(() => {
+        if (!searchValue.length || (store.getState().activePage?.mode !== CatalogPage.MODE_SEARCH)) return;
+
+        performSearch(searchValue, true);
+    }, [ floorItems, wallItems ]);
 
     return { searchValue, setSearchValue };
 };

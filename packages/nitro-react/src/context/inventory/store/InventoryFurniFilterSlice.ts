@@ -11,7 +11,8 @@
  *   (`getTypeFilterIds`) - so changing the main filter repopulates it and keeps the type only where
  *   the new list still has it (`getPreservedTypeFilter`);
  * - the **text** in the `filter` box, matched case-insensitively against the group's name, its
- *   description and its chest name.
+ *   description and its chest name - and from build 136 the furni's original name too, while a
+ *   name in Turkish is matched in Turkish case (`StringUtil.toLocaleLowerCase(text, "tr")`).
  *
  * The option ids are Flash's and name their own texts: `inventory.furni.filter.main.<id>` and
  * `inventory.furni.filter.type.<id>`.
@@ -23,6 +24,8 @@
  */
 import { IFurnitureData } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
+
+import { isTurkishName, searchLowerCase } from '#base/utils/furnitureNames';
 
 import { INVENTORY_FURNI_CATEGORY_FLOOR, INVENTORY_FURNI_CATEGORY_LANDSCAPE, INVENTORY_FURNI_CATEGORY_WALLPAPER, InventoryFurniGroup, isInventoryFurniGroupWallItem, isRoomLayoutCategory, peekInventoryFurni } from './InventoryFurniGroup';
 
@@ -198,20 +201,28 @@ const passTypeFilter = (type: InventoryFurniTypeFilter, group: InventoryFurniGro
 };
 
 /** `FurniGridView.passFilter`'s text half: the group's name, its description or its chest name. */
-const passTextFilter = (text: string, name: string, description: string, chestName: string): boolean => {
+/**
+ * `FurniGridView.passFilter`'s text half (build 136): the name lower-cased in its own language's
+ * case (`GroupItem.unk_56a2bc`) against the needle in that case, else the description, the chest
+ * name or the furni's original name (`furniData.localizedName2`).
+ */
+const passTextFilter = (text: string, { name, nameLanguage, description, chestName, furniData }: InventoryFurniFilterSubject): boolean => {
     if (!text) return true;
 
     const needle = text.toLowerCase();
+    const nameNeedle = isTurkishName(nameLanguage) ? searchLowerCase(text, nameLanguage) : needle;
 
-    if (name.toLowerCase().includes(needle) || description.toLowerCase().includes(needle)) return true;
+    if (searchLowerCase(name, nameLanguage).includes(nameNeedle) || description.toLowerCase().includes(needle) || chestName.toLowerCase().includes(needle)) return true;
 
-    return (chestName.length > 0) && chestName.toLowerCase().includes(needle);
+    return !!furniData?.originalName.toLowerCase().includes(needle);
 };
 
 /** What a group is matched with - the texts the grid compares, worked out by the caller that has the localization. */
 export interface InventoryFurniFilterSubject extends InventoryFurniFilterContext {
     group: InventoryFurniGroup;
     name: string;
+    /** The language the name is in, when the active language has it (`GroupItem.unk_56a2bc`). */
+    nameLanguage: string | undefined;
     description: string;
     chestName: string;
 }
@@ -222,7 +233,7 @@ export const passInventoryFurniFilter = (main: InventoryFurniMainFilter, type: I
 
     if (!passTypeFilter(type, subject.group, subject)) return false;
 
-    return passTextFilter(text, subject.name, subject.description, subject.chestName);
+    return passTextFilter(text, subject);
 };
 
 type State = {

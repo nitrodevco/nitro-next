@@ -2,6 +2,7 @@
 export * from './useConfigActions';
 export * from './useFurnitureDataActions';
 export * from './useInterpolate';
+export * from './useRawTranslation';
 export * from './useSystemActions';
 export * from './useTranslation';
 export * from './useWindowActions';
