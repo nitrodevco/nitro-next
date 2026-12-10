@@ -9,8 +9,9 @@ import { UnseenItemCounterView } from '#base/views/shared/UnseenItemCounterView'
 /**
  * The habbicon picker both Flash pickers are: the chat bar's `HabbiconSelector`
  * (`habbiconselector_menu`) and the messenger's `MessengerHabbiconPicker`
- * (`messenger_habbicon_picker`). Their code is the same but for the template, the sizes and the
- * slot colours (`HabbiconPickerLook`).
+ * (`messenger_habbicon_picker`). Their code is the same but for the template, the sizes, the slot
+ * colours and fades, and what a slot shows while its preview is missing (`HabbiconPickerLook`). The
+ * messenger keeps its search between openings (its window is made once); the chat bar's starts empty.
  *
  * Only the habbicons the user owns are offered (`createEntry`: state 2 or 3, 3 a favourite), named by
  * `habbicon_<name key>_name`. `refreshSections` makes the sections: favourites, the recently used,
@@ -40,6 +41,14 @@ export interface HabbiconPickerLook {
     filledColor: number;
     emptyColor: number;
     hoverColor: number;
+    /** The slot background's `blend`, filled and empty (`MessengerHabbiconPickerTileView`: 0.85 and 0.4). */
+    filledBlend: number;
+    emptyBlend: number;
+    /**
+     * A slot whose preview is not in: the chat bar's draws `seededColor` (`createHabbiconBitmap`),
+     * the messenger's a transparent 40x40 (`TileView.refreshBitmap`).
+     */
+    seededPlaceholder: boolean;
 }
 
 /** `updateHeight`'s floor for the section list. */
@@ -88,9 +97,12 @@ export interface HabbiconPickerViewProps {
     onPick: (habbiconId: number, keepOpen: boolean) => void;
     onOpenHub: () => void;
     onClose: () => void;
+    /** The search, when the caller keeps it between openings; the picker keeps its own otherwise. */
+    query?: string;
+    onQueryChange?: (query: string) => void;
 }
 
-export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose }: HabbiconPickerViewProps) => {
+export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose, query: heldQuery, onQueryChange }: HabbiconPickerViewProps) => {
     const ownedHabbicons = useHabbiconsStore(x => x.ownedHabbicons);
     const shopCollections = useHabbiconsStore(x => x.shopCollections);
     const hasLoadedShopData = useHabbiconsStore(x => x.hasLoadedShopData);
@@ -101,7 +113,9 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
     const [ recentIds ] = useState(liveRecentIds);
     const unseenHabbiconIds = useHabbiconsStore(x => x.unseenHabbiconIds);
     const t = useTranslation();
-    const [ query, setQuery ] = useState('');
+    const [ ownQuery, setOwnQuery ] = useState('');
+    const query = heldQuery ?? ownQuery;
+    const setQuery = onQueryChange ?? setOwnQuery;
     const [ hovered, setHovered ] = useState<string | undefined>(undefined);
 
     const gridHeight = (rows: number) => (rows * look.slotSize) + ((rows - 1) * look.slotSpacing);
@@ -179,12 +193,12 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
                             ),
                         }
                     : {},
-                habbicon_item_bg: { color: entry ? ((hovered === key) ? look.hoverColor : look.filledColor) : look.emptyColor },
+                habbicon_item_bg: { color: entry ? ((hovered === key) ? look.hoverColor : look.filledColor) : look.emptyColor, blend: entry ? look.filledBlend : look.emptyBlend },
                 habbicon_icon: (entry && hasPreview)
                     ? { visible: true, asset: habbiconPreviewAssetName(entry.habbiconId) }
                     : {
                             visible: !!entry,
-                            children: entry && (
+                            children: entry && look.seededPlaceholder && (
                                 <Region
                                     backgroundColor={seededColor(entry.habbiconId * 37)}
                                     layout={{ position: 'absolute', left: 0, top: 0, width: PLACEHOLDER_SIZE, height: PLACEHOLDER_SIZE }}

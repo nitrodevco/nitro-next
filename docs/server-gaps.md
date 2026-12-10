@@ -98,6 +98,10 @@ are found.
   quest types, but not the game ones (3 and 4), as it has no games.
 - **Post-it pads bought before Turbo kept a sheet count.** Their stuff data is empty, which Turbo
   counts as one sheet and Flash (`int("")`) shows as a count of 0.
+- **The MOD Tools easter egg's badges.** `NewModerationTool` asks for a badge with two codes it
+  takes from the hotel alert that opened it (`RequestABadge`). Turbo gives the badge its badge
+  directory lists for a code (`GetRequestableBadgeAsync`), and the development hotel lists none for
+  those codes, so both are answered not fulfilled.
 
 ## Checking a client feature without the server
 

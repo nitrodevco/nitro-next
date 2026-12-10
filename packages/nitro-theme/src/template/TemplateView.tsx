@@ -978,6 +978,8 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
             ? flashColor(binding.backgroundColor)
             : ((binding?.background ?? element.background) ? (flashColor(element.color) ?? { hex: '#ffffff', alpha: 1 }) : undefined);
 
+        // `TextField.wordWrap`: the layout's, unless the code sets it.
+        const wordWrap = binding?.wordWrap ?? flashBool(element.vars.word_wrap);
         const field = (scroll?: TemplateFieldScroll) => (
             <TextInput
                 value={caption}
@@ -990,12 +992,12 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 restrict={binding?.restrict ?? (flashString(element.vars.restrict) || undefined)}
                 // `TextFieldController`'s `max_chars`, `word_wrap` / `multiline`, `display_as_password` and `always_show_selection`.
                 maxLength={maxChars}
-                multiline={flashBool(element.vars.multiline) || flashBool(element.vars.word_wrap) || undefined}
+                multiline={flashBool(element.vars.multiline) || wordWrap || undefined}
                 // `word_wrap` alone wraps the text; only `multiline` takes Enter as a new line. A
                 // `multiline` field without `word_wrap` keeps each line whole (`TextField.wordWrap` is
                 // false until the layout sets it) - the floor plan's rows in `floor_plan_export_import`.
                 lineBreaks={flashBool(element.vars.multiline)}
-                wordWrap={flashBool(element.vars.word_wrap)}
+                wordWrap={wordWrap}
                 password={(element.tag === 'password') || flashBool(element.vars.display_as_password) || undefined}
                 alwaysShowSelection={flashBool(element.vars.always_show_selection) || undefined}
                 // Focus the code gives or takes (`ITextFieldWindow.focus()`); left alone, the user's.

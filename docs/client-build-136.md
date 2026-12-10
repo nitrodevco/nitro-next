@@ -76,13 +76,19 @@ Where the names and texts are read:
   - A Turkish name is matched by a Turkish-case needle only.
   - When the names change, a search page on show is searched again at once and keeps its selected
     offer (`showSearchResults(offers, true)`).
-  - Port: `useCatalogSearch`.
+  - The search's text lasts while the catalogue is hidden, as Flash hides the window and does not
+    take it down. A search page made with names that changed meanwhile is searched again as the
+    catalogue shows (`CatalogWindowState.ensureSearchEntries`); otherwise the results stay as they
+    were.
+  - Port: `useCatalogSearch`, with the catalogue store's `searchText` and `searchedFurniture`.
 - **Product view** (`Offer.localizationName`, `FurnitureOffer.localizationName`;
   `ProductViewCatalogWidget._headerPreset2`):
   - The language name comes first for a furni offer and for a single-product offer.
   - `FurnitureOffer.localizationId` gives a wall item `wallItem.name.<id>`.
+  - The Builders Club addon and loyalty widgets' `item_header` (`BuilderAddonsCatalogWidget`,
+    `BuilderLoyaltyCatalogWidget`) is the offer's name in the same way.
   - Port: `getOfferTranslatedName` and `processFurnitureAsOffer`, used by the product and song disk
-    views.
+    views, `CatalogBuilderAddonsWidgetView` and `CatalogBuilderLoyaltyWidgetView`.
 - **Inventory** (`GroupItem`, `FurniGridView.passFilter`, `FurniView`):
   - Wallpaper, floor and landscape are named by `inventory.furni.item.<wallpaper|floor|landscape>`'s
     `.name` and `.desc`, in the language. The AS3 already named them by these texts; the port named
@@ -93,6 +99,9 @@ Where the names and texts are read:
   - Port: `useInventoryFurniPage` and `InventoryFurniFilterSlice`.
 - **Wired item type selection** (`ItemTypeSelectionPreset`, `ItemTypeTableObject.matchesSubstring`):
   - The search matches the original name, with Turkish case as above.
+  - The search is split at each space (`_searchTerms`), and a furni shows when its name, original
+    name or code contains every word. The AS3 tests the whole text for each word; the port follows
+    build 136.
   - A poster's name comes from the language, else the boot texts, else its key.
   - Port: `WiredItemTypeSelection`.
 - **Infostand** (`InfoStandWidgetHandler`, `InfoStandFurniView`):
@@ -125,6 +134,12 @@ Where the names and texts are read:
   `HabboFreeFlowChat.unk_80cb9a`):
   - Outside a room, the chat bubble shows with the user's own figure, as a forced figure.
   - A forced figure's preview bubble takes that figure's colour (`ChatBubbleFactory.getNewChatBubble`).
+    Any other forced bubble has no colour, and its colour layer is black. Port:
+    `useChatBubbleVisual`'s `preview`, passed by the paid name change and the port's own preview
+    tools.
+  - The port's chat history keeps each line's speaker as a forced figure, since the history outlives
+    the room's user list. It marks such a line (`keptSpeaker`), so the line keeps its speaker's
+    colour as Flash's history does.
   - A spectator still gets `name_balloon`.
 - **The pets inventory preview** (`PetsView.updatePreview`):
   - `preview_text` stands 2 above `preview_image`, at y 32 at most and never above the grid.
@@ -133,6 +148,24 @@ Where the names and texts are read:
   - The picture is copied as it is, centred. Build 135 scaled a larger picture down.
 - **The new navigator's door icon** (`RoomEntryUtils.getDoorModeIconAsset`): door mode 7, friends
   only, shows `newnavigator_doormode_friends_small`.
+- **A song disk's name** (`GroupItem` keeps the song's name for `TRAX_SONG`;
+  `TradingView.getTraxSongFurniName`):
+  - In the inventory a song disk is named by its song and described by the song's creator. Both
+    are empty until the song's info comes, and the inventory asks for a song the session does not
+    know (`requestSongInfoWithoutSamples`).
+  - The trade window's popup reads `songdisc.info` with the song's name and creator. Hovering a
+    disk asks for an unknown song, and the furni's name shows until it comes. An ecotron box's
+    popup adds its creation date, which the furni list never sends, so every box shows the same one.
+  - The songs are the session's (`soundStore.songInfoById`), shared with the infostand and the
+    catalogue's song disk view. Port: `useInventoryFurniPage`, `InventoryTradingView`, `SoundStore`.
+- **The furniture label's scrollbar** (`_unmatched/UnknownClass_1cdb2b`): it shows when the text has
+  more lines than the input shows (`maxScrollV > 1`). Build 135 compared the text's height with the
+  input's maximum.
+  - The input is sized to its text as before (`updateInputSize`): as wide as the text on one line,
+    between the layout's `width_min` and `width_max`, wrapping once the line is wider; as tall as
+    the text, between `height_min` and `height_max`.
+  - The port did not size the input until now. Port: `FurnitureLabelView`, wrapping through a
+    template input's `wordWrap` binding.
 
 ## Already in the port
 
@@ -146,17 +179,6 @@ Where the names and texts are read:
 
 ## Not followed
 
-- **Word-by-word wired item search** (`ItemTypeSelectionPreset`'s `_searchTerms`): build 136's
-  JavaScript splits the search into words and tests each one. The AS3 tests the whole text, and so
-  does the port.
-- **Searching again when the catalogue reopens** (`CatalogWindowState.ensureSearchEntries`): the
-  port does not keep a search's text once the catalogue closes, so there is nothing to search again.
-- **The Builders Club addon and loyalty widgets' `item_header`** (`BuilderAddonsCatalogWidget`,
-  `BuilderLoyaltyCatalogWidget`, which now show the language name): neither widget is ported.
-- **A trax song disk's inventory name** (`GroupItem` keeps the song's name for `TRAX_SONG`): the port
-  names a song disk by its furni data, as before.
-- **The colour of a forced figure's bubble outside a preview**: build 136 gives such a bubble no
-  colour. The port's `useChatBubbleVisual` colours every forced figure's bubble from that figure.
 - **An animation frame's `<direction offset>`** (`runtime/fn_93d1a0`, writing avatar animation
   XML): the AS3's `parseFrames` ignores it.
 - **The old navigator's friends-only door mode** (`RoomPopupCtrl`, `grs_guest_room_details_long`):
@@ -164,10 +186,7 @@ Where the names and texts are read:
 - **Resending "window blurred" after reconnect** (`SessionDataManager.unk_0a8bec`): the window
   blurred and focused composers (12 and 1197 in this build) are sent again after a reconnect's
   `HANDSHAKED` while the window is still blurred. These composers are the JavaScript client's own
-  and are not in the AS3. The port sends neither.
-- **The furniture label's scrollbar rule** (`_unmatched/UnknownClass_1cdb2b`): the scrollbar now
-  shows when the text has more lines than it shows (`maxScrollV > 1`). The port's
-  `FurnitureLabelView` never sizes its input or shows the scrollbar.
+  and are not in the AS3. The port sends neither: Turbo's revision has no header ids for them.
 - **JavaScript housekeeping that a page does not see:**
   - listeners bound once and removed on dispose (`HabboTracking`, `HabboFriendList`,
     `HabboGroupsManager`, `HabboHelp`, `GroupForumController`, `SeasonalCurrencyIndicator`)

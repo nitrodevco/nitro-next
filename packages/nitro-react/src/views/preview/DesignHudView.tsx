@@ -105,7 +105,7 @@ const lineData = (index: number): ChatBubbleData => ({
 });
 
 const ChatLine = ({ index }: { index: number }) => {
-    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(lineData(index), 350);
+    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(lineData(index), 350, { preview: true });
 
     if (!style || !layout || !backgroundTexture) return null;
 

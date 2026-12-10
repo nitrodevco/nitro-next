@@ -54,9 +54,6 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
 | Account | Email change and status, off on the live hotel (`progress.emailchange.enabled=false`). | `Users` |
-| Moderation | `NewModerationTool`'s ban management, send warning and give furniture tabs (`new_mod_tool_tabs`): the port names none of their texts or alerts. Staff only. | `Moderation` |
-| Messenger | The habbicon picker in a chat (`messenger/habbicons/MessengerHabbiconPicker`). The habbicon hub, selector and purchase are ported. | `habbiconCommands` |
-| Trax songs | A song disk is named by its furni data, not its song (`GroupItem` for `TRAX_SONG`, `TradingView.getTraxSongFurniName`), in the inventory and the trade window. | `useInventoryFurniPage`, `InventoryTradingView` |
 
 ## Hotel view: Turbo and the admin panel
 
@@ -108,9 +105,10 @@ in the room and the user infostand's collectible footer. The Canvas 2D renderer 
 ## Client build 136
 
 Build 136's changes that apply to a page are followed: furni names and texts in the language `:lang`
-activates, searches that match a name's original and its Turkish case, and the build's small fixes.
-The Builders Club addon and loyalty widgets, a trax song disk's inventory name and the old
-navigator's friends-only door mode are not; see [client build 136](client-build-136.md).
+activates, searches that match a name's original and its Turkish case, and the build's small fixes,
+song disks named by their song among them. Two are not: the old navigator's friends-only door mode,
+as the old navigator is not ported, and sending the window's blur state again after a reconnect,
+whose composers Turbo has no header ids for. See [client build 136](client-build-136.md).
 
 ## Views not yet drawn from their Flash template
 

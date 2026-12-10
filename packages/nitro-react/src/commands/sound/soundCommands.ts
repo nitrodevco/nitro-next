@@ -1,7 +1,8 @@
 /**
- * What the client's windows ask of the sound manager - here the catalogue's song disk preview,
- * `SongDiskProductViewCatalogWidget.onClickPlay` and its `closed` / `dispose`. The preview plays at
- * `PRIORITY_PURCHASE_PREVIEW`, over the room's jukebox or sound machine, which resumes when it ends.
+ * What the client's windows ask of the sound manager - the catalogue's song disk preview,
+ * `SongDiskProductViewCatalogWidget.onClickPlay` and its `closed` / `dispose`, and the name of a
+ * song the session does not know yet. The preview plays at `PRIORITY_PURCHASE_PREVIEW`, over the
+ * room's jukebox or sound machine, which resumes when it ends.
  */
 import { GetSoundManager, HabboMusicPrioritiesEnum } from '#base/sound';
 
@@ -29,6 +30,13 @@ export const playSongDiskPreview = (songId: number) => {
 
     GetSoundManager().musicController.playSong(songId, HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW, PREVIEW_START_SECONDS, PREVIEW_LENGTH_SECONDS, PREVIEW_FADE_IN_SECONDS, PREVIEW_FADE_OUT_SECONDS);
 };
+
+/**
+ * `HabboMusicController.requestSongInfoWithoutSamples`: the song's name, creator and length, without
+ * the samples playing it would load. The controller queues the id, once per session, and sends the
+ * queue once a second; the answer lands in `soundStore.songInfoById`.
+ */
+export const requestSongInfoWithoutSamples = (songId: number) => GetSoundManager().musicController.requestSongInfoWithoutSamples(songId);
 
 /** The page closing or going away: `musicController.stop(3)`. */
 export const stopSongDiskPreview = () => GetSoundManager().musicController.stop(HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW);

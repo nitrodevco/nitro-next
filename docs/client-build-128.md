@@ -139,7 +139,8 @@ Class names are build 128's under `scripts/habbo-js`. The one new packet took 77
   unseen habbicons are the controller's own - the chat input's count and the picker's marks, cleared
   when the picker closes - and no longer inventory unseen category 8, which build 128's
   `UnseenItemCategoryEnum` drops. Port: `views/habbicons/habbiconPrice.ts` and the hub's views,
-  `registerHabbiconHandlers`, `HabbiconControllerSlice`, `RoomChatInputView`, `HabbiconPickerView`.
+  `registerHabbiconHandlers`, `HabbiconControllerSlice`, `RoomChatInputView`, `MessengerView`,
+  `HabbiconPickerView`.
   No habbicon on the development hotel has a price: the rows were checked with prices set in the
   page.
 - **Links.** A page is opened only for an http or https URL with no user name or password,

@@ -86,7 +86,7 @@ export const insertRoomChat = (objectId: number, text: string, chatType: RoomCha
         ? { webId: speaker.webID, userName: speaker.name }
         : undefined;
 
-    chatHistoryStore.getState().insertChat((speaker?.userType === RoomObjectUserType.User) ? { ...bubble, forcedUserName: speaker.name, forcedFigure: speaker.figure } : bubble, ignore);
+    chatHistoryStore.getState().insertChat((speaker?.userType === RoomObjectUserType.User) ? { ...bubble, forcedUserName: speaker.name, forcedFigure: speaker.figure, keptSpeaker: true } : bubble, ignore);
     roomStore.getState().addChatBubble(bubble);
 
     const kind = MODULE_CHAT_KINDS[chatType];

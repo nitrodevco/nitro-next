@@ -5,8 +5,8 @@
  * where the widget finds the id for the code it asked for.
  *
  * The song's length (`SongInfoReceivedEvent` from the sound manager's `TraxSongInfoMessage`) is
- * not read here: `registerRoomJukeboxHandlers` already keeps every song the client is told about in
- * `roomStore.songInfoById`, the port's stand-in for `HabboMusicController`'s song cache.
+ * not read here: `registerSoundManagerHandlers` already keeps every song the client is told about in
+ * `soundStore.songInfoById`, the port's stand-in for `HabboMusicController`'s song cache.
  */
 import { OfficialSongIdMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';

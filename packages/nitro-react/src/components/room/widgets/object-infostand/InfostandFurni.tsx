@@ -14,14 +14,15 @@
  * (`InfoStandWidget.unk_c24306`, here `openTeleportRelink`), which `RoomTeleportRelinkWidget` draws.
  */
 import { CatalogTypeEnum, CrackableDataType, FurniId, FurnitureLabelData, FurnitureSpecialType, FurnitureUsagePolicyEnum, ISimpleRoomObjectData, MapDataType, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectOperationType, RoomObjectVariableEnum, RoomWidgetEnumItemExtradataParameter } from '@nitrodevco/nitro-api';
-import { GetSongInfoComposer, SetObjectDataComposer } from '@nitrodevco/nitro-packets';
+import { SetObjectDataComposer } from '@nitrodevco/nitro-packets';
 import { useEffect, useMemo } from 'react';
 
-import { openClientLink, openGroupInfo, openProfile, openRentConfirmationWindow, openTeleportRelink, requestGroupDetails, requestInfostandItemToMover, toggleCatalog } from '#base/commands';
+import { openClientLink, openGroupInfo, openProfile, openRentConfirmationWindow, openTeleportRelink, requestGroupDetails, requestInfostandItemToMover, requestSongInfoWithoutSamples, toggleCatalog } from '#base/commands';
 import { furniKindOf } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';
 import { useIsRoomOwner, useOwnControllerLevel, useRoom, useRoomPlayTestMode, useRoomStore, useRoomWidgetActions } from '#base/context/room';
+import { useSoundStore } from '#base/context/sound';
 import { useConfigBoolean, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnUserId } from '#base/context/user';
 import { useWiredHasWritePermission, useWiredShowInspectButton } from '#base/context/wired';
@@ -64,7 +65,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const showWiredInspectButton = useWiredShowInspectButton();
     const hasWiredWritePermission = useWiredHasWritePermission();
     const nowPlayingSongId = useRoomStore(x => x.nowPlayingSongId);
-    const songInfoById = useRoomStore(x => x.songInfoById);
+    const songInfoById = useSoundStore(x => x.songInfoById);
     const groupDetails = useGroupStore(x => (furniData?.groupId ? x.detailsById[furniData.groupId] : undefined));
     const useButtonEnabled = useConfigBoolean('infostand.use.button.enabled');
     const clockMs = useSecondsClock();
@@ -91,12 +92,12 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
         requestGroupDetails(send, groupId);
     }, [ groupId, send ]);
 
-    // A disk or a playing jukebox names its song; the names only come on request.
+    // A disk or a playing jukebox names its song; the names only come on request (`getSongInfo`).
     useEffect(() => {
         if ((songToName <= 0) || songKnown) return;
 
-        send(new GetSongInfoComposer({ songIds: [ songToName ] }));
-    }, [ songToName, songKnown, send ]);
+        requestSongInfoWithoutSamples(songToName);
+    }, [ songToName, songKnown ]);
 
     // The furni as client modules' buttons are given it (`api.contextMenu`, menu `furni`).
     const objectType = room?.getRoomObject(objectId, category)?.type;

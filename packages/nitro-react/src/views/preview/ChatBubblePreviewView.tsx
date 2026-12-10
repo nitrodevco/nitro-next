@@ -14,7 +14,7 @@ import { ChatBubbleBody } from '#base/views/room-widgets/chat/ChatBubbleBody';
 const AT = { x: 20, y: 20 };
 
 const Bubble = ({ shown }: { shown: ChatBubbleShown }) => {
-    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(shown.data, shown.width);
+    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(shown.data, shown.width, { preview: true });
 
     useLayoutEffect(() => {
         if (layout) sayChatBubble(Math.round(layout.width), Math.round(layout.height));

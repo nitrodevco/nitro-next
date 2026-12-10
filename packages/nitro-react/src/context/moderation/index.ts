@@ -3,3 +3,4 @@ export * from './actions';
 export * from './store';
 export * from './useModerationIssueStore';
 export * from './useModerationStore';
+export * from './useNewModerationToolStore';

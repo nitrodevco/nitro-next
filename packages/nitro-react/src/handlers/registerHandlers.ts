@@ -16,7 +16,7 @@ import { registerHabbiconHandlers } from './habbicons';
 import { registerHelpHandlers } from './help';
 import { registerElementPointerHandlers } from './hints';
 import { registerInventoryBadgesHandlers, registerInventoryBotsHandlers, registerInventoryFurniByRoomHandlers, registerInventoryFurniHandlers, registerInventoryMarketplaceHandlers, registerInventoryPetsHandlers, registerInventoryTradingHandlers, registerInventoryUnseenHandlers } from './inventory';
-import { registerModerationHandlers, registerModerationIssueHandlers } from './moderation';
+import { registerModerationHandlers, registerModerationIssueHandlers, registerNewModerationToolHandlers } from './moderation';
 import { registerNavigatorHandlers, registerRaidProtectionHandlers, registerRoomQueueHandlers } from './navigator';
 import { registerAlertDialogHandlers, registerNotificationHandlers, registerSingularNotificationHandlers } from './notifications';
 import { bridgeOfferCenter, registerOfferCenterHandlers } from './offer-center';
@@ -238,6 +238,8 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerModerationHandlers(socket),
         // Its call for help queue and room visits.
         registerModerationIssueHandlers(socket),
+        // `NewModerationTool`, which every user has: an easter egg, not a moderator's tool.
+        registerNewModerationToolHandlers(socket),
         // The collectibles hub (`CollectiblesController`, attached for the session), after the inventory and wallet it reads.
         registerCollectiblesHandlers(socket),
         bridgeCollectiblesInventoryAndPurse(socket),

@@ -4,9 +4,10 @@
  * send message, mod action and room visits - each once per kind and id, the newest on top; and the
  * call for help queue (`IssueManager`): its browser and an issue handler per bundle handled. The
  * user classification windows (`UserClassificationCtrl`) are no tracked window and need no init:
- * Flash's message handler opens one for whoever gets `UserClassification`.
+ * Flash's message handler opens one for whoever gets `UserClassification`. `NewModerationTool`,
+ * an easter egg every user has, shows while its store says so.
  */
-import { moderationWindowKey, useModerationIssueStore, useModerationStore } from '#base/context/moderation';
+import { moderationWindowKey, useModerationIssueStore, useModerationStore, useNewModerationToolStore } from '#base/context/moderation';
 import { ModActionView } from '#base/views/moderation/ModActionView';
 import { ModChatlogView } from '#base/views/moderation/ModChatlogView';
 import { ModIssueBrowserView } from '#base/views/moderation/ModIssueBrowserView';
@@ -17,6 +18,7 @@ import { ModSendMessageView } from '#base/views/moderation/ModSendMessageView';
 import { ModStartPanelView } from '#base/views/moderation/ModStartPanelView';
 import { ModUserClassificationView } from '#base/views/moderation/ModUserClassificationView';
 import { ModUserInfoView } from '#base/views/moderation/ModUserInfoView';
+import { NewModerationToolView } from '#base/views/moderation/NewModerationToolView';
 
 export const ModerationComponent = () => {
     const hasInit = useModerationStore(x => !!x.init);
@@ -24,6 +26,7 @@ export const ModerationComponent = () => {
     const browserOpen = useModerationIssueStore(x => x.browserOpen);
     const handlers = useModerationIssueStore(x => x.handlers);
     const classifications = useModerationStore(x => x.classifications);
+    const newToolShowing = useNewModerationToolStore(x => x.showing);
 
     return (
         <>
@@ -89,6 +92,7 @@ export const ModerationComponent = () => {
                     classification={classification}
                 />
             ))}
+            {newToolShowing && <NewModerationToolView />}
         </>
     );
 };

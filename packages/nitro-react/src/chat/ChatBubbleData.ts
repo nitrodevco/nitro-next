@@ -30,6 +30,12 @@ export interface ChatBubbleData {
     forcedScreenLocationX?: number;
     forcedFigure?: string;
     forcedUserName?: string;
+    /**
+     * The chat history's own device: `forcedFigure` / `forcedUserName` are the speaker's, kept as the
+     * history outlives the room's user list, not a forced item's. The line is the speaker's, coloured
+     * as `getHistoryLineEntry` colours a user's.
+     */
+    keptSpeaker?: boolean;
 }
 
 let nextChatBubbleId = 1;

@@ -17,11 +17,8 @@
  *   messenger's picker (`MessengerHabbiconPicker`, `MainView`): `openHabbiconHub`,
  *   `noteHabbiconUsed`, `isUnseenHabbicon`, `removeUnseenHabbicon`, `resetUnseenHabbicons`,
  *   `getUnseenHabbiconCount`, and the store's `ownedHabbicons` / `recentHabbiconIds` /
- *   `shopItems` / `unseenHabbiconIds`; the selector's pick is `triggerHabbicon`. The messenger's
- *   picker is not ported.
- *
- * The server this client talks to (turbo-cloud) has the habbicon headers but no handler or
- * sender for any of them, so nothing answers the requests below yet; this follows Flash.
+ *   `shopItems` / `unseenHabbiconIds`; the selector's pick is `triggerHabbicon`, the picker's
+ *   `sendMessengerHabbicon`.
  */
 import { FurnitureTypeEnum, IPurchasableOffer, NitroLogger } from '@nitrodevco/nitro-api';
 import { BuyHabbiconCollectionComposer, BuyHabbiconComposer, ClaimHabbiconComposer, FavoriteHabbiconComposer, GetHabbiconInfoComposer, GetHabbiconShopDataComposer, IHabbiconShopItem, TriggerHabbiconComposer, UnfavoriteHabbiconComposer } from '@nitrodevco/nitro-packets';
@@ -302,7 +299,9 @@ export const loadHabbiconAssets = async () => {
         }
     }
 
-    setHabbiconAssets(root, { nameKeys: metadata.nameKeys, previews, lockedPreviews, collectionIcons, outlinedCollectionIcons });
+    const directions = Object.fromEntries(Object.entries(metadata.definitions).map(([ id, definition ]) => [ Number(id), definition.direction ]));
+
+    setHabbiconAssets(root, { nameKeys: metadata.nameKeys, previews, lockedPreviews, collectionIcons, outlinedCollectionIcons, directions });
 
     AvatarLogic.habbiconNameResolver = habbiconId => habbiconsStore.getState().nameKeys[habbiconId];
     HabbiconAssetManager.configure(root, previewCanvases, new Map(Object.entries(metadata.definitions).map(([ id, definition ]) => [ Number(id), definition ])));

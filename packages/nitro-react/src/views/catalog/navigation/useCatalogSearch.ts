@@ -12,10 +12,12 @@
  * needle (`StringUtil.toLocaleLowerCase(text, "tr")`) in place of the plain one. When the names
  * change (`SESSION_DATA_FURNITURE_NAMES_CHANGED`, `HabboCatalog.onFurnitureNamesChanged`) a shown
  * search page is searched again at once, keeping its selected offer (`showSearchResults(offers,
- * true)`); the other pages read the names live.
+ * true)`); the other pages read the names live. The text lasts while the catalogue is hidden (the
+ * store's `searchText`), and a search page whose names changed meanwhile is searched again as the
+ * catalogue shows (`CatalogWindowState.ensureSearchEntries`); reopening otherwise searches nothing.
  */
 import { CatalogTypeEnum, ICatalogNode, IFurnitureData, IPurchasableOffer } from '@nitrodevco/nitro-api';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { showCatalogPage } from '#base/commands';
 import { CatalogPage, useCatalogActions, useCatalogRootNode, useCatalogStore, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
@@ -129,14 +131,16 @@ const getKeptOfferId = (activePage: CatalogPage | undefined, offers: IPurchasabl
 };
 
 export const useCatalogSearch = () => {
-    const [ searchValue, setSearchValue ] = useState('');
+    const searchValue = useCatalogStore(x => x.searchText);
     const floorItems = useSystemStore(x => x.floorItems);
     const wallItems = useSystemStore(x => x.wallItems);
     const productData = useSystemStore(x => x.productData);
     const catalogType = useCatalogType();
     const rootNode = useCatalogRootNode();
     const offersToNodes = useCatalogStore(x => x.offersToNodes);
-    const { setSearchResult } = useCatalogActions();
+    const { setSearchResult, setSearchText: setSearchValue, setSearchedFurniture } = useCatalogActions();
+    // The text the catalogue shows with: its results are already up, so the first run waits for a change.
+    const restoredSearch = useRef(searchValue.length > 0);
     const store = useCatalogStoreApi();
     const { processAsOffer } = useCatalogOfferActions();
 
@@ -214,6 +218,7 @@ export const useCatalogSearch = () => {
             offers: purchasableOffers,
             nodes,
         });
+        setSearchedFurniture({ floorItems, wallItems });
 
         const keptOfferId = keepSelection ? getKeptOfferId(store.getState().activePage, purchasableOffers) : -1;
 
@@ -221,6 +226,12 @@ export const useCatalogSearch = () => {
     };
 
     useEffect(() => {
+        if (restoredSearch.current) {
+            restoredSearch.current = false;
+
+            return;
+        }
+
         if (!searchValue.length) {
             setSearchResult(undefined);
 
@@ -232,9 +243,14 @@ export const useCatalogSearch = () => {
         return () => clearTimeout(timeout);
     }, [ offersToNodes, catalogType, rootNode, searchValue ]);
 
-    // `onFurnitureNamesChanged`: a shown search page is searched again with the new names.
+    // `onFurnitureNamesChanged`, and `showMainWindow`'s `ensureSearchEntries`: a search page made
+    // with other names is searched again with these.
     useEffect(() => {
-        if (!searchValue.length || (store.getState().activePage?.mode !== CatalogPage.MODE_SEARCH)) return;
+        const { activePage, searchedFurniture } = store.getState();
+
+        if (!searchValue.length || (activePage?.mode !== CatalogPage.MODE_SEARCH)) return;
+
+        if ((searchedFurniture?.floorItems === floorItems) && (searchedFurniture.wallItems === wallItems)) return;
 
         performSearch(searchValue, true);
     }, [ floorItems, wallItems ]);

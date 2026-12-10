@@ -57,6 +57,7 @@ import {
     recycleSelectedInventoryFurni,
     requestSelectedFurniPlacement,
     requestSelectedFurniSelling,
+    requestSongInfoWithoutSamples,
     showInventoryUseProductSelection,
 } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -74,6 +75,7 @@ import {
     INVENTORY_FURNI_CATEGORY_FLOOR,
     INVENTORY_FURNI_CATEGORY_LANDSCAPE,
     INVENTORY_FURNI_CATEGORY_POSTER,
+    INVENTORY_FURNI_CATEGORY_TRAX_SONG,
     INVENTORY_FURNI_CATEGORY_WALLPAPER,
     INVENTORY_FURNI_MAIN_FILTERS,
     INVENTORY_FURNI_SORTS,
@@ -87,6 +89,7 @@ import {
     useInventoryTradingActive,
 } from '#base/context/inventory';
 import { useRoom } from '#base/context/room';
+import { useSoundStore } from '#base/context/sound';
 import { useConfigBoolean, useConfigValue, useRawTranslation, useSystemStore, useTranslation } from '#base/context/system';
 import { useAccountSafetyLocked } from '#base/context/user';
 import { useWiredTradingStore } from '#base/context/wired-trading';
@@ -165,6 +168,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     const requirement = useWiredTradingStore(x => x.tradeRequirement);
     const floorItems = useSystemStore(x => x.floorItems);
     const wallItems = useSystemStore(x => x.wallItems);
+    const songInfoById = useSoundStore(x => x.songInfoById);
     const multiItemTrading = useConfigBoolean('multi.item.trading.enabled');
     // `HabboInventory.web3tradeEnabled`: without it a trade never hides the NFT furni.
     const web3TradeEnabled = useConfigBoolean('web3trade.enabled');
@@ -204,6 +208,19 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         checkMarketplaceInitialization(send);
     }, [ active, send ]);
 
+    // `GroupItem.getSongInfo`: a song disk is named by its song, which the session may not know yet.
+    useEffect(() => {
+        if (!active) return;
+
+        for (const group of groups) {
+            if (group.category !== INVENTORY_FURNI_CATEGORY_TRAX_SONG) continue;
+
+            const songId = peekInventoryFurni(group)?.extra ?? 0;
+
+            if ((songId > 0) && !songInfoById[songId]) requestSongInfoWithoutSamples(songId);
+        }
+    }, [ active, groups, songInfoById ]);
+
     // `onImageUpdateTimerEvent` -> `updateRentedItem`: a started rent's time left is shown counting down.
     useClock('epoch', RENT_UPDATE_INTERVAL_MS, rentCounting);
 
@@ -218,7 +235,8 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     /**
      * `GroupItem.name` / `description` and the name's language (build 136's `unk_56a2bc`): a room
      * layout paper by its own texts and a poster by its poster id, both in the active language (the
-     * poster's description as shown), anything else by its furni data.
+     * poster's description as shown), a song disk by its song's name and creator (`getFurniItemName`
+     * / `getFurniItemDesc`, both empty until the song's info comes), anything else by its furni data.
      */
     const getGroupTexts = (group: InventoryFurniGroup): { name: string; nameLanguage: string | undefined; description: string } => {
         const item = peekInventoryFurni(group);
@@ -233,6 +251,12 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
             const posterId = item.stuffData.getLegacyString();
 
             return { name: textInLanguage(`poster_${posterId}_name`), nameLanguage: languageOf(`poster_${posterId}_name`), description: t(`poster_${posterId}_desc`) };
+        }
+
+        if (group.category === INVENTORY_FURNI_CATEGORY_TRAX_SONG) {
+            const song = songInfoById[item.extra];
+
+            return { name: song?.songName ?? '', nameLanguage: undefined, description: song?.creator ?? '' };
         }
 
         const furniData = getFurniData(group);

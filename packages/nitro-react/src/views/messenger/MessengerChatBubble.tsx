@@ -17,13 +17,12 @@
  * waits for the server's confirmation (`setAwaitingConfirmationId` / `applyConfirmationVisual`). A
  * habbicon message is its preview at twice its size, 80x80 (`createHabbiconBitmap`), from
  * `habbiconsStore.previews` - empty until the habbicon assets have loaded, as Flash's is until
- * `habbicon_assets_loaded`.
+ * `habbicon_assets_loaded` - mirrored when it faces away from the bubble's side
+ * (`shouldMirrorHabbicon`, by `habbiconsStore.directions`).
  *
  * Only what a bubble shows is carried: the widget's property API (`properties`,
  * `getSerializedMessages`, `getMessagesFromProperty`) and its imperative message list
- * (`appendMessage`, `setMessage`) are the arguments here. Not carried: `shouldMirrorHabbicon` -
- * Flash mirrors a habbicon that faces away from the bubble's side, by
- * `HabbiconAssetManager.getDirection`, which the port's habbicon assets do not load.
+ * (`appendMessage`, `setMessage`) are the arguments here.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { Texture } from 'pixi.js';
@@ -31,6 +30,7 @@ import { Texture } from 'pixi.js';
 import { AvatarImage } from '#base/components/AvatarImage';
 import { MessengerChatEntry } from '#base/context/messenger';
 import { findTemplateChild, LayoutWindow, Template, TemplateElement, TemplateItem, TemplateWindows, ThemeImage, UpdatingTimeStampWidget } from '#base/theme';
+import { shouldMirrorChatBubbleHabbicon } from '#base/utils';
 
 export const MESSENGER_CHAT_BUBBLE_TEMPLATE = 'habbo-window-manager-com/illumina_chat_bubble_xml';
 
@@ -120,11 +120,13 @@ export interface MessengerChatBubbleArgs {
     /** `friendOnlineStatus = false`: an own message to an offline friend who reads it later. */
     persistedForOffline: boolean;
     habbiconPreviews: Readonly<Record<number, Texture>>;
+    /** `HabbiconAssetManager.getDirection` for each habbicon. */
+    habbiconDirections: Readonly<Record<number, number>>;
     onProfile: (userId: number) => void;
 }
 
 export const messengerChatBubbleItem = (template: Template, args: MessengerChatBubbleArgs): TemplateItem => {
-    const { key, entries, flipped, width, figure, gender, userName, userId, persistedForOffline, habbiconPreviews, onProfile } = args;
+    const { key, entries, flipped, width, figure, gender, userName, userId, persistedForOffline, habbiconPreviews, habbiconDirections, onProfile } = args;
     const last = entries[entries.length - 1];
     // `refresh`'s text width, set on each text as it goes in - before the bubble's own windows are laid out again.
     const messageWidth = width - figureWindowWidth(template) - MESSAGE_INSET;
@@ -152,6 +154,7 @@ export const messengerChatBubbleItem = (template: Template, args: MessengerChatB
                                 texture={preview}
                                 width={HABBICON_SIZE}
                                 height={HABBICON_SIZE}
+                                scaleX={shouldMirrorChatBubbleHabbicon(habbiconDirections[entry.message.habbiconId] ?? 0, flipped) ? -1 : 1}
                                 eventMode="none"
                             />
                         ),

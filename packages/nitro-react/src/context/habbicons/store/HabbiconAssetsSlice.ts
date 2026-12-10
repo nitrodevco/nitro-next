@@ -8,11 +8,11 @@
  * habbicon the user has neither owned nor can claim (`_colorTransform` applied to a clone of the
  * preview). `commands/habbicons/habbiconCommands.loadHabbiconAssets` does the loading.
  *
- * Not held: the half-size previews (`_previewBitmapsSmall`), the outlined collection icons, the
- * animation definitions (`§_-GE§`) and the runtime assets built from `animation/<id>.png`. Their
- * only readers are the room's `HabbiconBubble`, the chat input's habbicon selector and button,
- * the messenger's habbicon picker, the chat bubble widget and the catalogue's product icons - none
- * of which the port has.
+ * Each habbicon's facing (`getDirection`, the definition's `dir`: -1, 0 or 1) is held for the
+ * messenger's chat bubbles, which mirror a habbicon facing away from their side. The animation
+ * definitions themselves (`§_-GE§`) and the runtime assets built from `animation/<id>.png` go to
+ * the renderer's `HabbiconAssetManager`, which the room's habbicon bubbles read. Not held: the
+ * half-size previews (`_previewBitmapsSmall`).
  */
 import type { Texture } from 'pixi.js';
 import { StateCreator } from 'zustand';
@@ -26,6 +26,8 @@ export interface HabbiconAssets {
     collectionIcons: Record<number, Texture>;
     /** `getOutlinedCollectionIconBitmap`: each set's icon in a 2 px white outline, for the chat bar's habbicon button. */
     outlinedCollectionIcons: Record<number, Texture>;
+    /** `getDirection`: which way each habbicon faces - -1 left, 1 right, 0 either. */
+    directions: Record<number, number>;
 }
 
 type State = HabbiconAssets & {
@@ -50,6 +52,7 @@ export const HabbiconAssetsSliceInitialState: State = {
     lockedPreviews: {},
     collectionIcons: {},
     outlinedCollectionIcons: {},
+    directions: {},
 };
 
 export type HabbiconAssetsSlice = State & Actions;

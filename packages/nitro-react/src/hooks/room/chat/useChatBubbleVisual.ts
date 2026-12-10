@@ -3,7 +3,8 @@
  * pet's face, the rasterised text and the size arithmetic (`PooledChatBubble.recreate`, whose
  * result `ChatBubbleFactory.getHistoryLineEntry` draws into a bitmap as well). The live bubble
  * adds its motion to this; the chat history only places it. `maxWidth` is the wrap width the
- * bubble-width setting maps to.
+ * bubble-width setting maps to; `preview` is `getNewChatBubble`'s third argument (the paid name
+ * change's bubble, and the port's own preview tools), which gives a forced figure its colour.
  */
 import { AvatarGenderType, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { PetFigureData } from '@nitrodevco/nitro-renderer';
@@ -27,7 +28,7 @@ const EMPTY_LINKS: never[] = [];
 /** `ChatBubbleFactory.getPetImage` draws every pet's head alone except this type's (the cow). */
 const FULL_BODY_CHAT_PET_TYPE = 35;
 
-export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number) => {
+export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { preview = false }: { preview?: boolean } = {}) => {
     const t = useTranslation();
     const room = useRoom();
     const style = useChatStyle(data.styleId);
@@ -54,7 +55,10 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number) => {
     // `ChatBubbleFactory.getNewChatBubble`: the style's icon, else a forced figure's head, a user's head or a pet's face - bots get none.
     const isForced = !!(data.forcedFigure || data.forcedUserName);
     const faceTexture = style?.iconTexture ?? ((isForced || (userData?.userType === RoomObjectUserType.User)) ? head.texture : (isPet ? pet.texture : undefined));
-    const color = data.forcedColor ?? (isPet ? pet.color : head.chestColor) ?? 0xffffff;
+    // A forced item has no colour - the colour layer darkened to black - unless a preview shows a
+    // figure; a line the history keeps its speaker for is the speaker's. `forcedColor` beats both.
+    const hasOwnColor = !isForced || !!data.keptSpeaker || (preview && !!figure);
+    const color = data.forcedColor ?? (hasOwnColor ? ((isPet ? pet.color : head.chestColor) ?? 0xffffff) : 0);
 
     const text = useMemo(() => resolveChatBubbleText(data, userName, t), [ data, userName, t ]);
     const content = useMemo(() => (style ? buildChatBubbleMarkup(text, userName, data.chatType, style, data.links ?? EMPTY_LINKS, data.hideUsername) : undefined), [ style, text, userName, data.chatType, data.links, data.hideUsername ]);

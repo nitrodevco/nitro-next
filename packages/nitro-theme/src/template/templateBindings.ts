@@ -183,6 +183,11 @@ export interface TemplateBinding {
     /** An input's `ITextFieldWindow.maxChars`, over the layout's `max_chars`; 0 for no limit. */
     maxChars?: number;
     /**
+     * An input's `ITextFieldWindow.wordWrap`, over the layout's `word_wrap`: code that wraps a field
+     * only once its text is wider than it can grow (`FurnitureLabelView.updateInputSize`).
+     */
+    wordWrap?: boolean;
+    /**
      * `0xRRGGBB`: a text field's background colour - `IWindow.color` on a text or an input, which
      * Flash hands to its `TextField.backgroundColor` (`TextFieldManager.displayError`'s refused field).
      * It fills the field whether or not the layout gives it a `background`.

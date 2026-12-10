@@ -46,6 +46,7 @@ export * from './latencyTracker';
 export * from './localizationData';
 export * from './localizationParameters';
 export * from './marketplace';
+export * from './md5';
 export * from './monsterPlantPosture';
 export * from './onboardingAvatarEditor';
 export * from './openWebPage';

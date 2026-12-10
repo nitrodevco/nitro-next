@@ -1,6 +1,7 @@
 import { JukeboxPlayListFullMessage, NowPlayingMessage, PlayListMessage, PlayListSongAddedMessage, TraxSongInfoMessage } from '@nitrodevco/nitro-packets';
 
 import { WebSocketConnection } from '#base/context/communication';
+import { soundStore } from '#base/context/sound';
 import { systemStore } from '#base/context/system';
 import { GetSoundManager, JukeboxPlayListController, SoundMachinePlayListController } from '#base/sound';
 
@@ -27,7 +28,11 @@ export const registerSoundManagerHandlers = ({ send, subscribe }: WebSocketConne
     soundManager.setConnection(send);
 
     const unsubscribe = subscribeAll(subscribe, [
-        on(TraxSongInfoMessage, data => musicController.onSongInfo(data.songs)),
+        // The windows that name songs read them from the store; the controller keeps its own entries for playing.
+        on(TraxSongInfoMessage, (data) => {
+            musicController.onSongInfo(data.songs);
+            soundStore.getState().addSongInfo(data.songs);
+        }),
 
         on(NowPlayingMessage, (data) => {
             const playlist = musicController.getRoomItemPlaylist();

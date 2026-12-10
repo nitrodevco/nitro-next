@@ -8,9 +8,10 @@
  * - The furni code of the selection (read only, 150 wide): the type's full class name, or
  *   `poster*<id>` for a legacy poster; a type the furni data does not know shows no code.
  * - A search field (220 characters, 150 wide): from two characters on, the rows whose name, original
- *   name or code contains the whole text (Flash splits the text into words and then tests the whole
- *   text for each - kept as is); below two, everything. Build 136: a name in Turkish is lower-cased
- *   and matched in Turkish case, and the furni's original name (`localizedName2`) matches too.
+ *   name or code contains every word of the text (`_searchTerms`, split at each space as the
+ *   JavaScript client does; the AS3 tested the whole text for each word); below two, everything.
+ *   Build 136: a name in Turkish is lower-cased and matched in Turkish case, and the furni's original
+ *   name (`localizedName2`) matches too.
  * - The table (350x234 in Flash, as wide as the section here): name 50%, code 30%, floor/wall 20%,
  *   every floor type with a class name, every wall type but `poster`, and one row per poster id
  *   of `POSTER_IDS` when the hotel has the poster type; sorted by name. A row click selects. Build
@@ -142,9 +143,10 @@ export const WiredItemTypeSelection = ({ selected, onSelect, resetKey }: WiredIt
     };
 
     const allFurnis = createAllFurnis(floorItems, wallItems, getPosterName);
-    const text = search.toLowerCase();
-    const turkishText = searchLowerCase(search, 'tr');
-    const rows = (search.length < MIN_SEARCH_LENGTH) ? allFurnis : allFurnis.filter(row => matches(row, text, turkishText));
+    // `_searchTerms` and their Turkish-case twins, word for word (`matchesSearch`).
+    const terms = search.toLowerCase().split(' ');
+    const turkishTerms = searchLowerCase(search, 'tr').split(' ');
+    const rows = (search.length < MIN_SEARCH_LENGTH) ? allFurnis : allFurnis.filter(row => terms.every((term, index) => matches(row, term, turkishTerms[index] ?? term)));
     const selectedCode = getWiredItemTypeCode(selected, floorItems, wallItems);
 
     const columns: TableColumn[] = [

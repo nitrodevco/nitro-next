@@ -21,11 +21,14 @@
  *
  * - `habbicon_button`: the habbicon picker (`MessengerHabbiconPicker`, `messenger_habbicon_picker`,
  *   drawn by the shared `HabbiconPickerView`) at the button's x, its bottom 4 above the input
- *   (`positionHabbiconPicker`); a pick is sent into the conversation (`onHabbiconSelected`), and
- *   the picker stays up while shift is held. Flash adds the picker to the messenger's container,
- *   but a press on the header or the scaler sends the last pressed window (the button, or the
- *   picker) `WME_CLICK_AWAY`, and `hideHabbiconPickerIfOutside` hides it before the window moves or
- *   resizes - as the picker's press-outside close does here.
+ *   (`positionHabbiconPicker`); a pick is seen (`removeUnseenHabbicon`) and sent into the
+ *   conversation (`onHabbiconSelected`), and the picker stays up while shift is held. Any other
+ *   close resets the unseen habbicons (`hide()`): the button, a press outside, and the messenger
+ *   hiding once a picker was made (`MainView.hide`); a pick and the hub button do not
+ *   (`hide(false)`). The search lasts between openings. Flash adds the picker to the messenger's
+ *   container, but a press on the header or the scaler sends the last pressed window (the button,
+ *   or the picker) `WME_CLICK_AWAY`, and `hideHabbiconPickerIfOutside` hides it before the window
+ *   moves or resizes, as the picker's press-outside close does here.
  * - The frame resizes from 282x275 up (`width_min` / `height_min`); its children follow by their
  *   params. `WE_RESIZE` re-lays what `MainView` sizes itself: the items take the new
  *   `conversationItemWidth` (`adjustListItemWidths`) and the tabs refill the stretched
@@ -36,9 +39,22 @@
  * where `selectConversation(-1)` shows it (`§_-8K§ < 0`) - `MainView` hides the window then, so it
  * is not seen either way.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { followMessengerConversation, getMessengerFriend, hideMessenger, hideMessengerConversation, openHabbiconHub, openMessengerConversationProfile, requestMessengerHistory, selectMessengerConversation, sendMessengerHabbicon, sendMessengerMessage } from '#base/commands';
+import {
+    followMessengerConversation,
+    getMessengerFriend,
+    hideMessenger,
+    hideMessengerConversation,
+    openHabbiconHub,
+    openMessengerConversationProfile,
+    removeUnseenHabbicon,
+    requestMessengerHistory,
+    resetUnseenHabbicons,
+    selectMessengerConversation,
+    sendMessengerHabbicon,
+    sendMessengerMessage,
+} from '#base/commands';
 import { reportUserFromIM } from '#base/commands/help/helpCommands';
 import { AvatarImage } from '#base/components/AvatarImage';
 import { useWebSocketContext } from '#base/context/communication';
@@ -82,6 +98,9 @@ const HABBICON_PICKER_LOOK: HabbiconPickerLook = {
     filledColor: 0xffffff,
     emptyColor: 0xdddddd,
     hoverColor: 0xeeeeee,
+    filledBlend: 0.85,
+    emptyBlend: 0.4,
+    seededPlaceholder: false,
 };
 /** `positionHabbiconPicker`: the picker's bottom sits 4 above `input_widget`, which shares the button's y. */
 const HABBICON_PICKER_GAP = 4;
@@ -149,6 +168,7 @@ export const MessengerView = () => {
     const avatarScrollOffset = useMessengerStore(x => x.avatarScrollOffset);
     const { setAvatarScrollOffset } = useMessengerActions();
     const habbiconPreviews = useHabbiconsStore(x => x.previews);
+    const habbiconDirections = useHabbiconsStore(x => x.directions);
     const friends = useFriends();
     const ownFigure = useOwnUserFigure();
     const ownGender = useOwnUserGender();
@@ -158,12 +178,23 @@ export const MessengerView = () => {
     const frame = useTemplateFrame({ id: 'messenger', defaultPosition: { x: 120, y: 120 }, resizeDirection: 'all', onResize: setFrameSize, onClose: hideMessenger, closeButtonVariant: '102' });
     const habbiconsEnabled = useConfigBoolean('habbicons.enabled');
     const [ pickerAt, setPickerAt ] = useState<{ x: number; bottom: number } | null>(null);
+    // The picker's window is made once (`ensureHabbiconPicker`), so its search lasts between openings.
+    const [ pickerQuery, setPickerQuery ] = useState('');
+    // `MainView.hide` hides a picker that was made, which resets the unseen habbicons.
+    const pickerMade = useRef(false);
     // A press on the button that just closed the picker from outside must not open it again.
     const pickerGuard = useReopenGuard();
-    const closePicker = () => {
+    /** `MessengerHabbiconPicker.hide(resetUnseen)`: false only for a pick and the hub button. */
+    const closePicker = (resetUnseen: boolean) => {
         pickerGuard.markClosed();
         setPickerAt(null);
+
+        if (resetUnseen) resetUnseenHabbicons();
     };
+
+    useEffect(() => () => {
+        if (pickerMade.current) resetUnseenHabbicons();
+    }, []);
 
     const frameWidth = frameSize?.width ?? FRAME_WIDTH;
     // The frame's width change, which the stretching children (`avatar_list`, `input_widget`) take as well.
@@ -217,8 +248,8 @@ export const MessengerView = () => {
 
     const chatItem = (group: MessengerChatEntry[], key: string): TemplateItem[] => {
         const first = group[0];
-        const bubble = (args: Omit<Parameters<typeof messengerChatBubbleItem>[1], 'key' | 'entries' | 'width' | 'habbiconPreviews' | 'onProfile'>) => (bubbleTemplate
-            ? [ messengerChatBubbleItem(bubbleTemplate, { ...args, key, entries: group, width: itemWidth, habbiconPreviews, onProfile: userId => openMessengerConversationProfile(send, userId) }) ]
+        const bubble = (args: Omit<Parameters<typeof messengerChatBubbleItem>[1], 'key' | 'entries' | 'width' | 'habbiconPreviews' | 'habbiconDirections' | 'onProfile'>) => (bubbleTemplate
+            ? [ messengerChatBubbleItem(bubbleTemplate, { ...args, key, entries: group, width: itemWidth, habbiconPreviews, habbiconDirections, onProfile: userId => openMessengerConversationProfile(send, userId) }) ]
             : []);
 
         switch (first.type) {
@@ -287,12 +318,14 @@ export const MessengerView = () => {
                             if (!habbiconsEnabled || pickerGuard.justClosed()) return;
 
                             if (pickerAt) {
-                                closePicker();
+                                closePicker(true);
 
                                 return;
                             }
 
                             const button = getGlobalRect(event.currentTarget);
+
+                            pickerMade.current = true;
 
                             setPickerAt({ x: Math.round(button.x), bottom: Math.round(button.y) - HABBICON_PICKER_GAP });
                         },
@@ -321,17 +354,21 @@ export const MessengerView = () => {
                     look={HABBICON_PICKER_LOOK}
                     x={pickerAt.x}
                     bottom={pickerAt.bottom}
+                    query={pickerQuery}
+                    onQueryChange={setPickerQuery}
+                    // `onHabbiconSelected`: the habbicon is seen, then sent; shift keeps the picker up.
                     onPick={(habbiconId, keepOpen) => {
+                        removeUnseenHabbicon(habbiconId);
                         sendMessengerHabbicon(send, habbiconId);
 
-                        if (!keepOpen) closePicker();
+                        if (!keepOpen) closePicker(false);
                     }}
-                    // `onOpenHubClicked`: `openHabbiconHub`, then `hide()`.
+                    // `onOpenHubClicked`: `openHabbiconHub`, then `hide(false)`.
                     onOpenHub={() => {
                         openHabbiconHub();
-                        closePicker();
+                        closePicker(false);
                     }}
-                    onClose={closePicker}
+                    onClose={() => closePicker(true)}
                 />
             )}
         </>

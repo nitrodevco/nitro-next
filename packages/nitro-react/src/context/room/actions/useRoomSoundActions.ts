@@ -9,7 +9,6 @@ const state = roomStore.getState();
 
 const actions = {
     setNowPlayingSongId: state.setNowPlayingSongId,
-    addSongInfo: state.addSongInfo,
     setRoomMusic: state.setRoomMusic,
     setRoomMusicPlaying: state.setRoomMusicPlaying,
     clearRoomMusic: state.clearRoomMusic,

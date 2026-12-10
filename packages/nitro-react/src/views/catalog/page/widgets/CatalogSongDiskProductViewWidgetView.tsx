@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { playSongDiskPreview, requestOfficialSongId, requestSongInfoWithoutSamples, stopSongDiskPreview } from '#base/commands';
 import { CatalogWidgetEventEnum, useCatalogStore } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
-import { useRoomStore } from '#base/context/room';
+import { useSoundStore } from '#base/context/sound';
 import { useBadgeImageUrl, useConfigData, useSystemStore, useTranslation } from '#base/context/system';
 import { useCatalogWidgetEvent, useFurnitureImageTexture } from '#base/hooks';
 import { ThemeImage, useTemplateLibrary } from '#base/theme';
@@ -44,7 +44,7 @@ const PREVIEW_DIRECTION = 90;
  * id `GetOfficialSongIdMessageComposer` asks for (`CatalogMediaSlice`). Such a product shows the
  * `playPreviewContainer`, which then stays; any other one forgets the song. `updateView` shows the
  * song's length (`catalog.song.length`, `%min%` and two-digit `%sec%`) and enables `listen` once
- * the song's info is known - the sound manager's song cache, here `roomStore.songInfoById`,
+ * the song's info is known - the sound manager's song cache, here `soundStore.songInfoById`,
  * asked for with `requestSongInfoWithoutSamples` when it is not - and clears the length and
  * disables the button otherwise. The layout's `00:00` shows until the first product.
  *
@@ -67,7 +67,7 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
     const config = useConfigData();
     const badgeUrl = useBadgeImageUrl();
     const officialSongIds = useCatalogStore(x => x.officialSongIds);
-    const songInfoById = useRoomStore(x => x.songInfoById);
+    const songInfoById = useSoundStore(x => x.songInfoById);
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const product = offer ? getOfferProduct(offer) : undefined;
@@ -124,7 +124,7 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
     useEffect(() => {
         if ((currentSongId < 1) || song) return;
 
-        requestSongInfoWithoutSamples(send, currentSongId);
+        requestSongInfoWithoutSamples(currentSongId);
     }, [ currentSongId ]);
 
     // `closed` / `dispose`: the preview stops with the page.

@@ -82,7 +82,6 @@ export const NOTIFICATION_VIEWS: Record<NotificationLayoutName, NotificationView
  * The bitmaps of the `HabboNotifications` asset library, by the name Flash callers pass as
  * `addItem`'s third argument (`"icon_wired_notification_png"`, `"chests_icon_successful"`).
  * Each is the library's own bitmap, for `LayoutImage(`habbo-notifications-com/<file>`)`.
- * `moderation_badge_png` is left out: it belongs to the moderation alert dialogs, not to a bubble.
  */
 export const NOTIFICATION_ASSETS = {
     if_icon_temp_png: 'if_icon_temp.png',
@@ -109,6 +108,8 @@ export const NOTIFICATION_ASSETS = {
     chests_icon_rejected: 'chests_icon_rejected.png',
     chests_icon_successful: 'chests_icon_successful.png',
     chests_icon_trading_error: 'chests_icon_trading_error.png',
+    // `NewModerationTool.assignBadge`'s.
+    moderation_badge_png: 'moderation_badge.png',
 } as const;
 
 export type NotificationAssetName = keyof typeof NOTIFICATION_ASSETS;

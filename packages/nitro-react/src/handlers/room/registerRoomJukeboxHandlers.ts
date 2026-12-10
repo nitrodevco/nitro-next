@@ -3,6 +3,7 @@ import { GetSongInfoComposer, ITraxSongInfoSong, JukeboxSongDisk, JukeboxSongDis
 
 import { WebSocketConnection } from '#base/context/communication';
 import { roomStore } from '#base/context/room';
+import { soundStore } from '#base/context/sound';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
@@ -39,7 +40,7 @@ export const registerRoomJukeboxHandlers = ({ send, subscribe }: WebSocketConnec
 
     /** Asks for whatever names are still missing, in one request rather than one each. */
     const requestMissingSongs = (songIds: number[]) => {
-        const known = { ...roomStore.getState().songInfoById, ...(getRequest()?.data?.songs ?? {}) };
+        const known = { ...soundStore.getState().songInfoById, ...(getRequest()?.data?.songs ?? {}) };
         const missing = songIds.filter(songId => !!songId && !known[songId]);
 
         if (!missing.length) return;
@@ -61,9 +62,6 @@ export const registerRoomJukeboxHandlers = ({ send, subscribe }: WebSocketConnec
         // Names arrive in batches, and two batches can land between renders, so the map is built
         // from what the store holds rather than from what this render happened to see.
         on(TraxSongInfoMessage, (data) => {
-            // The infostand names songs whether or not the editor is open.
-            roomStore.getState().addSongInfo(data.songs);
-
             merge((previous) => {
                 const songs = { ...previous.songs };
 

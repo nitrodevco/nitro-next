@@ -93,7 +93,7 @@ export const PaidNameChangePreviewBubble = ({ name, styleId }: PaidNameChangePre
         forcedFigure: inRoom ? undefined : (ownFigure || undefined),
     }), [ objectId, styleId, name, inRoom, ownFigure ]);
     const boxWidth = rect?.width ?? 0;
-    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(data, Math.min(chatBubbleWidthFromSetting(roomBubbleWidth), boxWidth));
+    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(data, Math.min(chatBubbleWidthFromSetting(roomBubbleWidth), boxWidth), { preview: true });
 
     if (!rect || !style || !layout || !backgroundTexture) return null;
 

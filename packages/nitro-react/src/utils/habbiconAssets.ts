@@ -247,3 +247,10 @@ export const dimHabbiconPreview = (preview: HTMLCanvasElement): HTMLCanvasElemen
 
     return canvas;
 };
+
+/**
+ * `IlluminaChatBubbleWidget.shouldMirrorHabbicon`: a habbicon that faces one way (`getDirection`
+ * not 0) is mirrored unless it faces the way the bubble does - left (-1) for a flipped bubble,
+ * right (1, `HABBICON_DIRECTION_RIGHT`) otherwise.
+ */
+export const shouldMirrorChatBubbleHabbicon = (direction: number, flipped: boolean): boolean => (direction !== 0) && (direction !== (flipped ? -1 : 1));

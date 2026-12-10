@@ -15,6 +15,8 @@ export const useCatalogActions = () => {
         setOpenNodes: state.setOpenNodes,
         setRequestedPage: state.setRequestedPage,
         setSearchResult: state.setSearchResult,
+        setSearchText: state.setSearchText,
+        setSearchedFurniture: state.setSearchedFurniture,
         setIsBusy: state.setIsBusy,
         setActivePageId: state.setActivePageId,
         setActivePage: state.setActivePage,

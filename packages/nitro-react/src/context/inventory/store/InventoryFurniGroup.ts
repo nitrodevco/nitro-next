@@ -65,6 +65,10 @@ export const isRoomLayoutCategory = (category: number): boolean =>
 /** `FurnitureItem`'s categories the group rules name (`FurniModel.addOrUpdateItem`, `GroupItem.getTotalCount`). */
 export const INVENTORY_FURNI_CATEGORY_POST_IT = 5;
 export const INVENTORY_FURNI_CATEGORY_POSTER = 6;
+/** A song disk, whose `extra` is its song's id (`GroupItem.getFurniItemName`'s case 2). */
+export const INVENTORY_FURNI_CATEGORY_TRAX_SONG = 8;
+/** An ecotron box, which the trade's popup names with its creation date (`TradingView`). */
+export const INVENTORY_FURNI_CATEGORY_ECOTRON_BOX = 10;
 export const INVENTORY_FURNI_CATEGORY_GUILD_FURNI = 17;
 export const INVENTORY_FURNI_CATEGORY_RARE = 19;
 export const INVENTORY_FURNI_CATEGORY_CHEST_BROWN = 24;

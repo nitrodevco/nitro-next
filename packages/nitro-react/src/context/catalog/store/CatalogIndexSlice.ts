@@ -1,10 +1,11 @@
 /**
  * The catalogue's index and where the user is in it - Flash's `CatalogNavigator` (the node tree
  * `CatalogIndexMessage` builds, the offer -> nodes map, the open path and the unfolded folders),
- * the page a link asked for before the index arrived (`RequestedPage`), and the search result that
- * replaces the navigation list while a search is on (`HabboCatalog.performSearch`).
+ * the page a link asked for before the index arrived (`RequestedPage`), and the search that
+ * replaces the navigation list while it is on (`HabboCatalog.performSearch`): its text, which
+ * Flash's window keeps while it is hidden, its result, and the furni names it was made with.
  */
-import { CatalogRequestedPageUtilities, ICatalogNode, ICatalogRequestedPage, ICatalogSearchResult } from '@nitrodevco/nitro-api';
+import { CatalogRequestedPageUtilities, ICatalogNode, ICatalogRequestedPage, ICatalogSearchResult, IFurnitureData } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
 
 type State = {
@@ -20,6 +21,14 @@ type State = {
     openNodes: ICatalogNode[];
     requestedPage: ICatalogRequestedPage;
     searchResult: ICatalogSearchResult | undefined;
+    /** `search.input`'s text: the window is hidden, not taken down, so it lasts until cleared. */
+    searchText: string;
+    /**
+     * The furni data tables the shown search was made from. Names changing while the catalogue is
+     * hidden leave it behind (`CatalogWindowState.ensureSearchEntries`), and it is searched again
+     * when the catalogue shows.
+     */
+    searchedFurniture: { floorItems: Record<number, IFurnitureData>; wallItems: Record<number, IFurnitureData> } | undefined;
     /**
      * `§_-31q§`: `CatalogIndexMessage.newAdditionsAvailable`, cleared the first time the window
      * opens after it, which is when `toggleCatalog` sends `MarkCatalogNewAdditionsPageOpened`.
@@ -34,6 +43,8 @@ type Actions = {
     setOpenNodes: (openNodes: ICatalogNode[]) => void;
     setRequestedPage: (requestedPage: ICatalogRequestedPage) => void;
     setSearchResult: (searchResult: ICatalogSearchResult | undefined) => void;
+    setSearchText: (searchText: string) => void;
+    setSearchedFurniture: (searchedFurniture: State['searchedFurniture']) => void;
     setNewAdditionsAvailable: (newAdditionsAvailable: boolean) => void;
 };
 
@@ -44,6 +55,8 @@ export const CatalogIndexSliceInitialState: State = {
     openNodes: [],
     requestedPage: CatalogRequestedPageUtilities.getEmpty(),
     searchResult: undefined,
+    searchText: '',
+    searchedFurniture: undefined,
     newAdditionsAvailable: false,
 };
 
@@ -57,5 +70,7 @@ export const createCatalogIndexSlice: StateCreator<CatalogIndexSlice, [], [], Ca
     setOpenNodes: openNodes => set({ openNodes }),
     setRequestedPage: requestedPage => set({ requestedPage }),
     setSearchResult: searchResult => set({ searchResult }),
+    setSearchText: searchText => set({ searchText }),
+    setSearchedFurniture: searchedFurniture => set({ searchedFurniture }),
     setNewAdditionsAvailable: newAdditionsAvailable => set({ newAdditionsAvailable }),
 });

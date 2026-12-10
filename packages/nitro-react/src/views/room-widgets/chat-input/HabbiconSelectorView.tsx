@@ -21,6 +21,9 @@ const LOOK: HabbiconPickerLook = {
     filledColor: 0x1f1f1f,
     emptyColor: 0x343434,
     hoverColor: 0x2a2a2a,
+    filledBlend: 1,
+    emptyBlend: 1,
+    seededPlaceholder: true,
 };
 
 /** `SCREEN_LEFT_BORDER` / `CHAT_BAR_POPUP_OFFSET`: the menu stays right of 92 and its bottom 55 above the button's. */
