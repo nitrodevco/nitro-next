@@ -27,9 +27,12 @@ if (!turbo || !fs.existsSync(turbo)) {
     process.exit(1);
 }
 
+// `.claude` holds agents' worktrees of the checkout: their copies would count as the checkout's own code.
+const SKIPPED_DIRECTORIES = [ 'node_modules', 'dist', 'bin', 'obj', '.git', '.claude' ];
+
 const walk = (dir, pattern) => (fs.existsSync(dir)
     ? fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => (entry.isDirectory()
-            ? ([ 'node_modules', 'dist', 'bin', 'obj' ].includes(entry.name) ? [] : walk(path.join(dir, entry.name), pattern))
+            ? (SKIPPED_DIRECTORIES.includes(entry.name) ? [] : walk(path.join(dir, entry.name), pattern))
             : (pattern.test(entry.name) ? [ path.join(dir, entry.name) ] : [])))
     : []);
 const read = file => fs.readFileSync(file, 'utf8');

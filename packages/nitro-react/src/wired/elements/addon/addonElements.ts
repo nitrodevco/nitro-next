@@ -3,9 +3,9 @@
  * element serving a `AddonDefinition`'s code (`getElementByCode`, which also answers to an element's
  * `negativeCode`). One `defineWiredElement(definition, View)` per Flash element class, in the
  * order AddonTypes pushes them; an element with `INPUTS_TYPE_NONE` is registered without a view.
- * The leaderboard (`VariableLeaderboardAddon`) comes after the time util (the share / import add-ons
- * between them are not ported). The six variable fx boxes (`addons/variablefx`: `§_-U2p§`, `§_-F2n§`, `§_-t1W§`, `§_-H2Q§`,
- * `§_-zZ§`, `§_-N1s§`) come between the time util and the global placeholder.
+ * After the time util come the variable share and import add-ons, then the leaderboard
+ * (`VariableLeaderboardAddon`). The six variable fx boxes (`addons/variablefx`: `§_-U2p§`, `§_-F2n§`,
+ * `§_-t1W§`, `§_-H2Q§`, `§_-zZ§`, `§_-N1s§`) come between the leaderboard and the global placeholder.
  *
  * A code with no entry here opens nothing, the way Flash's `createWindow` gives up on a null element.
  *

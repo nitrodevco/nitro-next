@@ -1,11 +1,13 @@
 # Feature gaps
 
-What the port does not do yet, as of client revision `WIN63-202610201032-107964540`: whole
-systems with no window, and gaps inside otherwise ported features. Use it to pick work, and to
-tell a missing feature from a bug before debugging something that was never built.
+What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
+JavaScript client build 136: whole systems with no window, and gaps inside otherwise ported
+features. Use it to pick work, and to tell a missing feature from a bug before debugging something
+that was never built.
 
-Last checked against the Flash client package by package on 2026-10-25: every text key and
-layout a Flash package uses that the port never names was looked at by hand. A gap with no
+Checked against the Flash client package by package on 2026-10-25: every text key and layout a
+Flash package uses that the port never names was looked at by hand. Checked again on 2026-12-10
+against the packet coverage, the client's own notes and the code behind each row. A gap with no
 packet, text or layout of its own can still be missing from the list. Update it when a gap is
 closed or found.
 
@@ -14,8 +16,8 @@ closed or found.
 Check each source again after a revision bump or a feature port:
 
 - **Packet coverage.** `node tools/packet-coverage.mjs` lists, by feature area, the incoming
-  messages nothing in the client listens to and the outgoing composers nothing sends: at the time
-  of writing 76 of 600 incoming and 89 of 589 outgoing. A packet counts as used when its class
+  messages nothing in the client listens to and the outgoing composers nothing sends: on
+  2026-12-10, 76 of 614 incoming and 89 of 604 outgoing. A packet counts as used when its class
   name appears in the client's source, so a registered listener that does nothing still counts.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
   client for `not ported` and `Not ported:`.
@@ -37,7 +39,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Help, call for help and guides | Pending calls, guide sessions, chat review, the safety quiz. Ported: reporting a user, a room, an instant message or a photo (`views/help`, `helpCommands`, the navigator's room info bubble), and the sanctions, my reports and name change views. | `Help`, `Callforhelp` | Guides and chat review off (`guides.enabled=false`, `guardians.enabled=false`); the safety quiz belongs to them |
 | Talent track and the daily quest | Talent track levels, and the talent track window the hotel view's `habbotalentspromo` button asks for (`GetTalentTrack`). Ported: the hotel view's daily quest widget and element; the quest list, details, tracker and completed dialog (`views/quests`); community goals, in the hotel view; the achievement browser, score and standard award packets - see [achievement client](achievements.md). | `Quest`, `Talent` | Off (`talent.track.enabled=false`) |
 | Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. | `Game` | Off (`game.center.enabled=false`) |
-| Seasonal quest calendar | `seasonalcalendar.MainWindow`, fed by `SeasonalQuestsMessage`, and its catalogue promo's daily offer (`CatalogPromo`, `GetSeasonalCalendarDailyOffer`). Ported: the campaign (advent) calendar and its doors (`views/campaign`). | `Catalog`, `Quest` | Off (`seasonalQuestCalendar.enabled=false`) |
+| Seasonal quest calendar | `seasonalcalendar.MainWindow`, fed by `SeasonalQuestsMessage` and opened on the day's first login (`IsFirstLoginOfDay`), and its catalogue promo's daily offer (`CatalogPromo`, `GetSeasonalCalendarDailyOffer`). Ported: the campaign (advent) calendar and its doors (`views/campaign`). | `Catalog`, `Quest`, `Handshake` | Off (`seasonalQuestCalendar.enabled=false`) |
 | Phone number verification | `HabboPhoneNumber`'s collect window and its minimised view, behind `sms.identity.verification.enabled`. | `Gifts` | Off (`sms.identity.verification.enabled=false`) |
 | Interstitial ads | `AdManager`'s interstitials, behind `interstitials.2016.enabled`. | `Advertisement` | On, but ads only |
 | New user experience | The tutorial script (`NewUserExperienceNotComplete`). Ported: the gift selection (`views/onboarding/NuxGiftSelectionView`) and the new user flow - look, name and starter room (`OnBoardingHcFlow`, `views/onboarding`); the room types, their pictures (`new.user.flow.room.image.url`) and the dice's looks (`new.user.flow.figures.male` / `.female`) are configuration - see Turbo's `docs/onboarding.md`. | `Nux` | On |
@@ -50,10 +52,11 @@ variable that does it: porting them changes nothing a live hotel player sees.
 |---|---|---|
 | Room | YouTube playback control from the server (`YoutubeControlVideoMessage`). | `FurnitureYoutubeView` |
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
-| Crafting | Secret recipes (`CraftSecretComposer`, `GetCraftingRecipesAvailableComposer`). | |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
 | Account | Email change and status, off on the live hotel (`progress.emailchange.enabled=false`). | `Users` |
 | Moderation | `NewModerationTool`'s ban management, send warning and give furniture tabs (`new_mod_tool_tabs`): the port names none of their texts or alerts. Staff only. | `Moderation` |
+| Messenger | The habbicon picker in a chat (`messenger/habbicons/MessengerHabbiconPicker`). The habbicon hub, selector and purchase are ported. | `habbiconCommands` |
+| Trax songs | A song disk is named by its furni data, not its song (`GroupItem` for `TRAX_SONG`, `TradingView.getTraxSongFurniName`), in the inventory and the trade window. | `useInventoryFurniPage`, `InventoryTradingView` |
 
 ## Hotel view: Turbo and the admin panel
 

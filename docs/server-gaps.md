@@ -10,13 +10,16 @@ server answer from a client bug.
 can be in both, the server's half here and the client's there.
 
 As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revision20260909`:
-15 packets sent and 42 listened to. Update the list when a gap is closed on either side.
+15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `b6ee1316f`
+(2026-12-07): the same packets, and every known behaviour gap below still holds. Update the list
+when a gap is closed on either side.
 
 ## How the list is made
 
 `node tools/server-gaps.mjs <turbo-cloud checkout>` (or `TURBO_ROOT=<checkout>`) prints it; add
 `--json` for the raw data. It matches the two sides by header id, so names that differ between
-the client and Turbo do not matter.
+the client and Turbo do not matter. It skips `.git` and `.claude`, where agents keep worktrees of
+the checkout whose copies would count as Turbo's own code.
 
 - **Sent by the client.** Every composer whose class name appears in nitro-react. A gap is a
   header Turbo has no parser registered for (`no parser`), or a parser whose message has no
