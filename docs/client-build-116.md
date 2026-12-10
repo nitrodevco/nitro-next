@@ -61,7 +61,7 @@ names the running server honours.
 | Paid name change, and the profile's change name link | `paid_name_change` | `5b76193b1` | `27e18dd3` |
 | Marketplace: the search's offer source, the configuration's tail and offer type 5 read, the private marketplace (its two pages, received and sent lists, buy and take back, the private make offer), the public price line's currency | `private_marketplace_offers` | `9c8d12a35` | `4b57d949` |
 | Room desktop: the furni area menu (a right click lists the furni under the cursor) and the drag that turns the own avatar | - | `d449da2ec` | `3e002a81` |
-| Variable FX: the drop-down with sub menus for the style and the icon, the Christmas icons and styles, the ranch icons for everyone | - | `HierarchicalDropdown` | `b6ee1316` |
+| Variable FX: the drop-down with sub menus for the style and the icon, the Christmas icons and styles, the ranch icons for everyone | - | `9eb0a89f5` | `b6ee1316` |
 
 Not verified for any of it: a real exchange with a Turbo restarted on these commits. The views were
 checked in the client with data put into their stores; the server side by Turbo's own tests.
@@ -145,9 +145,6 @@ Known shortfalls in what is done:
   hears another button's press, as before.
 - **The user update's extra integer** is read and written under `avatar_collectibles` by
   assumption: nothing in the client says which feature it belongs to.
-- **Unchanged since before this work:** `tools/room-camera-sizing.test.mjs` and
-  `tools/room-canvas-flip.test.mjs` fail on the committed tree (their stubs lack an import the
-  source gained).
 
 ## Left to port
 

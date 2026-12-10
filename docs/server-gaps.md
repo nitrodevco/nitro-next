@@ -10,9 +10,9 @@ server answer from a client bug.
 can be in both, the server's half here and the client's there.
 
 As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revision20260909`:
-15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `b6ee1316f`
-(2026-12-07): the same packets, and every known behaviour gap below still holds. Update the list
-when a gap is closed on either side.
+15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `3d7e16e`
+(2026-12-10): the tool prints the same packets, and the hotel view, mystery box and resolution
+handlers below read as described. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -91,6 +91,9 @@ are found.
   and handled by an empty handler: Turbo has no room competitions or talent tracks, so the
   reception's competition and talents elements get no answer. The daily quest, concurrent users
   and room hopper widgets are answered.
+- **Achievement resolutions.** `GetResolutionAchievements`, which a click on an achievement
+  resolution furni sends, has an empty handler. The client has no window for the answer either
+  (see [Feature gaps](feature-gaps.md#gaps-inside-ported-features)).
 - **Mystery box keys.** `MysteryBoxKeys` is sent once at login with no box or key colour, so
   the tracker (`mysterybox.tracker.active`) never shows one, and Turbo has no mystery box furni
   to open.

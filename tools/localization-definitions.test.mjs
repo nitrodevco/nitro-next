@@ -23,6 +23,15 @@ state.setLocalization = (localizations) => {
     state.localizations = { ...state.localizations, ...localizations };
 };
 
+state.setBootLocalizations = (bootLocalizations) => {
+    state.bootLocalizations = bootLocalizations;
+};
+
+state.setLanguageTexts = (languageCode, languageTexts) => {
+    state.languageCode = languageCode;
+    state.languageTexts = languageTexts;
+};
+
 const responses = new Map();
 const requested = [];
 
@@ -46,6 +55,8 @@ const encoder = new TextEncoder();
 const setBundleText = (language, text) => bundleFiles.set(`default_localizations_${language}.txt`, encoder.encode(text).buffer);
 
 const errors = [];
+/** What `refreshLanguageFurnitureNames` was asked for: the language's furnidata url and hash. */
+const furnitureNameRefreshes = [];
 const commands = {};
 const stubs = {
     '@nitrodevco/nitro-api': { NitroLogger: { error: (...args) => errors.push(args), log: () => {} } },
@@ -64,6 +75,7 @@ const stubs = {
 
         return Promise.resolve(true);
     } },
+    './furnitureDataCommands': { refreshLanguageFurnitureNames: (url, hash) => furnitureNameRefreshes.push({ url, hash }) },
 };
 
 runInNewContext(transpileFile(new URL('../packages/nitro-react/src/commands/system/localizationCommands.ts', import.meta.url)), {
@@ -207,9 +219,27 @@ await test('activating reads the hashes, loads <external_texts url>/<hash> and l
 
     await settle();
 
-    assert.deepEqual(requested, [ 'https://de/gamedata/hashes', 'https://de/gamedata/external_texts/abc' ]);
+    // Build 136 asks for `hashes2` first, and for the url as given when that fails.
+    assert.deepEqual(requested, [ 'https://de/gamedata/hashes2', 'https://de/gamedata/hashes', 'https://de/gamedata/external_texts/abc' ]);
     // `b` is empty in the new file, which Flash does not store, so the old text stays.
     assert.deepEqual({ ...state.localizations }, { a: 'neu a', b: 'old b', c: 'x=y\nz' });
+    // The texts in, they are the language's own and its furnidata names the furni.
+    assert.equal(state.languageCode, 'de');
+    assert.deepEqual({ ...state.languageTexts }, { a: 'neu a', c: 'x=y\nz' });
+    assert.deepEqual(furnitureNameRefreshes.at(-1), { url: 'https://hotel/gamedata/furnidata_xml', hash: 'f' });
+});
+
+await test('build 136: hashes2 that answers is read, and the url as given is not asked for', async () => {
+    responses.set('https://de/gamedata/hashes2', hashes('https://de/gamedata/external_texts', 'abc'));
+    requested.length = 0;
+
+    assert.equal(commands.activateLocalizationDefinition('de'), true);
+
+    await settle();
+
+    assert.deepEqual(requested, [ 'https://de/gamedata/hashes2', 'https://de/gamedata/external_texts/abc' ]);
+
+    responses.delete('https://de/gamedata/hashes2');
 });
 
 await test('hashes without all four resources load no texts', async () => {
@@ -221,7 +251,7 @@ await test('hashes without all four resources load no texts', async () => {
 
     await settle();
 
-    assert.deepEqual(requested, [ 'https://en/gamedata/hashes' ]);
+    assert.deepEqual(requested, [ 'https://en/gamedata/hashes2', 'https://en/gamedata/hashes' ]);
     assert.equal(errors.length, 1);
     assert.equal(state.localizations.a, 'neu a');
 });
@@ -244,5 +274,5 @@ await test('texts that fail are asked for once more; an HTML page is not taken a
 
     await settle();
 
-    assert.deepEqual(requested, [ 'https://en/gamedata/hashes', 'https://en/gamedata/external_texts/h', 'https://en/gamedata/external_texts/h' ]);
+    assert.deepEqual(requested, [ 'https://en/gamedata/hashes2', 'https://en/gamedata/hashes', 'https://en/gamedata/external_texts/h', 'https://en/gamedata/external_texts/h' ]);
 });

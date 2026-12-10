@@ -12,7 +12,11 @@ const load = createLoader();
 const stub = new Proxy({}, { get: () => () => undefined });
 const { compareInventoryFurniGroups, INVENTORY_FURNI_SORTS } = load(
     new URL('../packages/nitro-react/src/context/inventory/store/InventoryFurniFilterSlice.ts', import.meta.url),
-    { '@nitrodevco/nitro-api': stub, './InventoryFurniGroup': stub },
+    {
+        '@nitrodevco/nitro-api': stub,
+        './InventoryFurniGroup': stub,
+        '#base/utils/furnitureNames': load(new URL('../packages/nitro-react/src/utils/furnitureNames.ts', import.meta.url)),
+    },
 );
 
 const group = (name, sequence, itemCount, hasUnseenItems = false) => ({ name, sequence, itemCount, hasUnseenItems });

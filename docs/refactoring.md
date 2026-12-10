@@ -13,6 +13,14 @@ it set none; git history keeps the details.
   (`preview/engine/chat.ts`) can use nitro-renderer's `petImageValue`, and its chat copies
   (`src/lib/chatBubble.ts`, `src/lib/flashText.ts`, `src/preview/engine/chat.ts`) can import
   `@nitrodevco/nitro-theme/chat`.
+- **Stale "not ported" notes** (S). Docblocks that still call something unported which has since
+  been ported, or half of it: the games window in `hooks/room/useRoomAdHandler.ts` (which should
+  open it for `NAVIGATOR_GAMES`, not log), `views/friend-bar/friendBarTabs.tsx` and
+  `handlers/notifications/registerAlertDialogHandlers.ts`; the breeding dialogs in
+  `views/inventory/useInventoryPetsPage.tsx` (`views/room-widgets/pets` has them); the habbicon
+  manager in nitro-renderer's `AvatarLogic` (`habbiconCommands` sets its resolver); the moderation
+  tool's badge in `commands/inventory/inventoryUnseenCommands.ts`. Check each against the AS3, then
+  correct the note or port what is left. [Feature gaps](feature-gaps.md) reads these notes.
 - **Not checked live** after their refactors: the group forum (open one and look for React's
   warning about a store write during render), wired forms keeping a saved source type their picker
   does not offer, the chat NUX reminder, NFT outfits and the collectibles windows.

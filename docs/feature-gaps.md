@@ -7,9 +7,10 @@ that was never built.
 
 Checked against the Flash client package by package on 2026-10-25: every text key and layout a
 Flash package uses that the port never names was looked at by hand. Checked again on 2026-12-10
-against the packet coverage, the client's own notes and the code behind each row. A gap with no
-packet, text or layout of its own can still be missing from the list. Update it when a gap is
-closed or found.
+against the packet coverage, the client's own notes, the code behind each row and Turbo at
+`3d7e16e` (2026-12-10) for what the server answers; the AS3 was not at hand for that pass. A gap
+with no packet, text or layout of its own can still be missing from the list. Update it when a gap
+is closed or found.
 
 ## How the list is made
 
@@ -20,7 +21,9 @@ Check each source again after a revision bump or a feature port:
   2026-12-10, 76 of 614 incoming and 89 of 604 outgoing. A packet counts as used when its class
   name appears in the client's source, so a registered listener that does nothing still counts.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
-  client for `not ported` and `Not ported:`.
+  client for `not ported` and `Not ported:`. The ones with no row of their own are under
+  [Smaller gaps the code notes](#smaller-gaps-the-code-notes). A note can outlive its gap: check
+  the code it names before trusting it (see [Refactoring](refactoring.md#open)).
 - **The drift checks.** `handlers.py` in the local drift tool (see
   [Staying in step](staying-in-step.md)) names the Flash class that handles each unsubscribed
   packet, and `known.HANDLERS_UNHANDLED` gives the reason for every packet left unhandled on
@@ -38,7 +41,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 |---|---|---|---|
 | Help, call for help and guides | Pending calls, guide sessions, chat review, the safety quiz. Ported: reporting a user, a room, an instant message or a photo (`views/help`, `helpCommands`, the navigator's room info bubble), and the sanctions, my reports and name change views. | `Help`, `Callforhelp` | Guides and chat review off (`guides.enabled=false`, `guardians.enabled=false`); the safety quiz belongs to them |
 | Talent track and the daily quest | Talent track levels, and the talent track window the hotel view's `habbotalentspromo` button asks for (`GetTalentTrack`). Ported: the hotel view's daily quest widget and element; the quest list, details, tracker and completed dialog (`views/quests`); community goals, in the hotel view; the achievement browser, score and standard award packets - see [achievement client](achievements.md). | `Quest`, `Talent` | Off (`talent.track.enabled=false`) |
-| Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. | `Game` | Off (`game.center.enabled=false`) |
+| Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. A room ad whose link is `NAVIGATOR_GAMES` only logs (`useRoomAdHandler`): it was written before the games window and does not open it. | `Game` | Off (`game.center.enabled=false`) |
 | Seasonal quest calendar | `seasonalcalendar.MainWindow`, fed by `SeasonalQuestsMessage` and opened on the day's first login (`IsFirstLoginOfDay`), and its catalogue promo's daily offer (`CatalogPromo`, `GetSeasonalCalendarDailyOffer`). Ported: the campaign (advent) calendar and its doors (`views/campaign`). | `Catalog`, `Quest`, `Handshake` | Off (`seasonalQuestCalendar.enabled=false`) |
 | Phone number verification | `HabboPhoneNumber`'s collect window and its minimised view, behind `sms.identity.verification.enabled`. | `Gifts` | Off (`sms.identity.verification.enabled=false`) |
 | Interstitial ads | `AdManager`'s interstitials, behind `interstitials.2016.enabled`. | `Advertisement` | On, but ads only |
@@ -51,6 +54,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Area | Gap | Where |
 |---|---|---|
 | Room | YouTube playback control from the server (`YoutubeControlVideoMessage`). | `FurnitureYoutubeView` |
+| Room | The achievement resolution furni's windows. A click asks for its achievements (`GetResolutionAchievementsComposer`, `useRoomWidgetRequestHandler`), but `AchievementResolutionsMessage`, `AchievementResolutionProgressMessage` and `AchievementResolutionCompletedMessage` have empty parsers and no listener, so the picker, the progress view and the completed dialog never open. The furni's engraving and its failed alert are ported (`FurnitureBadgeEngravingWidget`, `useRoomWidgetRequestHandler`). Turbo's handler for the request is empty too. | `Game` (`Game/Lobby`) |
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
 | Account | Email change and status, off on the live hotel (`progress.emailchange.enabled=false`). | `Users` |
@@ -72,9 +76,27 @@ each fixed widget reads (its Look and widgets tab). Anything else is raw JSON on
 | `bonusrare` | Runs the latest campaign started and not ended: credits bought (recorded under a receipt) or spent in the catalogue, as the campaign says, count towards it, and each target reached gives the furniture once. The widget is sent the player's progress after every count. | The Bonus rare tab: campaigns, what counts, and recording bought credits; the picture is on the Look and widgets tab. |
 | Moving background objects | Nothing; they are client-side. | The Backgrounds tab, per background set: up to 20 objects, each its picture, type and that type's numbers. |
 | The bottom slot | Nothing. | Slot 6 on the Slots tab, offering the fixed widgets the port draws there. |
-| `catalogpromo`, `catalogpromosmall`, `avatarimage`, `habbomoderationpromo`, `habbowaypromo`, `roomhoppernetwork` | The Habbo Way counter is the community goal's progress. `RoomNetworkOpenConnection`, the room hopper's button, has an empty handler, so the client waits in an empty room. | `landing.view.catalog.promo.target` / `.image.uri` and the promo's texts, and `landing.view.roomhopper.network.id` / `landing.view.roomhopper.image.uri`, on the Look and widgets tab. The hotel has no `landing.view.catalogpromo.*` or `landing.view.roomhoppernetwork.*` texts, so those captions show their keys. |
+| `catalogpromo`, `catalogpromosmall`, `avatarimage`, `habbomoderationpromo`, `habbowaypromo`, `roomhoppernetwork` | The Habbo Way counter is the community goal's progress. `RoomNetworkOpenConnection`, the room hopper's button, sends the player to a random room of the network, from those listed under `Turbo:Navigator:RoomNetworks:<id>`; a network with no rooms closes the connection. | `landing.view.catalog.promo.target` / `.image.uri` and the promo's texts, and `landing.view.roomhopper.network.id` / `landing.view.roomhopper.image.uri`, on the Look and widgets tab. The hotel has no `landing.view.catalogpromo.*` or `landing.view.roomhoppernetwork.*` texts, so those captions show their keys. |
 | `achievementcompetition_prizes`, `achievementcompetition_hall_of_fame` | The prizes are the running goal's progress; `GetCommunityGoalHallOfFame` is answered. `ForwardToACompetitionRoom`, the hall of fame's room link, has an empty handler. | Goal prizes are the Community goals tab's prize bands. |
-| `dailyquest`, `habbotalentspromo`, `safetyquizpromo`, and the generic widget's daily quest, concurrent-user and competition elements | `GetDailyQuest`, `GetConcurrentUsersGoalProgress`, `GetConcurrentUsersReward`, `GetIsUserPartOfCompetition`, `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` have empty handlers, so these show nothing past their first state. | Editors for quests, talent tracks, the safety quiz and concurrent-user goals, once those systems exist. |
+| `dailyquest`, and the generic widget's daily quest and concurrent-user elements | `GetDailyQuest` is answered with the quests' current quest (each campaign's first one not done), easy or hard. `GetConcurrentUsersGoalProgress` counts the players connected against `Turbo:Catalog:Reception:ConcurrentUsersGoal` (0, the default, turns it off), and `GetConcurrentUsersReward` gives its badge once. | Quests are the Content page's Quests tab; the concurrent users goal is a server setting. |
+| `habbotalentspromo`, `safetyquizpromo`, and the generic widget's competition elements | `GetIsUserPartOfCompetition`, `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` have empty handlers, so these show nothing past their first state. | Editors for talent tracks, the safety quiz and room competitions, once those systems exist. |
+
+## Smaller gaps the code notes
+
+Details a ported view or handler says it leaves out, with no packet or row of their own. Read from
+the code's notes on 2026-12-10, not checked against the AS3 again.
+
+| Area | Left out | Where |
+|---|---|---|
+| Toolbar | Without `simple.memenu.enabled`, the me menu icon's own avatar info in a room (`dispatchOwnAvatarInfo`: the name bubble, or the minimized menu). | `ToolbarView` |
+| Purse | The seasonal currency's `change_overlay` animation (`animateChange`). | `ActivityPointsView` |
+| Navigator | `keepWindowInsideScreenRegion`; the hotel view's collapse defaults written back into the collapsed list; the `browse.openroominfo` event log. | `NavigatorView`, `NavigatorRoomInfoPopup` |
+| Quests | The completed dialog's twinkle and growing description; the tracker's slide in and out, idle nudge and prompt frames; the details' seasonal calendar close and quest-room forward on accept, and its per-second wait refresh. | `views/quests` |
+| Game centre | The leaderboard link's window (`LeaderboardViewController`); a game's player names over avatars (`showGamePlayerName`). | `GamesMainView`, `RoomObjectMenuFriendNames` |
+| Inventory | The window left at its least height after a trade (`enableScaling`); the furni page numbers' underline; a trade thumb's rarity plaque (`rarity_item_overlay_grid`). | `InventoryView`, `useInventoryFurniPage`, `InventoryTradingView` |
+| Catalogue | Dragging an item from the room onto a recycler slot. | `CatalogRecyclerWidgetView` |
+| Room | The stack height buttons' double click (whole tiles); a trax song's name and a category 10 furni's date in the wired trade popup. | `FurnitureStackHeightView`, `WiredTradeView` |
+| Renderer | A cached object's `color` from `Canvas.averageColor`; a mannequin's own sprite list in the room render data. | `RoomObjectCache`, `SpriteDataCollector` |
 
 ## Client build 116
 
@@ -152,9 +174,14 @@ Many unused packets are protocol the port does not need:
   `SessionDataManager.getCreditVaultStatus` has no caller. `TradingNotOpenEventMessage`:
   `TradingModel` only logs it.
 - **Packets of a later revision nothing uses.** `SetFurnitureRegionDataComposer` (nothing in
-  WIN63-202610121624 sends it) and `WiredLinkOperationResultMessage` (the live hotel never opens
-  the Room Linker's link window). `UpdateWiredComposer` is the base class the wired update
-  composers extend, never sent itself.
+  WIN63-202610121624 sends it). `UpdateWiredComposer` is the base class the wired update composers
+  extend, never sent itself. The WIRED Link window and its `WiredLinkOperationResultMessage` are
+  ported (`views/wired-link`, `registerWiredLinkHandlers`).
+- **Not placed by the 2026-12-10 check.** These unused packets fit no row above and were not traced
+  in the AS3, which was not at hand: `CategoriesWithVisitorCountMessage`, `RoomAdSearchComposer`,
+  `RoomAdEventTabViewedComposer`, `RoomAdEventTabAdClickedComposer`, `SetRoomSessionTagsComposer`
+  and the `My*` / `GuildBase*` room searches (likely the old navigator's),
+  `GuideAdvertisementReadComposer` and `DisconnectComposer`. Trace each before calling it a gap.
 - **Discord rich presence.** `HabboDiscordManager` and its settings (`SetDiscordPreferencesComposer`)
   drive the AIR shell's native `DiscordRichPresence`, which a page does not have.
 - **The notification feed** (`notifications/feed`). `HabboNotifications` declares its

@@ -41,6 +41,8 @@ Read only the guides the task touches.
 - Asset imports, workspace versions, gamedata: [nitro-studio](docs/nitro-studio.md)
 - Parsers, composers, packet registration: [packets](docs/packets.md)
 - Client modules a server's plugins ship, and their API: [client-modules](docs/client-modules.md)
+- Patching a window's template, skins and themes from a plugin: [template-patches](docs/template-patches.md)
+- The achievement browser and its packets: [achievements](docs/achievements.md)
 - Wired definitions, setup views, stores: [wired](docs/wired.md)
 - Revision updates, copied reference tables: [staying-in-step](docs/staying-in-step.md)
 - Unported or partly ported features, picking work: [feature-gaps](docs/feature-gaps.md)
