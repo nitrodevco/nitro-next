@@ -73,6 +73,12 @@ const DISCONNECT_REASON_NAMES: Record<number, string> = {
 /** `IncomingMessages.onConnectionDisconnected`: a close no disconnect reason preceded is `disconnected(-3, "")`. */
 export const DISCONNECT_REASON_SOCKET_CLOSED = -3;
 
+/**
+ * `DisconnectReasonEvent.INCOMPATIBLE_CLIENT_VERSION`: the hello named another revision than the
+ * server speaks. Turbo also closes every connection with it when it starts speaking new packet ids.
+ */
+export const DISCONNECT_REASON_INCOMPATIBLE_CLIENT_VERSION = 122;
+
 /** `DisconnectReasonEvent.getReasonName`: the name of the constant the reason is, or `''` for none. */
 export const getDisconnectReasonName = (reason: number): string => DISCONNECT_REASON_NAMES[reason] ?? '';
 
@@ -100,6 +106,9 @@ const disconnectTextKey = (reason: number): string => {
  * characters is replaced by the reason's localized text before it fills `%reasonName%`.
  */
 export const showConnectionClosed = (reason: number, reasonName = '') => {
+    // The hotel changed its packet ids: the page holds the client built for the last ones.
+    if ((reason === DISCONNECT_REASON_INCOMPATIBLE_CLIENT_VERSION) && rebootForNewClient()) return;
+
     const { dialogs, closeDialog, getLocalizationValue, showAlert } = systemStore.getState();
 
     for (const dialog of dialogs) closeDialog(dialog.id);
@@ -138,6 +147,36 @@ export const showServerError = (errorCode: number) => {
  * hosted client starts again by loading its page again.
  */
 export const rebootClient = () => window.location.reload();
+
+/** When the client last started again for a newer build (`sessionStorage`, this tab only). */
+const NEW_CLIENT_REBOOT_KEY = 'nitro.new_client_reboot';
+
+/** No second start within this long of the last: a host still serving the old build would only loop. */
+const NEW_CLIENT_REBOOT_INTERVAL_MS = 60000;
+
+/**
+ * Not Flash's: the server speaks other packet ids than this build (`PACKET_REVISION`), which a hotel
+ * does on purpose when it rotates them (Turbo's `docs/packet-ids.md`) - the client built with the new
+ * ids is already published, so the page is loaded again to get it. Once a minute at most: if the
+ * page that comes back is still the old build it is turned away again, and the alert is shown
+ * instead. Returns whether the page is being loaded again.
+ */
+export const rebootForNewClient = () => {
+    try {
+        const last = Number(window.sessionStorage.getItem(NEW_CLIENT_REBOOT_KEY) ?? 0);
+
+        if ((Date.now() - last) < NEW_CLIENT_REBOOT_INTERVAL_MS) return false;
+
+        window.sessionStorage.setItem(NEW_CLIENT_REBOOT_KEY, String(Date.now()));
+    } catch {
+        // No session storage, so no guard against a loop: the alert is shown instead.
+        return false;
+    }
+
+    rebootClient();
+
+    return true;
+};
 
 /** When the client last started again for a lost GPU device (`sessionStorage`, this tab only). */
 const GPU_LOSS_REBOOT_KEY = 'nitro.gpu_loss_reboot';

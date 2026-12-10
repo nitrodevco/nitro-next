@@ -1,10 +1,15 @@
 /**
  * Server gaps: the packets the client uses that the Turbo checkout does not answer. For every
- * composer the client sends, whether Turbo registers a parser for its header and a handler for the
+ * composer the client sends, whether Turbo registers a parser for it and a handler for the
  * message the parser builds; for every message the client listens to, whether Turbo registers a
- * serializer for its header and refers to that composer anywhere outside the revision's
+ * serializer for it and refers to that composer anywhere outside the protocol's
  * registration, the message primitives and the tests (a composer nothing refers to is never sent).
- * Packets are matched by header id, so differing names on the two sides do not matter.
+ * Packets are matched by name, as the packet manifest names them on both sides: the client's
+ * `XComposer` is Turbo's `XMessageEvent`, its `XMessage` Turbo's `XMessageComposer`.
+ *
+ * It first compares the two manifests (`nitro-packets/packet-manifest.json`, Turbo's
+ * `Turbo.Protocol/default-manifest.json`): a name or a stock id only one of them has is drift that
+ * a build against a hotel fails on, so it is reported before anything else and exits 1.
  *
  * A packet counts as used by the client when its class name appears in nitro-react's source. A
  * Turbo composer counts as sent when anything refers to it, which can over-count (a method nothing
@@ -39,11 +44,11 @@ const read = file => fs.readFileSync(file, 'utf8');
 const slash = file => file.split(path.sep).join('/');
 
 // --- the client
-const headersOf = file => new Map([ ...read(file).matchAll(/public static (\w+) = (\d+);/g) ].map(m => [ m[1], Number(m[2]) ]));
+const manifest = JSON.parse(read(path.join(packages, 'nitro-packets/packet-manifest.json')));
 const registryOf = (file, kind) => new Map([ ...read(file).matchAll(new RegExp(`${kind}\\.(\\w+)\\]: (\\w+),`, 'g')) ].map(m => [ m[1], m[2] ]));
 
-const incomingHeaders = headersOf(path.join(packages, 'nitro-packets/src/IncomingHeader.ts'));
-const outgoingHeaders = headersOf(path.join(packages, 'nitro-packets/src/OutgoingHeader.ts'));
+const incomingHeaders = new Map(Object.entries(manifest.incoming));
+const outgoingHeaders = new Map(Object.entries(manifest.outgoing));
 const incoming = registryOf(path.join(packages, 'nitro-packets/src/GetIncomingPackets.ts'), 'IncomingHeader');
 const outgoing = registryOf(path.join(packages, 'nitro-packets/src/GetOutgoingPackets.ts'), 'OutgoingHeader');
 
@@ -60,26 +65,43 @@ const clientParserReads = (name) => {
 };
 
 // --- Turbo
-const revisionDir = walk(turbo, /^Headers\.cs$/).map(file => path.dirname(file)).sort().pop();
+const protocolDir = path.join(turbo, 'Turbo.Protocol');
 
-if (!revisionDir) {
-    console.error(`No Turbo revision (Headers.cs) under ${turbo}`);
+if (!fs.existsSync(path.join(protocolDir, 'Headers.cs'))) {
+    console.error(`No Turbo protocol (Turbo.Protocol/Headers.cs) under ${turbo}`);
     process.exit(1);
 }
 
-const headersCs = read(path.join(revisionDir, 'Headers.cs'));
+// The two manifests name the same packets with the same stock ids, or a client built for a hotel is turned away.
+const turboManifest = JSON.parse(read(path.join(protocolDir, 'default-manifest.json')));
+const manifestDrift = [];
+
+if (manifest.revision !== turboManifest.revision) manifestDrift.push(`revision: the client's ${manifest.revision}, Turbo's ${turboManifest.revision}`);
+
+for (const side of [ 'incoming', 'outgoing' ]) {
+    for (const name of new Set([ ...Object.keys(manifest[side]), ...Object.keys(turboManifest[side]) ])) {
+        const [ ours, theirs ] = [ manifest[side][name], turboManifest[side][name] ];
+
+        if (ours !== theirs) manifestDrift.push(`${side} ${name}: ${ours ?? 'not in the client\'s manifest'} / ${theirs ?? 'not in Turbo\'s manifest'}`);
+    }
+}
+
+const headersCs = read(path.join(protocolDir, 'Headers.cs'));
 const section = (from, to) => headersCs.slice(headersCs.indexOf(from), to ? headersCs.indexOf(to) : undefined);
-const constsOf = text => new Map([ ...text.matchAll(/const int (\w+) = (\d+);/g) ].map(m => [ Number(m[2]), m[1] ]));
+const constsOf = text => new Set([ ...text.matchAll(/const string (\w+) =/g) ].map(m => m[1]));
 const turboEvents = constsOf(section('class MessageEvent', 'class MessageComposer'));
 const turboComposers = constsOf(section('class MessageComposer'));
+/** A packet the client sends, as Turbo names what it reads; one it receives, as Turbo names what it writes. */
+const turboEventOf = name => name.replace(/Composer$/, 'MessageEvent');
+const turboComposerOf = name => name.replace(/Message$/, 'MessageComposer');
 
-const revisionCs = walk(revisionDir, /^Revision\d+\.cs$/).map(read).join('\n');
-const turboParsers = new Map([ ...revisionCs.matchAll(/MessageEvent\.(\w+),\s*new (\w+)\(\)/g) ].map(m => [ m[1], m[2] ]));
+const tablesCs = read(path.join(protocolDir, 'PacketTables.cs'));
+const turboParsers = new Map([ ...tablesCs.matchAll(/ids\.Incoming\(MessageEvent\.(\w+)\),\s*new (\w+)\(\)/g) ].map(m => [ m[1], m[2] ]));
 const turboSerializers = new Map();
 
-for (const m of revisionCs.matchAll(/typeof\((\w+)\),\s*new (\w+)\(\s*MessageComposer\.(\w+)/g)) {
-    if (!turboSerializers.has(m[3])) turboSerializers.set(m[3], []);
-    turboSerializers.get(m[3]).push(m[1]);
+for (const m of tablesCs.matchAll(/typeof\((\w+)\),\s*new \w+\(\s*ids\.Outgoing\(MessageComposer\.(\w+)\)/g)) {
+    if (!turboSerializers.has(m[2])) turboSerializers.set(m[2], []);
+    turboSerializers.get(m[2]).push(m[1]);
 }
 
 const turboFiles = walk(turbo, /\.cs$/).map(file => ({ file: slash(file), text: read(file) }));
@@ -100,7 +122,7 @@ for (const { file, text } of turboFiles) {
 }
 
 const handled = new Set(turboFiles.flatMap(({ text }) => [ ...text.matchAll(/(?:IMessageHandler|\w+MessageHandler)<(\w+)>/g) ].map(m => m[1])));
-const outsideRegistration = turboFiles.filter(({ file }) => !file.includes('/Turbo.Revisions/') && !file.includes('/Turbo.Primitives/Messages/') && !file.includes('/Turbo.Tests/'));
+const outsideRegistration = turboFiles.filter(({ file }) => !file.includes('/Turbo.Protocol/') && !file.includes('/Turbo.Primitives/Messages/') && !file.includes('/Turbo.Tests/'));
 const referenced = name => outsideRegistration.some(({ text }) => new RegExp(`\\b${name}\\b`).test(text));
 
 // --- compare
@@ -112,10 +134,10 @@ for (const [ name, cls ] of [ ...outgoing ].sort()) {
 
     if (!where.length) continue;
 
-    const event = turboEvents.get(outgoingHeaders.get(name));
+    const event = turboEventOf(name);
     let status;
 
-    if (!event) status = 'no Turbo header';
+    if (!turboEvents.has(event)) status = 'no Turbo header';
     else if (!turboParsers.has(event)) status = 'no parser';
     else if (!handled.has(parserMessage.get(turboParsers.get(event)))) status = 'no handler';
 
@@ -127,11 +149,11 @@ for (const [ name, cls ] of [ ...incoming ].sort()) {
 
     if (!where.length) continue;
 
-    const composer = turboComposers.get(incomingHeaders.get(name));
-    const registered = composer ? (turboSerializers.get(composer) ?? []) : [];
+    const composer = turboComposerOf(name);
+    const registered = turboSerializers.get(composer) ?? [];
     let status;
 
-    if (!composer) status = 'no Turbo header';
+    if (!turboComposers.has(composer)) status = 'no Turbo header';
     else if (!registered.length) status = 'no serializer';
     else if (!registered.some(referenced)) status = 'never sent';
 
@@ -139,10 +161,18 @@ for (const [ name, cls ] of [ ...incoming ].sort()) {
 }
 
 if (asJson) {
-    console.log(JSON.stringify({ sends, listens }, null, 2));
+    console.log(JSON.stringify({ manifestDrift, sends, listens }, null, 2));
 } else {
+    if (manifestDrift.length) {
+        console.log(`## The packet manifests differ (client / Turbo): ${manifestDrift.length}`);
+        for (const line of manifestDrift) console.log(line);
+        console.log('');
+    }
+
     console.log(`## Sent by the client, not handled by Turbo: ${sends.length}`);
     for (const entry of sends) console.log(`${entry.status.padEnd(16)} ${entry.packet} (${entry.header})  - ${entry.where.slice(0, 2).join(', ')}`);
     console.log(`\n## Listened to by the client, never sent by Turbo: ${listens.length}`);
     for (const entry of listens) console.log(`${entry.status.padEnd(16)} ${entry.packet} (${entry.header})  - ${entry.where.slice(0, 2).join(', ')}`);
 }
+
+if (manifestDrift.length) process.exitCode = 1;

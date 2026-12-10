@@ -482,12 +482,17 @@ export interface ClientModuleApi {
         open: (link: string) => void;
     };
     packets: {
-        /** Reads an extension header's packet and hands it to `listener`. Undefined when the header is not free. */
-        registerParser: <T>(header: number, parse: (wrapper: ClientModulePacketReader) => T, listener: (data: T) => void) => ClientModuleDispose | undefined;
-        /** Claims an extension header to send on. Undefined when the header is not free. */
-        registerComposer: (header: number) => ClientModuleDispose | undefined;
-        /** Sends on a header the module claimed: each value an int, a string or a boolean. */
-        send: (header: number, ...values: ClientModulePacketValue[]) => void;
+        /**
+         * Reads the plugin's packet `name` (`'<plugin key>.<name>'`, as the plugin registered it on the
+         * server) and hands it to `listener`. The server gives the packet its header and tells the
+         * client, so the module never names a number; nothing arrives until the server lists the name.
+         * Undefined when the name already has a parser.
+         */
+        registerParser: <T>(name: string, parse: (wrapper: ClientModulePacketReader) => T, listener: (data: T) => void) => ClientModuleDispose | undefined;
+        /** Claims the plugin's packet `name` to send. Undefined when the name already has a composer. */
+        registerComposer: (name: string) => ClientModuleDispose | undefined;
+        /** Sends a packet the module claimed: each value an int, a string or a boolean. A name the server does not list warns and sends nothing. */
+        send: (name: string, ...values: ClientModulePacketValue[]) => void;
         /**
          * Reads a core packet a plugin's packet carries - its header, then its body read from where
          * `body` stands (a parser's reader, bytes taken out with `readBytes`, or an `ArrayBuffer`) -

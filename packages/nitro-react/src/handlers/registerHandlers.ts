@@ -66,7 +66,7 @@ import {
 } from './room';
 import { bridgeSoundManager, registerSoundManagerHandlers } from './sound';
 import { registerSpecialItemsHandlers } from './special-items';
-import { registerBugReportHandlers, registerFurnitureDataHandlers, registerHotelViewHandlers, registerLatencyHandlers, registerTrackingHandlers } from './system';
+import { registerBugReportHandlers, registerClientErrorHandlers, registerFurnitureDataHandlers, registerHotelViewHandlers, registerLatencyHandlers, registerTrackingHandlers } from './system';
 import { registerAvatarEditorHandlers, registerAvatarEffectsHandlers, registerChatCommandHandlers, registerFriendBarHandlers, registerMessengerHandlers, registerOnboardingHandlers, registerPaidNameChangeHandlers, registerPurseHandlers, registerUserInfoHandlers, registerUserSocialHandlers, registerWordFilterHandlers } from './user';
 import { registerProfileHandlers } from './user-profile';
 import { bridgeWiredRoomLifecycle, registerWiredEnvironmentHandlers, registerWiredLinkHandlers, registerWiredMenuHandlers, registerWiredPermissionsHandlers, registerWiredSetupHandlers, registerWiredVariableLeaderboardHandlers, registerWiredVariablesHandlers, registerWiredWebApiKeyHandlers } from './wired';
@@ -171,7 +171,8 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerLatencyHandlers(socket),
         // The rest of `HabboTracking`: performance, frame rate and chat lag reports, the room's `ClientPerformance`.
         registerTrackingHandlers(socket),
-        registerBugReportHandlers(socket),
+        registerBugReportHandlers(),
+        registerClientErrorHandlers(),
         // The vault's income rewards (`EarningsController`), after the wallet whose duckets its claims weigh.
         registerEarningsHandlers(socket),
         // `HabboCatalog`'s session-long parts outside the catalogue window: the special items

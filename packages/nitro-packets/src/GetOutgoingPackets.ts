@@ -523,9 +523,7 @@ import {
     ToggleStaffPickComposer,
     TriggerHabbiconComposer,
     TryPhoneNumberComposer,
-    TurboBugReportCaptureComposer,
     TurboClientCapabilitiesComposer,
-    TurboClientErrorReportComposer,
     TurboClientExtensionReportComposer,
     TurboCommandSuggestComposer,
     TurboStarterRoomPictureComposer,
@@ -1207,9 +1205,7 @@ export const GetOutgoingPackets = () => {
         [OutgoingHeader.WiredUpdateRoomComposer]: WiredUpdateRoomComposer,
 
         // Turbo extensions (not Habbo's): see TurboClientCapabilitiesComposer.
-        [OutgoingHeader.TurboBugReportCaptureComposer]: TurboBugReportCaptureComposer,
         [OutgoingHeader.TurboClientCapabilitiesComposer]: TurboClientCapabilitiesComposer,
-        [OutgoingHeader.TurboClientErrorReportComposer]: TurboClientErrorReportComposer,
         [OutgoingHeader.TurboCommandSuggestComposer]: TurboCommandSuggestComposer,
         [OutgoingHeader.TurboStarterRoomPictureComposer]: TurboStarterRoomPictureComposer,
         [OutgoingHeader.TurboWebSessionRequestComposer]: TurboWebSessionRequestComposer,

@@ -7,7 +7,7 @@
  * the alert.
  */
 import { BinaryReader, BinaryWriter, Byte, ClientDeviceCategoryEnum, ClientPlatformEnum, EvaWireDataWrapper, IMessageDataWrapper, IncomingPacketConstructor, IOutgoingPacket, NitroLogger, Short } from '@nitrodevco/nitro-api';
-import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PingMessage, PongComposer, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
+import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PACKET_REVISION, PingMessage, PongComposer, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
 import { GetTickerTime } from '@nitrodevco/nitro-renderer';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -44,7 +44,6 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
     const { incomingByHeader, incomingCtors, incomingHeaderByCtor, registerIncoming, unregisterIncoming, registerManyIncoming } = useCommunicationIncoming();
     const { outgoingByHeader, outgoingHeaderByComposerName, registerOutgoing, unregisterOutgoing, registerManyOutgoing } = useCommunicationOutgoing();
     const socketUrl = useConfigValue<string>('socket.url') ?? '';
-    const production = useConfigValue<string>('production.version') ?? '';
     // The newer packet layouts the hotel's server honours (`ClientCapabilities.ts`); none for a server of the plain revision.
     const configuredCapabilities = useConfigValue<string[]>('client.capabilities');
     const ws = useRef<WebSocket | undefined>(undefined);
@@ -81,7 +80,8 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
                 trackLoginStep('client.init.handshake.start');
 
                 send(new ClientHelloComposer({
-                    production: production,
+                    // The revision of the packet ids this build speaks, not Habbo's production name: a server that speaks others closes with reason 122.
+                    production: PACKET_REVISION,
                     platform: 'WEB',
                     clientPlatform: ClientPlatformEnum.Unknown,
                     deviceCategory: ClientDeviceCategoryEnum.Unknown,

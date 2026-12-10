@@ -11,7 +11,7 @@ import { addTemplateArrange, addTemplateBinding, addTemplatePatch } from '#base/
 import { quitRoom } from '#base/commands/navigator/navigatorCommands';
 import { createSecondaryRoom, keepRoomWhenLeft } from '#base/commands/room/secondaryRooms';
 import { openClientLink } from '#base/commands/system/clientLinkCommands';
-import { clientModulesStore, isClientModuleHeader } from '#base/context/client-modules';
+import { clientModulesStore } from '#base/context/client-modules';
 import { WebSocketConnection } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { getRoom } from '#base/context/room';
@@ -31,6 +31,7 @@ import { clientModuleMenuRow, isClientModuleContextMenu } from './clientModuleMe
 import { createClientModuleRoomPointer } from './clientModuleRoomPointer';
 import { clientModuleHasPermission, getClientModuleState, subscribeClientModuleState, useClientModuleState } from './clientModuleState';
 import { sendPluginMessage, subscribePluginMessage } from './pluginMessages';
+import { claimPluginComposer, claimPluginParser, isPluginPacketListed } from './pluginPackets';
 
 let nextOverlayKey = 1;
 let nextIllustrationKey = 1;
@@ -50,7 +51,7 @@ export const clientModuleRoomPointer = createClientModuleRoomPointer((owner, err
 export const createClientModuleApi = (connection: WebSocketConnection, moduleKey: string, baseUrl: string): { api: ClientModuleApi; dispose: () => void } => {
     const store = clientModulesStore.getState();
     const disposers = new Set<ClientModuleDispose>();
-    const composers = new Map<number, new (values: ClientModulePacketValue[]) => { compose: () => ClientModulePacketValue[] }>();
+    const composers = new Map<string, new (values: ClientModulePacketValue[]) => { compose: () => ClientModulePacketValue[] }>();
     const windowKey = (id: string) => `${moduleKey}/${id}`;
 
     /** Keeps `dispose` for the module's stop, and hands back one that also forgets it. */
@@ -67,15 +68,6 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
         disposers.add(once);
 
         return once;
-    };
-
-    /** An extension header the module may take, or a warning naming why not. */
-    const checkHeader = (header: number) => {
-        if (isClientModuleHeader(header)) return true;
-
-        NitroLogger.warn('ClientModules', `${moduleKey}: header ${header} is not an extension header (20000-32767 without 30000-30099).`);
-
-        return false;
     };
 
     const warnRoom = (message: string) => NitroLogger.warn('ClientModules', `${moduleKey}: room.${message}`);
@@ -186,35 +178,26 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
             open: link => openClientLink(connection.send, link),
         },
         packets: {
-            registerParser: <T>(header: number, parse: (wrapper: IMessageDataWrapper) => T, listener: (data: T) => void) => {
-                if (!checkHeader(header)) return undefined;
-
+            registerParser: <T>(name: string, parse: (wrapper: IMessageDataWrapper) => T, listener: (data: T) => void) => {
                 const Parser = class {
                     public parse(wrapper: IMessageDataWrapper) {
                         return parse(wrapper) as object;
                     }
                 };
 
-                Object.defineProperty(Parser, 'name', { value: `ClientModule${header}Message` });
+                Object.defineProperty(Parser, 'name', { value: `ClientModuleMessage(${name})` });
 
-                const unregister = connection.registerExtensionPacket({ direction: 'incoming', header, ctor: Parser });
+                const unclaim = claimPluginParser(name, Parser, data => listener(data as T));
 
-                if (!unregister) {
-                    NitroLogger.warn('ClientModules', `${moduleKey}: incoming header ${header} is taken.`);
+                if (!unclaim) {
+                    NitroLogger.warn('ClientModules', `${moduleKey}: the plugin packet ${name} already has a parser.`);
 
                     return undefined;
                 }
 
-                const unsubscribe = connection.subscribe(Parser, data => listener(data as T));
-
-                return track(() => {
-                    unsubscribe();
-                    unregister();
-                });
+                return track(unclaim);
             },
-            registerComposer: (header) => {
-                if (!checkHeader(header)) return undefined;
-
+            registerComposer: (name) => {
                 const Composer = class {
                     public constructor(private readonly values: ClientModulePacketValue[]) { }
 
@@ -223,28 +206,34 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
                     }
                 };
 
-                Object.defineProperty(Composer, 'name', { value: `ClientModule${header}Composer` });
+                Object.defineProperty(Composer, 'name', { value: `ClientModuleComposer(${name})` });
 
-                const unregister = connection.registerExtensionPacket({ direction: 'outgoing', header, ctor: Composer });
+                const unclaim = claimPluginComposer(name, Composer);
 
-                if (!unregister) {
-                    NitroLogger.warn('ClientModules', `${moduleKey}: outgoing header ${header} is taken.`);
+                if (!unclaim) {
+                    NitroLogger.warn('ClientModules', `${moduleKey}: the plugin packet ${name} already has a composer.`);
 
                     return undefined;
                 }
 
-                composers.set(header, Composer);
+                composers.set(name, Composer);
 
                 return track(() => {
-                    composers.delete(header);
-                    unregister();
+                    composers.delete(name);
+                    unclaim();
                 });
             },
-            send: (header, ...values) => {
-                const Composer = composers.get(header);
+            send: (name, ...values) => {
+                const Composer = composers.get(name);
 
                 if (!Composer) {
-                    NitroLogger.warn('ClientModules', `${moduleKey}: header ${header} was not registered with registerComposer.`);
+                    NitroLogger.warn('ClientModules', `${moduleKey}: ${name} was not registered with registerComposer.`);
+
+                    return;
+                }
+
+                if (!isPluginPacketListed(name)) {
+                    NitroLogger.warn('ClientModules', `${moduleKey}: the server lists no plugin packet ${name}; not sent.`);
 
                     return;
                 }

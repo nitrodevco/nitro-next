@@ -11,16 +11,16 @@ WIP does not prove that either PR works on its own.
 
 | Contract | Nitro side | Turbo side |
 | --- | --- | --- |
-| Protocol revision | `production.version` in the loaded client configuration | Registered `IRevision.Revision`; session selected by `ClientHelloMessageHandler` |
+| Protocol revision and packet ids | `packages/nitro-packets/packet-manifest.json`, or the hotel's manifest fetched by the build ([packets](packets.md#packet-ids-come-from-the-manifest)); its `revision` goes out in the hello | The hotel's stored manifest (`IPacketProtocol`), `Turbo.Protocol/default-manifest.json` until it rotates; a hello naming another revision is closed with reason 122 |
 | Newer packet layouts | `client.capabilities` in the loaded client configuration, announced in the hello ([packets](packets.md#layouts-a-client-asks-for)) | The session's client features, read from the hello; a feature serializer per changed composer |
 | Connection | `socket.url` | `serverOptions:WebSocketServer:listeners` and any configured proxy/TLS endpoint |
 | Authentication | `sso` URL query parameter sent by `SSOTicketComposer` | `SSOTicketMessageHandler` and `AuthenticationService` |
 | Gamedata and assets | Loaded config URLs, asset bundles and furniture definitions | Development hotel's definitions, catalog and room models |
 | Test state | Dedicated account, room and fixture | The same account and room in the configured development database |
 
-The inspected revision is `WIN63-202609091217-117204808`, implemented under
-`Turbo.Revisions/Revision20260909/`. Confirm the current registration when changing revisions;
-updating the client's version string alone does not update packet headers or payload layouts.
+The inspected revision is `WIN63-202609091217-117204808`, implemented under `Turbo.Protocol/`.
+The two default manifests name the same packets with the same ids (`tools/server-gaps.mjs` checks);
+a packet added on one side is added to the other's manifest in the same change.
 Keep asset imports, configuration and database definitions consistent with the tested fixture;
 see [Nitro Studio workflow](nitro-studio.md) for workspaces and versions.
 
@@ -90,18 +90,18 @@ a fix.
 
 The client stays a plain Habbo client against any server. Where Habbo's protocol cannot say
 something, Turbo offers opt-in extensions: after the user object the client sends
-`TurboClientCapabilitiesComposer` (header 30000), and a Turbo server answers with
-`TurboServerCapabilitiesMessage` (30000), which `userStore.turboCapabilities` keeps. Headers
-30000-30099 are reserved for these on both sides; another server ignores the unknown packet and
+`TurboClientCapabilitiesComposer`, and a Turbo server answers with
+`TurboServerCapabilitiesMessage`, which `userStore.turboCapabilities` keeps. Turbo's own packets
+are in the manifest like any other (19900-19912 in the stock one); another server ignores the unknown packet and
 never answers. A hotel whose server objects to unknown packets sets `turbo.extensions.disabled`
 and the client never asks. An extension's packets are taken only once the server has accepted it,
 so a server using the same headers for something else cannot feed them in. Turbo's
 `docs/client-capabilities.md` owns the wire format.
 
 `chat.commands.v2` gives the chat input Turbo's command tree and its suggestions
-(`TurboCommandTreeMessage` 30002, `TurboCommandSuggestComposer` 30003,
-`TurboCommandSuggestionsMessage` 30004, into `UserChatCommandsSlice`). `permission.nodes`: Turbo
-sends the user's client-facing permission nodes (`TurboPermissionNodesMessage`, 30001) after
+(`TurboCommandTreeMessage`, `TurboCommandSuggestComposer`,
+`TurboCommandSuggestionsMessage`, into `UserChatCommandsSlice`). `permission.nodes`: Turbo
+sends the user's client-facing permission nodes (`TurboPermissionNodesMessage`) after
 `UserRights` and on every change, into `userStore.permissionNodes`. Every security-level check
 goes through a `ClientGates` entry (`src/context/user/gates/ClientGate.ts`) and `useClientGate` /
 `hasClientGate`: the gate asks its node when the store has nodes, and the Flash `hasSecurity`
@@ -109,8 +109,7 @@ level otherwise. Add a new staff-only feature as a gate there, with the Flash le
 the Turbo node behind it - never as a bare `securityLevel` comparison - and register the node in
 Turbo with the same client level.
 
-`client.modules` names the JavaScript modules a server's plugins ship (`TurboClientModulesMessage`,
-30009), which the client loads and hands its module API: see [Client modules](client-modules.md).
+`client.modules` names the JavaScript modules a server's plugins ship (`TurboClientModulesMessage`), which the client loads and hands its module API: see [Client modules](client-modules.md).
 
 ## Verify the complete change
 

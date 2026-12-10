@@ -6,7 +6,10 @@ export interface ITurboPluginMessage {
     name: string;
     /** The header the server gave it, the same both ways. */
     header: number;
-    /** Its fields as compact JSON: `[[name, type], ...]` (Turbo's `docs/plugin-messages.md`). */
+    /**
+     * Its fields as compact JSON: `[[name, type], ...]` (Turbo's `docs/plugin-messages.md`). Empty for a
+     * packet its plugin reads and writes by hand (Turbo's `docs/plugin-packets.md`): only its name and header.
+     */
     schema: string;
 }
 

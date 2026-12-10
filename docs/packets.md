@@ -3,11 +3,78 @@
 For the Turbo parsers/serializers, registration and end-to-end checks, see
 [Nitro and Turbo development](turbo-development.md).
 
+## Packet ids come from the manifest
+
+A packet is its **name**. The id it travels under is in
+`packages/nitro-packets/packet-manifest.json`, and nowhere else:
+
+```json
+{
+    "revision": "WIN63-202609091217-117204808",
+    "incoming": { "AuthenticationOKMessage": 731 },
+    "outgoing": { "ClientHelloComposer": 4000 }
+}
+```
+
+`IncomingHeader` and `OutgoingHeader` are that file's two maps (`src/PacketManifest.ts`), so
+`IncomingHeader.AuthenticationOKMessage` is typed and reads the manifest. The hello sends the
+manifest's `revision` as its production (`PACKET_REVISION`): `production.version` in the
+configuration no longer reaches the server, and only names the Habbo release the client follows.
+
+The committed file holds the stock ids, the same as Turbo's
+`Turbo.Protocol/default-manifest.json`; `node tools/server-gaps.mjs <turbo checkout>` fails when
+the two differ. It can be edited by hand for a server with other ids: change an id, and change the
+`revision` to what that server expects in the hello. To add a packet, add its name and id on
+both sides.
+
+### Building for a hotel that rotated its ids
+
+A Turbo hotel can give every packet a new random id (its `docs/packet-ids.md`). It then serves the
+manifest a client must be built with, and the build fetches it when the repository's `.env` (or the
+host's environment) names the hotel:
+
+```ini
+TURBO_MANIFEST_URL=https://admin.example.com/api/client-build/manifest
+TURBO_BUILD_TOKEN=the hotel's build token
+```
+
+- The fetched manifest takes the committed file's place for that build and for `yarn dev`
+  (`packetManifest` in `packages/nitro-react/vite.config.ts`); nothing is written to the
+  repository. Without `TURBO_MANIFEST_URL` the committed file is used.
+- A hotel that cannot be read, a wrong token, or a manifest without an id for a packet this client
+  has **fails the build**: a client with other ids is only turned away at its hello.
+- Neither key starts with `VITE_`, so neither reaches the browser. Only the ids and the revision are
+  in the output. Keep the token out of any `VITE_` variable.
+- When the build is written it tells the hotel (`POST .../finished` with the revision). The hotel
+  warns everyone online, then starts speaking the new ids and closes every connection with
+  disconnect reason 122; the client loads its page again on that reason
+  (`rebootForNewClient`, once a minute at most) and comes back as the new build.
+- A host that publishes the output some time after the build sets `TURBO_BUILD_REPORT=off` and
+  runs `yarn packets:activate` as the last step of its deploy, once the new files are live. Told
+  too early, players reload into the old build and are turned away until the new one is up.
+- The page is loaded again at its own address. If that address carries a single-use `sso`
+  ticket, the hosting site has to issue a new one on reload, as it does for any refresh.
+
+`yarn dev:prebundle` pre-bundles `nitro-packets` outside the plugin, so it always has the
+committed ids; use plain `yarn dev` against a hotel that rotated.
+
+### Plugin packets have no id in the client
+
+A Turbo plugin's packet is not in the manifest. The server gives it a header when the plugin loads
+and lists it by name in `TurboPluginMessagesMessage` (an entry with an empty `schema`);
+`client-modules/pluginPackets.ts` puts each parser and composer claimed for a name at that header,
+and moves it when the list changes. A client module claims its packets through `api.packets`
+([client modules](client-modules.md)); the client's own two extensions of this kind claim
+`bugreport.request`, `bugreport.capture` and `clienterrors.report`, the names the bug report and
+client errors plugins register on the server.
+
+## Filling in a packet
+
 Many generated parsers and composers are empty. To complete one:
 
 1. Read the candidate body from the corresponding path in the packet generator output directory.
-   Keep the repo's header id; never copy `IncomingHeader.ts`, `OutgoingHeader.ts` or the
-   `Get*Packets.ts` maps.
+   Keep the repo's id in `packet-manifest.json`; never copy the tool's `IncomingHeader.ts`,
+   `OutgoingHeader.ts` or `Get*Packets.ts` maps.
 2. Put the hand-edit marker at the top of the file with the first hand edit, not at the end: a
    comment beginning `// Body filled by hand` (the `PRESERVE_MARKER` that
    `packages/nitro-packets/scripts/sync-generated-packets.ts` looks for) that says the generator
@@ -25,9 +92,9 @@ Many generated parsers and composers are empty. To complete one:
 5. Incoming parsers map to typed objects (`{ userId, selectedBadges: IHabboUserBadge[] }`), with
    the interface exported from the message file unless a shared parser already defines it.
 
-A packet class is named after its header (`IncomingHeader.CfhChatlogMessage` ->
+A packet class is named after its name in the manifest (`IncomingHeader.CfhChatlogMessage` ->
 `CfhChatlogMessage`), so that a rename in the protocol shows up as a class no header names.
-When a header disappears, delete its class, its barrel lines and its registry entry together -
+When a packet disappears, delete its manifest entry, its class, its barrel lines and its registry entry together -
 no commented-out registry lines, and no `class_123Composer` leftovers. `scripts/drift/packets.py`
 reports classes no header names; a base class other composers extend (`UpdateWiredComposer`) is
 the one legitimate exception, listed in `scripts/drift/known.py`. Older classes still carry an

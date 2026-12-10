@@ -37,6 +37,9 @@ import { clientBuild, clientPage, clientUptimeMs, clientViewport, describeDiagno
 
 export const TURBO_CLIENT_ERRORS_CAPABILITY = 'clienterrors';
 
+/** The plugin packet a report goes out as: the name the client errors plugin registers its parser under. */
+export const TURBO_CLIENT_ERRORS_REPORT_PACKET = 'clienterrors.report';
+
 export type ClientErrorKind = 'error' | 'rejection' | 'react' | 'logged' | 'renderer';
 
 type Breadcrumb = { t: number; c: string; m: string };

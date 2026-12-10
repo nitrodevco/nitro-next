@@ -11,6 +11,7 @@ import { WebSocketConnection } from '#base/context/communication';
 
 import { readCarriedCorePacket } from './clientModuleCorePackets';
 import { carriesPacket, decodePluginMessage, encodePluginMessage, parsePluginMessageSchema, PluginMessageField, PluginMessageWireValue } from './pluginMessageCodec';
+import { stopPluginPackets, syncPluginPackets } from './pluginPackets';
 
 type Listener = (data: Record<string, unknown>) => void;
 
@@ -82,14 +83,26 @@ const register = (socket: WebSocketConnection, name: string, header: number, fie
     };
 };
 
-/** Takes the server's whole set (`TurboPluginMessagesMessage`), replacing the last. */
+/**
+ * Takes the server's whole set (`TurboPluginMessagesMessage`), replacing the last: the messages,
+ * and the names and headers of the packets plugins read and write by hand.
+ */
 export const syncPluginMessages = (socket: WebSocketConnection, messages: ITurboPluginMessage[]) => {
     stopPluginMessages();
 
     connection = socket;
     listed = new Map();
 
+    const packets = new Map<string, number>();
+
     for (const message of messages) {
+        // No schema: a packet its plugin reads and writes by hand, which a module claims by name (`pluginPackets`).
+        if (!message.schema.length) {
+            packets.set(message.name, message.header);
+
+            continue;
+        }
+
         let fields: PluginMessageField[];
 
         try {
@@ -104,10 +117,15 @@ export const syncPluginMessages = (socket: WebSocketConnection, messages: ITurbo
 
         if (registered) listed.set(message.name, registered);
     }
+
+    // After the messages, so a message keeps its header against a module's claim of the same name.
+    syncPluginPackets(socket, packets);
 };
 
 /** Forgets the map: the connection closed, or the server declined `client.messages`. */
 export const stopPluginMessages = () => {
+    stopPluginPackets();
+
     for (const registered of listed?.values() ?? []) registered.dispose();
 
     listed = undefined;

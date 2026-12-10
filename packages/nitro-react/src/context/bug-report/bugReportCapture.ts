@@ -16,6 +16,10 @@ import { clientBuild, clientPage, clientUptimeMs, clientViewport, describeDiagno
 
 export const TURBO_BUG_REPORT_CAPABILITY = 'bugreport';
 
+/** The plugin packets of the extension, by the names the bug report plugin registers them under: the server's request and the client's capture. */
+export const TURBO_BUG_REPORT_REQUEST_PACKET = 'bugreport.request';
+export const TURBO_BUG_REPORT_CAPTURE_PACKET = 'bugreport.capture';
+
 /** The packets kept, oldest dropped first. */
 const MAX_PACKETS = 300;
 const MAX_CONSOLE = 100;

@@ -1,9 +1,11 @@
 import babel from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import { execFile, execSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, Plugin } from 'vite';
+import { defineConfig, loadEnv, Plugin } from 'vite';
+
+import { BUILT_REVISION_FILE, fetchPacketManifest, PacketManifestFile, packetManifestSource, reportBuildFinished, reportsWhenBuilt } from '../nitro-packets/scripts/packet-manifest';
 
 const r = (p: string) => `${import.meta.dirname}/${p}`;
 
@@ -122,6 +124,71 @@ const skinMap = (): Plugin => {
 };
 
 /**
+ * The hotel's packet ids (Turbo's `docs/packet-ids.md`). The client is written against
+ * `nitro-packets/packet-manifest.json`, the stock ids; a build whose environment names a hotel
+ * (`TURBO_MANIFEST_URL`, with `TURBO_BUILD_TOKEN`) is given that hotel's manifest in the file's
+ * place, so it speaks the ids the hotel rotated to and names their revision in its hello. A hotel
+ * that cannot be read fails the build: a client with other ids would only be turned away.
+ *
+ * When the build is written it tells the hotel (`TURBO_BUILD_REPORT=off` leaves that to
+ * `yarn packets:activate`, for a host that publishes later), which then warns everyone online and
+ * starts speaking the new ids. The token stays in this process: only the ids reach the output.
+ */
+const packetManifest = (env: Record<string, string | undefined>): Plugin => {
+    const file = path.resolve(r('../nitro-packets/packet-manifest.json'));
+    const source = packetManifestSource(env);
+    let manifest: Promise<PacketManifestFile> | undefined;
+    let command = 'serve';
+    let written = false;
+
+    return {
+        name: 'turbo-packet-manifest',
+        enforce: 'pre',
+        configResolved(config) {
+            command = config.command;
+        },
+        async load(id) {
+            if (!source || (path.resolve(id.split('?')[0]) !== file)) return undefined;
+
+            manifest ??= fetchPacketManifest(source, JSON.parse(readFileSync(file, 'utf8')) as PacketManifestFile);
+
+            const served = await manifest;
+
+            this.info(`Packet ids of revision ${served.revision}, from the hotel`);
+
+            return JSON.stringify(served);
+        },
+        writeBundle() {
+            written = true;
+        },
+        closeBundle: {
+            // After the plugins that finish the output: the hotel changes over on this.
+            order: 'post',
+            sequential: true,
+            async handler() {
+                if (!source || (command !== 'build') || !written) return;
+                if (!manifest) throw new Error('The build never read packet-manifest.json, so it does not carry the hotel\'s packet ids.');
+
+                const { revision } = await manifest;
+                const kept = r(`../../${BUILT_REVISION_FILE}`);
+
+                mkdirSync(path.dirname(kept), { recursive: true });
+                writeFileSync(kept, JSON.stringify({ revision }));
+
+                if (!reportsWhenBuilt(env)) {
+                    this.info(`Built with revision ${revision}. Run \`yarn packets:activate\` once it is published.`);
+
+                    return;
+                }
+
+                await reportBuildFinished(source, revision);
+                this.info(`The hotel was told the client built with ${revision} is finished.`);
+            },
+        },
+    };
+};
+
+/**
  * Dev-server speed. The workspace packages resolve to their TypeScript sources, so by default
  * the unbundled dev server sends every one of their modules to the browser individually -
  * roughly 2,400 requests before the first frame (nitro-packets alone is 1,100 files behind one
@@ -165,6 +232,8 @@ export default defineConfig(({ mode, command }) => {
     const prebundleWorkspace = mode === 'prebundle';
     const bundledDev = mode === 'bundled';
     const build = buildId();
+    // The repository root's `.env`, under what the host's environment names. Only the `TURBO_` keys, none of which reach the client.
+    const turboEnv = loadEnv(mode, r('../..'), 'TURBO_');
 
     return {
     // The repository root's `.env` - where a host such as Ploi writes the site's environment.
@@ -216,6 +285,7 @@ export default defineConfig(({ mode, command }) => {
         },
     },
     plugins: [
+        packetManifest(turboEnv),
         pruneBundledAssets(),
         skinMap(),
         buildMeta(build),

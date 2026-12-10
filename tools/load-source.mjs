@@ -13,7 +13,7 @@
  * function of the specifier for a test that answers them itself.
  *
  * `createLoader` loads a module and what it imports: each import `external` names is that stub, a relative
- * one the real source (`<name>.ts`, else `<name>/index.ts`), anything else fails the test. Its modules are
+ * one the real source (`<name>.ts`, else `<name>/index.ts`) or the parsed data of a `.json`, anything else fails the test. Its modules are
  * cached by url for every load of the loader, and a module is cached before it runs, so a cycle completes.
  *
  * `classMembers` is the source of some members of a module's first class, in their order, for a test that
@@ -66,6 +66,9 @@ export const createLoader = () => {
             if (Object.hasOwn(external, name)) return external[name];
 
             assert.ok(name.startsWith('.'), `Unexpected dependency: ${name}`);
+
+            // Data beside the source (the packet manifest the header maps read), as the bundler hands it over.
+            if (name.endsWith('.json')) return JSON.parse(readFileSync(new URL(name, url), 'utf8'));
 
             const file = new URL(`${name}.ts`, url);
 

@@ -17,8 +17,10 @@ handlers below read as described. Update the list when a gap is closed on either
 ## How the list is made
 
 `node tools/server-gaps.mjs <turbo-cloud checkout>` (or `TURBO_ROOT=<checkout>`) prints it; add
-`--json` for the raw data. It matches the two sides by header id, so names that differ between
-the client and Turbo do not matter. It skips `.git` and `.claude`, where agents keep worktrees of
+`--json` for the raw data. It matches the two sides by name, as the packet manifests name them
+(the client's `XComposer` is Turbo's `XMessageEvent`, its `XMessage` Turbo's `XMessageComposer`),
+and first compares the manifests themselves: a name or a stock id only one side has is printed
+before the gaps and makes the tool exit 1. It skips `.git` and `.claude`, where agents keep worktrees of
 the checkout whose copies would count as Turbo's own code.
 
 - **Sent by the client.** Every composer whose class name appears in nitro-react. A gap is a
@@ -49,12 +51,10 @@ Every one of these has a header in Turbo but no parser registered for it.
 `RedeemNftLootBox` is `UnknownOutgoing_41H` in Turbo's headers: Turbo knows the id but not the
 packet.
 
-The tool also reports `TurboBugReportCapture` (21001) and `TurboClientErrorReport` (21100) here
-and `TurboBugReportRequest` (21000) below as `no Turbo header`. They are not gaps but the
-`bugreport` extension of Turbo's bug report plugin (`context/bug-report/bugReportCapture.ts`) and
-the `clienterrors` extension of its client errors plugin
-(`context/client-errors/clientErrorReporter.ts`): not part of the revision, so its headers never
-name them.
+The `bugreport` extension of Turbo's bug report plugin (`context/bug-report/bugReportCapture.ts`)
+and the `clienterrors` extension of its client errors plugin
+(`context/client-errors/clientErrorReporter.ts`) are not in the list: their packets are plugin
+packets, claimed by name and given a header by the server ([packets](packets.md#plugin-packets-have-no-id-in-the-client)).
 
 ## Listened to by the client, never sent by Turbo
 

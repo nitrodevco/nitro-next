@@ -15,6 +15,7 @@
         "clean": "yarn workspaces foreach --all -pt run clean",
         "dev": "yarn workspace @nitrodevco/nitro-react dev",
         "build-client": "yarn workspace @nitrodevco/nitro-react build",
+        "packets:activate": "node packages/nitro-packets/scripts/activate-packet-manifest.ts",
         "start-studio": "yarn workspace @nitrodevco/nitro-studio start"
     },
     "dependencies": {

@@ -12,7 +12,7 @@ module); this page is the client's. Changes for module authors, newest first, ar
 
 The client asks for the `client.modules` extension (version 1) with the others after the user
 object (`registerUserInfoHandlers`). A Turbo server that accepts it sends
-`TurboClientModulesMessage` (header **30009**): `int count`, then per module `string key` (the
+`TurboClientModulesMessage`: `int count`, then per module `string key` (the
 plugin's), `string url`, `string version`, `string sha256` (hex, `''` = unchecked). It is the whole
 set every time - right after the capability answer, and again whenever a plugin adds, removes or
 reloads a module. The set is taken only once the extension is accepted
@@ -152,7 +152,7 @@ the first published module.
 | `meMenu.add({ id, caption, onClick })`, `meMenu.toggle()` | A me menu entry: a clone of `profile` with its own caption, before the spacer; `toggle` opens or closes the me menu, as Habbo's `toolbar/memenu` link does |
 | `links.handle(prefix, fn, { path? })`, `links.open(link)` | In-client links `<prefix>/...` the client has no route of its own for. With `path` (`'news/*'`: the parts after the prefix, `*` any one part), only links whose parts begin with it. A link goes to the handlers of the most specific matching path (the most parts, a named part before `*`), and only when none matches to every handler of the whole prefix (`clientModuleLinkRoutes.ts`). Two modules on one prefix and path both get its links: a conflict, warned when made and listed by the extension inspector (alt-click) - give each module a path of its own |
 | `channels.publish(key, value)`, `channels.subscribe(key, handler)`, `channels.get(key)` | Data modules share by key instead of encoding it in a link (`clientModuleChannels.ts`). `publish` hands the value to the key's subscribers and keeps it as the key's value; `subscribe` gets each later value and, at once, the kept one (so a module loaded after the publisher still gets it) as `handler(value, from)`, `from` the publishing module's key. When a module stops, its subscriptions go and each value it left is cleared: its subscribers get `undefined`. Values are passed as they are (publish plain data, a new object for a change); a handler that throws is logged and the others still run |
-| `packets.registerParser(header, parse, listener)`, `registerComposer(header)`, `send(header, ...values)` | Extension packets at 20000-32767 outside Turbo's 30000-30099, never over a header the client already has; values are ints, strings and booleans |
+| `packets.registerParser(name, parse, listener)`, `registerComposer(name)`, `send(name, ...values)` | The plugin's own packets, read and written by hand, by the name the plugin registered them under on the server (`'<plugin key>.<name>'`, Turbo's `docs/plugin-packets.md`). The server gives each its header and lists it, so a module never names a number; a parser hears nothing, and `send` warns and sends nothing, until the server lists the name (the client must have been granted `client.messages`). One parser and one composer a name: a second claim gives `undefined`. Values are ints, strings and booleans |
 | `packets.parseCore(header, body)` | A core packet a plugin's own extension packet carries (a plugin message's carried packet field is already read for the module, see `messages.on`), read by the client's own parser for `header` from where `body` stands: the parser's reader, bytes taken out with `readBytes`, or an `ArrayBuffer` (`clientModuleCorePackets.ts`). Only parsed: none of the client's handlers hear it. A header the client has no packet at, or a body that does not read as one, gives `undefined` and a warning, never a throw |
 | `capabilities.declare(name, version?)`, `capabilities.version(name)`, `capabilities.subscribe(listener)` | A Turbo extension of the module's plugin (`ICapabilityComposer` on the server) the client asks for while the module runs (see "The exchange"); one of the client's own names is refused. `version` is what the server accepted (0: not, or not yet); `subscribe` hears each answer that changes the accepted set |
 | `messages.on(name, handler)`, `messages.send(name, data)` | The plugin's named messages (Turbo's `client.messages`, `docs/plugin-messages.md` there), read into and written from an object of the fields the server's schema names, so a module never sees a header. A carried packet field (`'packet'`, a room watch's envelope) is `{ header, packet }`, the packet read by the client's own parser, which a secondary room's `apply` takes as it is; a message that carries one is never sent. `on` for a name the server has not listed warns once (the handler is kept: a loading plugin sends its module before its list); `send` for one warns and sends nothing. A field the schema lacks is ignored and a missing one is sent as its default (0, '', false, []), each logged once per name. Optional (`api.messages?.`): clients before it have none |
@@ -356,11 +356,12 @@ a hotel supplying its own entry notice can set it to `false` to omit the stock d
 ## Plugin messages (`client.messages`)
 
 The client asks for `client.messages` with the other Turbo extensions. The server answers with
-`TurboPluginMessagesMessage` (header 30010): per message its `name`, the `header` the server gave
+`TurboPluginMessagesMessage`: per message its `name`, the `header` the server gave
 it (the same both ways) and its `schema`, after the capability answer and again whenever the set
-changes. `client-modules/pluginMessages.ts` registers each header's parser and composer
-as extension packets, so a header a module took with `packets.registerParser` stays its own (the
-message is skipped, with a warning).
+changes. `client-modules/pluginMessages.ts` registers each message's parser and composer
+at its header. An entry with an empty schema is not a message but a packet its plugin reads and
+writes by hand: only its name and header, which `client-modules/pluginPackets.ts` gives to
+whatever claimed the name with `api.packets`.
 
 The schema is compact JSON: an array of `[name, type]` fields (camelCase), where a type is
 `'int'`, `'long'`, `'bool'`, `'string'`, `'double'`, `['array', type]`, `['map', type]` (a server

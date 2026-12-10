@@ -39,7 +39,7 @@ Read only the guides the task touches.
 - Fonts, localization, text rendering: [text](docs/text.md)
 - Bundled images, fonts, asset loading: [asset-bundles](docs/asset-bundles.md)
 - Asset imports, workspace versions, gamedata: [nitro-studio](docs/nitro-studio.md)
-- Parsers, composers, packet registration: [packets](docs/packets.md)
+- Parsers, composers, packet registration, packet ids and the manifest a build fetches: [packets](docs/packets.md)
 - Client modules a server's plugins ship, and their API: [client-modules](docs/client-modules.md)
 - Patching a window's template, skins and themes from a plugin: [template-patches](docs/template-patches.md)
 - The achievement browser and its packets: [achievements](docs/achievements.md)

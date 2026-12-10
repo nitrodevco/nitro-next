@@ -1544,3 +1544,4 @@ export * from './outgoing/Vault/IncomeRewardClaimComposer';
 export * from './outgoing/Vault/IncomeRewardStatusComposer';
 export * from './outgoing/Vault/WithdrawCreditVaultComposer';
 export * from './OutgoingHeader';
+export * from './PacketManifest';

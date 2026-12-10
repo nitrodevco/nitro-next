@@ -3,9 +3,10 @@ import { AccountPreferencesEventMessage, AccountSafetyLockStatusChangeMessage, A
 import { clampChatFontSizeMode } from '@nitrodevco/nitro-theme/chat';
 
 import { clientModuleCapabilities } from '#base/client-modules/createClientModuleApi';
+import { sendPluginPacket } from '#base/client-modules/pluginPackets';
 import { onNameChangeChanged, openClientLink, TURBO_LIVE_NOTICES_CAPABILITY } from '#base/commands';
 import { setBugReportCaptureEnabled, TURBO_BUG_REPORT_CAPABILITY } from '#base/context/bug-report';
-import { setClientErrorReporting, TURBO_CLIENT_ERRORS_CAPABILITY } from '#base/context/client-errors';
+import { setClientErrorReporting, TURBO_CLIENT_ERRORS_CAPABILITY, TURBO_CLIENT_ERRORS_REPORT_PACKET } from '#base/context/client-errors';
 import { TURBO_CLIENT_MESSAGES_CAPABILITY, TURBO_CLIENT_MODULES_CAPABILITY, TURBO_WEB_SESSION_CAPABILITY } from '#base/context/client-modules';
 import { WebSocketConnection } from '#base/context/communication';
 import { TURBO_STARTER_ROOMS_CAPABILITY } from '#base/context/onboarding';
@@ -69,7 +70,7 @@ export const registerUserInfoHandlers = ({ send, subscribe }: WebSocketConnectio
             // The bug report plugin's capture records only once its server has accepted it.
             setBugReportCaptureEnabled(capabilities.has(TURBO_BUG_REPORT_CAPABILITY));
             // The client errors plugin's reporter listens only once its server has accepted it.
-            setClientErrorReporting(capabilities.has(TURBO_CLIENT_ERRORS_CAPABILITY), send);
+            setClientErrorReporting(capabilities.has(TURBO_CLIENT_ERRORS_CAPABILITY), (...packets) => packets.forEach(packet => sendPluginPacket(TURBO_CLIENT_ERRORS_REPORT_PACKET, packet)));
         }),
 
         on(TurboPermissionNodesMessage, (data) => {
