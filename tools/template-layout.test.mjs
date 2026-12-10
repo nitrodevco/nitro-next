@@ -617,6 +617,27 @@ await test('a button takes its caption\'s width, keeping the edge its resize ali
     assert.deepEqual(layoutTemplate([ item ], buttonInput(4)).get(button), { x: 103, y: 38, width: 40, height: 22 });
 });
 
+await test('a centred list moved down by its grown parent is not moved again when it then loses items', () => {
+    // `habbo_window_alert`: the summary grows the frame by its text, the button list under it moves
+    // down with the frame, and an alert then drops its cancel and custom buttons.
+    const summary = element('text', [ 27, 14, 210, 57 ], { name: 'summary', vars: { auto_size: 'left', multiline: true, word_wrap: true }, limits: [ null, null, 57, null ], params: { parentGraphics: true, reflectToParent: [ false, true ] }, caption: 'Alert' });
+    const cancel = element('container', [ 0, 3, 51, 17 ], { name: 'cancel' });
+    const custom = element('container', [ 83, 0, 50, 24 ], { name: 'custom' });
+    const ok = element('container', [ 165, 0, 50, 24 ], { name: 'ok' });
+    const list = element('itemlist_horizontal', [ 26, 81, 215, 24 ], { vars: { spacing: 32, scale_to_fit_items: true, resize_on_item_update: true }, params: { parentGraphics: true, scale: [ 'center', 'move' ], align: [ 'center', 'top' ] }, children: [ cancel, custom, ok ] });
+    const frame = element('frame', [ 0, -1, 278, 141 ], { margins: [ 6, 25, 6, 7 ], children: [ summary, list ] });
+    const rects = layoutTemplate([ frame ], {
+        captionOf: target => (target === summary ? 'a long message' : (target.caption ?? '')),
+        builtCaptionOf: target => (target === summary ? target.caption : undefined),
+        measure: (target, text) => (text === 'a long message' ? { width: 210, height: 74 } : { width: 30, height: 18 }),
+        visibleOf: target => (target !== cancel) && (target !== custom),
+    });
+
+    // The text is 17 taller: so is the frame, and the list is 17 lower - once.
+    assert.equal(rects.get(frame).height, 158);
+    assert.deepEqual(rects.get(list), { x: 108, y: 98, width: 50, height: 24 });
+});
+
 await test('a button without its window layout keeps its layout rect', () => {
     const button = element('button', [ 10, 5, 151, 22 ], { caption: 'Buy' });
 
