@@ -261,7 +261,8 @@ await test('the installed room ticker and resize listener use the latest camera 
         './touchPlacementDrop': { touchPlacementDrop: { objectId: -1, category: -1 } },
         './roomCanvasPointerType': { roomCanvasPointerType: event => event.type },
         'pixi.js': { Point: class {} },
-        '#base/commands': { clientModuleRoomPointer: { has: () => false, offer: () => false }, hasSecondaryRooms: () => false, roomPlaneTileAt: () => undefined, secondaryRoomTileAt: () => undefined },
+        '#base/client-modules/createClientModuleApi': { clientModuleRoomPointer: { has: () => false, offer: () => false } },
+        '#base/commands': { hasSecondaryRooms: () => false, roomPlaneTileAt: () => undefined, secondaryRoomTileAt: () => undefined },
     });
     callback = time => seen.push([ 'initial', time ]);
     RoomCanvas();

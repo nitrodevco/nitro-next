@@ -42,7 +42,7 @@ const getThemeArt = () => themeArt;
 
 /**
  * Says the art drawn changed in place - the theme's sprites registered again, or a bitmap of the
- * asset manager swapped (nitro-react live reload, `theme/themeLive.ts`): every component reading a
+ * asset manager swapped (nitro-react live reload, `client-modules/theme/themeLive.ts`): every component reading a
  * texture through these hooks draws again, reading the new one, with nothing mounted again.
  */
 export const notifyThemeArtChanged = (): void => {

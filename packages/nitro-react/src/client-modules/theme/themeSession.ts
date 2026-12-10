@@ -13,7 +13,7 @@
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useSyncExternalStore } from 'react';
 
-import { sendPluginMessage, subscribePluginMessage } from '#base/commands/client-modules/pluginMessages';
+import { sendPluginMessage, subscribePluginMessage } from '#base/client-modules/pluginMessages';
 
 export const THEME_SESSION_URL_KEY = 'theme.session.url';
 

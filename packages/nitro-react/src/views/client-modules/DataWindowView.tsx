@@ -1,5 +1,5 @@
 /**
- * Not Flash's: a plugin's window defined as data (`theme/dataWindows.ts`), drawn from its template as
+ * Not Flash's: a plugin's window defined as data (`client-modules/templates/dataWindows.ts`), drawn from its template as
  * any template window is. Its frame opens centred and its close button closes it; each button its
  * file names closes the window, opens its in-client link, as a habbo page's link does, or shows its
  * page and hides the other buttons' pages (tabs: the button of the page shown is selected).
@@ -7,10 +7,10 @@
 import { TemplateBindings } from '@nitrodevco/nitro-theme';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 
+import { dataWindowOf, subscribeDataWindows } from '#base/client-modules/templates/dataWindows';
 import { openClientLink } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { TemplateWindow } from '#base/theme';
-import { dataWindowOf, subscribeDataWindows } from '#base/theme/dataWindows';
 
 export interface DataWindowViewProps {
     templateId: string;

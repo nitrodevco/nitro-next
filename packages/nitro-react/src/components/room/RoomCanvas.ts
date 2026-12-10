@@ -9,7 +9,8 @@ import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelec
 import { FederatedPointerEvent, Point, Ticker } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 
-import { AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, clientModuleRoomPointer, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
+import { clientModuleRoomPointer } from '#base/client-modules/createClientModuleApi';
+import { AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
 import { ClientModuleRoomPointerType } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { getRoomObjectBeingPlaced, useRoom, useRoomMouseActions, useRoomStore } from '#base/context/room';

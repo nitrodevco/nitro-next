@@ -24,13 +24,13 @@
  */
 import { useRef, useState } from 'react';
 
+import { chooseTheme, useThemeSession } from '#base/client-modules/theme/themeSession';
 import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setWiredWhisperDisabled } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useWiredStore } from '#base/context/wired';
 import { findTemplateChild, TemplateItem, useTemplate } from '#base/theme';
-import { chooseTheme, useThemeSession } from '#base/theme/themeSession';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 

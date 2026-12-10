@@ -1,6 +1,10 @@
 import { TurboClientModulesMessage, TurboPluginMessagesMessage, TurboServerCapabilitiesMessage } from '@nitrodevco/nitro-packets';
 
-import { clearClientModuleWebSession, clientModuleCapabilities, setClientExtensionReportConnection, stopClientModules, stopPluginMessages, syncClientModules, syncPluginMessages } from '#base/commands';
+import { clearClientModuleWebSession } from '#base/client-modules/clientModuleHttp';
+import { stopClientModules, syncClientModules } from '#base/client-modules/clientModuleLoader';
+import { clientModuleCapabilities } from '#base/client-modules/createClientModuleApi';
+import { stopPluginMessages, syncPluginMessages } from '#base/client-modules/pluginMessages';
+import { setClientExtensionReportConnection } from '#base/commands';
 import { TURBO_CLIENT_MESSAGES_CAPABILITY, TURBO_CLIENT_MODULES_CAPABILITY } from '#base/context/client-modules';
 import { WebSocketConnection } from '#base/context/communication';
 import { userStore } from '#base/context/user';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parseObject, resolveStyles } from '../src/theme/templateStyles';
+import { parseObject, resolveStyles } from '../src/client-modules/templates/templateStyles';
 
 const styles = { 'mytheme:frame.header': 4285229153, 'mytheme:shop.name': 'Corner', 'other:accent': 4294901760 };
 

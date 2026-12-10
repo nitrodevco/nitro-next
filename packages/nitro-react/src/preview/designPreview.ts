@@ -8,10 +8,10 @@
  */
 import { ASSET_OVERLAYS_KEY, setFontFaceOverrides, setTextStyleOverrides, templatePatchMatches } from '@nitrodevco/nitro-theme';
 
+import { pluginFilesBase, setDataWindowDrafts } from '#base/client-modules/templates/dataWindows';
+import { previewTemplatePatchFiles, templatePatchList, templatePatchOwnerCounts, templatePatchReport } from '#base/client-modules/templates/templatePatches';
+import { parseObject } from '#base/client-modules/templates/templateStyles';
 import { systemStore } from '#base/context/system';
-import { pluginFilesBase, setDataWindowDrafts } from '#base/theme/dataWindows';
-import { previewTemplatePatchFiles, templatePatchList, templatePatchOwnerCounts, templatePatchReport } from '#base/theme/templatePatches';
-import { parseObject } from '#base/theme/templateStyles';
 import { loadTextFonts, TEXT_FONTS_KEY } from '#base/theme/textFonts';
 
 import { applyDesignOverlays } from './designOverlays';

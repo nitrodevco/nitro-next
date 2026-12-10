@@ -1,6 +1,6 @@
 /**
  * Not Flash's: what a client module is handed - `activate(api)` - by the loader in
- * `commands/client-modules`. Everything a module adds through it is taken out again when the module
+ * `client-modules`. Everything a module adds through it is taken out again when the module
  * stops, whether or not it disposed of it itself; each `register`/`add`/`handle` also returns the
  * function that takes that one thing out early.
  *

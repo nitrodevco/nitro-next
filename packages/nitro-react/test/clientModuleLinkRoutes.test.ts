@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clientModuleLinkConflicts, routeClientModuleLink } from '../src/commands/client-modules/clientModuleLinkRoutes';
+import { clientModuleLinkConflicts, routeClientModuleLink } from '../src/client-modules/clientModuleLinkRoutes';
 
 const handler = (moduleKey: string, prefix: string, path?: string) => ({ moduleKey, prefix, path });
 

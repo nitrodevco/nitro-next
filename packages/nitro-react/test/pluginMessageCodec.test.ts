@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import type { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-import { decodePluginMessage, encodePluginMessage, parsePluginMessageSchema, PluginMessageWireValue } from '../src/commands/client-modules/pluginMessageCodec';
+import { decodePluginMessage, encodePluginMessage, parsePluginMessageSchema, PluginMessageWireValue } from '../src/client-modules/pluginMessageCodec';
 
 /** The values as the socket writes them (`WebSocketContextProvider`): number an int, boolean a byte, string with its length. */
 const toBytes = (values: PluginMessageWireValue[]) => {

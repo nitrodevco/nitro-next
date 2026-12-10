@@ -9,13 +9,6 @@ it set none; git history keeps the details.
 
 ## Open
 
-- **The client module runtime** (M). `commands/client-modules` holds 18 modules, most of them a
-  runtime rather than commands: the loader (`clientModuleLoader`), the API object
-  (`createClientModuleApi`, `ClientModuleApi`), the plugin message codec, HTTP, libraries, the
-  event bus. `theme/` carries the extension side of templates (`templatePatches.ts`, 820 lines,
-  `themeLive`, `themeSession`, `dataWindows`), against "no feature code in `theme/`". Move the
-  runtime to its own `src/client-modules/` as `chat/`, `sound/` and `preview/` are, and leave in
-  `commands/` only functions that send packets and write stores.
 - **Nitro Studio's copies** (the Studio repository's change). Its pet figure builder
   (`preview/engine/chat.ts`) can use nitro-renderer's `petImageValue`, and its chat copies
   (`src/lib/chatBubble.ts`, `src/lib/flashText.ts`, `src/preview/engine/chat.ts`) can import
@@ -65,6 +58,12 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 - A large view keeps its logic in hooks beside it (`useChatInputCompletion`, `useProductPreview`,
   `useAvatarEditorSave`, ...); the collectibles commands are nine `collectibles*Commands.ts`, one
   per section.
+- What a Turbo plugin adds to the client is `src/client-modules/`, imported by path: the module
+  runtime, `templates/` (patches, data windows) and `theme/` (the player's theme, live reload).
+  `commands/client-modules` keeps what sends a packet or writes the store
+  (`clientExtensionReports`, `dataWindowCommands`), and `theme/` only reads through it
+  (`useTemplate`, `TemplateWindow`). It has no barrel because `commands/` and it import each
+  other: by path, neither loads the other's whole tree half-way round.
 - nitro-theme's template code is one module per part, beside its two entry points
   (`packages/nitro-theme/src/template`). `templateLayout.ts` builds and lays out the windows, and
   each Flash window class is a file of `layout/` (`LayoutWindow`, `ListWindow`, `GridWindow`,

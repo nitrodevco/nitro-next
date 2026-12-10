@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { BinaryReader, EvaWireDataWrapper } from '@nitrodevco/nitro-api';
 import { IncomingHeader, RoomEntryInfoMessage } from '@nitrodevco/nitro-packets';
 
-import { corePacketParserOf, parseClientModuleCorePacket } from '../src/commands/client-modules/clientModuleCorePackets';
+import { corePacketParserOf, parseClientModuleCorePacket } from '../src/client-modules/clientModuleCorePackets';
 
 /** A plugin's relay packet (header 25000): the inner core packet's header as an int, then its body. */
 const relay = (innerHeader: number, body: (view: DataView) => number) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createClientModuleRoomPointer } from '../src/commands/client-modules/clientModuleRoomPointer';
+import { createClientModuleRoomPointer } from '../src/client-modules/clientModuleRoomPointer';
 import type { ClientModuleRoomPointerEvent } from '../src/context/client-modules/clientModuleModel';
 
 const click: ClientModuleRoomPointerEvent = { type: 'click', x: 10, y: 20, altKey: false, ctrlKey: false, shiftKey: false, tile: { x: -3, y: 4 }, secondaryTile: undefined };

@@ -1,8 +1,8 @@
 /**
  * The client module API as a module author types against it: what `activate(api)` is
- * handed. It mirrors `packages/nitro-react/src/commands/client-modules/ClientModuleApi.ts` without
+ * handed. It mirrors `packages/nitro-react/src/client-modules/ClientModuleApi.ts` without
  * the client's internals, so a module builds outside this repository with nothing but React's types.
- * `nitro-react/src/commands/client-modules/clientModuleSdk.check.ts` fails the client's type check
+ * `nitro-react/src/client-modules/clientModuleSdk.check.ts` fails the client's type check
  * when the two differ, so a member added to (or changed in) the client's API is added here too.
  */
 import type { ComponentType, ReactNode } from 'react';

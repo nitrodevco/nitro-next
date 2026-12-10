@@ -164,7 +164,7 @@ export const initializeLocalizations = async (externalTexts: Record<string, stri
 };
 
 /**
- * Not Flash's: the hotel's texts read again from `url` (live reload, `theme/themeLive.ts`), the theme's
+ * Not Flash's: the hotel's texts read again from `url` (live reload, `client-modules/theme/themeLive.ts`), the theme's
  * own (`text.overrides`) over them, and laid over the texts shown key by key, as `parseLocalizationData`
  * updates them: only a text that changed is set,
  * its `${key}` references read from the texts shown. Resolves how many changed; 0 when the file did not load.

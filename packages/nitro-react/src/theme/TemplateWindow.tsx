@@ -6,12 +6,12 @@
 import { Box, colorTemplateByTags, EMPTY_TEMPLATE_CONTEXT, findTemplateChild, isTemplateInspecting, subscribeTemplateInspecting, Template, TemplateBindings, TemplateContext, TemplateInspectContext, TemplateInspectWindowContext, TemplateView, TemplateViewProps } from '@nitrodevco/nitro-theme';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
+import { noteIneffectiveSets, templateRootLook, useTemplateExtensionArrange, useTemplateExtensionBindings, useTemplateExtensionItemBindings, useTemplatePatchList } from '#base/client-modules/templates/templatePatches';
+import { useThemeArt } from '#base/client-modules/theme/themeLive';
 import { openClientLink } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useSystemStore, useTranslation } from '#base/context/system';
 
-import { noteIneffectiveSets, templateRootLook, useTemplateExtensionArrange, useTemplateExtensionBindings, useTemplateExtensionItemBindings, useTemplatePatchList } from './templatePatches';
-import { useThemeArt } from './themeLive';
 import { templateRootOffset, useTemplate } from './useTemplate';
 
 export interface TemplateWindowProps {

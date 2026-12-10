@@ -508,7 +508,7 @@ copy of a game window) in the theme staff work on.
 
 The admin API refuses a file no client could draw (turbo-cloud `docs/plugin-data.md`); a file that
 reaches a client anyway and is no window is logged and skipped. Its entries and window are listed by
-the plugin's key with the modules' (`theme/dataWindows.ts`,
+the plugin's key with the modules' (`client-modules/templates/dataWindows.ts`,
 `commands/client-modules/dataWindowCommands.ts`).
 
 ## Windows drawn without a template
@@ -741,7 +741,8 @@ admin panel lists it on the plugin. A hotel drops a plugin's file with an empty 
 When staff change the look a player draws - their theme's patches, style values, images, fonts, the
 hotel's texts, or which theme they get - or the player picks another theme in the other settings
 window, Turbo sends the named message `turbo.theme.changed { theme, revision, url }` (turbo-cloud
-`docs/plugin-data.md`, "Live reload"), and `theme/themeLive.ts` reads the look at `url`
+`docs/plugin-data.md`, "Live reload"), and `client-modules/theme/themeLive.ts` reads the look at
+`url`
 (`{ theme, variables }`) and redraws what changed in the open windows, with no reload and the room
 session kept:
 
@@ -763,7 +764,8 @@ are read at the next load.
   and overrides merge by (`mergeTemplateBindings`) and post-layout hooks run in
   (`chainTemplateArranges`) - pure, tested in `packages/nitro-theme/test` with the purse's layout
   following an added button (`yarn workspace @nitrodevco/nitro-theme test`).
-- nitro-react `theme/templatePatches.ts`: the patches, bindings and arranges added,
+- nitro-react `client-modules/templates/templatePatches.ts`: the patches, bindings and arranges
+  added,
   `patchedTemplate` (cached per template, patch list and - for patches that read it - context),
   `useTemplateExtensionBindings`, `useTemplateExtensionArrange`, `loadTemplatePatchFiles`.
 - `theme/useTemplate.ts` reads every template through `patchedTemplate` during render;
@@ -776,7 +778,8 @@ are read at the next load.
   `utils/assetOverlayCheck.ts` (the development build's overlay check); nitro-react
   `utils/assetOverlays.ts` (applied by `loadAssetBundle`; a template of a library waits for its
   overlays; `reapplyAssetOverlays` for live reload), the theme sheet's overlaid sprites sliced from
-  their own bitmap (`themeAssetBundle.ts`); nitro-react `theme/themeLive.ts` (live reload).
+  their own bitmap (`themeAssetBundle.ts`); nitro-react `client-modules/theme/themeLive.ts` (live
+  reload).
 
 React Compiler: memoised code recomputes only on what it reads, so patch state reaches components as
 a value they read (a `useSyncExternalStore` snapshot), never as a version number only listed as a

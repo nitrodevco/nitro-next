@@ -6,6 +6,7 @@
 import { NitroLogger, RoomZoomEvent } from '@nitrodevco/nitro-api';
 import { ForwardToSomeRoomComposer, GetExtendedProfileByNameComposer, GetHabboGroupDetailsComposer, RateFlatComposer } from '@nitrodevco/nitro-packets';
 
+import { routeClientModuleLink } from '#base/client-modules/clientModuleLinkRoutes';
 import { clientModulesStore } from '#base/context/client-modules';
 import { Send } from '#base/context/communication';
 import { hintStore } from '#base/context/hints';
@@ -17,7 +18,6 @@ import { getWiredHasReadPermission, getWiredMenuEnabled, WIRED_MENU_TAB_INSPECTI
 
 import { openAchievements } from '../achievements/achievementCommands';
 import { openCampaignCalendarLink } from '../campaign/campaignCalendarCommands';
-import { routeClientModuleLink } from '../client-modules/clientModuleLinkRoutes';
 import { openDataWindow } from '../client-modules/dataWindowCommands';
 import { openCursedDragonAdoption } from '../cursed-dragon-adoption/cursedDragonAdoptionCommands';
 import { openDailyTasksLink } from '../daily-tasks/dailyTasksCommands';

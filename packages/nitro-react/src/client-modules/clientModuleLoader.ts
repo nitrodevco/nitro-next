@@ -23,11 +23,11 @@
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { ITurboClientModule } from '@nitrodevco/nitro-packets';
 
+import { reportClientExtension } from '#base/commands/client-modules/clientExtensionReports';
 import { CLIENT_MODULES_HOSTS_KEY } from '#base/context/client-modules';
 import { WebSocketConnection } from '#base/context/communication';
 import { systemStore } from '#base/context/system';
 
-import { reportClientExtension } from './clientExtensionReports';
 import { ClientModuleApi } from './ClientModuleApi';
 import { getClientModuleLibraries } from './clientModuleLibraries';
 import { clientModuleCapabilities, createClientModuleApi } from './createClientModuleApi';

@@ -19,14 +19,14 @@ import { NitroLogger } from '@nitrodevco/nitro-api';
 import { ASSET_OVERLAYS_KEY, notifyThemeArtChanged, setFontFaceOverrides, setTextStyleOverrides } from '@nitrodevco/nitro-theme';
 import { useSyncExternalStore } from 'react';
 
+import { subscribePluginMessage } from '#base/client-modules/pluginMessages';
+import { loadTemplatePatchFiles } from '#base/client-modules/templates/templatePatches';
 import { loadDataWindows } from '#base/commands/client-modules/dataWindowCommands';
-import { subscribePluginMessage } from '#base/commands/client-modules/pluginMessages';
 import { reloadHotelTexts } from '#base/commands/system/localizationCommands';
 import { systemStore } from '#base/context/system';
+import { loadTextFonts, TEXT_FONTS_KEY } from '#base/theme/textFonts';
 import { reapplyAssetOverlays } from '#base/utils/assetOverlays';
 
-import { loadTemplatePatchFiles } from './templatePatches';
-import { loadTextFonts, TEXT_FONTS_KEY } from './textFonts';
 import { noteThemeDrawn } from './themeSession';
 
 const OWNER = 'theme';

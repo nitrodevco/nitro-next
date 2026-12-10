@@ -17,11 +17,11 @@ import { NitroLogger } from '@nitrodevco/nitro-api';
 import { applyTemplatePatches, chainTemplateArranges, EMPTY_TEMPLATE_CONTEXT, FrameOverride, ineffectiveTemplateSets, isTemplateArrangeOp, isTemplateBindOp, loadTexture, mergeTemplateBindings, mergeTemplateItemBindings, ownedElementName, resolveTemplateBind, rootFrameOverride, runTemplateArrange, setFramePatchLooks, Template, TemplateArrangeOp, templateArrangeProblems, templateBindElement, TemplateBinding, TemplateBindings, TemplateBindOp, templateBindProblems, TemplateContext, templateContextKey, TemplateExtensionArrange, TemplateItem, TemplateItemBindings, TemplateItemContext, TemplatePatch, templatePatchAddedNames, TemplatePatchConflict, TemplatePatchError, templatePatchErrorMessage, templatePatchesUseContext, TemplatePatchIneffective, templatePatchMatches, TemplatePatchOp, TemplatePatchReport, TemplatePatchSet, templatePatchSets, TemplateWindows, WINDOW_CODE_OWNER } from '@nitrodevco/nitro-theme';
 import { useSyncExternalStore } from 'react';
 
+import { patchFileBase } from '#base/client-modules/templates/patchFileBase';
+import { checkTemplatePatchFontFaces } from '#base/client-modules/templates/templateFontFaces';
+import { parseObject, resolveStyles } from '#base/client-modules/templates/templateStyles';
 import { reportClientExtension } from '#base/commands/client-modules/clientExtensionReports';
 import { translate } from '#base/context/system';
-import { patchFileBase } from '#base/theme/patchFileBase';
-import { checkTemplatePatchFontFaces } from '#base/theme/templateFontFaces';
-import { parseObject, resolveStyles } from '#base/theme/templateStyles';
 
 /**
  * A binding, or what it is for a window's context - and, for an item binding (`items`), for the clone

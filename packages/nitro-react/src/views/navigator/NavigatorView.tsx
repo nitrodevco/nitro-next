@@ -34,6 +34,7 @@ import { IRoomInfo, ISearchResultList } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
 
+import { templateRootLook, useTemplatePatchList } from '#base/client-modules/templates/templatePatches';
 import { addNavigatorSavedSearch, collapseNavigatorCategory, deleteNavigatorSavedSearch, expandNavigatorCategory, goBackNavigatorSearch, goToPrivateRoom, goToPromotedRoom, openClientLink, performNavigatorSearch, refreshNavigatorSearch, requestRoomGroupDetails, setNavigatorViewMode } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { NAVIGATOR_FILTER_TYPES, splitNavigatorFilter, useNavigatorActions, useNavigatorOpeningGeometry, useNavigatorStore } from '#base/context/navigator';
@@ -41,7 +42,6 @@ import { useConfigBoolean, useConfigValue, useGroupBadgeImageUrl, useTranslation
 import { PerkCodes, useOwnPerkAllowed, useOwnUserId } from '#base/context/user';
 import { useWindowVisibility } from '#base/hooks';
 import { getGlobalRect, layerFrameOverrides, LayoutWindow, TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useFrameOverride } from '#base/theme';
-import { templateRootLook, useTemplatePatchList } from '#base/theme/templatePatches';
 
 import { isRepeatedEnter } from './navigatorEnterGuard';
 import { isNavigatorPlacedByPlayer, navigatorFirstPosition, setNavigatorPlacedByPlayer } from './navigatorFirstPosition';

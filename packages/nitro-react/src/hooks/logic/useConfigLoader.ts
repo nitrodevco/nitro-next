@@ -1,9 +1,9 @@
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useEffect, useState } from 'react';
 
+import { loadThemeSession, THEME_SESSION_URL_KEY } from '#base/client-modules/theme/themeSession';
 import { CLIENT_MODULES_HOSTS_KEY } from '#base/context/client-modules';
 import { useConfigActions, useConfigData } from '#base/context/system';
-import { loadThemeSession, THEME_SESSION_URL_KEY } from '#base/theme/themeSession';
 import { PREVIEW_ALLOWED_ORIGINS_KEY } from '#base/utils';
 
 /**

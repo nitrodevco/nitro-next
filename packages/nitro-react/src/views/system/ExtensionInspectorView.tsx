@@ -2,11 +2,11 @@ import { ClientPointToStage, EMPTY_TEMPLATE_CONTEXT, inspectAt, inspectChain, in
 import { useApplication } from '@pixi/react';
 import { useEffect, useState } from 'react';
 
-import { clientModuleLinkConflicts } from '#base/commands';
+import { clientModuleLinkConflicts } from '#base/client-modules/clientModuleLinkRoutes';
+import { templatePatchList } from '#base/client-modules/templates/templatePatches';
 import { useClientModulesStore } from '#base/context/client-modules';
 import { ClientGates, useClientGate } from '#base/context/user';
 import { useLatest } from '#base/theme';
-import { templatePatchList } from '#base/theme/templatePatches';
 import { loadSkinMap, skinWindowsLine } from '#base/utils';
 
 import { MotdNotificationView } from '../notifications/MotdNotificationView';

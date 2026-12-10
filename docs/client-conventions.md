@@ -30,6 +30,13 @@ src/
   chat/         Chat bubble models.
   wired/        Wired element definitions - see [Wired](wired.md).
   sound/        The sound manager.
+  client-modules/
+                What a Turbo plugin adds to the client - see [Client modules](client-modules.md):
+                the module runtime (the loader, the API a module is handed, plugin messages),
+                `templates/` (template patches, windows defined as data) and `theme/` (the
+                player's theme, live reload). No barrel: imported by path,
+                `#base/client-modules/clientModuleLoader`. What only sends a packet or writes
+                the store stays in `commands/client-modules`.
   preview/      The preview host's logic, which `views/preview` draws: the messages an admin
                 panel posts, applying a draft, and the sample content the design window fills
                 the stores with. No barrel: imported by path, `#base/preview/designSamples`.

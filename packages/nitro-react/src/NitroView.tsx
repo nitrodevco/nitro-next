@@ -24,12 +24,12 @@ import {
 import { useEffect, useState } from 'react';
 
 import { preloadChatStyles } from '#base/chat';
+import { loadTemplatePatchFiles } from '#base/client-modules/templates/templatePatches';
+import { startThemeLive } from '#base/client-modules/theme/themeLive';
 import { loadDataWindows, rebootAfterGpuLoss } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { ModalLayer, PixiApplicationRoot, preloadFlashFonts, preloadThemeAssets, setFontFaceOverrides, setTextStyleOverrides, WindowLayer } from '#base/theme';
-import { loadTemplatePatchFiles } from '#base/theme/templatePatches';
 import { loadTextFonts, TEXT_FONTS_KEY } from '#base/theme/textFonts';
-import { startThemeLive } from '#base/theme/themeLive';
 import { isPreviewHost, loadAssetBundle, preloadAssetBundles, unloadAssetBundle } from '#base/utils';
 
 import { MainView } from './MainView';

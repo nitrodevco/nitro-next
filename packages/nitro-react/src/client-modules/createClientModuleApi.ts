@@ -6,6 +6,10 @@
 import { IMessageDataWrapper, NitroLogger } from '@nitrodevco/nitro-api';
 import { ownedElementName } from '@nitrodevco/nitro-theme';
 
+import { addTemplateArrange, addTemplateBinding, addTemplatePatch, templatePatchReport } from '#base/client-modules/templates/templatePatches';
+import { quitRoom } from '#base/commands/navigator/navigatorCommands';
+import { createSecondaryRoom, keepRoomWhenLeft } from '#base/commands/room/secondaryRooms';
+import { openClientLink } from '#base/commands/system/clientLinkCommands';
 import { clientModulesStore, isClientModuleHeader } from '#base/context/client-modules';
 import { WebSocketConnection } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
@@ -13,11 +17,7 @@ import { getRoom } from '#base/context/room';
 import { HOTEL_VIEW_BOTTOM_SLOT, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 import { GetSoundManager } from '#base/sound';
-import { addTemplateArrange, addTemplateBinding, addTemplatePatch, templatePatchReport } from '#base/theme/templatePatches';
 
-import { quitRoom } from '../navigator/navigatorCommands';
-import { createSecondaryRoom, keepRoomWhenLeft } from '../room/secondaryRooms';
-import { openClientLink } from '../system/clientLinkCommands';
 import { ClientModuleApi, ClientModuleDispose, ClientModulePacketValue } from './ClientModuleApi';
 import { createClientModuleCapabilities } from './clientModuleCapabilities';
 import { createClientModuleChannels } from './clientModuleChannels';

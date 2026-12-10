@@ -3,7 +3,7 @@
  * client - their windows and which are open, their toolbar icons and me menu entries, the link
  * prefixes they handle, what they draw over the avatars in the room and in the reception, their notification
  * layouts and the pictures they give alerts, their context menu buttons and chat commands. Each entry carries the key of the module that added it, so a module that stops takes
- * everything it added with it (`removeModule`). The loader is `commands/client-modules`.
+ * everything it added with it (`removeModule`). The loader is `client-modules`.
  */
 import { ComponentType, ReactNode } from 'react';
 import { createStore } from 'zustand/vanilla';
@@ -23,7 +23,7 @@ export interface ClientModuleWindow {
     key: string;
     /** What draws it; none for a plugin's window defined as data (`template`). */
     component?: ComponentType<ClientModuleWindowProps>;
-    /** A plugin's window defined as data (`theme/dataWindows.ts`), by its template id: drawn from it, with no module. */
+    /** A plugin's window defined as data (`client-modules/templates/dataWindows.ts`), by its template id: drawn from it, with no module. */
     template?: string;
     /** Drawn above every window that does not ask for it, whichever was raised last. */
     onTop?: boolean;

@@ -1,11 +1,11 @@
 /**
- * Not Flash's: what a plugin's windows defined as data (`theme/dataWindows.ts`) add to the client -
+ * Not Flash's: what a plugin's windows defined as data (`client-modules/templates/dataWindows.ts`) add to the client -
  * each a window of the module window layer drawn from its template, its me menu entries and toolbar
  * icons - kept in step with the windows read, and the link that opens one, `window/<plugin key>/<name>`.
  * Registered under the plugin's key, as a module's are, so the extension inspector lists them by owner.
  */
+import { getDataWindows, loadDataWindowFiles, subscribeDataWindows } from '#base/client-modules/templates/dataWindows';
 import { clientModulesStore } from '#base/context/client-modules';
-import { getDataWindows, loadDataWindowFiles, subscribeDataWindows } from '#base/theme/dataWindows';
 
 /** The keys of what the windows last added, to take away before the next. */
 let added: { windows: string[]; meMenu: string[]; toolbar: string[] } = { windows: [], meMenu: [], toolbar: [] };

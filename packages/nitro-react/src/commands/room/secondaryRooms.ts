@@ -60,10 +60,10 @@ import { GetRoomEngine, GetRoomStage, GetTicker } from '@nitrodevco/nitro-render
 import { ColorMatrixFilter } from 'pixi.js';
 import { StoreApi } from 'zustand';
 
+import { corePacketOf, corePacketParserOf } from '#base/client-modules/clientModuleCorePackets';
 import type { ClientModuleSecondaryRoom, ClientModuleSecondaryRoomOptions, ClientModuleSecondaryRoomStatus } from '#base/context/client-modules';
 import { createRoomStore, getRoomContentHandlers, RoomState, roomStateOf, RoomStore, roomStore, runInRoomStoreScope } from '#base/context/room';
 
-import { corePacketOf, corePacketParserOf } from '../client-modules/clientModuleCorePackets';
 import { parseRoomFloorTiles, roomFloorTileAt, RoomFloorTiles, RoomTileLocation, secondaryRoomScreenOffset } from './secondaryRoomGeometry';
 
 /** The core room packets a secondary room takes: the floor and height maps, its furniture and its avatars. */

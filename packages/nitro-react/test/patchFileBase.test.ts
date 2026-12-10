@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { pluginFilesBase } from '../src/theme/dataWindows';
-import { patchFileBase } from '../src/theme/patchFileBase';
+import { pluginFilesBase } from '../src/client-modules/templates/dataWindows';
+import { patchFileBase } from '../src/client-modules/templates/patchFileBase';
 
 const PAGE = 'https://hotel.example.com/client/';
 

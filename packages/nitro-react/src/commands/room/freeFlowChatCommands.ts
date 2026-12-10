@@ -8,12 +8,11 @@ import { RoomChatTypeEnum, RoomObjectCategoryEnum, RoomObjectUserType, Vector3d 
 import { IChatLink } from '@nitrodevco/nitro-packets';
 
 import { createChatBubbleId, GetChatStyleLibrary } from '#base/chat';
+import { clientModuleAvatarOf, emitClientModuleEvent, hasClientModuleEventHandlers } from '#base/client-modules/clientModuleEvents';
 import { ChatHistoryIgnoreTarget, chatHistoryStore } from '#base/context/chat-history';
 import { getRoom, roomStore } from '#base/context/room';
 import { userStore } from '#base/context/user';
 import { getTimer } from '#base/utils';
-
-import { clientModuleAvatarOf, emitClientModuleEvent, hasClientModuleEventHandlers } from '../client-modules/clientModuleEvents';
 
 /** `ChatBubbleFactory.isSystemNotificationChat`: the chat types 3-10 and 12. */
 /** The said lines a client module's `room.chat` handler is shown, by chat type. */

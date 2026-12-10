@@ -16,7 +16,7 @@
  * sprite. One of another size is still used and logged; one that does not load is said on the console
  * (with its address, whatever `log.error` is) and the library's own stays.
  *
- * Live reload (`theme/themeLive.ts`) draws a changed `asset.overlays` with no bundle loaded again
+ * Live reload (`client-modules/theme/themeLive.ts`) draws a changed `asset.overlays` with no bundle loaded again
  * (`reapplyAssetOverlays`): each bitmap's own is kept the first time it is replaced, to put back when
  * an overlay is taken away.
  */

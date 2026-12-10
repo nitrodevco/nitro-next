@@ -2,10 +2,9 @@ import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { noteTemplateId, Template, TemplateContext, TemplateLibrary, TemplatePatch } from '@nitrodevco/nitro-theme';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
+import { dataWindowTemplate, subscribeDataWindows } from '#base/client-modules/templates/dataWindows';
+import { patchedTemplate, templatePatchList, useTemplatePatchList } from '#base/client-modules/templates/templatePatches';
 import { assetOverlaysPending, loadTemplateBundle } from '#base/utils';
-
-import { dataWindowTemplate, subscribeDataWindows } from './dataWindows';
-import { patchedTemplate, templatePatchList, useTemplatePatchList } from './templatePatches';
 
 /** The library every other one's templates draw shared bitmaps from, as `getAssetByName` falls back to it. */
 const WINDOW_MANAGER = 'habbo-window-manager-com';

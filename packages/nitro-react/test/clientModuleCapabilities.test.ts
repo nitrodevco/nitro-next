@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import type { ITurboCapability } from '@nitrodevco/nitro-packets';
 
-import { createClientModuleCapabilities } from '../src/commands/client-modules/clientModuleCapabilities';
+import { createClientModuleCapabilities } from '../src/client-modules/clientModuleCapabilities';
 
 const CORE: ITurboCapability[] = [ { name: 'permission.nodes', version: 1 }, { name: 'client.modules', version: 1 } ];
 const CORE_SENT = 'permission.nodes@1,client.modules@1';

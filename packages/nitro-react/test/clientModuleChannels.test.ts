@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createClientModuleChannels } from '../src/commands/client-modules/clientModuleChannels';
+import { createClientModuleChannels } from '../src/client-modules/clientModuleChannels';
 
 const quiet = () => undefined;
 

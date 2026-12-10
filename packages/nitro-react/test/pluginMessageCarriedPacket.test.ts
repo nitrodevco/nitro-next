@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import { BinaryReader, EvaWireDataWrapper, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 import { IncomingHeader, RoomEntryInfoMessage } from '@nitrodevco/nitro-packets';
 
-import { corePacketOf, corePacketParserOf } from '../src/commands/client-modules/clientModuleCorePackets';
-import { parsePluginMessageSchema } from '../src/commands/client-modules/pluginMessageCodec';
-import { sendPluginMessage, stopPluginMessages, subscribePluginMessage, syncPluginMessages } from '../src/commands/client-modules/pluginMessages';
+import { corePacketOf, corePacketParserOf } from '../src/client-modules/clientModuleCorePackets';
+import { parsePluginMessageSchema } from '../src/client-modules/pluginMessageCodec';
+import { sendPluginMessage, stopPluginMessages, subscribePluginMessage, syncPluginMessages } from '../src/client-modules/pluginMessages';
 
 // The schema Turbo sends for `PortalRoom(int RoomId, IComposer? Carried = null)`.
 const PORTAL_ROOM = '[["roomId","int"],["carried","packet"]]';

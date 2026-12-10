@@ -20,14 +20,14 @@ reloads a module. The set is taken only once the extension is accepted
 ran.
 
 A module adds its own plugin's extensions to the request with `api.capabilities.declare(name)`
-(`commands/client-modules/clientModuleCapabilities.ts`). The client asks again, with its own list
+(`client-modules/clientModuleCapabilities.ts`). The client asks again, with its own list
 and every module's, once the modules a set starts or stops have all run, or on the next turn for a
 name declared later; a stopped module's names leave the next request. The server keeps the last
 list it was sent and answers each request in full, re-sending what each accepted extension
 carries. The client never sends an unchanged list twice, so modules the server re-sends start
 nothing and ask nothing.
 
-## Loading (`commands/client-modules/clientModuleLoader.ts`)
+## Loading (`client-modules/clientModuleLoader.ts`)
 
 - The URL is resolved against the page and must be `http(s)`. A module from another origin than
   the client's is refused unless its origin (`https://cdn.example.com`) or host
@@ -128,14 +128,14 @@ folder (`"file:<nitro-next>/packages/client-module-sdk"`).
 
 **Keeping it true.** The SDK's types are written for module authors, without the client's
 internals, so a module builds outside this repository.
-`commands/client-modules/clientModuleSdk.check.ts` compares them with `ClientModuleApi.ts` part by
+`client-modules/clientModuleSdk.check.ts` compares them with `ClientModuleApi.ts` part by
 part in both directions and checks that each template patch field, binding and theme prop the SDK
 types is one the client takes: a member added to or changed in the API fails
 `npx tsc -p packages/nitro-react/tsconfig.typecheck.json` until the SDK has it too.
 `yarn workspace @nitrodevco/client-module-sdk test` bundles a module with the preset and runs it on
 a stand-in host.
 
-## The API (`commands/client-modules/ClientModuleApi.ts`)
+## The API (`client-modules/ClientModuleApi.ts`)
 
 `api.version` is 1 and `api.minor` 0. No module outside this project has been published, so the
 API stays 1.0 while it changes, keeping no compatibility with its earlier builds; it counts up from
@@ -143,7 +143,7 @@ the first published module.
 
 | Part | What |
 | --- | --- |
-| `state.get()`, `state.subscribe(listener)`, `state.use(selector)`, `state.hasPermission(node, level?)` | The own user (`id`, `name`, `figure`, `gender`, `motto`, `securityLevel`, `isAmbassador`), their `club` (`level` 0/1/2, `days`, `periods`), `currencies` (`credits`, `points` by activity point type) and the `room` they are in (`id`, `name`, `ownRoomIndex`, `isOwner`, `controllerLevel`; `undefined` outside a room), read-only (`commands/client-modules/clientModuleState.ts`). A part keeps its identity until a field in it changes, so `use(x => x.user)` in a component redraws only then; select a part or a value, never a new object. `hasPermission` is the client gates' rule: the node when the server sent permission nodes (Turbo's `permission.nodes`), else `securityLevel >= level` when a level is named, else no |
+| `state.get()`, `state.subscribe(listener)`, `state.use(selector)`, `state.hasPermission(node, level?)` | The own user (`id`, `name`, `figure`, `gender`, `motto`, `securityLevel`, `isAmbassador`), their `club` (`level` 0/1/2, `days`, `periods`), `currencies` (`credits`, `points` by activity point type) and the `room` they are in (`id`, `name`, `ownRoomIndex`, `isOwner`, `controllerLevel`; `undefined` outside a room), read-only (`client-modules/clientModuleState.ts`). A part keeps its identity until a field in it changes, so `use(x => x.user)` in a component redraws only then; select a part or a value, never a new object. `hasPermission` is the client gates' rule: the node when the server sent permission nodes (Turbo's `permission.nodes`), else `securityLevel >= level` when a level is named, else no |
 | `events.on(name, handler)` | `room.entered` / `room.left` (`{ roomId }`, as the room session starts and ends), `room.avatar.added` / `removed` / `clicked` (`{ roomIndex, userId, kind, name, figure, isOwnUser }`, `kind` `user`, `pet`, `bot` or `rentable_bot`), `room.furni.added` / `removed` / `clicked` (`{ id, kind: 'floor' \| 'wall', type }`, `type` the furni class name) and `room.chat` (`{ roomIndex, speaker, text, kind: 'talk' \| 'shout' \| 'whisper', styleId }`), from when the handler is added (`clientModuleEvents.ts`), taken from the room store, the room's own object events (`RoomEngineObjectEvent` `ADDED` / `REMOVED` / `SELECTED`) and the bubbles the room shows. Nothing listens until a module does |
 | `contextMenu.add({ id, menu, label, icon?, when?, onClick })` | A button in a room menu, after the client's rows: `user` (another user's avatar menu), `ownUser` (the own avatar's) or `furni` (the furni infostand's button row). The button is a copy of one of the menu template's plain rows, added as the module's template patch and named `<key>:<id>` (the inspector and `templates.report` list it); it is hidden in the layout and shown while `when(target)` passes (asked each time the menu is drawn). `icon` (an image URL) is drawn at the row's right in the avatar menus, where Habbo's ducket row has its icon; the infostand's buttons have none. `onClick(target)` gets the avatar or furni, as the events name them. The avatar menus list them on their main page only |
 | `chatCommands.register({ name, aliases?, description, parameters?, run })` | A `:name` command run in the client. The chat input offers it with the client's own and the server's (`parameters`: `{ name, optional?, type? }`, `type` `word`, `number`, `user` - the room's users offered - or `rest`). A line it matches (its first word, any case, or an alias) is not said: `run({ args, text })` runs instead, and returning `false` sends the line on to the server as typed. The client's own commands (`:furni`, `:chooser`, the wired ones) run first, so a module cannot take them; a module's runs before a server command of the same name |
@@ -358,7 +358,7 @@ a hotel supplying its own entry notice can set it to `false` to omit the stock d
 The client asks for `client.messages` with the other Turbo extensions. The server answers with
 `TurboPluginMessagesMessage` (header 30010): per message its `name`, the `header` the server gave
 it (the same both ways) and its `schema`, after the capability answer and again whenever the set
-changes. `commands/client-modules/pluginMessages.ts` registers each header's parser and composer
+changes. `client-modules/pluginMessages.ts` registers each header's parser and composer
 as extension packets, so a header a module took with `packets.registerParser` stays its own (the
 message is skipped, with a warning).
 
