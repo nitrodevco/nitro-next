@@ -64,6 +64,10 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   (`clientExtensionReports`, `dataWindowCommands`), and `theme/` only reads through it
   (`useTemplate`, `TemplateWindow`). It has no barrel because `commands/` and it import each
   other: by path, neither loads the other's whole tree half-way round.
+- A module with state is split around the state: its lists in one module that only reads, sets and
+  notifies (`client-modules/templates/patches/templatePatchStore.ts`), what was noted while drawing
+  in another (`templatePatchRecords.ts`), and the parts importing those one way - no part imports
+  the entry (`templatePatches.ts`, which adds) except the patch files, which add through it.
 - nitro-theme's template code is one module per part, beside its two entry points
   (`packages/nitro-theme/src/template`). `templateLayout.ts` builds and lays out the windows, and
   each Flash window class is a file of `layout/` (`LayoutWindow`, `ListWindow`, `GridWindow`,

@@ -24,7 +24,7 @@ import {
 import { useEffect, useState } from 'react';
 
 import { preloadChatStyles } from '#base/chat';
-import { loadTemplatePatchFiles } from '#base/client-modules/templates/templatePatches';
+import { loadTemplatePatchFiles } from '#base/client-modules/templates/patches/templatePatchFiles';
 import { startThemeLive } from '#base/client-modules/theme/themeLive';
 import { loadDataWindows, rebootAfterGpuLoss } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

@@ -764,10 +764,13 @@ are read at the next load.
   and overrides merge by (`mergeTemplateBindings`) and post-layout hooks run in
   (`chainTemplateArranges`) - pure, tested in `packages/nitro-theme/test` with the purse's layout
   following an added button (`yarn workspace @nitrodevco/nitro-theme test`).
-- nitro-react `client-modules/templates/templatePatches.ts`: the patches, bindings and arranges
-  added,
-  `patchedTemplate` (cached per template, patch list and - for patches that read it - context),
-  `useTemplateExtensionBindings`, `useTemplateExtensionArrange`, `loadTemplatePatchFiles`.
+- nitro-react `client-modules/templates/templatePatches.ts` adds the patches, bindings and arranges
+  (`addTemplatePatch`, `addTemplateBinding`, `addTemplateArrange`); its parts are beside it in
+  `patches/`: the lists (`templatePatchStore.ts`), `patchedTemplate.ts` (cached per template, patch
+  list and - for patches that read it - context), `templateExtensionBindings.ts`
+  (`useTemplateExtensionBindings`, `useTemplateExtensionArrange`), `templatePatchFiles.ts`
+  (`loadTemplatePatchFiles`) and what is said of them (`templatePatchReports.ts`,
+  `templatePatchApplied.ts`).
 - `theme/useTemplate.ts` reads every template through `patchedTemplate` during render;
   `theme/TemplateWindow.tsx` passes the window's `context` and draws extension bindings under (or,
   overriding, over) the window's own.

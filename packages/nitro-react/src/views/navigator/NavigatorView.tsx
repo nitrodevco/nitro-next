@@ -34,7 +34,8 @@ import { IRoomInfo, ISearchResultList } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
 
-import { templateRootLook, useTemplatePatchList } from '#base/client-modules/templates/templatePatches';
+import { templateRootLook } from '#base/client-modules/templates/patches/patchedTemplate';
+import { useTemplatePatchList } from '#base/client-modules/templates/patches/templatePatchStore';
 import { addNavigatorSavedSearch, collapseNavigatorCategory, deleteNavigatorSavedSearch, expandNavigatorCategory, goBackNavigatorSearch, goToPrivateRoom, goToPromotedRoom, openClientLink, performNavigatorSearch, refreshNavigatorSearch, requestRoomGroupDetails, setNavigatorViewMode } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { NAVIGATOR_FILTER_TYPES, splitNavigatorFilter, useNavigatorActions, useNavigatorOpeningGeometry, useNavigatorStore } from '#base/context/navigator';

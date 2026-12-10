@@ -20,7 +20,7 @@ import { ASSET_OVERLAYS_KEY, notifyThemeArtChanged, setFontFaceOverrides, setTex
 import { useSyncExternalStore } from 'react';
 
 import { subscribePluginMessage } from '#base/client-modules/pluginMessages';
-import { loadTemplatePatchFiles } from '#base/client-modules/templates/templatePatches';
+import { loadTemplatePatchFiles } from '#base/client-modules/templates/patches/templatePatchFiles';
 import { loadDataWindows } from '#base/commands/client-modules/dataWindowCommands';
 import { reloadHotelTexts } from '#base/commands/system/localizationCommands';
 import { systemStore } from '#base/context/system';

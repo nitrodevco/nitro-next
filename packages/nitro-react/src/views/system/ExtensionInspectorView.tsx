@@ -3,7 +3,7 @@ import { useApplication } from '@pixi/react';
 import { useEffect, useState } from 'react';
 
 import { clientModuleLinkConflicts } from '#base/client-modules/clientModuleLinkRoutes';
-import { templatePatchList } from '#base/client-modules/templates/templatePatches';
+import { templatePatchList } from '#base/client-modules/templates/patches/templatePatchStore';
 import { useClientModulesStore } from '#base/context/client-modules';
 import { ClientGates, useClientGate } from '#base/context/user';
 import { useLatest } from '#base/theme';

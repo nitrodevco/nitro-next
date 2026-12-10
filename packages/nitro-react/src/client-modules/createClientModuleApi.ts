@@ -6,7 +6,8 @@
 import { IMessageDataWrapper, NitroLogger } from '@nitrodevco/nitro-api';
 import { ownedElementName } from '@nitrodevco/nitro-theme';
 
-import { addTemplateArrange, addTemplateBinding, addTemplatePatch, templatePatchReport } from '#base/client-modules/templates/templatePatches';
+import { templatePatchReport } from '#base/client-modules/templates/patches/templatePatchReports';
+import { addTemplateArrange, addTemplateBinding, addTemplatePatch } from '#base/client-modules/templates/templatePatches';
 import { quitRoom } from '#base/commands/navigator/navigatorCommands';
 import { createSecondaryRoom, keepRoomWhenLeft } from '#base/commands/room/secondaryRooms';
 import { openClientLink } from '#base/commands/system/clientLinkCommands';

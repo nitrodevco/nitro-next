@@ -3,7 +3,8 @@ import { noteTemplateId, Template, TemplateContext, TemplateLibrary, TemplatePat
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { dataWindowTemplate, subscribeDataWindows } from '#base/client-modules/templates/dataWindows';
-import { patchedTemplate, templatePatchList, useTemplatePatchList } from '#base/client-modules/templates/templatePatches';
+import { patchedTemplate } from '#base/client-modules/templates/patches/patchedTemplate';
+import { templatePatchList, useTemplatePatchList } from '#base/client-modules/templates/patches/templatePatchStore';
 import { assetOverlaysPending, loadTemplateBundle } from '#base/utils';
 
 /** The library every other one's templates draw shared bitmaps from, as `getAssetByName` falls back to it. */
