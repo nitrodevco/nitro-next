@@ -55,6 +55,32 @@ TURBO_BUILD_TOKEN=the hotel's build token
 - The page is loaded again at its own address. If that address carries a single-use `sso`
   ticket, the hosting site has to issue a new one on reload, as it does for any refresh.
 
+Setting this up step by step - the token, which of the three ways of publishing applies to a
+host, caching and `sso` tickets on reload, and a first rotation to try it - is in Turbo's
+`docs/packet-ids.md`, *Setting it up*. In short:
+
+1. Save a build token on the hotel's panel (Server → Packet ids) and put it, with the manifest's
+   address, in the build's environment or the root `.env` (the two keys above).
+2. If the host serves the build's output as soon as the build ends, that is all. If it publishes
+   later, add `TURBO_BUILD_REPORT=off` and make `yarn packets:activate` the last step of the deploy.
+3. Serve `index.html` uncached, so a reload gets the new build.
+4. Build once and look for `Packet ids of revision ..., from the hotel` in the output.
+
+### After updating to manifest ids
+
+Once, for a checkout or a hotel that predates the manifest:
+
+- **Local drift scripts** (`scripts/drift/packets.py` and others under the git-ignored `scripts/`)
+  that read ids from `IncomingHeader.ts` / `OutgoingHeader.ts` must read
+  `packages/nitro-packets/packet-manifest.json`: the two header files hold no numbers any more.
+- **Client modules** call `api.packets` with names, not headers. A module built against the old
+  signature registers nothing; rebuild it with the current `client-module-sdk`.
+- **The bug report and client errors plugins** on the server must register `bugreport.request`,
+  `bugreport.capture` and `clienterrors.report`; the client no longer has 21000, 21001 and 21100.
+- **`production.version`** in `nitro-config.json` is no longer what the server checks. Leave it as
+  the Habbo release the client follows; bug reports still carry it.
+- **Update client and server together**: Turbo's own packets moved to 19900-19912 in both manifests.
+
 `yarn dev:prebundle` pre-bundles `nitro-packets` outside the plugin, so it always has the
 committed ids; use plain `yarn dev` against a hotel that rotated.
 
