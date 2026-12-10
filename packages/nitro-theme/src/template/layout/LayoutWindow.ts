@@ -302,6 +302,11 @@ export class LayoutWindow {
 
                 this.relativeScale();
 
+                // The parent's change is followed once: a later resize of this window's own centres it
+                // again (`RESIZED`) without moving or stretching it by the same change a second time - an
+                // alert's button list, centred and moved down by its grown text, then losing its buttons.
+                if (this.parent) this.parentRect = this.parent.rect;
+
                 return;
             case 'CHILD_ADDED':
             case 'CHILD_RESIZED':
