@@ -100,6 +100,12 @@ export interface TemplateButtonLabel {
     height: number;
     textStyle: string;
     margins: { left: number; top: number; right: number; bottom: number };
+    /**
+     * The label's size before any caption: the label's `margins` run `TextLabelController.refresh` as
+     * the window layout is built, sizing it to an empty field and its margins. `undefined` while the
+     * text style's face has no metrics: the label is then made at the layout's size.
+     */
+    empty?: { width: number; height: number };
 }
 
 /** `WindowParam`'s layout bits. */
@@ -1503,7 +1509,9 @@ const TEMPLATE_CAPTION_BUTTON_TAGS: ReadonlySet<string> = new Set([ 'button', 'b
 /**
  * `ButtonController` (`button`, `button_thick`, and `SelectableButtonController`'s `button_group_*`): built
  * from its window layout - a `_BTN_TEXT` label centred in it, made at the layout's size and then
- * resized to its own rect - and always expanding to accommodate its children. Its caption goes to the
+ * resized to its own rect - and always expanding to accommodate its children. The label is sized to
+ * an empty field and its margins as it is built (`TemplateButtonLabel.empty`), before the button
+ * takes its own rect. Its caption goes to the
  * label, which takes its text's size (`TextLabelController.refresh`); on the label's `WE_CHILD_RESIZED`
  * the button sets `width = 0` - its `width_min` holding it, its resize alignment keeping the edge it
  * names - and then expands round the label. A button is as wide as its caption, never under its
@@ -1533,7 +1541,11 @@ class ButtonWindow extends LayoutWindow {
             this.addChild(container);
         }
 
-        this._label = new LayoutWindow(undefined, { x: 0, y: 0, width: skin.width, height: skin.height }, (P.hCenter | P.vCenter | P.parentGraphics) >>> 0);
+        // Already its empty size as it is added, so a button made smaller than its window layout
+        // (25 high where the layout is 28) keeps its own size round a label that fits in it.
+        const label = skin.empty ?? { width: skin.width, height: skin.height };
+
+        this._label = new LayoutWindow(undefined, { x: 0, y: 0, width: label.width, height: label.height }, (P.hCenter | P.vCenter | P.parentGraphics) >>> 0);
         this._label.skinPart = true;
         this.addChild(this._label);
 

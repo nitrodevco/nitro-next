@@ -144,3 +144,19 @@ export const measureTemplateText = (element: TemplateElement, text: string, wrap
 
     return size;
 };
+
+/**
+ * The field size of `element`'s style with no text (`TextField.autoSize` on an empty field): its two
+ * gutters wide, and one line - ascent and descent - with the gutter above and below it, floored as
+ * `TextController` floors it into the window. `undefined` while the style's face has no metrics.
+ */
+export const measureEmptyTemplateText = (element: TemplateElement): { width: number; height: number } | undefined => {
+    const fontSize = templateFontSize(element);
+    const { fontFamily, flash } = templateTextFormat(element);
+    const format = resolveFlashTextFormat({ style: HABBO_TEXT_STYLES[templateTextStyle(element)], field: flash, face: flashFaceOverride(fontFamily), fontSize });
+    const metrics = FlashTextRenderer.metrics(format);
+
+    if (!metrics) return undefined;
+
+    return { width: FLASH_TEXT_GUTTER * 2, height: Math.floor(metrics.ascent + metrics.descent + (FLASH_TEXT_GUTTER * 2)) };
+};

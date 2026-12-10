@@ -609,6 +609,30 @@ await test('a button without its window layout keeps its layout rect', () => {
     assert.deepEqual(layoutTemplate([ button ], { ...buttonInput(10), buttonLabelOf: undefined }).get(button), { x: 10, y: 5, width: 151, height: 22 });
 });
 
+/**
+ * `illumina_light_button_plain` (style 102): a 28 x 28 layout whose `_BTN_TEXT` has 13 / 3 / 13 / 3
+ * margins; a 17 high line, so the label is 23 high with or without a caption.
+ */
+const plainButtonInput = empty => ({
+    ...input(undefined),
+    captionOf: element => element.caption ?? '',
+    measure: (element, text) => (element.tag === 'label' ? { width: text.length * 7, height: 17 } : undefined),
+    buttonLabelOf: () => ({ width: 28, height: 28, textStyle: 'il_button', margins: { left: 13, top: 3, right: 13, bottom: 3 }, empty }),
+});
+
+await test('a button laid out lower than its window layout keeps its height round a label made at its empty size', () => {
+    // `new_moderation_tool`'s `main_view`: five 25 high buttons, 7 apart in a 154 high list.
+    const buttons = [ 0, 1, 2, 3, 4 ].map(index => element('button', [ 0, index * 32, 214, 25 ], { name: `button${index}`, caption: 'Send warning', limits: [ 214, null, null, null ] }));
+    const list = element('itemlist_vertical', [ 11, 7, 215, 154 ], { vars: { spacing: 7 }, children: buttons });
+    const rects = layoutTemplate([ list ], plainButtonInput({ width: 30, height: 23 }));
+
+    // `TextLabelController.refresh` on the label's `margins` made it 4 + 26 by 17 + 6 before the
+    // button took its 25: centred in it, the label fits, and the last button ends at the list's 153.
+    assert.deepEqual(buttons.map(button => [ rects.get(button).y, rects.get(button).height ]), [ [ 0, 25 ], [ 32, 25 ], [ 64, 25 ], [ 96, 25 ], [ 128, 25 ] ]);
+    // Made at the layout's 28 x 28 instead, the label stuck out of a 25 high button, which grew round it.
+    assert.equal(layoutTemplate([ list ], plainButtonInput(undefined)).get(buttons[0]).height, 28);
+});
+
 await test('a bitmap that fits its contents takes its bitmap\'s size times its zoom, once the bitmap is loaded', () => {
     const fitted = element('static_bitmap', [ 5, 5, 100, 100 ], { vars: { fit_size_to_contents: true, zoom_x: -2 } });
     const unfitted = element('static_bitmap', [ 5, 5, 100, 100 ]);

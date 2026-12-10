@@ -54,7 +54,7 @@ import { ImageProps, ThemeImage } from '../ThemeImage';
 import { ThemeText } from '../ThemeText';
 import { ButtonVariant, FLASH_INVERT_COLOR, FlashBitmapVars, flashBlendMode, FrameOverride, FrameSize, isFramelessVariant, ThemeVariant, themeVariantOf, toCssHexColor, useFrameOverride, WindowPlacedContext } from '../utils';
 import { localizeCaption } from './localizeCaption';
-import { isMarkupTemplateText, knownTemplateTextStyle, measureTemplateText, templateFontSize, templateTextFormat, templateTextStyle, templateWrapWidth } from './measureTemplateText';
+import { isMarkupTemplateText, knownTemplateTextStyle, measureEmptyTemplateText, measureTemplateText, templateFontSize, templateTextFormat, templateTextStyle, templateWrapWidth } from './measureTemplateText';
 import { resolveTemplateNames, TemplateBinding, TemplateBindings, TemplateBindingStore, TemplateExpander, TemplateItemBindings, TemplateWindows } from './templateBindings';
 import { Template, TemplateElement, templateSkinKey, TemplateValue } from './templateData';
 import { layoutTemplate, LayoutWindow, linkTemplateScrollbars, TEMPLATE_LISTS, TEMPLATE_SCROLLBAR_TAGS, TemplateArrange, TemplateButtonLabel, TemplateRect, TemplateScroll, templateTextMargins, templateUsesParentGraphics } from './templateLayout';
@@ -778,17 +778,13 @@ const skinPartRect = (part: TemplateElement, skin: Template, rect: TemplateRect)
 const FILL: BoxLayout = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' };
 
 /**
- * `FILL` for a window whose layout caps its size (`width_max` / `height_max`): the window model has
- * held its rect under the cap, so the skin's own minimum size - a style 102 button's 28px - gives
- * way to it (`messenger`'s `report_button`, `height_max` 20).
+ * `FILL` for a caption-sized button: the rect the window model gives it, over its variant's size. That
+ * size is the skin's window layout - a style 102 button's 28 x 28 - which Flash gives only a window
+ * made without a rect; it draws a skin at its window's size, as a 25 high button in a list of them
+ * (`new_moderation_tool`'s `main_view`) or one its layout caps (`messenger`'s `report_button`,
+ * `height_max` 20).
  */
-const limitedFill = (element: TemplateElement): BoxLayout => {
-    const [ , maxWidth, , maxHeight ] = element.limits ?? [ null, null, null, null ];
-
-    if ((maxWidth === null) && (maxHeight === null)) return FILL;
-
-    return { ...FILL, ...((maxWidth !== null) && { minWidth: 0 }), ...((maxHeight !== null) && { minHeight: 0 }) };
-};
+const BUTTON_FILL: BoxLayout = { ...FILL, minWidth: 0, minHeight: 0 };
 
 const textOf = (element: TemplateElement, rect: TemplateRect, context: Context, binding: TemplateBinding | undefined): ReactNode => {
     const label = element.tag === 'label';
@@ -1113,7 +1109,7 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 disabled={binding?.disabled}
                 pressed={binding?.pressed}
                 onPointerTap={binding?.onPointerTap}
-                layout={limitedFill(element)}
+                layout={BUTTON_FILL}
             >
                 {text}
             </Button>
@@ -1127,7 +1123,7 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 tooltipDelay={binding?.tooltipDelay}
                 disabled={binding?.disabled}
                 onPointerTap={binding?.onPointerTap}
-                layout={FILL}
+                layout={BUTTON_FILL}
             >
                 {text}
             </ButtonThick>
@@ -1140,7 +1136,7 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 tooltip={tooltipOf(element, context, binding)}
                 tooltipDelay={binding?.tooltipDelay}
                 onPointerTap={binding?.onPointerTap}
-                layout={FILL}
+                layout={BUTTON_FILL}
             >
                 {text}
             </ButtonGroupLeft>
@@ -1153,7 +1149,7 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 tooltip={tooltipOf(element, context, binding)}
                 tooltipDelay={binding?.tooltipDelay}
                 onPointerTap={binding?.onPointerTap}
-                layout={FILL}
+                layout={BUTTON_FILL}
             >
                 {text}
             </ButtonGroupCenter>
@@ -1166,7 +1162,7 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Contex
                 tooltip={tooltipOf(element, context, binding)}
                 tooltipDelay={binding?.tooltipDelay}
                 onPointerTap={binding?.onPointerTap}
-                layout={FILL}
+                layout={BUTTON_FILL}
             >
                 {text}
             </ButtonGroupRight>
@@ -2160,12 +2156,17 @@ const buttonLabelOf = (element: TemplateElement): TemplateButtonLabel | undefine
     if (!variant?.textStyle || !layout || typeof layout !== 'object') return undefined;
 
     const size = (value: unknown) => (typeof value === 'number' ? value : 0);
+    const textStyle = ((element.tag !== 'tab_button') ? knownTemplateTextStyle(element.vars.text_style) : undefined) ?? variant.textStyle;
+    const margins = { left: size(layout.paddingLeft), top: size(layout.paddingTop), right: size(layout.paddingRight), bottom: size(layout.paddingBottom) };
+    // The label `ButtonWindow.setCaption` measures its caption as, with no caption yet.
+    const field = measureEmptyTemplateText({ tag: 'label', x: 0, y: 0, width: 0, height: 0, vars: { text_style: textStyle }, children: [], style: element.style });
 
     return {
         width: size(layout.minWidth),
         height: size(layout.minHeight),
-        textStyle: ((element.tag !== 'tab_button') ? knownTemplateTextStyle(element.vars.text_style) : undefined) ?? variant.textStyle,
-        margins: { left: size(layout.paddingLeft), top: size(layout.paddingTop), right: size(layout.paddingRight), bottom: size(layout.paddingBottom) },
+        textStyle,
+        margins,
+        empty: field && { width: field.width + margins.left + margins.right, height: field.height + margins.top + margins.bottom },
     };
 };
 
