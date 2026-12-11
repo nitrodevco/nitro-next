@@ -14,7 +14,8 @@ As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revisio
 (2026-12-10): the tool prints the same packets, and the hotel view, mystery box and resolution
 handlers below read as described. The recycler's three requests and three answers were closed
 in Turbo on 2026-12-11, and self donation's request and answer after them; they are taken out
-of the tables below, and the tool now prints 9 and 37. Update the list when a gap is closed on either side.
+of the tables below, as is `UserPurchasableChatStyleChanged` (sent when staff give or take a
+style); the tool now prints 9 and 36. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -72,7 +73,6 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 | Game centre | `Game2GameLongData`, `Game2InArenaQueue`, `Game2UserBlocked` | never sent |
 | Quests | `CitizenshipVipOfferPromoEnabled` | never sent |
 | User and account | `InClientLink` (its serializer writes nothing), `EmailStatusResult` | never sent |
-| Chat styles | `UserPurchasableChatStyleChanged` | no serializer |
 | Messenger | `MiniMailNew`, `MiniMailUnreadCount` | never sent |
 | Notifications | `RoomMessageNotification`, `ElementPointer` (the hint arrow), `EpicPopup` | never sent |
 | NFT collectibles | `CollectibleMintableItemResult`, `NftBonusItemClaimResult`, `NftRewardItemClaimResult`, `NftTransferAssetsResult` | never sent |
