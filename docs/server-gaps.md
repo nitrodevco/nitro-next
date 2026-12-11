@@ -12,7 +12,8 @@ can be in both, the server's half here and the client's there.
 As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revision20260909`:
 15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `3d7e16e`
 (2026-12-10): the tool prints the same packets, and the hotel view, mystery box and resolution
-handlers below read as described. Update the list when a gap is closed on either side.
+handlers below read as described. The recycler's three requests and three answers were closed
+in Turbo on 2026-12-11 and are taken out of the tables below; the tool now prints 10 and 38. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -42,7 +43,6 @@ Every one of these has a header in Turbo but no parser registered for it.
 
 | Area | Packets | Client |
 |---|---|---|
-| Recycler | `GetRecyclerStatus`, `GetRecyclerPrizes`, `RecycleItems` | `commands/catalog/catalogRecyclerCommands.ts` |
 | Game tokens | `GetSnowWarGameTokensOffer`, `PurchaseSnowWarGameTokensOffer` | `commands/game-tokens/gameTokensCommands.ts`, `commands/game-center/gameCenterCommands.ts` |
 | NFT collectibles | `ClaimNftClaims`, `NftStorePurchase`, `RedeemNftLootBox`, `ProgressTreasureHunt` | `commands/collectibles/collectiblesRewardClaimsCommands.ts`, `collectiblesPurchaseCommands.ts`, `collectiblesCommands.ts`, `commands/wired/wiredCommands.ts`, `useRoomFurnitureActionHandler` |
 | NFT trading | `GetNftTradeInventory`, `AddNftToTrade`, `RemoveNftFromTrade` | `commands/inventory/inventoryTradingCommands.ts` |
@@ -67,7 +67,6 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 | Room: bots | `BotSkillListUpdate` | never sent |
 | Navigator | `ShowEnforceRoomCategoryDialog` | never sent |
 | Catalogue | `FurniRentOrBuyoutOffer` | never sent |
-| Recycler | `RecyclerStatus`, `RecyclerPrizes`, `RecyclerFinished` | no serializer |
 | Offer centre | `OfferRewardDelivered` | never sent |
 | Game tokens | `SnowWarGameTokens` | never sent |
 | Game centre | `Game2GameLongData`, `Game2InArenaQueue`, `Game2UserBlocked` | never sent |
@@ -97,6 +96,10 @@ are found.
 - **Mystery box keys.** `MysteryBoxKeys` is sent once at login with no box or key colour, so
   the tracker (`mysterybox.tracker.active`) never shows one, and Turbo has no mystery box furni
   to open.
+- **The recycler's prize.** Turbo answers the recycler and puts the prize straight into the
+  inventory. It does not wrap it in an ecotron box, so `FurnitureEcotronBoxWidget` is never
+  opened by a recycle. Turbo's `Turbo:Catalog:Recycler:NumberOfSlots` and `DucketCost` must equal
+  the client's `recycler.number_of_slots` and `recycler.ducket_cost` (8 and 10 in both).
 - **Friend bar notifications.** Turbo sends `FriendNotification`'s room event, achievement and
   quest types, but not the game ones (3 and 4), as it has no games.
 - **Post-it pads bought before Turbo kept a sheet count.** Their stuff data is empty, which Turbo
