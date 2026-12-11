@@ -95,8 +95,9 @@ something, Turbo offers opt-in extensions: after the user object the client send
 are in the manifest like any other (19900-19912 in the stock one); another server ignores the unknown packet and
 never answers. A hotel whose server objects to unknown packets sets `turbo.extensions.disabled`
 and the client never asks. An extension's packets are taken only once the server has accepted it,
-so a server using the same headers for something else cannot feed them in. Turbo's
-`docs/client-capabilities.md` owns the wire format.
+so a server using the same headers for something else cannot feed them in. The request ends with
+the build's name (`clientBuild()`, the commit), which Turbo's `:about` shows beside its own.
+Turbo's `docs/client-capabilities.md` owns the wire format.
 
 `chat.commands.v2` gives the chat input Turbo's command tree and its suggestions
 (`TurboCommandTreeMessage`, `TurboCommandSuggestComposer`,
