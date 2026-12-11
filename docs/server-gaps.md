@@ -13,7 +13,8 @@ As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revisio
 15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `3d7e16e`
 (2026-12-10): the tool prints the same packets, and the hotel view, mystery box and resolution
 handlers below read as described. The recycler's three requests and three answers were closed
-in Turbo on 2026-12-11 and are taken out of the tables below; the tool now prints 10 and 38. Update the list when a gap is closed on either side.
+in Turbo on 2026-12-11, and self donation's request and answer after them; they are taken out
+of the tables below, and the tool now prints 9 and 37. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -46,7 +47,6 @@ Every one of these has a header in Turbo but no parser registered for it.
 | Game tokens | `GetSnowWarGameTokensOffer`, `PurchaseSnowWarGameTokensOffer` | `commands/game-tokens/gameTokensCommands.ts`, `commands/game-center/gameCenterCommands.ts` |
 | NFT collectibles | `ClaimNftClaims`, `NftStorePurchase`, `RedeemNftLootBox`, `ProgressTreasureHunt` | `commands/collectibles/collectiblesRewardClaimsCommands.ts`, `collectiblesPurchaseCommands.ts`, `collectiblesCommands.ts`, `commands/wired/wiredCommands.ts`, `useRoomFurnitureActionHandler` |
 | NFT trading | `GetNftTradeInventory`, `AddNftToTrade`, `RemoveNftFromTrade` | `commands/inventory/inventoryTradingCommands.ts` |
-| Wired trading | `SelfDonateItem` | `commands/wired-trading/wiredTradingCommands.ts` |
 
 `RedeemNftLootBox` is `UnknownOutgoing_41H` in Turbo's headers: Turbo knows the id but not the
 packet.
@@ -78,7 +78,6 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 | NFT collectibles | `CollectibleMintableItemResult`, `NftBonusItemClaimResult`, `NftRewardItemClaimResult`, `NftTransferAssetsResult` | never sent |
 | NFT collectibles | `NftClaimResult`, `NftStorePurchase`, `RedeemNftLootBoxState`, `RedeemNftLootBoxResult` | no serializer |
 | Trading | `TradeSilverSet`, `TradeSilverFee`, `TradingOtherNotAllowed` (never sent), `TradeNftAssets`, `TradeNftAssetInventory` (no serializer) | |
-| Wired trading | `SelfDonationResult` | no serializer |
 
 ## Known behaviour gaps
 
@@ -100,6 +99,9 @@ are found.
   inventory. It does not wrap it in an ecotron box, so `FurnitureEcotronBoxWidget` is never
   opened by a recycle. Turbo's `Turbo:Catalog:Recycler:NumberOfSlots` and `DucketCost` must equal
   the client's `recycler.number_of_slots` and `recycler.ducket_cost` (8 and 10 in both).
+- **Self donation.** Turbo answers it for a player holding `command.giveitem`, up to its
+  `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
+  allowed. The window still opens only on Habbo's sandbox `environment.id`s.
 - **Friend bar notifications.** Turbo sends `FriendNotification`'s room event, achievement and
   quest types, but not the game ones (3 and 4), as it has no games.
 - **Post-it pads bought before Turbo kept a sheet count.** Their stuff data is empty, which Turbo

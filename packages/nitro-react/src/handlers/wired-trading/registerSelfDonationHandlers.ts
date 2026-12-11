@@ -2,7 +2,7 @@
  * The sandbox self donation tool's answer - Flash `roomevents/misc/SelfDonationTool.onSelfDonationResult`:
  * an alert saying whether the furni was handed over.
  *
- * The reference server (turbo-cloud) does not implement self donation; this follows Flash.
+ * Turbo answers it for a player who may `:giveitem`, and not allowed for anyone else.
  */
 import { SelfDonationResultCode, SelfDonationResultMessage } from '@nitrodevco/nitro-packets';
 
