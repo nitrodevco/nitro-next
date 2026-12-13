@@ -1,5 +1,5 @@
 import { FederatedPointerEvent, Rectangle, Sprite as PixiSprite, Texture } from 'pixi.js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
 import { BoxLayout } from '../Box';
 import { useLayoutSize } from '../hooks/useLayoutEvent';
@@ -79,6 +79,16 @@ export const FlashText = ({ rendered, layout, visible, alpha, x, y, clipWidth: o
     }, [ rendered, clipWidth, clipHeight, clipAlign ]);
 
     useEffect(() => () => destroyOwnedTexture(texture), [ texture ]);
+
+    /*
+     * `@pixi/layout` places a sprite in its box (`objectPosition`) only when Yoga hands the box a new
+     * layout, and a box the caller sized stays as it is when the text in it changes: a right-aligned
+     * or centred field kept the offset of the bitmap it showed before (a table cell reused for
+     * another value). The library does this itself for a Pixi text's `text`, not for a texture.
+     */
+    useLayoutEffect(() => {
+        node?.layout?.forceUpdate();
+    }, [ node, texture ]);
 
     const stretchAxes = insetStretchAxes(layout);
     const linked = !!onLink && !!rendered.links?.length;
