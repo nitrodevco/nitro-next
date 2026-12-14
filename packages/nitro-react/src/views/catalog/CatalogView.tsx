@@ -85,6 +85,7 @@ export const CatalogView = () => {
     const isBusy = useCatalogStore(x => x.isBusy);
     const activePage = useCatalogStore(x => x.activePage);
     const searchResult = useCatalogStore(x => x.searchResult);
+    const searchParameters = useCatalogStore(x => x.searchParameters);
     const builderIsMember = useCatalogStore(x => x.builderIsMember);
     const builderIsInGrace = useCatalogStore(x => x.builderIsInGrace);
     const builderStatusSecondsLeft = useCatalogStore(x => x.builderStatusSecondsLeft);
@@ -130,12 +131,20 @@ export const CatalogView = () => {
     // The header (`LocalizationCatalogWidget.initLocalizables`, `refreshBuilderStatus`).
     const activeNode = activeNodes.find(x => x.pageId === activePage?.pageId);
     const headerImage = getCatalogPageImage(activePage, CATALOG_HEADER_IMAGE) ?? 'catalog_header_roombuilder';
-    const headerIcon = activePage?.isBuilderPage ? '193' : (activeNode?.icon.toString() ?? '1');
+    // The icon is set only for a page of the index: the search page leaves the one of the page before it.
+    const headerNode = (activePage?.mode === CatalogPage.MODE_SEARCH) ? activeNodes[activeNodes.length - 1] : activeNode;
+    const headerIcon = activePage?.isBuilderPage ? '193' : (headerNode?.icon.toString() ?? '1');
     const builderStatus = t(`builder.header.status.${builderIsMember ? 'member' : (builderIsInGrace ? 'grace' : 'trial')}`);
     const builderDuration = (builderIsMember || builderIsInGrace) ? GetFriendlyTime(t, builderStatusSecondsLeft) : builderStatus;
 
     /** `CatalogNavigator.getItemTemplate`: a top item at depth 1 (to 2 with the deep hierarchy), a sub item below. */
-    const isTopItem = (node: ICatalogNode) => (isDeepHierarchy ? (node.depth <= 2) : (node.depth === 1));
+    const isTopItem = (depth: number) => (isDeepHierarchy ? (depth <= 2) : (depth === 1));
+
+    /**
+     * `performSearch`'s `deactivateCurrentNode`: no row of the search is active until a node is
+     * activated again, and `activateNode` gives the active look to its target only.
+     */
+    const searchActiveNode = (searchResult && (activeNodes !== searchResult.deactivatedNodes)) ? activeNodes[activeNodes.length - 1] : undefined;
 
     /** A row's height: its template's (21 in Habbo's layouts), so a theme's taller rows (a patch's `height`) are not cut. */
     const topRowHeight = findTemplateChild(windowTemplate.elements, `${mode}_topitem_template`)?.height ?? 0;
@@ -143,15 +152,18 @@ export const CatalogView = () => {
 
     /** An open branch's child list: as tall as its rows and their own open lists (`updateChildListHeight` adds up each item's height). */
     const childListHeight = (node: ICatalogNode): number => node.children.reduce((height, child) => (child.visible
-        ? height + (isTopItem(child) ? topRowHeight : subRowHeight) + ((openNodes.includes(child) && child.children.length) ? childListHeight(child) : 0)
+        ? height + (isTopItem(child.depth) ? topRowHeight : subRowHeight) + ((openNodes.includes(child) && child.children.length) ? childListHeight(child) : 0)
         : height), 0);
 
-    /** `CatalogNodeRenderable.createWindow` and its looks: a row of the navigation list, and an open branch's list after it. */
-    const nodeItems = (node: ICatalogNode, key: string, inSearch: boolean): TemplateItem[] => {
-        const top = isTopItem(node);
-        const look = activeNodes.includes(node) || (hoveredNode === node);
+    /**
+     * `CatalogNodeRenderable.createWindow` and its looks: a row of the navigation list at `depth` -
+     * the node's own, or in the search its list's (`addSearchResultToList`) - and an open branch's
+     * list after it.
+     */
+    const nodeItems = (node: ICatalogNode, depth: number, key: string, inSearch: boolean): TemplateItem[] => {
+        const top = isTopItem(depth);
+        const look = (inSearch ? (node === searchActiveNode) : activeNodes.includes(node)) || (hoveredNode === node);
         const open = !inSearch && openNodes.includes(node) && (node.children.length > 0);
-        const depth = node.depth;
         const row: TemplateItem = {
             key,
             from: `${mode}_${top ? 'topitem' : 'subitem'}_template`,
@@ -193,11 +205,11 @@ export const CatalogView = () => {
         ];
     };
 
-    const childItems = (node: ICatalogNode, key: string) => node.children.flatMap((child, index) => (child.visible ? nodeItems(child, `${key}/${index}:${child.pageName}`, false) : []));
+    const childItems = (node: ICatalogNode, key: string) => node.children.flatMap((child, index) => (child.visible ? nodeItems(child, child.depth, `${key}/${index}:${child.pageName}`, false) : []));
 
     // `CatalogNavigator.showNodeContent` for the selected tab (the first category without tabs), or `addSearchNodesToList`.
     const navigationItems = searchResult
-        ? searchResult.nodes.flatMap((node, index) => nodeItems(node, `search/${index}:${node.pageName}`, true))
+        ? searchResult.nodes.flatMap(({ node, depth }, index) => nodeItems(node, depth, `search/${index}:${node.pageName}`, true))
         : (activeNodes[0] ? childItems(activeNodes[0], 'nodes') : []);
 
     const tabs = rootNode?.children.filter(x => x.visible) ?? [];
@@ -291,6 +303,7 @@ export const CatalogView = () => {
             height={isBuilder ? windowTemplate.height + BUILDERS_CLUB_EXTRA_HEIGHT : undefined}
             bindings={bindings}
             arrange={arrange}
+            parameters={searchParameters && { 'catalog.search.results': searchParameters }}
         />
     );
 };

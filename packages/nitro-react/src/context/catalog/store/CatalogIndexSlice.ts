@@ -3,7 +3,8 @@
  * `CatalogIndexMessage` builds, the offer -> nodes map, the open path and the unfolded folders),
  * the page a link asked for before the index arrived (`RequestedPage`), and the search that
  * replaces the navigation list while it is on (`HabboCatalog.performSearch`): its text, which
- * Flash's window keeps while it is hidden, its result, and the furni names it was made with.
+ * Flash's window keeps while it is hidden, its result, the parameters its header text reads, and
+ * the furni names it was made with.
  */
 import { CatalogRequestedPageUtilities, ICatalogNode, ICatalogRequestedPage, ICatalogSearchResult, IFurnitureData } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -21,6 +22,12 @@ type State = {
     openNodes: ICatalogNode[];
     requestedPage: ICatalogRequestedPage;
     searchResult: ICatalogSearchResult | undefined;
+    /**
+     * `performSearch`'s `registerParameter("catalog.search.results", "count" | "needle", ...)`: the
+     * last search's offer count and text. Flash keeps them on the `Localization`, so they outlast the
+     * search; the search page's header text (`${catalog.search.results}`) reads them.
+     */
+    searchParameters: { count: string; needle: string } | undefined;
     /** `search.input`'s text: the window is hidden, not taken down, so it lasts until cleared. */
     searchText: string;
     /**
@@ -43,6 +50,7 @@ type Actions = {
     setOpenNodes: (openNodes: ICatalogNode[]) => void;
     setRequestedPage: (requestedPage: ICatalogRequestedPage) => void;
     setSearchResult: (searchResult: ICatalogSearchResult | undefined) => void;
+    setSearchParameters: (searchParameters: State['searchParameters']) => void;
     setSearchText: (searchText: string) => void;
     setSearchedFurniture: (searchedFurniture: State['searchedFurniture']) => void;
     setNewAdditionsAvailable: (newAdditionsAvailable: boolean) => void;
@@ -55,6 +63,7 @@ export const CatalogIndexSliceInitialState: State = {
     openNodes: [],
     requestedPage: CatalogRequestedPageUtilities.getEmpty(),
     searchResult: undefined,
+    searchParameters: undefined,
     searchText: '',
     searchedFurniture: undefined,
     newAdditionsAvailable: false,
@@ -70,6 +79,7 @@ export const createCatalogIndexSlice: StateCreator<CatalogIndexSlice, [], [], Ca
     setOpenNodes: openNodes => set({ openNodes }),
     setRequestedPage: requestedPage => set({ requestedPage }),
     setSearchResult: searchResult => set({ searchResult }),
+    setSearchParameters: searchParameters => set({ searchParameters }),
     setSearchText: searchText => set({ searchText }),
     setSearchedFurniture: searchedFurniture => set({ searchedFurniture }),
     setNewAdditionsAvailable: newAdditionsAvailable => set({ newAdditionsAvailable }),

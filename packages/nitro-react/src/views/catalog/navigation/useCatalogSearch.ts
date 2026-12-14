@@ -16,7 +16,7 @@
  * store's `searchText`), and a search page whose names changed meanwhile is searched again as the
  * catalogue shows (`CatalogWindowState.ensureSearchEntries`); reopening otherwise searches nothing.
  */
-import { CatalogTypeEnum, ICatalogNode, IFurnitureData, IPurchasableOffer } from '@nitrodevco/nitro-api';
+import { CatalogTypeEnum, ICatalogNode, ICatalogPageLocalization, ICatalogSearchNode, IFurnitureData, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { useEffect, useRef } from 'react';
 
 import { showCatalogPage } from '#base/commands';
@@ -27,6 +27,15 @@ import { getOfferProduct, isPrivateMarketplacePageId, isTurkishName, searchLower
 
 /** `performSearch` stops at this many offers. */
 const MAX_SEARCH_RESULTS = 400;
+
+/**
+ * `CatalogViewer.showSearchResults`: the page's images - the header's and `ctlg_teaserimg_1`'s - and
+ * its header text, which reads the parameters `performSearch` registers (`searchParameters`).
+ */
+const SEARCH_PAGE_LOCALIZATION: ICatalogPageLocalization = {
+    imageDatas: [ 'catalog_header_roombuilder', 'credits_v3_teaser' ],
+    textDatas: [ '${catalog.search.results}' ],
+};
 
 /** Build 116's `CatalogNavigator.pageId`: a visible page of the server's, or a private marketplace page. */
 const isSearchPage = (node: ICatalogNode) => node.visible && ((node.pageId > 0) || isPrivateMarketplacePageId(node.pageId));
@@ -75,12 +84,19 @@ const markSearchNodes = (search: string, furniLines: string[], matchedPageIds: S
     return childMatched;
 };
 
-/** `CatalogNavigator.addSearchNodesToList`: the marked pages in tree order. */
-const addSearchNodesToList = (node: ICatalogNode, marked: Set<ICatalogNode>, nodes: ICatalogNode[]) => {
+/**
+ * `CatalogNavigator.addSearchNodesToList`: the marked pages in tree order, each a level below the
+ * nearest marked page above it - a tab at 2 - so a page whose parents are not results moves up to
+ * their level. `addSearchResultToList` draws the row at that depth, not the node's own.
+ */
+const addSearchNodesToList = (node: ICatalogNode, marked: Set<ICatalogNode>, depth: number, rows: ICatalogSearchNode[]) => {
     for (const child of node.children) {
-        if (child.visible && marked.has(child)) nodes.push(child);
-
-        addSearchNodesToList(child, marked, nodes);
+        if (child.visible && marked.has(child)) {
+            rows.push({ node: child, depth: depth + 1 });
+            addSearchNodesToList(child, marked, depth + 1, rows);
+        } else {
+            addSearchNodesToList(child, marked, depth, rows);
+        }
     }
 };
 
@@ -138,7 +154,7 @@ export const useCatalogSearch = () => {
     const catalogType = useCatalogType();
     const rootNode = useCatalogRootNode();
     const offersToNodes = useCatalogStore(x => x.offersToNodes);
-    const { setSearchResult, setSearchText: setSearchValue, setSearchedFurniture } = useCatalogActions();
+    const { setSearchResult, setSearchParameters, setSearchText: setSearchValue, setSearchedFurniture } = useCatalogActions();
     // The text the catalogue shows with: its results are already up, so the first run waits for a change.
     const restoredSearch = useRef(searchValue.length > 0);
     const store = useCatalogStoreApi();
@@ -208,21 +224,23 @@ export const useCatalogSearch = () => {
         }
 
         const marked = new Set<ICatalogNode>();
-        const nodes: ICatalogNode[] = [];
+        const nodes: ICatalogSearchNode[] = [];
 
         markSearchNodes(search, foundFurniLines, matchedPageIds, rootNode, marked, true);
-        addSearchNodesToList(rootNode, marked, nodes);
+        addSearchNodesToList(rootNode, marked, 1, nodes);
 
+        setSearchParameters({ count: purchasableOffers.length.toString(), needle: searchText });
         setSearchResult({
             searchValue: search,
             offers: purchasableOffers,
             nodes,
+            deactivatedNodes: store.getState().activeNodes,
         });
         setSearchedFurniture({ floorItems, wallItems });
 
         const keptOfferId = keepSelection ? getKeptOfferId(store.getState().activePage, purchasableOffers) : -1;
 
-        showCatalogPage(store, -1, 'default_3x3', { imageDatas: [], textDatas: [] }, purchasableOffers, keptOfferId, false, CatalogPage.MODE_SEARCH);
+        showCatalogPage(store, -1, 'default_3x3', SEARCH_PAGE_LOCALIZATION, purchasableOffers, keptOfferId, false, CatalogPage.MODE_SEARCH);
     };
 
     useEffect(() => {
