@@ -28,6 +28,7 @@ import { loadTemplatePatchFiles } from '#base/client-modules/templates/patches/t
 import { startThemeLive } from '#base/client-modules/theme/themeLive';
 import { loadDataWindows, rebootAfterGpuLoss } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
+import { registerAlertDialogHandlers } from '#base/handlers';
 import { ModalLayer, PixiApplicationRoot, preloadFlashFonts, preloadThemeAssets, setFontFaceOverrides, setTextStyleOverrides, WindowLayer } from '#base/theme';
 import { loadTextFonts, TEXT_FONTS_KEY } from '#base/theme/textFonts';
 import { isPreviewHost, loadAssetBundle, preloadAssetBundles, unloadAssetBundle } from '#base/utils';
@@ -78,8 +79,16 @@ export const NitroView = ({ dataLoaded, dataTotal }: NitroViewProps) => {
     const [ loadingLook, setLoadingLook ] = useState<LoadingScreenStyle | undefined>(undefined);
     const [ error, setError ] = useState<string | undefined>(undefined);
     const [ hasShownClient, setHasShownClient ] = useState(false);
-    const { isAuthenticated, isDisconnected, connect } = useWebSocketContext();
+    const socket = useWebSocketContext();
+    const { isAuthenticated, isDisconnected, connect } = socket;
     const isDataReady = dataLoaded === dataTotal;
+
+    // Before the connection: a login the server turns down is told why before there is a client (`registerAlertDialogHandlers`).
+    useEffect(() => {
+        if (!isEngineReady) return;
+
+        return registerAlertDialogHandlers(socket);
+    }, [ isEngineReady ]);
 
     useEffect(() => {
         if (!isEngineReady || !isDataReady || isPreviewHost()) return;

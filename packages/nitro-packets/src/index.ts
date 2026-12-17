@@ -406,6 +406,7 @@ export * from './incoming/Marketplace/PrivateMarketplaceCancelResultMessage';
 export * from './incoming/Marketplace/PrivateMarketplaceMakeOfferResultMessage';
 export * from './incoming/Marketplace/PrivateMarketplaceOffersReceivedMessage';
 export * from './incoming/Marketplace/PrivateMarketplaceOffersSentMessage';
+export * from './incoming/Moderation/BanInfoMessage';
 export * from './incoming/Moderation/CfhChatlogMessage';
 export * from './incoming/Moderation/Data/CfhChatlogDataDqParser';
 export * from './incoming/Moderation/Data/CfhChatlogDataParser';

@@ -2,9 +2,11 @@
  * `HabboCommunicationDemo.disconnected` and `DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey`:
  * show the hotel's localized logout alert over the existing scene.
  * This hosted client has no AIR account-login view: it uses the no-login-view alert branch.
- * The disconnected UI retains the gameplay tree, and stale dialogs are closed so that an
- * earlier confirmation cannot remain actionable after logout. Web logout redirects belong
- * to the hosting site and are not handled here.
+ * The disconnected UI retains the gameplay tree, and open confirmations are closed so that none
+ * can remain actionable after logout. Alerts stay, as in Flash: the last one may say why the
+ * connection ended (a ban, a closing hotel). Flash's logout alert is a plain window, under any
+ * modal one; here it darkens the scene, unless a modal alert is still open to be read first. Web
+ * logout redirects belong to the hosting site and are not handled here.
  */
 import { reportRendererError } from '#base/context/client-errors';
 import { systemStore } from '#base/context/system';
@@ -111,13 +113,15 @@ export const showConnectionClosed = (reason: number, reasonName = '') => {
 
     const { dialogs, closeDialog, getLocalizationValue, showAlert } = systemStore.getState();
 
-    for (const dialog of dialogs) closeDialog(dialog.id);
+    for (const dialog of dialogs) if (dialog.kind === 'confirm') closeDialog(dialog.id);
 
     const title = getLocalizationValue(disconnectTextKey(reason));
     const name = (reasonName.length < 6) ? title : reasonName;
     const message = getLocalizationValue('connection.login.logged_out', '', { reason: String(reason), reasonName: name });
 
-    showAlert(title, message, { modal: true });
+    const hasModalAlert = dialogs.some(dialog => (dialog.kind === 'simpleAlert') || ((dialog.kind === 'alert') && dialog.modal));
+
+    showAlert(title, message, { modal: !hasModalAlert });
 };
 
 /** `HabboCommunicationDemo.handleErrorMessage`: the error codes it answers by closing the connection. */

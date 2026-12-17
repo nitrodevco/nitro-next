@@ -18,8 +18,9 @@ Check each source again after a revision bump or a feature port:
 
 - **Packet coverage.** `node tools/packet-coverage.mjs` lists, by feature area, the incoming
   messages nothing in the client listens to and the outgoing composers nothing sends: on
-  2026-12-10, 76 of 614 incoming and 89 of 604 outgoing. A packet counts as used when its class
-  name appears in the client's source, so a registered listener that does nothing still counts.
+  2026-12-17, 73 of 615 incoming and 89 of 605 outgoing. A packet counts as used when its class
+  name appears in the client's source, so a registered listener that does nothing still counts. One
+  the manifest names and the port has no class for is not counted at all.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
   client for `not ported` and `Not ported:`. The ones with no row of their own are under
   [Smaller gaps the code notes](#smaller-gaps-the-code-notes). A note can outlive its gap: check
@@ -39,8 +40,8 @@ variable that does it: porting them changes nothing a live hotel player sees.
 
 | Feature | What is missing | Packet areas | Live hotel |
 |---|---|---|---|
-| Help, call for help and guides | Pending calls, guide sessions, chat review, the safety quiz. Ported: reporting a user, a room, an instant message or a photo (`views/help`, `helpCommands`, the navigator's room info bubble), and the sanctions, my reports and name change views. | `Help`, `Callforhelp` | Guides and chat review off (`guides.enabled=false`, `guardians.enabled=false`); the safety quiz belongs to them |
-| Talent track and the daily quest | Talent track levels, and the talent track window the hotel view's `habbotalentspromo` button asks for (`GetTalentTrack`). Ported: the hotel view's daily quest widget and element; the quest list, details, tracker and completed dialog (`views/quests`); community goals, in the hotel view; the achievement browser, score and standard award packets - see [achievement client](achievements.md). | `Quest`, `Talent` | Off (`talent.track.enabled=false`) |
+| Help, call for help and guides | Guide sessions, chat review, the safety quiz, and the pending calls window (`pending_request`, keep or discard the report already waiting), which only a guide session's report opens (`GuideSessionController.tryOpeningReportWindow`): the report window itself (`TopicsFlowHelpController`) never asks for pending calls, and the old help window that did has no way in. Turbo answers `GetPendingCallsForHelp` already. Ported: reporting a user, a room, an instant message or a photo (`views/help`, `helpCommands`, the navigator's room info bubble), and the sanctions, my reports and name change views. | `Help`, `Callforhelp` | Guides and chat review off (`guides.enabled=false`, `guardians.enabled=false`); the safety quiz belongs to them |
+| Talent track and the daily quest | Talent track levels, and the talent track window (`TalentTrackController`, which also sends `GuideAdvertisementRead`) the hotel view's `habbotalentspromo` button asks for (`GetTalentTrack`). Ported: the hotel view's daily quest widget and element; the quest list, details, tracker and completed dialog (`views/quests`); community goals, in the hotel view; the achievement browser, score and standard award packets - see [achievement client](achievements.md). | `Quest`, `Talent` | Off (`talent.track.enabled=false`) |
 | Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. The games window's leaderboard link opens nothing yet: its window (`LeaderboardViewController`) shows with `games.highscores.enabled`, which the live hotel has on. The players' names over their avatars (`showGamePlayerName`) are the game's to show. | `Game` | Off (`game.center.enabled=false`) |
 | Seasonal quest calendar | `seasonalcalendar.MainWindow`, fed by `SeasonalQuestsMessage` and opened on the day's first login (`IsFirstLoginOfDay`), and its catalogue promo's daily offer (`CatalogPromo`, `GetSeasonalCalendarDailyOffer`). Ported: the campaign (advent) calendar and its doors (`views/campaign`). | `Catalog`, `Quest`, `Handshake` | Off (`seasonalQuestCalendar.enabled=false`) |
 | Phone number verification | `HabboPhoneNumber`'s collect window and its minimised view, behind `sms.identity.verification.enabled`. | `Gifts` | Off (`sms.identity.verification.enabled=false`) |
@@ -56,6 +57,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Room | YouTube playback control from the server (`YoutubeControlVideoMessage`). | `FurnitureYoutubeView` |
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
+| Notifications | The treasure hunt bubbles (`TreasureHuntUpdateMessage`, `TreasureHuntFailMessage`, `TreasureHuntFirstWinnerMessage`; texts `treasure_hunt.*`), and the failed emerald conversion's (`NftEmeraldConvertResultMessage`; `notification.nft.emerald_convert_failed` and `.not_in_collector`). The port has no class for any of the four, and Turbo sends none of them. | `registerNotificationHandlers` |
 | Account | Email change and status, off on the live hotel (`progress.emailchange.enabled=false`). | `Users` |
 
 ## Hotel view: Turbo and the admin panel
@@ -152,10 +154,15 @@ Many unused packets are protocol the port does not need:
 
 - **The old navigator.** Its search composers (`MyRoomsSearchComposer`, `PopularRoomsSearchComposer`,
   `RoomTextSearchComposer`, ...) and results (`GuestRoomSearchResultMessage`, `OfficialRoomsMessage`,
-  `PopularRoomTagsResultMessage`, `CanCreateRoomMessage`). The client uses the new navigator.
+  `PopularRoomTagsResultMessage`, `CanCreateRoomMessage`), its room ads tab (`RoomAdSearchComposer`,
+  `RoomAdEventTabViewedComposer`, `RoomAdEventTabAdClickedComposer`: `MainViewCtrl`,
+  `RoomAdListCtrl`), its `RoomSessionTags` (`SetRoomSessionTagsComposer`), its `My*` and
+  `GuildBase*` searches and its category counts (`CategoriesWithVisitorCountMessage`). The client
+  uses the new navigator.
 - **The handshake and shell.** `InitDiffieHandshake`, `CompleteDiffieHandshake`, `VersionCheck`,
-  `UniqueId`, `IdentityAccounts`, `RestoreClientMessage`: the port's socket speaks plaintext and
-  the client is a page, not an AIR shell.
+  `UniqueId`, `IdentityAccounts`, `RestoreClientMessage`, and `DisconnectComposer`, which
+  `HabboCommunicationManager` sends as it closes: the port's socket speaks plaintext and the client
+  is a page, not an AIR shell.
 - **Tracking.** Lag warnings and performance logs. The latency pings are ported
   (`latencyCommands`): `:ping` and the fps counter show them.
 - **Packets this revision's Flash client registers or defines but never acts on.**
@@ -175,11 +182,6 @@ Many unused packets are protocol the port does not need:
   WIN63-202610121624 sends it). `UpdateWiredComposer` is the base class the wired update composers
   extend, never sent itself. The WIRED Link window and its `WiredLinkOperationResultMessage` are
   ported (`views/wired-link`, `registerWiredLinkHandlers`).
-- **Not placed by the 2026-12-10 check.** These unused packets fit no row above and were not traced
-  in the AS3, which was not at hand: `CategoriesWithVisitorCountMessage`, `RoomAdSearchComposer`,
-  `RoomAdEventTabViewedComposer`, `RoomAdEventTabAdClickedComposer`, `SetRoomSessionTagsComposer`
-  and the `My*` / `GuildBase*` room searches (likely the old navigator's),
-  `GuideAdvertisementReadComposer` and `DisconnectComposer`. Trace each before calling it a gap.
 - **Discord rich presence.** `HabboDiscordManager` and its settings (`SetDiscordPreferencesComposer`)
   drive the AIR shell's native `DiscordRichPresence`, which a page does not have.
 - **The notification feed** (`notifications/feed`). `HabboNotifications` declares its

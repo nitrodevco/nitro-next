@@ -399,6 +399,7 @@ export * from './Marketplace/PrivateMarketplaceCancelResultMessage';
 export * from './Marketplace/PrivateMarketplaceMakeOfferResultMessage';
 export * from './Marketplace/PrivateMarketplaceOffersReceivedMessage';
 export * from './Marketplace/PrivateMarketplaceOffersSentMessage';
+export * from './Moderation/BanInfoMessage';
 export * from './Moderation/CfhChatlogMessage';
 export * from './Moderation/Data/CfhChatlogDataDqParser';
 export * from './Moderation/Data/CfhChatlogDataParser';

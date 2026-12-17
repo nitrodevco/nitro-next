@@ -1,9 +1,14 @@
 /**
  * The moderation and opening-hours alerts - the listeners of Flash's
  * `notifications/IncomingMessages` that end in `HabboAlertDialogManager` (`onModCautionEvent`,
- * `onModMessageEvent`, `onUserBannedMessageEvent`, `onHotelClosing`, `onHotelMaintenance`,
- * `onHotelClosed`, `onLoginFailedHotelClosed`), with the manager's own methods folded in. They write nothing but the system store's dialogs, which is
- * the window manager's `simpleAlert` and `alert`.
+ * `onModMessageEvent`, `onUserBannedMessageEvent`, `onBanInfoMessageEvent`, `onHotelClosing`,
+ * `onHotelMaintenance`, `onHotelClosed`, `onLoginFailedHotelClosed`), with the manager's own methods
+ * folded in. They write nothing but the system store's dialogs, which is the window manager's
+ * `simpleAlert` and `alert`.
+ *
+ * `HabboNotifications` runs before the login in Flash, and a ban or a closed hotel is told to a player
+ * who is then turned away, so `NitroView` registers these before it connects, ahead of every other
+ * handler.
  *
  * - `handleModeratorCaution`: a `simpleAlert` with no caption, `${mod.alert.title}` as its
  *   subtitle, the message with the `\r` the server writes made a line break, `${mod.alert.link}`
@@ -15,6 +20,10 @@
  * - `handleModeratorMessage`: the same alert for a moderator's message, whose close never leads
  *   to the Habbo Way; also only while `notification.items.enabled`.
  * - `handleUserBannedMessage`: the same alert for a ban, with no url, whatever the config says.
+ * - `handleBanInfoMessage`: a `simpleAlert` with neither caption nor subtitle, of the server's own
+ *   text with its `{expiryDate}` filled in or, when it sends none, `login.banned.until` over the
+ *   ban's end and `login.banned.reason` over its reason. The end is the player's own clock's; a ban
+ *   without one (-1) leaves it empty.
  * - `handleHotelClosingMessage` / `handleHotelMaintenanceMessage`: a `simpleAlert` with
  *   `${opening.hours.title}` as its subtitle over `${opening.hours.shutdown}` (`%m%`) or
  *   `${maintenance.shutdown}` (`%m%`, `%d%`).
@@ -29,12 +38,21 @@
  * `disconnected.maintenance_status` and its `onLoginFailedHotelClosed` showing the login view's
  * disconnected text - which is the login session the port does not run.
  */
-import { InfoHotelClosedMessage, InfoHotelClosingMessage, LoginFailedHotelClosedMessage, MaintenanceStatusMessage, ModeratorCautionMessage, ModeratorMessage, UserBannedMessage } from '@nitrodevco/nitro-packets';
+import { BanInfoMessage, BanInfoMessageType, InfoHotelClosedMessage, InfoHotelClosingMessage, LoginFailedHotelClosedMessage, MaintenanceStatusMessage, ModeratorCautionMessage, ModeratorMessage, UserBannedMessage } from '@nitrodevco/nitro-packets';
 
 import { WebSocketConnection } from '#base/context/communication';
 import { configBoolean, systemStore, translate as t } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
+
+/** `handleBanInfoMessage`'s `getDescriptionText`. */
+const getBanInfoText = ({ reason, banExpirySeconds, localizedReason }: BanInfoMessageType) => {
+    const expiryDate = (banExpirySeconds > -1) ? new Date(Date.now() + (banExpirySeconds * 1000)).toLocaleString() : '';
+
+    if (localizedReason !== '') return localizedReason.replace('{expiryDate}', expiryDate);
+
+    return `<b>${t('login.banned.until', 'login.banned.until')}</b><br>${expiryDate}<br><b>${t('login.banned.reason', 'login.banned.reason')}</b><br>${reason}`;
+};
 
 /** `HabboAlertDialogManager.getTimeZeroPadded`: the last two digits of `"0" + value`. */
 const getTimeZeroPadded = (value: number) => `0${value}`.slice(-2);
@@ -78,6 +96,8 @@ export const registerAlertDialogHandlers = ({ subscribe }: WebSocketConnection) 
         }),
 
         on(UserBannedMessage, data => showModerationMessage(data.message, '')),
+
+        on(BanInfoMessage, data => showSimpleAlert({ caption: '', message: getBanInfoText(data) })),
 
         on(InfoHotelClosingMessage, (data) => {
             showSimpleAlert({

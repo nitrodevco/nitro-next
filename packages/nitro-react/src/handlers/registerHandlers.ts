@@ -18,7 +18,7 @@ import { registerElementPointerHandlers } from './hints';
 import { registerInventoryBadgesHandlers, registerInventoryBotsHandlers, registerInventoryFurniByRoomHandlers, registerInventoryFurniHandlers, registerInventoryMarketplaceHandlers, registerInventoryPetsHandlers, registerInventoryTradingHandlers, registerInventoryUnseenHandlers } from './inventory';
 import { registerModerationHandlers, registerModerationIssueHandlers, registerNewModerationToolHandlers } from './moderation';
 import { registerNavigatorHandlers, registerRaidProtectionHandlers, registerRoomQueueHandlers } from './navigator';
-import { registerAlertDialogHandlers, registerNotificationHandlers, registerSingularNotificationHandlers } from './notifications';
+import { registerNotificationHandlers, registerSingularNotificationHandlers } from './notifications';
 import { bridgeOfferCenter, registerOfferCenterHandlers } from './offer-center';
 import { registerQuestHandlers } from './quests';
 import { registerRewardTrackHandlers } from './reward-track';
@@ -137,8 +137,7 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerRoomQueueHandlers(socket),
         // The server's own bubbles and alerts, after the room and navigator listeners that may raise one.
         registerNotificationHandlers(socket),
-        // `HabboAlertDialogManager`'s moderation and opening-hours alerts, and the MOTD, club gift and safety lock windows.
-        registerAlertDialogHandlers(socket),
+        // The MOTD, club gift and safety lock windows. `HabboAlertDialogManager`'s alerts are up before the login (`NitroView`).
         registerSingularNotificationHandlers(socket),
         registerUserInfoHandlers(socket),
         // Turbo's `client.modules`, after the user info handlers that keep the accepted extensions.
