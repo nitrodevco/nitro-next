@@ -26,7 +26,7 @@ import { useCameraStore } from '#base/context/camera';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigValue, useTranslation, useWindowActions } from '#base/context/system';
 import { useAccountSafetyLocked } from '#base/context/user';
-import { useSliderKnobDrag } from '#base/hooks';
+import { SLIDER_KNOB_BINDING, useSliderKnobDrag } from '#base/hooks';
 import { TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useLatest, useTemplate, useTemplateFrame } from '#base/theme';
 import { buildRenderRoomMessageData, twoDigits } from '#base/utils';
 
@@ -233,7 +233,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
 
         sliderDrag.start(event, sliderValue, SLIDER_SCALE, {
             onMove: (x) => {
-                value = x;
+                value = Math.round(x);
                 setDragValue(value);
             },
             onEnd: () => {
@@ -387,6 +387,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         slider_container: { visible: sliderShown },
         slider_base: { asset: cameraAsset('camera_fx_slider_bottom_active') },
         slider_button: {
+            ...SLIDER_KNOB_BINDING,
             asset: cameraAsset('camera_fx_slider_button'),
             onPointerDown: startSliderDrag,
         },

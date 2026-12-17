@@ -30,8 +30,9 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   `hooks/room/useRoomObjectModelVersion.ts`'s version, or nothing re-renders it when the model
   changes and the React Compiler keeps the stale value (the avatar menu showed a dropped hand item).
 - A drag that listens on `window` uses `hooks/useWindowPointerDrag.ts` (listeners, cleanup,
-  `pointercancel`, pointer id), and a slider knob `hooks/useSliderKnobDrag.ts`; the floor plan bars
-  pick by absolute place, not a knob, so they keep `useFloorPlanSliderDrag`.
+  `pointercancel`, pointer id), and a slider knob `hooks/useSliderKnobDrag.ts`, with its
+  `SLIDER_KNOB_BINDING` on a template's `slider_button`, which the theme would drag as well; the
+  floor plan bars pick by absolute place, not a knob, so they keep `useFloorPlanSliderDrag`.
 - Feature state lives in a store slice, not module variables, so the store's reset clears it (the
   group forum controller's fields are `GroupForumSlice.forumSession`).
 - Project a chat location with `chat/chatScreenPoint.ts` (Flash's

@@ -24,7 +24,7 @@ import { useEffect, useState } from 'react';
 import { previewSoundVolumes, saveSoundVolumes } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useUserStore } from '#base/context/user';
-import { useSliderKnobDrag } from '#base/hooks';
+import { SLIDER_KNOB_BINDING, useSliderKnobDrag } from '#base/hooks';
 import { LayoutImage, TemplateBindings, TemplateWindows, useLatest } from '#base/theme';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
@@ -103,7 +103,7 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
         // `updateSoundIcons`.
         bindings[`${row}/sounds_off_icon`] = { asset: icon(muted ? 'sounds_off_color' : 'sounds_off_white') };
         bindings[`${row}/sounds_on_icon`] = { asset: icon(muted ? 'sounds_on_white' : 'sounds_on_color') };
-        bindings[`${row}/slider_button`] = { onPointerDown: event => startDrag(row, event) };
+        bindings[`${row}/slider_button`] = { ...SLIDER_KNOB_BINDING, onPointerDown: event => startDrag(row, event) };
     }
 
     // `MeMenuSoundSettingsSlider.setValue`: the knob's x in its movement area.

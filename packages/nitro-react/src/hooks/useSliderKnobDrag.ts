@@ -3,13 +3,23 @@
  * and the stacking helper share: from the knob's place when pressed, the knob moves as far as the
  * pointer has, held to `0..travel` (Flash's `WE_RELOCATED` on a button confined to its track). The
  * x is not rounded; a slider whose Flash knob stood on whole pixels rounds it.
+ *
+ * A template's `slider_button` takes `SLIDER_KNOB_BINDING` with it.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 
-import { ClientToStage } from '#base/theme';
+import { ClientToStage, TemplateBinding } from '#base/theme';
 import { clamp } from '#base/utils';
 
 import { useWindowPointerDrag } from './useWindowPointerDrag';
+
+/**
+ * What a template's `slider_button` binds beside its press. Its params (33073) make it a drag target
+ * of its own, which the theme moves with the pointer (`useDragTarget`) on top of where the view
+ * lays it out - twice as far as the pointer, and still there once it is let go. Holding that move at
+ * nothing leaves the knob where the view puts it.
+ */
+export const SLIDER_KNOB_BINDING: Pick<TemplateBinding, 'moved'> = { moved: { x: 0, y: 0 } };
 
 export interface SliderKnobDragHandlers {
     /** The knob's new x along the track, and the move that put it there. */

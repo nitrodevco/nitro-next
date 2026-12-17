@@ -2,7 +2,7 @@ import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useState } from 'react';
 
 import { useTranslation } from '#base/context/system';
-import { useSliderKnobDrag } from '#base/hooks';
+import { SLIDER_KNOB_BINDING, useSliderKnobDrag } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
 import { clamp } from '#base/utils';
 
@@ -161,6 +161,7 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
                 },
                 slider: { onPointerTap: onTrackTap },
                 slider_button: {
+                    ...SLIDER_KNOB_BINDING,
                     onPointerDown: onButtonDown,
                     // The button's own click is not the track's.
                     onPointerTap: event => event.stopPropagation(),
