@@ -28,18 +28,22 @@ const templateFaceOverride = (element: TemplateElement): Partial<FlashTextFormat
 };
 
 /**
- * A text's `font_size` variable, over its style's size (`TextController.setTextFormatting`); `undefined` when it
- * sets none. Not Flash's: the size a face override draws the text's `font_face` at wins over it - a theme that
- * sets a face in a bitmap font sets the size that font is drawn at.
+ * A text's `font_size` variable, over its style's size (`TextController.setTextFormatting`), and the size its code
+ * set (`codeSize`) over both; `undefined` when neither sets one. Not Flash's: the size a face override draws the
+ * text's `font_face` at wins over it - a theme that sets a face in a bitmap font sets the size that font is drawn at.
  */
-export const templateFontSize = (element: TemplateElement): number | undefined => {
+export const templateFontSize = (element: TemplateElement, codeSize?: number): number | undefined => {
     const size = Number(element.vars.font_size);
     const overridden = templateFaceOverride(element)?.fontSize;
 
     if (typeof overridden === 'number' && overridden > 0) return overridden;
+    if (codeSize !== undefined) return codeSize;
 
     return element.vars.font_size !== undefined && Number.isFinite(size) && size > 0 ? size : undefined;
 };
+
+/** `ITextWindow.fontSize` of a text as its layout leaves it. */
+export const templateTextFontSize = (element: TemplateElement): number | undefined => templateFontSize(element) ?? HABBO_TEXT_STYLES[templateTextStyle(element)]?.fontSize;
 
 /**
  * Vars that reach the `TextField` even when falsy. `TextController.setTextFormatting` re-applies the
@@ -122,11 +126,12 @@ export const isMarkupTemplateText = (element: TemplateElement) => element.tag ==
 /**
  * The field size of `text` in `element`'s style - parsed as markup for a markup text, or when `markup`
  * says so (a plain text whose code set its `htmlText`); `wrapWidth` is the field's width when it wraps.
- * A markup text with a `styleSheet` (its code's `TextField.styleSheet`) is sized formatted by it.
+ * A markup text with a `styleSheet` (its code's `TextField.styleSheet`) is sized formatted by it, and one
+ * whose code set its font size (`codeSize`) at that size.
  */
-export const measureTemplateText = (element: TemplateElement, text: string, wrapWidth: number | undefined, markup: boolean = isMarkupTemplateText(element), styleSheet?: FlashTextStyleSheet): TemplateTextSize | undefined => {
+export const measureTemplateText = (element: TemplateElement, text: string, wrapWidth: number | undefined, markup: boolean = isMarkupTemplateText(element), styleSheet?: FlashTextStyleSheet, codeSize?: number): TemplateTextSize | undefined => {
     const style = templateTextStyle(element);
-    const fontSize = templateFontSize(element);
+    const fontSize = templateFontSize(element, codeSize);
     const { fontFamily, flash } = templateTextFormat(element);
     const key = `${FlashTextRenderer.revision}\n${markup ? 'markup' : 'plain'}\n${style}\n${fontSize ?? ''}\n${fontFamily ?? ''}\n${JSON.stringify(flash)}\n${wrapWidth ?? ''}\n${styleSheet ? JSON.stringify(styleSheet) : ''}\n${text}`;
 

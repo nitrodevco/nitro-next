@@ -91,7 +91,8 @@ export const OnboardingView = () => {
     const loginActions = useOnboardingStore(x => x.loginActions);
     const step = useOnboardingStore(x => x.step);
     const { setStep, finish } = useOnboardingActions();
-    const [ name, setName ] = useState(() => t('name', 'Enter name here'));
+    const [ defaultName ] = useState(() => t('name', 'Enter name here'));
+    const [ name, setName ] = useState(defaultName);
     const nameStep = loginActions.includes(ONBOARDING_ACTION_NAME_CHANGE);
     const roomStep = loginActions.includes(ONBOARDING_ACTION_ROOM_SELECT);
     const mainX = Math.max(0, Math.trunc((width - (MAIN_WIDTH + 20)) / 2));
@@ -134,6 +135,7 @@ export const OnboardingView = () => {
                                 x={NAME_FIELD.x}
                                 y={NAME_FIELD.y}
                                 value={name}
+                                defaultName={defaultName}
                                 onChange={setName}
                                 onCheck={next => checkOnboardingName(send, next)}
                             />

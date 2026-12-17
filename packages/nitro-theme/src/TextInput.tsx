@@ -10,6 +10,7 @@ import { ColorLayer } from './layer';
 import { ThemeText } from './ThemeText';
 import { DEFAULT_TEXT_STYLE, escapeMarkup, flashFaceOverride, getPixiTextStyle, resolveFlashStyle, TextStyleKey } from './utils';
 import { whenPressCounted } from './utils/clickCount';
+import { isContextMenuPress, openTextContextMenu } from './utils/textContextMenu';
 
 /** A run of a `TextInput`'s value, `start` to `end` (exclusive), drawn in `color` (`#rrggbb`). */
 export interface TextInputMark {
@@ -293,6 +294,7 @@ const hiddenInputStyle: Partial<CSSStyleDeclaration> = {
  * boundary, dragging selects from there, Shift with a press extends the selection and a
  * double-click selects the word. A field scrolls to keep the caret in view once the text
  * outgrows the box: a single-line or unwrapped one horizontally, a multiline one vertically.
+ * A right click gives the field the focus and opens its Cut / Copy / Paste menu (`openTextContextMenu`).
  *
  * Focus can be controlled from outside (`focused` + `onFocusChange`) - the room chat input
  * grabs focus when the user starts typing anywhere, or when the avatar menu asks it to whisper
@@ -840,6 +842,43 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
         useEffect(() => () => stopDragRef.current?.(), []);
 
+        const closeMenuRef = useRef<(() => void) | null>(null);
+
+        useEffect(() => () => closeMenuRef.current?.(), []);
+
+        /**
+         * The menu of a right press on the field: opened by the `contextmenu` event the press comes with -
+         * at the press or at the release, as the system has it - unless another press comes first.
+         */
+        const openMenuOnContextMenu = (input: HTMLInputElement | HTMLTextAreaElement) => {
+            closeMenuRef.current?.();
+
+            const stop = () => {
+                window.removeEventListener('contextmenu', onContextMenu, true);
+                window.removeEventListener('pointerdown', stop, true);
+            };
+            const onContextMenu = (event: MouseEvent) => {
+                stop();
+
+                if (!input.isConnected) return;
+
+                event.preventDefault();
+
+                const focus = () => {
+                    if (document.activeElement !== input) input.focus({ preventScroll: true });
+
+                    setFocused(true);
+                };
+
+                focus();
+                closeMenuRef.current = openTextContextMenu(event, { input, password, focus }) ?? null;
+            };
+
+            window.addEventListener('contextmenu', onContextMenu, true);
+            window.addEventListener('pointerdown', stop, true);
+            closeMenuRef.current = stop;
+        };
+
         /** From `anchor` to `to`, the caret at `to`. */
         const select = (input: HTMLInputElement | HTMLTextAreaElement, anchor: number, to: number) => {
             input.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), (to < anchor) ? 'backward' : 'forward');
@@ -848,9 +887,16 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
         /** A press places the caret (Shift: extends the selection to it), a drag selects, a double-click takes the word. */
         const onPointerDown = (event: FederatedPointerEvent) => {
+            const input = inputRef.current;
+
+            if (isContextMenuPress(event)) {
+                if (input && (event.pointerType !== 'touch')) openMenuOnContextMenu(input);
+
+                return;
+            }
+
             if (event.button !== 0) return;
 
-            const input = inputRef.current;
             const node = boxRef.current;
             const wasFocused = focusedRef.current;
 

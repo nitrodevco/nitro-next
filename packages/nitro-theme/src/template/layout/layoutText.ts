@@ -27,15 +27,15 @@ export const marginsOf = (element: TemplateElement) => {
 };
 
 /** A text's width as its field lays it out: `textWidth`, or the field less its two 2px gutters. */
-export const measuredTextWidth = (element: TemplateElement | undefined, caption: string, input: TemplateLayoutInput | undefined, wrapWidth: number | undefined): number => {
-    const field = element && input && caption ? input.measure(element, caption, wrapWidth) : undefined;
+export const measuredTextWidth = (element: TemplateElement | undefined, caption: string, input: TemplateLayoutInput | undefined, wrapWidth: number | undefined, fontSize?: number): number => {
+    const field = element && input && caption ? input.measure(element, caption, wrapWidth, fontSize) : undefined;
 
     return field ? (field.textWidth ?? Math.max(0, field.width - 4)) : 0;
 };
 
 /** A text's height as its field lays it out: `textHeight`, or the field less its two 2px gutters. */
-export const measuredTextHeight = (element: TemplateElement | undefined, caption: string, input: TemplateLayoutInput | undefined, wrapWidth: number | undefined): number => {
-    const field = element && input && caption ? input.measure(element, caption, wrapWidth) : undefined;
+export const measuredTextHeight = (element: TemplateElement | undefined, caption: string, input: TemplateLayoutInput | undefined, wrapWidth: number | undefined, fontSize?: number): number => {
+    const field = element && input && caption ? input.measure(element, caption, wrapWidth, fontSize) : undefined;
 
     return field ? (field.textHeight ?? Math.max(0, field.height - 4)) : 0;
 };

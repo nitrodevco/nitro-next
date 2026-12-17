@@ -83,6 +83,9 @@ export interface SystemSimpleAlertDialog extends SimpleAlert {
 
 export type SystemDialog = SystemMessageDialog | SystemSimpleAlertDialog;
 
+/** The frame an alert or confirmation stacks by: `AlertDialog.bringToFront` is `bringWindowToFront` of it. */
+export const systemDialogFrameId = (id: number) => `system_dialog_${id}`;
+
 type State = {
     /** Every open dialog, oldest first. */
     dialogs: SystemDialog[];

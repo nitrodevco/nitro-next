@@ -16,6 +16,8 @@ export interface TemplateRect {
      * (`scrollableRegion`), which the renderer scrolls in the list's own rect (`visibleRegion`).
      */
     scrollContent?: { width: number; height: number };
+    /** A text's font size as its code set it once the window was built (`LayoutWindow.setFontSize`). */
+    fontSize?: number;
 }
 
 /**
@@ -47,8 +49,11 @@ export interface TemplateLayoutInput {
      * parents as any later resize does - a reflected width, a list re-arranged.
      */
     builtCaptionOf?: (element: TemplateElement) => string | undefined;
-    /** The text field of `text` in `element`'s style; `wrapWidth` is the field's width when it wraps. */
-    measure: (element: TemplateElement, text: string, wrapWidth: number | undefined) => TemplateTextSize | undefined;
+    /**
+     * The text field of `text` in `element`'s style; `wrapWidth` is the field's width when it wraps and
+     * `fontSize` the size its code set, if it did.
+     */
+    measure: (element: TemplateElement, text: string, wrapWidth: number | undefined, fontSize?: number) => TemplateTextSize | undefined;
     /** Whether the element shows: its binding or list `show` over the layout's `visible`. */
     visibleOf?: (element: TemplateElement) => boolean;
     /** A composite window's window layout (`Template.skins`, by `<type>:<style>` - `templateSkinKey`); without one it is laid out as its plain kind. */

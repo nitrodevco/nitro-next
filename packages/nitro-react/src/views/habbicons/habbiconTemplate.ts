@@ -1,6 +1,6 @@
-import { LayoutWindow, TemplateWindows, themeIconFrame } from '#base/theme';
+import { LayoutWindow, templateTextFontSize, TemplateWindows, themeIconFrame } from '#base/theme';
 
-import { HabbiconPriceWindows } from './habbiconPrice';
+import { HABBICON_REWARD_PRICE, HABBICON_REWARD_PRICES, HabbiconPriceGroup, HabbiconPriceWindows, placeHabbiconPriceGroups } from './habbiconPrice';
 
 /** `HabbiconView`'s layout: `getAssetByName("habbicon_view_xml")`. */
 export const HABBICON_VIEW_TEMPLATE = 'habbo-catalog-com/habbicon_view_xml';
@@ -23,19 +23,21 @@ export const findHabbiconWindows = (window: LayoutWindow | undefined, name: stri
     return found;
 };
 
-/**
- * `IconController.fitToSize`, then `center`: the icon takes the size of its icon set style's
- * bitmap, and goes to the middle of its box (`x = parent.width / 2 - width / 2`, made an int).
- */
-const fitAndCentreIcon = (icon: LayoutWindow | undefined, style: string | undefined) => {
-    const frame = (icon && style) ? themeIconFrame(style) : undefined;
+/** `IconController.fitToSize`: the icon takes the size of its icon set style's bitmap; false while that has not loaded. */
+const fitIcon = (icon: LayoutWindow, style: string | undefined): boolean => {
+    const frame = style ? themeIconFrame(style) : undefined;
 
-    if (!icon || !frame) return;
+    if (!frame) return false;
 
     icon.setWidth(frame.width);
     icon.setHeight(frame.height);
 
-    if (!icon.parent) return;
+    return true;
+};
+
+/** `fitToSize`, then `center`: the middle of its box (`x = parent.width / 2 - width / 2`, made an int). */
+const fitAndCentreIcon = (icon: LayoutWindow | undefined, style: string | undefined) => {
+    if (!icon || !fitIcon(icon, style) || !icon.parent) return;
 
     icon.setX((icon.parent.width / 2) - (icon.width / 2));
     icon.setY((icon.parent.height / 2) - (icon.height / 2));
@@ -50,6 +52,41 @@ export const fitHabbiconPriceIcons = ({ find }: TemplateWindows, windows: Habbic
 
     fitAndCentreIcon(creditsIcon, creditsIcon?.element?.style);
     fitAndCentreIcon(find(windows.activityPointsIcon), String(activityPointsIconStyle));
+};
+
+/**
+ * The reward's price laid out as `HabbiconRewardPanelView.refresh` does it: in one line where the
+ * layout has build 137's box for it, else in the two rows of the layouts before it.
+ */
+export const arrangeHabbiconRewardPrices = (windows: TemplateWindows, activityPointsIconStyle: number) => {
+    const { find } = windows;
+    const { creditsRow, credits, creditsIcon, activityPointsRow, activityPoints, activityPointsIcon } = HABBICON_REWARD_PRICE;
+    const box = find(HABBICON_REWARD_PRICES);
+
+    if (!box) {
+        fitHabbiconPriceIcons(windows, HABBICON_REWARD_PRICE, activityPointsIconStyle);
+
+        return;
+    }
+
+    const groups: HabbiconPriceGroup[] = [];
+
+    for (const [ groupName, amountName, iconName, style ] of [ [ creditsRow, credits, creditsIcon, undefined ], [ activityPointsRow, activityPoints, activityPointsIcon, String(activityPointsIconStyle) ] ] as const) {
+        const group = find(groupName);
+        const amount = find(amountName);
+        const icon = find(iconName);
+
+        if (!group?.visible || !amount || !icon) continue;
+
+        fitIcon(icon, style ?? icon.element?.style);
+        groups.push({ group, amount, icon });
+    }
+
+    // The credits amount's size in the layout, for both (`HabbiconRewardPanelView`'s constructor).
+    const priceElement = find(credits)?.element;
+    const fontSize = priceElement && templateTextFontSize(priceElement);
+
+    if (fontSize) placeHabbiconPriceGroups(box, groups, fontSize);
 };
 
 /** The bindings that hide a progress bar window's own children, for `HabbiconProgressBarView` drawn over it. */

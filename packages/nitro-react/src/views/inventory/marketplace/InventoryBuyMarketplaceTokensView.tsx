@@ -25,13 +25,8 @@ export const InventoryBuyMarketplaceTokensView = ({ price, count }: InventoryBuy
     const { send } = useWebSocketContext();
     const { setMarketplaceView } = useInventoryMarketplaceActions();
 
-    /** `cancel_buy_tokens_button` / `header_button_close`: `releaseItems`, then `disposeView`. */
-    const cancel = () => {
-        releaseMarketplaceOfferItems();
-        setMarketplaceView(undefined);
-    };
-
-    const [ frame ] = useState(() => ({ id: 'inventory-buy-marketplace-tokens', centered: true, rememberPosition: false, onClose: cancel }));
+    // `cancel_buy_tokens_button` / `header_button_close`: `releaseItems`, which takes this window with it.
+    const [ frame ] = useState(() => ({ id: 'inventory-buy-marketplace-tokens', centered: true, rememberPosition: false, onClose: releaseMarketplaceOfferItems }));
 
     // `buy_tokens_button`: `buyMarketplaceTokens`, then `disposeView`.
     const buy = () => {
@@ -49,7 +44,7 @@ export const InventoryBuyMarketplaceTokensView = ({ price, count }: InventoryBuy
             }}
             bindings={{
                 buy_tokens_button: { onPointerTap: buy },
-                cancel_buy_tokens_button: { onPointerTap: cancel },
+                cancel_buy_tokens_button: { onPointerTap: releaseMarketplaceOfferItems },
             }}
         />
     );

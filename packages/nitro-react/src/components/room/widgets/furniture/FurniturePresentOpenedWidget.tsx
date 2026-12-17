@@ -21,6 +21,8 @@ const ROOM_PLANE_CATEGORIES = [ 2, 3, 4 ];
 
 /** Build 128's `e3e`: the product codes of builders club furni. */
 const BUILDERS_CLUB_PRODUCT_PREFIXES = [ 'builders_club', 'loyalty_bc' ];
+/** Build 137's: floor furni, wall furni and pets, the prizes that can be in the room or the inventory. */
+const PLACEABLE_ITEM_TYPES = [ 's', 'i', 'p' ];
 
 /**
  * An opened gift - the `showGiftOpenedInterface` half of `PresentFurniWidget`, with what
@@ -42,7 +44,9 @@ const BUILDERS_CLUB_PRODUCT_PREFIXES = [ 'builders_club', 'loyalty_bc' ];
  *   club. While placed it is selected in the room (`selectGiftedObject`): a pet by its user's
  *   `webID`, anything else as floor furni. Build 128 adds a gift of builders club furni that was
  *   placed nowhere (`placedItemId <= 0`, a `builders_club` or `loyalty_bc` product code): none
- *   of the three either, and `close_button` instead.
+ *   of the three either, and `close_button` instead. Build 137 adds every other prize that is no
+ *   furni and no pet, such as a badge or an effect, unless the packet names a placed item: none of
+ *   the three.
  * - Keep closes. Place sends the inventory's floor item `-placedItemId` or wall item
  *   `placedItemId` to the room's object mover (`HabboInventory.requestSelectedFurniToMover`, never
  *   for a wallpaper, floor or landscape category), or places the pet as the inventory's pets page
@@ -91,7 +95,8 @@ export const FurniturePresentOpenedWidget = () => {
     const isClubItem = contents?.itemType === 'h';
     // Build 128's `updateRoomAndInventoryButtons`: `placedItemId <= 0 && e3e(productCode)`.
     const isBuildersClubItem = !!contents && (contents.placedItemId <= 0) && BUILDERS_CLUB_PRODUCT_PREFIXES.some(prefix => contents.productCode.startsWith(prefix));
-    const noRoomButtons = isSpacesItem || isClubItem || isBuildersClubItem;
+    const isPlaceable = !!contents && ((contents.placedItemId > 0) || PLACEABLE_ITEM_TYPES.includes(contents.itemType));
+    const noRoomButtons = isSpacesItem || isClubItem || isBuildersClubItem || !isPlaceable;
     const petFigure = (contents && (contents.itemType !== 'i') && !isClubItem && (contents.placedItemType === 'p') && contents.petFigureString.length) ? new PetFigureData(contents.petFigureString) : undefined;
     const petTexture = usePetImageTexture(petFigure && { typeId: petFigure.typeId, paletteId: petFigure.paletteId, color: petFigure.color, direction: 90, customParts: petFigure.customParts, scale: (petFigure.typeId === 15) ? RoomGeometryScaleType.ZoomedOut : RoomGeometryScaleType.ZoomedIn });
     const furniImage = useFurnitureImageTexture((contents && (contents.itemType !== 'i') && !isClubItem && !petFigure) ? floorFurniData?.className : undefined, floorFurniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn, 0);

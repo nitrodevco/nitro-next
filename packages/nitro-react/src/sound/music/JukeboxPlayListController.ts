@@ -4,9 +4,11 @@ import { HabboMusicPrioritiesEnum } from '../HabboMusicPrioritiesEnum';
 import type { HabboMusicController } from './HabboMusicController';
 
 /**
- * A room's jukebox - Flash's `JukeboxPlayListController`. The server keeps the jukebox's list and
+ * A room's jukeboxes - Flash's `JukeboxPlayListController`. The server keeps the jukebox's list and
  * says what it plays (`NowPlayingMessage`), and the controller plays that song at the room
- * priority from where the room is in it, asking ahead for the info (and samples) of the next.
+ * priority from where the room is in it, asking ahead for the info (and samples) of the next. Since
+ * build 137 it stops only what it started: a jukebox that plays nothing leaves the sound machine's
+ * song, at the same priority, alone.
  *
  * Only the playback half is here. The disk list Flash kept on this controller
  * (`JukeboxSongDisksMessage`, `JukeboxPlayListFullMessage`, the `PlayListStatusEvent`s) feeds the
@@ -43,7 +45,8 @@ export class JukeboxPlayListController {
     public dispose(): void {
         if (this._disposed) return;
 
-        this.stopPlaying();
+        if (this._isPlaying) this.stopPlaying();
+
         this._disposed = true;
     }
 
@@ -54,19 +57,13 @@ export class JukeboxPlayListController {
         this._isPlaying = false;
     }
 
-    /** `onSongFinishedPlayingEvent`: nothing - the server says what comes next. */
-    public onSongFinishedPlaying(): void {
-        // The jukebox's next song arrives as a NowPlayingMessage.
-    }
-
     /** `onNowPlayingMessage`: Flash takes the start position from `syncCount`, in milliseconds. */
     public onNowPlaying(data: NowPlayingMessageType): void {
-        this._isPlaying = (data.currentSongId !== -1);
-
         if (data.currentSongId >= 0) {
+            this._isPlaying = true;
             this._musicController.playSong(data.currentSongId, HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST, data.syncCount / 1000, 0, 1, 1);
             this._nowPlayingSongId = data.currentSongId;
-        } else {
+        } else if (this._isPlaying) {
             this.stopPlaying();
         }
 

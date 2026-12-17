@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
-JavaScript client build 136: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 137: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -131,6 +131,14 @@ activates, searches that match a name's original and its Turkish case, and the b
 song disks named by their song among them. Two are not: the old navigator's friends-only door mode,
 as the old navigator is not ported, and sending the window's blur state again after a reconnect,
 whose composers Turbo has no header ids for. See [client build 136](client-build-136.md).
+
+## Client build 137
+
+Build 137's changes that apply to a page are followed: a jukebox and sound machines playing beside
+each other, the right-click menu of text fields, and the build's small fixes. Its changes to the
+marketplace's emerald offers and the old navigator are not, as neither is ported. The habbicon
+reward's one-line price is drawn once build 137's templates are served. See
+[client build 137](client-build-137.md).
 
 ## Views not yet drawn from their Flash template
 

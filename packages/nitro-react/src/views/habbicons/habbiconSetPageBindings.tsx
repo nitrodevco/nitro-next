@@ -13,7 +13,7 @@
  *   locked, and `reward_action_button` - "Claimed" once owned, else "Claim", its section disabled
  *   unless claimable (`claimHabbicon`).
  * - `reward_buy_container`: the set's price - build 128's two rows, credits and activity points
- *   (`habbiconPrice`), their icons fitted and centred (`arrangeHabbiconRewardPrice`) - and
+ *   (`habbiconPrice`), laid out in one line since build 137 (`arrangeHabbiconRewardPrice`) - and
  *   `reward_buy_button` (`openHabbiconSetPurchaseConfirmation`), only while the set can be bought
  *   and its reward is neither owned nor claimable (`isRewardBuyable`); the price is written only
  *   then.
@@ -30,7 +30,7 @@ import { getCurrencyIconStyle } from '#base/utils';
 
 import { HABBICON_REWARD_PRICE, habbiconPriceBindings } from './habbiconPrice';
 import { HabbiconProgressBarView } from './HabbiconProgressBarView';
-import { fitHabbiconPriceIcons, hideHabbiconProgressBar } from './habbiconTemplate';
+import { arrangeHabbiconRewardPrices, hideHabbiconProgressBar } from './habbiconTemplate';
 import { habbiconEmptyTileItem, habbiconTileItem } from './habbiconTileItems';
 
 /** `HabbiconSetPageView.VISIBLE_SLOT_COUNT`. */
@@ -117,11 +117,11 @@ const rewardPanelBindings = (set: HabbiconSetModel, { t, send, config, previews 
     };
 };
 
-/** `HabbiconRewardPanelView.refresh`'s `fitToSize` and `center` of the price's icons, while the reward can be bought. */
+/** `HabbiconRewardPanelView.refresh`'s layout of the price, while the reward can be bought. */
 export const arrangeHabbiconRewardPrice = (windows: TemplateWindows, set: HabbiconSetModel | undefined, config: Record<string, unknown>) => {
     if (!set || !isRewardBuyable(set, set.rewardHabbicon)) return;
 
-    fitHabbiconPriceIcons(windows, HABBICON_REWARD_PRICE, getCurrencyIconStyle(set.activityPointType, config, false));
+    arrangeHabbiconRewardPrices(windows, getCurrencyIconStyle(set.activityPointType, config, false));
 };
 
 export const habbiconSetPageBindings = (options: HabbiconSetPageBindingsOptions): TemplateBindings => {

@@ -244,6 +244,8 @@ export const layoutTemplate = (elements: readonly TemplateElement[], input: Temp
             };
         }
 
+        if (window.fontSize !== undefined) rect.fontSize = window.fontSize;
+
         if (window instanceof ListWindow && input.scrollTargets?.has(element)) rect.scrollContent = { width: window.container.width, height: window.container.height };
 
         rects.set(element, rect);

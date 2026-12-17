@@ -2,7 +2,7 @@ import { RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectFurnitureAct
 import { DiceOffComposer, EnterOneWayDoorComposer, GetItemDataComposer, GetNowPlayingComposer, RedeemNftLootBoxComposer, SpinWheelOfFortuneComposer, ThrowDiceComposer } from '@nitrodevco/nitro-packets';
 
 import { useWebSocketContext } from '#base/context/communication';
-import { RoomMusicKind, useOwnControllerLevel, useRoom, useRoomMouseActions, useRoomSelectedObject, useRoomSoundActions } from '#base/context/room';
+import { RoomMusicMachineKind, useOwnControllerLevel, useRoom, useRoomMouseActions, useRoomSelectedObject, useRoomSoundActions } from '#base/context/room';
 import { useTranslation, useWindowActions } from '#base/context/system';
 
 /**
@@ -19,7 +19,7 @@ export const useRoomFurnitureActionHandler = () => {
     const controllerLevel = useOwnControllerLevel();
     const selectedObject = useRoomSelectedObject();
     const { addCursorOwner, removeCursorOwner } = useRoomMouseActions();
-    const { setRoomMusic, setRoomMusicPlaying, clearRoomMusic } = useRoomSoundActions();
+    const { addMusicMachine, setMusicMachinePlaying, removeMusicMachine } = useRoomSoundActions();
     const { showConfirm } = useWindowActions();
     const t = useTranslation();
     const { send } = useWebSocketContext();
@@ -28,33 +28,33 @@ export const useRoomFurnitureActionHandler = () => {
     const isBeingPlaced = (objectId: number, category: RoomObjectCategoryEnum) =>
         !!selectedObject && (selectedObject.objectId === objectId) && (selectedObject.category === category) && (selectedObject.operation === RoomObjectOperationType.OBJECT_PLACE);
 
-    const handleMusicEvent = (event: RoomObjectFurnitureActionEvent, category: RoomObjectCategoryEnum, kind: RoomMusicKind) => {
+    const handleMusicEvent = (event: RoomObjectFurnitureActionEvent, category: RoomObjectCategoryEnum, kind: RoomMusicMachineKind) => {
         if (isBeingPlaced(event.objectId, category)) return;
 
         switch (event.type) {
-            // `HabboMusicController.onJukeboxInit` / `onSoundMachineInit`: one machine plays per room, the newest wins.
+            // `HabboMusicController.onJukeboxInit` / `onSoundMachineInit`: every jukebox asks what is playing.
             case RoomObjectFurnitureActionEvent.JUKEBOX_INIT:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_INIT:
-                setRoomMusic({ objectId: event.objectId, kind, playing: false });
+                addMusicMachine(event.objectId, kind);
 
                 if (kind === 'jukebox') send(new GetNowPlayingComposer({}));
 
                 return;
-            // A machine switched on starts its playlist controller. `SoundMachinePlayListController.startPlaying`
-            // asks for its list itself, and only while it has none; the jukebox's asks for nothing.
+            // A sound machine switched on takes over the room's sound machine controller, which asks for its list
+            // itself (`SoundMachinePlayListController.onSoundMachinePlay`); a jukebox asks for nothing.
             case RoomObjectFurnitureActionEvent.JUKEBOX_START:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_START:
-                setRoomMusicPlaying(event.objectId, true);
+                setMusicMachinePlaying(event.objectId, true);
 
                 return;
             case RoomObjectFurnitureActionEvent.JUKEBOX_MACHINE_STOP:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_STOP:
-                setRoomMusicPlaying(event.objectId, false);
+                setMusicMachinePlaying(event.objectId, false);
 
                 return;
             case RoomObjectFurnitureActionEvent.JUKEBOX_DISPOSE:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_DISPOSE:
-                clearRoomMusic(event.objectId);
+                removeMusicMachine(event.objectId);
         }
     };
 

@@ -10,9 +10,10 @@
  *   of the price's activity point type (`getIconStyleFor`), shown when it has activity points.
  *
  * Each icon is fitted to its own size and centred in its box (`fitToSize`, `center`), which the
- * views do in their `arrange` (`fitHabbiconPriceIcons`).
+ * views do in their `arrange` (`fitHabbiconPriceIcons`). Build 137 puts the reward's two rows side by
+ * side in one line instead (`placeHabbiconPriceGroups`).
  */
-import type { TemplateBindings } from '#base/theme';
+import type { LayoutWindow, TemplateBindings } from '#base/theme';
 
 /** The windows of one price, by the names its layout gives them. */
 export interface HabbiconPriceWindows {
@@ -33,6 +34,9 @@ export const HABBICON_CONFIRMATION_PRICE: HabbiconPriceWindows = {
     activityPoints: 'price_activity_points_amount',
     activityPointsIcon: 'price_activity_points_icon',
 };
+
+/** `habbicon_view.xml`'s box of the reward's two rows, from build 137 on; a layout before it has none. */
+export const HABBICON_REWARD_PRICES = 'reward_buy_prices';
 
 /** `habbicon_view.xml`'s `reward_buy_container`. */
 export const HABBICON_REWARD_PRICE: HabbiconPriceWindows = {
@@ -85,6 +89,49 @@ export const habbiconPriceBindings = (windows: HabbiconPriceWindows, credits: nu
         [windows.activityPoints]: { caption: rows.activityPoints },
         [windows.activityPointsIcon]: { style: String(activityPointsIconStyle) },
     };
+};
+
+/** `HabbiconRewardPanelView`'s gaps: from an amount to its icon, and from one row to the next. */
+const REWARD_ICON_GAP = 2;
+const REWARD_ROW_GAP = 6;
+
+/** One of the rows that show, its icon fitted to its bitmap. */
+export interface HabbiconPriceGroup {
+    group: Pick<LayoutWindow, 'setX' | 'setWidth'>;
+    amount: Pick<LayoutWindow, 'width' | 'height' | 'setY' | 'setFontSize'>;
+    icon: Pick<LayoutWindow, 'width' | 'height' | 'setX' | 'setY'>;
+}
+
+/**
+ * Build 137's `HabbiconRewardPanelView.refresh` for the price: the rows that show go side by side in
+ * the middle of their box, each an amount and its icon centred in the box's height. The amounts start
+ * at the layout's `fontSize`, a size smaller for as long as the line is wider than the box.
+ */
+export const placeHabbiconPriceGroups = (box: { width: number; height: number }, groups: readonly HabbiconPriceGroup[], fontSize: number) => {
+    let size = fontSize;
+    let total: number;
+
+    do {
+        total = REWARD_ROW_GAP * (groups.length - 1);
+
+        for (const { amount, icon } of groups) {
+            amount.setFontSize(size);
+            total += amount.width + REWARD_ICON_GAP + icon.width;
+        }
+    } while ((total > box.width) && (--size > 0));
+
+    let x = Math.round((box.width - total) / 2);
+
+    for (const { group, amount, icon } of groups) {
+        const iconX = amount.width + REWARD_ICON_GAP;
+
+        amount.setY(Math.round((box.height - amount.height) / 2));
+        icon.setX(iconX);
+        icon.setY(Math.round((box.height - icon.height) / 2));
+        group.setX(x);
+        group.setWidth(iconX + icon.width);
+        x += iconX + icon.width + REWARD_ROW_GAP;
+    }
 };
 
 /** `HabbiconPopupController.configurePopup`'s gap between the widest amount shown and the icons. */

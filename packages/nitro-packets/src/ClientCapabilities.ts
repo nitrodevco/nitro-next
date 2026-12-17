@@ -12,6 +12,7 @@ export const ClientCapability = {
     PetInventoryLocations: 'pet_inventory_locations',
     PrivateMarketplaceOffers: 'private_marketplace_offers',
     RoomDimmerLights: 'room_dimmer_lights',
+    TraxPlaylistMachineId: 'trax_playlist_machine_id',
 } as const;
 
 export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCapability];
@@ -22,6 +23,8 @@ export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCa
  * push the offer and the reserved names to. Nor does `private_marketplace_offers` change one the
  * port reads by it: it tells the server the client parses offer type 5 in the offer lists (read by
  * the type's value) and has the private marketplace pages, whose packets only it asks for.
+ * `trax_playlist_machine_id` (build 137) puts the sound machine's id at the end of its playlist,
+ * which `PlayListMessage` reads by its being there.
  */
 const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.AvatarCollectibles,
@@ -29,6 +32,7 @@ const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.PetInventoryLocations,
     ClientCapability.PrivateMarketplaceOffers,
     ClientCapability.RoomDimmerLights,
+    ClientCapability.TraxPlaylistMachineId,
 ]);
 
 let announced: ReadonlySet<string> = new Set<string>();

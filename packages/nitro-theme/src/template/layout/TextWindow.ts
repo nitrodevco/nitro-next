@@ -11,6 +11,7 @@ import type { TemplateLayoutInput } from './templateLayoutTypes';
 export class TextWindow extends LayoutWindow {
     private _caption = '';
     private _input: TemplateLayoutInput | undefined;
+    private _fontSize: number | undefined;
     private _refreshing = false;
 
     private get autoSize(): string {
@@ -25,18 +26,28 @@ export class TextWindow extends LayoutWindow {
         this.refreshTextImage();
     }
 
+    public override get fontSize(): number | undefined {
+        return this._fontSize;
+    }
+
+    /** `TextController.set fontSize`. */
+    public override setFontSize(size: number): void {
+        this._fontSize = size;
+        this.refreshTextImage();
+    }
+
     public override get textWidth(): number {
         const element = this.element;
         const wraps = !!element && flashBool(element.vars.word_wrap);
 
-        return measuredTextWidth(element, this._caption, this._input, wraps && element ? Math.max(1, this.width - marginsOf(element).horizontal) : undefined);
+        return measuredTextWidth(element, this._caption, this._input, wraps && element ? Math.max(1, this.width - marginsOf(element).horizontal) : undefined, this._fontSize);
     }
 
     public override get textHeight(): number {
         const element = this.element;
         const wraps = !!element && flashBool(element.vars.word_wrap);
 
-        return measuredTextHeight(element, this._caption, this._input, wraps && element ? Math.max(1, this.width - marginsOf(element).horizontal) : undefined);
+        return measuredTextHeight(element, this._caption, this._input, wraps && element ? Math.max(1, this.width - marginsOf(element).horizontal) : undefined, this._fontSize);
     }
 
     public override setRectangle(x: number, y: number, width: number, height: number): void {
@@ -53,7 +64,7 @@ export class TextWindow extends LayoutWindow {
 
         const margins = marginsOf(this.element);
         const wraps = flashBool(this.element.vars.word_wrap);
-        const field = this._input.measure(this.element, this._caption, wraps ? Math.max(1, this.width - margins.horizontal) : undefined);
+        const field = this._input.measure(this.element, this._caption, wraps ? Math.max(1, this.width - margins.horizontal) : undefined, this._fontSize);
 
         if (!field) return;
 

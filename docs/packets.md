@@ -170,11 +170,12 @@ as a bare string) and `WiredMovementsMessage` (three of its four item layouts). 
 
 From build 116 Habbo's client lists features after the four values of its hello
 (`avatar_collectibles`, `paid_name_change`, `pet_inventory_locations`,
-`private_marketplace_offers`, `room_dimmer_lights`), and the server sends a packet in its newer
-layout only to a client that named the feature. These changes are not tails read
-`if (bytesAvailable)`: the dimmer's presets gain a boolean inside their loop, the room's users a
-block in the middle of each. A server of the plain revision never looks at the list, so reading the
-newer layout from it parses garbage.
+`private_marketplace_offers`, `room_dimmer_lights`, and `trax_playlist_machine_id` since build 137),
+and the server sends a packet in its newer layout only to a client that named the feature. Build
+116's changes are not tails read `if (bytesAvailable)`: the dimmer's presets gain a boolean inside
+their loop, the room's users a block in the middle of each. A server of the plain revision never
+looks at the list, so reading the newer layout from it parses garbage. The machine's id at the end of
+`PlayListMessage` is such a tail, read by the bytes left as Habbo's client does.
 
 `nitro-packets/src/ClientCapabilities.ts` holds what this session announced. The hotel's
 configuration names the features its server honours (`client.capabilities`, none by default);

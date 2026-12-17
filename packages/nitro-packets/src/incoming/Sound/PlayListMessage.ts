@@ -11,6 +11,11 @@ export type PlayListMessageType = {
      */
     synchronizationCount: number;
     playList: IPlayListData[];
+    /**
+     * The sound machine whose list it is, from a server told that the client reads it
+     * (`trax_playlist_machine_id`); -1 when the packet ends on the songs.
+     */
+    furniId: number;
 };
 
 export class PlayListMessage implements IIncomingPacket<PlayListMessageType> {
@@ -18,6 +23,7 @@ export class PlayListMessage implements IIncomingPacket<PlayListMessageType> {
         const packet: PlayListMessageType = {
             synchronizationCount: wrapper.readInt(),
             playList: ParseArray(wrapper, PlayListDataParser),
+            furniId: wrapper.bytesAvailable ? wrapper.readInt() : -1,
         };
 
         return packet;

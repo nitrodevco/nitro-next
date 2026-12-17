@@ -303,6 +303,7 @@ const COMPOSERS = [
     'CancelMarketplaceOfferComposer',
     'CancelPrivateMarketplaceOfferComposer',
     'ClearMarketplaceOwnHistoryComposer',
+    'GetMarketplaceCanMakeOfferComposer',
     'GetMarketplaceItemStatsComposer',
     'GetMarketplaceOffersComposer',
     'GetMarketplaceOwnOffersComposer',
@@ -548,53 +549,147 @@ await test('taking a sent offer back is confirmed first, sent on OK, and its ans
     assert.equal(log.sent.filter(entry => entry.startsWith('CancelPrivate')).length, 1);
 });
 
-await test('an offer made from the inventory: public without a recipient, private to a friend, refused for anyone else; the locks go each time', () => {
-    const inventory = { marketplaceOfferItems: undefined, marketplaceOfferGroupId: -1, released: 0 };
-    const reset = () => {
-        inventory.marketplaceOfferItems = [ { id: 1, ref: 101, isWallItem: false }, { id: 2, ref: 102, isWallItem: false } ];
-        inventory.marketplaceOfferGroupId = 5;
-    };
-    const inventoryState = () => ({
-        ...inventory,
-        setFurniItemLocks: (ids, locked) => {
-            if (!locked) inventory.released += ids.length;
-        },
-        setMarketplaceOfferItems: (items) => {
-            inventory.marketplaceOfferItems = items;
-        },
-        setMarketplaceOfferGroupId: (groupId) => {
-            inventory.marketplaceOfferGroupId = groupId;
-        },
-    });
+/** `inventoryMarketplaceCommands` over a furni group of two, with the dialogs it opens kept as the client keeps them. */
+const loadOfferCommands = () => {
+    const items = [ { id: 1, ref: 101, isWallItem: false, sellable: true, stuffData: { uniqueNumber: 0 }, typeId: 7 }, { id: 2, ref: 102, isWallItem: false, sellable: true, stuffData: { uniqueNumber: 0 }, typeId: 7 } ];
+    const group = { id: 5, items };
+    const inventory = { furniGroups: [ group ], marketplaceOfferItems: undefined, marketplaceOfferGroupId: -1, marketplaceView: undefined, marketplaceConfiguration: {} };
+    const released = [];
     const alerts = [];
     const sent = [];
+    const fronted = [];
+    let dialogs = [];
+    let nextId = 1;
+    const set = key => (value) => {
+        inventory[key] = value;
+    };
     const commands = loadSource('nitro-react/src/commands/inventory/inventoryMarketplaceCommands', {
         '@nitrodevco/nitro-packets': packetStubs,
         '#base/context/communication': {},
-        '#base/context/inventory': { getSelectedFurniGroup: () => undefined, INVENTORY_FURNI_CATEGORY_POSTER: 6, inventoryStore: { getState: inventoryState } },
+        '#base/context/inventory': {
+            getSelectedFurniGroup: () => group,
+            INVENTORY_FURNI_CATEGORY_POSTER: 6,
+            inventoryStore: {
+                getState: () => ({
+                    ...inventory,
+                    setFurniItemLocks: (ids, locked) => {
+                        if (!locked) released.push(...ids);
+                    },
+                    setMarketplaceOfferItems: set('marketplaceOfferItems'),
+                    setMarketplaceOfferGroupId: set('marketplaceOfferGroupId'),
+                    setMarketplaceView: set('marketplaceView'),
+                    setMarketplaceBuyingTokens: () => {},
+                    setMarketplaceStatsRequest: () => {},
+                }),
+            },
+        },
         '#base/context/system': {
             configInteger: (key, fallback) => fallback,
-            systemStore: { getState: () => ({ getLocalizationValue: (key, fallback = '') => localize(key, fallback), showAlert: (title, message) => alerts.push(`${title} | ${message}`) }) },
+            systemDialogFrameId: id => `dialog-${id}`,
+            systemStore: {
+                getState: () => ({
+                    dialogs,
+                    getLocalizationValue: (key, fallback = '') => localize(key, fallback),
+                    showAlert: (title, message) => alerts.push(`${title} | ${message}`),
+                    showConfirm: (title, message, onConfirm, { onCancel }) => {
+                        dialogs.push({ id: nextId, onConfirm, onCancel });
+
+                        return nextId++;
+                    },
+                    closeDialog: (id) => {
+                        dialogs = dialogs.filter(dialog => dialog.id !== id);
+                    },
+                    bringWindowToFront: id => fronted.push(id),
+                }),
+            },
         },
         '#base/context/user': { userStore: { getState: () => ({ friends: { 9: { playerId: 9, name: 'carl' } } }) } },
         '#base/utils': utils,
     });
-    const send = item => sent.push(`${item.name}:${JSON.stringify(item.params)}`);
 
-    reset();
-    commands.makeMarketplaceOffer(send, 25, 1);
-    reset();
-    commands.makeMarketplaceOffer(send, 25, 2, 9);
-    reset();
-    commands.makeMarketplaceOffer(send, 25, 2, 10);
+    return {
+        commands,
+        inventory,
+        released,
+        alerts,
+        sent,
+        fronted,
+        send: item => sent.push(`${item.name}:${JSON.stringify(item.params)}`),
+        /** The confirmations open, as their ids. */
+        openDialogs: () => dialogs.map(({ id }) => id),
+        /** A press of the confirmation's OK: the dialog goes first, as `SystemDialogsView` closes it. */
+        confirm: () => {
+            const dialog = dialogs.pop();
+
+            dialog.onConfirm();
+        },
+    };
+};
+
+await test('an offer made from the inventory: public without a recipient, private to a friend, refused for anyone else; the locks go each time', () => {
+    const { commands, inventory, released, alerts, sent, send, confirm } = loadOfferCommands();
+    const offer = (amount, recipientUserId) => {
+        inventory.marketplaceOfferItems = inventory.furniGroups[0].items;
+        inventory.marketplaceOfferGroupId = 5;
+        commands.confirmMarketplaceOffer(send, 'sure?', 25, amount, recipientUserId);
+        confirm();
+    };
+
+    offer(1, null);
+    offer(2, 9);
+    offer(2, 10);
 
     assert.deepEqual(sent, [
         'MakeOffer:{"price":25,"furniType":1,"itemRefs":[101]}',
         'MakePrivateMarketplaceOffer:{"price":25,"furniType":1,"itemRefs":[101,102],"recipientUserId":9}',
     ]);
     assert.deepEqual(alerts, [ 'Marketplace offer failed | Choose a friend to receive this offer.' ]);
-    assert.equal(inventory.released, 6);
-    assert.equal(inventory.marketplaceOfferItems, undefined);
+    assert.deepEqual(released, [ 1, 2, 1, 2, 1, 2 ]);
+});
+
+await test('one offer at a time (build 137): selling again brings its confirmation to the front, and giving it up takes down all it had open', () => {
+    const { commands, inventory, released, sent, fronted, send, openDialogs } = loadOfferCommands();
+
+    commands.requestSelectedFurniSelling(send);
+    commands.proceedMarketplaceOfferMaking(send, 1);
+
+    assert.equal(inventory.marketplaceView.kind, 'make_offer');
+    assert.equal(inventory.marketplaceOfferItems.length, 2);
+
+    // Before its confirmation there is nothing to bring to the front.
+    commands.requestSelectedFurniSelling(send);
+    assert.deepEqual(fronted, []);
+
+    commands.confirmMarketplaceOffer(send, 'sure?', 25, 1, null);
+    commands.confirmMarketplaceOffer(send, 'sure?', 30, 1, null);
+    assert.deepEqual(openDialogs(), [ 1 ]);
+
+    commands.requestSelectedFurniSelling(send);
+    assert.deepEqual(fronted, [ 'dialog-1' ]);
+    assert.equal(sent.filter(item => item.startsWith('GetMarketplaceCanMakeOffer')).length, 1);
+
+    // A second answer of the server's finds the items locked already.
+    commands.proceedMarketplaceOfferMaking(send, 2);
+    assert.deepEqual(released, []);
+
+    commands.releaseMarketplaceOfferItems();
+    assert.deepEqual(openDialogs(), []);
+    assert.equal(inventory.marketplaceView, undefined);
+    assert.deepEqual(released, [ 1, 2 ]);
+    assert.equal(inventory.marketplaceOfferGroupId, -1);
+});
+
+await test('an answer that the user may not sell gives the offer up before it says why, and one no offer waits for is not read', () => {
+    const { commands, inventory, alerts, send } = loadOfferCommands();
+
+    commands.proceedMarketplaceOfferMaking(send, 2);
+    assert.deepEqual(alerts, []);
+
+    commands.requestSelectedFurniSelling(send);
+    assert.equal(inventory.marketplaceOfferGroupId, 5);
+    commands.proceedMarketplaceOfferMaking(send, 6);
+    assert.equal(inventory.marketplaceOfferGroupId, -1);
+    assert.equal(alerts.length, 1);
 });
 
 const SENT_OPEN = { ...OFFER, offerId: 41 };

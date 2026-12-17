@@ -489,6 +489,27 @@ await test('an item the layout hides takes no room while the list is built (Item
     assert.equal(rects.get(minimize).y, 43);
 });
 
+await test('a font size the code sets measures the text anew, sizes its window by it and is drawn with: its rect carries it', () => {
+    const price = element('text', [ 0, 1, 14, 17 ], { name: 'price', vars: { auto_size: 'left' } });
+    const label = element('text', [ 0, 20, 14, 17 ], { name: 'label', vars: { auto_size: 'left' } });
+    const root = element('container', [ 0, 0, 100, 40 ], { children: [ price, label ] });
+    const sized = { captionOf: () => '250', measure: (_element, _text, _wrapWidth, fontSize = 12) => ({ width: (fontSize * 2) + 4, height: fontSize + 5 }) };
+    let width;
+
+    const rects = layoutTemplate([ root ], sized, undefined, (windowOf) => {
+        const window = windowOf(price);
+
+        assert.equal(window.fontSize, undefined);
+        assert.equal(window.width, 28);
+        window.setFontSize(9);
+        width = window.width;
+    });
+
+    assert.equal(width, 22);
+    assert.deepEqual(rects.get(price), { x: 0, y: 1, width: 22, height: 14, fontSize: 9 });
+    assert.deepEqual(rects.get(label), { x: 0, y: 20, width: 28, height: 17 });
+});
+
 await test('arrange runs once the layout is built: it reads a text\'s width and moves windows through setRectangle', () => {
     const label = element('text', [ 3, 9, 137, 16 ], { name: 'label', vars: { auto_size: 'center' } });
     const icon = element('icon', [ 128, 12, 5, 10 ], { name: 'icon', tags: [ 'arrow_right' ] });

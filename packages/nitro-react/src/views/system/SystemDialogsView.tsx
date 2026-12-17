@@ -1,7 +1,7 @@
 import { openClientLink } from '#base/commands';
 import { useAlertIllustration } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
-import { SystemMessageDialog, SystemSimpleAlertDialog, useSystemStore, useWindowActions } from '#base/context/system';
+import { systemDialogFrameId, SystemMessageDialog, SystemSimpleAlertDialog, useSystemStore, useWindowActions } from '#base/context/system';
 import { ModalDialog, TemplateWindow, useTemplateFrame } from '#base/theme';
 import { openWebPage } from '#base/utils';
 
@@ -115,7 +115,7 @@ const SystemMessageDialogView = ({ dialog }: { dialog: SystemMessageDialog }) =>
         dialog.onClose?.('WE_OK');
     };
 
-    const frame = useTemplateFrame({ id: `system_dialog_${dialog.id}`, modal: dialog.modal, centered: !dialog.modal, rememberPosition: false, onClose: cancel });
+    const frame = useTemplateFrame({ id: systemDialogFrameId(dialog.id), modal: dialog.modal, centered: !dialog.modal, rememberPosition: false, onClose: cancel });
 
     const window = (
         <TemplateWindow

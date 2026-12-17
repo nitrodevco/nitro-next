@@ -3,16 +3,16 @@ import { JukeboxPlayListFullMessage, NowPlayingMessage, PlayListMessage, PlayLis
 import { WebSocketConnection } from '#base/context/communication';
 import { soundStore } from '#base/context/sound';
 import { systemStore } from '#base/context/system';
-import { GetSoundManager, JukeboxPlayListController, SoundMachinePlayListController } from '#base/sound';
+import { GetSoundManager } from '#base/sound';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
  * The sound manager's packets - Flash's `HabboMusicController` (`TraxSongInfoMessage`) and the room
- * playlist controller it holds: a jukebox's `JukeboxPlayListController` (`NowPlayingMessage`,
- * `JukeboxPlayListFullMessage`) or a sound machine's `SoundMachinePlayListController`
- * (`PlayListMessage`, `PlayListSongAddedMessage`). Each goes to the controller only while that kind
- * of machine is the room's, as Flash's listeners lived and died with their controller.
+ * playlist controllers it holds: the jukeboxes' `JukeboxPlayListController` (`NowPlayingMessage`,
+ * `JukeboxPlayListFullMessage`) and the sound machines' `SoundMachinePlayListController`
+ * (`PlayListMessage`, `PlayListSongAddedMessage`). Each goes to its controller only while the room has
+ * that kind of machine, as Flash's listeners lived and died with their controller.
  *
  * The music controller asks for song info through this connection (`sendNextSongRequestMessage`),
  * so the socket is handed to the sound manager for as long as the handlers are registered.
@@ -34,31 +34,18 @@ export const registerSoundManagerHandlers = ({ send, subscribe }: WebSocketConne
             soundStore.getState().addSongInfo(data.songs);
         }),
 
-        on(NowPlayingMessage, (data) => {
-            const playlist = musicController.getRoomItemPlaylist();
-
-            if (playlist instanceof JukeboxPlayListController) playlist.onNowPlaying(data);
-        }),
+        on(NowPlayingMessage, data => musicController.jukeboxPlayList?.onNowPlaying(data)),
 
         on(JukeboxPlayListFullMessage, () => {
-            if (!(musicController.getRoomItemPlaylist() instanceof JukeboxPlayListController)) return;
+            if (!musicController.jukeboxPlayList) return;
 
             const { showAlert, getLocalizationValue } = systemStore.getState();
 
             showAlert(getLocalizationValue('playlist.editor.alert.playlist.full.title'), getLocalizationValue('playlist.editor.alert.playlist.full'));
         }),
 
-        on(PlayListMessage, (data) => {
-            const playlist = musicController.getRoomItemPlaylist();
-
-            if (playlist instanceof SoundMachinePlayListController) playlist.onPlayList(data);
-        }),
-
-        on(PlayListSongAddedMessage, (data) => {
-            const playlist = musicController.getRoomItemPlaylist();
-
-            if (playlist instanceof SoundMachinePlayListController) playlist.onPlayListSongAdded(data.entry);
-        }),
+        on(PlayListMessage, data => musicController.soundMachinePlayList?.onPlayList(data)),
+        on(PlayListSongAddedMessage, data => musicController.soundMachinePlayList?.onPlayListSongAdded(data.entry)),
     ]);
 
     return () => {

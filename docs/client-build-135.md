@@ -5,9 +5,9 @@ over build 128, and where the port stands with it. The protocol (`FLASH34`), the
 list, the wire format, the launcher's host API (`hostApiVersion` 1) and the message registry's set of
 events and composers are unchanged: only the header ids are renumbered, as every build. Build 135 is
 kept at `scripts/prev-135`, with build 128 at `scripts/prev-128` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 136,
-which keeps the class names below except where [client build 136](client-build-136.md) says
-otherwise. What build 128 changed over build 116 is in [client build 128](client-build-128.md).
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 137,
+which keeps the class names below except where [client build 136](client-build-136.md) and
+[client build 137](client-build-137.md) say otherwise. What build 128 changed over build 116 is in [client build 128](client-build-128.md).
 
 Most of the build is the JavaScript port's own housekeeping: field and constructor order fixes,
 listeners attached once, the WebGPU and Canvas 2D fallbacks. What a page can see is small: a chooser
@@ -15,8 +15,8 @@ row tints its object in the room, and the user infostand's worn collectibles mov
 
 ## The templates images.nitrodev.co serves
 
-The served templates are build 133's (`133_classic-js-952ce67aa31a`, a release between 128 and 135
-with no export here), up since 2026-12-06 at 03:49 GMT; see
+Build 133's templates (`133_classic-js-952ce67aa31a`, a release between 128 and 135 with no export
+here) went up on 2026-12-06 at 03:49 GMT, and build 136's replaced them on 2026-12-10; see
 [client build 128](client-build-128.md#the-templates-imagesnitrodevco-serves) for how to read a
 bundle's release and the four-hour cache. Build 133's bundles already carry build 135's layouts:
 `user_view`'s collectible footer, `icon_nft_small`, the new `icon_ltd`, `own_avatar_menu`'s club icons

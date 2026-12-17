@@ -2,10 +2,10 @@ import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { GetRoomContentLoader } from '@nitrodevco/nitro-renderer';
 import { useState } from 'react';
 
-import { makeMarketplaceOffer, releaseMarketplaceOfferItems } from '#base/commands';
+import { confirmMarketplaceOffer, releaseMarketplaceOfferItems } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniItem, useInventoryMarketplaceActions, useInventoryStore } from '#base/context/inventory';
-import { useFurnitureData, useTranslation, useWindowActions } from '#base/context/system';
+import { useFurnitureData, useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useFurnitureImageTexture } from '#base/hooks';
 import { Box, TemplateBindings, TemplateWindow } from '#base/theme';
@@ -88,7 +88,8 @@ interface InventoryMakeMarketplaceOfferViewProps {
  * confirmation (`showConfirmation`: `inventory.marketplace.confirm_offer.*`, the `.multiple` text for
  * more than one item, given build 128's currency `catalog.marketplace.offer.credits`, and a private
  * offer's line after it) and closes the window; the confirmation's OK makes the offer for the friend
- * chosen, if any (`makeOffer`), and every way out releases the locked items (`releaseItems`).
+ * chosen, if any (`makeOffer`), and every way out releases the locked items (`releaseItems`), which
+ * takes this window with it.
  */
 export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: InventoryMakeMarketplaceOfferViewProps) => {
     const { send } = useWebSocketContext();
@@ -96,7 +97,6 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
     const configuration = useInventoryStore(x => x.marketplaceConfiguration);
     const stats = useInventoryStore(x => x.marketplaceViewStats);
     const friends = useUserStore(x => x.friends);
-    const { showConfirm } = useWindowActions();
     const { setMarketplaceView } = useInventoryMarketplaceActions();
     const [ priceText, setPriceText ] = useState('');
     // `showMakeOffer`: `amount_input.text = _offerAmount` (1).
@@ -121,13 +121,8 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         if ((chosen !== undefined) && !filterMarketplaceRecipients(friendsByName, text).includes(chosen)) setChosen(undefined);
     };
 
-    /** `clickHandler`'s `cancel_make_offer_button` / `header_button_close`: `releaseItems`, then `disposeView`. */
-    const close = () => {
-        releaseMarketplaceOfferItems();
-        setMarketplaceView(undefined);
-    };
-
-    const [ frame ] = useState(() => ({ id: 'inventory-make-marketplace-offer', centered: true, rememberPosition: false, onClose: close }));
+    // `clickHandler`'s `cancel_make_offer_button` / `header_button_close`: `releaseItems`.
+    const [ frame ] = useState(() => ({ id: 'inventory-make-marketplace-offer', centered: true, rememberPosition: false, onClose: releaseMarketplaceOfferItems }));
 
     const legacyString = item.stuffData.getLegacyString();
     const isPoster = (item.category === INVENTORY_FURNI_CATEGORY_POSTER);
@@ -171,12 +166,7 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
 
         if (chosen) text += `\n\n${privateOfferLine(chosen.name)}`;
 
-        // `confirmationCallback`: OK makes the offer, for the recipient when there is one; either way the items are released.
-        showConfirm(t('inventory.marketplace.confirm_offer.title', 'inventory.marketplace.confirm_offer.title'), text, () => {
-            makeMarketplaceOffer(send, offerPrice, amount, recipientUserId);
-            releaseMarketplaceOfferItems();
-        }, { onCancel: releaseMarketplaceOfferItems });
-
+        confirmMarketplaceOffer(send, text, offerPrice, amount, recipientUserId);
         setMarketplaceView(undefined);
     };
 
@@ -247,7 +237,7 @@ export const InventoryMakeMarketplaceOfferView = ({ item, maxAmount }: Inventory
         final_price: { caption: finalPriceText },
         // `checkPrice`: disabled under the minimum price, and with no recipient chosen.
         make_offer_button: { disabled: !priceValid || (selection < 0), onPointerTap: post },
-        cancel_make_offer_button: { onPointerTap: close },
+        cancel_make_offer_button: { onPointerTap: releaseMarketplaceOfferItems },
     };
 
     return (

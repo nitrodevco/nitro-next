@@ -6,17 +6,24 @@ import type { HabboMusicController } from './HabboMusicController';
 import { SongDataEntry } from './SongDataEntry';
 
 /**
- * A room's trax sound machine - Flash's `SoundMachinePlayListController`. The machine's list comes
+ * A room's trax sound machines - Flash's `SoundMachinePlayListController`. The machine's list comes
  * from the server (`PlayListMessage`, one song at a time after that with `PlayListSongAddedMessage`)
  * and the client plays it round and round itself while the machine is switched on: the list's
  * `synchronizationCount` (milliseconds since the machine started) says which song the room is in
  * and how far, and each song that ends starts the next.
+ *
+ * One machine plays at a time, the last one switched on (`_machineId`, build 137's): switching
+ * another on takes over with that machine's list, and only the playing machine's switching off stops
+ * the music. A list naming another machine is not its list (`PlayListMessage.furniId`, sent to a
+ * client that announced `trax_playlist_machine_id`).
  *
  * The song-info half (`SongInfoReceivedEvent` refreshing an entry's name for the editor) and the
  * `PlayListStatusEvent`s are left out: the port's playlist editor reads the room store.
  */
 export class SoundMachinePlayListController {
     private _disposed = false;
+    /** The object id of the machine that plays; -1 for none. */
+    private _machineId = -1;
     private _isPlaying = false;
     private _nowPlayingSongId = -1;
     private _entries: SongDataEntry[] = [];
@@ -56,32 +63,28 @@ export class SoundMachinePlayListController {
     }
 
     /**
-     * `onSoundMachinePlayEvent` / `startPlaying`: a machine switched on with no list yet asks for
-     * it (`requestPlayList`) and plays once it arrives; one that has a list starts it from the top.
+     * `onSoundMachinePlayEvent`, with `startPlaying` as it runs from here: the machine switched on
+     * takes over from the one that plays, and its list is asked for (`requestPlayList`) and plays
+     * once it arrives.
      */
-    public startPlaying(): void {
-        if (this._isPlaying) return;
+    public onSoundMachinePlay(objectId: number): void {
+        if (this._machineId === objectId) return;
 
-        if (!this._entries.length) {
-            this.requestPlayList();
-            this._isPlaying = true;
+        if (this._isPlaying) this.stopPlaying();
 
-            return;
-        }
-
-        this.stopPlaying();
-        this._nowPlayingSongId = -1;
+        this._machineId = objectId;
+        this._entries = [];
         this._isPlaying = true;
-        this.playNextSong();
-    }
-
-    /** `requestPlayList`. */
-    public requestPlayList(): void {
         this._soundManager.send(new GetSoundMachinePlayListComposer({}));
     }
 
-    /** `onSoundMachineStopEvent` / `stopPlaying`. */
-    public stopPlaying(): void {
+    /** `onSoundMachineStopEvent`, for a machine switched off or gone: only the one that plays stops the music. */
+    public onSoundMachineStop(objectId: number): void {
+        if (this._machineId === objectId) this.stopPlaying();
+    }
+
+    private stopPlaying(): void {
+        this._machineId = -1;
         this._nowPlayingSongId = -1;
         this._isPlaying = false;
         this._musicController.stop(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
@@ -94,6 +97,8 @@ export class SoundMachinePlayListController {
 
     /** `onPlayListMessage`: finds the song and position the machine is at, and plays it if switched on. */
     public onPlayList(data: PlayListMessageType): void {
+        if ((data.furniId !== -1) && (data.furniId !== this._machineId)) return;
+
         const entries = data.playList.map(entry => this.toEntry(entry));
 
         if (!entries.length) return;

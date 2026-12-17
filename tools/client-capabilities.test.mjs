@@ -8,8 +8,9 @@
  * notification reads its `PetData` with `includesRoom: false`), and the room's user packets, which
  * for a client that announced `avatar_collectibles` carry a real user's worn collectibles between
  * two values the client throws away (`UsersMessageParser`) and one more integer per update
- * (`UserUpdateMessageParser`); the user change carries the collectibles for every client. The
- * packets build 116 added (pet retirement, pet rename, teleport relink) are held to their layouts
+ * (`UserUpdateMessageParser`); the user change carries the collectibles for every client. A client
+ * that announced build 137's `trax_playlist_machine_id` gets the sound machine's id at the end of
+ * its playlist (`PlayListMessageParser`). The packets build 116 added (pet retirement, pet rename, teleport relink) are held to their layouts
  * here too.
  */
 import assert from 'node:assert/strict';
@@ -36,6 +37,7 @@ const { RetirePetComposer } = load(new URL('outgoing/Inventory/Pets/RetirePetCom
 const { RenamePetComposer } = load(new URL('outgoing/Room/Pets/RenamePetComposer.ts', packets), external);
 const { RelinkTeleportComposer } = load(new URL('outgoing/Room/Furniture/RelinkTeleportComposer.ts', packets), external);
 const { TeleportRelinkResultMessage } = load(new URL('incoming/Room/Furniture/TeleportRelinkResultMessage.ts', packets), external);
+const { PlayListMessage } = load(new URL('incoming/Sound/PlayListMessage.ts', packets), { '@nitrodevco/nitro-api': { ParseArray: (wrapper, parser) => Array.from({ length: wrapper.readInt() }, () => parser(wrapper)) } });
 const { UserChangeMessage } = load(new URL('incoming/Room/Engine/UserChangeMessage.ts', packets), external);
 
 /** The room's user parsers switch on nitro-api's enums, so those two come with their values. */
@@ -64,6 +66,9 @@ const wrapperOf = (values) => {
         readShort: () => take('number'),
         readString: () => take('string'),
         readBoolean: () => take('boolean'),
+        get bytesAvailable() {
+            return queue.length > 0;
+        },
         left: () => queue.length,
     };
 };
@@ -88,14 +93,14 @@ await test('only configured features the port has are announced, once each', () 
     assert.equal(hasClientCapability(ClientCapability.RoomDimmerLights), false);
 });
 
-await test('the hosted list announces all five features, in its order: paid_name_change and private_marketplace_offers change no layout and are announced all the same', () => {
-    const hosted = [ 'avatar_collectibles', 'paid_name_change', 'pet_inventory_locations', 'private_marketplace_offers', 'room_dimmer_lights' ];
+await test('build 137\'s list announces all six features, in its order: paid_name_change and private_marketplace_offers change no layout and are announced all the same', () => {
+    const hosted = [ 'avatar_collectibles', 'paid_name_change', 'pet_inventory_locations', 'private_marketplace_offers', 'room_dimmer_lights', 'trax_playlist_machine_id' ];
     const kept = plain(setClientCapabilities(hosted));
 
     assert.deepEqual(kept, hosted);
     assert.equal(hasClientCapability(ClientCapability.PaidNameChange), true);
     assert.equal(hasClientCapability(ClientCapability.PrivateMarketplaceOffers), true);
-    assert.deepEqual(hello(kept), [ 'WIN63', 'WEB', 0, 0, 5, ...kept ]);
+    assert.deepEqual(hello(kept), [ 'WIN63', 'WEB', 0, 0, 6, ...kept ]);
 
     setClientCapabilities([]);
 });
@@ -137,6 +142,19 @@ await test('the presets for a client that announced room_dimmer_lights: the bool
     assert.equal(data.itemId, 7);
 
     setClientCapabilities([]);
+});
+
+await test('a sound machine\'s list ends on its songs, or on the machine\'s id for a client that announced trax_playlist_machine_id', () => {
+    const songs = [ 12000, 2, ...[ 1, 60000, 'One', 'someone' ], ...[ 2, 45000, 'Two', 'someone else' ] ];
+    const playList = [ { id: 1, length: 60000, songName: 'One', creator: 'someone' }, { id: 2, length: 45000, songName: 'Two', creator: 'someone else' } ];
+
+    // Read by its being there, as the client does, not by what was announced.
+    for (const [ trailing, furniId ] of [ [ [], -1 ], [ [ 41 ], 41 ] ]) {
+        const wrapper = wrapperOf([ ...songs, ...trailing ]);
+
+        assert.deepEqual(plain(new PlayListMessage().parse(wrapper)), { synchronizationCount: 12000, playList, furniId });
+        assert.equal(wrapper.left(), 0);
+    }
 });
 
 await test('saving a preset sends the flag where every earlier client sent false', () => {

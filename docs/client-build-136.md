@@ -4,9 +4,11 @@ This doc covers what Habbo's JavaScript client build 136 (`136_classic-js-07d0e5
 2026-12-10) changes over build 135, and where the port stands with it. These are unchanged: the
 protocol (`FLASH34`), the hello's feature list (only its version string is new), the wire format,
 the launcher's host API (`hostApiVersion` 1) and the message registry's set of events and composers.
-Only the header ids are renumbered, as in every build. Build 136 is `scripts/habbo-js`, and build
-135 is kept at `scripts/prev-135` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). What build 135 changed over build 128
+Only the header ids are renumbered, as in every build. Build 136 is kept at `scripts/prev-136`,
+with build 135 at `scripts/prev-135` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 137,
+which keeps the class names below except where [client build 137](client-build-137.md) says
+otherwise. What build 135 changed over build 128
 is in [client build 135](client-build-135.md).
 
 The build's one feature affects languages. A hotel language that `:lang` activates now names furni
@@ -17,8 +19,8 @@ The rest is small fixes. Most of the rest of the build is the JavaScript port's 
 
 ## The templates images.nitrodev.co serves
 
-The served templates are still build 133's (`133_classic-js-952ce67aa31a`, served since 2026-12-06
-at 03:49 GMT, checked 2026-12-10). See
+Build 136's templates (`136_classic-js-07d0e5169173`) went up on 2026-12-10 at 17:58 GMT, replacing
+build 133's (`133_classic-js-952ce67aa31a`). See
 [client build 128](client-build-128.md#the-templates-imagesnitrodevco-serves) for how to read a
 bundle's release. Build 136 changes these bundled layouts and assets:
 
@@ -28,12 +30,9 @@ bundle's release. Build 136 changes these bundled layouts and assets:
   `doormode_friends` icon. This is the old navigator's room popup.
 - `habbo-room-ui-com/pet_commands`: `status_skill_value_text` moves up to y 0.
 
-Until turbo-admin serves build 136's templates, a friends-only room lists no door icon in the
-navigator. The port names the new icon already.
-
 ## Followed
 
-Class names are build 136's under `scripts/habbo-js`.
+Class names are build 136's under `scripts/prev-136/habbo-js`.
 
 ### A hotel language's texts and furni names
 

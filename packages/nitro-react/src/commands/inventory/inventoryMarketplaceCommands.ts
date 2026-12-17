@@ -6,15 +6,17 @@
  *
  * The flow: `sell` asks the server whether the user may sell (`GetMarketplaceCanMakeOffer`); the
  * answer (`proceedOfferMaking`) locks every sellable item of the group and opens the offer dialog,
- * or says why not, or offers tokens. Posting sends the price, the type and up to the chosen number
- * of the locked items (`MakeOffer`) - since build 116 to one friend instead, when the offer names a
- * recipient (`MakePrivateMarketplaceOffer`); the result is an alert. Every way out releases the locks.
+ * or says why not, or offers tokens. Posting asks for confirmation, whose OK sends the price, the
+ * type and up to the chosen number of the locked items (`MakeOffer`) - since build 116 to one friend
+ * instead, when the offer names a recipient (`MakePrivateMarketplaceOffer`); the result is an alert.
+ * Every way out releases the locks and, since build 137, takes down whatever the offer still had open;
+ * the alerts come after it and release nothing.
  */
 import { BuyMarketplaceTokensComposer, GetMarketplaceCanMakeOfferComposer, GetMarketplaceConfigurationComposer, GetMarketplaceItemStatsComposer, MakeOfferComposer, MakePrivateMarketplaceOfferComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
 import { getSelectedFurniGroup, INVENTORY_FURNI_CATEGORY_POSTER, InventoryFurniGroup, InventoryFurniItem, inventoryStore } from '#base/context/inventory';
-import { configInteger, systemStore } from '#base/context/system';
+import { configInteger, systemDialogFrameId, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 import { MARKETPLACE_FURNI_TYPE_FLOOR, MARKETPLACE_FURNI_TYPE_WALL, MARKETPLACE_MAKE_OFFER_RESULT_NOT_TRADEABLE, MARKETPLACE_MAKE_OFFER_RESULT_OK, MARKETPLACE_STATS_CATEGORY_FLOOR, MARKETPLACE_STATS_CATEGORY_UNIQUE, MARKETPLACE_STATS_CATEGORY_WALL, MarketplaceItemStats } from '#base/utils';
 
@@ -41,9 +43,19 @@ const getGroup = (groupId: number): InventoryFurniGroup | undefined => inventory
 /** `GroupItem.getOneForSelling`: the first unlocked sellable item. */
 export const getInventoryFurniOneForSelling = (group: InventoryFurniGroup): InventoryFurniItem | undefined => group.items.find(item => !item.locked && item.sellable);
 
-/** `releaseItems`: the offer's items are unlocked and the offer forgotten. */
+/** The offer's confirmation (`MarketplaceView.showConfirmation`), by its dialog's id. */
+let confirmationId: number | undefined;
+
+const isConfirming = () => systemStore.getState().dialogs.some(dialog => dialog.id === confirmationId);
+
+/** `releaseItems`: the confirmation and the dialog go, the offer's items are unlocked and the offer forgotten. */
 export const releaseMarketplaceOfferItems = () => {
-    const { marketplaceOfferItems, marketplaceOfferGroupId, setFurniItemLocks, setMarketplaceOfferItems, setMarketplaceOfferGroupId } = inventoryStore.getState();
+    const { marketplaceOfferItems, marketplaceOfferGroupId, setFurniItemLocks, setMarketplaceOfferItems, setMarketplaceOfferGroupId, setMarketplaceView } = inventoryStore.getState();
+
+    if (confirmationId !== undefined) systemStore.getState().closeDialog(confirmationId);
+
+    confirmationId = undefined;
+    setMarketplaceView(undefined);
 
     if (marketplaceOfferItems && (marketplaceOfferGroupId !== -1)) setFurniItemLocks(marketplaceOfferItems.map(item => item.id), false);
 
@@ -53,12 +65,12 @@ export const releaseMarketplaceOfferItems = () => {
 
 /**
  * `MarketplaceView.showAlert`: the texts of the two keys - build 116's English for them where it
- * gives one - and the locks released as the alert closes (`closeAlert`).
+ * gives one. Closing it does nothing more: an offer started since is not the alert's to release.
  */
 const showMarketplaceAlert = (title: string, message: string, titleFallback: string = '', messageFallback: string = '') => {
     const { getLocalizationValue, showAlert } = systemStore.getState();
 
-    showAlert(getLocalizationValue(title, titleFallback), getLocalizationValue(message, messageFallback), { onClose: releaseMarketplaceOfferItems });
+    showAlert(getLocalizationValue(title, titleFallback), getLocalizationValue(message, messageFallback));
 };
 
 /** `requestInitialization`: the configuration. */
@@ -71,9 +83,16 @@ export const checkMarketplaceInitialization = (send: Send) => {
     requestMarketplaceConfiguration(send);
 };
 
-/** `startOfferMaking`: one offer at a time; the server is asked whether the user may sell. */
+/**
+ * `startOfferMaking`: the server is asked whether the user may sell. One offer at a time: while one is
+ * under way, its confirmation comes to the front if it has got that far (`AlertDialog.bringToFront`).
+ */
 const startOfferMaking = (send: Send, group: InventoryFurniGroup) => {
-    if (inventoryStore.getState().marketplaceOfferGroupId !== -1) return;
+    if (inventoryStore.getState().marketplaceOfferGroupId !== -1) {
+        if ((confirmationId !== undefined) && isConfirming()) systemStore.getState().bringWindowToFront(systemDialogFrameId(confirmationId));
+
+        return;
+    }
 
     inventoryStore.getState().setMarketplaceOfferGroupId(group.id);
 
@@ -125,13 +144,16 @@ const requestOfferItemStats = (send: Send) => {
 
 /**
  * `proceedOfferMaking` (`MarketplaceCanMakeOfferResult`): 1 locks every sellable item of the group
- * and opens the offer dialog for up to the bulk limit of them, 2 / 3 / 6 say why the user may not
- * sell, 4 offers tokens, 5 gives up.
+ * and opens the offer dialog for up to the bulk limit of them, 2 / 3 / 6 give up and say why the user
+ * may not sell, 4 offers tokens, 5 gives up. An answer no offer waits for is not read: none was
+ * started, or its items are locked already.
  */
 export const proceedMarketplaceOfferMaking = (send: Send, resultCode: number) => {
-    const { marketplaceOfferGroupId, marketplaceConfiguration, setMarketplaceBuyingTokens, setFurniItemLocks, setMarketplaceOfferItems, setMarketplaceView } = inventoryStore.getState();
+    const { marketplaceOfferGroupId, marketplaceOfferItems, marketplaceConfiguration, setMarketplaceBuyingTokens, setFurniItemLocks, setMarketplaceOfferItems, setMarketplaceView } = inventoryStore.getState();
 
     setMarketplaceBuyingTokens(false);
+
+    if ((marketplaceOfferGroupId === -1) || marketplaceOfferItems) return;
 
     switch (resultCode) {
         case CAN_MAKE_OFFER_OK: {
@@ -161,10 +183,12 @@ export const proceedMarketplaceOfferMaking = (send: Send, resultCode: number) =>
             return;
         }
         case CAN_MAKE_OFFER_NO_TRADING_PRIVILEGE:
+            releaseMarketplaceOfferItems();
             showMarketplaceAlert('inventory.marketplace.no_trading_privilege.title', 'inventory.marketplace.no_trading_privilege.info');
 
             return;
         case CAN_MAKE_OFFER_NO_TRADING_PASS:
+            releaseMarketplaceOfferItems();
             showMarketplaceAlert('inventory.marketplace.no_trading_pass.title', 'inventory.marketplace.no_trading_pass.info');
 
             return;
@@ -177,6 +201,7 @@ export const proceedMarketplaceOfferMaking = (send: Send, resultCode: number) =>
 
             return;
         case CAN_MAKE_OFFER_TRADING_LOCK:
+            releaseMarketplaceOfferItems();
             showMarketplaceAlert('inventory.marketplace.trading_lock.title', 'inventory.marketplace.trading_lock.info');
 
             return;
@@ -195,7 +220,7 @@ export const buyMarketplaceTokens = (send: Send) => {
  * locks go. Build 116's third argument is the friend a private offer is for: sent with it while
  * that is still a friend, else the alert that a friend must receive it (`inventory.marketplace.result.7`).
  */
-export const makeMarketplaceOffer = (send: Send, price: number, amount: number, recipientUserId: number | null = null) => {
+const makeMarketplaceOffer = (send: Send, price: number, amount: number, recipientUserId: number | null) => {
     const items = inventoryStore.getState().marketplaceOfferItems;
 
     if (!items || !items.length) return;
@@ -209,6 +234,18 @@ export const makeMarketplaceOffer = (send: Send, price: number, amount: number, 
     else showMarketplaceAlert('inventory.marketplace.result.title.failure', 'inventory.marketplace.result.7', 'Marketplace offer failed', 'Choose a friend to receive this offer.');
 
     releaseMarketplaceOfferItems();
+};
+
+/**
+ * `showConfirmation`'s dialog, one at a time: its OK makes the offer it was opened for, whatever the
+ * offer dialog holds since, and the cancel link and the close button give it up.
+ */
+export const confirmMarketplaceOffer = (send: Send, message: string, price: number, amount: number, recipientUserId: number | null) => {
+    if (isConfirming()) return;
+
+    const { getLocalizationValue, showConfirm } = systemStore.getState();
+
+    confirmationId = showConfirm(getLocalizationValue('inventory.marketplace.confirm_offer.title', 'inventory.marketplace.confirm_offer.title'), message, () => makeMarketplaceOffer(send, price, amount, recipientUserId), { onCancel: releaseMarketplaceOfferItems });
 };
 
 /**

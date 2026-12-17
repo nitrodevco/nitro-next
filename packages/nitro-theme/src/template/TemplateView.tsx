@@ -181,7 +181,7 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
         captionOf: element => byElement.get(element)?.htmlText ?? localizeCaption(byElement.get(element)?.caption ?? element.caption, context.resolveText),
         builtCaptionOf: element => (byElement.get(element)?.setCaptionAfterBuild ? localizeCaption(element.caption, context.resolveText) : undefined),
         // A text whose code set its `htmlText` is sized as markup, as it is drawn, in its style sheet.
-        measure: (element, text, wrapWidth) => measureTemplateText(element, text, wrapWidth, (byElement.get(element)?.htmlText !== undefined) || isMarkupTemplateText(element), byElement.get(element)?.styleSheet),
+        measure: (element, text, wrapWidth, fontSize) => measureTemplateText(element, text, wrapWidth, (byElement.get(element)?.htmlText !== undefined) || isMarkupTemplateText(element), byElement.get(element)?.styleSheet, fontSize),
         visibleOf: element => shownBy.get(element) ?? byElement.get(element)?.visible ?? !element.hidden,
         // A clone made from another template - a catalogue widget's view - brings that template's skins.
         skinOf: (element) => {

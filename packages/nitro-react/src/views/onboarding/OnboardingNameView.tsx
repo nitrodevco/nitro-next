@@ -3,8 +3,8 @@
  * `NameChangeDialog`), drawn where the flow puts it: its frame at `-width / 2` of the name area and
  * 50 up, so the 330x31 field's corner is `(x, y)` here.
  *
- * - The field holds `name` ("Enter name here") in Ubuntu 18 bold `0x666666` until it is first
- *   clicked, which empties it (`onInputClicked`).
+ * - The field holds `name` ("Enter name here") in Ubuntu 18 bold `0x666666` until it first takes the
+ *   focus, which empties it if that text is still all it holds (build 137's `onInputFocused`).
  * - Half a second after the last change the name is asked about (`onIdleTimer` -> `checkName`),
  *   with the wait indicator turning at the field's right end until the answer for that name comes.
  * - A change hides the tick and any error (`removeIndicators`); an answer shows the tick again -
@@ -52,15 +52,17 @@ interface OnboardingNameViewProps {
     x: number;
     y: number;
     value: string;
+    /** `_inputDefaultString`: what the field holds before anything is typed. */
+    defaultName: string;
     onChange: (value: string) => void;
     /** `checkName`: true when it was asked. */
     onCheck: (name: string) => boolean;
 }
 
-export const OnboardingNameView = ({ x, y, value, onChange, onCheck }: OnboardingNameViewProps) => {
+export const OnboardingNameView = ({ x, y, value, defaultName, onChange, onCheck }: OnboardingNameViewProps) => {
     const t = useTranslation();
     const nameCheck = useOnboardingStore(state => state.nameCheck);
-    const [ clicked, setClicked ] = useState(false);
+    const [ focusedBefore, setFocusedBefore ] = useState(false);
     const [ changed, setChanged ] = useState(false);
     const [ asked, setAsked ] = useState<string | undefined>(undefined);
 
@@ -94,11 +96,12 @@ export const OnboardingNameView = ({ x, y, value, onChange, onCheck }: Onboardin
                     value={value}
                     onChange={change}
                     onFocusChange={(focused) => {
-                        // `onInputClicked`: the first click empties the field of its default text.
-                        if (!focused || clicked) return;
+                        // `onInputFocused`: the first focus empties the field of its default text.
+                        if (!focused || focusedBefore) return;
 
-                        setClicked(true);
-                        change('');
+                        setFocusedBefore(true);
+
+                        if (value === defaultName) change('');
                     }}
                     fontFamily="Ubuntu"
                     fontSize={18}

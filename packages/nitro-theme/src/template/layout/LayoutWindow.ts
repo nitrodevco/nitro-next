@@ -556,6 +556,17 @@ export class LayoutWindow {
     /** A caption set on the window (`WindowController.caption`): the text controllers lay theirs out. */
     public setCaption(_caption: string, _input: TemplateLayoutInput): void {}
 
+    /** The font size `setFontSize` gave a text; `undefined` while it has its layout's. */
+    public get fontSize(): number | undefined {
+        return undefined;
+    }
+
+    /**
+     * `ITextWindow.fontSize` as code sets it after the text is built: the text is measured, and drawn,
+     * at that size. Nothing for any other window.
+     */
+    public setFontSize(_size: number): void {}
+
     /**
      * `IBoxSizerWindow.setAutoRearrange`: whether a box sizer lays its children out again as they
      * change. Off, its children stay where its code puts them; on again, it lays them out at once.

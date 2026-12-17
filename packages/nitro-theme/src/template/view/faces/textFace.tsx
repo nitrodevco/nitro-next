@@ -45,7 +45,7 @@ const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateV
     // (`TextController.refreshTextImage`) - is cut at the window's edges: the effects widget's
     // centred one-line `no_effects` text. Masked only when it overflows - its floored width, as the
     // window takes it - to keep masks few.
-    const clipped = !label && ((autoSize === 'none') || (Math.floor(measureTemplateText(element, text, wordWrap ? fieldWidth : undefined, markup, binding?.styleSheet)?.width ?? 0) > fieldWidth));
+    const clipped = !label && ((autoSize === 'none') || (Math.floor(measureTemplateText(element, text, wordWrap ? fieldWidth : undefined, markup, binding?.styleSheet, rect.fontSize)?.width ?? 0) > fieldWidth));
     // `TextController.background`: the `TextField` fills its rect in its `backgroundColor` - the
     // window's colour (`set color`), white when it has none. A label has no field background.
     // A binding's `color` is the text's colour (`textColor` above), so it fills the field only when
@@ -64,7 +64,7 @@ const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateV
         <ThemeText
             text={text}
             textStyle={style}
-            textOptions={{ fill: color, fontFamily, fontSize: templateFontSize(element), wordWrap: wordWrap || undefined, wordWrapWidth: wordWrap ? templateWrapWidth(fieldWidth) : undefined, align }}
+            textOptions={{ fill: color, fontFamily, fontSize: templateFontSize(element, rect.fontSize), wordWrap: wordWrap || undefined, wordWrapWidth: wordWrap ? templateWrapWidth(fieldWidth) : undefined, align }}
             flashFormat={flash.etchingColor ? { ...flash, etchingPosition: flash.etchingPosition ?? 'bottom' } : flash}
             markup={markup || undefined}
             styleSheet={binding?.styleSheet}

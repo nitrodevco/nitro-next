@@ -31,7 +31,7 @@ const HEADER_BUTTONS: Record<string, HeaderButtonField> = { header_button_close:
 const HEADER_BUTTON_FIELDS = [ 'headerClose', 'headerHelp' ] as const;
 
 const sameTemplateRect = (a: TemplateRect | undefined, b: TemplateRect | undefined) => a === b
-    || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.clip === b.clip
+    || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.clip === b.clip && a.fontSize === b.fontSize
         && JSON.stringify(a.scroll) === JSON.stringify(b.scroll)
         && a.scrollContent?.width === b.scrollContent?.width && a.scrollContent?.height === b.scrollContent?.height);
 

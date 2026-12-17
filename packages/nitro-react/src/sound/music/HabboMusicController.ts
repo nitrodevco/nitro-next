@@ -19,9 +19,11 @@ const NOTIFY_MIN_MS = 8000;
 /**
  * Trax music - Flash's `HabboMusicController`. It keeps every song the client has been told about
  * (`TraxSongInfoMessage`), four request slots by `HabboMusicPrioritiesEnum` of which the highest
- * holding a request plays, and the room's playlist controller: a jukebox's
- * (`JukeboxPlayListController`) or a sound machine's (`SoundMachinePlayListController`), whichever
- * announced itself last (`onJukeboxInit` / `onSoundMachineInit`).
+ * holding a request plays, and the room's playlist controllers: one for its jukeboxes
+ * (`JukeboxPlayListController`) and one for its sound machines (`SoundMachinePlayListController`),
+ * each kept from the first machine of its kind that announces itself (`onJukeboxInit` /
+ * `onSoundMachineInit`) until the last one goes. Build 137's; before it the room had one
+ * controller, the newest machine's, and a second machine took the first one's music with it.
  *
  * `playSong` records the request and plays it as soon as the song's info and samples are in: a song
  * the client has no info for is asked for (with its samples, `addSongInfoRequest`), the batch going
@@ -46,7 +48,10 @@ export class HabboMusicController {
     private _requestCountPlaying = -1;
     private _notifiedSongId = -1;
     private _notifiedAt = -1;
-    private _roomPlaylist: JukeboxPlayListController | SoundMachinePlayListController | null = null;
+    private readonly _jukeboxIds = new Set<number>();
+    private readonly _soundMachineIds = new Set<number>();
+    private _jukeboxPlayList: JukeboxPlayListController | null = null;
+    private _soundMachinePlayList: SoundMachinePlayListController | null = null;
     private _requestTimer: ReturnType<typeof setInterval> | null;
     private _disposed = false;
 
@@ -61,7 +66,7 @@ export class HabboMusicController {
     public dispose(): void {
         if (this._disposed) return;
 
-        this.disposeRoomPlaylist();
+        this.disposeRoomPlaylists();
 
         for (const entry of this._songs.values()) {
             entry.soundObject?.dispose();
@@ -78,8 +83,14 @@ export class HabboMusicController {
         this._disposed = true;
     }
 
-    public getRoomItemPlaylist(): JukeboxPlayListController | SoundMachinePlayListController | null {
-        return this._roomPlaylist;
+    /** The room's jukeboxes' controller, while it has one. */
+    public get jukeboxPlayList(): JukeboxPlayListController | null {
+        return this._jukeboxPlayList;
+    }
+
+    /** The room's sound machines' controller, while it has one. */
+    public get soundMachinePlayList(): SoundMachinePlayListController | null {
+        return this._soundMachinePlayList;
     }
 
     /** `playSong(songId, priority, startPos, playLength, fadeIn, fadeOut)`: seconds throughout. */
@@ -145,7 +156,7 @@ export class HabboMusicController {
         if (songId === this.getSongIdRequestedAtPriority(priority)) this.playSongObject(priority, songId);
     }
 
-    /** `onSongFinishedPlayingEvent`, then the room playlist's own. */
+    /** `onSongFinishedPlayingEvent`, then the sound machines' own; a jukebox's next song is the server's to say. */
     public onSongFinishedPlaying(songId: number): void {
         if (this.getSongIdPlayingAtPriority(this._priorityPlaying) === songId) {
             if ((this.getTopRequestPriority() === this._priorityPlaying) && (this.getSongRequestCountAtPriority(this._priorityPlaying) === this._requestCountPlaying)) this.resetSongStartRequest(this._priorityPlaying);
@@ -153,7 +164,7 @@ export class HabboMusicController {
             this.playSongWithHighestPriority();
         }
 
-        this._roomPlaylist?.onSongFinishedPlaying(songId);
+        this._soundMachinePlayList?.onSongFinishedPlaying(songId);
     }
 
     /** `samplesUnloaded`: a sequencer that used a purged sample is dropped, to be rebuilt when next wanted. */
@@ -204,20 +215,45 @@ export class HabboMusicController {
         }
     }
 
-    public onJukeboxInit(): void {
-        this.disposeRoomPlaylist();
-        this._roomPlaylist = new JukeboxPlayListController(this);
+    public onJukeboxInit(objectId: number): void {
+        this._jukeboxIds.add(objectId);
+        this._jukeboxPlayList ??= new JukeboxPlayListController(this);
     }
 
-    public onSoundMachineInit(): void {
-        this.disposeRoomPlaylist();
-        this._roomPlaylist = new SoundMachinePlayListController(this._soundManager, this);
+    public onJukeboxDispose(objectId: number): void {
+        if (!this._jukeboxIds.delete(objectId) || this._jukeboxIds.size) return;
+
+        this._jukeboxPlayList?.dispose();
+        this._jukeboxPlayList = null;
     }
 
-    /** `onJukeboxDispose` / `onSoundMachineDispose`. */
-    public disposeRoomPlaylist(): void {
-        this._roomPlaylist?.dispose();
-        this._roomPlaylist = null;
+    public onSoundMachineInit(objectId: number): void {
+        this._soundMachineIds.add(objectId);
+        this._soundMachinePlayList ??= new SoundMachinePlayListController(this._soundManager, this);
+    }
+
+    /** `onSoundMachineDispose`, and the controller's own `onSoundMachineStopEvent` while other machines keep it. */
+    public onSoundMachineDispose(objectId: number): void {
+        if (!this._soundMachineIds.delete(objectId)) return;
+
+        if (this._soundMachineIds.size) {
+            this._soundMachinePlayList?.onSoundMachineStop(objectId);
+
+            return;
+        }
+
+        this._soundMachinePlayList?.dispose();
+        this._soundMachinePlayList = null;
+    }
+
+    /** Every machine gone at once: the sound manager's own end, and the connection's. */
+    public disposeRoomPlaylists(): void {
+        this._jukeboxIds.clear();
+        this._jukeboxPlayList?.dispose();
+        this._jukeboxPlayList = null;
+        this._soundMachineIds.clear();
+        this._soundMachinePlayList?.dispose();
+        this._soundMachinePlayList = null;
     }
 
     private getSongDataEntry(songId: number): SongDataEntry | null {

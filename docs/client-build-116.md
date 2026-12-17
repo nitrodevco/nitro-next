@@ -3,18 +3,19 @@
 Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
 `FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: build 116 is kept at
 `scripts/prev-116`, with build 110 at `scripts/prev-110` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 136,
+[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 137,
 which carries every class name below over except where [client build 128](client-build-128.md),
-[client build 135](client-build-135.md) and [client build 136](client-build-136.md) say otherwise. The templates images.nitrodev.co serves, which
-turbo-admin builds, are newer than build 116 (build 133's from 2026-12-06), so a layout's new controls
-are drawn whether or not their feature is ported.
+[client build 135](client-build-135.md), [client build 136](client-build-136.md) and
+[client build 137](client-build-137.md) say otherwise. The templates images.nitrodev.co serves,
+which turbo-admin builds, are newer than build 116 (build 136's from 2026-12-10), so a layout's new
+controls are drawn whether or not their feature is ported.
 
 ## How a feature is ported
 
 Each feature so far went the same way, and the remaining ones should:
 
 1. **Read the build.** Diff the classes of the feature between the previous build's tree
-   (`scripts/prev-135/habbo-js` for build 136) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+   (`scripts/prev-136/habbo-js` for build 137) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
    `UnknownMessageEvent_11f9f7`); the message registry is
    `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
    the previous build's registry lacks. The header ids there are renumbered every build:
@@ -38,8 +39,9 @@ Each feature so far went the same way, and the remaining ones should:
 6. **Check it.** The gates, then the client: a view that only needs data can be checked by putting
    the data into its store from the page, but that does not prove the exchange.
 
-**Announcing a feature is a contract with the running server.** The hosted configuration names all
-five features in `client.capabilities`, so a feature is announced from the moment it is in `PORTED`.
+**Announcing a feature is a contract with the running server.** The hosted configuration names
+build 116's five features in `client.capabilities`, so each of them is announced from the moment it
+is in `PORTED`. Build 137's `trax_playlist_machine_id` is not in it yet (checked 2026-12-17).
 A Turbo without that feature's layout then sends the plain one and the packet misparses: with
 `avatar_collectibles` ported and an older Turbo running, the own avatar never appears in a room.
 Restart Turbo with the matching change before loading the client, or keep the configuration to the
