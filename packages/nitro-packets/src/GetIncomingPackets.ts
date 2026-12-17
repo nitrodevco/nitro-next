@@ -5,6 +5,9 @@ import {
     AccountPreferencesEventMessage,
     AccountSafetyLockStatusChangeMessage,
     AchievementEventMessage,
+    AchievementResolutionCompletedMessage,
+    AchievementResolutionProgressMessage,
+    AchievementResolutionsMessage,
     AchievementsEventMessage,
     AchievementsScoreEventMessage,
     ActivityPointsMessage,
@@ -591,6 +594,11 @@ export const GetIncomingPackets = () => {
         [IncomingHeader.UniqueMachineIDMessage]: UniqueMachineIdMessage,
         [IncomingHeader.UserObjectMessage]: UserObjectMessage,
         [IncomingHeader.UserRightsMessage]: UserRightsMessage,
+
+        // Achievement Resolutions
+        [IncomingHeader.AchievementResolutionCompletedMessage]: AchievementResolutionCompletedMessage,
+        [IncomingHeader.AchievementResolutionProgressMessage]: AchievementResolutionProgressMessage,
+        [IncomingHeader.AchievementResolutionsMessage]: AchievementResolutionsMessage,
 
         // Inventory Achievements
         [IncomingHeader.AchievementMessage]: AchievementEventMessage,

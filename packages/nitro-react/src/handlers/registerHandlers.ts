@@ -1,7 +1,7 @@
 import { WebSocketConnection } from '#base/context/communication';
 import { roomContentConnection } from '#base/context/room';
 
-import { registerAchievementHandlers } from './achievements';
+import { registerAchievementHandlers, registerAchievementResolutionHandlers } from './achievements';
 import { registerCampaignHandlers } from './campaign';
 import { bridgeRecyclerRoomSession, registerCatalogRecyclerHandlers, registerCatalogRentHandlers, registerCatalogVoucherHandlers, registerTargetedOfferHandlers } from './catalog';
 import { registerClientModuleHandlers } from './client-modules';
@@ -215,6 +215,7 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerInventoryFurniByRoomHandlers(socket),
         registerInventoryBadgesHandlers(socket),
         registerAchievementHandlers(socket),
+        registerAchievementResolutionHandlers(socket),
         // `RewardTrackController`, a component of the quest engine: the tracks the server sends unasked.
         registerRewardTrackHandlers(socket),
         // `HabboCampaigns`, a component of the toolbar: the campaign calendar the server sends unasked.

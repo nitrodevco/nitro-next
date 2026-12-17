@@ -9,7 +9,7 @@ import { useConfigValue } from '#base/context/system';
 import { useWindowVisibility } from '#base/hooks';
 
 import { AvatarEditorComponent, CatalogWrapper, FriendListWrapper, InventoryComponent, MysteryBoxToolbarExtensionComponent, NavigatorComponent, NavigatorRoomEventInfoComponent, PurseComponent, RoomWrapper, ToolbarChatSettingsComponent, ToolbarOtherSettingsComponent, ToolbarSoundSettingsComponent, ToolbarWordFilterComponent, WiredChestComponent, WiredContractComponent, WiredLinkComponent, WiredMenuComponent, WiredRewardNotificationsComponent, WiredSelfDonationComponent, WiredSetupComponent, WiredTransactionsComponent } from './components';
-import { AchievementsComponent } from './components/achievements';
+import { AchievementResolutionsComponent, AchievementsComponent } from './components/achievements';
 import { TargetedOfferComponent } from './components/catalog/TargetedOfferComponent';
 import { CollectiblesComponent } from './components/collectibles';
 import { CursedDragonAdoptionComponent } from './components/cursed-dragon-adoption';
@@ -185,6 +185,7 @@ export const MainView = () => {
                     <WiredRewardNotificationsComponent />
                     <EarningsComponent />
                     <AchievementsComponent />
+                    <AchievementResolutionsComponent />
                     <QuestsComponent />
                     <SpecialItemsComponent />
                     <CursedDragonAdoptionComponent />

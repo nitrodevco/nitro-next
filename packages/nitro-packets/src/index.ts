@@ -1066,6 +1066,7 @@ export * from './outgoing/Game/Ingame/Game2ThrowSnowballAtHumanComposer';
 export * from './outgoing/Game/Ingame/Game2ThrowSnowballAtPositionComposer';
 export * from './outgoing/Game/Lobby/GetResolutionAchievementsComposer';
 export * from './outgoing/Game/Lobby/GetUserGameAchievementsComposer';
+export * from './outgoing/Game/Lobby/ResetResolutionAchievementComposer';
 export * from './outgoing/Game/Score/Game2GetFriendsLeaderboardComposer';
 export * from './outgoing/Game/Score/Game2GetTotalGroupLeaderboardComposer';
 export * from './outgoing/Game/Score/Game2GetTotalLeaderboardComposer';

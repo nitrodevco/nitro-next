@@ -125,6 +125,7 @@ export * from './Game/Ingame/Game2ThrowSnowballAtHumanComposer';
 export * from './Game/Ingame/Game2ThrowSnowballAtPositionComposer';
 export * from './Game/Lobby/GetResolutionAchievementsComposer';
 export * from './Game/Lobby/GetUserGameAchievementsComposer';
+export * from './Game/Lobby/ResetResolutionAchievementComposer';
 export * from './Game/Score/Game2GetFriendsLeaderboardComposer';
 export * from './Game/Score/Game2GetTotalGroupLeaderboardComposer';
 export * from './Game/Score/Game2GetTotalLeaderboardComposer';

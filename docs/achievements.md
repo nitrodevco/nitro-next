@@ -35,7 +35,26 @@ every update to an unselected achievement; `toolbar.unseen_notification.skipped_
 excludes them from the toolbar count. Closing the window clears unseen entries; leaving a room
 closes it. Disconnects and account changes clear the cache and pending transitions.
 
-Hotel settings:
+## Achievement resolution furni
+
+A click on a resolution furni (`furniture_achievement_resolution`, the New Year's Resolution and
+Lunar Challenge statues) that is not started or running sends `GetResolutionAchievements`, and the
+server answers with one of two windows. `AchievementsResolutionController` and its two views are
+`views/achievements/AchievementResolution*View` over the `habbo-quest-engine-com` templates, with
+their state in `AchievementResolutionsStore`:
+
+| Message | Window |
+| --- | --- |
+| `AchievementResolutionsMessage` | The picker: up to 20 achievements (the grid does not scroll), the first one selected. One with a state other than 0 is greyed out and shows `resolution.disabled.<state>` in place of the button. Saving asks first; Cancel brings the picker back where it was. |
+| `AchievementResolutionProgressMessage` | The progress bar and the time left. "Re-select achievement" asks first, then sends `ResetResolutionAchievement` and opens the furni again. While the window is up, an update of its achievement asks for the progress again. |
+| `AchievementResolutionCompletedMessage` | The badge just reached. |
+
+Once over, the furni's own data says so and the server is not asked: a trophy opens its engraving,
+a withered one the failed dialog. The texts are the `resolution.*` keys, which Habbo renames with
+each campaign. What a furni offers, and until when, is the server's: see "Achievement resolution
+furni" in Turbo's `docs/achievements.md`.
+
+## Hotel settings
 
 | Setting or asset | Purpose |
 | --- | --- |
