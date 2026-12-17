@@ -6,6 +6,7 @@
  */
 import { RoomChatTypeEnum, RoomObjectCategoryEnum, RoomObjectUserType, Vector3d } from '@nitrodevco/nitro-api';
 import { IChatLink } from '@nitrodevco/nitro-packets';
+import { NO_CHAT_BUBBLE_WIDTH_OVERRIDE } from '@nitrodevco/nitro-theme/chat';
 
 import { createChatBubbleId, GetChatStyleLibrary } from '#base/chat';
 import { clientModuleAvatarOf, emitClientModuleEvent, hasClientModuleEventHandlers } from '#base/client-modules/clientModuleEvents';
@@ -41,9 +42,9 @@ let chatFakeMsIncrementor = 0;
  * chat names its tile. Since WIN63-202610201032 a chat may carry a tile (`ChatMessageParser.location`,
  * the WIRED Link Speaker's bubble: no speaker, index -1): the bubble stands there
  * (`ChatEventHandler.onRoomChat`), and a chat with no speaker shows no name (`ChatItem`'s
- * `hideUsername || userId < 0`).
+ * `hideUsername || userId < 0`). `chatBubbleWidthOverride` is the width the server forces for the line.
  */
-export const insertRoomChat = (objectId: number, text: string, chatType: RoomChatTypeEnum, styleId: number, links: IChatLink[] = [], extraParam: number = 0, hideUsername: boolean = false, customLocation: { x: number; y: number } | null = null) => {
+export const insertRoomChat = (objectId: number, text: string, chatType: RoomChatTypeEnum, styleId: number, links: IChatLink[] = [], extraParam: number = 0, hideUsername: boolean = false, customLocation: { x: number; y: number } | null = null, chatBubbleWidthOverride: number = NO_CHAT_BUBBLE_WIDTH_OVERRIDE) => {
     const room = getRoom();
 
     if (!room || ((objectId < 0) && !customLocation)) return;
@@ -70,6 +71,7 @@ export const insertRoomChat = (objectId: number, text: string, chatType: RoomCha
         userLocation: location ? new Vector3d(location.x, location.y, location.z) : undefined,
         timestamp: now + chatFakeMsIncrementor,
         extraParam,
+        chatBubbleWidthOverride,
         hideUsername: hideUsername || (objectId < 0),
         hasCustomLocation: !!customLocation,
     };

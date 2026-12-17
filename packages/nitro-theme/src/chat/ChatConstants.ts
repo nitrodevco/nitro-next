@@ -32,6 +32,12 @@ export const chatBubbleWidthFromSetting = (setting: RoomChatBubbleWidthType): nu
     return CHAT_BUBBLE_WIDTH_NORMAL;
 };
 
+/** `ChatItem.chatBubbleWidthOverride`'s default: the line leaves its width to the viewer's setting. */
+export const NO_CHAT_BUBBLE_WIDTH_OVERRIDE = -1;
+
+/** `PooledChatBubble.recreate`: the width the line is sent with (a wired message's), else the viewer's own setting. */
+export const chatBubbleWidthFor = (override: number, setting: RoomChatBubbleWidthType): number => chatBubbleWidthFromSetting((override !== NO_CHAT_BUBBLE_WIDTH_OVERRIDE) ? override : setting);
+
 /** `HabboFreeFlowChat.clampChatFontSizeMode` / `ChatStyleSelector.clampFontSize`: the modes run 0 (S) to 4 (XXL). */
 export const CHAT_FONT_SIZE_MODE_MIN = 0;
 export const CHAT_FONT_SIZE_MODE_MAX = 4;

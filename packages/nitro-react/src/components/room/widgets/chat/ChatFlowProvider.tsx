@@ -1,6 +1,5 @@
 import { IVector3D, RoomChatModeType, RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import { GetRenderer, GetTicker, GetTickerFrameTime } from '@nitrodevco/nitro-renderer';
-import { chatBubbleWidthFromSetting } from '@nitrodevco/nitro-theme/chat';
 import { Point, PointData, Ticker } from 'pixi.js';
 import { ReactNode, useEffect, useMemo, useRef } from 'react';
 
@@ -83,7 +82,7 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
 
     const selectObjectRef = useLatest(selectObject);
 
-    // The stage reads the settings through `settingsRef`; a change re-lays its bubbles out.
+    // `ChatFlowStage.refreshSettings`: the mode and the scroll speed go on from here, with the bubbles already in the flow.
     useEffect(() => {
         stageRef.current?.updateSettings();
     }, [ settings ]);
@@ -136,9 +135,10 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
         };
     }, [ host ]);
 
+    // Nothing of the settings goes in here: a new value registers every bubble again, and one that
+    // leaves the flow leaves the store with it - the whole chat went when a setting changed.
     const value = useMemo<ChatFlowContextValue>(() => ({
         host,
-        maxBubbleWidth: chatBubbleWidthFromSetting(chatBubbleWidth),
         selectBubbleUser: (objectId: number) => selectObjectRef.current(objectId, RoomObjectCategoryEnum.Unit),
         addBubble: (bubble: ChatBubbleMotion) => {
             const stage = stageRef.current;
@@ -160,7 +160,7 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
             bubblesRef.current.delete(bubble);
             stageRef.current?.removeBubble(bubble);
         },
-    }), [ host, chatBubbleWidth ]);
+    }), [ host ]);
 
     return (
         <ChatFlowContext value={value}>

@@ -6,7 +6,8 @@
  * (`HabboFreeFlowChat.chatFontSizeScale`) scales the text size and the height cap the way
  * `recreate` applied it - once, when the bubble is built, so a bubble already on screen keeps its
  * size when the setting changes; only `displayedHeight`, which reads the scale each time, follows
- * the new one. Once laid out it registers a `ChatBubbleMotion` with the flow provider, which then
+ * the new one. Its width is settled then too: the one the line was sent with (a wired message's), else
+ * the viewer's setting as it was (`chatBubbleWidthFor`). Once laid out it registers a `ChatBubbleMotion` with the flow provider, which then
  * drives the container's position and pointer by ref every frame - the one part of a bubble that
  * can't be declarative.
  *
@@ -16,8 +17,10 @@
  * the speaker as well, as Flash's bubble takes it too. A link to a web address, which Flash's text
  * field opens in the browser, is not followed.
  */
+import { RoomChatBubbleWidthType } from '@nitrodevco/nitro-api';
+import { chatBubbleWidthFor, NO_CHAT_BUBBLE_WIDTH_OVERRIDE } from '@nitrodevco/nitro-theme/chat';
 import { Container as PixiContainer, FederatedPointerEvent, Rectangle, Sprite } from 'pixi.js';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ChatBubbleData, ChatBubbleMotion } from '#base/chat';
 import { openClientLink } from '#base/commands';
@@ -36,10 +39,11 @@ interface ChatBubbleProps {
 }
 
 export const ChatBubble = ({ data }: ChatBubbleProps) => {
-    const { host, addBubble, removeBubble, maxBubbleWidth: maxWidth, selectBubbleUser } = useChatFlow();
+    const { host, addBubble, removeBubble, selectBubbleUser } = useChatFlow();
     const { removeChatBubble } = useRoomChatActions();
     const { hideHint, showHint } = useHintActions();
     const { send } = useWebSocketContext();
+    const [ maxWidth ] = useState(() => chatBubbleWidthFor(data.chatBubbleWidthOverride ?? NO_CHAT_BUBBLE_WIDTH_OVERRIDE, host.chatSettings?.bubbleWidth ?? RoomChatBubbleWidthType.Normal));
     const { style, layout, backgroundTexture, shownFaceTexture, render, content } = useChatBubbleVisual(data, maxWidth);
 
     const hitArea = useMemo(() => (layout ? new Rectangle(0, 0, layout.width, layout.height) : null), [ layout ]);

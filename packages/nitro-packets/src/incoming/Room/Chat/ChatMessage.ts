@@ -12,7 +12,7 @@ export type ChatMessageType = {
     trackingId: number;
     /** Whom the line is addressed to, when the server says; -1 otherwise. */
     receiverRoomIndex: number;
-    /** A bubble width the server forces for this line; 0 leaves it to the user's setting. */
+    /** The bubble width the server forces for this line (`RoomChatBubbleWidthType`); -1 leaves it to the viewer's setting. */
     chatBubbleWidthOverride: number;
     /** The bubble shows no `name: ` prefix (a bot box with "hide bot name"); false when not sent. */
     hideUsername: boolean;
@@ -31,7 +31,7 @@ export class ChatMessage implements IIncomingPacket<ChatMessageType> {
             links: ChatLinksParser(wrapper),
             trackingId: wrapper.readInt(),
             receiverRoomIndex: -1,
-            chatBubbleWidthOverride: 0,
+            chatBubbleWidthOverride: -1,
             hideUsername: false,
             location: null,
         };
