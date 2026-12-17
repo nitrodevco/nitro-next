@@ -89,7 +89,7 @@ the code's notes on 2026-12-10, not checked against the AS3 again.
 | Area | Left out | Where |
 |---|---|---|
 | Toolbar | Without `simple.memenu.enabled`, the me menu icon's own avatar info in a room (`dispatchOwnAvatarInfo`: the name bubble, or the minimized menu). | `ToolbarView` |
-| Purse | The seasonal currency's `change_overlay` animation (`animateChange`). | `ActivityPointsView` |
+| Purse | The seasonal currency's `change_overlay` animation (`animateChange`). | `SeasonalCurrencyIndicatorView` |
 | Navigator | `keepWindowInsideScreenRegion`; the hotel view's collapse defaults written back into the collapsed list; the `browse.openroominfo` event log. | `NavigatorView`, `NavigatorRoomInfoPopup` |
 | Quests | The completed dialog's twinkle and growing description; the tracker's slide in and out, idle nudge and prompt frames; the details' seasonal calendar close and quest-room forward on accept, and its per-second wait refresh. | `views/quests` |
 | Game centre | The leaderboard link's window (`LeaderboardViewController`); a game's player names over avatars (`showGamePlayerName`). | `GamesMainView`, `RoomObjectMenuFriendNames` |
