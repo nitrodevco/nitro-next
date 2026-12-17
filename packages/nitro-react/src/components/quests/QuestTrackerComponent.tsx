@@ -18,6 +18,7 @@ export const QuestTrackerComponent = () => {
             { Object.entries(trackers).map(([ chainCode, tracker ]) => (
                 <QuestTrackerView
                     key={chainCode}
+                    chainCode={chainCode}
                     tracker={tracker}
                 />
             )) }

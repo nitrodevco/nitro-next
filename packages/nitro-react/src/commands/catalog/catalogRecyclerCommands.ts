@@ -13,6 +13,7 @@
  * room (`RoomSession.isPrivateRoom` answers true). `tradingActive` is the inventory's running
  * trade: the trade with another user or the wired trade.
  */
+import { RoomObjectOperationType } from '@nitrodevco/nitro-api';
 import { GetRecyclerPrizesComposer, GetRecyclerStatusComposer, IPrizeLevelMessageData, RecycleItemsComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
@@ -27,11 +28,13 @@ import {
     RecyclerSlotItem,
     recyclerStore,
 } from '#base/context/recycler';
-import { getRoom } from '#base/context/room';
+import { getRoom, roomStore } from '#base/context/room';
 import { configInteger, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 import { wiredTradingStore } from '#base/context/wired-trading';
 import { getFurnitureDataForProductType } from '#base/utils';
+
+import { cancelRoomObjectInsert } from './catalogPlacementCommands';
 
 /** `FurniSlotItem`'s categories: a floor item and a wall item (`HabboInventory.recycleSelectedFurni`). */
 export const RECYCLER_SLOT_CATEGORY_FLOOR = 10;
@@ -188,7 +191,7 @@ export const cancelRecycler = () => {
 };
 
 /** `releaseSlot`: the slot's item goes back to the inventory, if the inventory lets it. */
-export const releaseRecyclerSlot = (slotId: number) => {
+const releaseRecyclerSlot = (slotId: number) => {
     if (!isReady()) return;
 
     const slots = recyclerStore.getState().recyclerSlots;
@@ -201,8 +204,8 @@ export const releaseRecyclerSlot = (slotId: number) => {
     recyclerStore.getState().setRecyclerSlots(slots.map((held, index) => ((index === slotId) ? null : held)));
 };
 
-/** `empty`: every slot released. */
-const emptyRecycler = () => {
+/** `empty`, and `InventoryMainView.emptyFurnimaticSlots` as the inventory changes page: every slot released. */
+export const emptyRecycler = () => {
     for (let slotId = 0; slotId < getRecyclerNumberOfSlots(); slotId++) releaseRecyclerSlot(slotId);
 };
 
@@ -277,6 +280,29 @@ export const placeObjectAtRecyclerSlot = (slotId: number, category: number, type
     next[targetSlot] = { id: itemId, category, typeId, xxxExtra };
 
     recyclerStore.getState().setRecyclerSlots(next);
+};
+
+/**
+ * `RecyclerCatalogWidget.onSlotMouseEvent`'s `WME_UP`: the item on its way into the room from the
+ * inventory goes into the slot it is let go over, and with none the slot's own item goes back.
+ * Either way nothing is on its way into the room any more. A room item being moved is an alert.
+ */
+export const releaseOverRecyclerSlot = (slotId: number) => {
+    const { selectedObject } = roomStore.getState();
+
+    if (selectedObject) {
+        if (selectedObject.operation !== RoomObjectOperationType.OBJECT_PLACE) {
+            alert('catalog.alert.recycler.inventory');
+
+            return;
+        }
+
+        placeObjectAtRecyclerSlot(slotId, selectedObject.category, selectedObject.typeId, selectedObject.instanceData);
+    } else {
+        releaseRecyclerSlot(slotId);
+    }
+
+    cancelRoomObjectInsert();
 };
 
 /** `isPoolFull`: every slot holds an item. */

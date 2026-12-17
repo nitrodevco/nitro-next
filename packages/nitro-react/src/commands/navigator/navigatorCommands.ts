@@ -34,6 +34,9 @@ import { Send } from '#base/context/communication';
 import { groupStore } from '#base/context/groups';
 import { navigatorStore } from '#base/context/navigator';
 import { systemStore } from '#base/context/system';
+import { GetDesktopSize, moveFrame } from '#base/theme';
+
+import { trackEventLog } from '../system/trackingCommands';
 
 /** The prefixes a tag and an owner search carry, as the navigator's own filter menu sends them. */
 const TAG_FILTER_PREFIX = 'tag:';
@@ -43,6 +46,19 @@ const OWNER_FILTER_PREFIX = 'owner:';
 const HOTEL_VIEW_SEARCH_CODE = 'hotel_view';
 /** The navigator's My World tab. */
 const MY_WORLD_SEARCH_CODE = 'myworld_view';
+
+/** `HabboNewNavigator.trackEventLog(action, type, extraString, extraInt)`. */
+const trackNavigator = (send: Send, action: string, type: string, extraString: string = '', extraInt: number = 0) => trackEventLog(send, 'NewNavigator', type, action, extraString, extraInt);
+
+/** `getEventLogExtraStringFromSearch`. */
+const searchLogString = (searchCode: string, filteringData: string) => searchCode + (filteringData && `:${filteringData}`);
+
+/** `HabboNewNavigator.goToRoom`'s log: the room with the name the current results give it. */
+const trackGoToRoom = (send: Send, roomId: number, source: string = 'mainview') => {
+    const room = navigatorStore.getState().searchResult?.blocks.flatMap(block => block.guestRooms).find(x => x.roomId === roomId);
+
+    trackNavigator(send, 'go', source, room?.name ?? '', roomId);
+};
 
 /**
  * `HabboNavigator.goToRoom` -> `RoomSessionManager.gotoRoom` -> `RoomSession.start()`: sends
@@ -79,10 +95,12 @@ export const goToRoomNetwork = (send: Send, networkId: number, goToHomeRoom: boo
  * GetGuestRoomResult handler then starts the session, or shows the doorbell / password
  * popup first for a locked room.
  */
-export const forwardToRoom = (send: Send, roomId: number) => {
+export const forwardToRoom = (send: Send, roomId: number, source?: string) => {
     send(new GetGuestRoomComposer({ roomId, enterRoom: false, roomForward: true }));
 
     systemStore.getState().hideWindow('navigator');
+
+    trackGoToRoom(send, roomId, source);
 };
 
 /**
@@ -103,7 +121,10 @@ export const reportRoomFromWeb = (send: Send, globalId: string, reportedName: st
  * `HabboNavigator.goToPrivateRoom`: the same forward (`GetGuestRoomMessageComposer(roomId, false,
  * true)`), leaving the navigator window as it is.
  */
-export const goToPrivateRoom = (send: Send, roomId: number) => send(new GetGuestRoomComposer({ roomId, enterRoom: false, roomForward: true }));
+export const goToPrivateRoom = (send: Send, roomId: number) => {
+    send(new GetGuestRoomComposer({ roomId, enterRoom: false, roomForward: true }));
+    trackGoToRoom(send, roomId);
+};
 
 /** `HabboNewNavigator`'s pending forward: the room an `ask_forward` link asked about, until its info is in; -1 for none. */
 let askForwardRoomId = -1;
@@ -142,7 +163,7 @@ export const goToHomeRoom = (send: Send) => {
 
     if (homeRoomId < 1) return false;
 
-    forwardToRoom(send, homeRoomId);
+    forwardToRoom(send, homeRoomId, 'external');
 
     return true;
 };
@@ -167,6 +188,7 @@ export const performNavigatorSearch = (send: Send, searchCode: string, filtering
     } else {
         setLastSearch({ searchCode, filteringData });
         send(new NewNavigatorSearchComposer({ searchCodeOriginal: searchCode, filteringData }));
+        trackNavigator(send, 'search', 'Search', searchLogString(searchCode, filteringData));
     }
 
     systemStore.getState().showWindow('navigator');
@@ -220,6 +242,32 @@ export const syncNavigatorWindowPreferences = (send: Send) => {
     setSentWindowPreferences({ ...windowGeometry, leftPaneVisible, sentAt: now });
 
     send(new SetNewNavigatorWindowPreferencesComposer({ ...windowGeometry, openSavedSearches: leftPaneVisible, resultsMode: 0 }));
+    trackNavigator(send, 'windowsettings', 'Interface', `${windowGeometry.width} x ${windowGeometry.height}`);
+};
+
+/**
+ * `NavigatorView.keepWindowInsideScreenRegion`, run every second after the sync: a window over the
+ * desktop's left or top edge goes back to it, then one over the right or bottom edge does - so one
+ * larger than the desktop hangs over the left and the top.
+ *
+ * A window still where a theme placed it counts as sent at its new place, so the theme's place goes
+ * on not being the player's (`syncNavigatorWindowPreferences`).
+ */
+export const keepNavigatorWindowInsideScreen = () => {
+    const { windowGeometry, sentWindowPreferences, windowPlacedByTheme, setWindowGeometry, setSentWindowPreferences } = navigatorStore.getState();
+
+    if (!windowGeometry?.width || !windowGeometry.height) return;
+
+    const desktop = GetDesktopSize();
+    const x = Math.min(desktop.width - windowGeometry.width, Math.max(0, windowGeometry.x));
+    const y = Math.min(desktop.height - windowGeometry.height, Math.max(0, windowGeometry.y));
+
+    if ((x === windowGeometry.x) && (y === windowGeometry.y)) return;
+
+    if (windowPlacedByTheme && sentWindowPreferences && (sentWindowPreferences.x === windowGeometry.x) && (sentWindowPreferences.y === windowGeometry.y)) setSentWindowPreferences({ ...sentWindowPreferences, x, y });
+
+    setWindowGeometry({ x, y });
+    moveFrame('navigator', { dx: x, dy: y });
 };
 
 /** `RoomEventViewCtrl.save`: the running event's new name and description. */
@@ -311,6 +359,27 @@ export const goBackNavigatorSearch = (send: Send) => {
     const previous = navigatorStore.getState().stepBackSearchHistory();
 
     if (previous) performNavigatorSearch(send, previous.searchCode, previous.filteringData);
+
+    trackNavigator(send, 'browse.back', 'Results');
+};
+
+/** `BlockResultsView.onCategoryShowMoreClicked`: a results block searched on its own, with the filter of the results it is in. */
+export const showMoreOfNavigatorBlock = (send: Send, searchCode: string, filteringData: string) => {
+    performNavigatorSearch(send, searchCode, filteringData);
+    trackNavigator(send, 'browse.expandsearch', 'Results', searchLogString(searchCode, filteringData));
+};
+
+/** `QuickLinksView.listItemProcedure`: a saved search made again. */
+export const performNavigatorSavedSearch = (send: Send, searchCode: string, filteringData: string) => {
+    performNavigatorSearch(send, searchCode, filteringData);
+    trackNavigator(send, 'savedsearch.execute', 'SavedSearch', searchLogString(searchCode, filteringData));
+};
+
+/** The logs of `NavigatorView.showRoomInfoBubbleAt`, once for every show or move, and of `RoomInfoPopup.showAt`, once more when it was closed. */
+export const trackRoomInfoOpened = (send: Send, roomId: number, roomName: string, wasOpen: boolean) => {
+    if (!wasOpen) trackNavigator(send, 'browse.openroominfo', 'Results', roomName, roomId);
+
+    trackNavigator(send, 'browse.openroominfo', 'Results', roomName, roomId);
 };
 
 /**
@@ -361,16 +430,31 @@ export const setRoomFavourite = (send: Send, roomId: number, favourite: boolean)
 export const setHomeRoom = (send: Send, roomId: number) => send(new UpdateHomeRoomComposer({ roomId }));
 
 /** `HabboNewNavigator.sendAddCollapsedCategory`: a results block folded, remembered by the server. */
-export const collapseNavigatorCategory = (send: Send, categoryName: string) => send(new NavigatorAddCollapsedCategoryComposer({ categoryName }));
+export const collapseNavigatorCategory = (send: Send, categoryName: string, filteringData: string) => {
+    send(new NavigatorAddCollapsedCategoryComposer({ categoryName }));
+    trackNavigator(send, 'browse.collapsecategory', 'Results', searchLogString(categoryName, filteringData));
+};
 
 /** `HabboNewNavigator.sendRemoveCollapsedCategory`: a results block unfolded. */
-export const expandNavigatorCategory = (send: Send, categoryName: string) => send(new NavigatorRemoveCollapsedCategoryComposer({ categoryName }));
+export const expandNavigatorCategory = (send: Send, categoryName: string, filteringData: string) => {
+    send(new NavigatorRemoveCollapsedCategoryComposer({ categoryName }));
+    trackNavigator(send, 'browse.uncollapsecategory', 'Results', searchLogString(categoryName, filteringData));
+};
 
 /** `HabboNewNavigator.addSavedSearch`: a quick link for a search code and its filter. */
-export const addNavigatorSavedSearch = (send: Send, searchCode: string, filter: string) => send(new NavigatorAddSavedSearchComposer({ searchCode, filter }));
+export const addNavigatorSavedSearch = (send: Send, searchCode: string, filter: string) => {
+    send(new NavigatorAddSavedSearchComposer({ searchCode, filter }));
+    trackNavigator(send, 'savedsearch.add', 'SavedSearch', searchLogString(searchCode, filter));
+};
 
 /** `HabboNewNavigator.deleteSavedSearch`: a quick link removed. */
-export const deleteNavigatorSavedSearch = (send: Send, searchId: number) => send(new NavigatorDeleteSavedSearchComposer({ searchId }));
+export const deleteNavigatorSavedSearch = (send: Send, searchId: number) => {
+    send(new NavigatorDeleteSavedSearchComposer({ searchId }));
+    trackNavigator(send, 'savedsearch.delete', 'SavedSearch');
+};
 
 /** `HabboNewNavigator.toggleSearchCodeViewMode`: a results block shown as rows or tiles. */
-export const setNavigatorViewMode = (send: Send, categoryName: string, viewMode: number) => send(new NavigatorSetSearchCodeViewModeComposer({ categoryName, viewMode }));
+export const setNavigatorViewMode = (send: Send, categoryName: string, viewMode: number) => {
+    send(new NavigatorSetSearchCodeViewModeComposer({ categoryName, viewMode }));
+    trackNavigator(send, 'browse.toggleviewmode', 'ViewMode', '', viewMode);
+};

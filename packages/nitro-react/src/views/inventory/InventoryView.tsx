@@ -31,20 +31,20 @@
  * - `setSubViewToCategory` / `resizeToFitContents`: while a trade runs it is docked in
  *   `subContentArea` - the window drops to its least height (`disableScaling`, which also stops
  *   `top_content` stretching), the dock goes 5 under `top_content`, takes the trade's height, and
- *   the window fits its content. The trade follows the tab and the window's closing
- *   (`InventoryTradingDock`).
+ *   the window fits its content, and is left at its least height once the trade goes
+ *   (`enableScaling`). The trade follows the tab and the window's closing (`InventoryTradingDock`).
+ * - `setViewToCategory`: changing the page takes the items out of the recycler's slots
+ *   (`emptyFurnimaticSlots`).
  *
- * The pages are `useInventory<Page>Page` (`inventoryPage`). Not ported: `enableScaling` after a
- * trade - Flash leaves the window at its least height once a trade has docked and gone; here it
- * goes back to the size it had.
+ * The pages are `useInventory<Page>Page` (`inventoryPage`).
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
-import { resetInventoryUnseenCounters } from '#base/commands';
+import { emptyRecycler, resetInventoryUnseenCounters } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { UnseenItemCategory, useInventoryActions, useInventoryTradingActive, useInventoryUnseenItemCount } from '#base/context/inventory';
 import { useConfigBoolean, useTranslation, useWindowActions, useWindowParams, WindowParams } from '#base/context/system';
-import { TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useTemplate, useTemplateLibrary } from '#base/theme';
+import { resizeFrame, TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useTemplate, useTemplateLibrary } from '#base/theme';
 import { getLowestPoint } from '#base/views/shared/flashWindowUtils';
 
 import { INVENTORY_LIBRARY, InventoryPage, InventoryPageName, inventoryPagePath, inventoryTemplateId } from './inventoryPage';
@@ -61,6 +61,9 @@ type InventoryTab = NonNullable<WindowParams<'inventory'>['tab']>;
 
 /** `getWindow`'s tab order, as the layout has the tabs. */
 const TABS: readonly InventoryTab[] = [ 'furni', 'furni_by_room', 'collectibles', 'pets', 'badges', 'bots' ];
+
+/** The window's frame. */
+const FRAME_ID = 'inventory';
 
 /** `InventoryMainView.COUNTER_MARGIN`. */
 const COUNTER_MARGIN = 3;
@@ -105,7 +108,7 @@ export const InventoryView = () => {
     const docked = dockHeight > 0;
 
     const frame = useMemo(() => ({
-        id: 'inventory',
+        id: FRAME_ID,
         defaultPosition: DEFAULT_VIEW_LOCATION,
         // `setParamFlag(65536, inventory.allow.scaling)`; `disableScaling` while the trade is docked.
         resizeDirection: (allowScaling && !docked) ? 'y' as const : 'none' as const,
@@ -121,6 +124,25 @@ export const InventoryView = () => {
 
     // `resetUnseenCounters(previous tab)` on a switch, and the showing page's `closingInventoryView` on close.
     useEffect(() => () => resetInventoryUnseenCounters(send, activeTab), [ send, activeTab ]);
+
+    // `emptyFurnimaticSlots`.
+    const pageInRecycler = useRef(activeTab);
+
+    useEffect(() => {
+        if (pageInRecycler.current === activeTab) return;
+
+        pageInRecycler.current = activeTab;
+        emptyRecycler();
+    }, [ activeTab ]);
+
+    // `enableScaling`: the height the window has when the trade docked in it goes.
+    const windowTemplate = templates?.[inventoryTemplateId('inventory_xml')];
+
+    useEffect(() => {
+        const leastHeight = windowTemplate?.elements[0]?.limits?.[2];
+
+        if (docked && leastHeight) resizeFrame(FRAME_ID, { width: windowTemplate.width, height: leastHeight });
+    }, [ docked, windowTemplate ]);
 
     const pageContext = (page: InventoryPageName) => ({ active: !!templates && (activeTab === page), templates: templates ?? {} });
     const pages: Record<InventoryPageName, InventoryPage> = {

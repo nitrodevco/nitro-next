@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { themeHost, useThemeWindowZIndex } from '../host';
 import { clamp, ClientToStage, GetDesktopSize, getGlobalRect } from '../utils';
-import { getStoredFramePosition, setStoredFramePosition } from '../utils/frameStorage';
+import { getStoredFramePosition, setStoredFramePosition, subscribeFramePosition } from '../utils/frameStorage';
 import { useLatest } from './useLatest';
 import { useLayoutEvent } from './useLayoutEvent';
 import { useRevealWhenSettled } from './useRevealWhenSettled';
@@ -136,6 +136,18 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
         setOffset(next);
         onPositionChange?.({ x: next.dx, y: next.dy });
     });
+
+    useEffect(() => {
+        if (!id) return;
+
+        return subscribeFramePosition(id, (moved) => {
+            if (dragStateRef.current) return;
+
+            latestOffsetRef.current = moved;
+
+            setOffset(moved);
+        });
+    }, [ id ]);
 
     // What the release reads, so `startDrag` itself never changes.
     const dropOptionsRef = useLatest({ id, remember, onPositionChange });

@@ -12,7 +12,7 @@ import { RoomEngineObjectPlacedEvent, RoomObjectCategoryEnum, RoomObjectPlacemen
 import { RequestFurniInventoryComposer, RequestFurniInventoryWhenNotInRoomComposer, RequestRoomPropertySetComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
-import { findNextInventoryFurniToPlace, getInventoryFurniItemsForTrade, getInventoryFurniSelectedItem, getInventoryFurniTotalCount, getInventoryFurniUnlockedCount, getInventoryWallItemById, getSelectedFurniGroup, INVENTORY_FURNI_CATEGORY_POST_IT, INVENTORY_FURNI_CATEGORY_POSTER, INVENTORY_TRADE_MAX_ITEMS, InventoryFurniItem, inventoryStore, isRoomLayoutCategory } from '#base/context/inventory';
+import { findNextInventoryFurniToPlace, getInventoryFurniItemsForTrade, getInventoryFurniSelectedItem, getInventoryFurniTotalCount, getInventoryFurniUnlockedCount, getInventoryWallItemById, getSelectedFurniGroup, INVENTORY_FURNI_CATEGORY_POST_IT, INVENTORY_FURNI_CATEGORY_POSTER, INVENTORY_RECYCLER_STATE_ACTIVE, INVENTORY_TRADE_MAX_ITEMS, InventoryFurniItem, inventoryStore, isRoomLayoutCategory } from '#base/context/inventory';
 import { getRoom, roomStore } from '#base/context/room';
 import { systemStore } from '#base/context/system';
 import { wiredTradingStore } from '#base/context/wired-trading';
@@ -105,7 +105,8 @@ const isExternalImageItem = (item: InventoryFurniItem): boolean => !!getFurnitur
 /**
  * `HabboInventory.requestSelectedFurniToMover`: the item becomes the room's placement ghost. A
  * poster carries its poster id as the instance data and no stuff data, as does an external image
- * its picture's data; anything else carries its `extra` and its stuff data.
+ * its picture's data; anything else carries its `extra` and its stuff data. The window stays open
+ * while the recycler runs: the item may be on its way to a recycler slot.
  */
 const requestSelectedFurniToMover = (item: InventoryFurniItem): boolean => {
     const category = item.isWallItem ? RoomObjectCategoryEnum.Wall : RoomObjectCategoryEnum.Floor;
@@ -113,7 +114,7 @@ const requestSelectedFurniToMover = (item: InventoryFurniItem): boolean => {
         ? initializeRoomObjectInsert(RoomObjectPlacementSource.INVENTORY, item.id, category, item.typeId, item.stuffData.getLegacyString())
         : initializeRoomObjectInsert(RoomObjectPlacementSource.INVENTORY, item.id, category, item.typeId, String(item.extra), item.stuffData);
 
-    if (started) hideInventoryForPlacement(item.id);
+    if (started) hideInventoryForPlacement(item.id, inventoryStore.getState().recyclerState === INVENTORY_RECYCLER_STATE_ACTIVE);
 
     return started;
 };
@@ -132,10 +133,11 @@ export const cancelInventoryFurniInMover = () => {
  * The window covers the room the ghost is dropped into, so every page that starts a placement hides
  * it and marks the mover as ours (`PetsModel.placePetToRoom`'s `§_-ih§` and its twins).
  */
-export const hideInventoryForPlacement = (furniItemId: number = -1) => {
+export const hideInventoryForPlacement = (furniItemId: number = -1, keepWindow: boolean = false) => {
     inventoryStore.getState().setInventoryMoverItemId(furniItemId);
     inventoryStore.getState().setInventoryMoverRequested(true);
-    systemStore.getState().hideWindow('inventory');
+
+    if (!keepWindow) systemStore.getState().hideWindow('inventory');
 };
 
 /**

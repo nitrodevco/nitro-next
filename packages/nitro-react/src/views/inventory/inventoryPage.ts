@@ -88,8 +88,8 @@ export interface InventoryGridPaging {
 
 /**
  * `updatePaging`: `item_grid_pages`' first item (`prototype`) cloned once per page, numbered from 0,
- * the current page's number red, and a hovered one red too (`onPageEventProc`). The number is not
- * underlined, as no binding sets `ITextWindow.underline`.
+ * the current page's number red and underlined, and a hovered one red too (`onPageEventProc`). The
+ * list is 10 high and clips, so the layout cuts the underline off, as it does in Habbo's client.
  */
 export const inventoryGridPageItems = (prototype: TemplateElement | undefined, paging: InventoryGridPaging): TemplateItem[] => {
     if (!prototype) return [];
@@ -103,7 +103,7 @@ export const inventoryGridPageItems = (prototype: TemplateElement | undefined, p
                 onPointerOver: () => paging.onHover(index, true),
                 onPointerOut: () => paging.onHover(index, false),
             },
-            '#PAGE': { caption: String(index), color: ((index === paging.current) || (index === paging.hovered)) ? PAGE_COLOR_CURRENT : PAGE_COLOR },
+            '#PAGE': { caption: String(index), underline: index === paging.current, color: ((index === paging.current) || (index === paging.hovered)) ? PAGE_COLOR_CURRENT : PAGE_COLOR },
         },
     }));
 };

@@ -4,7 +4,7 @@ import { forwardRef, ForwardRefExoticComponent, ReactNode, RefAttributes } from 
 import { Box } from './Box';
 import { VariantCascadeProvider } from './cascade';
 import { DragTargetContext } from './drag/DragTargetContext';
-import { useDragTarget } from './drag/useDragTarget';
+import { DragPoint, useDragTarget } from './drag/useDragTarget';
 import { useDragTrigger } from './drag/useDragTrigger';
 import { dynamicStyleBoxProps, DynamicStyleProvider, useDynamicStyleEffect, useHostDynamicStyleEffect } from './dynamicstyle';
 import { useThemeVariant } from './hooks';
@@ -65,6 +65,9 @@ export interface RegionProps extends ThemeProps<RegionVariant> {
     dropToLayout?: boolean;
     /** A `dragTarget` that is an item of an auto-arranging list, put back on the list's axis after each move (`useDragTarget`). */
     arrangedIn?: 'vertical' | 'horizontal';
+    /** Where a `dragTarget` is, on top of its layout, while its code holds that itself, and each move a drag makes (`useDragTarget`). */
+    moved?: DragPoint;
+    onMoved?: (moved: DragPoint) => void;
     /**
      * `WME_MOVE`: the pointer moving over the region or one of its children. It does not make the
      * region a mouse target: pair it with another handler or `interactive`.
@@ -118,6 +121,8 @@ export const Region: ForwardRefExoticComponent<RegionProps & RefAttributes<PixiC
         boundToParentRect,
         dropToLayout,
         arrangedIn,
+        moved,
+        onMoved,
         children,
         onPointerOver,
         onPointerOut,
@@ -127,7 +132,7 @@ export const Region: ForwardRefExoticComponent<RegionProps & RefAttributes<PixiC
         onPointerTap,
         onPointerMove,
     }, ref) => {
-        const drag = useDragTarget(dragTarget, { boundToParentRect, dropToLayout, arrangedIn });
+        const drag = useDragTarget(dragTarget, { boundToParentRect, dropToLayout, arrangedIn, moved, onMoved });
         const startDrag = useDragTrigger(dragTrigger, drag.controller);
         const onPointerDown = compose(onPointerDownProp, startDrag);
         const { ownCascade, config, state, handlers, resolvedTextStyle, resolvedTextColor } = useThemeVariant<RegionVariant>({

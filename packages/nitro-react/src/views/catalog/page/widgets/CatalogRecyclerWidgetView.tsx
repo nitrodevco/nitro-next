@@ -1,4 +1,3 @@
-import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 import { TemplateBindings, TemplateElement, TemplateItem } from '@nitrodevco/nitro-theme';
 import { useEffect, useRef, useState } from 'react';
 
@@ -8,19 +7,19 @@ import {
     getRecyclerTimeout,
     hasEnoughDucketsForRecycler,
     initRecycler,
-    RECYCLER_SLOT_CATEGORY_FLOOR,
-    RECYCLER_SLOT_CATEGORY_WALL,
-    releaseRecyclerSlot,
+    releaseOverRecyclerSlot,
     setRecyclerNextAllowedTimestamp,
 } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useInventoryTradingActive } from '#base/context/inventory';
-import { getRecyclerSecondsToWait, isRecyclerReadyToRecycle, RECYCLER_SYSTEM_STATUS_CLOSED, RecyclerSlotItem, useRecyclerActions, useRecyclerStore } from '#base/context/recycler';
+import { getRecyclerSecondsToWait, isRecyclerReadyToRecycle, RECYCLER_SYSTEM_STATUS_CLOSED, useRecyclerActions, useRecyclerStore } from '#base/context/recycler';
 import { useIsInRoom } from '#base/context/room';
 import { useConfigValue, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
 import { useSecondsClock } from '#base/hooks';
 import { findLayoutChildByName, findTemplateChild, LayoutImage, ThemeImage, useTemplateLibrary } from '#base/theme';
+import { CatalogObjectMoverView } from '#base/views/catalog/recycler/CatalogObjectMoverView';
 import { RecyclerEngineAnimator } from '#base/views/catalog/recycler/RecyclerEngineAnimator';
+import { getRecyclerItemIconUrl } from '#base/views/catalog/recycler/recyclerItemIcon';
 
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
@@ -46,16 +45,6 @@ interface FrankEmotion {
     /** Seconds since it started (`getTimer() - _startTime`). */
     elapsed: number;
 }
-
-/** `getFurniImageResult`: a floor slot's icon, or a wall slot's with its extra. */
-const getSlotIconUrl = (slot: RecyclerSlotItem): string => {
-    const engine = GetRoomEngine();
-
-    if (slot.category === RECYCLER_SLOT_CATEGORY_FLOOR) return engine.getFurnitureFloorIconUrl(slot.typeId) ?? '';
-    if (slot.category === RECYCLER_SLOT_CATEGORY_WALL) return engine.getFurnitureWallIconUrl(slot.typeId, slot.xxxExtra || undefined) ?? '';
-
-    return '';
-};
 
 /**
  * `pointer_arrow` turned to `RecyclerEngineAnimator`'s rotation (`_arrow.rotation`): drawn into the
@@ -118,10 +107,9 @@ const emotionItem = (from: TemplateElement, emotion: FrankEmotion): TemplateItem
  * cool down starts. The button is live when the recycler is ready to recycle, the gauge idle and
  * no cool down left.
  *
- * Not ported: dragging an item from the room engine's object mover onto a slot
- * (`onSlotMouseEvent` with a `CatalogObjectMover`, `OBJECT_PLACE` data): the room engine has no
- * object mover in this client. Items reach the slots the other way Flash has, a double click in
- * the inventory while the recycler runs (`HabboInventory.recycleSelectedFurni`).
+ * An item reaches a slot dragged out of the inventory and let go over it (`onSlotMouseEvent`, its
+ * icon over the catalogue meanwhile: `CatalogObjectMoverView`), or by a double click in the
+ * inventory while the recycler runs (`HabboInventory.recycleSelectedFurni`).
  */
 export const CatalogRecyclerWidgetView = () => {
     const { send } = useWebSocketContext();
@@ -257,8 +245,8 @@ export const CatalogRecyclerWidgetView = () => {
 
     for (let index = 0; index < Math.min(numberOfSlots, LAYOUT_SLOTS); index++) {
         const slot = slots[index];
-        const iconUrl = slot ? getSlotIconUrl(slot) : '';
-        const onPointerUp = () => releaseRecyclerSlot(index);
+        const iconUrl = slot ? getRecyclerItemIconUrl(slot.category, slot.typeId, slot.xxxExtra) : '';
+        const onPointerUp = () => releaseOverRecyclerSlot(index);
 
         bindings[`slot_bg_${index + 1}`] = { asset: 'habbo-catalog-com-ctlg_recycler_slot_bg', onPointerUp };
         bindings[`slot_img_${index + 1}`] = {
@@ -287,5 +275,5 @@ export const CatalogRecyclerWidgetView = () => {
             : undefined,
     });
 
-    return null;
+    return <CatalogObjectMoverView />;
 };

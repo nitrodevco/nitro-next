@@ -24,7 +24,7 @@
  *   time in `%h%` and `%m%` zero-padded to two digits (`getTimeZeroPadded`).
  *
  * The same packets have other Flash listeners the port has no counterpart for:
- * `HabboGameManager`'s `hotelClosed` flag (the game centre is not ported), and the login flow's
+ * `HabboGameManager`'s `hotelClosed` flag (the SnowWar game it tells is not ported), and the login flow's
  * `HabboCommunicationDemo` - its `onMaintenance` disconnecting with
  * `disconnected.maintenance_status` and its `onLoginFailedHotelClosed` showing the login view's
  * disconnected text - which is the login session the port does not run.

@@ -6,7 +6,7 @@ import { toClientModuleAvatar } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { useIsRoomOwner, useOwnIsDancing, useRoomSessionActions, useRoomStore, useRoomUserByObjectId } from '#base/context/room';
 import { useConfigBoolean, useTranslation, useWindowActions } from '#base/context/system';
-import { useOwnClubLevel, useOwnHasClub, useOwnUserId, useUserStore } from '#base/context/user';
+import { useOwnClubLevel, useOwnHasClub, useOwnUserId, useUserInfoActions, useUserStore } from '#base/context/user';
 import { useWiredShowInspectButton } from '#base/context/wired';
 import { useRoomUserData } from '#base/hooks';
 import { Box, LayoutImage, TemplateBindings, TemplateWindow, ThemeImage } from '#base/theme';
@@ -20,7 +20,8 @@ import { bindClientModuleMenuRows, useClientModuleMenuButtons } from './useClien
  * `habbo-room-ui-com/own_avatar_menu` template: looks, decorating, dancing, the expressions and
  * signs sub-pages, effects and dropping what you carry. `updateButtons` shows each mode's rows of
  * `buttons`, the sign grid in the signs mode; client modules' rows (`api.contextMenu`, menu `ownUser`)
- * follow the main page's.
+ * follow the main page's. A user who may change their name, and whose menu the own avatar info opened,
+ * gets only that row and `more`, which leads to the main page from then on (`useMinimizedOwnAvatarMenu`).
  */
 export interface InfoBubbleOwnAvatarViewProps {
     objectData: ISimpleRoomObjectData;
@@ -30,6 +31,7 @@ export interface InfoBubbleOwnAvatarViewProps {
 /** `OwnAvatarMenuView` modes. */
 const MODE_NORMAL = 0;
 const MODE_CLUB_DANCES = 1;
+const MODE_NAME_CHANGE = 2;
 const MODE_EXPRESSIONS = 3;
 const MODE_SIGNS = 4;
 
@@ -98,7 +100,9 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
     const isRoomOwner = useIsRoomOwner();
     const hasClub = useOwnHasClub();
     const hasVip = clubLevel >= ClubLevelEnum.Vip;
-    const [ mode, setMode ] = useState((isDancing && hasClub) ? MODE_CLUB_DANCES : MODE_NORMAL);
+    const opensOnNameChange = useUserStore(x => x.nameChangeAllowed && x.useMinimizedOwnAvatarMenu);
+    const { setUseMinimizedOwnAvatarMenu } = useUserInfoActions();
+    const [ mode, setMode ] = useState((isDancing && hasClub && !hasEffectOn) ? MODE_CLUB_DANCES : (opensOnNameChange ? MODE_NAME_CHANGE : MODE_NORMAL));
     const [ nameHovered, setNameHovered ] = useState(false);
     const effectsDisabled = useConfigBoolean('memenu.effects.widget.disabled');
     // `OwnAvatarMenuView`: the config flag, and not while the room's configuration items block hand item control.
@@ -130,6 +134,11 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
     const dance = (style: number) => () => setDance(send, style);
     const toMode = (next: number) => () => setMode(next);
 
+    const showMore = () => {
+        setUseMinimizedOwnAvatarMenu(false);
+        setMode(MODE_NORMAL);
+    };
+
     const buttons: Record<number, MenuButton[]> = {
         [MODE_NORMAL]: [
             // `showButton("change_name", allowNameChange)` -> `RWUAM_START_NAME_CHANGE` -> `HabboHelp.startNameChange`.
@@ -154,6 +163,10 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
             { key: 'dance_3', visible: true, track: 'dance_start', onPress: dance(3) },
             { key: 'dance_4', visible: true, track: 'dance_start', onPress: dance(4) },
             { key: 'back', visible: true, staysOpen: true, onPress: toMode(MODE_NORMAL) },
+        ],
+        [MODE_NAME_CHANGE]: [
+            { key: 'change_name', visible: true, onPress: startNameChange },
+            { key: 'more', visible: true, staysOpen: true, onPress: showMore },
         ],
         [MODE_EXPRESSIONS]: [
             { key: 'sit', visible: sittingEnabled && !isSwimming && !isRiding && (info.posture === String(AvatarActionStateType.Stand)), track: 'sit', onPress: () => changePosture(send, PostureTypeEnum.Sit) },

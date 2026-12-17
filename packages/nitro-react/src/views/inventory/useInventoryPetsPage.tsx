@@ -47,8 +47,6 @@
  *
  * The thumbs Flash asks for at scale 32 - a horse, monster plant, gnome or leprechaun - are the 64
  * render at half its size: no scale-32 assets are published.
- *
- * Not ported: the breeding dialogs, which are a feature of their own.
  */
 import { PetType } from '@nitrodevco/nitro-api';
 import { useEffect, useRef, useState } from 'react';

@@ -38,6 +38,8 @@ export interface InventoryFurniItem {
     flatId: number;
     /** `locked`: in a trade (`FurniModel.updateItemLocks`). */
     locked: boolean;
+    /** `creationYear`, `creationMonth` and `creationDay`, which only a trade's item list carries. */
+    creationDate?: Date;
 }
 
 /** `GroupItem`. */

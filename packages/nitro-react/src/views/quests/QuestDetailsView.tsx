@@ -7,8 +7,9 @@
  * campaign has `quests.<seasonal prefix>.roomids` (`getQuestRoomIds`, a text, not a config key). The quest panel grows by the hint and the link, the entry with it, and the
  * window is the entry's height + 56 (`openDetails`). Activate sends `AcceptQuest` in a room and
  * `ActivateQuest` outside one (`onAcceptQuest`) and closes the window; Cancel sends `RejectQuest`.
- * The seasonal calendar's close and quest-room forward on accept, and the per-second wait-period
- * refresh (the packet carries no `waitPeriodSeconds`), are not ported.
+ * Accepting a quest opened from the seasonal calendar also closes that calendar and goes to a quest room;
+ * the calendar is not ported. `update`'s refresh of a quest still waiting is left out: neither the packet
+ * nor anything else in Habbo's clients sets a `waitPeriodSeconds`.
  */
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 import { useMemo, useState } from 'react';

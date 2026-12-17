@@ -1,8 +1,8 @@
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
-import { RefObject, useCallback, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
 import { clamp, ClientToStage, GetDesktopSize, getGlobalRect } from '../utils';
-import { clearStoredFrameSize, FrameSize, getStoredFrameSize, setStoredFrameSize } from '../utils/frameStorage';
+import { clearStoredFrameSize, FrameSize, getStoredFrameSize, setStoredFrameSize, subscribeFrameSize } from '../utils/frameStorage';
 import { useWindowPointerDrag } from './useWindowPointerDrag';
 
 export type FrameResizeDirection = 'x' | 'y' | 'all' | 'none';
@@ -52,6 +52,8 @@ export const useFrameResize = (
     const { start: startPointerDrag, stop: stopPointerDrag } = useWindowPointerDrag();
 
     const [ size, setSize ] = useState<FrameSize | null>(() => (id && getStoredFrameSize(id)) || null);
+
+    useEffect(() => (id ? subscribeFrameSize(id, setSize) : undefined), [ id ]);
 
     const stopResizing = useCallback(() => {
         stopPointerDrag();

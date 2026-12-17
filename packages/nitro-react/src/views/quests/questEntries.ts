@@ -7,7 +7,8 @@
  */
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 
-import { useTranslation } from '#base/context/system';
+import { isQuestWithPrompts, isSeasonalCalendarQuest } from '#base/commands';
+import { configString, useTranslation } from '#base/context/system';
 import { Template, TemplateBindings, TemplateItem, TemplateWindows } from '#base/theme';
 import { getCurrencyIconStyle, GetFriendlyTime } from '#base/utils';
 import { moveWindowsToRow, QUEST_REWARD_ROW, QUEST_REWARD_SPACING } from '#base/views/shared/flashWindowUtils';
@@ -22,14 +23,17 @@ const COMPLETION_TEXT_OFFSET_FROM_BOTTOM = 30;
 /** `setEntryHeight`'s campaign background inset. */
 const BG_INSET = 2;
 
-/** `HabboQuestEngine._SafeStr_nK`: the quests whose picture is the `_a` one. */
-export const QUESTS_WITH_PROMPTS = [ 'MOVEITEM', 'ENTEROTHERSROOM', 'CHANGEFIGURE', 'FINDLIFEGUARDTOWER', 'SCRATCHAPET' ];
-
 type Translate = ReturnType<typeof useTranslation>;
 
 /** `QuestMessageData.getCampaignLocalizationKey` / `getQuestLocalizationKey`. */
 export const campaignKey = (quest: IQuestMessageData) => `quests.${quest.campaignCode}`;
 export const questKey = (quest: IQuestMessageData) => `${campaignKey(quest)}.${quest.localizationCode}`;
+
+/** `HabboQuestEngine.setupQuestImage`: the quest's picture, the first prompt one for a quest with prompts. */
+export const questPicture = (quest: IQuestMessageData) => `\${image.library.questing.url}${`${quest.campaignCode}_${quest.localizationCode}${quest.imageVersion}${isQuestWithPrompts(quest) ? '_a' : ''}`.toLowerCase()}.png`;
+
+/** `HabboQuestEngine.setupCampaignImage`: the campaign's picture, the seasonal calendar's one for its quests. */
+export const campaignPicture = (quest: IQuestMessageData) => `\${image.library.questing.url}${isSeasonalCalendarQuest(quest) ? `${configString('seasonalQuestCalendar.campaignPrefix')}_campaign_icon` : quest.campaignCode}.png`;
 
 /** `QuestMessageData.secondsLeft`: what was left when it arrived, less the seconds since. */
 const secondsLeft = (quest: IQuestMessageData, now: number) => ((quest.secondsLeft <= 0) ? 0 : quest.secondsLeft - Math.floor((now - quest.receiveTime) / 1000));
@@ -135,7 +139,6 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
     const completedCampaign = quest.id < 1;
     // `refreshReward(waitPeriodSeconds < 1, ...)`.
     const rewardShown = (quest.activityPointType >= 0) && (quest.rewardCurrencyAmount >= 1);
-    const pictureName = `${quest.campaignCode}_${quest.localizationCode}${quest.imageVersion}${QUESTS_WITH_PROMPTS.includes(quest.localizationCode) ? '_a' : ''}`.toLowerCase();
 
     return {
         key: String(index),
@@ -153,7 +156,7 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
                             campaign_header_txt: { caption: t(`${campaignKey(quest)}.name`, `${campaignKey(quest)}.name`) },
                             completion_txt: { caption: `${quest.completedQuestsInCampaign}/${quest.questCountInCampaign}` },
                             // `setupCampaignImage(entry, quest, true)`.
-                            campaign_pic_bitmap: { visible: true, asset: `\${image.library.questing.url}${quest.campaignCode}.png` },
+                            campaign_pic_bitmap: { visible: true, asset: campaignPicture(quest) },
                             bg: { color: accepted ? 0xffc29d3b : 0xff646464 },
                             bg_top: { color: accepted ? 0xffffd788 : 0xffbababa },
                             bg_bottom: { color: accepted ? 0xffffc758 : 0xffababab },
@@ -186,7 +189,7 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
                             cancel_region: { visible: accepted, onPointerTap: () => onCancel(quest.id) },
                             accept_button: { visible: !accepted, onPointerTap: () => onAccept(quest.id) },
                             // `HabboQuestEngine.setupQuestImage`.
-                            quest_pic_bitmap: { asset: `\${image.library.questing.url}${pictureName}.png` },
+                            quest_pic_bitmap: { asset: questPicture(quest) },
                             // `HabboQuestEngine.refreshReward` and `setupRewardImage`.
                             reward_caption_txt: { visible: rewardShown },
                             reward_amount_txt: { visible: rewardShown, caption: String(quest.rewardCurrencyAmount) },

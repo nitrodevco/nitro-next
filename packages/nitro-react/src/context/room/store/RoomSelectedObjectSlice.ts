@@ -20,6 +20,8 @@ type State = {
     placedObject: ISelectedRoomObjectData | undefined;
     objectPlacementSource: RoomObjectPlacementSource;
     infostandPlaceMoreFurni: InfostandPlaceMoreFurni | undefined;
+    /** Counts the toolbar's `dispatchOwnAvatarInfo`s: the own name bubble asked for. */
+    ownAvatarInfoRequests: number;
 };
 
 type Actions = {
@@ -31,6 +33,7 @@ type Actions = {
     setPlacedObject: (data: ISelectedRoomObjectData | undefined) => void;
     setObjectPlacementSource: (source: RoomObjectPlacementSource) => void;
     setInfostandPlaceMoreFurni: (furni: InfostandPlaceMoreFurni | undefined) => void;
+    requestOwnAvatarInfo: () => void;
 };
 
 /**
@@ -45,6 +48,7 @@ export const RoomSelectedObjectSliceInitialState: State = {
     placedObject: undefined,
     objectPlacementSource: RoomObjectPlacementSource.INVENTORY,
     infostandPlaceMoreFurni: undefined,
+    ownAvatarInfoRequests: 0,
 };
 
 export type RoomSelectedObjectSlice = State & Actions;
@@ -59,4 +63,5 @@ export const createRoomSelectedObjectSlice: StateCreator<RoomSelectedObjectSlice
     setPlacedObject: (data: ISelectedRoomObjectData | undefined) => set({ placedObject: data }),
     setObjectPlacementSource: (source: RoomObjectPlacementSource) => set({ objectPlacementSource: source }),
     setInfostandPlaceMoreFurni: (furni: InfostandPlaceMoreFurni | undefined) => set({ infostandPlaceMoreFurni: furni }),
+    requestOwnAvatarInfo: () => set(x => ({ ownAvatarInfoRequests: x.ownAvatarInfoRequests + 1 })),
 });

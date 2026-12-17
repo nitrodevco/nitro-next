@@ -15,6 +15,7 @@ const actions = {
     setPlacedObject: state.setPlacedObject,
     setObjectPlacementSource: state.setObjectPlacementSource,
     setInfostandPlaceMoreFurni: state.setInfostandPlaceMoreFurni,
+    requestOwnAvatarInfo: state.requestOwnAvatarInfo,
 };
 
 export const useRoomSelectedObjectActions = () => actions;

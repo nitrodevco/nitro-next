@@ -6,6 +6,7 @@
 import type { FederatedPointerEvent } from 'pixi.js';
 import type { ReactNode } from 'react';
 
+import type { DragPoint } from '../drag/useDragTarget';
 import type { EtchingPosition, FlashTextStyleSheet } from '../font/flash-text';
 import { isDoubleClick } from '../utils/clickCount';
 import type { PivotPoint } from '../utils/flashBitmap';
@@ -285,6 +286,13 @@ export interface TemplateBinding {
      * slides sideways.
      */
     arrangedIn?: 'vertical' | 'horizontal';
+    /**
+     * A drag target whose code moves it too: how far it is from where its layout puts it, held by the
+     * code as `IWindow.x` / `y` are, which a drag (`onMoved`) and the code's own slide both write
+     * (`QuestTracker.update`).
+     */
+    moved?: DragPoint;
+    onMoved?: (moved: DragPoint) => void;
     /**
      * Clones added after its own children (`addChild` of a window built with `buildFromXML` or
      * cloned), laid out with them - placed by their own rects and their `arrange`.
@@ -616,7 +624,7 @@ export const bindElements = (targets: ReadonlyMap<string, TemplateElement>, bind
 };
 
 /** The handlers a binding carries: each is handed to the element as one stable function that calls the latest. */
-const HANDLERS = [ 'onPointerTap', 'onDoubleClick', 'onPointerOver', 'onPointerOut', 'onPointerMove', 'onPointerDown', 'onPointerUp', 'onChange', 'onEnter', 'onKeyDown', 'onBlur', 'onFocus', 'onSelect', 'onLink', 'onReachStart', 'onScroll' ] as const;
+const HANDLERS = [ 'onPointerTap', 'onDoubleClick', 'onPointerOver', 'onPointerOut', 'onPointerMove', 'onPointerDown', 'onPointerUp', 'onChange', 'onEnter', 'onKeyDown', 'onBlur', 'onFocus', 'onSelect', 'onLink', 'onReachStart', 'onScroll', 'onMoved' ] as const;
 
 type TemplateHandler = typeof HANDLERS[number];
 
@@ -674,6 +682,8 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.keepMounted === b.keepMounted
         && a.dropToLayout === b.dropToLayout
         && a.arrangedIn === b.arrangedIn
+        && a.moved?.x === b.moved?.x
+        && a.moved?.y === b.moved?.y
         && a.background === b.background
         && a.pivot === b.pivot
         && a.rotation === b.rotation

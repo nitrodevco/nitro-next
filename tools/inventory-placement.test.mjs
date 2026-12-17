@@ -35,6 +35,8 @@ const group = load('nitro-react/src/context/inventory/store/InventoryFurniGroup'
 const POST_IT = 5;
 const FLOOR = 1;
 const WALLPAPER = 2;
+/** `INVENTORY_RECYCLER_STATE_ACTIVE`. */
+const RECYCLER_ACTIVE = 1;
 
 const stuff = (legacy = '') => ({ getLegacyString: () => legacy });
 const item = (id, extra = {}) => ({ id, ref: id, typeId: 7, category: 0, isWallItem: false, stuffData: stuff(), extra: 0, groupable: true, tradeable: true, recyclable: false, sellable: false, isRented: false, flatId: -1, locked: false, ...extra });
@@ -51,6 +53,7 @@ const world = (groups, selectedId, selectedItemIndex = -1) => {
         furniSelectedItemIndex: selectedItemIndex,
         inventoryMoverRequested: false,
         inventoryMoverItemId: -1,
+        recyclerState: 0,
         setInventoryMoverRequested: (value) => { state.inventoryMoverRequested = value; },
         setInventoryMoverItemId: (value) => { state.inventoryMoverItemId = value; },
     };
@@ -68,7 +71,7 @@ const world = (groups, selectedId, selectedItemIndex = -1) => {
             RequestRoomPropertySetComposer: class { constructor(data) { this.data = data; } },
         },
         '#base/context/communication': {},
-        '#base/context/inventory': { ...group, inventoryStore: { getState: () => state }, getSelectedFurniGroup: ({ furniGroups, furniSelectedGroupId }) => furniGroups.find(entry => entry.id === furniSelectedGroupId) },
+        '#base/context/inventory': { ...group, INVENTORY_RECYCLER_STATE_ACTIVE: RECYCLER_ACTIVE, inventoryStore: { getState: () => state }, getSelectedFurniGroup: ({ furniGroups, furniSelectedGroupId }) => furniGroups.find(entry => entry.id === furniSelectedGroupId) },
         '#base/context/room': {
             getRoom: () => ({}),
             roomStore: {
@@ -151,6 +154,17 @@ await test('a stack is placed one after the other, and the window comes back aft
     assert.equal(w.log.cancelled, 1);
     assert.equal(w.state.inventoryMoverRequested, false);
     assert.equal(w.state.inventoryMoverItemId, -1);
+});
+
+await test('the window stays open for a placement while the recycler runs', () => {
+    const w = world([ stack(item(5)) ], 1);
+
+    w.state.recyclerState = RECYCLER_ACTIVE;
+
+    assert.equal(w.commands.requestSelectedFurniPlacement(w.send), true);
+    assert.deepEqual(startedIds(w), [ 5 ]);
+    assert.equal(w.log.hidden, 0);
+    assert.equal(w.state.inventoryMoverRequested, true);
 });
 
 await test('a single furni is placed once and the window comes back', () => {

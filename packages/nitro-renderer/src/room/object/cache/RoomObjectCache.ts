@@ -6,6 +6,7 @@ import {
     RoomObjectVariableEnum,
 } from '@nitrodevco/nitro-api';
 
+import { TextureUtils } from '../../../utils';
 import { SortableSprite } from '../../utils';
 import { RoomObjectCacheItem } from './RoomObjectCacheItem';
 
@@ -101,7 +102,7 @@ export class RoomObjectCache {
                         && data.width <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR
                         && data.height <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR
                     ) {
-                        // Flash sets `color` here from `Canvas.averageColor(sprite.asset)`; that is not ported.
+                        data.color = TextureUtils.getAverageColor(sprite.sprite.texture).toString();
 
                         if (data.type.indexOf('external_image_wallitem') === 0) {
                             data.frame = true;

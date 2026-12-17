@@ -41,7 +41,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 |---|---|---|---|
 | Help, call for help and guides | Pending calls, guide sessions, chat review, the safety quiz. Ported: reporting a user, a room, an instant message or a photo (`views/help`, `helpCommands`, the navigator's room info bubble), and the sanctions, my reports and name change views. | `Help`, `Callforhelp` | Guides and chat review off (`guides.enabled=false`, `guardians.enabled=false`); the safety quiz belongs to them |
 | Talent track and the daily quest | Talent track levels, and the talent track window the hotel view's `habbotalentspromo` button asks for (`GetTalentTrack`). Ported: the hotel view's daily quest widget and element; the quest list, details, tracker and completed dialog (`views/quests`); community goals, in the hotel view; the achievement browser, score and standard award packets - see [achievement client](achievements.md). | `Quest`, `Talent` | Off (`talent.track.enabled=false`) |
-| Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. A room ad whose link is `NAVIGATOR_GAMES` only logs (`useRoomAdHandler`): it was written before the games window and does not open it. | `Game` | Off (`game.center.enabled=false`) |
+| Game centre | The SnowWar game itself (it needs the game engine), leaderboards, weekly rewards. Ported: the games window (`views/game-center`, `commands/game-center`) - the toolbar icon, quick play, the instructions, games left, the token buttons (`buySnowWarTokensOffer`) and the lobby up to the game's start, which closes the window. The staff chat command `:csmm` (`GameManager.generateChecksumMismatch`) waits on the game manager. The games window's leaderboard link opens nothing yet: its window (`LeaderboardViewController`) shows with `games.highscores.enabled`, which the live hotel has on. The players' names over their avatars (`showGamePlayerName`) are the game's to show. | `Game` | Off (`game.center.enabled=false`) |
 | Seasonal quest calendar | `seasonalcalendar.MainWindow`, fed by `SeasonalQuestsMessage` and opened on the day's first login (`IsFirstLoginOfDay`), and its catalogue promo's daily offer (`CatalogPromo`, `GetSeasonalCalendarDailyOffer`). Ported: the campaign (advent) calendar and its doors (`views/campaign`). | `Catalog`, `Quest`, `Handshake` | Off (`seasonalQuestCalendar.enabled=false`) |
 | Phone number verification | `HabboPhoneNumber`'s collect window and its minimised view, behind `sms.identity.verification.enabled`. | `Gifts` | Off (`sms.identity.verification.enabled=false`) |
 | Interstitial ads | `AdManager`'s interstitials, behind `interstitials.2016.enabled`. | `Advertisement` | On, but ads only |
@@ -83,20 +83,11 @@ each fixed widget reads (its Look and widgets tab). Anything else is raw JSON on
 
 ## Smaller gaps the code notes
 
-Details a ported view or handler says it leaves out, with no packet or row of their own. Read from
-the code's notes on 2026-12-10, not checked against the AS3 again.
+Details a ported view leaves out, with no packet or row of their own.
 
 | Area | Left out | Where |
 |---|---|---|
-| Toolbar | Without `simple.memenu.enabled`, the me menu icon's own avatar info in a room (`dispatchOwnAvatarInfo`: the name bubble, or the minimized menu). | `ToolbarView` |
-| Purse | The seasonal currency's `change_overlay` animation (`animateChange`). | `SeasonalCurrencyIndicatorView` |
-| Navigator | `keepWindowInsideScreenRegion`; the hotel view's collapse defaults written back into the collapsed list; the `browse.openroominfo` event log. | `NavigatorView`, `NavigatorRoomInfoPopup` |
-| Quests | The completed dialog's twinkle and growing description; the tracker's slide in and out, idle nudge and prompt frames; the details' seasonal calendar close and quest-room forward on accept, and its per-second wait refresh. | `views/quests` |
-| Game centre | The leaderboard link's window (`LeaderboardViewController`); a game's player names over avatars (`showGamePlayerName`). | `GamesMainView`, `RoomObjectMenuFriendNames` |
-| Inventory | The window left at its least height after a trade (`enableScaling`); the furni page numbers' underline; a trade thumb's rarity plaque (`rarity_item_overlay_grid`). | `InventoryView`, `useInventoryFurniPage`, `InventoryTradingView` |
-| Catalogue | Dragging an item from the room onto a recycler slot. | `CatalogRecyclerWidgetView` |
-| Room | The stack height buttons' double click (whole tiles); a trax song's name and a category 10 furni's date in the wired trade popup. | `FurnitureStackHeightView`, `WiredTradeView` |
-| Renderer | A cached object's `color` from `Canvas.averageColor`; a mannequin's own sprite list in the room render data. | `RoomObjectCache`, `SpriteDataCollector` |
+| Quests | The seasonal calendar's part in the quest details - closing it and forwarding to the quest's room on accept - which waits on the seasonal quest calendar above. | `QuestDetailsView` |
 
 ## Client build 116
 

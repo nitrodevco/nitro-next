@@ -15,7 +15,7 @@
  *   (`setFilterByWired`).
  * - `FurniGridView.changeToPage` / `updatePaging`: the grid holds 200 thumbs a page; with more than
  *   one page `item_grid_pages` lists a clone of its first item per page, the current page's number
- *   red, a hovered one red too.
+ *   red and underlined, a hovered one red too.
  * - A thumb (`GroupItem`): `BG_COLOR` green while the group is new, the unlocked count from 2 up,
  *   the icon faded to 0.2 with nothing unlocked, the recycle mark while the recycler runs, the rent
  *   mark (`updateRentStateVisual`, ending under `purchase.rent.warning_duration_seconds`), the
@@ -40,8 +40,8 @@
  *   while a trade runs (enabled for an unlocked tradeable item), and sell (marketplace on, sellable,
  *   no safety lock, no trade, not an external image). `furni_preview_region` places the furni too.
  *
- * Not ported: the page numbers' underline. A rented item whose time has run out leaves the list
- * (`onImageUpdateTimerEvent`) in `registerInventoryFurniHandlers`.
+ * A rented item whose time has run out leaves the list (`onImageUpdateTimerEvent`) in
+ * `registerInventoryFurniHandlers`.
  */
 import { FurnitureSpecialType, IFurnitureData, IObjectData, MapDataType } from '@nitrodevco/nitro-api';
 import { GetRoomContentLoader } from '@nitrodevco/nitro-renderer';

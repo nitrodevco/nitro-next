@@ -1,5 +1,6 @@
-import { BindGroup, Container, ExtractImageOptions, ExtractOptions, GenerateTextureOptions, ImageSource, Matrix, pruneTextureBatchBindGroups, RenderGroup, RenderTexture, Sprite, Texture, TextureSource } from 'pixi.js';
+import { BindGroup, Container, ExtractImageOptions, ExtractOptions, GenerateTextureOptions, ImageSource, Matrix, pruneTextureBatchBindGroups, RendererType, RenderGroup, RenderTexture, Sprite, Texture, TextureSource } from 'pixi.js';
 
+import { averageColor } from './averageColor';
 import { GetRenderer } from './GetRenderer';
 import { TexturePool } from './TexturePool';
 
@@ -359,6 +360,21 @@ export class TextureUtils {
         }
 
         return output;
+    }
+
+    /**
+     * `Canvas.averageColor(bitmap)`. The texture is drawn to be read, as its frame may be in a sheet
+     * that is only on the GPU; the sprite drawn is destroyed, with the render group it was given.
+     */
+    public static getAverageColor(texture: Texture | undefined): number {
+        if (!texture || (texture === Texture.EMPTY)) return 0xFFFFFF;
+
+        const sprite = new Sprite(texture);
+        const { pixels } = TextureUtils.getPixels({ target: sprite, resolution: 1, antialias: false });
+
+        sprite.destroy();
+
+        return averageColor(pixels, TextureUtils.getRenderer().type === Number(RendererType.WEBGL));
     }
 
     public static getPixels(options: ExtractOptions | Container | Texture) {

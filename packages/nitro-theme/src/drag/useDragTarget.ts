@@ -1,10 +1,16 @@
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useRef, useState } from 'react';
 
+import { useLatest } from '../hooks/useLatest';
 import { useWindowPointerDrag } from '../hooks/useWindowPointerDrag';
 import { ClientToStage, GetDesktopSize } from '../utils/GetPixelRatio';
 import { findDragCutOff } from './dragCutOff';
 import { DragTargetController } from './DragTargetContext';
+
+export interface DragPoint {
+    x: number;
+    y: number;
+}
 
 export interface DragTargetOptions {
     /**
@@ -25,20 +31,25 @@ export interface DragTargetOptions {
      * only its sideways move, one of a horizontal list only its move up or down.
      */
     arrangedIn?: 'vertical' | 'horizontal';
+    /**
+     * Where the target is, on top of its laid-out position, when its code holds that itself: the
+     * window's `x` and `y` are one number to a drag and to the code that slides the window too. A drag
+     * starts from it and reports each move to `onMoved` instead of keeping it.
+     */
+    moved?: DragPoint;
+    onMoved?: (moved: DragPoint) => void;
 }
 
 export interface DragTarget {
     /** Where the drags have moved the target to, on top of its laid-out position. */
-    offset: { x: number; y: number };
+    offset: DragPoint;
     /** The target's own container - the window `WindowMouseDragger` moves. */
     attach: (node: PixiContainer | null) => void;
     /** What the target's triggers call; `null` while the window is not a drag target. */
     controller: DragTargetController | null;
 }
 
-type Point = { x: number; y: number };
-
-const ZERO: Point = { x: 0, y: 0 };
+const ZERO: DragPoint = { x: 0, y: 0 };
 
 const warnedCutOff = new WeakSet<PixiContainer>();
 
@@ -73,11 +84,12 @@ const warnDragCutOff = (node: PixiContainer) => {
  * the parent's space so a scaled parent drags one to one. Screen pixels are taken as the stage's,
  * as `useFrameDrag` takes them.
  */
-export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dropToLayout = false, arrangedIn }: DragTargetOptions = {}): DragTarget => {
+export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dropToLayout = false, arrangedIn, moved, onMoved }: DragTargetOptions = {}): DragTarget => {
     const nodeRef = useRef<PixiContainer | null>(null);
-    const offsetRef = useRef<Point>(ZERO);
+    const offsetRef = useRef<DragPoint>(ZERO);
+    const held = useLatest({ moved, onMoved });
     const pointerDrag = useWindowPointerDrag();
-    const [ offset, setOffset ] = useState<Point>(ZERO);
+    const [ offset, setOffset ] = useState<DragPoint>(ZERO);
 
     const attach = (node: PixiContainer | null) => {
         nodeRef.current = node;
@@ -105,7 +117,7 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
         const startClient = { x: event.clientX, y: event.clientY };
         const startGlobal = { x: event.global.x, y: event.global.y };
         const grab = parent.toLocal(startGlobal);
-        const startOffset = offsetRef.current;
+        const startOffset = held.current.moved ?? offsetRef.current;
 
         const move = (moveEvent: PointerEvent) => {
             const pointer = parent.toLocal({ x: startGlobal.x + ClientToStage(moveEvent.clientX - startClient.x), y: startGlobal.y + ClientToStage(moveEvent.clientY - startClient.y) });
@@ -128,7 +140,15 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
             if (arrangedIn === 'vertical') next = { x: next.x, y: 0 };
             else if (arrangedIn === 'horizontal') next = { x: 0, y: next.y };
 
-            if (next.x === offsetRef.current.x && next.y === offsetRef.current.y) return;
+            const current = held.current.moved ?? offsetRef.current;
+
+            if (next.x === current.x && next.y === current.y) return;
+
+            if (held.current.moved) {
+                held.current.onMoved?.(next);
+
+                return;
+            }
 
             offsetRef.current = next;
 
@@ -147,5 +167,5 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
         pointerDrag.start(pointerId, { onMove: move, onEnd: up });
     };
 
-    return { offset, attach, controller: enabled ? { begin } : null };
+    return { offset: moved ?? offset, attach, controller: enabled ? { begin } : null };
 };

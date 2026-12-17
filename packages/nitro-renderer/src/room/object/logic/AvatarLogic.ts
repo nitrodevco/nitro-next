@@ -87,12 +87,9 @@ export class AvatarLogic extends MovingObjectLogic {
     private static HABBICON_SPIN_STEP_DEGREES: number = -45;
 
     /**
-     * Flash reads a habbicon's name with `HabbiconAssetManager.getHabbiconNameKey(id)` to decide
-     * whether it is the one habbicon that spins. That manager - its definitions download from
-     * `habbicons.asset.root`, and no packet here triggers a habbicon at all - is not ported, so
-     * the port has no id -> name table: with no resolver set, `figure_habbicon` and
-     * `figure_habbicon_trigger_sequence` are written and the spin never starts. The habbicon port
-     * sets this once, the way Flash's manager is a singleton.
+     * `HabbiconAssetManager.getHabbiconNameKey(id)`: a habbicon's name, which says whether it is the
+     * one habbicon that spins. The client sets it once with its habbicon definitions, the way
+     * Flash's manager is a singleton; until then no habbicon spins.
      */
     public static habbiconNameResolver: ((habbiconId: number) => string | undefined) | undefined = undefined;
 

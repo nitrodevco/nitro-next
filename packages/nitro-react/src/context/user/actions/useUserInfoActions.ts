@@ -12,6 +12,7 @@ const actions = {
     setFigure: state.setFigure,
     setAccountSafetyLocked: state.setAccountSafetyLocked,
     setEmailVerified: state.setEmailVerified,
+    setUseMinimizedOwnAvatarMenu: state.setUseMinimizedOwnAvatarMenu,
 };
 
 export const useUserInfoActions = () => actions;

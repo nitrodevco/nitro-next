@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useConfigData, useTranslation, useWindowActions } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
@@ -18,7 +18,9 @@ import { configReader, getCurrencyIconStyle } from '#base/utils';
  * (`CurrencyIndicatorBase`); a click opens the catalogue page `seasonalcurrencyindicator.page`
  * (`onContainerClick`), which this hotel does not set, so the catalogue opens on no page.
  *
- * The `change_overlay` animation (`animateChange`) is not ported.
+ * A changed balance runs `animateChange`: `change_overlay`, in the currency's `border` colour with the
+ * difference in `change`, slides over the bar from its left end to its right, fading in and out, while
+ * `amount` counts from the old balance to the new one over the second half.
  */
 export interface SeasonalCurrencyIndicatorViewProps {
     /** The activity point type it shows (`displayedActivityPointType`). */
@@ -36,8 +38,58 @@ const hexColor = (hex: string): number => {
     return Number.isNaN(value) ? 0 : ((0xff000000 | value) >>> 0);
 };
 
+/** `CurrencyIndicatorBase._overlayTimer`: `Timer(40)`, and how far through the animation each of its ticks goes. */
+const OVERLAY_TICK_MS = 40;
+const OVERLAY_TICK = 0.025;
+
+/** `_overlayStartValue`, `_overlayEndValue` and `_overlayPhase`, while `animateChange` runs. */
+interface BalanceChange {
+    from: number;
+    to: number;
+    phase: number;
+}
+
+const lerp = (fraction: number, from: number, to: number) => from + ((to - from) * fraction);
+
+/** `SeasonalCurrencyIndicator.onBalance`: the change running since the balance last changed - none for the first one the server sends. */
+const useBalanceChange = (balance: number | undefined): BalanceChange | null => {
+    const previous = useRef(balance);
+    const [ change, setChange ] = useState<BalanceChange | null>(null);
+
+    useEffect(() => {
+        const from = previous.current;
+
+        previous.current = balance;
+
+        if ((from === undefined) || (balance === undefined) || (from === balance)) return;
+
+        let phase = 0;
+
+        setChange({ from, to: balance, phase });
+
+        // `onOverlayTimer`.
+        const timer = setInterval(() => {
+            phase += OVERLAY_TICK;
+
+            if (phase < 1) {
+                setChange({ from, to: balance, phase });
+
+                return;
+            }
+
+            clearInterval(timer);
+            setChange(null);
+        }, OVERLAY_TICK_MS);
+
+        return () => clearInterval(timer);
+    }, [ balance ]);
+
+    return change;
+};
+
 export const SeasonalCurrencyIndicatorView = ({ type }: SeasonalCurrencyIndicatorViewProps) => {
-    const amount = useUserStore(x => x.activityPoints[type] ?? 0);
+    const balance = useUserStore(x => x.activityPoints[type]);
+    const change = useBalanceChange(balance);
     const config = useConfigData();
     const { showWindow } = useWindowActions();
     const t = useTranslation();
@@ -52,9 +104,17 @@ export const SeasonalCurrencyIndicatorView = ({ type }: SeasonalCurrencyIndicato
     const font = configString(`seasonalcurrency.preset.${color}.font`) || border;
     const iconStyle = String(getCurrencyIconStyle(type, config, true));
 
+    // `onOverlayTimer`: the balance counted in the second half, and how far along the bar the overlay is.
+    const amount = change ? Math.trunc(lerp(Math.max(0, (change.phase * 2) - 1), change.from, change.to)) : (balance ?? 0);
+    const overlayProgress = change ? ((Math.pow(change.phase - 0.5, 3) * 4) + 0.5) : 0;
+
     // `fitToSize`: the icon takes its style's size; its `on_resize_align` center/middle params keep
     // it centred where the layout's 23x23 box was.
-    const arrange = ({ find }: TemplateWindows) => {
+    const arrange = ({ find, root }: TemplateWindows) => {
+        const overlay = change && find('change_overlay');
+
+        if (overlay) overlay.setX(Math.trunc(lerp(overlayProgress, 0, (root()?.width ?? 0) - overlay.width)));
+
         const icon = find('seasonal_icon');
         const frame = themeIconFrame(iconStyle);
 
@@ -79,6 +139,8 @@ export const SeasonalCurrencyIndicatorView = ({ type }: SeasonalCurrencyIndicato
                     seasonal_name: { caption: t(nameKey, nameKey), ...(font ? { color: hexColor(font) & 0xffffff } : {}) },
                     seasonal_bg: border ? { color: hexColor(border) } : {},
                     amount: { caption: (amount !== 0) ? String(amount) : t('purse.snowflakes.zero.amount.text', 'Info'), underline: amount === 0 },
+                    change_overlay: { visible: !!change, alpha: 1 - (Math.abs(0.5 - overlayProgress) * 2), ...(border ? { color: hexColor(border) } : {}) },
+                    ...(change ? { change: { caption: `${(change.to > change.from) ? '+' : ''}${change.to - change.from}` } } : {}),
                 }}
                 arrange={arrange}
             />

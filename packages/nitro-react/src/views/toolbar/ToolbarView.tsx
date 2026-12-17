@@ -55,9 +55,9 @@ import { useInventoryStore, useInventoryUnseenTotalCount } from '#base/context/i
 import { useMessengerStore } from '#base/context/messenger';
 import { useNavigatorStore } from '#base/context/navigator';
 import { getRewardTrackClaimableCount, getRewardTrackTrackClaimableCount, useRewardTrackStore } from '#base/context/reward-track';
-import { useOwnRoomObjectId, useRoomCameraActions } from '#base/context/room';
+import { useOwnRoomObjectId, useRoomCameraActions, useRoomSelectedObjectActions } from '#base/context/room';
 import { ToolbarTransitionIcon, useConfigBoolean, useConfigValue, useIsLandingViewVisible, useSystemActions, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
-import { PerkCodes, useOwnPerkAllowed, useOwnUserFigure, useOwnUserGender, useOwnUserId, useUserStore } from '#base/context/user';
+import { PerkCodes, useOwnPerkAllowed, useOwnUserFigure, useOwnUserGender, useOwnUserId, useUserInfoActions, useUserStore } from '#base/context/user';
 import { useWiredShowToolbarMenuButton } from '#base/context/wired';
 import { easeOutCubic, useHintTarget, useRoomObjectSelect, useTween, useViewportSize } from '#base/hooks';
 import { Box, findTemplateChild, Region, Template, TemplateBindings, TemplateElement, TemplateWindow, TemplateWindows, ThemeImage, useLayoutEvent, useTemplate } from '#base/theme';
@@ -339,20 +339,33 @@ export const ToolbarView = () => {
     const ownRoomObjectId = useOwnRoomObjectId();
     const { selectObject } = useRoomObjectSelect();
     const simpleMeMenu = useConfigBoolean('simple.memenu.enabled');
+    const nameChangeAllowed = useUserStore(x => x.nameChangeAllowed);
+    const { requestOwnAvatarInfo } = useRoomSelectedObjectActions();
+    const { setUseMinimizedOwnAvatarMenu } = useUserInfoActions();
 
     /*
      * `AvatarInfoWidgetHandler.onToolbarClicked`: every click on the me menu icon in a room, with
      * `simple.memenu.enabled`, selects your own avatar (`AvatarInfoWidget.selectOwnAvatar`) - its
-     * menu opens over it as if it were clicked. Without the flag Flash asks for the own avatar info
-     * instead (`dispatchOwnAvatarInfo`: the name bubble, or the minimized menu when the name can be
-     * changed), which is not ported.
+     * menu opens over it as if it were clicked. Without the flag it asks for the own avatar info
+     * (`dispatchOwnAvatarInfo`): your name over it, or the menu's name change page when the name can
+     * be changed.
      */
     const { reactivateCameraFollowing } = useRoomCameraActions();
     const selectOwnAvatar = () => {
         // `RoomEngine.onToolbarClicked`: the Me icon also has the room's camera look for your avatar again, after a drag left it behind.
         reactivateCameraFollowing();
 
-        if (simpleMeMenu && (ownRoomObjectId >= 0)) selectObject(ownRoomObjectId, RoomObjectCategoryEnum.Unit);
+        if (ownRoomObjectId < 0) return;
+
+        if (!simpleMeMenu && !nameChangeAllowed) {
+            requestOwnAvatarInfo();
+
+            return;
+        }
+
+        if (!simpleMeMenu) setUseMinimizedOwnAvatarMenu(true);
+
+        selectObject(ownRoomObjectId, RoomObjectCategoryEnum.Unit);
     };
 
     // `AbstractSubMenuController.onToolbarClick`: the menu's own icon toggles it, any other icon hides it.

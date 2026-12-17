@@ -10,14 +10,15 @@
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** `QuestTracker._trackerAnimationStatus`: shown (`NONE`), or playing the completed tick (`COMPLETED_ANIMATION`, then `CLOSE_WAIT`). */
-export type QuestTrackerPhase = 'shown' | 'completed';
-
+/** A tracker as its window stands (`commands/quests/questTrackerAnimation` moves it). */
 export interface QuestTrackerState {
     quest: IQuestMessageData;
-    phase: QuestTrackerPhase;
-    /** `Date.now()` when `onQuestCompleted` started the tick frames. */
-    completedAt: number;
+    /** `_window.x`: how far right of its place in the column it is, slid or dragged. */
+    x: number;
+    /** The completed tick's `success_pic_<n>` that shows, 0 for none. */
+    successFrame: number;
+    /** The `prompt_pic_<letter>` that shows in place of the quest's picture, if one does. */
+    promptFrame: 'a' | 'b' | 'c' | 'd' | undefined;
 }
 
 interface QuestsState {

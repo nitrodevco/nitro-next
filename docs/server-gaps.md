@@ -15,7 +15,8 @@ As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revisio
 handlers below read as described. The recycler's three requests and three answers were closed
 in Turbo on 2026-12-11, and self donation's request and answer after them; they are taken out
 of the tables below, as is `UserPurchasableChatStyleChanged` (sent when staff give or take a
-style); the tool now prints 9 and 36. Update the list when a gap is closed on either side.
+style), and `GamePlayerValue` (Freeze sends it); the tool now prints 9 and 35. Update the list
+when a gap is closed on either side.
 
 ## How the list is made
 
@@ -63,7 +64,7 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 |---|---|---|
 | Hotel view | `IsUserPartOfCompetition` | never sent |
 | Room: chat | `SpecialSystemChat` | no serializer |
-| Room: furniture | `UseObject`, `GamePlayerValue` | never sent |
+| Room: furniture | `UseObject` | never sent |
 | Room: mystery boxes | `ShowMysteryBoxWait`, `CancelMysteryBoxWait`, `GotMysteryBoxPrize` | never sent |
 | Room: bots | `BotSkillListUpdate` | never sent |
 | Navigator | `ShowEnforceRoomCategoryDialog` | never sent |

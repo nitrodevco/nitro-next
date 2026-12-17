@@ -52,4 +52,42 @@ export const getStoredFrameSize = (id: string): FrameSize | undefined => readSto
 
 export const setStoredFrameSize = (id: string, size: FrameSize): void => writeStored(SIZE_KEY_PREFIX + id, size);
 
+type FrameListeners<T> = Map<string, Set<(value: T) => void>>;
+
+const sizeListeners: FrameListeners<FrameSize> = new Map();
+const positionListeners: FrameListeners<FramePositionOffset> = new Map();
+
+/** Adds `listener` to the frame `id`'s; answers the unsubscribe. */
+const subscribe = <T>(frames: FrameListeners<T>, id: string, listener: (value: T) => void) => {
+    const listeners = frames.get(id) ?? new Set();
+
+    listeners.add(listener);
+    frames.set(id, listeners);
+
+    return () => {
+        listeners.delete(listener);
+
+        if (!listeners.size) frames.delete(id);
+    };
+};
+
+/** Told when `resizeFrame` sizes the frame `id`; answers the unsubscribe. */
+export const subscribeFrameSize = (id: string, listener: (size: FrameSize) => void) => subscribe(sizeListeners, id, listener);
+
+/** Told when `moveFrame` moves the frame `id`; answers the unsubscribe. */
+export const subscribeFramePosition = (id: string, listener: (offset: FramePositionOffset) => void) => subscribe(positionListeners, id, listener);
+
+/**
+ * The window's own code moving an open frame (`_window.x = ...`). One being dragged stays with the
+ * pointer, and the new place is not remembered as the user's.
+ */
+export const moveFrame = (id: string, offset: FramePositionOffset): void => positionListeners.get(id)?.forEach(listener => listener(offset));
+
+/** The window's own code sizing a frame the user resizes (`_window.height = ...`), open or not. */
+export const resizeFrame = (id: string, size: FrameSize): void => {
+    setStoredFrameSize(id, size);
+
+    sizeListeners.get(id)?.forEach(listener => listener(size));
+};
+
 export const clearStoredFrameSize = (id: string): void => writeStored(SIZE_KEY_PREFIX + id, undefined);

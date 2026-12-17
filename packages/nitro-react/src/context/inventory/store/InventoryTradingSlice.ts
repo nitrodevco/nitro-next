@@ -134,6 +134,7 @@ const createTradingItem = (data: ITradingItemListData): InventoryFurniItem => ({
     // A trade's item list carries no room id: an item in a trade is not in a room.
     flatId: -1,
     locked: false,
+    creationDate: new Date(data.creationYear, data.creationMonth - 1, data.creationDay),
 });
 
 let nextTradingGroupId = 1;

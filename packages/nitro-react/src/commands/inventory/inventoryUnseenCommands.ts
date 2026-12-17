@@ -1,9 +1,9 @@
 /**
  * The unseen item tracker's side that talks to the server - Flash `inventory/UnseenItemTracker`
  * (`resetCategory`, `resetCategoryIfEmpty`, `removeUnseen`) and the models' `resetUnseenItems`
- * that call it. Its `setUnseenItem` is not carried: build 116's habbicon controller used it for
- * category 8, build 128's keeps its own set, and the one caller left (the moderation tool's badge)
- * is not ported.
+ * that call it. Its `setUnseenItem` is the store's `addUnseenItems`: build 116's habbicon controller
+ * used it for category 8, build 128's keeps its own set, and the one caller left is the moderation
+ * tool's badge (`newModerationToolCommands`).
  *
  * - `resetCategory` sends `ResetUnseenItemsComposer` only when the category held anything;
  *   `resetCategoryIfEmpty` sends it only when it holds nothing (which is how a removal that

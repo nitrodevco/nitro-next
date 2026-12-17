@@ -70,6 +70,8 @@ export const RoomObjectMenuWidget = () => {
     // The room entry whose highlight timer has run out.
     const [ highlightEndedKey, setHighlightEndedKey ] = useState<string | undefined>(undefined);
     const { showHint } = useHintActions();
+    const ownAvatarInfoRequests = useRoomStore(x => x.ownAvatarInfoRequests);
+    const [ seenOwnAvatarInfoRequests, setSeenOwnAvatarInfoRequests ] = useState(ownAvatarInfoRequests);
 
     // `onUserClickHandledEvent`: an answer with `openMenu` for the held unit lets its menu open.
     if (userClickHandled && (userClickHandled.sequence !== seenClickAnswer)) {
@@ -98,6 +100,17 @@ export const RoomObjectMenuWidget = () => {
     // `dispatchOwnAvatarInfo` -> `updateUserView(own, allowNameChange false)`: `AvatarContextInfoButtonView` over the own avatar, once per room entry until something else is selected. A user who may change the name gets the minimised menu selected instead.
     const entryKey = (room && !isSpectating && !nameChangeAllowed && (ownRoomObjectId >= 0)) ? `${room.roomId}:${ownRoomObjectId}` : undefined;
     const entryData: ISimpleRoomObjectData | undefined = (entryKey && (entryKey !== dismissedEntryKey)) ? { objectId: ownRoomObjectId, category: RoomObjectCategoryEnum.Unit } : undefined;
+
+    // The own avatar info asked for again (the toolbar's me icon): the name bubble comes back, unhighlighted, unless it or the own menu is already up (`updateUserView`).
+    if (ownAvatarInfoRequests !== seenOwnAvatarInfoRequests) {
+        setSeenOwnAvatarInfoRequests(ownAvatarInfoRequests);
+
+        if ((selectedData?.objectId !== ownRoomObjectId) && (!entryData || selectedData)) {
+            setSelectedData(undefined);
+            setHighlightEndedKey(entryKey);
+            setDismissedEntryKey(undefined);
+        }
+    }
 
     // `§_-N2P§`: the entry's own name bubble is up and its highlight not over.
     const highlighting = !!entryData && !selectedData && (entryKey !== highlightEndedKey);

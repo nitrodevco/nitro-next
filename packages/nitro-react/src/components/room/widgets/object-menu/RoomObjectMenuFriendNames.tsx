@@ -9,7 +9,8 @@
  * asks when the unit is added. It goes when the friend leaves (`onRoomObjectRemoved`) and when their
  * menu opens (`updateUserView`).
  *
- * `showGamePlayerName`, the same view over a game's players, is not ported.
+ * `showGamePlayerName`, the same view over a game's players, is the SnowWar game's to call, which is
+ * not ported; in Habbo's JavaScript client `RoomDesktop.showGamePlayerName` does nothing.
  */
 import { IRoomUserData, RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';

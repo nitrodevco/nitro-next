@@ -32,8 +32,6 @@
  * - the report entry (`report_container` / `report_region`) under `room.report.enabled` and not in
  *   the user's own room: `reportRegionProcedure` reports the room (`habboHelp.reportRoom`) and
  *   closes the popup.
- *
- * Not ported: the `browse.openroominfo` event log `showAt` tracks.
  */
 import { RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 import { IRoomInfo } from '@nitrodevco/nitro-packets';

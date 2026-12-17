@@ -12,9 +12,8 @@ import { PlaneDrawingData } from '../object/visualization/room/PlaneDrawingData'
  * `RoomPlane.getDrawingDatas`) with a background plane under them.
  *
  * Each avatar comes as its figure's parts (`AvatarVisualization.getSpriteList`), a pet as its canvas
- * sprites, each paletted one with its palette's source (`paletteSourceName`). Not ported, because
- * the port's renderer has nothing to read it from: a mannequin's own sprite list
- * (`FurnitureMannequinVisualization.getSpriteList` returns none, so its `mannequin_` sprites go).
+ * sprites, each paletted one with its palette's source (`paletteSourceName`), and a mannequin's
+ * outfit as its figure's parts (`FurnitureMannequinVisualization.getSpriteList`).
  */
 export class SpriteDataCollector {
     private static MANNEQUIN_MAGIC_X_OFFSET = 1;

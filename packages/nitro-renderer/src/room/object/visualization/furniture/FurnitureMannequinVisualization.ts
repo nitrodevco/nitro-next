@@ -1,4 +1,4 @@
-import { AvatarGenderType, AvatarSetType, IAvatarImage, IAvatarImageListener, IGraphicAssetCollection, IObjectVisualizationData, RoomGeometryScaleType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
+import { AvatarGenderType, AvatarSetType, IAvatarImage, IAvatarImageListener, IGraphicAssetCollection, IObjectVisualizationData, RoomGeometryScaleType, RoomObjectSpriteData, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { Sprite, Texture } from 'pixi.js';
 
 import { GetTicker, TextureUtils } from '../../../../utils';
@@ -30,9 +30,6 @@ import { FurnitureVisualization } from './FurnitureVisualization';
  * `updateObject`. And Flash's `avatarImageReady` compares the figure it is told with its own, which
  * misses when `validateAvatarFigure` has added a mandatory part to the string the download manager
  * keys on; the listener here is this visualization's own, so any call is for its figure.
- *
- * Flash's `getSpriteList` (the mannequin's figure in the camera's server render data) is not
- * ported, so the port's `SpriteDataCollector` drops a mannequin's figure from a photo.
  */
 export class FurnitureMannequinVisualization extends FurnitureVisualization implements IAvatarImageListener {
     private static AVATAR_IMAGE_SPRITE_TAG: string = 'avatar_image';
@@ -93,6 +90,21 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
 
             FurnitureMannequinVisualization._customPlaceholders = undefined;
         }
+    }
+
+    /** The mannequin's outfit as the camera's server render draws it (`SpriteDataCollector.addMannequinSprites`). */
+    public override getSpriteList(): RoomObjectSpriteData[] {
+        const avatarImage = this._figure ? this.data.createAvatarImage(this._figure, this._mannequinScale, this._gender, this) : undefined;
+
+        if (!avatarImage) return super.getSpriteList();
+
+        avatarImage.setDirection(AvatarSetType.Full, this.direction);
+
+        const sprites = avatarImage.getServerRenderData();
+
+        avatarImage.dispose();
+
+        return sprites;
     }
 
     protected override updateObject(scale: RoomGeometryScaleType, direction: number): boolean {

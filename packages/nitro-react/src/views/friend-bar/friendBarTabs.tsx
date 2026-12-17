@@ -20,8 +20,7 @@
  * of its buttons or the find button acts and deselects it, and stops there - Flash's own listeners on
  * those windows, which a press on them does not pass on to the tab.
  *
- * Not carried: `btn_game`, which `new_controls_piece` does not have and which opens the game centre,
- * which is not ported; the game invite `bubble`, which nothing in this revision shows; the profile
+ * Not carried: `btn_game`, which `new_controls_piece` does not have; the game invite `bubble`, which nothing in this revision shows; the profile
  * region's `toolTipDelay` of 100.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';

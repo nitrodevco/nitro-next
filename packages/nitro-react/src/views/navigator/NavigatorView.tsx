@@ -26,9 +26,6 @@
  *   where the server's preferences put it, and reports its place and size for
  *   `useNavigatorWindowPreferencesSync` to send. Its place and size are the server's, so the frame
  *   keeps neither of its own.
- *
- * Not ported: `keepWindowInsideScreenRegion`, and the hotel view's collapse defaults written back
- * into the collapsed list (they are applied as the results draw).
  */
 import { IRoomInfo, ISearchResultList } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
@@ -36,7 +33,7 @@ import { useEffect, useState } from 'react';
 
 import { templateRootLook } from '#base/client-modules/templates/patches/patchedTemplate';
 import { useTemplatePatchList } from '#base/client-modules/templates/patches/templatePatchStore';
-import { addNavigatorSavedSearch, collapseNavigatorCategory, deleteNavigatorSavedSearch, expandNavigatorCategory, goBackNavigatorSearch, goToPrivateRoom, goToPromotedRoom, openClientLink, performNavigatorSearch, refreshNavigatorSearch, requestRoomGroupDetails, setNavigatorViewMode } from '#base/commands';
+import { addNavigatorSavedSearch, collapseNavigatorCategory, deleteNavigatorSavedSearch, expandNavigatorCategory, goBackNavigatorSearch, goToPrivateRoom, goToPromotedRoom, openClientLink, performNavigatorSavedSearch, performNavigatorSearch, refreshNavigatorSearch, requestRoomGroupDetails, setNavigatorViewMode, showMoreOfNavigatorBlock, trackRoomInfoOpened } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { NAVIGATOR_FILTER_TYPES, splitNavigatorFilter, useNavigatorActions, useNavigatorOpeningGeometry, useNavigatorStore } from '#base/context/navigator';
 import { useConfigBoolean, useConfigValue, useGroupBadgeImageUrl, useTranslation, useWindowActions } from '#base/context/system';
@@ -196,6 +193,7 @@ export const NavigatorView = () => {
 
         requestRoomGroupDetails(send, room.groupId);
         setRoomInfoBubble({ room, x, y, serial: (roomInfoBubble?.serial ?? 0) + 1 });
+        trackRoomInfoOpened(send, room.roomId, room.name, !!roomInfoBubble);
     };
 
     const hideRoomInfo = () => setRoomInfoBubble(undefined);
@@ -272,12 +270,12 @@ export const NavigatorView = () => {
     };
 
     const collapse = (index: number, searchCode: string) => {
-        collapseNavigatorCategory(send, searchCode);
+        collapseNavigatorCategory(send, searchCode, searchResult?.filteringData ?? '');
         collapseCategory(index, searchCode);
     };
 
     const expand = (index: number, searchCode: string) => {
-        expandNavigatorCategory(send, searchCode);
+        expandNavigatorCategory(send, searchCode, searchResult?.filteringData ?? '');
         expandCategory(index, searchCode);
     };
 
@@ -288,7 +286,7 @@ export const NavigatorView = () => {
         setLeftPaneHidden(false);
     };
 
-    const showMore = (searchCode: string) => search(searchCode, searchResult?.filteringData ?? '');
+    const showMore = (searchCode: string) => showMoreOfNavigatorBlock(send, searchCode, searchResult?.filteringData ?? '');
 
     /** `onCategoryToggleModeClicked`. */
     const toggleMode = (searchCode: string, mode: number) => {
@@ -403,7 +401,7 @@ export const NavigatorView = () => {
                 from: 'quick_link',
                 bindings: {
                     quick_link: {
-                        onPointerTap: () => search(link.searchCode, link.filter),
+                        onPointerTap: () => performNavigatorSavedSearch(send, link.searchCode, link.filter),
                         onPointerOver: () => setHoveredQuickLink(link.id),
                         onPointerOut: () => setHoveredQuickLink(undefined),
                     },

@@ -33,8 +33,8 @@
  * `songdisc.info` with the song's name and creator), asking the sound manager for a song the
  * session does not know when the cell is hovered and keeping the furni's name until it comes.
  *
- * Not ported: `CreditTradingItem`'s popup for the other side's credits is not reached - the trade's
- * offers carry no credit items. A thumb's rarity plaque (`rarity_item_overlay_grid`) is not drawn.
+ * `CreditTradingItem`'s popup for the other side's credits is not reached: this trade's offers carry
+ * no credit items.
  */
 import { ITradeNftAsset } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
@@ -42,17 +42,17 @@ import { FederatedPointerEvent } from 'pixi.js';
 import { addTradingSilverFee, getCollectibleProductName, pressTradingAccept, pressTradingCancel, productImageWidgetPreview, requestRemoveItemFromTrading, requestSongInfoWithoutSamples } from '#base/commands';
 import { COLLECTIBLE_PREVIEW_EASTER_EGG_INITIAL, wrapBaseItem } from '#base/context/collectibles';
 import { useWebSocketContext } from '#base/context/communication';
-import { getTradingItemsTotal, hasTradingOffer, INVENTORY_FURNI_CATEGORY_ECOTRON_BOX, INVENTORY_FURNI_CATEGORY_POSTER, INVENTORY_FURNI_CATEGORY_TRAX_SONG, INVENTORY_TRADING_MAX_ITEMS, INVENTORY_TRADING_STATE_CONFIRMED, INVENTORY_TRADING_STATE_CONFIRMING, INVENTORY_TRADING_STATE_COUNTDOWN, INVENTORY_TRADING_STATE_READY, INVENTORY_TRADING_STATE_RUNNING, InventoryFurniGroup, InventoryTradingUser, isInventoryFurniGroupWallItem, isTradingFeeReached, peekInventoryFurni, useInventoryStore } from '#base/context/inventory';
+import { getTradingItemsTotal, hasTradingOffer, INVENTORY_FURNI_CATEGORY_TRAX_SONG, INVENTORY_TRADING_MAX_ITEMS, INVENTORY_TRADING_STATE_CONFIRMED, INVENTORY_TRADING_STATE_CONFIRMING, INVENTORY_TRADING_STATE_COUNTDOWN, INVENTORY_TRADING_STATE_READY, INVENTORY_TRADING_STATE_RUNNING, InventoryFurniGroup, InventoryTradingUser, isTradingFeeReached, peekInventoryFurni, useInventoryStore } from '#base/context/inventory';
 import { useSoundStore } from '#base/context/sound';
-import { useSystemStore, useTranslation } from '#base/context/system';
+import { useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { Template, TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, useTemplateLibrary } from '#base/theme';
-import { getFurnitureData } from '#base/utils';
 
 import { INVENTORY_LIBRARY, inventoryTemplateId } from '../inventoryPage';
 import { fixTradeItemWindow, getInventoryFurniIconUrl, inventoryFurniThumbBindings, inventoryNftThumbBindings } from '../inventoryThumbs';
 import { InventoryTradingItemPopup, InventoryTradingItemPopupContent } from './InventoryTradingItemPopup';
 import { INVENTORY_TRADING_SECTION_GAP, useInventoryTradingSections } from './inventoryTradingLayout';
+import { useInventoryTradingItemName } from './useInventoryTradingItemName';
 import { useInventoryTradingItemPopup } from './useInventoryTradingItemPopup';
 
 /** `GroupItem.THUMB_WINDOW_LAYOUT` and `CollectibleGroupedItem`'s thumb. */
@@ -91,12 +91,6 @@ const nftThumb = (asset: ITradeNftAsset, template: Template): TemplateItem => ({
     arrange: fixTradeItemWindow,
 });
 
-/**
- * An ecotron box's creation date (`creationYear`, `creationMonth - 1`, `creationDay`). The furni
- * list's packet carries no date, so Flash's item holds zeros and every box shows the same one.
- */
-const ECOTRON_BOX_CREATION_DATE = new Date(0, -1, 0);
-
 /** The song a song disk's stack holds (`peek().extra`), or 0. */
 const getTraxSongId = (content: TradingSlotContent): number => (((content.kind === 'furni') && (content.group.category === INVENTORY_FURNI_CATEGORY_TRAX_SONG)) ? (peekInventoryFurni(content.group)?.extra ?? 0) : 0);
 
@@ -117,8 +111,7 @@ export const InventoryTradingView = () => {
     const playerSilver = useInventoryStore(x => x.tradingPlayerSilver);
     const otherPlayerSilver = useInventoryStore(x => x.tradingOtherPlayerSilver);
     const ownSilverBalance = useUserStore(x => x.silver);
-    const floorItems = useSystemStore(x => x.floorItems);
-    const wallItems = useSystemStore(x => x.wallItems);
+    const getItemName = useInventoryTradingItemName();
     const songInfoById = useSoundStore(x => x.songInfoById);
     const templates = useTemplateLibrary(INVENTORY_LIBRARY);
     const { showSilver, showHighlight, warningsEnabled } = useInventoryTradingSections();
@@ -133,17 +126,9 @@ export const InventoryTradingView = () => {
     const getSlotName = (content: TradingSlotContent): string => {
         if (content.kind === 'nft') return getCollectibleProductName(wrapBaseItem(content.asset));
 
-        const { group } = content;
-
-        if (group.category === INVENTORY_FURNI_CATEGORY_POSTER) return t(`poster_${peekInventoryFurni(group)?.stuffData.getLegacyString() ?? ''}_name`);
-
-        const name = getFurnitureData({ floorItems, wallItems }, group.typeId, isInventoryFurniGroupWallItem(group))?.localizedName ?? '';
-
-        if (group.category === INVENTORY_FURNI_CATEGORY_ECOTRON_BOX) return `${name} ${ECOTRON_BOX_CREATION_DATE.toLocaleDateString()}`;
-
         const song = songInfoById[getTraxSongId(content)];
 
-        return song ? t('songdisc.info', 'songdisc.info', { name: song.songName, author: song.creator }) : name;
+        return song ? t('songdisc.info', 'songdisc.info', { name: song.songName, author: song.creator }) : getItemName(content.group);
     };
 
     /** `getTraxSongFurniName` on hover: a song the session does not know is asked for. */

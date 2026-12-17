@@ -29,22 +29,24 @@
  * `trade_requirements_bubble` is a child of `trade_container` in Flash, put beside the "i" by
  * `recenter` and reaching out of the window; here it floats over the window layer at that place.
  *
- * Not ported, as in the user trade: a trax song's name and a category 10 furni's date in the popup.
+ * Its popup names a song disk by the furni alone: Flash gives this view no music controller to ask
+ * for the song (`thumbEventProc`'s `param11` is null).
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
 
 import { acceptWiredTrade, closeWiredTrade, confirmWiredTrade, removeWiredTradeItem, wiredTradeCountdownReady } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { groupTradingItems, INVENTORY_FURNI_CATEGORY_POSTER, INVENTORY_TRADING_MAX_ITEMS, InventoryFurniGroup, isInventoryFurniGroupWallItem, peekInventoryFurni } from '#base/context/inventory';
+import { groupTradingItems, INVENTORY_TRADING_MAX_ITEMS, InventoryFurniGroup, peekInventoryFurni } from '#base/context/inventory';
 import { useSystemStore, useTranslation } from '#base/context/system';
 import { useWiredTradeActions, useWiredTradingStore, WIRED_TRADE_STATE_ADDING_ITEMS, WIRED_TRADE_STATE_CONFIRMED, WIRED_TRADE_STATE_CONFIRMING, WIRED_TRADE_STATE_COUNTDOWN, WIRED_TRADE_STATE_READY } from '#base/context/wired-trading';
 import { useSecondsClock } from '#base/hooks';
 import { Box, findTemplateChild, FloatingPopup, LayoutImage, Template, TemplateBindings, TemplateItem, TemplateWindow, useLayoutSize, useTemplateLibrary } from '#base/theme';
-import { getFurnitureData, isWiredTradePaymentOnly, twoDigits } from '#base/utils';
+import { isWiredTradePaymentOnly, twoDigits } from '#base/utils';
 import { INVENTORY_LIBRARY, inventoryTemplateId, inventoryThumbLook } from '#base/views/inventory/inventoryPage';
 import { fixTradeItemWindow, getInventoryFurniIconUrl, inventoryFurniThumbBindings } from '#base/views/inventory/inventoryThumbs';
 import { InventoryTradingItemPopup, InventoryTradingItemPopupContent } from '#base/views/inventory/trading/InventoryTradingItemPopup';
+import { useInventoryTradingItemName } from '#base/views/inventory/trading/useInventoryTradingItemName';
 import { useInventoryTradingItemPopup } from '#base/views/inventory/trading/useInventoryTradingItemPopup';
 import { getWiredTradingBubbleAnchor, WiredTradingBubbleAnchor } from '#base/views/wired-trading/common/wiredTradingBubbleAnchor';
 
@@ -98,7 +100,7 @@ export const WiredTradeView = () => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const now = useSecondsClock();
-    const floorItems = useSystemStore(x => x.floorItems);
+    const getItemName = useInventoryTradingItemName();
     const wallItems = useSystemStore(x => x.wallItems);
     const tradeState = useWiredTradingStore(x => x.tradeState);
     const requirement = useWiredTradingStore(x => x.tradeRequirement);
@@ -206,11 +208,7 @@ export const WiredTradeView = () => {
     const getSlotName = (content: WiredTradeSlotContent): string => {
         if (content.kind === 'credits') return t('purse_coins');
 
-        const { group } = content;
-
-        if (group.category === INVENTORY_FURNI_CATEGORY_POSTER) return t(`poster_${peekInventoryFurni(group)?.stuffData.getLegacyString() ?? ''}_name`);
-
-        return getFurnitureData({ floorItems, wallItems }, group.typeId, isInventoryFurniGroupWallItem(group))?.localizedName ?? '';
+        return getItemName(content.group);
     };
 
     /** `thumbEventProc`'s `updateContent`: the credits' icon, or the furni's picture and limited edition. */

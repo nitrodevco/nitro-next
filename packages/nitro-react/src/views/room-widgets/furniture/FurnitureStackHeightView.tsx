@@ -41,8 +41,8 @@ const parseHeight = (value: string) => {
 
 const clampSliderX = (x: number) => clamp(x, 0, SLIDER_TRAVEL);
 
-/** `updateHeightSelection`: the button's place along the slider, in hundredths of a tile. */
-const heightAtSliderX = (x: number) => Math.trunc((clampSliderX(x) / SLIDER_TRAVEL) * SLIDER_RANGE * 100) / 100;
+/** `updateHeightSelection`: the button's place along the slider, in hundredths of a tile - or in whole tiles. */
+const heightAtSliderX = (x: number, steps: number = 100) => Math.trunc((clampSliderX(x) / SLIDER_TRAVEL) * SLIDER_RANGE * steps) / steps;
 
 /** `updateSlider`: where the button sits for a height, capped at the slider's end. */
 const sliderXForHeight = (height: number) => Math.trunc(SLIDER_TRAVEL * Math.min(height / SLIDER_RANGE, 1));
@@ -57,15 +57,15 @@ const sliderXForHeight = (height: number) => Math.trunc(SLIDER_TRAVEL * Math.min
  *
  * The slider is `windowProcedure`'s: pressing the `slider` track puts `slider_button` at the
  * pointer and sends that height; dragging the button (`WE_RELOCATED`) writes the height into
- * `input_height` and sends it live, at most every 30ms, and once more on release. Enter in the
+ * `input_height` and sends it live, at most every 30ms, and once more on release; a double click
+ * on the button drops the height to whole tiles and sends it. Enter in the
  * input sends what is typed; leaving it with an unsent edit puts the furni's height back
  * (`onInputHeightUnfocus`). `button_floor_level` sends 0, `button_above_stack` hands the tile back
  * to normal stacking, and `multiwalk_checkbox` sends the height with the flag.
  *
  * `button_move_up` / `button_move_down` send `SetAdjacentCustomStackingHeightComposer`, letting the
  * server pick the next stacking height; they drop an unsent edit and show nothing themselves, the
- * input follows the furni once the server has moved it. The button's double click (whole tiles) is
- * not ported.
+ * input follows the furni once the server has moved it.
  */
 export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, onApply, onAboveStack, onMoveAdjacent, onClose }: FurnitureStackHeightViewProps) => {
     const [ draft, setDraft ] = useState<string>(height.toString());
@@ -115,6 +115,7 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
         const startX = sliderXForHeight(parseHeight(draft));
         let lastSent = -SLIDER_LIVE_UPDATE_INTERVAL_MS;
         let latest = parseHeight(draft);
+        let moved = false;
 
         setEdited(false);
         setDragX(startX);
@@ -122,6 +123,7 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
         knobDrag.start(event, startX, SLIDER_TRAVEL, {
             onMove: (x, moveEvent) => {
                 latest = heightAtSliderX(x);
+                moved = true;
                 setDragX(x);
                 setDraft(latest.toString());
 
@@ -132,7 +134,8 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
             },
             onEnd: () => {
                 setDragX(null);
-                send(latest);
+
+                if (moved) send(latest);
             },
         });
     };
@@ -161,6 +164,7 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
                     onPointerDown: onButtonDown,
                     // The button's own click is not the track's.
                     onPointerTap: event => event.stopPropagation(),
+                    onDoubleClick: () => setAltitude(heightAtSliderX(sliderX, 1)),
                 },
                 input_height: {
                     caption: draft,

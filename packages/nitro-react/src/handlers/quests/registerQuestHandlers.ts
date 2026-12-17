@@ -12,20 +12,19 @@
  */
 import { CitizenshipVipOfferPromoEnabledMessage, CloseConnectionMessage, QuestCancelledMessage, QuestCompletedMessage, QuestMessage, QuestsMessage, RoomCompetitionInitComposer, RoomEntryInfoMessage, ScrSendUserInfoMessage } from '@nitrodevco/nitro-packets';
 
-import { onCitizenshipVipQuestsPromoEnabled, onQuestCancelledMessage, onQuestCompletedMessage, onQuestMessage, onQuestRoomExit, onQuests } from '#base/commands';
+import { onCitizenshipVipQuestsPromoEnabled, onQuestCancelledMessage, onQuestCompletedMessage, onQuestMessage, onQuestRoomExit, onQuests, resetQuests } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
-import { questsStore } from '#base/context/quests';
 import { configBoolean, configInteger, systemStore } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
 export const registerQuestHandlers = ({ subscribe, send }: WebSocketConnection) => {
-    questsStore.getState().reset();
+    resetQuests();
 
     return subscribeAll(subscribe, [
         on(QuestsMessage, data => onQuests(data.quests)),
         on(QuestMessage, data => onQuestMessage(data.quest)),
-        on(QuestCancelledMessage, data => onQuestCancelledMessage(data.quest.chainCode, data.expired)),
+        on(QuestCancelledMessage, data => onQuestCancelledMessage(data.quest, data.expired)),
         on(QuestCompletedMessage, data => onQuestCompletedMessage(send, data.quest, data.showDialog)),
         on(CitizenshipVipOfferPromoEnabledMessage, () => onCitizenshipVipQuestsPromoEnabled()),
         on(RoomEntryInfoMessage, () => {

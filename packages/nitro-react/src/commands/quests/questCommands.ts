@@ -9,6 +9,8 @@ import { questsStore } from '#base/context/quests';
 import { getRoom } from '#base/context/room';
 import { configBoolean, configString, systemStore } from '#base/context/system';
 
+import { QuestTrackerAnimation, TRACKER_FRAME_MS } from './questTrackerAnimation';
+
 /** `HabboQuestEngine.requestQuests`. */
 export const requestQuests = (send: Send) => send(new GetQuestsComposer({}));
 
@@ -91,9 +93,13 @@ export const onQuestCompleted = (quest: IQuestMessageData, showDialog: boolean) 
     }, COMPLETED_DIALOG_DELAY_MS);
 };
 
-/** `QuestCompleted.onNextQuest` (its `close` tag too): the dialog goes and the tracker is asked for. */
+/**
+ * `QuestCompleted.onNextQuest` (its `close` tag too): the dialog goes and the tracker is asked for, its
+ * quest's details to open with it while `questing.showDetailsForNextQuest`.
+ */
 export const nextQuest = (send: Send) => {
     closeQuestCompleted();
+    questsStore.getState().setOpenForNextQuest(configBoolean('questing.showDetailsForNextQuest'));
     send(new OpenQuestTrackerComposer({}));
 };
 
@@ -106,44 +112,119 @@ export const moreQuests = (send: Send) => {
 
 /* ---- QuestTracker and QuestDetails, as QuestController hands the packets to them ---- */
 
-/** Flash runs `update` once a frame at its 24 fps: `QuestTracker.update`'s completed tick plays one `_SafeStr_N17` frame per update. */
-export const TRACKER_FRAME_MS = 1000 / 24;
-/** `QuestTracker._SafeStr_N17`: the `success_pic_N` frames the completed tick shows, one per update. */
-export const TRACKER_SUCCESS_FRAMES = [ 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 4 ];
-/** `COMPLETION_CLOSE_DELAY_IN_MSECS`: `CLOSE_WAIT` after the tick. */
-const COMPLETION_CLOSE_DELAY_MS = 1000;
 /** `onNewQuestNotReceived`'s `setTimeout`: how long `OpenQuestTracker` may take to bring the next `Quest` before the tracker hides. */
 const NEXT_QUEST_WAIT_MS = 600;
 
-const trackerTimers = new Map<string, ReturnType<typeof setTimeout>>();
+/** `HabboQuestEngine._SafeStr_nK`: the quests with prompt pictures, whose own picture is the `_a` one. */
+const QUESTS_WITH_PROMPTS = [ 'MOVEITEM', 'ENTEROTHERSROOM', 'CHANGEFIGURE', 'FINDLIFEGUARDTOWER', 'SCRATCHAPET' ];
 
-const clearTrackerTimer = (chainCode: string) => {
-    const timer = trackerTimers.get(chainCode);
+/** `HabboQuestEngine.isQuestWithPrompts`. */
+export const isQuestWithPrompts = (quest: IQuestMessageData): boolean => QUESTS_WITH_PROMPTS.includes(quest.localizationCode);
 
-    if (timer !== undefined) clearTimeout(timer);
+/** `QuestMessageData.campaignChainCode`: what a tracker is kept by - a seasonal campaign has one for each of its chains. */
+const campaignChainCode = (quest: IQuestMessageData): string => (quest.isSeasonal ? `${quest.campaignCode}.${quest.chainCode}` : quest.campaignCode);
 
-    trackerTimers.delete(chainCode);
+/** What runs a tracker in the store: its animation, what happens once its completed tick is over, and the wait for the next quest. */
+interface QuestTrackerRun {
+    animation: QuestTrackerAnimation;
+    onCompletionShown?: () => void;
+    nextQuestTimer?: ReturnType<typeof setTimeout>;
+}
+
+const trackerRuns = new Map<string, QuestTrackerRun>();
+
+let trackerTicker: ReturnType<typeof setInterval> | undefined;
+let trackersUpdatedAt = 0;
+
+/** The tracker as its animation has it, which the view draws; nothing is set while nothing of it moves. */
+const showTracker = (chainCode: string, quest: IQuestMessageData, { x, successFrame, promptFrame }: QuestTrackerAnimation) => {
+    const { trackers, setTracker } = questsStore.getState();
+    const shown = trackers[chainCode];
+
+    if (shown && (shown.quest === quest) && (shown.x === x) && (shown.successFrame === successFrame) && (shown.promptFrame === promptFrame)) return;
+
+    setTracker(chainCode, { quest, x, successFrame, promptFrame });
+};
+
+/** `QuestController.update`: every tracker's `update`. */
+const updateTrackers = () => {
+    const now = Date.now();
+    const msecs = now - trackersUpdatedAt;
+
+    trackersUpdatedAt = now;
+
+    for (const [ chainCode, { animation, onCompletionShown } ] of trackerRuns) {
+        const quest = questsStore.getState().trackers[chainCode]?.quest;
+
+        if (!quest || !animation.isRunning) continue;
+
+        const completionShown = animation.update(msecs, isQuestWithPrompts(quest));
+
+        showTracker(chainCode, quest, animation);
+
+        if (completionShown) onCompletionShown?.();
+    }
+
+    if ([ ...trackerRuns.values() ].some(({ animation }) => animation.isRunning)) return;
+
+    clearInterval(trackerTicker);
+    trackerTicker = undefined;
+};
+
+const startTrackerUpdates = () => {
+    if (trackerTicker !== undefined) return;
+
+    trackersUpdatedAt = Date.now();
+    trackerTicker = setInterval(updateTrackers, TRACKER_FRAME_MS);
 };
 
 const hideTracker = (chainCode: string) => {
-    clearTrackerTimer(chainCode);
+    clearTimeout(trackerRuns.get(chainCode)?.nextQuestTimer);
+    trackerRuns.delete(chainCode);
     questsStore.getState().setTracker(chainCode, null);
+};
+
+/** A drag of the tracker, which writes the `x` its animation goes on from. */
+export const moveQuestTracker = (chainCode: string, x: number) => {
+    const quest = questsStore.getState().trackers[chainCode]?.quest;
+    const animation = trackerRuns.get(chainCode)?.animation;
+
+    if (!quest || !animation) return;
+
+    animation.x = x;
+    showTracker(chainCode, quest, animation);
+};
+
+/** A new session's: no quest, no tracker (`QuestController.dispose`). */
+export const resetQuests = () => {
+    for (const chainCode of [ ...trackerRuns.keys() ]) hideTracker(chainCode);
+
+    closeQuestCompleted();
+    questsStore.getState().reset();
 };
 
 /** `QuestDetails.close`. */
 export const closeQuestDetails = () => questsStore.getState().setDetails(null);
 
 /**
- * `QuestController.onQuest`: the chain's tracker shows the quest (`QuestTracker.onQuest`; a quest
- * with a wait period hides it instead, but the packet carries none), the details open for it when
+ * `QuestController.onQuest`: the chain's tracker shows the quest, sliding in when it did not show
+ * already (`QuestTracker.onQuest`; a quest with a wait period would hide it, but neither the packet nor
+ * anything else in Habbo's clients sets one), the details open for it when
  * `openForNextQuest` was set and close when they were up for nothing (`QuestDetails.onQuest`), and
  * the completed dialog goes (`QuestCompleted.onQuest`).
  */
 export const onQuestMessage = (quest: IQuestMessageData) => {
-    const { setTracker, openForNextQuest, setOpenForNextQuest, details, setDetails } = questsStore.getState();
+    const { openForNextQuest, setOpenForNextQuest, details, setDetails } = questsStore.getState();
+    const chainCode = campaignChainCode(quest);
+    const run = trackerRuns.get(chainCode);
 
-    clearTrackerTimer(quest.chainCode);
-    setTracker(quest.chainCode, { quest, phase: 'shown', completedAt: 0 });
+    clearTimeout(run?.nextQuestTimer);
+
+    if (run) run.animation.onQuest();
+    else trackerRuns.set(chainCode, { animation: new QuestTrackerAnimation() });
+
+    showTracker(chainCode, quest, trackerRuns.get(chainCode)!.animation);
+    startTrackerUpdates();
 
     if (openForNextQuest) {
         setOpenForNextQuest(false);
@@ -166,23 +247,25 @@ export const onQuestMessage = (quest: IQuestMessageData) => {
  * asking for the next quest (`forceWindowCloseAfterAnimationsFinished`) and asks for the seasonal quests.
  */
 export const onQuestCompletedMessage = (send: Send, quest: IQuestMessageData, showDialog: boolean) => {
-    const { trackers, setTracker, details } = questsStore.getState();
-    const chainCode = quest.chainCode;
+    const { details } = questsStore.getState();
+    const chainCode = campaignChainCode(quest);
     const seasonal = isSeasonalCalendarQuest(quest);
+    const run = trackerRuns.get(chainCode);
 
-    if (trackers[chainCode]) {
-        clearTrackerTimer(chainCode);
-        setTracker(chainCode, { quest, phase: 'completed', completedAt: Date.now() });
-        trackerTimers.set(chainCode, setTimeout(() => {
+    if (run) {
+        run.onCompletionShown = () => {
             if (showDialog || seasonal) {
                 hideTracker(chainCode);
 
                 return;
             }
 
+            run.nextQuestTimer = setTimeout(() => hideTracker(chainCode), NEXT_QUEST_WAIT_MS);
             send(new OpenQuestTrackerComposer({}));
-            trackerTimers.set(chainCode, setTimeout(() => hideTracker(chainCode), NEXT_QUEST_WAIT_MS));
-        }, (TRACKER_SUCCESS_FRAMES.length * TRACKER_FRAME_MS) + COMPLETION_CLOSE_DELAY_MS));
+        };
+        run.animation.onQuestCompleted();
+        showTracker(chainCode, quest, run.animation);
+        startTrackerUpdates();
     }
 
     if (!details || (details.id === quest.id)) closeQuestDetails();
@@ -193,16 +276,17 @@ export const onQuestCompletedMessage = (send: Send, quest: IQuestMessageData, sh
 };
 
 /**
- * `IncomingMessages.onQuestCancelled`: `QuestController.onQuestCancelled` - the chain's tracker slides
- * out, the details close for its campaign, the dialog goes - then, for a quest that ran out of time,
- * the `quests.expired` alert.
+ * `IncomingMessages.onQuestCancelled`: `QuestController.onQuestCancelled` - the chain's tracker goes
+ * (its slide out never shows: see `QuestTrackerAnimation`), the details close for its campaign, the
+ * dialog goes - then, for a quest that ran out of time, the `quests.expired` alert.
  */
-export const onQuestCancelledMessage = (chainCode: string, expired: boolean) => {
+export const onQuestCancelledMessage = (quest: IQuestMessageData, expired: boolean) => {
     const { details } = questsStore.getState();
+    const chainCode = campaignChainCode(quest);
 
     hideTracker(chainCode);
 
-    if (!details || (details.chainCode === chainCode)) closeQuestDetails();
+    if (!details || (campaignChainCode(details) === chainCode)) closeQuestDetails();
 
     closeQuestCompleted();
 
