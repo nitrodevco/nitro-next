@@ -72,8 +72,9 @@ by the six characters their name ends in.
 ### Windows wired opens for a user
 
 - A furni holds a notification, a warning, a confirmation, a keyboard or a cutscene's choices
-  (`ece851`, the controller is `875458`). What the user presses goes to the server only when a
-  trigger in the room waits for it; the client answers the rest itself.
+  (`ece851`, the controller is `875458`). Every press goes to the server. The client waits for the
+  answer only when a trigger in the room listens for that input; the rest, and every key of a
+  keyboard, it answers itself.
 - **The keyboard** (`3ae1e1`, keys `133dd9`, layouts `7b52f2` and `4371cd`) takes the user's own keys
   while no text field has them. The other settings have the keyboard's layout: QWERTY, AZERTY or
   QWERTZ.
@@ -175,6 +176,11 @@ On the development hotel with the server's packets fed to the client, as the hot
 - The camera's bars, shapes of darkness, blur and three more effects, speech, skip, and the state
   after leaving the room in the middle.
 - Every new box opens. Most were also looked at, in one wired style only.
+
+With Turbo itself, after its windows were corrected against a recording of Habbo (2026-12-17, its
+`docs/wired-build-140.md`): the defaults of the six window boxes and of the keyboard, and opening,
+pressing, closing, editing and picking up the windows, with the messages in the order Habbo sends
+them.
 
 Not seen live: the invite friends window with friends in it, the chooser's highlight, the photo
 alert, the new boxes in the other wired styles, the trax pack picker, and resizing the window while
