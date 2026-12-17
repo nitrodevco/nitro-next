@@ -274,6 +274,12 @@ export interface TemplateBinding {
      */
     children?: ReactNode;
     /**
+     * A frame's: what its code adds to its title bar, placed against the header's top left - the
+     * windows of the frame's own layout that its code sets, which the content area's crop would cut
+     * (`habbo_window_layout_frame_dialog`'s `header_icon`). Drawn after a window's own `headerChildren`.
+     */
+    headerChildren?: ReactNode;
+    /**
      * Its children replaced by clones (`destroyListItems`, then `addListItem(template.clone())` for
      * each): laid out as its own, so a list arranges and sizes them. See `TemplateItem`.
      */
@@ -694,6 +700,7 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.openRequest === b.openRequest
         && (a.options === b.options || (!!a.options && !!b.options && a.options.length === b.options.length && a.options.every((option, index) => option === b.options?.[index])))
         && a.children === b.children
+        && a.headerChildren === b.headerChildren
         && a.keepMounted === b.keepMounted
         && a.dropToLayout === b.dropToLayout
         && a.arrangedIn === b.arrangedIn

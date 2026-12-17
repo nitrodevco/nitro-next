@@ -80,7 +80,14 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             onPointerTap={window?.onPointerTap}
             onPointerDown={window?.onPointerDown}
             textColor={(binding?.labelColor !== undefined) ? toCssHexColor(binding.labelColor) : undefined}
-            headerChildren={window?.headerChildren}
+            headerChildren={(window?.headerChildren || binding?.headerChildren)
+                ? (
+                        <>
+                            {window?.headerChildren}
+                            {binding?.headerChildren}
+                        </>
+                    )
+                : undefined}
             // Its own blend, as the frame leaves this box for the desktop.
             alpha={(window && !window.modal) ? ownAlpha : undefined}
             resizeDirection={resizeDirection}

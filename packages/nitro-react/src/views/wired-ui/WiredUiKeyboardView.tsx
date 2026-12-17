@@ -130,10 +130,11 @@ export const WiredUiKeyboardView = ({ ui }: WiredUiKeyboardViewProps) => {
                     caption: ui.title || '${wired.ui.default.title.3}',
                     blend: transparent ? TRANSPARENT_BLEND : 1,
                     added: keys,
-                    children: (
+                    // `header_icon` widened to 38 and moved 4 left.
+                    headerChildren: (
                         <WiredUiDialogIcon
                             asset="habbo-window-manager-com-dialog_icons_keyboard"
-                            left={16}
+                            left={19}
                             width={38}
                         />
                     ),

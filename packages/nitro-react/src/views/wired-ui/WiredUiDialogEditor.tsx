@@ -277,7 +277,7 @@ export const WiredUiDialogEditor = ({ ui, editable, onChange }: WiredUiDialogEdi
                     arrange={arrange}
                     bindings={{
                         ...dialogBindings,
-                        '': { ...dialogBindings[''], added, children: <WiredUiDialogIcon asset={wiredUiDialogLook(ui.type).icon} /> },
+                        '': { ...dialogBindings[''], added, headerChildren: <WiredUiDialogIcon asset={wiredUiDialogLook(ui.type).icon} /> },
                         message_title: { ...dialogBindings.message_title, visible: active?.target !== 'message_title' },
                         body_scroll: { visible: active?.target !== 'body_scroll' },
                         body: { ...(ui.body ? dialogBindings.body : { caption: '${wired.ui.editor.empty_body}' }), ...fieldBinding(body) },

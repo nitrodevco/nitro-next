@@ -34,7 +34,7 @@ export const WiredUiDialogView = ({ ui }: WiredUiDialogViewProps) => {
             frame={frame}
             bindings={{
                 ...bindings,
-                '': { ...bindings[''], children: <WiredUiDialogIcon asset={wiredUiDialogLook(ui.type).icon} /> },
+                '': { ...bindings[''], headerChildren: <WiredUiDialogIcon asset={wiredUiDialogLook(ui.type).icon} /> },
                 single_button: { ...bindings.single_button, onPointerTap: onPrimary },
                 primary_button: { ...bindings.primary_button, onPointerTap: onPrimary },
                 secondary_button: { ...bindings.secondary_button, onPointerTap: () => sendWiredUiInput(send, ui.furniId, WIRED_UI_INPUT_SECONDARY) },
