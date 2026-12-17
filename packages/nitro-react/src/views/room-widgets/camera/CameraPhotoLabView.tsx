@@ -46,6 +46,10 @@ const TYPE_BUTTON_WIDTH = 95;
 const TYPE_BUTTON_GAP = 6;
 const TYPE_BUTTON_Y = 50 - 36;
 const ITEM_GRID = { x: 16, width: 220 };
+/** `CameraPhotoLab.TEXT_WIDTH_MARGIN`: what a caption's window is wider than its text. */
+const TEXT_WIDTH_MARGIN = 6;
+/** The captions the lab's code narrows to their text: Zoom's, Save's and the slider's. Each is kept centred by its window's params. */
+const FITTED_TEXTS = [ 'zoom_text', 'save_text', 'slider_effect_info' ];
 
 interface EffectState {
     isOn: boolean;
@@ -348,8 +352,18 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         },
     });
 
-    /** `setValue` / `WE_RELOCATED`: the button at the value, the active track up to it. */
+    /**
+     * `openPhotoLab` and the slider's caption: each text as wide as it reads, which draws the icon and text of
+     * Zoom and Save together in the middle (`centerizer`). `setValue` / `WE_RELOCATED`: the button at the
+     * value, the active track up to it.
+     */
     const arrange = ({ find }: TemplateWindows) => {
+        for (const name of FITTED_TEXTS) {
+            const text = find(name);
+
+            text?.setWidth(text.textWidth + TEXT_WIDTH_MARGIN);
+        }
+
         find('slider_button')?.setX(sliderValue);
         find('slider_base')?.setWidth(sliderValue);
     };
