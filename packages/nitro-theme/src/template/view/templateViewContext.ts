@@ -51,6 +51,11 @@ export const FLOWS: Record<string, Flow> = Object.fromEntries(Object.entries(TEM
  * drop menu, inside `tab_container_4` (which draws into `content_container`'s context and reaches
  * 26 px past it). Such a window stays in the tree, where hit testing finds it, and draws through this
  * layer, which sits after the mask; below it the context is cleared, as its subtree is in its own.
+ *
+ * A scrolled list clears it too (`ElementView`'s `scrolled`). Flash hides a child context that has left
+ * the region its parents show (`WindowRenderer.renderWindowBranch`), which an escape layer does not: the
+ * reward track's task bars went on drawing above and below their list. So the list's items draw under its
+ * viewport's mask - cut at the edge, where Flash draws one that still touches it whole.
  */
 export const ClipEscapeContext = createContext<RenderLayer | undefined>(undefined);
 

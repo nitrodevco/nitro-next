@@ -62,7 +62,8 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   frame's margins to its edges, the navigator's pale border at (-3, -3) stops at the content area.
   The template engine draws such a child through its clipping ancestor's escape layer
   (`ClipEscapeContext`, the frame's own in `FrameContentClip`); `ContentArea` still crops at the
-  frame's rectangle.
+  frame's rectangle. A scrolled list is the exception: Flash hides a child context once it is out of
+  the region its parents show, so the items of one draw under the viewport's mask, never past it.
 - **A dialog goes beside the window that raises it, not in its template.** A `ModalDialog` (or any
   frame) handed to a template binding's `children` is drawn through that template's render layers:
   inside the window's clip and under the modal backdrop, so it shows nothing and logs nothing.

@@ -132,11 +132,15 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     });
     // The window's colour, for a child drawn with it (a captioned container's header).
     const ownTint = tintOf(element, binding);
+    const scrollAxes = scrollLinks.scrollAxes.get(element);
+    // Its items are in a viewport that scrolls them, and cut at it whatever context each draws into:
+    // none of them draws through a layer outside it (`ClipEscapeContext`).
+    const scrolled = !!list?.scroll || !!(scrollAxes && rect.scrollContent);
     // What its code adds, which can read the window's laid-out rect (`useTemplateWindowRect`).
     const ownChildren = binding?.children && <TemplateWindowRectContext.Provider value={rect}>{binding.children}</TemplateWindowRectContext.Provider>;
     // Its children, all of them or those a scrolled list builds (a selector is never one), their
     // escaping windows through `escape` (a frame's own, past its content's crop).
-    const childrenOf = (views: ReactNode[], escape: RenderLayer | undefined = clipEscape) => (
+    const childrenIn = (views: ReactNode[], escape: RenderLayer | undefined) => (
         <ParentTintContext.Provider value={ownTint ?? parentTint}>
             {element.tag === 'selector'
                 ? (
@@ -160,6 +164,9 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
             {ownChildren}
         </ParentTintContext.Provider>
     );
+    const childrenOf = (views: ReactNode[]) => (scrolled
+        ? <ClipEscapeContext.Provider value={undefined}>{childrenIn(views, undefined)}</ClipEscapeContext.Provider>
+        : childrenIn(views, clipEscape));
     const children = childrenOf(childViews);
 
     /**
@@ -216,8 +223,6 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
             />
         );
     }
-
-    const scrollAxes = scrollLinks.scrollAxes.get(element);
 
     if (scrollAxes && rect.scrollContent) {
         return (
@@ -279,7 +284,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     }
 
     // A frame is a window, and a tab context holds its tab buttons: each drawn by a view of its own.
-    if (element.tag === 'frame') return frameViewOf({ element, context, id, rect, flow, binding, ownAlpha, childrenIn: escape => childrenOf(childViews, escape ?? clipEscape) });
+    if (element.tag === 'frame') return frameViewOf({ element, context, id, rect, flow, binding, ownAlpha, childrenIn: escape => childrenIn(childViews, escape ?? clipEscape) });
 
     if (element.tag === 'tab_context') return tabContextViewOf({ element, context, rect, flow, ownAlpha, children });
 
