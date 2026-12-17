@@ -15,6 +15,7 @@ export type AccountPreferencesEventMessageType = {
     wiredInspectButton: boolean;
     playTestMode: boolean;
     variableSyntaxMode: number;
+    /** Read and discarded since build 140, which took the setting out. */
     wiredWhisperDisabled: boolean;
     showAllNotifications: boolean;
     wiredUIStyle: string;
@@ -24,6 +25,10 @@ export type AccountPreferencesEventMessageType = {
     chatScrollSpeed: number;
     /** Who sees you as online in the messenger; 0 is everyone. */
     onlineIndicatorPreference: number;
+    /** Build 140: the wired keyboard's layout - 0 qwerty, 1 azerty, 2 qwertz. */
+    keyboardLayout: number;
+    /** Build 140: the volume of the sounds wired play, 0..100; -1 when not sent, which changes nothing. */
+    wiredVolume: number;
 };
 
 export class AccountPreferencesEventMessage implements IIncomingPacket<AccountPreferencesEventMessageType> {
@@ -49,6 +54,8 @@ export class AccountPreferencesEventMessage implements IIncomingPacket<AccountPr
             chatBubbleWidth: 1,
             chatScrollSpeed: 1,
             onlineIndicatorPreference: 0,
+            keyboardLayout: 0,
+            wiredVolume: -1,
         };
 
         // Everything from here on was added to the packet over time; Flash reads each only while
@@ -60,6 +67,8 @@ export class AccountPreferencesEventMessage implements IIncomingPacket<AccountPr
         if (wrapper.bytesAvailable) packet.chatBubbleWidth = wrapper.readInt();
         if (wrapper.bytesAvailable) packet.chatScrollSpeed = wrapper.readInt();
         if (wrapper.bytesAvailable) packet.onlineIndicatorPreference = wrapper.readInt();
+        if (wrapper.bytesAvailable) packet.keyboardLayout = wrapper.readInt();
+        if (wrapper.bytesAvailable) packet.wiredVolume = wrapper.readInt();
 
         return packet;
     }

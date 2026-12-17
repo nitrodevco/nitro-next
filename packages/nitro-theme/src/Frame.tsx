@@ -107,6 +107,10 @@ export interface FrameProps extends Omit<ThemeProps<FrameVariant>, 'dropShadow'>
      * position themselves absolutely against the whole frame.
      */
     backdrop?: ReactNode;
+    /** Over the title bar, placed against the header's top left (`HeaderProps.headerChildren`). */
+    headerChildren?: ReactNode;
+    /** `IWindow.blend` of the whole window, what it holds included. */
+    alpha?: number;
     /**
      * `FrameController.resizeToFitContent`: the frame takes the size of its content - the largest
      * `x + width` / `y + height` of the content's visible children
@@ -220,6 +224,8 @@ export const Frame = ({
     helpPage,
     onHelp,
     backdrop,
+    headerChildren,
+    alpha,
     fitContent,
     panes,
     panesInFront,
@@ -340,6 +346,7 @@ export const Frame = ({
                 y={offset.dy}
                 zIndex={zIndex}
                 renderable={revealed}
+                alpha={alpha}
                 /*
                  * Pixi prunes the children of a box whose hit area misses the pointer: a frame that holds
                  * what lies past its own rectangle (a frameless one's content, its panes) has none, and is
@@ -420,6 +427,7 @@ export const Frame = ({
                                     onMenu={onMenu}
                                     helpPage={helpPage}
                                     onHelp={onHelp}
+                                    headerChildren={headerChildren}
                                     onPointerDown={headerPointerDown}
                                 />
                                 <ContentArea

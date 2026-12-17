@@ -53,6 +53,7 @@ export const PROJECTILE_SUB_VARIABLES: WiredSubVariableParam[] = [
     { id: 4, name: 'animation.position.y' },
     { id: 5, name: 'animation.position.altitude' },
     { id: 6, name: 'animation.is_travelling', hasExtraText: true },
+    { id: 7, name: 'animation.position' },
 ];
 
 /** `onDirectionalIdSet` - the bitmap under the drop-down, `wired_misc_directional_system_<id>`. */

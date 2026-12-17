@@ -54,7 +54,8 @@ export const splitVariableName = (variable: IWiredVariable): string[] => variabl
 
 /**
  * `Util.getPackedVariableText` (WIN63-202610121624) - a packed variable shown as its parts: the
- * internal `@position` (`x << 8 | y`) and `@occupation` (`x << 16 | y << 8 | r`), and the smart
+ * internal `@position` (`x << 8 | y`), `@projectile.animation.position` (the same with signed
+ * bytes, build 140) and `@occupation` (`x << 16 | y << 8 | r`), and the smart
  * `~recolorable_furni.color.rgb` / `.hsl`. Only for a variable with a text connector, as in Flash.
  */
 export const getPackedVariableText = (variable: IWiredVariable, value: number): string | null => {
@@ -62,6 +63,8 @@ export const getPackedVariableText = (variable: IWiredVariable, value: number): 
 
     if ((Number(variable.variableType) === Number(VariableType.INTERNAL)) && (value >= 0)) {
         if ((variable.variableName === '@position') && (value <= 65535)) return `x: ${value >> 8}, y: ${value & 0xFF}`;
+
+        if ((variable.variableName === '@projectile.animation.position') && (value <= 65535)) return `x: ${(value << 16) >> 24}, y: ${(value << 24) >> 24}`;
 
         if ((variable.variableName === '@occupation') && (value <= 16777215)) return `x: ${value >> 16}, y: ${(value >> 8) & 0xFF}, r: ${value & 0xFF}`;
     } else if ((Number(variable.variableType) === Number(VariableType.UNKNOWN_3)) && (value >= 0) && (value <= 16777215)) {

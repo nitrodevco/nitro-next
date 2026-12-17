@@ -3,6 +3,12 @@ import { RoomObjectUserType } from '../room';
 import { IAvatarCollectibles } from './IAvatarCollectibles';
 import { IRoomObjectData } from './IRoomObjectData';
 
+/** `IRoomUserData.roomGroupStatus`. */
+export const ROOM_GROUP_STATUS_NONE = 0;
+export const ROOM_GROUP_STATUS_OWNER = 1;
+export const ROOM_GROUP_STATUS_ADMIN = 2;
+export const ROOM_GROUP_STATUS_MEMBER = 3;
+
 export interface IRoomUserData extends IRoomObjectData {
     objectId: number;
     name: string;
@@ -35,4 +41,6 @@ export interface IRoomUserData extends IRoomObjectData {
      * has said (`avatar_collectibles`, or a user change).
      */
     collectibles?: IAvatarCollectibles | null;
+    /** Build 140: what the user is in the room's group, when the server has said (`ROOM_GROUP_STATUS_*`). */
+    roomGroupStatus?: number;
 }

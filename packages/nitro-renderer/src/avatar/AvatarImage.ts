@@ -449,31 +449,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
         if (!avatarCanvas) return undefined;
 
         const container = this.buildSetContainer(setType, avatarCanvas.offset, avatarCanvas.regPoint);
-
-        // The Flash `getCroppedImage` blitted every part of the set onto the avatar canvas, then
-        // copied out the union of the parts' bounds - a head set comes back as just the head,
-        // not the head floating at the top of a full-body canvas. Only the drawn sprites count:
-        // every part container also holds a `Texture.EMPTY` placeholder sized to the part's
-        // full union box, which can reach far outside the canvas (a layer with a large negative
-        // offset) and would otherwise push the head into a corner of the crop.
-        const placeholders: Sprite[] = [];
-
-        const hidePlaceholders = (node: Container) => {
-            for (const child of node.children) {
-                if ((child instanceof Sprite) && (child.texture === Texture.EMPTY)) {
-                    child.measurable = false;
-                    placeholders.push(child);
-                }
-
-                hidePlaceholders(child);
-            }
-        };
-
-        hidePlaceholders(container);
-
-        const bounds = container.getLocalBounds().rectangle.clone();
-
-        for (const placeholder of placeholders) placeholder.measurable = true;
+        const bounds = this.measureSetContainer(container);
 
         if ((bounds.width <= 0) || (bounds.height <= 0)) return undefined;
 
@@ -500,6 +476,74 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
         TexturePool.releaseTexture(fullTexture);
 
         return texture;
+    }
+
+    /** Where a set container's parts draw, in the avatar canvas's pixels. */
+    private measureSetContainer(container: Container): Rectangle {
+        // The Flash `getCroppedImage` blitted every part of the set onto the avatar canvas, then
+        // copied out the union of the parts' bounds - a head set comes back as just the head,
+        // not the head floating at the top of a full-body canvas. Only the drawn sprites count:
+        // every part container also holds a `Texture.EMPTY` placeholder sized to the part's
+        // full union box, which can reach far outside the canvas (a layer with a large negative
+        // offset) and would otherwise push the head into a corner of the crop.
+        const placeholders: Sprite[] = [];
+
+        const hidePlaceholders = (node: Container) => {
+            for (const child of node.children) {
+                if ((child instanceof Sprite) && (child.texture === Texture.EMPTY)) {
+                    child.measurable = false;
+                    placeholders.push(child);
+                }
+
+                hidePlaceholders(child);
+            }
+        };
+
+        hidePlaceholders(container);
+
+        const bounds = container.getLocalBounds().rectangle.clone();
+
+        for (const placeholder of placeholders) placeholder.measurable = true;
+
+        return bounds;
+    }
+
+    public getDrawnBounds(setType: AvatarSetType): Rectangle | undefined {
+        if (!this._mainAction?.definition) return undefined;
+
+        if (!this._actionsSorted) this.endActionAppends();
+
+        const avatarCanvas = this._structure.getCanvas(this._scale, this._mainAction.definition.geometryType);
+
+        if (!avatarCanvas) return undefined;
+
+        const bounds = this.measureSetContainer(this.buildSetContainer(setType, avatarCanvas.offset, avatarCanvas.regPoint));
+
+        // What reaches outside the canvas is not in the image.
+        const left = Math.max(0, Math.floor(bounds.left));
+        const top = Math.max(0, Math.floor(bounds.top));
+        const right = Math.min(avatarCanvas.width, Math.ceil(bounds.right));
+        const bottom = Math.min(avatarCanvas.height, Math.ceil(bounds.bottom));
+
+        return ((right > left) && (bottom > top)) ? new Rectangle(left, top, right - left, bottom - top) : undefined;
+    }
+
+    public getCanvasSize(): { width: number; height: number } | undefined {
+        if (!this._mainAction?.definition) return undefined;
+
+        const avatarCanvas = this._structure.getCanvas(this._scale, this._mainAction.definition.geometryType);
+
+        return avatarCanvas ? { width: avatarCanvas.width, height: avatarCanvas.height } : undefined;
+    }
+
+    public getEffectOffsetY(includeAvatarSprite: boolean): number {
+        const animation = (this._effectAnimationId !== undefined) ? this._structure.getAnimation(this._effectAnimationId) : undefined;
+
+        if (!animation) return 0;
+
+        const offsetY = animation.getAverageOffsetY(this._cache.getBodyPartCache(AvatarBodyPartType.Head).action, this._mainDirection, includeAvatarSprite);
+
+        return (this._scale === AvatarScaleType.Large) ? offsetY : (offsetY / 2);
     }
 
     public async getCroppedImageAsync(setType: AvatarSetType, hightlight: boolean, _scale: number = 1): Promise<ImageLike | undefined> {

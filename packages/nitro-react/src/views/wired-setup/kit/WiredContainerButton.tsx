@@ -10,6 +10,7 @@ import { ReactNode } from 'react';
 
 import { Box, ContainerButton } from '#base/theme';
 
+import { useWiredCaption } from './useWiredCaption';
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 import { useWiredFillLayout } from './useWiredFillLayout';
 import { WiredFlow } from './WiredFlow';
@@ -19,12 +20,15 @@ export interface WiredContainerButtonProps {
     onPress: () => void;
     /** `_stretchMode`. Default `true`. */
     stretch?: boolean;
+    /** A literal or `${key}`. */
+    tooltip?: string;
     disabled?: boolean;
     children?: ReactNode;
 }
 
-export const WiredContainerButton = ({ onPress, stretch = true, disabled = false, children }: WiredContainerButtonProps) => {
+export const WiredContainerButton = ({ onPress, stretch = true, tooltip, disabled = false, children }: WiredContainerButtonProps) => {
     const style = useWiredStyle();
+    const caption = useWiredCaption();
     const isDisabled = useWiredDisabled(disabled);
     const fillLayout = useWiredFillLayout(stretch ? 'content' : undefined);
 
@@ -36,6 +40,7 @@ export const WiredContainerButton = ({ onPress, stretch = true, disabled = false
             <ContainerButton
                 variant={style.templates.containerButton.variant}
                 disabled={isDisabled}
+                tooltip={tooltip ? caption(tooltip) : undefined}
                 onPointerTap={onPress}
                 layout={{
                     flexDirection: 'column',

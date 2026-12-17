@@ -243,6 +243,8 @@ export const ToolbarView = () => {
     const unseenInventoryCount = useInventoryUnseenTotalCount();
     const unseenMiniMailCount = useMessengerStore(x => x.miniMailUnreadCount);
     const unreadForumsCount = useGroupStore(x => x.unreadForumsCount);
+    // Build 140's `UnknownEvent_88ea0c`: the invitations to groups that wait for an answer.
+    const groupInvitationCount = useGroupStore(x => x.groupInvitationCount);
     // `UnseenDailyTasksCountUpdateEvent`: the tasks done and not claimed.
     const unseenDailyTasks = useDailyTasksStore(x => getUnseenDailyTasksCount(x.tasks));
     // `UnseenRewardTrackRewardsCountUpdateEvent`: the reward tracks' prizes that can be claimed.
@@ -448,9 +450,9 @@ export const ToolbarView = () => {
                         pointerTransparent
                         layout={{ position: 'absolute', left: 0, top: 0, width: 45, height: 45 }}
                     />
-                    {/* `setUnseenItemCount('HTIE_ICON_MEMENU', unseenMeMenuCount)`: unread mini mail and unread forums. */}
+                    {/* `setUnseenItemCount('HTIE_ICON_MEMENU', unseenMeMenuCount)`: unread mini mail, unread forums and group invitations. */}
                     <UnseenItemCounterView
-                        count={unseenMiniMailCount + unreadForumsCount}
+                        count={unseenMiniMailCount + unreadForumsCount + groupInvitationCount}
                         layout={{ position: 'absolute', right: 0, top: 0 }}
                     />
                     <Box
@@ -589,6 +591,7 @@ export const ToolbarView = () => {
                         { name: 'talents', visible: talentTrackEnabled },
                         { name: 'minimail', visible: false },
                         { name: 'profile', visible: true, action: () => openProfile(send, ownUserId) },
+                        { name: 'groups', visible: true, action: () => openClientLink(send, 'groups/open'), unseenCount: groupInvitationCount },
                         // `onSubMenuItemClick('rooms')`: `navigator.showOwnRooms()`.
                         { name: 'rooms', visible: true, action: () => showOwnRooms(send) },
                         { name: 'clothes', visible: true, action: () => openClientLink(send, 'avatareditor/open') },

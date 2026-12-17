@@ -89,6 +89,8 @@ export interface WiredInputFieldSelection {
     after?: { start: number; end: number; requestId: number } | null;
     focused?: boolean;
     onFocusChange?: (focused: boolean) => void;
+    /** A key in the field before it edits it; `true` says it was dealt with (`WKE_KEY_DOWN` with its propagation stopped). */
+    onKeyDown?: (event: KeyboardEvent) => boolean;
 }
 
 export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline = false, maxCharacters = 0, placeholder, placeholderMode = 'overflow', editable = true, tooltip, charLimitWarning = false, warning = null, disabled = false, selection, trailing, trailingWidth = 0 }: WiredInputFieldProps) => {
@@ -182,6 +184,7 @@ export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline
                                 selectionRequestId={selection?.after?.requestId}
                                 focused={selection?.focused}
                                 onFocusChange={selection?.onFocusChange}
+                                onKeyDown={selection?.onKeyDown}
                                 multiline={multiline}
                                 maxLength={(maxCharacters > 0) ? maxCharacters : undefined}
                                 textStyle={template.textStyle}

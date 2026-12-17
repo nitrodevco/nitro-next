@@ -6,8 +6,9 @@ import { IRoomAvatarUpdate } from './IRoomAvatarUpdate';
 
 /**
  * One entry of Flash's `UserUpdateMessageParser`. Habbo's build 116 reads one more int after the
- * status string and throws it away; the server sends it only to a client that announced
- * `avatar_collectibles`. Nothing in the client says which feature that int belongs to: tying it to
+ * status string, which build 140 takes for the user's standing in the room's own group; the server
+ * sends it only to a client that announced `avatar_collectibles`. Nothing in the client says which
+ * feature that int belongs to: tying it to
  * `avatar_collectibles` is this port's and its server's assumption, so that one name selects the
  * whole build 116 layout of the room user packets.
  */
@@ -27,12 +28,13 @@ export const UserUpdateParser = (wrapper: IMessageDataWrapper): IRoomAvatarUpdat
         didMove: false,
         canStandUp: false,
         skipPositionUpdate: false,
+        roomGroupStatus: null,
         actions: [],
     } as IRoomAvatarUpdate;
 
     const status = wrapper.readString();
 
-    if (hasClientCapability(ClientCapability.AvatarCollectibles)) wrapper.readInt();
+    if (hasClientCapability(ClientCapability.AvatarCollectibles)) item.roomGroupStatus = wrapper.readInt();
 
     const parts = status.split('/');
 

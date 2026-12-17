@@ -6,7 +6,7 @@ import { runClientModuleChatCommand } from '#base/client-modules/clientModuleMen
 import { openClientLink, openHabbiconHub, resetUnseenHabbicons, runRoomChatCommand, runWiredChatCommand, sayChat, sendChatTyping, setChatFontSizeMode, setPreferredChatStyle, shoutChat, trackEventLogOncePerSession, triggerHabbicon, whisperChat, withSelectedAvatarName } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { HabbiconsStore, useHabbiconsStore } from '#base/context/habbicons';
-import { useRoom, useRoomIsSpectating, useRoomStore } from '#base/context/room';
+import { useCinematicChatInputBlocked, useRoom, useRoomIsSpectating, useRoomStore } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnHasClub, useOwnIsAmbassador, useUserStore } from '#base/context/user';
 import { useChatInputContentRequest, useChatStyles, useReopenGuard } from '#base/hooks';
@@ -133,6 +133,10 @@ const resolveHabbiconButtonSetIconCollectionId = (state: HabbiconsStore): number
  * the `nux_chat_reminder` hint target with the arrow at it, and the bar bobs a pixel every 500 ms. After
  * ten bobs, or a key or a press in the field, the reminder is over (`chatBarReminderShown`): the arrow
  * goes and `nux.chat.reminder.shown` is set.
+ *
+ * A cinematic sequence that does not let the user chat takes the bar away (build 140's
+ * `RoomDesktop.unk_ea2bb5`): its menus shut, the typing called off, and nothing is sent or put into
+ * the field until it is over.
  */
 export const RoomChatInputView = () => {
     const t = useTranslation();
@@ -189,6 +193,7 @@ export const RoomChatInputView = () => {
     const roomId = room?.roomId ?? -1;
     const { nuxReminded, nuxReminderTicks, nuxHintTarget, onTyped, endNuxReminder } = useChatNuxReminder(roomId);
     const { left, top } = placement;
+    const blocked = useCinematicChatInputBlocked();
 
     const valueRef = useLatest(value);
 
@@ -363,7 +368,7 @@ export const RoomChatInputView = () => {
     const sendChat = (shout: boolean) => {
         const text = valueRef.current;
 
-        if (!room || !text.length || isFloodBlocked) return;
+        if (!room || !text.length || isFloodBlocked || blocked) return;
 
         const parts = text.split(' ');
         let mode: 'speak' | 'shout' | 'whisper' = shout ? 'shout' : 'speak';
@@ -468,8 +473,16 @@ export const RoomChatInputView = () => {
         return undefined;
     };
 
-    // The avatar menu asked us to whisper or shout to someone (`onChatInputUpdate`).
+    // The avatar menu asked us to whisper or shout to someone (`onChatInputUpdate`), or the wired keyboard for the focus.
     useChatInputContentRequest((content) => {
+        if (blocked) return;
+
+        if (content.mode === 'focus') {
+            if (room && !isSpectating && !isFloodBlocked) setFocused(true);
+
+            return;
+        }
+
         const prefix = (content.mode === 'whisper') ? whisperMode : shoutMode;
         const next = `${prefix} ${content.userName.length ? `${content.userName} ` : ''}`;
 
@@ -480,6 +493,25 @@ export const RoomChatInputView = () => {
     });
 
     useEffect(() => () => clearTimers(), []);
+
+    if (blocked && focused) setFocused(false);
+    if (blocked && stylesAnchor) setStylesAnchor(null);
+    if (blocked && habbiconsAnchor) setHabbiconsAnchor(null);
+
+    // The timers go, and the room is told the user stopped when it was told they type.
+    const stopTyping = () => {
+        clearTimers();
+        isTypingRef.current = false;
+
+        if (typingStartedSentRef.current) sendTypingStatus();
+
+        typingStartedSentRef.current = false;
+    };
+    const stopTypingRef = useLatest(stopTyping);
+
+    useEffect(() => {
+        if (blocked) stopTypingRef.current();
+    }, [ blocked, stopTypingRef ]);
 
     /** `stopHelpButtonHideTimer`. */
     const stopHelpButtonHideTimer = () => {
@@ -505,7 +537,7 @@ export const RoomChatInputView = () => {
         }, HELP_BUTTON_HIDE_DELAY_MS);
     };
 
-    if (!room || isSpectating || !template || !layout) return null;
+    if (!room || isSpectating || blocked || !template || !layout) return null;
 
     // The `styles` button on screen, which its menu is aligned to (`alignToSelector`).
     const stylesRect: GlobalRect = { x: left + layout.styles.x, y: top + layout.row.y + layout.styles.y, width: layout.styles.width, height: layout.styles.height };

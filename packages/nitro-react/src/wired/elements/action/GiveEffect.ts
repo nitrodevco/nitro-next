@@ -10,7 +10,7 @@ import { ActionTypeCodes } from './actionCodes';
 
 /** `NumberInputParam(13, 0, 10000)`. */
 export const GIVE_EFFECT_MAX_ID = 10000;
-/** `NumberInputParam(2, 0, 2)`. */
+/** `NumberInputParam(1, 0, 2)`. */
 export const GIVE_EFFECT_MAX_PRIORITY = 2;
 
 export interface GiveEffectActionForm {

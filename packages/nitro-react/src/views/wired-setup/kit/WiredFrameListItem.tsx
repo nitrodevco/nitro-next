@@ -8,9 +8,8 @@
  * - then its spacer - `sectionSpacing` high, painted in `blendColor` (`blendSpacer`) - unless it is
  *   that first element.
  *
- * `visible` is `WiredUIPreset.visible`: a hidden element keeps its place, its index and its
- * spacer, and only its own window leaves the list (`onInvisibilityChanged`), so `GiveScore`'s
- * hidden "times per game" slider still leaves its spacer between its neighbours. Its content
+ * `visible` is `WiredUIPreset.visible`: a hidden element keeps its place and its index, and its
+ * window leaves the list together with its spacer (`blendSpacer`, since build 140). Its content
  * stays mounted, the way Flash keeps the hidden preset.
  *
  * Anywhere else - a section inside a section, a list or any other kit container - it is its
@@ -69,7 +68,7 @@ export const WiredFrameListItem = ({ visible = true, blendColor, children }: Wir
                     >
                         {children(leading)}
                     </Box>
-                    {!leading && (
+                    {!leading && visible && (
                         <WiredSpacer
                             height={list.spacing}
                             backgroundColor={blendColor}

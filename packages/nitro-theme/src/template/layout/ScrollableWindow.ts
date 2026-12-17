@@ -81,6 +81,24 @@ export class ScrollableWindow extends LayoutWindow {
         return this._scrollbar;
     }
 
+    public override get listItems(): readonly LayoutWindow[] {
+        return this._list?.listItems ?? [];
+    }
+
+    /** `ScrollableItemListWindow.spacing`: the inner list's. */
+    public override setSpacing(spacing: number): void {
+        this._list?.setSpacing(spacing);
+        this.updateScrollbar();
+    }
+
+    public override getSpacing(): number {
+        return this._list?.getSpacing() ?? 0;
+    }
+
+    public override get isScrollBarVisible(): boolean {
+        return this._scrollbar?.visible ?? false;
+    }
+
     /** `IScrollableListWindow.iterator`: the inner list's. */
     public override push(child: LayoutWindow): void {
         if (this._list) this._list.push(child);

@@ -138,10 +138,22 @@ export interface WiredElementDefinition<F> {
     setMergedType?: (form: F, id: number, sourceType: number) => F;
     /** `getCustomSourcesForMergedType(id)` - extra source types (`VariableExtraSourceTypes`). */
     getCustomSourcesForMergedType?: (id: number) => number[];
+    /**
+     * `mergedSourceOptions(id)` where the element overrides it: exactly these source types, whatever
+     * `wired.variables.context_visible` says. `null` leaves the id to the default.
+     */
+    mergedSourceOptions?: (form: F, id: number) => number[] | null;
     /** `hasCustomTypePicker(id)` - the element draws the merged type picker itself. */
     hasCustomTypePicker?: (id: number) => boolean;
     /** `isInputSourceDisabled(id, sourceType)`. */
     isInputSourceDisabled?: (form: F, id: number, sourceType: number) => boolean;
+
+    /**
+     * What the element writes into the triggerable while it is edited (build 140's context menu
+     * add-on narrows the user sources its header type allows): the patch for a form, `null` for
+     * none. The store applies it when the edit starts and after every form change.
+     */
+    adjustTriggerable?: (form: F, triggerable: WiredTriggerable) => Partial<WiredTriggerable> | null;
 
     /** `§_-J2U§`. */
     headerSourceTypeSelector?: WiredHeaderSourceTypeSelector<F>;

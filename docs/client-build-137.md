@@ -4,8 +4,10 @@ This doc covers what Habbo's JavaScript client build 137 (`137_classic-js-bc4f88
 2026-12-16) changes over build 136, and where the port stands with it. These are unchanged: the
 protocol (`FLASH34`), the launcher's host API (`hostApiVersion` 1) and the message registry's set of
 events and composers. Only the header ids are renumbered, as in every build. Build 137 is
-`scripts/habbo-js`, and build 136 is kept at `scripts/prev-136` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). What build 136 changed over build 135
+kept at `scripts/prev-137`, with build 136 at `scripts/prev-136` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 140,
+which keeps the class names below except where [client build 140](client-build-140.md) says
+otherwise. What build 136 changed over build 135
 is in [client build 136](client-build-136.md).
 
 The hello names one more feature, `trax_playlist_machine_id`, so one packet changes. The build's
@@ -15,8 +17,8 @@ selling, the habbicon reward's price, opened gifts and a few others.
 
 ## The templates images.nitrodev.co serves
 
-The served templates are build 136's (`136_classic-js-07d0e5169173`, up since 2026-12-10 at 17:58
-GMT, checked 2026-12-17). See
+Build 140's templates, served since 2026-12-17, have both changes below. Build 136's
+(`136_classic-js-07d0e5169173`) were up from 2026-12-10 at 17:58 GMT until then. See
 [client build 128](client-build-128.md#the-templates-imagesnitrodevco-serves) for how to read a
 bundle's release. Build 137 changes two bundled layouts:
 
@@ -25,12 +27,12 @@ bundle's release. Build 137 changes two bundled layouts:
   (was 107).
 - `habbo-room-ui-com/furni_view`: `icon_193`'s image address loses a doubled slash.
 
-Until turbo-admin serves build 137's templates, the habbicon reward's price keeps build 136's two
-rows. The port lays out whichever of the two the template has.
+The port lays the habbicon reward's price out in one line or in build 136's two rows, whichever the
+template has.
 
 ## Followed
 
-Class names are build 137's under `scripts/habbo-js`.
+Class names are build 137's under `scripts/prev-137/habbo-js`.
 
 ### The room's music
 

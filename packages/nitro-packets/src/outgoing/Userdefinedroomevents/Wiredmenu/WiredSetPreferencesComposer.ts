@@ -8,7 +8,6 @@ export type WiredSetPreferencesComposerType = {
     /** Show the inspect button on furni and user info. */
     wiredInspectButton: boolean;
     playTestMode: boolean;
-    wiredWhisperDisabled: boolean;
     showAllNotifications: boolean;
     /** The wired editor skin, `AccountPreferencesEventMessage.wiredUIStyle`. */
     wiredUIStyle: string;
@@ -16,9 +15,10 @@ export type WiredSetPreferencesComposerType = {
 
 /**
  * Flash `WiredSetPreferencesMessageComposer`, sent by `WiredMenuController.sendPreferences`. Seven
- * values for six arguments: between `playTestMode` and `wiredWhisperDisabled` the constructor
- * pushes a literal 0 - the slot `AccountPreferencesEventMessage.variableSyntaxMode` comes back in,
- * which this client has no setting for. The server answers with a fresh `AccountPreferencesEventMessage`.
+ * values for five arguments: after `playTestMode` the constructor pushes a literal 0 - the slot
+ * `AccountPreferencesEventMessage.variableSyntaxMode` comes back in, which this client has no
+ * setting for - and, since build 140 took the setting out, a literal false for
+ * `wiredWhisperDisabled`. The server answers with a fresh `AccountPreferencesEventMessage`.
  */
 export class WiredSetPreferencesComposer implements IOutgoingPacket<WiredSetPreferencesComposerType> {
     public constructor(private params: WiredSetPreferencesComposerType) { }
@@ -29,7 +29,7 @@ export class WiredSetPreferencesComposer implements IOutgoingPacket<WiredSetPref
             this.params.wiredInspectButton,
             this.params.playTestMode,
             0,
-            this.params.wiredWhisperDisabled,
+            false,
             this.params.showAllNotifications,
             this.params.wiredUIStyle,
         ];

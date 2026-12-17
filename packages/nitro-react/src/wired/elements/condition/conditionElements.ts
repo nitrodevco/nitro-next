@@ -23,6 +23,7 @@ import { FurniHasAltitudeView } from '#base/views/wired-setup/elements/condition
 import { FurnisHaveAvatarsView } from '#base/views/wired-setup/elements/condition/FurnisHaveAvatarsView';
 import { FurnisHaveNoAvatarsView } from '#base/views/wired-setup/elements/condition/FurnisHaveNoAvatarsView';
 import { HasStackedFurnisView } from '#base/views/wired-setup/elements/condition/HasStackedFurnisView';
+import { HasUserEffectView } from '#base/views/wired-setup/elements/condition/HasUserEffectView';
 import { HasVariableView } from '#base/views/wired-setup/elements/condition/HasVariableView';
 import { InputSourceQuantityView } from '#base/views/wired-setup/elements/condition/InputSourceQuantityView';
 import { LevelMatchesView } from '#base/views/wired-setup/elements/condition/LevelMatchesView';
@@ -37,6 +38,7 @@ import { UserCountInView } from '#base/views/wired-setup/elements/condition/User
 import { UserDirectionView } from '#base/views/wired-setup/elements/condition/UserDirectionView';
 import { VariableAgeView } from '#base/views/wired-setup/elements/condition/VariableAgeView';
 import { VariableValueView } from '#base/views/wired-setup/elements/condition/VariableValueView';
+import { WiredUiIsOpenView } from '#base/views/wired-setup/elements/condition/WiredUiIsOpenView';
 import { PerformActionView } from '#base/views/wired-setup/elements/trigger/PerformActionView';
 
 import { defineWiredElement, type WiredElementEntry } from '../../WiredElement';
@@ -48,6 +50,7 @@ import { actorIsWearingEffectCondition } from './ActorIsWearingEffect';
 import { canPerformMoveCondition } from './CanPerformMove';
 import { chestHasAmountCondition } from './ChestHasAmount';
 import { chestHasItemTypesCondition } from './ChestHasItemTypes';
+import { cinematicCameraControlledCondition } from './CinematicCameraControlled';
 import { clockTimeMatchesCondition } from './ClockTimeMatches';
 import { dateMatchesCondition } from './DateMatches';
 import { dateRangeActiveCondition } from './DateRangeActive';
@@ -56,6 +59,7 @@ import { furniHasAltitudeCondition } from './FurniHasAltitude';
 import { furnisHaveAvatarsCondition } from './FurnisHaveAvatars';
 import { furnisHaveNoAvatarsCondition } from './FurnisHaveNoAvatars';
 import { hasStackedFurnisCondition } from './HasStackedFurnis';
+import { hasUserEffectCondition } from './HasUserEffect';
 import { hasVariableCondition } from './HasVariable';
 import { inputSourceQuantityCondition } from './InputSourceQuantity';
 import { levelMatchesCondition } from './LevelMatches';
@@ -73,6 +77,7 @@ import { userCountInCondition } from './UserCountIn';
 import { userDirectionCondition } from './UserDirection';
 import { variableAgeCondition } from './VariableAge';
 import { variableValueCondition } from './VariableValue';
+import { wiredUiIsOpenCondition } from './WiredUiIsOpen';
 
 export const conditionElements: WiredElementEntry[] = [
     defineWiredElement(triggererIsOnFurniCondition),
@@ -108,4 +113,7 @@ export const conditionElements: WiredElementEntry[] = [
     defineWiredElement(levelMatchesCondition, LevelMatchesView),
     defineWiredElement(chestHasAmountCondition, ChestHasAmountView),
     defineWiredElement(chestHasItemTypesCondition, ChestHasAmountView),
+    defineWiredElement(cinematicCameraControlledCondition),
+    defineWiredElement(wiredUiIsOpenCondition, WiredUiIsOpenView),
+    defineWiredElement(hasUserEffectCondition, HasUserEffectView),
 ];

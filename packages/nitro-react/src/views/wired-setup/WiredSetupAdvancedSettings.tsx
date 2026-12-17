@@ -9,13 +9,14 @@
  * The sections sit on `advancedBackgroundColor`, `sectionSpacing` apart, under a centered
  * "expand" / "collapse" link - which an element whose `advancedAlwaysVisible()` is on does not
  * have. Whether the wrapper exists at all is the dialog's decision (`advancedMode` and something
- * to show).
+ * to show); with every source claimed there is no section left, and no wrapper.
  */
 import { ReactNode } from 'react';
 
 import { amountFurniSelections, amountUserSelections, getMergedSourceOptions, hasWiredQuantifier, isDualFurniPickingMode, WIRED_QUANTIFIER_FURNI, WIRED_QUANTIFIER_USERS, WIRED_QUANTIFIER_VARIABLES, WIRED_SOURCE_FURNI, WIRED_SOURCE_MERGED, WIRED_SOURCE_USER, WiredElementContext, WiredInputSourcesEdit, WiredStyle } from '#base/wired';
 
 import { WiredAlignCenter } from './kit/WiredAlignCenter';
+import { WiredFrameListItem } from './kit/WiredFrameListItem';
 import { WiredRadioGroup } from './kit/WiredRadioGroup';
 import { WiredSection } from './kit/WiredSection';
 import { WiredSimpleList } from './kit/WiredSimpleList';
@@ -111,26 +112,33 @@ export const WiredSetupAdvancedSettings = ({ style, edit, ctx, expanded, activeF
         sections.push(sourceSection(WIRED_SOURCE_MERGED, id, definition.mergedSelectionTitle?.(id) ?? 'wiredfurni.params.sources.merged.title', options));
     }
 
+    if (sections.length === 0) return null;
+
     const isExpanded = alwaysVisible || expanded;
 
     return (
-        <WiredSimpleList spacing={style.sectionSpacing}>
-            {!alwaysVisible && (
-                <WiredAlignCenter>
-                    <WiredTextualButton
-                        text={isExpanded ? '${wiredfurni.params.sources.collapse}' : '${wiredfurni.params.sources.expand}'}
-                        onPress={onToggleExpanded}
-                    />
-                </WiredAlignCenter>
-            )}
-            {isExpanded && (
-                <WiredSimpleList
-                    spacing={style.sectionSpacing}
-                    backgroundColor={style.advancedBackgroundColor}
-                >
-                    {sections}
+        // `AdvancedSettingsWrapperPreset.blendingBackgroundColor`: the advanced background while it is shown.
+        <WiredFrameListItem blendColor={isExpanded ? style.advancedBackgroundColor : style.backgroundColor}>
+            {() => (
+                <WiredSimpleList spacing={style.sectionSpacing}>
+                    {!alwaysVisible && (
+                        <WiredAlignCenter>
+                            <WiredTextualButton
+                                text={isExpanded ? '${wiredfurni.params.sources.collapse}' : '${wiredfurni.params.sources.expand}'}
+                                onPress={onToggleExpanded}
+                            />
+                        </WiredAlignCenter>
+                    )}
+                    {isExpanded && (
+                        <WiredSimpleList
+                            spacing={style.sectionSpacing}
+                            backgroundColor={style.advancedBackgroundColor}
+                        >
+                            {sections}
+                        </WiredSimpleList>
+                    )}
                 </WiredSimpleList>
             )}
-        </WiredSimpleList>
+        </WiredFrameListItem>
     );
 };

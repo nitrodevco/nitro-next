@@ -12,10 +12,11 @@ import { chatFontSizeScale } from '@nitrodevco/nitro-theme/chat';
 import { Rectangle, Texture } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
 
-import { buildChatBubbleMarkup, ChatBubbleData, computeChatBubbleLayout, resolveChatBubbleText, scaleChatFontSize } from '#base/chat';
+import { buildChatBubbleMarkup, ChatBubbleData, computeChatBubbleLayout, resolveChatBubbleText, scaleChatFontSize, SPEECH_VISIBILITY_COLORS } from '#base/chat';
 import { useRoom, useRoomUserByObjectId } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
+import { LayoutImage, useTextureFromUrl } from '#base/theme';
 
 import { useChatAvatarHead } from './useChatAvatarHead';
 import { useChatBackgroundTexture } from './useChatBackgroundTexture';
@@ -24,6 +25,9 @@ import { useChatPetFace } from './useChatPetFace';
 import { useChatStyle } from './useChatStyle';
 
 const EMPTY_LINKS: never[] = [];
+
+const SPEECH_VISIBILITY_INDICATOR = LayoutImage('habbo-free-flow-chat-com/speech_visibility_indicator.png');
+const SPEECH_VISIBILITY_SHINE = LayoutImage('habbo-free-flow-chat-com/speech_visibility_indicator_shine.png');
 
 /** `ChatBubbleFactory.getPetImage` draws every pet's head alone except this type's (the cow). */
 const FULL_BODY_CHAT_PET_TYPE = 35;
@@ -67,6 +71,11 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
     const wrapWidth = margins ? ((maxWidth - margins.x) - margins.width) : maxWidth;
     const render = useChatBubbleText(content?.markup ?? '', style?.fontFace ?? 'Ubuntu', scaleChatFontSize(style?.fontSize, fontSizeScale), style?.textColor ?? 0, wrapWidth, content?.tableTabs, fontSizeScale);
 
+    const markColor = SPEECH_VISIBILITY_COLORS[data.speechVisibilityColor ?? -1];
+    const markTexture = useTextureFromUrl((markColor === undefined) ? '' : SPEECH_VISIBILITY_INDICATOR);
+    const markShine = useTextureFromUrl((markColor === undefined) ? '' : SPEECH_VISIBILITY_SHINE);
+    const mark = useMemo(() => ((markTexture && markShine && (markColor !== undefined)) ? { texture: markTexture, shine: markShine, color: markColor } : undefined), [ markTexture, markShine, markColor ]);
+
     const layout = useMemo(() => (style
         ? computeChatBubbleLayout({
                 style,
@@ -79,8 +88,9 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
                 faceHeight: faceTexture?.height,
                 fontSizeScale,
                 displayFontSizeScale,
+                marked: !!mark,
             })
-        : undefined), [ style, render, maxWidth, faceTexture, fontSizeScale, displayFontSizeScale ]);
+        : undefined), [ style, render, maxWidth, faceTexture, fontSizeScale, displayFontSizeScale, mark ]);
 
     const backgroundTexture = useChatBackgroundTexture(style, color);
 
@@ -100,5 +110,5 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
         if (shownFaceTexture && (shownFaceTexture !== faceTexture)) shownFaceTexture.destroy(false);
     }, [ shownFaceTexture, faceTexture ]);
 
-    return { style, layout, backgroundTexture, shownFaceTexture, render, content };
+    return { style, layout, backgroundTexture, shownFaceTexture, render, content, mark };
 };

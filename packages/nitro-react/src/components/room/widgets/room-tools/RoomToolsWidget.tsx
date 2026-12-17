@@ -6,6 +6,7 @@ import { forwardToRoom, openClientLink, searchRoomTag } from '#base/commands';
 import { useChatHistoryActions } from '#base/context/chat-history';
 import { useWebSocketContext } from '#base/context/communication';
 import { useNavigatorActions, useNavigatorStore } from '#base/context/navigator';
+import { useCinematicRunning } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation, useWindowActions } from '#base/context/system';
 import { UiFlagEnum, useRoomToolsCollapsed, useUserActions, useUserStore } from '#base/context/user';
 import { useWiredStore } from '#base/context/wired';
@@ -32,6 +33,9 @@ const LIKE_POINTS = 1;
  * says where it starts: `RoomToolsWidget`'s constructor collapses it for anyone still new
  * (`isNoob`) or who left it shut, and from then on its own strip opens and shuts it
  * (`RoomToolsToolbarCtrl.onWindowEvent`: `setCollapsed(!isCollapsed)`, then `setRoomToolsState`).
+ *
+ * A cinematic sequence takes the tools away (build 140's `RoomToolsWidget._roomToolsToolbarCtrl3`):
+ * the column shut, the history list and the card gone with it. They come back shut.
  */
 export const RoomToolsWidget = () => {
     const t = useTranslation();
@@ -61,6 +65,7 @@ export const RoomToolsWidget = () => {
     const [ info, setInfo ] = useState({ roomId: 0, visible: false });
 
     const roomId = currentRoomInfo?.roomId ?? 0;
+    const cinematicRunning = useCinematicRunning();
 
     // A different room is a different card, and it starts out showing.
     if (roomId !== info.roomId) setInfo({ roomId, visible: infoEnabled && !!roomId });
@@ -73,6 +78,13 @@ export const RoomToolsWidget = () => {
 
         setRoomToolsCollapsed((Number(noobnessLevel) !== Number(NoobnessLevelEnum.NotNoob)) || !(uiFlags & UiFlagEnum.RoomToolsExpanded));
     }, [ roomId, setRoomToolsCollapsed ]);
+
+    useLayoutEffect(() => {
+        if (cinematicRunning) setRoomToolsCollapsed(true);
+    }, [ cinematicRunning, roomId, setRoomToolsCollapsed ]);
+
+    if (cinematicRunning && historyOpen) setHistoryOpen(false);
+    if (cinematicRunning && info.visible) setInfo({ ...info, visible: false });
 
     /*
      * The card announces the room on the way in and slides away again by itself, on Flash's
@@ -155,6 +167,8 @@ export const RoomToolsWidget = () => {
     // The history list drops the repeats, so a room visited twice appears once.
     const historyEntries = roomVisitHistory.filter((entry, index) =>
         roomVisitHistory.findIndex(other => other.roomId === entry.roomId) === index);
+
+    if (cinematicRunning) return null;
 
     return (
         <>

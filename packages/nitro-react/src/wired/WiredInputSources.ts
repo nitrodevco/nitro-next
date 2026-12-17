@@ -77,9 +77,14 @@ export const getMergedType = (definition: WiredElementDefinition<unknown>, form:
 /**
  * `DefaultElement.mergedSourceOptions` - furni and users, then the element's custom sources. The
  * context source is only offered while `wired.variables.context_visible` is on, unless the box
- * is already set to it.
+ * is already set to it. An element that overrides the function (`definition.mergedSourceOptions`)
+ * has its own list.
  */
 export const getMergedSourceOptions = (definition: WiredElementDefinition<unknown>, form: unknown, id: number, ctx: WiredElementContext): number[] => {
+    const own = definition.mergedSourceOptions?.(form, id);
+
+    if (own) return own;
+
     const options = [ WIRED_SOURCE_FURNI, WIRED_SOURCE_USER ];
 
     for (const sourceType of definition.getCustomSourcesForMergedType?.(id) ?? []) {
@@ -202,7 +207,8 @@ export const stepInputSource = (edit: WiredInputSourcesEdit, baseSourceType: num
 /**
  * `WiredInputSourcePicker.sourceType` (the setter) - a merged section switched to another source
  * type. The source selected under the type being left is remembered, and the type being entered
- * gets back what it had, or its first allowed source. Returns the new form, the triggerable
+ * gets back what it had - as long as the box still allows that source (build 140) - or its first
+ * allowed source. Returns the new form, the triggerable
  * patch and the section's updated cache.
  */
 export const switchMergedSourceType = (edit: WiredInputSourcesEdit, id: number, sourceType: number, cache: Record<number, number>): { form: unknown; triggerable: Partial<WiredTriggerable>; cache: Record<number, number> } => {
@@ -216,10 +222,16 @@ export const switchMergedSourceType = (edit: WiredInputSourcesEdit, id: number, 
 
     const conf = triggerable.inputSourcesConf;
 
+    const restore = (allowed: number[] | undefined): number => {
+        const cached = nextCache[sourceType];
+
+        return ((cached !== undefined) && allowed?.includes(cached)) ? cached : (allowed?.[0] ?? 0);
+    };
+
     let patch: Partial<WiredTriggerable> = {};
 
-    if (sourceType === WIRED_SOURCE_FURNI) patch = withSource(triggerable, 'furni', furniSelection, nextCache[sourceType] ?? conf.allowedFurniSources[furniSelection]?.[0] ?? 0);
-    else if (sourceType === WIRED_SOURCE_USER) patch = withSource(triggerable, 'users', userSelection, nextCache[sourceType] ?? conf.allowedUserSources[userSelection]?.[0] ?? 0);
+    if (sourceType === WIRED_SOURCE_FURNI) patch = withSource(triggerable, 'furni', furniSelection, restore(conf.allowedFurniSources[furniSelection]));
+    else if (sourceType === WIRED_SOURCE_USER) patch = withSource(triggerable, 'users', userSelection, restore(conf.allowedUserSources[userSelection]));
 
     return {
         form: definition.setMergedType ? definition.setMergedType(form, id, sourceType) : form,

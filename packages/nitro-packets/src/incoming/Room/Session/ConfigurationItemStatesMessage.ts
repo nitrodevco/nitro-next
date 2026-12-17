@@ -11,6 +11,8 @@ export type ConfigurationItemStatesMessageType = {
     chooserDisabled: boolean;
     freeFurniMovementsEnabled: boolean;
     invisibleFurni: boolean;
+    /** Build 140: nobody may take photos here, so an open camera closes. */
+    cameraDisabled: boolean;
 };
 
 export class ConfigurationItemStatesMessage implements IIncomingPacket<ConfigurationItemStatesMessageType> {
@@ -20,11 +22,15 @@ export class ConfigurationItemStatesMessage implements IIncomingPacket<Configura
             chooserDisabled: false,
             freeFurniMovementsEnabled: false,
             invisibleFurni: false,
+            cameraDisabled: false,
         };
 
         if (wrapper.bytesAvailable) packet.chooserDisabled = wrapper.readBoolean();
         if (wrapper.bytesAvailable) packet.freeFurniMovementsEnabled = wrapper.readBoolean();
         if (wrapper.bytesAvailable) packet.invisibleFurni = wrapper.readBoolean();
+        // Build 140 reads the next flag and throws it away.
+        if (wrapper.bytesAvailable) wrapper.readBoolean();
+        if (wrapper.bytesAvailable) packet.cameraDisabled = wrapper.readBoolean();
 
         return packet;
     }

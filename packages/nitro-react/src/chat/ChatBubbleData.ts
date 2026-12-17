@@ -23,6 +23,8 @@ export interface ChatBubbleData {
     extraParam: number;
     /** `ChatItem.chatBubbleWidthOverride`: the width the server forces for the line (a wired message's); unset or -1, the viewer's setting. */
     chatBubbleWidthOverride?: number;
+    /** The wired speech visibility mark's colour (build 140), an index of `SPEECH_VISIBILITY_COLORS`; unset or -1, the line has none. */
+    speechVisibilityColor?: number;
     /** `ChatItem.hideUsername`: the server asked for no `name: ` prefix (a wired bot that hides its name). */
     hideUsername?: boolean;
     /** `ChatItem.hasCustomLocation`: the chat named its tile, so the bubble stays there rather than following a unit. */

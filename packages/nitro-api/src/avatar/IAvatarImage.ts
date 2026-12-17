@@ -1,4 +1,4 @@
-import { ImageLike, Point, RenderTexture, Texture } from 'pixi.js';
+import { ImageLike, Point, Rectangle, RenderTexture, Texture } from 'pixi.js';
 
 import { IGraphicAsset } from '../asset';
 import { RoomObjectSpriteData } from '../room/utils/RoomObjectSpriteData';
@@ -24,6 +24,15 @@ export interface IAvatarImage {
     getFaceOffset(setType: AvatarSetType): Point;
     /** The set's parts rendered into a texture cropped to their union bounds (the Flash `getImage(setType, scale)` behaviour), optionally scaled - the caller owns the returned texture. */
     getCroppedImage(setType: AvatarSetType, hightlight: boolean, scale?: number): RenderTexture | undefined;
+    /** What the set draws on the avatar canvas, in the canvas's pixels, without drawing it; undefined while it draws nothing. */
+    getDrawnBounds(setType: AvatarSetType): Rectangle | undefined;
+    /** The avatar canvas's size - `getImage`'s, whatever it draws. */
+    getCanvasSize(): { width: number; height: number } | undefined;
+    /**
+     * Build 140's `AvatarImage.unk_d36de8`: how far the running effect's animation moves the head down on
+     * average, and with `includeAvatarSprite` the whole avatar through the effect's `avatar` sprite.
+     */
+    getEffectOffsetY(includeAvatarSprite: boolean): number;
     getCroppedImageAsync(setType: AvatarSetType, hightlight: boolean, scale?: number): Promise<ImageLike | undefined>;
     getCroppedBase64Async(setType: AvatarSetType, hightlight: boolean, scale?: number): Promise<string | undefined>;
     initActionAppends(): void;

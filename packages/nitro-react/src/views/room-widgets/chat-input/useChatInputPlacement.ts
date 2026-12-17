@@ -1,3 +1,4 @@
+import { useCinematicRunning } from '#base/context/room';
 import { useConfigValue, useFriendBarWidth, useToolbarAreaWidth } from '#base/context/system';
 import { useRoomToolsCollapsed } from '#base/context/user';
 import { useViewportSize } from '#base/hooks';
@@ -19,6 +20,8 @@ export interface ChatInputPlacementOptions {
     toolbarAreaWidth: number;
     friendBarWidth: number;
     roomToolsCollapsed: boolean;
+    /** A cinematic sequence has taken the tools away: they reach nowhere. */
+    roomToolsHidden?: boolean;
     configuredWidth?: number;
     configuredBottom?: number;
 }
@@ -36,6 +39,7 @@ export const resolveChatInputPlacement = ({
     toolbarAreaWidth,
     friendBarWidth,
     roomToolsCollapsed,
+    roomToolsHidden = false,
     configuredWidth,
     configuredBottom,
 }: ChatInputPlacementOptions) => {
@@ -48,7 +52,7 @@ export const resolveChatInputPlacement = ({
     const fitsInToolbar = ((viewportWidth - toolbarAreaWidth - friendBarWidth) > (placedWidth + LEFT_MARGIN))
         && (centredLeft >= (toolbarAreaWidth + LEFT_MARGIN + TOOLBAR_CLEARANCE))
         && ((centredLeft + placedWidth) <= (viewportWidth - friendBarWidth));
-    const left = hasConfiguredWidth ? centredLeft : fitsInToolbar ? centredLeft : Math.max(centredLeft, roomToolsRight(roomToolsCollapsed) + LEFT_MARGIN);
+    const left = hasConfiguredWidth ? centredLeft : fitsInToolbar ? centredLeft : Math.max(centredLeft, (roomToolsHidden ? 0 : roomToolsRight(roomToolsCollapsed)) + LEFT_MARGIN);
     const top = hasConfiguredBottom
         ? Math.max(0, Math.min(viewportHeight - height, viewportHeight - (configuredBottom as number) - height))
         : viewportHeight - (fitsInToolbar ? BUBBLECONT_FROM_BOTTOM_IN_TOOLBAR : BUBBLECONT_FROM_BOTTOM_ABOVE_TOOLBAR);
@@ -65,6 +69,7 @@ export const resolveChatInputPlacement = ({
 export const useChatInputPlacement = (width: number, height: number) => {
     // The bar starts where the room tools end, as `RoomToolsWidget.getWidgetAreaWidth` told it to.
     const roomToolsCollapsed = useRoomToolsCollapsed();
+    const roomToolsHidden = useCinematicRunning();
     const { width: viewportWidth, height: viewportHeight } = useViewportSize();
     const toolbarAreaWidth = useToolbarAreaWidth();
     const friendBarWidth = useFriendBarWidth();
@@ -79,6 +84,7 @@ export const useChatInputPlacement = (width: number, height: number) => {
         toolbarAreaWidth,
         friendBarWidth,
         roomToolsCollapsed,
+        roomToolsHidden,
         configuredWidth,
         configuredBottom,
     });

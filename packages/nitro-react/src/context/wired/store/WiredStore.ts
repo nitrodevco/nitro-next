@@ -27,6 +27,7 @@ import { createWiredMenuSlice, WiredMenuSlice, WiredMenuSliceInitialState } from
 import { createWiredPreferencesSlice, WiredPreferencesSlice } from './WiredPreferencesSlice';
 import { createWiredRoomLogsSlice, WiredRoomLogsSlice, WiredRoomLogsSliceInitialState } from './WiredRoomLogsSlice';
 import { createWiredSetupSlice, WiredSetupSlice, WiredSetupSliceRoomState } from './WiredSetupSlice';
+import { createWiredUiSlice, WiredUiSlice, WiredUiSliceRoomState } from './WiredUiSlice';
 import { createWiredVariableLeaderboardSlice, WiredVariableLeaderboardSlice } from './WiredVariableLeaderboardSlice';
 import { createWiredVariableManagementSlice, WiredVariableManagementSlice, WiredVariableManagementSliceInitialState } from './WiredVariableManagementSlice';
 import { createWiredVariablesSlice, WiredVariablesSlice, WiredVariablesSliceInitialState } from './WiredVariablesSlice';
@@ -38,7 +39,7 @@ type Actions = {
 
 export type WiredStore = Actions & WiredSetupSlice & WiredElementMemorySlice & WiredClipboardSlice & WiredVariablesSlice & WiredEnvironmentSlice & WiredPreferencesSlice
     & WiredMenuSlice & WiredMenuInspectionSlice & WiredMenuOverviewSlice & WiredRoomLogsSlice & WiredVariableManagementSlice & WiredVariableLeaderboardSlice
-    & WiredLinkSlice;
+    & WiredLinkSlice & WiredUiSlice;
 
 /** A fresh copy of the wired menu's state - its view, its tabs and the windows it opens. */
 const freshWiredMenuState = (): Partial<WiredStore> => structuredClone({
@@ -55,6 +56,7 @@ const freshRoomState = (): Partial<WiredStore> => structuredClone({
     ...WiredVariablesSliceInitialState,
     ...WiredEnvironmentSliceRoomState,
     ...WiredLinkSliceInitialState,
+    ...WiredUiSliceRoomState,
     ...freshWiredMenuState(),
 });
 
@@ -73,6 +75,7 @@ export const createWiredStore = () => createStore<WiredStore>()((set, get, store
     ...createWiredRoomLogsSlice(set, get, store),
     ...createWiredVariableManagementSlice(set, get, store),
     ...createWiredLinkSlice(set, get, store),
+    ...createWiredUiSlice(set, get, store),
     // Kept out of `resetRoom`: `RoomEntryInfo` for the next room resets it (`VariableLeaderboardController.onRoomEntryInfo`).
     ...createWiredVariableLeaderboardSlice(set, get, store),
 }));

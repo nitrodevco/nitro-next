@@ -2,3 +2,4 @@
 export * from './registerBadgeLeaderboardHandlers';
 export * from './registerGroupForumHandlers';
 export * from './registerGroupHandlers';
+export * from './registerGroupsOverviewHandlers';

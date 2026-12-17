@@ -1,10 +1,10 @@
-import { ISimpleRoomObjectData, RoomControllerLevelEnum } from '@nitrodevco/nitro-api';
+import { ISimpleRoomObjectData, ROOM_GROUP_STATUS_ADMIN, ROOM_GROUP_STATUS_NONE, ROOM_GROUP_STATUS_OWNER, RoomControllerLevelEnum } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
 
 import { ambassadorAlert, askForAFriend, banUser, giveRights, ignoreUser, kickUser, muteUser, openClientLink, openProfile, passCarryItem, RELATIONSHIP_BOBBA, RELATIONSHIP_HEART, RELATIONSHIP_NONE, RELATIONSHIP_SMILE, replenishRespect, respectUser, setRelationship, startTrading, takeRights, unignoreUser, unmuteUser, whisperUser } from '#base/commands';
 import { reportUser } from '#base/commands/help/helpCommands';
 import { useWebSocketContext } from '#base/context/communication';
-import { useOwnRoomObjectId, useRoomIsPlayingGame, useRoomStore } from '#base/context/room';
+import { useOwnRoomObjectId, useRoomIsPlayingGame, useRoomStore, useRoomUserByObjectId } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { useAccountSafetyLocked, useOwnIsAmbassador, useUserStore } from '#base/context/user';
 import { useWiredShowInspectButton } from '#base/context/wired';
@@ -46,7 +46,10 @@ export type MenuButton = {
 export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => void) => {
     const { objectId } = objectData;
     const info = useRoomUserData(objectId);
-    const ownInfo = useRoomUserData(useOwnRoomObjectId());
+    const ownObjectId = useOwnRoomObjectId();
+    const ownInfo = useRoomUserData(ownObjectId);
+    const roomGroupStatus = useRoomUserByObjectId(objectId)?.roomGroupStatus;
+    const ownRoomGroupStatus = useRoomUserByObjectId(ownObjectId)?.roomGroupStatus;
     const [ mode, setMode ] = useState(MODE_ACTIONS);
     const respectLeft = useUserStore(x => x.respectLeft);
     const respectReplenishesLeft = useUserStore(x => x.respectReplenishesLeft ?? 0);
@@ -69,7 +72,10 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
     const { webId, isBlocked } = info;
     const canGiveRights = info.amIOwner && (info.targetControllerLevel < RoomControllerLevelEnum.Guest);
     const canRemoveRights = info.amIOwner && (info.targetControllerLevel === RoomControllerLevelEnum.Guest);
-    const canModerate = info.canBeKicked || info.canBeBanned || info.canBeMuted || canGiveRights || canRemoveRights;
+    // `AvatarInfoWidgetHandler.canBeBanned` (build 140): in a group's room, its owner or an admin, over someone not in it.
+    const canInviteToGroup = info.isGuildRoom && !info.isOwnUser && !isBlocked && (roomGroupStatus === ROOM_GROUP_STATUS_NONE)
+        && ((ownRoomGroupStatus === ROOM_GROUP_STATUS_OWNER) || (ownRoomGroupStatus === ROOM_GROUP_STATUS_ADMIN));
+    const canModerate = canInviteToGroup || info.canBeKicked || info.canBeBanned || info.canBeMuted || canGiveRights || canRemoveRights;
     const ownCarryItem = ownInfo?.carryItem ?? 0;
 
     const action = (key: string, caption: string, visible: boolean, onPress: () => void, staysOpen = false): MenuButton => ({ key, caption, visible, onPress, staysOpen });
@@ -96,6 +102,7 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
             action('wired_inspect', t('infostand.button.wired_inspect'), showWiredInspect, () => openClientLink(send, `wiredmenu/open/inspection/1/${objectId}`)),
         ],
         [MODE_MODERATE]: [
+            action('invite_to_group', t('infostand.button.invite_to_group'), canInviteToGroup, () => openClientLink(send, `groups/invite-room/${webId}`)),
             action('kick', t('infostand.button.kick'), info.canBeKicked, () => kickUser(send, webId)),
             action('mute', t('infostand.button.mute'), info.canBeMuted, toMode(MODE_MUTE), true),
             action('ban_with_duration', t('infostand.button.ban'), info.canBeBanned, toMode(MODE_BAN), true),

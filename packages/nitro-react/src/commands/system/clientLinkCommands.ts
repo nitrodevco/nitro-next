@@ -24,6 +24,7 @@ import { openDailyTasksLink } from '../daily-tasks/dailyTasksCommands';
 import { showEarnings } from '../earnings/earningsCommands';
 import { openBadgeLeaderboardLink } from '../groups/badgeLeaderboardCommands';
 import { openGroupForumLink } from '../groups/groupForumCommands';
+import { openGroupsLink } from '../groups/groupsOverviewCommands';
 import { habbiconsEnabled, openHabbiconHub } from '../habbicons/habbiconCommands';
 import { askForwardToRoom, forwardToRoom, goToHomeRoom, reportRoomFromWeb, searchNavigator, searchRoomTag } from '../navigator/navigatorCommands';
 import { openRaidProtectionFromLink } from '../navigator/raidProtectionCommands';
@@ -147,11 +148,12 @@ export const openClientLink = (send: Send, link: string) => {
                 return;
             }
 
-            if ((parts[1] === 'sound') && (parts[2] === 'preview') && (parts.length === 6)) {
+            if ((parts[1] === 'sound') && (parts[2] === 'preview') && ((parts.length === 6) || (parts.length === 7))) {
                 const values = parts.slice(3).map(Number);
 
                 if (parts.slice(3).every(value => value.length > 0) && values.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
-                    previewSoundVolumes(values[0], values[1], values[2]);
+                    // The wired volume (build 140) is the optional fourth.
+                    previewSoundVolumes(values[0], values[1], values[2], values[3]);
                 }
 
                 return;
@@ -388,6 +390,12 @@ export const openClientLink = (send: Send, link: string) => {
             const groupId = parseInt(parts[1] ?? '', 10);
 
             if (groupId > 0) send(new GetHabboGroupDetailsComposer({ groupId, openDetails: true }));
+
+            return;
+        }
+        // Build 140's `UnknownComponent_d092c5.linkReceived`: groups/open, groups/invites, groups/invite-room/<user>, groups/invite-friends/<group>.
+        case 'groups': {
+            openGroupsLink(send, parts);
 
             return;
         }

@@ -1,4 +1,5 @@
-﻿import { AvatarActionStateType, AvatarBodyPartType, AvatarFigurePartType } from '../enum';
+﻿import { IActiveActionData } from '../actions';
+import { AvatarActionStateType, AvatarBodyPartType, AvatarFigurePartType } from '../enum';
 import { IAddDataContainer } from './IAddDataContainer';
 import { IAnimationLayerData } from './IAnimationLayerData';
 import { IAvatarDataContainer } from './IAvatarDataContainer';
@@ -13,6 +14,8 @@ export interface IAnimation {
     getAnimatedBodyPartIds(frameCount: number, name?: string): AvatarBodyPartType[];
     getLayerData(frameCount: number, spriteId: string, name?: string): IAnimationLayerData | undefined;
     getAddData(id: string): IAddDataContainer | undefined;
+    /** Build 140's `Animation.unk_e767e2`: the animation's average vertical offset of an avatar's head. */
+    getAverageOffsetY(headAction: IActiveActionData | undefined, direction: number, includeAvatarSprite: boolean): number;
     hasAvatarData(): boolean;
     hasDirectionData(): boolean;
     hasAddData(): boolean;

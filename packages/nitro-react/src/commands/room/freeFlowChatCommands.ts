@@ -43,8 +43,9 @@ let chatFakeMsIncrementor = 0;
  * the WIRED Link Speaker's bubble: no speaker, index -1): the bubble stands there
  * (`ChatEventHandler.onRoomChat`), and a chat with no speaker shows no name (`ChatItem`'s
  * `hideUsername || userId < 0`). `chatBubbleWidthOverride` is the width the server forces for the line.
+ * `speechVisibilityColor` (build 140) is the colour of its speech visibility mark, -1 for none.
  */
-export const insertRoomChat = (objectId: number, text: string, chatType: RoomChatTypeEnum, styleId: number, links: IChatLink[] = [], extraParam: number = 0, hideUsername: boolean = false, customLocation: { x: number; y: number } | null = null, chatBubbleWidthOverride: number = NO_CHAT_BUBBLE_WIDTH_OVERRIDE) => {
+export const insertRoomChat = (objectId: number, text: string, chatType: RoomChatTypeEnum, styleId: number, links: IChatLink[] = [], extraParam: number = 0, hideUsername: boolean = false, customLocation: { x: number; y: number } | null = null, chatBubbleWidthOverride: number = NO_CHAT_BUBBLE_WIDTH_OVERRIDE, speechVisibilityColor: number = -1) => {
     const room = getRoom();
 
     if (!room || ((objectId < 0) && !customLocation)) return;
@@ -72,6 +73,7 @@ export const insertRoomChat = (objectId: number, text: string, chatType: RoomCha
         timestamp: now + chatFakeMsIncrementor,
         extraParam,
         chatBubbleWidthOverride,
+        speechVisibilityColor,
         hideUsername: hideUsername || (objectId < 0),
         hasCustomLocation: !!customLocation,
     };

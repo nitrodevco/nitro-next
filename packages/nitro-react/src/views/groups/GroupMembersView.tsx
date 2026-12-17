@@ -8,8 +8,8 @@
  *   round `pagina_number_input`; the page buttons while there is a page that way.
  * - `filter_members_input` is an `InfoText`: it holds `group.members.searchinfo` until it is focused
  *   or the answer names a filter (`populateUserNameFilter`). Typing shows the searching icon.
- * - `populateSearchTypes`: all and admins, and for a manager pending and - where blocking is on -
- *   blocked; a type the viewer cannot pick shows as the second.
+ * - `populateSearchTypes`: all and admins, and for a manager pending, blocked - where blocking is on -
+ *   and, since build 140, invited; a type the viewer cannot pick shows as the first.
  * - `pagina_number_input` takes digits; Enter or a click away goes to its page, clamped
  *   (`navigateToInputPage`).
  *
@@ -18,12 +18,13 @@
  * viewer's row shows it too); for a manager, the action link the member's type names (unblock, owner,
  * remove or give rights, accept), whose hover lights it and previews the admin badge the click would
  * leave (`onActionLinkMouseOver`), and the remove and block crosses, which light while hovered;
- * otherwise the member's join date. A click on the row opens the member's profile.
+ * otherwise the member's join date. Someone invited (build 140) is no member: no admin badge and no
+ * link, the date of the invitation, and the remove cross takes it back, disabled while it does. A click on the row opens the member's profile.
  *
  * There is no accept-all button: `GuildMembersWindowCtrl.onAcceptAll` is written but never bound,
  * and `guild_members_window` has no control to bind it to.
  */
-import { IGuildMemberData, IMemberData, isGuildMemberAdmin, isGuildMemberBlocked, isGuildMemberMember, isGuildMemberOwner } from '@nitrodevco/nitro-packets';
+import { GUILD_MEMBER_SEARCH_ADMINS, GUILD_MEMBER_SEARCH_BLOCKED, GUILD_MEMBER_SEARCH_INVITED, GUILD_MEMBER_SEARCH_MEMBERS, GUILD_MEMBER_SEARCH_PENDING, IGuildMemberData, IMemberData, isGuildMemberAdmin, isGuildMemberBlocked, isGuildMemberInvited, isGuildMemberMember, isGuildMemberOwner } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
 
 import { groupMemberPageCount, limitGroupMemberPage } from '#base/context/groups';
@@ -40,6 +41,8 @@ export interface GroupMembersViewProps {
     ownUserId: number;
     /** `populateSearchTypes`: the blocked option is only offered where blocking is on. */
     blockingEnabled: boolean;
+    /** The invitations being taken back. */
+    sentInvitationIds: readonly number[];
     onClose: () => void;
     onFilterTextChange: (filterText: string) => void;
     onSearchType: (searchType: number) => void;
@@ -76,6 +79,7 @@ export const GroupMembersView = ({
     searching,
     ownUserId,
     blockingEnabled,
+    sentInvitationIds,
     onClose,
     onFilterTextChange,
     onSearchType,
@@ -100,12 +104,14 @@ export const GroupMembersView = ({
     const limitPage = (pageIndex: number) => limitGroupMemberPage(members, pageIndex);
 
     // `populateSearchTypes`.
-    const searchOptions = [ '${group.members.search.all}', '${group.members.search.admins}' ];
+    const searchTypes = [ { type: GUILD_MEMBER_SEARCH_MEMBERS, caption: '${group.members.search.all}' }, { type: GUILD_MEMBER_SEARCH_ADMINS, caption: '${group.members.search.admins}' } ];
 
     if (members.allowedToManage) {
-        searchOptions.push('${group.members.search.pending}');
+        searchTypes.push({ type: GUILD_MEMBER_SEARCH_PENDING, caption: '${group.members.search.pending}' });
 
-        if (blockingEnabled) searchOptions.push('${group.members.search.blocked}');
+        if (blockingEnabled) searchTypes.push({ type: GUILD_MEMBER_SEARCH_BLOCKED, caption: '${group.members.search.blocked}' });
+
+        searchTypes.push({ type: GUILD_MEMBER_SEARCH_INVITED, caption: '${group.members.search.invited}' });
     }
 
     // `refresh`: `group.members.pageinfo` round the page input.
@@ -132,6 +138,7 @@ export const GroupMembersView = ({
         const isAdmin = isGuildMemberAdmin(member);
         const isMember = isGuildMemberMember(member);
         const isBlocked = isGuildMemberBlocked(member);
+        const isInvited = isGuildMemberInvited(member);
         const manages = !isSelf && members.allowedToManage;
         // `onActionLinkMouseOver` previews the click's result; an owner's link does nothing.
         const actionHovered = hovered(member, 'action') && !isOwner;
@@ -147,13 +154,14 @@ export const GroupMembersView = ({
         return {
             user_name_txt: { caption: member.userName },
             icon_owner: { visible: isOwner },
-            admin_container: { visible: isAdmin || members.allowedToManage },
+            admin_container: { visible: !isInvited && (isAdmin || members.allowedToManage) },
             icon_admin_off: { visible: isMember && admin },
             icon_admin_over: { visible: isMember && !admin },
             bg_region: { onPointerTap: () => onProfile(member) },
             remove_region: {
                 visible: !isOwner && manages && !isBlocked,
-                tooltip: t(isMember ? 'group.members.kick' : 'group.members.reject'),
+                disableSection: isInvited && sentInvitationIds.includes(member.invitationId),
+                tooltip: t(isInvited ? 'groups.invitation.cancel' : (isMember ? 'group.members.kick' : 'group.members.reject')),
                 onPointerTap: () => onRemove(member),
                 ...hoverHandlers(member, 'remove'),
             },
@@ -166,12 +174,12 @@ export const GroupMembersView = ({
             },
             ...crossBindings('block_region', hovered(member, 'block')),
             action_link_region: {
-                visible: manages,
+                visible: manages && !isInvited,
                 onPointerTap: () => !isOwner && onAction(member),
                 ...hoverHandlers(member, 'action'),
             },
             action_link: { caption: t(actionKey, actionKey), underline, color: actionHovered ? ACTION_LINK_HOVER_COLOR : ACTION_LINK_COLOR },
-            member_since_txt: { visible: !manages && (member.memberSince !== ''), caption: t('group.members.since', '', { date: member.memberSince }) },
+            member_since_txt: { visible: (!manages || isInvited) && (member.memberSince !== ''), caption: t(isInvited ? 'groups.invitation.since' : 'group.members.since', '', { date: member.memberSince }) },
             avatar_image: {
                 children: (
                     <AvatarImageWidgetHead
@@ -216,9 +224,9 @@ export const GroupMembersView = ({
                 },
                 searching_icon: { visible: searching },
                 type_drop_menu: {
-                    options: searchOptions,
-                    selection: members.allowedToManage ? Number(members.searchType) : Math.min(Number(members.searchType), 1),
-                    onSelect: onSearchType,
+                    options: searchTypes.map(option => option.caption),
+                    selection: Math.max(0, searchTypes.findIndex(option => option.type === members.searchType)),
+                    onSelect: index => onSearchType(searchTypes[index].type),
                 },
                 members_cont: { items: entries },
                 pagina_text_start: { caption: pageTextStart.replace('%amount%', String(members.totalEntries)) },

@@ -1,7 +1,7 @@
 /**
  * The account's wired preferences - the setters of `WiredMenuController` that do more than keep
- * a value: the UI style decides which style the setup dialog opens in, and the whisper switch is
- * saved the moment it is flipped.
+ * a value: the UI style decides which style the setup dialog opens in. Build 140 dropped the wired
+ * whisper switch; its place in the packet always says it is off.
  */
 import { WiredSetPreferencesComposer } from '@nitrodevco/nitro-packets';
 
@@ -14,9 +14,9 @@ import { closeWiredSetup } from './wiredCommands';
 
 /** `WiredMenuController.sendPreferences`. */
 export const sendWiredPreferences = (send: Send) => {
-    const { wiredMenuButton, wiredInspectButton, playTestMode, wiredWhisperDisabled, showAllNotifications, wiredUiStyle } = wiredStore.getState();
+    const { wiredMenuButton, wiredInspectButton, playTestMode, showAllNotifications, wiredUiStyle } = wiredStore.getState();
 
-    send(new WiredSetPreferencesComposer({ wiredMenuButton, wiredInspectButton, playTestMode, wiredWhisperDisabled, showAllNotifications, wiredUIStyle: wiredUiStyle }));
+    send(new WiredSetPreferencesComposer({ wiredMenuButton, wiredInspectButton, playTestMode, showAllNotifications, wiredUIStyle: wiredUiStyle }));
 };
 
 /**
@@ -42,11 +42,4 @@ export const setWiredUiStyle = (wiredUiStyle: string) => {
     state.clearWiredElementMemory();
 
     state.setPreferredWiredStyle(styleName);
-};
-
-/** `WiredMenuController.wiredWhisperDisabled` (the setter) - the toolbar's "other settings" checkbox; saved at once. */
-export const setWiredWhisperDisabled = (send: Send, wiredWhisperDisabled: boolean) => {
-    wiredStore.getState().setWiredPreferences({ wiredWhisperDisabled });
-
-    sendWiredPreferences(send);
 };

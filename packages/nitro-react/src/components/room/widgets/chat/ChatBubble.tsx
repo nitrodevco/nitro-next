@@ -44,7 +44,7 @@ export const ChatBubble = ({ data }: ChatBubbleProps) => {
     const { hideHint, showHint } = useHintActions();
     const { send } = useWebSocketContext();
     const [ maxWidth ] = useState(() => chatBubbleWidthFor(data.chatBubbleWidthOverride ?? NO_CHAT_BUBBLE_WIDTH_OVERRIDE, host.chatSettings?.bubbleWidth ?? RoomChatBubbleWidthType.Normal));
-    const { style, layout, backgroundTexture, shownFaceTexture, render, content } = useChatBubbleVisual(data, maxWidth);
+    const { style, layout, backgroundTexture, shownFaceTexture, render, content, mark } = useChatBubbleVisual(data, maxWidth);
 
     const hitArea = useMemo(() => (layout ? new Rectangle(0, 0, layout.width, layout.height) : null), [ layout ]);
 
@@ -63,7 +63,7 @@ export const ChatBubble = ({ data }: ChatBubbleProps) => {
     useLayoutEffect(() => {
         if (!style || !layout) return;
 
-        motion.setMetrics({ layout, overlap: style.overlap, pointerOffsetY: style.pointerOffsetY, useDesktopMargins: host.isLineByLineMode });
+        motion.setMetrics({ layout, overlap: layout.overlap, pointerOffsetY: style.pointerOffsetY, useDesktopMargins: host.isLineByLineMode });
         motion.syncContainer();
     }, [ motion, style, layout, host ]);
 
@@ -132,6 +132,7 @@ export const ChatBubble = ({ data }: ChatBubbleProps) => {
                 shownFaceTexture={shownFaceTexture}
                 render={render}
                 textAlpha={content?.alpha}
+                mark={mark}
                 pointerRef={pointerRef}
             />
         </pixiContainer>

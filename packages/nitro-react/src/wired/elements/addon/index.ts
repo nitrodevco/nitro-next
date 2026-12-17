@@ -6,6 +6,7 @@ export * from './AnimationTime';
 export * from './CarryUsers';
 export * from './chests';
 export * from './ConditionEvaluation';
+export * from './ContextMenu';
 export * from './ExecuteInOrder';
 export * from './ExecutionLimit';
 export * from './FurniNamePlaceholder';

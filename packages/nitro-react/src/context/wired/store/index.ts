@@ -10,6 +10,7 @@ export * from './WiredPreferencesSlice';
 export * from './WiredRoomLogsSlice';
 export * from './WiredSetupSlice';
 export * from './WiredStore';
+export * from './WiredUiSlice';
 export * from './WiredVariableLeaderboardSlice';
 export * from './WiredVariableManagementSlice';
 export * from './WiredVariablesSlice';

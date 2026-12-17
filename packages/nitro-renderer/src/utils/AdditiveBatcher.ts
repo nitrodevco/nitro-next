@@ -13,6 +13,9 @@
  * (left as it was rather than raised), which is why the room uses it only over its own opaque
  * background (`RoomSpriteCanvas`).
  *
+ * A sprite flagged `batchSilhouette` (`RoomSilhouetteMask`'s) draws its texture's shape in its tint,
+ * flat: the texture gives the alpha alone. Marked the same way.
+ *
  * The mark is a bit beside the round-pixels flag Pixi packs with each vertex's texture id; a sprite
  * without it draws exactly as before, so Pixi's own `DefaultBatcher` is patched rather than
  * replaced: `BatcherPipe.buildStart` creates one per instruction set by the class itself, never
@@ -36,22 +39,27 @@ import {
 
 /** Packed beside round pixels (bit 0) in the low half of the vertex's texture id word. */
 const ADDITIVE_BIT = 2;
+const SILHOUETTE_BIT = 4;
 
 const additiveBit: HighShaderBit = {
     name: 'additive-bit',
     vertex: {
         header: /* wgsl */`
             @out @interpolate(flat) vAdditive: u32;
+            @out @interpolate(flat) vSilhouette: u32;
         `,
         main: /* wgsl */`
             vAdditive = aTextureIdAndRound.x & ${ADDITIVE_BIT}u;
+            vSilhouette = aTextureIdAndRound.x & ${SILHOUETTE_BIT}u;
         `,
     },
     fragment: {
         header: /* wgsl */`
             @in @interpolate(flat) vAdditive: u32;
+            @in @interpolate(flat) vSilhouette: u32;
         `,
         end: /* wgsl */`
+            if (vSilhouette != 0u) { finalColor = vec4<f32>(vColor.rgb * outColor.a, finalColor.a); }
             if (vAdditive != 0u) { finalColor.a = 0.0; }
         `,
     },
@@ -64,16 +72,20 @@ const additiveBitGl: HighShaderBit = {
     vertex: {
         header: /* glsl */`
             out float vAdditive;
+            out float vSilhouette;
         `,
         main: /* glsl */`
             vAdditive = (mod(aTextureIdAndRound.x, ${ADDITIVE_BIT * 2}.) >= ${ADDITIVE_BIT}.) ? 1. : 0.;
+            vSilhouette = (mod(aTextureIdAndRound.x, ${SILHOUETTE_BIT * 2}.) >= ${SILHOUETTE_BIT}.) ? 1. : 0.;
         `,
     },
     fragment: {
         header: /* glsl */`
             in float vAdditive;
+            in float vSilhouette;
         `,
         end: /* glsl */`
+            if (vSilhouette > 0.5) finalColor = vec4(vColor.rgb * outColor.a, finalColor.a);
             if (vAdditive > 0.5) finalColor.a = 0.0;
         `,
     },
@@ -110,6 +122,7 @@ const getShader = (maxTextures: number): AdditiveBatchShader => {
 /** What the batcher reads off a sprite. */
 interface AdditiveRenderable {
     batchAdditive?: boolean;
+    batchSilhouette?: boolean;
 }
 
 type QuadElement = Parameters<DefaultBatcher['packQuadAttributes']>[0];
@@ -144,9 +157,12 @@ export const installAdditiveBatcher = (): void => {
     prototype.packQuadAttributes = function (this: DefaultBatcher, element: QuadElement, float32View: Float32Array, uint32View: Uint32Array, index: number, textureId: number) {
         packQuadAttributes.call(this, element, float32View, uint32View, index, textureId);
 
-        if (!((element as Partial<BatchableSprite>).renderable as AdditiveRenderable | undefined)?.batchAdditive) return;
+        const renderable = (element as Partial<BatchableSprite>).renderable as AdditiveRenderable | undefined;
+        const flags = (renderable?.batchAdditive ? ADDITIVE_BIT : 0) | (renderable?.batchSilhouette ? SILHOUETTE_BIT : 0);
 
-        const textureIdAndFlags = (textureId << 16) | ((element.roundPixels | ADDITIVE_BIT) & 0xFFFF);
+        if (!flags) return;
+
+        const textureIdAndFlags = (textureId << 16) | ((element.roundPixels | flags) & 0xFFFF);
 
         uint32View[index + 5] = textureIdAndFlags;
         uint32View[index + 11] = textureIdAndFlags;

@@ -1,12 +1,12 @@
 /**
  * The toolbar's sound settings window - `toolbar/extensions/settings/SoundSettingsView`, drawn from
- * its `me_menu_sound_settings` template (layout name `memenu_effects`, 312 x 170): the client's own
- * sounds, furni and Trax, each a `*_volume_container` row of a mute button, a 0..1 slider and a
+ * its `me_menu_sound_settings` template (layout name `memenu_effects`, 312 x 198): the client's own
+ * sounds, furni, Trax and (build 140) the samples wired plays, each a `*_volume_container` row of a mute button, a 0..1 slider and a
  * full-volume button (`SoundSettingsItem`). Opened from the settings list under the purse.
  *
  * Flash separates previewing a volume from storing it: the slider and the two buttons only preview
  * (`saveVolume(value, false)` -> `HabboSoundManagerFlash10.previewVolume`), and the window stores
- * all three when it is disposed. So Back saves here too, and so does the window going away any
+ * them all when it is disposed. So Back saves here too, and so does the window going away any
  * other way.
  *
  * A row's two icons swap between the coloured and the white pair as its volume reaches zero
@@ -32,8 +32,8 @@ import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 /** `slider_movement_area` and the `slider_button` in it - their difference is `_referenceWidth`. */
 const REFERENCE_WIDTH = 144 - 12;
 
-/** The three `SoundSettingsItem`s, by container. */
-const ROWS = [ 'ui_volume_container', 'furni_volume_container', 'trax_volume_container' ] as const;
+/** The four `SoundSettingsItem`s, by container. */
+const ROWS = [ 'ui_volume_container', 'furni_volume_container', 'trax_volume_container', 'wired_volume_container' ] as const;
 
 type Row = typeof ROWS[number];
 
@@ -49,23 +49,24 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
     const uiVolume = useUserStore(x => x.uiVolume);
     const furniVolume = useUserStore(x => x.furniVolume);
     const traxVolume = useUserStore(x => x.traxVolume);
+    const wiredVolume = useUserStore(x => x.wiredVolume);
     // While a knob is dragged it follows the pointer; otherwise it follows the volume. It is not
     // snapped when let go - only a volume set from elsewhere moves it (Flash's `setValue`).
     const [ dragged, setDragged ] = useState<{ row: Row; x: number } | null>(null);
     const knobDrag = useSliderKnobDrag();
 
-    const volumes: Record<Row, number> = { ui_volume_container: uiVolume, furni_volume_container: furniVolume, trax_volume_container: traxVolume };
+    const volumes: Record<Row, number> = { ui_volume_container: uiVolume, furni_volume_container: furniVolume, trax_volume_container: traxVolume, wired_volume_container: wiredVolume };
 
     /** `SoundSettingsItem.saveVolume(value, false)`: a preview, never a store. */
     const preview = (row: Row, volume: number) => {
         const next = { ...volumes, [row]: volume };
 
-        previewSoundVolumes(next.ui_volume_container, next.furni_volume_container, next.trax_volume_container);
+        previewSoundVolumes(next.ui_volume_container, next.furni_volume_container, next.trax_volume_container, next.wired_volume_container);
     };
 
     const previewRef = useLatest(preview);
 
-    // `SoundSettingsView.dispose` stores the three volumes however the window goes away.
+    // `SoundSettingsView.dispose` stores the volumes however the window goes away.
     useEffect(() => () => {
         knobDrag.stop();
         saveSoundVolumes(send);

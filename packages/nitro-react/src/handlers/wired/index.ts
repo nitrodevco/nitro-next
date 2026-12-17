@@ -5,6 +5,7 @@ export * from './registerWiredLinkHandlers';
 export * from './registerWiredMenuHandlers';
 export * from './registerWiredPermissionsHandlers';
 export * from './registerWiredSetupHandlers';
+export * from './registerWiredUiHandlers';
 export * from './registerWiredVariableLeaderboardHandlers';
 export * from './registerWiredVariablesHandlers';
 export * from './registerWiredWebApiKeyHandlers';

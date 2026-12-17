@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ignoreUser } from '#base/commands';
 import { ChatHistoryEntry, useChatHistoryActions, useChatHistoryStore } from '#base/context/chat-history';
 import { useWebSocketContext } from '#base/context/communication';
-import { useRoom } from '#base/context/room';
+import { useCinematicRunning, useRoom } from '#base/context/room';
 import { useTranslation, useWindowActions } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { easeOutCubic, useRoomObjectSelect, useTween, useWindowPointerDrag } from '#base/hooks';
@@ -81,6 +81,8 @@ const useScreenSize = () => {
  * and puts the `close_x` ignore icon beside it (`moveIgnore`), when its speaker can be ignored and
  * is not yet; a tap on the icon asks to ignore them (`hitIgnore`).
  *
+ * A cinematic sequence closes it and keeps it shut (build 140's `HabboFreeFlowChat.unk_cfa24f`).
+ *
  * Not carried: the room engine's `mouseEventsDisabledLeftToX` - the panel and its handle take the
  * pointer themselves.
  */
@@ -89,6 +91,7 @@ export const ChatHistoryTray = () => {
     const entries = useChatHistoryStore(x => x.entries);
     const open = useChatHistoryStore(x => x.open);
     const { setOpen, toggleOpen } = useChatHistoryActions();
+    const cinematicRunning = useCinematicRunning();
     const screen = useScreenSize();
     const { selectObject } = useRoomObjectSelect();
     const trayWidth = Math.round(useTween(open ? OPENED_WIDTH : 0, ANIMATION_DURATION_MS, easeOutCubic));
@@ -122,6 +125,10 @@ export const ChatHistoryTray = () => {
     useEffect(() => () => {
         setOpen(false);
     }, [ setOpen ]);
+
+    useEffect(() => {
+        if (cinematicRunning) setOpen(false);
+    }, [ cinematicRunning, setOpen ]);
 
     const onMeasure = useCallback((id: number, measure: ChatHistoryEntryMeasure) => {
         const pending = pendingMeasures.current;
@@ -408,7 +415,7 @@ export const ChatHistoryTray = () => {
 
     const hitArea = useMemo(() => new Rectangle(0, 0, trayWidth, viewHeight), [ trayWidth, viewHeight ]);
 
-    if (trayWidth <= 0 && !open) return null;
+    if (cinematicRunning || (trayWidth <= 0 && !open)) return null;
 
     const barWidth = trayBar?.width ?? 33;
     const scrollBarWidth = barTexture?.width ?? 9;

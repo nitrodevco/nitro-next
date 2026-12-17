@@ -11,11 +11,13 @@ const state = groupStore.getState();
 const actions = {
     setGroupDetails: state.setGroupDetails,
     closeGroupInfo: state.closeGroupInfo,
+    setGroupInfoJoinSent: state.setGroupInfoJoinSent,
     forgetGroup: state.forgetGroup,
 
     openGroupMembers: state.openGroupMembers,
     setGroupMembers: state.setGroupMembers,
     updateGroupMember: state.updateGroupMember,
+    updateGroupMembersPage: state.updateGroupMembersPage,
     setGroupMembersSearching: state.setGroupMembersSearching,
     setGroupMembersFilterText: state.setGroupMembersFilterText,
     setGroupPendingKick: state.setGroupPendingKick,
@@ -50,6 +52,10 @@ const actions = {
     toggleGroupRoomInfoExpanded: state.toggleGroupRoomInfoExpanded,
     closeGroupRoomInfo: state.closeGroupRoomInfo,
     setForumCompose: state.setForumCompose,
+
+    patchGroupsOverview: state.patchGroupsOverview,
+    patchGroupInvitations: state.patchGroupInvitations,
+    resetGroupsOverview: state.resetGroupsOverview,
 };
 
 export const useGroupActions = () => actions;

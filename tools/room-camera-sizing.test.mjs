@@ -22,7 +22,7 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
     const bounds = small ? new Rectangle(250, 200, 100, 100) : new Rectangle(-500, -500, 2000, 1600);
     const locations = [];
     const geometry = { scale: 64, updateId: 1, direction: new Vector3d(0, 0, 0), getScreenPoint: value => new Point(value.x, value.y), setLocation: value => locations.push(value), adjustLocation() {} };
-    const canvas = { width, height, scale: 1, geometry, screenOffsetX: 0, screenOffsetY: 0 };
+    const canvas = { width, height, scale: 1, geometry, screenOffsetX: 0, screenOffsetY: 0, temporaryOffsetX: 0, temporaryOffsetY: 0 };
     const offsets = [];
     const values = { RoomMinX: -100, RoomMaxX: 100, RoomMinY: -100, RoomMaxY: 100 };
     const room = { canvas, getRoomObjectBoundingRectangle: () => bounds.clone(), getRoomObject: () => (hasTarget ? { getLocation: () => target } : undefined), getRoomValue: key => values[key], setRoomInstanceRenderingCanvasOffset: value => offsets.push(value) };
@@ -237,10 +237,10 @@ await test('the installed room ticker and resize listener use the latest camera 
     const seen = [];
 
     let initialized = 0;
-    const canvas = { master: { on() {}, off() {} }, initialize: () => initialized++ };
-    const room = { canvas, roomId: 1, dispatchEvent() {} };
+    const canvas = { master: { on() {}, off() {} }, initialize: () => initialized++, temporaryOffsetX: 0, temporaryOffsetY: 0, setTemporaryOffset() {} };
+    const room = { canvas, roomId: 1, dispatchEvent() {}, eventDispatcher: { addEventListener() {}, removeEventListener() {} } };
     const { RoomCanvas } = load(component, {
-        '@nitrodevco/nitro-api': { RoomRenderedEvent: class {}, MouseEventType: {} },
+        '@nitrodevco/nitro-api': { RoomRenderedEvent: class {}, RoomEngineEvent: class {}, MouseEventType: {} },
         '@nitrodevco/nitro-renderer': { GetRenderer: () => ({ canvas: { addEventListener() {}, removeEventListener() {} }, screen: { width: 800, height: 600 }, on: (_, fn) => { resize = fn; }, off() {} }), GetTicker: () => ({ add: (fn) => {
             tick = fn;
             registrations++;
@@ -261,6 +261,7 @@ await test('the installed room ticker and resize listener use the latest camera 
         './touchPlacementDrop': { touchPlacementDrop: { objectId: -1, category: -1 } },
         './roomCanvasPointerType': { roomCanvasPointerType: event => event.type },
         'pixi.js': { Point: class {} },
+        '#base/cinematic/cinematicSession': { attachCinematicCamera: () => ({ resize() {}, detach() {} }) },
         '#base/client-modules/createClientModuleApi': { clientModuleRoomPointer: { has: () => false, offer: () => false } },
         '#base/commands': { hasSecondaryRooms: () => false, roomPlaneTileAt: () => undefined, secondaryRoomTileAt: () => undefined },
     });

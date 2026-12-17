@@ -1,5 +1,5 @@
 // Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
+import { IMessageDataWrapper, ParseArray, ParseStrings } from '@nitrodevco/nitro-api';
 
 import { AllVariablesInRoomParser } from './AllVariablesInRoomParser';
 import { IAllVariablesInRoom } from './IAllVariablesInRoom';
@@ -10,7 +10,7 @@ import { IVariableInfoAndHolders } from './IVariableInfoAndHolders';
 import { IVariableInfoAndValue } from './IVariableInfoAndValue';
 import { IVariableLeaderboardContext } from './IVariableLeaderboard';
 import { IVariableList } from './IVariableList';
-import { IWiredContext } from './IWiredContext';
+import { IWiredContext, IWiredContextGroup, IWiredContextMenuEntry } from './IWiredContext';
 import { SharedGlobalPlaceholderListParser } from './SharedGlobalPlaceholderListParser';
 import { SharedVariableListParser } from './SharedVariableListParser';
 import { TextPlaceholdersParser } from './TextPlaceholdersParser';
@@ -30,6 +30,11 @@ export const WiredContextParser = (wrapper: IMessageDataWrapper): IWiredContext 
     let referencePlaceholderList: ISharedGlobalPlaceholderList | undefined;
     let textPlaceholders: ITextPlaceholders | undefined;
     let variableLeaderboardContext: IVariableLeaderboardContext | undefined;
+    let groups: IWiredContextGroup[] | undefined;
+    let wiredUiInputs: string[] | undefined;
+    let contextMenuOptions: IWiredContextMenuEntry[] | undefined;
+    let speechVisibilityEnabled: boolean | undefined;
+    let effectIds: number[] | undefined;
     const count = wrapper.readInt();
     for (let i2 = 0; i2 < count; i2++) {
         const section: WiredFurniActionEnum = wrapper.readInt();
@@ -61,7 +66,22 @@ export const WiredContextParser = (wrapper: IMessageDataWrapper): IWiredContext 
                 break;
             case WiredFurniActionEnum.VariableLeaderboard:
                 variableLeaderboardContext = VariableLeaderboardContextParser(wrapper);
+                break;
+            case WiredFurniActionEnum.Groups:
+                groups = ParseArray(wrapper, reader => ({ id: reader.readInt(), name: reader.readString() }));
+                break;
+            case WiredFurniActionEnum.WiredUiInputs:
+                wiredUiInputs = ParseStrings(wrapper);
+                break;
+            case WiredFurniActionEnum.ContextMenuOptions:
+                contextMenuOptions = ParseArray(wrapper, reader => ({ id: reader.readInt(), name: reader.readString(), forUsers: reader.readBoolean() }));
+                break;
+            case WiredFurniActionEnum.SpeechVisibility:
+                speechVisibilityEnabled = wrapper.readBoolean();
+                break;
+            case WiredFurniActionEnum.Effects:
+                effectIds = ParseArray(wrapper, reader => reader.readInt());
         }
     }
-    return { roomVariablesList, furniVariableInfo, userVariableInfo, globalVariableInfo, rulesetVariables, referenceVariablesList, referencePlaceholderList, textPlaceholders, variableLeaderboardContext };
+    return { roomVariablesList, furniVariableInfo, userVariableInfo, globalVariableInfo, rulesetVariables, referenceVariablesList, referencePlaceholderList, textPlaceholders, variableLeaderboardContext, groups, wiredUiInputs, contextMenuOptions, speechVisibilityEnabled, effectIds };
 };

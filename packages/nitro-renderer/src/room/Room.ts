@@ -6,6 +6,7 @@ import {
     GetConfigValue,
     GetObjectDataForFlags,
     IEventDispatcher,
+    IGetImageListener,
     IGraphicAssetCollection,
     ILegacyWallGeometry,
     INitroEvent,
@@ -160,6 +161,8 @@ export class Room implements IRoom {
     private _objectHighLighter: IRoomObjectHighLighter;
     private _isInitialized: boolean = false;
     private _isMoveBlocked: boolean = false;
+    /** Build 140's `unk_bbcc42` and what goes with it: the cinematic camera has this room's camera, and what it still allows. */
+    private _cinematicControl: { walkingAllowed: boolean; zoomAllowed: boolean } | undefined = undefined;
 
     /** Flash `RoomEngine._clickThroughUsers` and its furni twin: the keys that currently ask for each. */
     private _clickThroughUsers: Set<string> = new Set();
@@ -958,7 +961,25 @@ export class Room implements IRoom {
     }
 
     public get isMoveBlocked(): boolean {
-        return this._isMoveBlocked;
+        return this._isMoveBlocked || (this._cinematicControl !== undefined && !this._cinematicControl.walkingAllowed);
+    }
+
+    /** Build 140's `RoomEngine.unk_dffc59`; giving back a camera nothing took does nothing. */
+    public setCinematicControl(controlled: boolean, walkingAllowed: boolean = false, zoomAllowed: boolean = false, usersAllowed: boolean = false, furniAllowed: boolean = false): void {
+        if (!controlled && !this._cinematicControl) return;
+
+        this._cinematicControl = controlled ? { walkingAllowed, zoomAllowed } : undefined;
+
+        this.setClickSettings('cinematic.camera', controlled && !usersAllowed, controlled && !furniAllowed);
+        this.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_CONTROL, this.roomId));
+    }
+
+    public get isCinematicCameraControlled(): boolean {
+        return this._cinematicControl !== undefined;
+    }
+
+    public get isManualZoomAllowed(): boolean {
+        return !this._cinematicControl || this._cinematicControl.zoomAllowed;
     }
 
     /** Flash `RoomEngine.isRoomVariableActive`: a room value that is set and above zero. */
@@ -2014,6 +2035,15 @@ export class Room implements IRoom {
         if (!args) return undefined;
 
         return await GetRoomEngine().getGenericRoomObjectImage(args.type, args.value, direction, scale, undefined, args.extras, args.data);
+    }
+
+    /** `getRoomObjectImage` as the texture the engine drew into, the caller's to destroy; `listener.textureReady` gets the finished one when the object's asset was still loading. */
+    public async getRoomObjectTexture(objectId: number, category: RoomObjectCategoryEnum, direction: IVector3D, scale: RoomGeometryScaleType, listener?: IGetImageListener): Promise<Texture | undefined> {
+        const args = this.getRoomObjectImageArgs(objectId, category);
+
+        if (!args) return undefined;
+
+        return await GetRoomEngine().getGenericRoomObjectTexture(args.type, args.value, direction, scale, listener, args.extras, args.data);
     }
 
     private getRoomObjectImageArgs(objectId: number, category: RoomObjectCategoryEnum): { type: string; value: string; extras: number | undefined; data: IObjectData | undefined } | undefined {

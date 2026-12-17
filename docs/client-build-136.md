@@ -6,8 +6,9 @@ protocol (`FLASH34`), the hello's feature list (only its version string is new),
 the launcher's host API (`hostApiVersion` 1) and the message registry's set of events and composers.
 Only the header ids are renumbered, as in every build. Build 136 is kept at `scripts/prev-136`,
 with build 135 at `scripts/prev-135` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 137,
-which keeps the class names below except where [client build 137](client-build-137.md) says
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 140,
+which keeps the class names below except where [client build 137](client-build-137.md) and
+[client build 140](client-build-140.md) say
 otherwise. What build 135 changed over build 128
 is in [client build 135](client-build-135.md).
 

@@ -11,3 +11,4 @@ export * from './roomObjectSoundEvents';
 export * from './soundContext';
 export * from './soundSampleUrl';
 export * from './trax';
+export * from './wired';

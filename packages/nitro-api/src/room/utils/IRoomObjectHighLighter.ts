@@ -1,12 +1,15 @@
+import { RoomObjectCategoryEnum } from '../object';
+
 /**
- * The looks the wired UI puts on room objects, reached as `IRoom.objectHighLighter`. It covers the
- * two Flash classes that wrote `FurnitureVisualization.filters`:
+ * The looks the UI puts on room objects, reached as `IRoom.objectHighLighter`. It covers the
+ * classes that write `FurnitureVisualization.filters`:
  *
  * - `roomevents/wired_setup/RoomObjectHighLighter.as` - the furni picked in a wired dialog and
  *   the wired box being edited;
  * - `roomevents/wired_menu/.../VariableHoldersHighlighter.as` - the furni, pets and avatars the
  *   wired menu marks (the holders of a variable, and the wired boxes an inspected furni is
- *   configured in). Only its room side lives here; the value bubbles are UI.
+ *   configured in). Only its room side lives here; the value bubbles are UI;
+ * - build 140's `ui/widget/chooser/furni/FurniChooserWidget` - the furni chosen in the chooser.
  *
  * Flash built the filters in the UI and pushed them into the visualization. The filters are Pixi
  * objects here, so the engine owns them and the UI only names the look it wants.
@@ -38,4 +41,7 @@ export interface IRoomObjectHighLighter {
     unhighlightVariableHolderUser(roomIndex: number): void;
     /** Takes the variable holder look off every furni and unit in the room. */
     clearVariableHolders(): void;
+    /** `FurniChooserWidget.choose` (build 140): the chosen object, lightened for as long as it is selected. */
+    highlightChosenObject(objectId: number, category: RoomObjectCategoryEnum): void;
+    unhighlightChosenObject(objectId: number, category: RoomObjectCategoryEnum): void;
 }

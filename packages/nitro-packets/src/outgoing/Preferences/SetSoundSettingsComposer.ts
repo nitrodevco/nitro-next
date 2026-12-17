@@ -11,6 +11,8 @@ export type SetSoundSettingsComposerType = {
     uiVolume: number;
     furniVolume: number;
     traxVolume: number;
+    /** Build 140: the sounds wired play; left out of the packet when there is none to send. */
+    wiredVolume?: number;
 };
 
 export class SetSoundSettingsComposer implements IOutgoingPacket<SetSoundSettingsComposerType> {
@@ -21,6 +23,7 @@ export class SetSoundSettingsComposer implements IOutgoingPacket<SetSoundSetting
             this.params.uiVolume,
             this.params.furniVolume,
             this.params.traxVolume,
+            ...(((this.params.wiredVolume ?? -1) >= 0) ? [ this.params.wiredVolume as number ] : []),
         ];
     }
 }

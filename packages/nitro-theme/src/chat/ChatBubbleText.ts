@@ -29,7 +29,7 @@ export const escapeChatMarkup = (text: string): string => text
     .replace(/>/g, '&gt;');
 
 /** The unwrapped layout `ChatTabLayout.calculateLayout` measures cells in: exact where it can be, else the browser's. */
-const measureChatTabCells = (format: FlashTextFormat): ChatTabMeasureLayout => (markup) => {
+export const measureChatTabCells = (format: FlashTextFormat): ChatTabMeasureLayout => (markup) => {
     const runs = parseFlashTextMarkup(markup, format);
     const exact = (text: string, runFormat: FlashTextFormat) => FlashTextRenderer.measure(text, runFormat);
     const lines = layoutFlashTextLines(runs, {}, exact);

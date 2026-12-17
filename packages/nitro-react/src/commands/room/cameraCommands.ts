@@ -1,10 +1,12 @@
 /**
  * The room camera's opening - `CameraWidget.startTakingPhoto`: the toolbar's camera icon shows the
  * viewfinder, or hides it when it is up. A room that is zoomed or flipped cannot be photographed
- * (`camera.zoom.missing`), and the viewfinder hides itself when the room is zoomed (`onRoomZoomed`).
+ * (`camera.zoom.missing`), nor, since build 140, one whose wired has photos off
+ * (`camera.alert.disabled_in_room`), which also closes an open viewfinder; and the viewfinder hides itself when the room is zoomed (`onRoomZoomed`).
  * Also the photo lab's and purchase dialog's flow over `cameraStore`, and the camera's requests
  * (`CameraWidgetHandler`).
  */
+import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import type { CameraPublishStatusMessageType, CameraStorageUrlMessageType, InitCameraMessageType } from '@nitrodevco/nitro-packets';
 import { PublishPhotoComposer, PurchasePhotoComposer, RenderRoomComposer, RequestCameraConfigurationComposer } from '@nitrodevco/nitro-packets';
 import { SpriteDataCollector } from '@nitrodevco/nitro-renderer';
@@ -44,8 +46,17 @@ export const collectRoomPhotoData = (viewport: Rectangle, backgroundColor: numbe
     };
 };
 
+/** `RoomSession`'s flag from `ConfigurationItemStates` (build 140): the room's wired has the camera off. */
+const isCameraDisabledInRoom = () => ((getRoom()?.getRoomValue<number>(RoomObjectVariableEnum.CameraDisabled) ?? 0) === 1);
+
 export const startTakingPhoto = () => {
     const { getLocalizationValue, showAlert, toggleWindow } = systemStore.getState();
+
+    if (isCameraDisabledInRoom()) {
+        showAlert(getLocalizationValue('camera.interface.title'), getLocalizationValue('camera.alert.disabled_in_room', 'Taking photos is disabled in this room.'));
+
+        return;
+    }
 
     if (isRoomUnfit()) {
         showAlert(getLocalizationValue('camera.zoom.missing.header'), getLocalizationValue('camera.zoom.missing.body'));

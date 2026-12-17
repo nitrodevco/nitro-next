@@ -26,6 +26,8 @@ export interface NavigatorRoomEventInfoViewProps {
     isOwner: boolean;
     /** The owner, an event moderator or a room controller (`roomControllerLevel == 1`). */
     canModify: boolean;
+    /** Whoever may modify one, or an admin of the room's group (build 140). */
+    canCreate: boolean;
     /** `canExtend`. */
     canExtend: boolean;
     /** `onGetEventClick`. */
@@ -36,7 +38,7 @@ export interface NavigatorRoomEventInfoViewProps {
     onExtend: () => void;
 }
 
-export const NavigatorRoomEventInfoView = ({ eventName, eventDescription, expanded, isOwner, canModify, canExtend, onBackgroundClick, onModify, onExtend }: NavigatorRoomEventInfoViewProps) => {
+export const NavigatorRoomEventInfoView = ({ eventName, eventDescription, expanded, isOwner, canModify, canCreate, canExtend, onBackgroundClick, onModify, onExtend }: NavigatorRoomEventInfoViewProps) => {
     const hasEvent = eventName !== undefined;
     const open = expanded && hasEvent;
     const canEdit = open && canModify;
@@ -48,7 +50,7 @@ export const NavigatorRoomEventInfoView = ({ eventName, eventDescription, expand
         bg_region: { onPointerTap: onBackgroundClick },
         modify_link_region: { visible: canEdit, onPointerTap: onModify },
         extend_event_region: { visible: canEdit && canExtend, onPointerTap: onExtend },
-        get_event: { visible: !hasEvent && canModify },
+        get_event: { visible: !hasEvent && canCreate },
         create_link: { visible: false },
         in_progress_txt: { visible: open && !canModify },
         desc_txt: { visible: open, caption: eventDescription },

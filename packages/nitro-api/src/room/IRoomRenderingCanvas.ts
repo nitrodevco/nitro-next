@@ -21,6 +21,13 @@ export interface IRoomRenderingCanvas {
     readonly compositedByParent: boolean;
     setScale(scale: number, point?: Point, offsetPoint?: Point): void;
     setFlip(flipped: boolean, point?: Point, offsetPoint?: Point): void;
+    /**
+     * Build 140's `RoomEngine.unk_a0ac31`: an offset laid over the canvas's own for a shake - the one
+     * before it is taken off first, and a change of scale or flip works on the canvas without it.
+     */
+    setTemporaryOffset(x: number, y: number): void;
+    readonly temporaryOffsetX: number;
+    readonly temporaryOffsetY: number;
     render(time: number, update?: boolean): void;
     update(): void;
     skipSpriteVisibilityChecking(): void;

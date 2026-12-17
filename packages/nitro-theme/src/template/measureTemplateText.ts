@@ -112,6 +112,9 @@ export const templateTextFormat = (element: TemplateElement): { fontFamily?: str
     return { fontFamily: face ? (capturedFontFace(face) ?? face) : undefined, flash };
 };
 
+/** A text as its code's `ITextWindow.bold` leaves it (`TemplateBinding.bold`): set over the layout's own, so it measures as it draws. */
+export const withBoundBold = (element: TemplateElement, bold: boolean | undefined): TemplateElement => ((bold === undefined) ? element : { ...element, vars: { ...element.vars, bold } });
+
 /** The wrap width `ThemeText` is given for a field `fieldWidth` wide: inside its gutters. */
 export const templateWrapWidth = (fieldWidth: number) => Math.max(1, fieldWidth - (FLASH_TEXT_GUTTER * 2));
 

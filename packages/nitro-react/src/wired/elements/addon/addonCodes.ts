@@ -46,4 +46,6 @@ export const AddonCodes = {
     ACHIEVEMENT_ENABLER: 2001,
     VARIABLES_WEB_API: 2002,
     LINK_SPEAKER: 2003,
+    /** Build 140's `UnknownDefaultAddonType_4b76bd`. */
+    CONTEXT_MENU: 2004,
 } as const;

@@ -13,7 +13,7 @@
  */
 import { RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
-import { ApplySnapshotComposer, GetGuildMembershipsComposer, ProgressTreasureHuntComposer, UpdateActionComposer, UpdateAddonComposer, UpdateConditionComposer, UpdateSelectorComposer, UpdateTriggerComposer, UpdateVariableComposer, WiredClickUserComposer } from '@nitrodevco/nitro-packets';
+import { ApplySnapshotComposer, GetGuildMembershipsComposer, ProgressTreasureHuntComposer, UpdateActionComposer, UpdateAddonComposer, UpdateConditionComposer, UpdateSelectorComposer, UpdateTriggerComposer, UpdateVariableComposer, WiredClickUserComposer, WiredContextMenuSelectComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
@@ -223,6 +223,12 @@ export const wiredStuffSelected = (send: Send, stuffId: number) => {
     pickWiredStuff(stuffId);
     wiredMenuFurniSelected(send, stuffId);
 };
+
+/**
+ * Build 140's `HabboUserDefinedRoomEvents.unk_7eb5fa`: an option of a wired menu chosen, over a user (by
+ * room index) or a furni (by `wiredFurniMenuId`).
+ */
+export const selectWiredContextMenuOption = (send: Send, isUser: boolean, objectId: number, optionId: number) => send(new WiredContextMenuSelectComposer({ isUser, objectId, optionId }));
 
 /** `HabboUserDefinedRoomEvents.userSelected` - a user was selected in the room, by room index. */
 export const wiredUserSelected = (send: Send, roomIndex: number) => {

@@ -49,6 +49,8 @@ type State = {
     avatarActionsCollapsed: boolean;
     /** `HabboMessenger.getOnlineIndicatorPreference` - `AccountPreferences.onlineIndicatorPreference`: who is told when this user comes online. */
     onlineIndicatorPreference: number;
+    /** `SessionDataManager.keyboardLayout` (build 140) - `AccountPreferences.keyboardLayout`: 0 qwerty, 1 azerty, 2 qwertz; which letter a wired window's movement keys name. */
+    keyboardLayout: number;
     /**
      * `DiscordSettingsController.preferences` - `DiscordPreferencesMessage`, asked for once at
      * start; `null` until it answers.
@@ -137,6 +139,7 @@ type Actions = {
     setRoomInvitesIgnored: (roomInvitesIgnored: boolean) => void;
     setAvatarActionsCollapsed: (avatarActionsCollapsed: boolean) => void;
     setOnlineIndicatorPreference: (onlineIndicatorPreference: number) => void;
+    setKeyboardLayout: (keyboardLayout: number) => void;
     setDiscordPreferences: (discordPreferences: DiscordPreferencesMessageType) => void;
     /** Flips one bit and hands back the whole word, so the caller can send it on. */
     setUiFlag: (flag: UiFlagEnum, on: boolean) => number;
@@ -179,6 +182,7 @@ const initialState: State = {
     roomInvitesIgnored: false,
     avatarActionsCollapsed: readAvatarActionsCollapsed(),
     onlineIndicatorPreference: 0,
+    keyboardLayout: 0,
     discordPreferences: null,
     uiFlags: 0,
     roomToolsCollapsed: true,
@@ -227,6 +231,7 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
         set({ avatarActionsCollapsed });
     },
     setOnlineIndicatorPreference: (onlineIndicatorPreference: number) => set({ onlineIndicatorPreference }),
+    setKeyboardLayout: (keyboardLayout: number) => set({ keyboardLayout }),
     setDiscordPreferences: (discordPreferences: DiscordPreferencesMessageType) => set({ discordPreferences }),
     setUiFlag: (flag: UiFlagEnum, on: boolean) => {
         const uiFlags = on ? (get().uiFlags | flag) : (get().uiFlags & ~flag);

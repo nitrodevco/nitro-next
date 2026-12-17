@@ -12,9 +12,11 @@ import { WiredText } from './WiredText';
 export interface WiredUsageWarningSectionProps {
     /** The warning - a literal or `${key}`. */
     text: string;
+    /** `WiredUIPreset.visible`. Default `true`. */
+    visible?: boolean;
 }
 
-export const WiredUsageWarningSection = ({ text }: WiredUsageWarningSectionProps) => {
+export const WiredUsageWarningSection = ({ text, visible }: WiredUsageWarningSectionProps) => {
     const style = useWiredStyle();
     const t = useTranslation();
 
@@ -22,6 +24,7 @@ export const WiredUsageWarningSection = ({ text }: WiredUsageWarningSectionProps
         <WiredSection
             title={t('wiredfurni.params.general_box_warning', 'general_box_warning')}
             collapsible
+            visible={visible}
         >
             <WiredText
                 text={text}

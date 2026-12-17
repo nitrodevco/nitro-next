@@ -11,6 +11,7 @@ import type { EtchingPosition, FlashTextStyleSheet } from '../font/flash-text';
 import { isDoubleClick } from '../utils/clickCount';
 import type { PivotPoint } from '../utils/flashBitmap';
 import type { SpriteFrame } from '../utils/spriteFrame';
+import type { TextStyleKey } from '../utils/textStyles';
 import type { Template, TemplateElement } from './templateData';
 import type { LayoutWindow, TemplateRect } from './templateLayout';
 import { noteTemplatePart, noteTemplatePrototype } from './templateParts';
@@ -129,6 +130,14 @@ export interface TemplateBinding {
      * kept at `0x10` (`VariableTypePicker.update` holds the picked target's button down).
      */
     pressed?: boolean;
+    /**
+     * A button's label as its code dresses it (`findChildByName("_BTN_TEXT")`'s `textStyle`, `textColor` -
+     * `0xRRGGBB` - and `visible`), over the button's own `text_style` and its skin's. `labelColor` is a
+     * frame's title's too (`IFrameWindow.title.textColor`).
+     */
+    labelStyle?: TextStyleKey;
+    labelColor?: number;
+    labelVisible?: boolean;
     /** A frame's `helpPage` as its code sets it, over the layout's `help_page` var: a page shows the help button. */
     helpPage?: string;
     /**
@@ -237,6 +246,8 @@ export interface TemplateBinding {
     etchingPosition?: EtchingPosition;
     /** An input's `ITextFieldWindow.italic`. */
     italic?: boolean;
+    /** A text's `ITextWindow.bold`, over its layout's. */
+    bold?: boolean;
     /** A text's `ITextWindow.underline`, over its layout's. */
     underline?: boolean;
     /**
@@ -655,6 +666,9 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.disableSection === b.disableSection
         && a.selected === b.selected
         && a.pressed === b.pressed
+        && a.labelStyle === b.labelStyle
+        && a.labelColor === b.labelColor
+        && a.labelVisible === b.labelVisible
         && a.helpPage === b.helpPage
         && sameHeaderButton(a.headerClose, b.headerClose)
         && sameHeaderButton(a.headerHelp, b.headerHelp)
@@ -666,6 +680,7 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.spacing === b.spacing
         && a.verticalSpacing === b.verticalSpacing
         && a.italic === b.italic
+        && a.bold === b.bold
         && a.underline === b.underline
         && a.crop === b.crop
         && a.restrict === b.restrict

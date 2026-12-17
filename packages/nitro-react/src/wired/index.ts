@@ -2,6 +2,7 @@
 export * from './common';
 export * from './elements';
 export * from './styles';
+export * from './ui';
 export * from './WiredElement';
 export * from './WiredInputSources';
 export * from './WiredTriggerable';

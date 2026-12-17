@@ -4,6 +4,7 @@ import { openClientLink, openClubCenter, openCreditsHabblet, rebootClient } from
 import { useWebSocketContext } from '#base/context/communication';
 import { useEarningsStore } from '#base/context/earnings';
 import { useHintActions } from '#base/context/hints';
+import { useCinematicControlled } from '#base/context/room';
 import { useWindowActions } from '#base/context/system';
 import { useOwnCredits, useUserStore } from '#base/context/user';
 import { useHintTarget } from '#base/hooks';
@@ -21,6 +22,9 @@ import { usePurseClubText } from './usePurseClubText';
  * starts the client again. The help button toggles the help window (`toggleWindowVisibility("HELP")`).
  * The credit count is the `credit_count` hint target.
  *
+ * While the cinematic camera has the room only the settings button stays, in the corner (build 140's
+ * `unk_748de5`: `purse_contents` hidden, and `cinematic_settings_button`, a copy of the button, shown).
+ *
  * Every other element - borders, icons, tooltips, the hover style - comes from the template.
  */
 export const PurseTemplateView = () => {
@@ -33,6 +37,25 @@ export const PurseTemplateView = () => {
     const [ settingsVisible, setSettingsVisible ] = useState(false);
     const creditCountHintTarget = useHintTarget('credit_count');
     const { hideMatchingHint } = useHintActions();
+    const cinematicControlled = useCinematicControlled();
+    const toggleSettings = () => setSettingsVisible(visible => !visible);
+    const settingsList = settingsVisible && <PurseSettingsList onClose={() => setSettingsVisible(false)} />;
+
+    if (cinematicControlled) {
+        return (
+            <>
+                {/* At the purse's right edge; the grid is not lifted meanwhile but keeps its margin of 3 (`ExtensionView`). */}
+                <Box layout={{ position: 'relative', width: 230, marginTop: 3, marginBottom: 2, marginLeft: -38, flexDirection: 'row', justifyContent: 'flex-end', flexShrink: 0 }}>
+                    <TemplateWindow
+                        id="habbo-toolbar-com/purse_xml"
+                        part="settings_button"
+                        bindings={{ '': { onPointerTap: toggleSettings } }}
+                    />
+                </Box>
+                {settingsList}
+            </>
+        );
+    }
 
     return (
         <>
@@ -62,7 +85,7 @@ export const PurseTemplateView = () => {
                         hc_join_button: { onPointerTap: () => openClubCenter(send) },
                         earnings_button: { onPointerTap: () => openClientLink(send, 'habboUI/open/vault') },
                         earnings_unseen_indicator: { visible: showingIndicator },
-                        settings_button: { onPointerTap: () => setSettingsVisible(visible => !visible) },
+                        settings_button: { onPointerTap: toggleSettings },
                         // `windowProcedure`'s `hideMatchingHint(name)`: a click on the count, which fills the button, takes the arrow off it.
                         credit_count_button: {
                             onPointerTap: () => {
@@ -79,7 +102,7 @@ export const PurseTemplateView = () => {
                     }}
                 />
             </Box>
-            {settingsVisible && <PurseSettingsList onClose={() => setSettingsVisible(false)} />}
+            {settingsList}
         </>
     );
 };

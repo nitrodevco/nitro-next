@@ -38,4 +38,11 @@ export const TriggerConfCodes = {
     INITIALIZATION: 28,
     RECEIVE_LINK_MESSAGE: 29,
     RECEIVE_LINK_DATAFRAME: 30,
+    // Build 140's codes: the elements of 31 to 33 and 35 are unnamed classes there, the names are the port's.
+    GROUP_MEMBERSHIP_CHANGE: 31,
+    WIRED_UI_CLOSED: 32,
+    WIRED_UI_INPUT: 33,
+    /** `§_-a2j§`, until then the class of `AVATAR_WALKS_ON_FURNI`. */
+    USER_SKIPS_CAMERA: 34,
+    CONTEXT_MENU_CLICKED: 35,
 } as const;

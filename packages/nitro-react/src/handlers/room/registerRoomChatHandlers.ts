@@ -26,7 +26,7 @@ export const registerRoomChatHandlers = ({ subscribe }: WebSocketConnection) => 
     const findUser = (webId: number, userType: RoomObjectUserType) => roomStore.getState().getUserByWebId(webId, userType);
 
     /** A `ChatMessage`, `ShoutMessage` or `WhisperMessage`, which carry the same fields. */
-    const addSpokenChat = ({ objectId, text, styleId, links, hideUsername, location, chatBubbleWidthOverride }: ChatMessageType, chatType: RoomChatTypeEnum) => {
+    const addSpokenChat = ({ objectId, text, styleId, links, hideUsername, location, chatBubbleWidthOverride, speechVisibilityColor }: ChatMessageType, chatType: RoomChatTypeEnum) => {
         const room = getRoom();
 
         if (!room) return;
@@ -34,7 +34,7 @@ export const registerRoomChatHandlers = ({ subscribe }: WebSocketConnection) => 
         // A chat at a tile with no speaker (index -1, the WIRED Link Speaker) moves no mouth.
         if (objectId >= 0) room.updateRoomObjectUserAction(objectId, RoomObjectVariableEnum.FigureTalk, text.split(' ').length);
 
-        insertRoomChat(objectId, text, chatType, styleId, links, 0, hideUsername, location, chatBubbleWidthOverride);
+        insertRoomChat(objectId, text, chatType, styleId, links, 0, hideUsername, location, chatBubbleWidthOverride, speechVisibilityColor);
     };
 
     return subscribeAll(subscribe, [

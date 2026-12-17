@@ -78,6 +78,11 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             helpPage={binding?.helpPage ?? flashString(element.vars.help_page)}
             onHelp={window?.onHelp}
             onPointerTap={window?.onPointerTap}
+            onPointerDown={window?.onPointerDown}
+            textColor={(binding?.labelColor !== undefined) ? toCssHexColor(binding.labelColor) : undefined}
+            headerChildren={window?.headerChildren}
+            // Its own blend, as the frame leaves this box for the desktop.
+            alpha={(window && !window.modal) ? ownAlpha : undefined}
             resizeDirection={resizeDirection}
             onResize={resizeDirection !== 'none' ? context.onFrameResize : undefined}
             layout={{ width: rect.width, height: rect.height, minWidth: horizontal.min, maxWidth: horizontal.max, minHeight: vertical.min, maxHeight: vertical.max }}

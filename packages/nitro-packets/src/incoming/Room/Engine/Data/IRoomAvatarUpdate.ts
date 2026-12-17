@@ -15,5 +15,7 @@ export interface IRoomAvatarUpdate {
     didMove: boolean;
     canStandUp: boolean;
     skipPositionUpdate: boolean;
+    /** Build 140: `IRoomAvatarUser.roomGroupStatus` as it is now; `null` when the server does not say. */
+    roomGroupStatus: number | null;
     actions: IRoomAvatarAction[];
 }

@@ -5,15 +5,10 @@
  * `tabbuttons/TabButtonConfigs` (the six tabs and what each lists). `WiredVariablePicker` in the
  * kit draws it.
  *
- * Two things are carried over as Flash has them, because a picker that lists differently from the
- * Flash client is a worse surprise than either:
- *
- * - A picker's filter does not hide anything. `NewVariablePicker._showFilteredVariables` is `true`
- *   and has no setter, so a variable the filter rejects is listed, greyed out and not selectable
- *   (`isVariableNodeDisabled` / `canSelectVariableNode`); the filter only decides what typed text
- *   and Enter may resolve to.
- * - `nodesFromVector` never gives an existing node a variable. With `a.b` listed before `a`, the
- *   node `a` is created as a group and stays one, so `a` can only be chosen by typing its name.
+ * A picker's filter does not hide anything. `NewVariablePicker._showFilteredVariables` is `true`
+ * and has no setter, so a variable the filter rejects is listed, greyed out and not selectable
+ * (`isVariableNodeDisabled` / `canSelectVariableNode`); the filter only decides what typed text
+ * and Enter may resolve to.
  */
 import { IWiredVariable, VariableType } from '@nitrodevco/nitro-packets';
 
@@ -136,7 +131,8 @@ const flattenVariableNode = (node: WiredVariableNode, rename: boolean = false): 
 /**
  * `TabButtonConfigs.nodesFromVector` - the top level rows of a list of variables, grouped by the
  * dot separated parts of their names. `flatten` is what the recent and search tabs pass: a row
- * that leads to one variable shows that variable's whole name instead of a sub menu.
+ * that leads to one variable shows that variable's whole name instead of a sub menu. A group made
+ * for a longer name (`a` for `a.b`) takes the variable of its own name when that follows (build 140).
  */
 export const buildVariableNodes = (variables: readonly IWiredVariable[], flatten: boolean = false): WiredVariableNode[] => {
     const root: WiredVariableNode = { name: '', variable: null, children: [] };
@@ -147,12 +143,15 @@ export const buildVariableNodes = (variables: readonly IWiredVariable[], flatten
         let parent = root;
 
         parts.forEach((part, index) => {
+            const isLeaf = index === (parts.length - 1);
             let node = parent.children.find(child => child.name === part);
 
             if (!node) {
-                node = { name: part, variable: (index === (parts.length - 1)) ? variable : null, children: [] };
+                node = { name: part, variable: isLeaf ? variable : null, children: [] };
 
                 parent.children.push(node);
+            } else if (isLeaf && (node.variable === null)) {
+                node.variable = variable;
             }
 
             parent = node;

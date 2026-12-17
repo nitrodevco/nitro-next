@@ -15,4 +15,6 @@ export interface IRoomAvatarUser {
      */
     collectibles: IAvatarCollectibles | null;
     badgesRank: number;
+    /** Build 140: the user in the room's own group - 0 none, 1 owner, 2 admin, 3 member. */
+    roomGroupStatus: number;
 }

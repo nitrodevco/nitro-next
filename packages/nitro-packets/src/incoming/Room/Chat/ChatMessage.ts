@@ -18,6 +18,8 @@ export type ChatMessageType = {
     hideUsername: boolean;
     /** Where the bubble appears instead of over the speaker, when the server says (`Point`). */
     location: { x: number; y: number } | null;
+    /** Build 140: the colour of the mark on a line that only some can hear; -1 for no mark. */
+    speechVisibilityColor: number;
 };
 
 /** Mirrors the Flash `RoomUserChatMessageParser`: user index, text, gesture, style, links, tracking id. */
@@ -34,13 +36,24 @@ export class ChatMessage implements IIncomingPacket<ChatMessageType> {
             chatBubbleWidthOverride: -1,
             hideUsername: false,
             location: null,
+            speechVisibilityColor: -1,
         };
 
         if (wrapper.bytesAvailable) packet.receiverRoomIndex = wrapper.readInt();
         if (wrapper.bytesAvailable) packet.chatBubbleWidthOverride = wrapper.readInt();
         // WIN63-202610121624 `ChatMessageParser.parse`: two more trailing fields, each only if bytes remain.
         if (wrapper.bytesAvailable) packet.hideUsername = wrapper.readBoolean();
-        if (wrapper.bytesAvailable) packet.location = { x: wrapper.readInt(), y: wrapper.readInt() };
+
+        if (wrapper.bytesAvailable) {
+            const x = wrapper.readInt();
+            const y = wrapper.readInt();
+            const hasColor = !!wrapper.bytesAvailable;
+
+            if (hasColor) packet.speechVisibilityColor = wrapper.readInt();
+
+            // With the colour behind it, (-1, -1) is there only to fill the place of a location.
+            if (!hasColor || (x !== -1) || (y !== -1)) packet.location = { x, y };
+        }
 
         return packet;
     }

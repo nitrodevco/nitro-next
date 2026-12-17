@@ -5,6 +5,7 @@ export * from './registerRoomBadgeDisplayHandlers';
 export * from './registerRoomBotHandlers';
 export * from './registerRoomBuildersClubHandlers';
 export * from './registerRoomChatHandlers';
+export * from './registerRoomCinematicHandlers';
 export * from './registerRoomConfigurationItemsHandlers';
 export * from './registerRoomCraftingHandlers';
 export * from './registerRoomCustomUserNotificationHandlers';

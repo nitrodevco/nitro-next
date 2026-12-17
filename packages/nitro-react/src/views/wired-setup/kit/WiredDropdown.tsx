@@ -19,7 +19,7 @@
 import { useState } from 'react';
 
 import { Box, Dropmenu, DropmenuOption } from '#base/theme';
-import { listedDropdownOptions, showsDropdownShowMore, WIRED_DROPDOWN_NO_SELECTION, WiredDropdownOption } from '#base/wired';
+import { listedDropdownOptions, showsDropdownShowMore, WiredDropdownOption } from '#base/wired';
 
 import { useWiredCaption } from './useWiredCaption';
 import { useWiredDisabled } from './useWiredDisabled';
@@ -60,7 +60,8 @@ export const WiredDropdown = ({ options, selected, onSelect, caption = '', showM
     // `§_-22j§` - the advanced options are listed.
     const [ expanded, setExpanded ] = useState(false);
 
-    const selectedOption = (selected === WIRED_DROPDOWN_NO_SELECTION) ? undefined : options.find(option => option.id === selected);
+    // An option may have the id -1 itself (build 140's "not configured"); `populate` then selects it.
+    const selectedOption = options.find(option => option.id === selected);
     const listed = listedDropdownOptions(options, selected, expanded);
 
     const menuOptions: DropmenuOption[] = listed.map(option => ({

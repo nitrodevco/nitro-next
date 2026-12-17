@@ -23,7 +23,7 @@ import { Box } from '../Box';
 import { FrameProps } from '../Frame';
 import { FrameOverride, FrameSize } from '../utils';
 import { localizeCaption } from './localizeCaption';
-import { isMarkupTemplateText, measureTemplateText } from './measureTemplateText';
+import { isMarkupTemplateText, measureTemplateText, withBoundBold } from './measureTemplateText';
 import { resolveTemplateNames, TemplateBindings, TemplateBindingStore, TemplateExpander, TemplateItemBindings, TemplateWindows } from './templateBindings';
 import { Template, TemplateElement, templateSkinKey } from './templateData';
 import { layoutTemplate, LayoutWindow, TEMPLATE_LISTS, TemplateArrange } from './templateLayout';
@@ -81,7 +81,7 @@ export interface TemplateViewProps {
     rootOverride?: FrameOverride;
 }
 
-export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<FrameProps, 'defaultPosition' | 'centered' | 'onPositionChange' | 'onClose' | 'resizeDirection' | 'rememberPosition' | 'themePosition' | 'rememberSize' | 'closeButtonVisible' | 'closeButtonVariant' | 'onHelp' | 'onPointerTap'> & {
+export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<FrameProps, 'defaultPosition' | 'centered' | 'onPositionChange' | 'onClose' | 'resizeDirection' | 'rememberPosition' | 'themePosition' | 'rememberSize' | 'closeButtonVisible' | 'closeButtonVariant' | 'onHelp' | 'onPointerTap' | 'onPointerDown' | 'headerChildren'> & {
     /**
      * The frame is a modal dialog's (`buildModalDialogFromXML`), drawn inside a `ModalDialog`: it stays
      * in the modal's layer, which centres it, rather than going onto the window desktop under the
@@ -181,7 +181,7 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
         captionOf: element => byElement.get(element)?.htmlText ?? localizeCaption(byElement.get(element)?.caption ?? element.caption, context.resolveText),
         builtCaptionOf: element => (byElement.get(element)?.setCaptionAfterBuild ? localizeCaption(element.caption, context.resolveText) : undefined),
         // A text whose code set its `htmlText` is sized as markup, as it is drawn, in its style sheet.
-        measure: (element, text, wrapWidth, fontSize) => measureTemplateText(element, text, wrapWidth, (byElement.get(element)?.htmlText !== undefined) || isMarkupTemplateText(element), byElement.get(element)?.styleSheet, fontSize),
+        measure: (element, text, wrapWidth, fontSize) => measureTemplateText(withBoundBold(element, byElement.get(element)?.bold), text, wrapWidth, (byElement.get(element)?.htmlText !== undefined) || isMarkupTemplateText(element), byElement.get(element)?.styleSheet, fontSize),
         visibleOf: element => shownBy.get(element) ?? byElement.get(element)?.visible ?? !element.hidden,
         // A clone made from another template - a catalogue widget's view - brings that template's skins.
         skinOf: (element) => {
@@ -194,7 +194,7 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
         spacingOf: element => byElement.get(element)?.spacing,
         verticalSpacingOf: element => byElement.get(element)?.verticalSpacing,
         setupOf: element => setups.get(element),
-        buttonLabelOf,
+        buttonLabelOf: element => buttonLabelOf(element, byElement.get(element)?.labelStyle),
         bitmapSizeOf,
         fitsToBitmapOf: element => !!byElement.get(element)?.fitToBitmap,
     }, (layoutWidth !== undefined || layoutHeight !== undefined) ? { width: layoutWidth ?? template.width, height: layoutHeight ?? template.height } : undefined, arrangeAll);

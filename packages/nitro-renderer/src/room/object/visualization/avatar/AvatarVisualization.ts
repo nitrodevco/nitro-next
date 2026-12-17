@@ -18,7 +18,7 @@ import {
     RoomObjectVariableEnum,
 } from '@nitrodevco/nitro-api';
 import { AdvancedMap, AvatarActionStateType, AvatarActionStateTypeUtilities, AvatarGenderType, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
-import { ColorMatrixFilter, Filter, Texture } from 'pixi.js';
+import { ColorMatrixFilter, Filter, Rectangle, Texture } from 'pixi.js';
 
 import { GetAssetManager } from '#renderer/assets';
 import { createFlashGlowFilter, GetTickerTime } from '#renderer/utils';
@@ -98,6 +98,9 @@ export class AvatarVisualization
     private _verticalOffset: number = 0;
     private _angle: number = -1;
     private _headAngle: number = -1;
+    /** Build 140's `obf_12U2` and `unk_30b7a9`: both angles before a habbicon's spin is added, for `figureBounds`. */
+    private _restAngle: number = 0;
+    private _restHeadAngle: number = 0;
     private _talk: boolean = false;
     private _expression: number = 0;
     private _sleep: boolean = false;
@@ -140,6 +143,10 @@ export class AvatarVisualization
     private _geometryUpdateCounter: number = -1;
 
     private _additions: Map<number, IAvatarAddition> = new Map();
+    /** Build 140's `unk_9bffdb`: each addition's own transparency, without WIRED Set Visibility's. */
+    private _additionAlphas: Map<number, number> = new Map();
+    /** Build 140's cached `figureBounds`, until the figure, its posture, its angles or the scale change. */
+    private _figureBounds: Rectangle | undefined = undefined;
 
     private _variableFxRoomData: IVariableFxVisualizationRoomData | undefined = undefined;
     private _variableFxReconciler: VariableFxStatusReconciler = new VariableFxStatusReconciler();
@@ -169,6 +176,7 @@ export class AvatarVisualization
         for (const addition of this._additions.values()) addition.dispose();
 
         this._additions.clear();
+        this._additionAlphas.clear();
         this._variableFxRoomData = undefined;
         this._shadow = undefined;
 
@@ -276,7 +284,12 @@ export class AvatarVisualization
 
                 for (const addition of this._additions.values()) {
                     const sprite = this.getSprite(index++);
-                    if (sprite) addition.update(sprite, scale);
+
+                    if (!sprite) continue;
+
+                    this.restoreAdditionAlpha(addition, sprite);
+                    addition.update(sprite, scale);
+                    this.applyAdditionAlpha(addition, sprite);
                 }
             }
 
@@ -290,7 +303,14 @@ export class AvatarVisualization
 
             for (const addition of this._additions.values()) {
                 const sprite = this.getSprite(index++);
-                if (sprite && addition.animate(sprite)) this.updateSpriteCounter++;
+
+                if (!sprite) continue;
+
+                this.restoreAdditionAlpha(addition, sprite);
+
+                if (addition.animate(sprite)) this.updateSpriteCounter++;
+
+                this.applyAdditionAlpha(addition, sprite);
             }
 
             if (this.removeEmptyStackedAdditions()) this.updateSpriteCounter++;
@@ -490,6 +510,22 @@ export class AvatarVisualization
             this.updateWiredHighlightSprites();
             this.updateSpriteCounter++;
         }
+    }
+
+    /** The addition sees its sprite with the transparency it left it with, so a hidden avatar's does not fade a little more each frame. */
+    private restoreAdditionAlpha(addition: IAvatarAddition, sprite: IRoomObjectSprite): void {
+        const alpha = this._additionAlphas.get(addition.id) ?? 255;
+
+        if (sprite.alpha !== alpha) sprite.alpha = alpha;
+    }
+
+    /** Build 140's `skipMouseHandling(addition, sprite)`: WIRED Set Visibility on a user fades its bubbles as well. */
+    private applyAdditionAlpha(addition: IAvatarAddition, sprite: IRoomObjectSprite): void {
+        this._additionAlphas.set(addition.id, sprite.alpha);
+
+        const alpha = Math.trunc(sprite.alpha * this._wiredAlpha);
+
+        if (sprite.alpha !== alpha) sprite.alpha = alpha;
     }
 
     /** Flash `updateWiredHighlight`: whether the published type, quantized strength or colour changed. */
@@ -712,9 +748,9 @@ export class AvatarVisualization
         return AvatarVisualization.VARIABLE_HOLDER_FILTERS;
     }
 
-    private createAvatarImage(scale: RoomGeometryScaleType, effectId: number): IAvatarImage | undefined {
+    private createAvatarImage(scale: RoomGeometryScaleType, effectId: number, forBounds: boolean = false): IAvatarImage | undefined {
         let cachedImage: IAvatarImage | undefined;
-        let imageName = 'avatarImage' + scale.toString();
+        let imageName = forBounds ? `figureBounds-${this._gender}-${scale}` : ('avatarImage' + scale.toString());
 
         if (!effectId) {
             cachedImage = this._cachedAvatars.getValue(imageName);
@@ -773,6 +809,13 @@ export class AvatarVisualization
         headDirection = (headDirection % 360 + 360) % 360;
 
         if ((this._posture === AvatarActionStateType.Sit && this._canStandUp) || this._posture === AvatarActionStateType.SnowwarDieBack || this._posture === AvatarActionStateType.SnowwarDieFront) headDirection -= headDirection % 90 - 45;
+
+        // The bounds are the figure's at rest: a habbicon's spin does not turn them.
+        if (direction !== this._restAngle || headDirection !== this._restHeadAngle) {
+            this._restAngle = direction;
+            this._restHeadAngle = headDirection;
+            this._figureBounds = undefined;
+        }
 
         if (this._habbiconSpinOffset !== 0) {
             direction = AvatarVisualization.normalizeDirectionAngle(direction + this._habbiconSpinOffset);
@@ -865,6 +908,7 @@ export class AvatarVisualization
 
         if (posture !== this._posture) {
             this._posture = posture;
+            this._figureBounds = undefined;
 
             needsUpdate = true;
         }
@@ -873,6 +917,7 @@ export class AvatarVisualization
 
         if (postureParameter !== this._postureParameter) {
             this._postureParameter = postureParameter;
+            this._figureBounds = undefined;
 
             needsUpdate = true;
         }
@@ -1105,6 +1150,7 @@ export class AvatarVisualization
 
         if (gender !== this._gender) {
             this._gender = gender;
+            this._figureBounds = undefined;
 
             needsUpdate = true;
         }
@@ -1174,6 +1220,8 @@ export class AvatarVisualization
     }
 
     private updateScale(scale: RoomGeometryScaleType): void {
+        if (scale !== this._scale) this._figureBounds = undefined;
+
         if (scale < RoomGeometryScaleType.AvatarSizeNormal) this._blink = false;
 
         if (this._posture === AvatarActionStateType.Sit || this._posture === AvatarActionStateType.Lay) {
@@ -1278,6 +1326,7 @@ export class AvatarVisualization
         this._cachedAvatarEffects.reset();
 
         this._avatarImage = undefined;
+        this._figureBounds = undefined;
 
         const sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
 
@@ -1297,6 +1346,7 @@ export class AvatarVisualization
         if (existing) return existing;
 
         this._additions.set(addition.id, addition);
+        this._additionAlphas.set(addition.id, 255);
 
         return addition;
     }
@@ -1307,6 +1357,7 @@ export class AvatarVisualization
         if (!addition) return;
 
         this._additions.delete(addition.id);
+        this._additionAlphas.delete(addition.id);
 
         addition.dispose();
     }
@@ -1388,6 +1439,56 @@ export class AvatarVisualization
 
             sprite.visible = false;
         }
+    }
+
+    /**
+     * Build 140's `figureBounds`: where the figure itself draws around the object's screen location - as
+     * it stands, sits or lies, without its effect, its bubbles or its shadow. Empty before the avatar
+     * was drawn. The parts are measured where Flash looked at the pixels they draw.
+     */
+    public get figureBounds(): Rectangle {
+        if (this._figureBounds) return this._figureBounds.clone();
+
+        if (!this._avatarImage) return new Rectangle();
+
+        const scale = this._scale;
+        const image = this.createAvatarImage(scale, 0, true);
+
+        if (!image) return new Rectangle();
+
+        image.setDirectionAngle(AvatarSetType.Full, AvatarVisualization.normalizeDirectionAngle(this._restAngle - 112.5));
+        image.initActionAppends();
+        image.appendAction(AvatarActionStateType.Posture, this._posture, this._postureParameter);
+        image.endActionAppends();
+
+        if ((this._restHeadAngle !== this._restAngle) && (this._posture !== AvatarActionStateType.Lay)) image.setDirectionAngle(AvatarSetType.Head, AvatarVisualization.normalizeDirectionAngle(this._restHeadAngle - 112.5));
+
+        const bounds = image.getDrawnBounds(AvatarSetType.Full);
+        const size = image.getCanvasSize();
+
+        if (!bounds || !size) return new Rectangle();
+
+        let canvasOffsets = image.getCanvasOffsets();
+
+        if (!canvasOffsets || canvasOffsets.length < 3) canvasOffsets = AvatarVisualization.DEFAULT_CANVAS_OFFSETS;
+
+        bounds.x += Math.trunc(canvasOffsets[0] - (size.width / 2));
+        bounds.y += Math.trunc(-size.height + (scale / 4) + canvasOffsets[1] + this._postureOffset);
+
+        if (this._posture === AvatarActionStateType.SnowwarDieBack || this._posture === AvatarActionStateType.SnowwarDieFront) bounds.y += Math.trunc(20 * scale / 32);
+
+        this._figureBounds = bounds;
+
+        return bounds.clone();
+    }
+
+    /** Build 140's `unk_678ea6`: `figureBounds` moved by what the avatar's effect lifts or lowers it on average. */
+    public get figureBoundsWithEffect(): Rectangle {
+        const bounds = this.figureBounds;
+
+        if (this._effect > 0 && this._avatarImage) bounds.y += this._avatarImage.getEffectOffsetY(!this._canStandUp);
+
+        return bounds;
     }
 
     public get direction(): number {

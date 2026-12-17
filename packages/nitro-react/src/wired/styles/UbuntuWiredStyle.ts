@@ -52,7 +52,7 @@ export const UBUNTU_WIRED_STYLE: WiredStyle = {
     verticalSplitterColor: '#b5b5b5',
     surroundingBorderStyleId: 0,
     yellowTextColor: '#84872a',
-    softTextColor: '#333333',
+    softTextColor: '#666666',
     redTextColor: '#f53235',
     warningTextColor: '#b45f06',
 

@@ -115,10 +115,17 @@ export type WiredSetupSlice = State & Actions;
 const rememberEdit = (elementMemory: Record<string, WiredElementMemory>, entry: WiredElementEntry, form: unknown): Record<string, WiredElementMemory> =>
     mergeWiredElementMemory(elementMemory, entry.definition, entry.definition.rememberOnEdit?.(form));
 
+/** The edited triggerable with what the element writes into it for the form it now holds (`adjustTriggerable`). */
+const adjustTriggerable = (entry: WiredElementEntry, form: unknown, triggerable: WiredTriggerable): WiredTriggerable => {
+    const patch = entry.definition.adjustTriggerable?.(form, triggerable);
+
+    return patch ? { ...triggerable, ...patch } : triggerable;
+};
+
 export const createWiredSetupSlice: StateCreator<WiredSetupSlice & WiredElementMemorySlice, [], [], WiredSetupSlice> = set => ({
     ...WiredSetupSliceInitialState,
     openSetup: session => set(x => ({
-        setup: { ...session, editId: x.setupEditCount + 1 },
+        setup: { ...session, triggerable: adjustTriggerable(session.entry, session.form, session.triggerable), editId: x.setupEditCount + 1 },
         setupEditCount: x.setupEditCount + 1,
         elementMemory: rememberEdit(x.elementMemory, session.entry, session.form),
     })),
@@ -128,6 +135,8 @@ export const createWiredSetupSlice: StateCreator<WiredSetupSlice & WiredElementM
 
         const setup = { ...x.setup, ...patch };
 
+        if ('form' in patch) setup.triggerable = adjustTriggerable(setup.entry, setup.form, setup.triggerable);
+
         return { setup, elementMemory: ('form' in patch) ? rememberEdit(x.elementMemory, setup.entry, setup.form) : x.elementMemory };
     }),
     patchSetupTriggerable: patch => set(x => (x.setup ? { setup: { ...x.setup, triggerable: { ...x.setup.triggerable, ...patch } } } : x)),
@@ -136,7 +145,7 @@ export const createWiredSetupSlice: StateCreator<WiredSetupSlice & WiredElementM
 
         const form = (typeof update === 'function') ? update(x.setup.form) : { ...(x.setup.form as object), ...update };
 
-        return { setup: { ...x.setup, form }, elementMemory: rememberEdit(x.elementMemory, x.setup.entry, form) };
+        return { setup: { ...x.setup, form, triggerable: adjustTriggerable(x.setup.entry, form, x.setup.triggerable) }, elementMemory: rememberEdit(x.elementMemory, x.setup.entry, form) };
     }),
     setUpdateMode: updateMode => set({ updateMode }),
     setPendingVariablesListener: pendingVariablesListener => set({ pendingVariablesListener }),

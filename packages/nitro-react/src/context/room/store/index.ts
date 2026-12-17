@@ -3,6 +3,7 @@ export * from './RoomBotsSlice';
 export * from './RoomCameraSlice';
 export * from './RoomChatSlice';
 export * from './RoomChooserSlice';
+export * from './RoomCinematicSlice';
 export * from './RoomCustomUserNotificationSlice';
 export * from './RoomDoorbellSlice';
 export * from './RoomFloorPlanSlice';

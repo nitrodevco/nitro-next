@@ -131,11 +131,17 @@ export class MovingObjectLogic extends ObjectLogicBase implements IRoomObjectEve
     public override processUpdateMessage(message: IRoomObjectUpdateMessage): void {
         if (!message) return;
 
-        super.processUpdateMessage(message);
-
         const moveMessage = message instanceof ObjectMoveUpdateMessage ? message : undefined;
 
-        if (moveMessage?.skipPositionUpdate) return;
+        // Build 140: an update that keeps the position turns the object and nothing else. Run through
+        // the base first, it set the object onto its tile for a frame in the middle of the move.
+        if (moveMessage?.skipPositionUpdate) {
+            if (message.direction) this.object?.setDirection(message.direction);
+
+            return;
+        }
+
+        super.processUpdateMessage(message);
 
         if (message.location) this._location.assign(message.location);
 

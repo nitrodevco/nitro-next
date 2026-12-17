@@ -4,3 +4,4 @@ export * from './RoomObjectMenuFriendNames';
 export * from './RoomObjectMenuNameBubble';
 export * from './RoomObjectMenuPet';
 export * from './RoomObjectMenuWidget';
+export * from './RoomObjectMenuWired';

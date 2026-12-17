@@ -23,6 +23,7 @@ import { FurnitureVisualization } from '../object';
  * - the wired box being edited: a translucent cyan tint.
  * - variable holders: nearly the same tint with a cyan inner glow - the furni twin of
  *   `AvatarVisualization`'s `figure_highlight_variable_holder` look.
+ * - the furni chosen in the furni chooser (build 140): lightened.
  *
  * Pixi's colour matrix takes its offsets in 0-1 where Flash's are 0-255. The glows are Flash's own
  * (`createFlashGlowFilter`, Flash's constructor arguments as they are).
@@ -34,6 +35,7 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
     private static DUAL_PICKING_1_FILTER: Filter[] | undefined = undefined;
     private static DUAL_PICKING_2_FILTER: Filter[] | undefined = undefined;
     private static VARIABLE_HOLDER_FILTER: Filter[] | undefined = undefined;
+    private static CHOSEN_FILTER: Filter[] | undefined = undefined;
 
     constructor(private _room: IRoom) { }
 
@@ -113,6 +115,19 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
         }
 
         for (const object of this._room.getRoomObjectsForCategory(RoomObjectCategoryEnum.Unit)) RoomObjectHighLighter.removeVariableHolderFromUser(object);
+    }
+
+    /**
+     * Build 140's `FurniChooserWidget.unk_3431e0`. It marks an avatar's sprites too, when one is chosen
+     * in the area menu, which the avatar's next drawing takes off again; here only what keeps a filter
+     * is marked - a furni, or a pet.
+     */
+    public highlightChosenObject(objectId: number, category: RoomObjectCategoryEnum): void {
+        RoomObjectHighLighter.addFiltersToFurni(this._room.getRoomObject(objectId, category), RoomObjectHighLighter.getChosenFilter());
+    }
+
+    public unhighlightChosenObject(objectId: number, category: RoomObjectCategoryEnum): void {
+        RoomObjectHighLighter.removeFiltersFromFurni(this._room.getRoomObject(objectId, category), RoomObjectHighLighter.getChosenFilter());
     }
 
     private static removeVariableHolderFromUser(object: IRoomObject | undefined): void {
@@ -215,6 +230,12 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
         if (!RoomObjectHighLighter.DUAL_PICKING_2_FILTER) RoomObjectHighLighter.DUAL_PICKING_2_FILTER = [ RoomObjectHighLighter.createColorMatrixFilter([ 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1.15, 0, 40 / 255, 0, 0, 0, 1, 0 ]) ];
 
         return RoomObjectHighLighter.DUAL_PICKING_2_FILTER;
+    }
+
+    private static getChosenFilter(): Filter[] {
+        if (!RoomObjectHighLighter.CHOSEN_FILTER) RoomObjectHighLighter.CHOSEN_FILTER = [ RoomObjectHighLighter.createColorMatrixFilter([ 0.92, 0, 0, 0, 80 / 255, 0, 0.92, 0, 0, 80 / 255, 0, 0, 0.92, 0, 80 / 255, 0, 0, 0, 0.92, 0 ]) ];
+
+        return RoomObjectHighLighter.CHOSEN_FILTER;
     }
 
     private static getVariableHolderFilter(): Filter[] {

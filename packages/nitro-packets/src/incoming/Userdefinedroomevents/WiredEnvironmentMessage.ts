@@ -6,6 +6,13 @@ export type WiredEnvironmentMessageType = {
     hasClickUserWired: boolean;
     /** The achievements that can be earned in this room; empty when the server does not send the list. */
     enabledAchievements: string[];
+    /**
+     * Build 140: the inputs of wired windows some trigger here waits for (`confirmation.primary`,
+     * `cutscene.<id>.<choice>`); the client settles any other by itself.
+     */
+    wiredUiInputs: string[];
+    /** Build 140: warn the user that windows in this room are the room owner's, not the hotel's. */
+    showSafetyWarning: boolean;
 };
 
 /** Flash parser `userdefinedroomevents._-qv`, handled by `WiredEnvironment`. The achievement list was added later and is read only `if (bytesAvailable)`. */
@@ -13,7 +20,9 @@ export class WiredEnvironmentMessage implements IIncomingPacket<WiredEnvironment
     public parse(wrapper: IMessageDataWrapper): WiredEnvironmentMessageType {
         const hasClickUserWired = wrapper.readBoolean();
         const enabledAchievements = wrapper.bytesAvailable ? ParseStrings(wrapper) : [];
+        const wiredUiInputs = wrapper.bytesAvailable ? ParseStrings(wrapper) : [];
+        const showSafetyWarning = wrapper.bytesAvailable ? wrapper.readBoolean() : false;
 
-        return { hasClickUserWired, enabledAchievements };
+        return { hasClickUserWired, enabledAchievements, wiredUiInputs, showSafetyWarning };
     }
 }

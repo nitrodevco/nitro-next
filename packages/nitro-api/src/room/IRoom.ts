@@ -1,9 +1,10 @@
-import { Container, ImageLike, PointData, Rectangle } from 'pixi.js';
+import { Container, ImageLike, PointData, Rectangle, Texture } from 'pixi.js';
 
 import { IEventDispatcher, INitroEvent } from '../events';
 import { IPetCustomPart } from '../session';
 import { IVector3D } from '../utils';
 import { FurnitureUsagePolicyEnum, RoomGeometryScaleType, RoomThicknessType } from './enum';
+import { IGetImageListener } from './IGetImageListener';
 import { IRoomEventHandler } from './IRoomEventHandler';
 import { IRoomGeometry } from './IRoomGeometry';
 import { IRoomObjectManager } from './IRoomObjectManager';
@@ -171,6 +172,8 @@ export interface IRoom {
     removeRoomObjectWall(objectId: number): void;
     removeRoomObjectUser(objectId: number): void;
     getRoomObjectScreenLocation(objectId: number, category: RoomObjectCategoryEnum): PointData | undefined;
+    /** `getRoomObjectImage` as a texture, the caller's to destroy. */
+    getRoomObjectTexture(objectId: number, category: RoomObjectCategoryEnum, direction: IVector3D, scale: RoomGeometryScaleType, listener?: IGetImageListener): Promise<Texture | undefined>;
     getRoomObjectImage(objectId: number, category: RoomObjectCategoryEnum, direction: IVector3D, scale: RoomGeometryScaleType): Promise<ImageLike | undefined>;
     getRoomObjectPetImage(typeId: number, paletteId: number, color: number, direction: IVector3D, scale: RoomGeometryScaleType, headOnly?: boolean, customParts?: IPetCustomPart[], posture?: string): Promise<ImageLike | undefined>;
     setRoomOverlayIconSprite(id: number, category: RoomObjectCategoryEnum, realRoomObject: boolean, extra?: string, posture?: string): Promise<void>;
@@ -200,6 +203,16 @@ export interface IRoom {
     setClickSettings(key: string, clickThroughUsers: boolean, clickThroughFurni: boolean): void;
     /** Flash `RoomEngine.setMoveBlocked`: a tile click does not walk while the area selection is dragging. */
     setMoveBlocked(flag: boolean): void;
+    /**
+     * Build 140's `RoomEngine.unk_dffc59`: the wired cinematic camera takes the room's camera (or gives
+     * it back), with what the user may still do meanwhile - walk, zoom, click users and click furni.
+     * Every change is announced with `RoomEngineEvent.CINEMATIC_CAMERA_CONTROL`.
+     */
+    setCinematicControl(controlled: boolean, walkingAllowed?: boolean, zoomAllowed?: boolean, usersAllowed?: boolean, furniAllowed?: boolean): void;
+    /** Whether the cinematic camera has the room's camera: it neither follows nor is dragged. */
+    readonly isCinematicCameraControlled: boolean;
+    /** Whether the user may zoom: always, but for a cinematic camera that does not allow it. */
+    readonly isManualZoomAllowed: boolean;
     getGeometry(): IRoomGeometry | undefined;
     getRoomObjectRoom(): IRoomObjectController | undefined;
     getRoomObjectCursor(): IRoomObjectController | undefined;

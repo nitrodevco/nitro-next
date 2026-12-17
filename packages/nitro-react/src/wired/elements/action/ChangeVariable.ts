@@ -50,8 +50,10 @@ export interface ChangeVariableActionForm {
     reference: WiredValueOrVariableState;
 }
 
-/** `§_-d2J§.requiresOperand`. */
-export const changeVariableRequiresOperand = (form: ChangeVariableActionForm): boolean => !OPERATORS_WITHOUT_OPERAND.includes(form.operator);
+/** `§_-d2J§.requiresOperand` - static since build 140, for the cinematic speech's variable change. */
+export const changeVariableOperatorRequiresOperand = (operator: number): boolean => !OPERATORS_WITHOUT_OPERAND.includes(operator);
+
+export const changeVariableRequiresOperand = (form: ChangeVariableActionForm): boolean => changeVariableOperatorRequiresOperand(form.operator);
 
 export const changeVariableAction: WiredElementDefinition<ChangeVariableActionForm> = {
     holder: 'action',

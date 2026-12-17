@@ -1,4 +1,4 @@
-import { AvatarActionStateType, AvatarBodyPartType, AvatarFigurePartType, IAddDataContainer, IAnimation, IAnimationLayerData, IAssetAnimation, IAssetAnimationFrame, IAssetAnimationFramePart, IAvatarDataContainer, IDirectionDataContainer, ISpriteDataContainer } from '@nitrodevco/nitro-api';
+import { AvatarActionStateType, AvatarBodyPartType, AvatarFigurePartType, IActiveActionData, IAddDataContainer, IAnimation, IAnimationLayerData, IAssetAnimation, IAssetAnimationFrame, IAssetAnimationFramePart, IAvatarDataContainer, IDirectionDataContainer, ISpriteDataContainer } from '@nitrodevco/nitro-api';
 
 import { AvatarStructure } from '../AvatarStructure';
 import { AddDataContainer } from './AddDataContainer';
@@ -9,6 +9,8 @@ import { SpriteDataContainer } from './SpriteDataContainer';
 
 /** Port of Flash `Animation`. */
 export class Animation implements IAnimation {
+    /** The sprite that stands for the avatar itself in an effect's animation. */
+    private static readonly AVATAR_SPRITE_ID: string = 'avatar';
     private static readonly EMPTY_ARRAY: unknown[] = [] as const;
 
     private _id: string;
@@ -22,6 +24,9 @@ export class Animation implements IAnimation {
     private _overrideFrames: Map<string, AvatarAnimationLayerData[][]> = new Map();
     private _overriddenActions: Map<AvatarActionStateType, string> | undefined = undefined;
     private _resetOnToggle: boolean;
+    /** The head's average `dy` by override name (`''` for the animation's own frames), worked out on first use. */
+    private _averageHeadOffsetY: Map<string, number> | undefined = undefined;
+    private _averageAvatarOffsetY: number = 0;
 
     constructor(structure: AvatarStructure, data: IAssetAnimation) {
         this._id = data.name;
@@ -107,6 +112,36 @@ export class Animation implements IAnimation {
         }
 
         return undefined;
+    }
+
+    /** Build 140's `unk_e767e2`: an effect's frames move the head, its `avatar` sprite the whole avatar. */
+    public getAverageOffsetY(headAction: IActiveActionData | undefined, direction: number, includeAvatarSprite: boolean): number {
+        const avatarSprite = this._spriteData?.find(sprite => sprite.id === Animation.AVATAR_SPRITE_ID);
+
+        if (!this._averageHeadOffsetY) {
+            this._averageHeadOffsetY = new Map([ [ '', Animation.averageOffsetY(this._frames, AvatarAnimationLayerData.BODYPART, AvatarBodyPartType.Head) ] ]);
+
+            for (const [ name, frames ] of this._overrideFrames) this._averageHeadOffsetY.set(name, Animation.averageOffsetY(frames, AvatarAnimationLayerData.BODYPART, AvatarBodyPartType.Head));
+
+            if (avatarSprite) this._averageAvatarOffsetY = Animation.averageOffsetY(this._frames, AvatarAnimationLayerData.FX, avatarSprite.id);
+        }
+
+        let offsetY = (headAction?.type === AvatarActionStateType.Effect) ? (this._averageHeadOffsetY.get(headAction.overridingAction ?? '') ?? 0) : 0;
+
+        if (includeAvatarSprite && avatarSprite) offsetY += this._averageAvatarOffsetY + avatarSprite.getDirectionOffsetY(direction);
+
+        return offsetY;
+    }
+
+    /** `unk_5c4009`: the mean over the frames of one layer's `dy`, 0 for a frame without it. */
+    private static averageOffsetY(frames: AvatarAnimationLayerData[][], type: string, id: string): number {
+        if (!frames.length) return 0;
+
+        let total = 0;
+
+        for (const layers of frames) total += layers.find(layer => (layer.type === type) && (layer.id === id))?.dy ?? 0;
+
+        return total / frames.length;
     }
 
     public getAddData(id: AvatarFigurePartType | string): IAddDataContainer | undefined {

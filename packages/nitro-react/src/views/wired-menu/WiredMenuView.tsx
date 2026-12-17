@@ -21,11 +21,10 @@ import { useEffect } from 'react';
 
 import { initializeWiredMenu, pollWiredMenuTab, selectWiredMenuTab, setWiredMenuViewing, startViewingWiredMenuTab, stopViewingWiredMenuTab } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { useConfigValue, useTranslation, useWindowActions } from '#base/context/system';
+import { useTranslation, useWindowActions } from '#base/context/system';
 import { useWiredStore, WIRED_INSPECTION_STATE_AWAITING_VARIABLES, WIRED_INSPECTION_STATE_FETCHING, WIRED_MENU_TAB_CHESTS, WIRED_MENU_TAB_INSPECTION, WIRED_MENU_TAB_MONITOR, WIRED_MENU_TAB_OVERVIEW, WIRED_MENU_TAB_SETTINGS, WIRED_MENU_TABS } from '#base/context/wired';
 import { useWiredMenuLinkRequest } from '#base/hooks';
 import { Region, TemplateWindow, TemplateWindows } from '#base/theme';
-import { openWebPage } from '#base/utils';
 
 import { WiredMenuChestsTab } from './WiredMenuChestsTab';
 import { WiredMenuInspectionTab } from './WiredMenuInspectionTab';
@@ -75,7 +74,6 @@ export const WiredMenuView = () => {
     const { send } = useWebSocketContext();
     const { hideWindow } = useWindowActions();
     const activeTab = useWiredStore(x => x.menuActiveTab);
-    const discordLink = useConfigValue<string>('wired.discord.link') ?? '';
     const loading = useWiredMenuTabLoading(activeTab);
 
     useEffect(() => {
@@ -112,9 +110,6 @@ export const WiredMenuView = () => {
                 ])),
                 ...Object.fromEntries(WIRED_MENU_TABS.map(tab => [ `${tab.id}_container`, { visible: false } ])),
                 header_title: { caption: t(`wiredmenu.${activeTab}.title`, activeTab) },
-                discord_region: {
-                    onPointerTap: () => openWebPage(discordLink),
-                },
                 loading_view: { visible: false },
                 body_container: {
                     children: (

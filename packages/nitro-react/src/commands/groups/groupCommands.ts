@@ -17,6 +17,8 @@ import {
     DeactivateGuildComposer,
     DeselectFavouriteHabboGroupComposer,
     EventLogComposer,
+    GetExtendedProfileByNameComposer,
+    GetGuildCreationInfoComposer,
     GetGuildEditInfoComposer,
     GetGuildEditorDataComposer,
     GetGuildMembersComposer,
@@ -26,6 +28,7 @@ import {
     IMemberData,
     isGuildMemberAdmin,
     isGuildMemberBlocked,
+    isGuildMemberInvited,
     isGuildMemberMember,
     isGuildMemberOwner,
     JoinHabboGroupComposer,
@@ -49,12 +52,11 @@ import {
     GROUP_MANAGEMENT_VIEW_SETTINGS,
     GROUP_MAX_DESCRIPTION_LENGTH,
     GROUP_MAX_NAME_LENGTH,
-    GROUP_MEMBER_REQUEST_PAGE_RATELIMIT,
     groupStore,
     limitGroupManagementStep,
-    limitGroupMemberPage,
 } from '#base/context/groups';
 import { navigatorStore } from '#base/context/navigator';
+import { notificationStore } from '#base/context/notifications';
 import { configBoolean, systemStore, translate as t } from '#base/context/system';
 import { ClientGates, hasClientGate, userStore } from '#base/context/user';
 
@@ -62,6 +64,7 @@ import { openClubCenter } from '../catalog/catalogClubCommands';
 import { refreshGuildSelector } from '../catalog/catalogGuildCommands';
 import { goToRoom, performNavigatorSearch } from '../navigator/navigatorCommands';
 import { openClientLink } from '../system/clientLinkCommands';
+import { cancelGroupInvitation } from './groupsOverviewCommands';
 
 /** `GROUPS_TRACKING_CATEGORY` - every group action logs against the same category. */
 const GROUPS_TRACKING_CATEGORY = 'HabboGroups';
@@ -109,8 +112,8 @@ export const goToGroupBaseRoom = (send: Send, groupId: number, roomId: number) =
 };
 
 /**
- * `GroupDetailsCtrl.onShowGroups` -> `performGuildBaseSearch`, which the transitional navigator
- * turns into the new navigator's `performSearch("groups")`.
+ * `ExtendedProfileWindowCtrl`'s link to the groups' rooms -> `performGuildBaseSearch`, which the
+ * transitional navigator turns into the new navigator's `performSearch("groups")`.
  */
 export const showGroupBases = (send: Send) => {
     const { setFilterType, setSearchFilter } = navigatorStore.getState();
@@ -119,6 +122,21 @@ export const showGroupBases = (send: Send) => {
     setSearchFilter('');
 
     performNavigatorSearch(send, 'groups');
+};
+
+/** The details window's owner line: that user's profile, asked for by the name the group gives. */
+export const openGroupOwnerProfile = (send: Send, ownerName: string) => send(new GetExtendedProfileByNameComposer({ userName: ownerName }));
+
+/** Build 140's `UnknownComponent_d092c5.createGroup`: the groups window's create button. Without the club it leads there. */
+export const createGroupFromOverview = (send: Send) => {
+    if (!hasGroupVip()) {
+        openClientLink(send, 'habboUI/open/hccenter');
+        notificationStore.getState().addNotification('${groups.create.hc_required}', 'info');
+
+        return;
+    }
+
+    send(new GetGuildCreationInfoComposer({}));
 };
 
 /** `GroupDetailsCtrl.onBuyFurni` -> `openCatalog(CATALOG_PAGE_GROUP_FURNITURE)`. */
@@ -171,7 +189,14 @@ export const confirmGroupMemberKick = (send: Send, userId: number, furniCount: n
     showConfirm(
         t(titleKey),
         t(messageKey, '', replacements),
-        () => send(new KickMemberComposer({ guildId: pendingKick.guildId, userId: pendingKick.userId, blocked: pendingKick.blocked })),
+        () => {
+            send(new KickMemberComposer({ guildId: pendingKick.guildId, userId: pendingKick.userId, blocked: pendingKick.blocked }));
+
+            const { infoGroupId, closeGroupInfo } = groupStore.getState();
+
+            // `onKickConfirmationClose`: a group just left is not shown on.
+            if (isSelf && (infoGroupId === pendingKick.guildId)) closeGroupInfo();
+        },
         { onClose: () => setGroupPendingKick(undefined) },
     );
 };
@@ -197,49 +222,6 @@ export const toggleGroupMembers = (send: Send, groupId: number, searchType: numb
 };
 
 /**
- * `GuildMembersWindowCtrl.doSearch`: a page of the current group, with the filter box and type as
- * they stand. A second request inside `REQUEST_PAGE_RATELIMIT` is dropped, so holding the page
- * buttons down does not put one packet on the wire per press.
- */
-export const searchGroupMembers = (send: Send, pageIndex: number, searchText?: string, searchType?: number) => {
-    const { members, filterText, lastSearchAt, setGroupMembersSearching, setGroupMembersLastSearch } = groupStore.getState();
-
-    if (!members) return;
-
-    const now = Date.now();
-
-    if (lastSearchAt > (now - GROUP_MEMBER_REQUEST_PAGE_RATELIMIT)) return;
-
-    setGroupMembersLastSearch(now);
-    setGroupMembersSearching(true);
-
-    send(new GetGuildMembersComposer({
-        groupId: members.groupId,
-        pageIndex,
-        searchText: searchText ?? filterText,
-        searchType: searchType ?? members.searchType,
-    }));
-};
-
-/** `onGuildMemberMgmtFailed` / `onGuildMembershipRejected` / `onMembershipRequested`: the open page again. */
-export const reloadGroupMembers = (send: Send, groupId: number) => {
-    const { members } = groupStore.getState();
-
-    if (!members || (members.groupId !== groupId)) return;
-
-    searchGroupMembers(send, members.pageIndex);
-};
-
-/** `onPreviousPage` / `onNextPage`, and the page number input, all of which clamp to the page count. */
-export const stepGroupMemberPage = (send: Send, pageIndex: number) => {
-    const { members } = groupStore.getState();
-
-    if (!members) return;
-
-    searchGroupMembers(send, limitGroupMemberPage(members, pageIndex));
-};
-
-/**
  * `GuildMembersWindowCtrl.onActionLinkClick`: the one link every row carries, whose meaning is the
  * member's own type. An owner's row has no action.
  */
@@ -256,13 +238,14 @@ export const applyGroupMemberAction = (send: Send, member: IMemberData) => {
     else send(new ApproveMembershipRequestComposer({ groupId, userId: member.userId }));
 };
 
-/** `GuildMembersWindowCtrl.onRemoveMouseClick`: a member is kicked, a pending request is turned down. */
+/** `GuildMembersWindowCtrl.onRemoveMouseClick`: a member is kicked, an invitation taken back, a pending request turned down. */
 export const removeGroupMember = (send: Send, member: IMemberData) => {
     const { members } = groupStore.getState();
 
     if (!members || isGuildMemberOwner(member)) return;
 
     if (isGuildMemberMember(member)) requestGroupMemberKick(send, members.groupId, member.userId);
+    else if (isGuildMemberInvited(member)) cancelGroupInvitation(send, members.groupId, member.invitationId);
     else send(new RejectMembershipRequestComposer({ groupId: members.groupId, userId: member.userId }));
 };
 

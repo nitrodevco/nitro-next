@@ -15,7 +15,7 @@ export interface FurnitureLabelViewProps {
     bubbleColor: number;
     /** Opened by a click on the furni, or always open (`_isOpen || _alwaysOpen`): drawn at full blend. */
     shown: boolean;
-    /** Takes the pointer and the caret (`_isOpen || _alwaysOpen && canModify`). */
+    /** Takes the pointer and the caret (`_isOpen || _alwaysOpen && canModify`); since build 140 so does an always open one whose text scrolls. */
     interactive: boolean;
     /** Typing changes the text (`interactive && canModify`); the placeholder shows only then, on an empty label. */
     editable: boolean;
@@ -69,7 +69,7 @@ export const FurnitureLabelView = ({ text, bubbleColor, shown, interactive, edit
 
     const bindings: TemplateBindings = {
         label: { color: (0xff000000 | bubbleColor) >>> 0, alpha: shown ? 1 : PREVIEW_BLEND },
-        input: { caption: text, wordWrap: !!size?.wraps, onChange: (value) => { if (editable) onChange(value); }, onBlur, disabled: !interactive },
+        input: { caption: text, wordWrap: !!size?.wraps, onChange: (value) => { if (editable) onChange(value); }, onBlur, disabled: !interactive && !(shown && size?.scrolls) },
         placeholder: { visible: shown && editable && (text.length === 0) },
         scrollbar: { visible: !!size?.scrolls },
     };

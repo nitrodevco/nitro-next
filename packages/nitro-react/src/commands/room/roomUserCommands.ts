@@ -97,6 +97,9 @@ export const replenishRespect = (send: Send, translate: (key: string, fallback?:
 
 export const whisperUser = (name: string) => roomStore.getState().setChatInputContent('whisper', name);
 
+/** Moves the typing to the chat field, as it is. */
+export const focusChatInput = () => roomStore.getState().setChatInputContent('focus', '');
+
 export const ignoreUser = (send: Send, webId: number) => send(new IgnoreUserComposer({ userId: webId }));
 
 export const unignoreUser = (send: Send, webId: number) => send(new UnignoreUserComposer({ userId: webId }));

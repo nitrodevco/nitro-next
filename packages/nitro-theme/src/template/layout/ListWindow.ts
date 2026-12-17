@@ -12,22 +12,24 @@ interface ListOptions {
     spacing?: number;
     scaleToFit?: boolean;
     /**
-     * The axis `resize_on_item_update` reflects the container's change on: the list's own as the
-     * `ItemListController` constructor sets it - which `ItemGridController` only makes horizontal after.
+     * An `ItemGridController`, whose `resize_on_item_update` is its container's param flag to reflect a
+     * change of height, as the `ItemListController` constructor sets it before the grid is horizontal.
      */
-    reflectHorizontal?: boolean;
+    reflectsHeight?: boolean;
 }
 
 /**
  * `ItemListController`: its items in an inner `_CONTAINER`, one after another along the list with
- * `spacing` between, only the visible ones placed; with `resize_on_item_update` the container's
- * change of length is reflected to the list.
+ * `spacing` between, only the visible ones placed; with `resize_on_item_update` the list takes the
+ * container's length whenever it changes (build 140; its change was reflected before, which a list
+ * kept at its `height_min` added to the minimum).
  */
 export class ListWindow extends LayoutWindow {
     public readonly container: LayoutWindow;
     protected readonly _horizontal: boolean;
     protected _spacing: number;
     private readonly _autoArrange: boolean;
+    private readonly _resizeOnItemUpdate: boolean;
     private _scaleToFit: boolean;
     private _length = 0;
     private _breadth = 0;
@@ -45,8 +47,10 @@ export class ListWindow extends LayoutWindow {
         this._autoArrange = vars.auto_arrange_items === undefined ? true : flashBool(vars.auto_arrange_items);
         this._scaleToFit = options.scaleToFit ?? flashBool(vars.scale_to_fit_items);
 
-        const reflectHorizontal = options.reflectHorizontal ?? this._horizontal;
-        const reflect = flashBool(vars.resize_on_item_update) ? (reflectHorizontal ? P.reflectH : P.reflectV) : 0;
+        const resizes = flashBool(vars.resize_on_item_update);
+        const reflect = (resizes && options.reflectsHeight) ? P.reflectV : 0;
+
+        this._resizeOnItemUpdate = resizes && !options.reflectsHeight;
 
         this.container = new ListContainer(this, { x: 0, y: 0, width: this.width, height: this.height }, (P.parentGraphics | reflect) >>> 0);
     }
@@ -80,6 +84,10 @@ export class ListWindow extends LayoutWindow {
     /** `ItemListController.get spacing`. */
     public override getSpacing(): number {
         return this._spacing;
+    }
+
+    public override get listItems(): readonly LayoutWindow[] {
+        return this.container.children;
     }
 
     /** `ItemListController.arrangeListItems`. */
@@ -144,6 +152,11 @@ export class ListWindow extends LayoutWindow {
 
     /** The container's events, heard before its own handling (`containerEventHandler`). */
     public containerEvent(type: WindowEventType): void {
+        if (type === 'RESIZED' && this._resizeOnItemUpdate) {
+            if (this._horizontal) this.setWidth(this.container.width);
+            else this.setHeight(this.container.height);
+        }
+
         if (type === 'CHILD_REMOVED' || type === 'CHILD_RELOCATED' || (type === 'CHILD_RESIZED' && !this._resizing)) this.arrange();
     }
 

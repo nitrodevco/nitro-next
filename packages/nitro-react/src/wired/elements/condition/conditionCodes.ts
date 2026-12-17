@@ -52,4 +52,11 @@ export const ConditionCodes = {
     USER_LEVEL: 44,
     CHEST_HAS_ITEMS: 45,
     CHEST_HAS_ITEM_TYPES: 46,
+    // Build 140's codes: the elements of 47 to 52 are unnamed classes there, the names are the port's.
+    WIRED_UI_IS_OPEN: 47,
+    CINEMATIC_CAMERA_CONTROLLED: 48,
+    HAS_USER_EFFECT: 49,
+    NOT_WIRED_UI_IS_OPEN: 50,
+    NOT_CINEMATIC_CAMERA_CONTROLLED: 51,
+    NOT_HAS_USER_EFFECT: 52,
 } as const;

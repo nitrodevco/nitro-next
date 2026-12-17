@@ -6,7 +6,8 @@ import { StateCreator } from 'zustand';
 
 import type { ChatBubbleData } from '#base/chat';
 
-export type RoomChatInputMode = 'whisper' | 'shout';
+/** `focus` only moves the typing to the field and leaves its text alone (the wired keyboard's T). */
+export type RoomChatInputMode = 'whisper' | 'shout' | 'focus';
 
 /** The Flash `RoomWidgetUpdateChatInputContentEvent`: something (the avatar menu's "whisper") wants text put into the chat input. */
 export interface RoomChatInputContent {

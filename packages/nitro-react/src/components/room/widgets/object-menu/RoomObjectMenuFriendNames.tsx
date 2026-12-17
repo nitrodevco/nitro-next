@@ -7,16 +7,18 @@
  * friend's relationship icon, up for `DEFAULT_FADE_DELAY_MS` before it fades. It is shown once for
  * each time they come in: somebody befriended while both are in the room gets none, as Flash only
  * asks when the unit is added. It goes when the friend leaves (`onRoomObjectRemoved`) and when their
- * menu opens (`updateUserView`).
+ * menu opens (`updateUserView`). One whom the room's wired made wholly transparent has none (build 140's
+ * `openBotSkillConfigurationView2`), and loses the one they have.
  *
  * `showGamePlayerName`, the same view over a game's players, is the SnowWar game's to call, which is
  * not ported; in Habbo's JavaScript client `RoomDesktop.showGamePlayerName` does nothing.
  */
-import { IRoomUserData, RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
+import { IRoomUserData, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum, RoomRenderedEvent } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
 
 import { useRoomStore } from '#base/context/room';
 import { useUserStore } from '#base/context/user';
+import { useRoomEventSnapshot } from '#base/hooks';
 import { InfoBubbleNameView } from '#base/views/room-widgets/object-menu/InfoBubbleNameView';
 import { RELATIONSHIP_ICONS } from '#base/views/room-widgets/object-menu/useAvatarMenu';
 
@@ -26,6 +28,9 @@ import { RoomObjectMenuBubble } from './RoomObjectMenuBubble';
 const FRIEND_NAME_COLOR = 0xFF9DBF5A;
 /** `UserNameView.DEFAULT_FADE_DELAY_MS`. */
 const FRIEND_NAME_FADE_DELAY_MS = 8000;
+/** The wired transparency, in percent, of a unit nobody sees. */
+const INVISIBLE_TRANSPARENCY = 100;
+const ROOM_RENDERED = [ RoomRenderedEvent.ROOM_RENDERED ];
 
 type RoomObjectMenuFriendNamesProps = {
     /** The other user whose menu is being set up (`AvatarMenuView`): their tag is taken down. */
@@ -33,14 +38,14 @@ type RoomObjectMenuFriendNamesProps = {
 };
 
 /** The tags after this render's units: the same object while nothing changed. */
-const reconcileTags = (tagged: Record<number, boolean>, users: Record<number, IRoomUserData>, friends: Record<number, unknown>, menuObjectId: number | undefined) => {
+const reconcileTags = (tagged: Record<number, boolean>, users: Record<number, IRoomUserData>, friends: Record<number, unknown>, menuObjectId: number | undefined, invisibleIds: ReadonlySet<string>) => {
     const next = { ...tagged };
     let changed = false;
 
     for (const user of Object.values(users)) {
         if (user.objectId in tagged) continue;
 
-        next[user.objectId] = (user.userType === RoomObjectUserType.User) && !!friends[user.webID];
+        next[user.objectId] = (user.userType === RoomObjectUserType.User) && !!friends[user.webID] && !invisibleIds.has(String(user.objectId));
         changed = true;
     }
 
@@ -50,7 +55,7 @@ const reconcileTags = (tagged: Record<number, boolean>, users: Record<number, IR
         if (!users[objectId]) {
             delete next[objectId];
             changed = true;
-        } else if (tagged[objectId] && (objectId === menuObjectId)) {
+        } else if (tagged[objectId] && ((objectId === menuObjectId) || invisibleIds.has(key))) {
             next[objectId] = false;
             changed = true;
         }
@@ -65,8 +70,13 @@ export const RoomObjectMenuFriendNames = ({ menuObjectId = undefined }: RoomObje
     // Every unit seen so far, by room object id: whether it still wears its tag.
     const [ tagged, setTagged ] = useState<Record<number, boolean>>({});
 
+    const invisibleIds = useRoomEventSnapshot(ROOM_RENDERED, room => Object.values(users)
+        .filter(user => friends[user.webID] && (Number(room?.getRoomObject(user.objectId, RoomObjectCategoryEnum.Unit)?.model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredTransparency)) >= INVISIBLE_TRANSPARENCY))
+        .map(user => user.objectId)
+        .join(','));
+
     // Adjusted while rendering: a unit new to the room is asked about once, one gone is forgotten.
-    const next = reconcileTags(tagged, users, friends, menuObjectId);
+    const next = reconcileTags(tagged, users, friends, menuObjectId, new Set(invisibleIds.split(',')));
 
     if (next !== tagged) setTagged(next);
 

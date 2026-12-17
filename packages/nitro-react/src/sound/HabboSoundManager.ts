@@ -15,6 +15,7 @@ import { TraxSampleManager } from './music/TraxSampleManager';
 import { decodeSound, isSoundContextRunning } from './soundContext';
 import { TraxData } from './trax/TraxData';
 import { TraxSequencer } from './trax/TraxSequencer';
+import { WiredSamplePlayer } from './wired/WiredSamplePlayer';
 
 /** The bundle `build-asset-bundles.ts` packs `public/assets/sounds` into. */
 const SOUND_BUNDLE = 'sounds';
@@ -48,8 +49,9 @@ const SOUND_ASSETS: Record<string, string> = {
 
 /**
  * The client's sound - Flash's `HabboSoundManagerFlash10`, played through Web Audio
- * (`soundContext.ts`). It owns the three volumes, the client's own sounds (`playSound`, and
+ * (`soundContext.ts`). It owns the four volumes, the client's own sounds (`playSound`, and
  * `playSoundAtPitch` for the cuckoo clock), the furni sound blocks (`FurniSamplePlaybackManager`),
+ * the samples wired plays (`WiredSamplePlayer`),
  * the trax samples (`TraxSampleManager`) and the music (`HabboMusicController`), and loads one trax
  * song's samples at a time, queueing the rest (`loadTraxSong`, `loadNextSong`).
  *
@@ -82,6 +84,7 @@ export class HabboSoundManager {
 
     public readonly musicController: HabboMusicController;
     public readonly furniSamplePlaybackManager: FurniSamplePlaybackManager;
+    public readonly wiredSamplePlayer = new WiredSamplePlayer();
     private readonly _traxSampleManager: TraxSampleManager;
 
     constructor() {
@@ -127,13 +130,14 @@ export class HabboSoundManager {
     }
 
     /** `updateVolumeSetting`: every volume 0..1, applied to what is playing. */
-    public updateVolumeSetting(genericVolume: number, furniVolume: number, traxVolume: number): void {
+    public updateVolumeSetting(genericVolume: number, furniVolume: number, traxVolume: number, wiredVolume: number): void {
         this._genericVolume = genericVolume;
         this._furniVolume = furniVolume;
         this._traxVolume = traxVolume;
 
         this.musicController.updateVolume(traxVolume);
         this.furniSamplePlaybackManager.updateVolume(furniVolume);
+        this.wiredSamplePlayer.updateVolume(wiredVolume);
     }
 
     /** `playSound`: one of the client's own sounds at the generic volume, `loops` times over. */

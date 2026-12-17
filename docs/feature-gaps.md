@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
-JavaScript client build 137: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 140: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -18,7 +18,7 @@ Check each source again after a revision bump or a feature port:
 
 - **Packet coverage.** `node tools/packet-coverage.mjs` lists, by feature area, the incoming
   messages nothing in the client listens to and the outgoing composers nothing sends: on
-  2026-12-17, 73 of 615 incoming and 89 of 605 outgoing. A packet counts as used when its class
+  2026-12-17, 73 of 630 incoming and 89 of 620 outgoing. A packet counts as used when its class
   name appears in the client's source, so a registered listener that does nothing still counts. One
   the manifest names and the port has no class for is not counted at all.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
@@ -128,9 +128,14 @@ whose composers Turbo has no header ids for. See [client build 136](client-build
 
 Build 137's changes that apply to a page are followed: a jukebox and sound machines playing beside
 each other, the right-click menu of text fields, and the build's small fixes. Its changes to the
-marketplace's emerald offers and the old navigator are not, as neither is ported. The habbicon
-reward's one-line price is drawn once build 137's templates are served. See
+marketplace's emerald offers and the old navigator are not, as neither is ported. See
 [client build 137](client-build-137.md).
+
+## Client build 140
+
+Build 140's changes are followed: the groups window and invitations, the windows, context menu
+options, camera and sounds of wired, and its new boxes. What it has compiled out or never sends is
+not. See [client build 140](client-build-140.md).
 
 ## Views not yet drawn from their Flash template
 

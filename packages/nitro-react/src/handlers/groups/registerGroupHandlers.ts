@@ -34,7 +34,7 @@ import {
     RoomEntryInfoMessage,
 } from '@nitrodevco/nitro-packets';
 
-import { confirmGroupMemberKick, forwardToRoom, reloadGroupMembers, requestGroupDetails, requestGuildEditorData } from '#base/commands';
+import { confirmGroupMemberKick, forwardToRoom, onGroupMembers, reloadGroupMembers, reloadGroupMembersOfAnyType, requestGroupDetails, requestGuildEditorData } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { groupStore } from '#base/context/groups';
 import { navigatorStore } from '#base/context/navigator';
@@ -53,7 +53,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         setGroupDetails,
         forgetGroup,
         closeGroupInfo,
-        setGroupMembers,
+        setGroupInfoJoinSent,
         updateGroupMember,
         openGroupCreation,
         openGroupEdit,
@@ -98,6 +98,9 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         }),
 
         on(HabboGroupJoinFailedMessage, (data) => {
+            // Build 140's `DetailsWindowCtrl.onJoinFailed`: the button may be pressed again.
+            setGroupInfoJoinSent(false);
+
             if (Number(data.reason) === JOIN_FAIL_CLUB_REQUIRED) setHcRequiredFor('join');
             else failureAlert('group.joinfail.title', `group.joinfail.${data.reason}`);
         }),
@@ -145,7 +148,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
             addGroupManagementRoom(data.roomId, data.name);
         }),
 
-        on(GuildMembersMessage, data => setGroupMembers(data.data)),
+        on(GuildMembersMessage, data => onGroupMembers(send, data.data)),
 
         on(GuildMembershipUpdatedMessage, (data) => {
             updateGroupMember(data.guildId, data.member);
@@ -157,7 +160,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
 
         on(GuildMemberMgmtFailedMessage, (data) => {
             failureAlert('group.membermgmt.fail.title', `group.membermgmt.fail.${data.reason}`);
-            reloadGroupMembers(send, data.guildId);
+            reloadGroupMembersOfAnyType(send, data.guildId);
         }),
 
         // The answer to the count asked for before a kick: the confirmation names it, and its OK sends the kick.

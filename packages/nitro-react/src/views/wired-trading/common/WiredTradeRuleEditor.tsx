@@ -37,8 +37,9 @@ const CELL_SPACING = 6;
  * the region's `brightness_and_shadow_under` dynamic style. Only the rule's "x" carries an
  * `etching_color` in the template (`etched`); the node's has none.
  */
-const CloseButton = ({ onPress, etched = false, layout }: { onPress: () => void; etched?: boolean; layout: { left?: number; right?: number; top: number } }) => (
+export const WiredTradeRuleCloseButton = ({ onPress, etched = false, tooltip, layout }: { onPress: () => void; etched?: boolean; tooltip?: string; layout: { left?: number; right?: number; top: number } }) => (
     <Region
+        tooltip={tooltip}
         dynamicStyle="brightness_and_shadow_under"
         cursor="pointer"
         onPointerTap={(event) => {
@@ -129,7 +130,7 @@ const NodeCell = ({ node, closable, onPress, onClose }: NodeCellProps) => {
                     </Box>
                 )}
                 {closable && hovered && onClose && (
-                    <CloseButton
+                    <WiredTradeRuleCloseButton
                         onPress={onClose}
                         layout={{ left: 27, top: 0 }}
                     />
@@ -202,7 +203,7 @@ export const WiredTradeRuleEditor = ({ title, nodes, overview = false, onAddNode
                 </Box>
             </Border>
             {!overview && hovered && onRemove && (
-                <CloseButton
+                <WiredTradeRuleCloseButton
                     onPress={onRemove}
                     etched
                     layout={{ right: 4, top: 3 }}

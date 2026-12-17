@@ -1,7 +1,7 @@
 /**
- * `GroupDetailsCtrl`: a group's details, `group`, as the clone its holder adds to its own container
- * (`attachWindow`) - the details window's `group_cont` (`DetailsWindowCtrl`) and the extended
- * profile's (`ExtendedProfileWindowCtrl`). `onGroupDetails`:
+ * `GroupDetailsCtrl`: a group's details, `group`, as the clone the extended profile
+ * (`ExtendedProfileWindowCtrl`) adds to its `group_cont` (`attachWindow`); the details window has its
+ * own since build 140 (`GroupInfoView`). `onGroupDetails`:
  *
  * - the name after the decorate icon when members may decorate, in its place when not; the type's
  *   icon (`grouptype_region_<type>`, of which there are three: a type 3 or 4 shows none);
@@ -13,12 +13,14 @@
  * - the pending members link when there are any, and under it - each 16 lower when the one above
  *   shows - manage for the owner of a guild and delete (`group.deletion.enabled`, and the owner or a
  *   moderator on anyone's group);
- * - the owner, admin or member icon of a guild; the forum link for a group with a forum.
+ * - inviting friends for a guild's owner and admins; the forum link for a group with a forum, under
+ *   it or in its place;
+ * - the owner, admin or member icon of a guild.
  */
 import { GUILD_MEMBER_SEARCH_MEMBERS, GUILD_MEMBER_SEARCH_PENDING, IHabboGroupDetails, isGuildJoiningAllowed, isGuildLeaveAllowed, isGuildMembershipRequestAllowed } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
 
-import { canDeleteAnyGroup, deleteGroup, goToGroupBaseRoom, joinGroup, leaveGroup, openGroupForum, openGroupFurniCatalog, openGroupManagement, showGroupBases, toggleGroupMembers } from '#base/commands';
+import { canDeleteAnyGroup, deleteGroup, goToGroupBaseRoom, joinGroup, leaveGroup, openGroupForum, openGroupFurniCatalog, openGroupInviteFriends, openGroupManagement, toggleGroupMembers } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';
 import { useConfigBoolean, useGroupBadgeImageUrl, useTranslation } from '#base/context/system';
@@ -26,6 +28,10 @@ import { findTemplateChild, measureTemplateText, TemplateElement, TemplateItem, 
 
 /** `GroupDetailsCtrl`'s step down the link column, from `pending_members_region`. */
 const LINK_ROW_HEIGHT = 16;
+
+/** Where the forum link stands under the link to invite friends, and without it. */
+const FORUM_LINK_Y = 155;
+const FORUM_LINK_Y_WITHOUT_INVITE = 137;
 
 /** `HabboGroupDetailsData.status`: a member, and one whose request waits. */
 const STATUS_MEMBER = 1;
@@ -61,6 +67,7 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
 
     const status = Number(details.status);
     const showPending = details.pendingMemberCount > 0;
+    const showInvite = details.isGuild && (details.isOwner || details.isAdmin);
     const showManage = details.isOwner && details.isGuild;
     // `onDeleteGuild`'s gate: `group.deletion.enabled`, and the owner or a moderator on anyone's group.
     const showDelete = details.isGuild && groupDeletionEnabled && (details.isOwner || canDeleteAnyGroup());
@@ -81,6 +88,8 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
         if (decorate && name) name.setX(details.membersCanDecorate ? (decorate.x + decorate.width) : decorate.x);
 
         if (description) description.setHeight(description.textHeight + 5);
+
+        find('show_forum_link_region')?.setY(showInvite ? FORUM_LINK_Y : FORUM_LINK_Y_WITHOUT_INVITE);
 
         if (pending && manage) manage.setY(showPending ? (pending.y + LINK_ROW_HEIGHT) : pending.y);
 
@@ -104,7 +113,7 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
             group_room_link_region: { visible: details.roomId > -1, onPointerTap: () => goToGroupBaseRoom(send, groupId, details.roomId) },
             group_room_link: { caption: t('group.linktobase', '', { room_name: details.roomName }) },
             buy_furni_link_region: { onPointerTap: openGroupFurniCatalog },
-            show_groups_link_region: { onPointerTap: () => showGroupBases(send) },
+            invite_friends_link_region: { visible: showInvite, onPointerTap: () => openGroupInviteFriends(groupId, details.groupName) },
             group_logo: { asset: details.badgeCode ? groupBadgeUrl(details.badgeCode) : undefined },
             join_button: {
                 visible: isGuildJoiningAllowed(details),

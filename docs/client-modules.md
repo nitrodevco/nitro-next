@@ -171,7 +171,7 @@ the first published module.
 Links a module's own toolbar or settings view can open (`links.open`), the actions the stock
 widgets use: `room/zoom` (one-click zoom of the current room, while `zoom.enabled`), `room/like`
 (rate the current room, when it may be rated), `settings/sound/save`,
-`settings/sound/preview/<ui>/<furni>/<trax>` (each 0..1), `settings/ignore-room-invites/<0|1>`,
+`settings/sound/preview/<ui>/<furni>/<trax>[/<wired>]` (each 0..1), `settings/ignore-room-invites/<0|1>`,
 `settings/disable-camera-follow/<0|1>`.
 
 Every `register`/`add`/`handle` returns a function that removes that one thing; the client removes

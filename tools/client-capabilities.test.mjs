@@ -274,18 +274,18 @@ await test('the users of a server that was told nothing: a real user ends on the
     const avatars = plain(new UsersMessage().parse(wrapper).avatars);
 
     assert.equal(wrapper.left(), 0);
-    assert.deepEqual(avatars[0], { ...alice, collectibles: null });
+    assert.deepEqual(avatars[0], { ...alice, collectibles: null, roomGroupStatus: 0 });
     assert.deepEqual([ avatars[1].name, avatars[1].ownerName, avatars[1].petPosture ], [ 'Rex', 'Alice', 'std' ]);
 });
 
-await test('the users for a client that announced avatar_collectibles: a string, the collectibles, the badges rank, an int', () => {
+await test('the users for a client that announced avatar_collectibles: a string, the collectibles, the badges rank, the standing in the room\'s group', () => {
     setClientCapabilities([ 'avatar_collectibles' ]);
 
     const wrapper = wrapperOf(users(collectibles));
     const avatars = plain(new UsersMessage().parse(wrapper).avatars);
 
     assert.equal(wrapper.left(), 0);
-    assert.deepEqual(avatars[0], { ...alice, collectibles });
+    assert.deepEqual(avatars[0], { ...alice, collectibles, roomGroupStatus: 77 });
     assert.deepEqual([ avatars[1].name, avatars[1].ownerName, avatars[1].petPosture ], [ 'Rex', 'Alice', 'std' ]);
 
     setClientCapabilities([]);

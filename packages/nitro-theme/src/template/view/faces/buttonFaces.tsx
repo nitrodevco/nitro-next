@@ -8,6 +8,7 @@ import { CloseButton } from '../../../CloseButton';
 import { ContainerButton } from '../../../ContainerButton';
 import { IconButton } from '../../../IconButton';
 import { TabButton } from '../../../TabButton';
+import { toCssHexColor } from '../../../utils';
 import { knownTemplateTextStyle } from '../../measureTemplateText';
 import { TemplateElement } from '../../templateData';
 import { BUTTON_FILL, FILL } from '../templateRects';
@@ -20,7 +21,8 @@ const buttonTextStyleOf = (element: TemplateElement) => knownTemplateTextStyle(e
 const buttonFace: TemplateFace = ({ element, context, binding, variant, tintColor, text }) => (
     <Button
         variant={variant}
-        textStyle={buttonTextStyleOf(element)}
+        textStyle={binding?.labelStyle ?? buttonTextStyleOf(element)}
+        textColor={(binding?.labelColor !== undefined) ? toCssHexColor(binding.labelColor) : undefined}
         tintColor={tintColor}
         tooltip={tooltipOf(element, context, binding)}
         tooltipDelay={binding?.tooltipDelay}
@@ -29,7 +31,7 @@ const buttonFace: TemplateFace = ({ element, context, binding, variant, tintColo
         onPointerTap={binding?.onPointerTap}
         layout={BUTTON_FILL}
     >
-        {text}
+        {(binding?.labelVisible === false) ? undefined : text}
     </Button>
 );
 

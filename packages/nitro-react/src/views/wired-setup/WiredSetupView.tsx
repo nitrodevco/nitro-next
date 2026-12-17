@@ -55,7 +55,6 @@ import { WiredActionDelaySection } from './kit/WiredActionDelaySection';
 import { WiredCheckboxGroup } from './kit/WiredCheckboxGroup';
 import { WiredFooter } from './kit/WiredFooter';
 import { WiredFrameList } from './kit/WiredFrameList';
-import { WiredFrameListItem } from './kit/WiredFrameListItem';
 import { WiredClaimedInputSource, WiredInputSourceClaimReactContext, WiredInputSourceClaims } from './kit/wiredKitContexts';
 import { WiredSection } from './kit/WiredSection';
 import { WiredSpacer } from './kit/WiredSpacer';
@@ -221,8 +220,6 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         </Box>
     );
 
-    const advancedShown = (definition.advancedAlwaysVisible ?? false) || advancedExpanded;
-
     // The elements between the header and the footer, each a `WiredFrameListItem` placing itself in the frame's list.
     const elements = (
         <>
@@ -263,24 +260,19 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
                 />
             )}
             {hasWiredAdvancedSettings(triggerable) && (
-                // `AdvancedSettingsWrapperPreset.blendingBackgroundColor`: the advanced background while it is shown.
-                <WiredFrameListItem blendColor={advancedShown ? style.advancedBackgroundColor : style.backgroundColor}>
-                    {() => (
-                        <WiredSetupAdvancedSettings
-                            style={style}
-                            edit={edit}
-                            ctx={ctx}
-                            expanded={advancedExpanded}
-                            activeFurniPicks={activeFurniPicks}
-                            onToggleExpanded={() => patchSetup({ advancedExpanded: !advancedExpanded })}
-                            onSelectQuantifier={quantifierCode => patchSetupTriggerable({ quantifierCode })}
-                            onStepInputSource={stepWiredInputSource}
-                            onSelectMergedSourceType={setWiredMergedSourceType}
-                            onSelectFurniPicks={picks => patchSetup({ activeFurniPicks: picks })}
-                            claimedMergedIds={claimedMergedIds}
-                        />
-                    )}
-                </WiredFrameListItem>
+                <WiredSetupAdvancedSettings
+                    style={style}
+                    edit={edit}
+                    ctx={ctx}
+                    expanded={advancedExpanded}
+                    activeFurniPicks={activeFurniPicks}
+                    onToggleExpanded={() => patchSetup({ advancedExpanded: !advancedExpanded })}
+                    onSelectQuantifier={quantifierCode => patchSetupTriggerable({ quantifierCode })}
+                    onStepInputSource={stepWiredInputSource}
+                    onSelectMergedSourceType={setWiredMergedSourceType}
+                    onSelectFurniPicks={picks => patchSetup({ activeFurniPicks: picks })}
+                    claimedMergedIds={claimedMergedIds}
+                />
             )}
         </>
     );

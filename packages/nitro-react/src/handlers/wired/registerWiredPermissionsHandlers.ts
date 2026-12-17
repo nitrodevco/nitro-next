@@ -24,7 +24,6 @@ export const registerWiredPermissionsHandlers = ({ send, subscribe }: WebSocketC
             setWiredPreferences({
                 wiredMenuButton: data.wiredMenuButton,
                 wiredInspectButton: data.wiredInspectButton,
-                wiredWhisperDisabled: data.wiredWhisperDisabled,
                 showAllNotifications: data.showAllNotifications,
             });
 

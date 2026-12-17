@@ -263,6 +263,15 @@ await test('a horizontal item list places its items along x', () => {
     assert.equal(rects.get(b).x, 24);
 });
 
+await test('a resize_on_item_update list at its height_min grows only past it (build 140)', () => {
+    const text = element('text', [ 0, 0, 100, 4 ], { vars: { auto_size: 'left', word_wrap: true } });
+    const list = element('itemlist_vertical', [ 0, 0, 100, 66 ], { vars: { resize_on_item_update: true }, limits: [ null, null, 66, null ], children: [ element('container', [ 0, 0, 100, 30 ]), text ] });
+    const heightWith = height => layoutTemplate([ list ], input({ width: 100, height })).get(list).height;
+
+    assert.equal(heightWith(20), 66);
+    assert.equal(heightWith(50), 80);
+});
+
 await test('hiding an item re-arranges the list, and resize_on_item_update shrinks it', () => {
     const a = element('container', [ 0, 0, 50, 19 ], { name: 'a' });
     const b = element('container', [ 0, 0, 50, 19 ], { name: 'b' });

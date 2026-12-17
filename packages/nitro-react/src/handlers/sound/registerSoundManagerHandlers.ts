@@ -1,4 +1,4 @@
-import { JukeboxPlayListFullMessage, NowPlayingMessage, PlayListMessage, PlayListSongAddedMessage, TraxSongInfoMessage } from '@nitrodevco/nitro-packets';
+import { JukeboxPlayListFullMessage, NowPlayingMessage, PlayListMessage, PlayListSongAddedMessage, TraxSongInfoMessage, WiredPlaySampleMessage } from '@nitrodevco/nitro-packets';
 
 import { WebSocketConnection } from '#base/context/communication';
 import { soundStore } from '#base/context/sound';
@@ -13,6 +13,8 @@ import { on, subscribeAll } from '../packetSubscriptions';
  * `JukeboxPlayListFullMessage`) and the sound machines' `SoundMachinePlayListController`
  * (`PlayListMessage`, `PlayListSongAddedMessage`). Each goes to its controller only while the room has
  * that kind of machine, as Flash's listeners lived and died with their controller.
+ *
+ * `WiredPlaySampleMessage` (build 140) is a sample a wired box plays, at the wired volume.
  *
  * The music controller asks for song info through this connection (`sendNextSongRequestMessage`),
  * so the socket is handed to the sound manager for as long as the handlers are registered.
@@ -45,6 +47,7 @@ export const registerSoundManagerHandlers = ({ send, subscribe }: WebSocketConne
         }),
 
         on(PlayListMessage, data => musicController.soundMachinePlayList?.onPlayList(data)),
+        on(WiredPlaySampleMessage, data => soundManager.wiredSamplePlayer.playSample(data.sampleId, data.roomId)),
         on(PlayListSongAddedMessage, data => musicController.soundMachinePlayList?.onPlayListSongAdded(data.entry)),
     ]);
 

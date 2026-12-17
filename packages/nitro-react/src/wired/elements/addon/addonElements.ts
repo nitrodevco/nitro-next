@@ -18,6 +18,7 @@ import { CarryUsersView } from '#base/views/wired-setup/elements/addon/CarryUser
 import { ChestItemTypeScannerView } from '#base/views/wired-setup/elements/addon/chests/ChestItemTypeScannerView';
 import { CustomContractView } from '#base/views/wired-setup/elements/addon/chests/CustomContractView';
 import { ConditionEvaluationView } from '#base/views/wired-setup/elements/addon/ConditionEvaluationView';
+import { ContextMenuView } from '#base/views/wired-setup/elements/addon/ContextMenuView';
 import { ExecutionLimitView } from '#base/views/wired-setup/elements/addon/ExecutionLimitView';
 import { FurniNamePlaceholderView } from '#base/views/wired-setup/elements/addon/FurniNamePlaceholderView';
 import { GlobalPlaceholderAddonView } from '#base/views/wired-setup/elements/addon/GlobalPlaceholderAddonView';
@@ -47,6 +48,7 @@ import { carryUsersAddon } from './CarryUsers';
 import { chestItemTypeScannerAddon } from './chests/ChestItemTypeScanner';
 import { customContractAddon } from './chests/CustomContract';
 import { conditionEvaluationAddon } from './ConditionEvaluation';
+import { contextMenuAddon } from './ContextMenu';
 import { executeInOrderAddon } from './ExecuteInOrder';
 import { executionLimitAddon } from './ExecutionLimit';
 import { furniNamePlaceholderAddon } from './FurniNamePlaceholder';
@@ -116,4 +118,5 @@ export const addonElements: WiredElementEntry[] = [
     defineWiredElement(achievementEnablerAddon, AchievementEnablerView),
     defineWiredElement(variablesWebApiAddon, VariablesWebApiAddonView),
     defineWiredElement(linkSpeakerAddon, LinkSpeakerView),
+    defineWiredElement(contextMenuAddon, ContextMenuView),
 ];

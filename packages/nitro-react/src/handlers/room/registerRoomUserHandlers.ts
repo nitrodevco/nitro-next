@@ -85,6 +85,7 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
                             isModerator: avatarUser.isModerator,
                             badgesRank: avatarUser.badgesRank,
                             collectibles: avatarUser.collectibles,
+                            roomGroupStatus: avatarUser.roomGroupStatus,
                             ownerId: -1,
                             ownerName: '',
                             rarityLevel: -1,
@@ -237,6 +238,9 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
                 let target: IVector3D | undefined = undefined;
 
                 if (update.didMove) target = new Vector3d(update.targetX, update.targetY, update.targetZ);
+
+                // Build 140's `RoomUsersHandler.onUserUpdate`, for the few updates that do change it.
+                if ((update.roomGroupStatus !== null) && (roomStore.getState().usersByRoomObjectId[update.objectId]?.roomGroupStatus !== update.roomGroupStatus)) updateUserPartial(update.objectId, { roomGroupStatus: update.roomGroupStatus });
 
                 // `RoomMessageHandler.onUserUpdate`: a "wf" update (a wired slide still running) leaves the slide alone.
                 room.updateRoomObjectUser(update.objectId, location, target, update.canStandUp, height, direction, update.headRotation, NaN, update.skipPositionUpdate);

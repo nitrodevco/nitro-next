@@ -33,7 +33,7 @@ import { on, subscribeAll } from '../packetSubscriptions';
  * so a server that happens to use the same header for something else cannot feed the gates.
  */
 export const registerUserInfoHandlers = ({ send, subscribe }: WebSocketConnection) => {
-    const { setAvailabilityStatus, setRights, setPermissionNodes, setChatCommands, setTurboCapabilities, mergePerks, setNoobnessLevel, increasePetRespects, setChatPreferences, setSoundVolumes, setUiFlags, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setOnlineIndicatorPreference, setDiscordPreferences, setUserInfo, setName, setFigure, setAccountSafetyLocked, setEmailVerified, setNftChatStyles, setPurchasableChatStyles, setPurchasableChatStyleOwned, setMysteryBoxKeys } = userStore.getState();
+    const { setAvailabilityStatus, setRights, setPermissionNodes, setChatCommands, setTurboCapabilities, mergePerks, setNoobnessLevel, increasePetRespects, setChatPreferences, setSoundVolumes, setUiFlags, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setOnlineIndicatorPreference, setKeyboardLayout, setDiscordPreferences, setUserInfo, setName, setFigure, setAccountSafetyLocked, setEmailVerified, setNftChatStyles, setPurchasableChatStyles, setPurchasableChatStyleOwned, setMysteryBoxKeys } = userStore.getState();
 
     return subscribeAll(subscribe, [
         on(DiscordPreferencesMessage, (data) => {
@@ -148,10 +148,13 @@ export const registerUserInfoHandlers = ({ send, subscribe }: WebSocketConnectio
                 ((data.uiVolume === 1) ? SOUND_VOLUME_SCALE : data.uiVolume) / SOUND_VOLUME_SCALE,
                 data.furniVolume / SOUND_VOLUME_SCALE,
                 data.traxVolume / SOUND_VOLUME_SCALE,
+                // A server that sends no wired volume (-1) leaves the one kept here.
+                (data.wiredVolume < 0) ? undefined : (data.wiredVolume / SOUND_VOLUME_SCALE),
             );
             setRoomCameraFollowDisabled(data.roomCameraFollowDisabled);
             setRoomInvitesIgnored(data.roomInvitesIgnored);
             setOnlineIndicatorPreference(data.onlineIndicatorPreference);
+            setKeyboardLayout(data.keyboardLayout);
             setChatPreferences({
                 preferredChatStyle: data.preferedChatStyle,
                 // `HabboFreeFlowChat.onAccountPreferences`: `clampChatFontSizeMode(chatSizePreference)`.

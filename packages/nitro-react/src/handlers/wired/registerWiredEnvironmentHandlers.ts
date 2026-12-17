@@ -8,7 +8,7 @@
  * is only announced, not applied. When the settings go back to default the toggle notification
  * is taken down three seconds later, unless new settings arrived in the meantime.
  */
-import { WiredClickSettingsMessage, WiredClickUserResponseMessage, WiredEnvironmentMessage } from '@nitrodevco/nitro-packets';
+import { WiredClickSettingsMessage, WiredClickUserResponseMessage, WiredEnvironmentMessage, WiredFurniContextMenuMessage } from '@nitrodevco/nitro-packets';
 
 import { applyWiredClickSettings, setWiredClickSettingsIgnored } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
@@ -26,7 +26,7 @@ const CLICK_SETTINGS_NOTIFICATION_ID = 'wired_click_settings_toggle';
 const HIDE_INACTIVE_NOTIFICATION_MS = 3000;
 
 export const registerWiredEnvironmentHandlers = ({ subscribe }: WebSocketConnection) => {
-    const { setWiredEnvironment, setUserClickHandled, setClickSettings, setClickSettingsIgnored } = wiredStore.getState();
+    const { setWiredEnvironment, setUserClickHandled, setFurniContextMenu, setClickSettings, setClickSettingsIgnored } = wiredStore.getState();
     const { addNotification, removeNotificationById } = notificationStore.getState();
 
     let hideTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -59,9 +59,14 @@ export const registerWiredEnvironmentHandlers = ({ subscribe }: WebSocketConnect
     const unsubscribeRoom = onRoomLeft(leaveRoom);
 
     const unsubscribePackets = subscribeAll(subscribe, [
-        on(WiredEnvironmentMessage, data => setWiredEnvironment(data.hasClickUserWired, data.enabledAchievements)),
+        on(WiredEnvironmentMessage, data => setWiredEnvironment(data.hasClickUserWired, data.enabledAchievements, data.wiredUiInputs)),
 
-        on(WiredClickUserResponseMessage, data => setUserClickHandled(data.index, data.openMenu)),
+        on(WiredClickUserResponseMessage, data => setUserClickHandled(data.index, data.openMenu, data.menu)),
+
+        // `FurnitureContextMenuWidget.unk_02dc97`: an empty one changes nothing.
+        on(WiredFurniContextMenuMessage, (data) => {
+            if (data.menu.length) setFurniContextMenu(data);
+        }),
 
         on(WiredClickSettingsMessage, (data) => {
             const { clickUserSetting, clickFurniSetting } = wiredStore.getState();

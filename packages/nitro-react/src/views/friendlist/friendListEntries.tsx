@@ -227,7 +227,7 @@ const friendRow = (friend: IMessengerFriend, index: number, args: FriendsTabArgs
             },
             'relationship_status/#bitmap': { asset: LayoutImage(`habbo-window-manager-com/relationship_status_${RELATIONSHIP_ASSETS[friend.relationshipType] ?? 'none'}.png`) },
             face: {
-                visible: !!friend.figure && (isGroupFriend || friend.isOnline),
+                visible: !!friend.figure && friend.isOnline,
                 children: (
                     <FriendListFace
                         figure={friend.figure}

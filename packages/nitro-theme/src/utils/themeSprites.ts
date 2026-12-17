@@ -74,6 +74,11 @@ export const registerThemeAtlas = (sheet: ThemeAtlas, frames: Record<string, { f
     }
 };
 
+/** Registers a sprite that is a bitmap of its own rather than a rect of the sheet, after the sheet's (`withLibrarySkins`). */
+export const registerThemeSprite = (key: string, image: HTMLCanvasElement): void => {
+    sprites.set(key, { key, x: 0, y: 0, width: image.width, height: image.height, image });
+};
+
 /** What a slice is cut out as: the sprite as it is, or its drop shadow. */
 export type ThemeSliceEffect =
     | { kind: 'plain' }

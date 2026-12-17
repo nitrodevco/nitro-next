@@ -5,7 +5,7 @@
  * flight (the spinner beside the filter box), and the two things the controller keeps between
  * openings - the kick being confirmed and when the last page was asked for.
  */
-import { IGuildMemberData, IMemberData } from '@nitrodevco/nitro-packets';
+import { GUILD_MEMBER_SEARCH_INVITED, IGuildMemberData, IMemberData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 /**
@@ -40,6 +40,8 @@ type Actions = {
     setGroupMembers: (members: IGuildMemberData) => void;
     /** `GuildMemberData.update`: one row changed, the rest of the page stands. */
     updateGroupMember: (groupId: number, member: IMemberData) => void;
+    /** The page shown with an invitation gone from it, nothing else of the window touched. */
+    updateGroupMembersPage: (members: IGuildMemberData) => void;
     setGroupMembersSearching: (searching: boolean) => void;
     setGroupMembersFilterText: (filterText: string) => void;
     /** `handleUserKick` / `handleUserBlock`: the furniture count is being asked for. */
@@ -77,7 +79,8 @@ export const createGroupMembersSlice: StateCreator<GroupMembersSlice, [], [], Gr
     openGroupMembers: membersGroupId => set({ membersGroupId, searching: true }),
     setGroupMembers: members => set({ members, membersGroupId: members.groupId, searching: false, filterText: members.userNameFilter }),
     updateGroupMember: (groupId, member) => set((x) => {
-        if (!x.members || (x.members.groupId !== groupId)) return x;
+        // Build 140: the invited are no members, so nothing that happens to a member is about their page.
+        if (!x.members || (x.members.groupId !== groupId) || (x.members.searchType === GUILD_MEMBER_SEARCH_INVITED)) return x;
 
         const entries = x.members.entries.some(entry => entry.userId === member.userId)
             ? x.members.entries.map(entry => ((entry.userId === member.userId) ? member : entry))
@@ -85,6 +88,7 @@ export const createGroupMembersSlice: StateCreator<GroupMembersSlice, [], [], Gr
 
         return { members: { ...x.members, entries } };
     }),
+    updateGroupMembersPage: members => set({ members }),
     setGroupMembersSearching: searching => set({ searching }),
     setGroupMembersFilterText: filterText => set({ filterText }),
     setGroupPendingKick: pendingKick => set({ pendingKick }),

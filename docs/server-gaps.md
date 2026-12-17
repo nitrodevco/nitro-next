@@ -86,6 +86,8 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 Packets both sides handle where Turbo does less than the Flash client expects. Add them as they
 are found.
 
+- **A room without photos.** Turbo always says in `ConfigurationItemStates` that photos may be
+  taken. What turns them off in a room on Habbo is not known, so the camera's alert never shows.
 - **Hotel view requests.** `GetIsUserPartOfCompetition`, `ForwardToACompetitionRoom`,
   `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` are parsed
   and handled by an empty handler: Turbo has no room competitions or talent tracks, so the

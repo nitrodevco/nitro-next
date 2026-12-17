@@ -5,6 +5,7 @@ import { createRoomBotsSlice, RoomBotsSlice } from './RoomBotsSlice';
 import { createRoomCameraSlice, RoomCameraSlice } from './RoomCameraSlice';
 import { createRoomChatSlice, RoomChatSlice } from './RoomChatSlice';
 import { createRoomChooserSlice, RoomChooserSlice } from './RoomChooserSlice';
+import { createRoomCinematicSlice, RoomCinematicSlice } from './RoomCinematicSlice';
 import { createRoomCustomUserNotificationSlice, RoomCustomUserNotificationSlice } from './RoomCustomUserNotificationSlice';
 import { createRoomDoorbellSlice, RoomDoorbellSlice } from './RoomDoorbellSlice';
 import { createRoomFloorPlanSlice, RoomFloorPlanSlice } from './RoomFloorPlanSlice';
@@ -48,7 +49,7 @@ type Actions = {
     setRoom: (room: IRoom | undefined, options?: SetRoomOptions) => void;
 };
 
-export type RoomStore = State & Actions & RoomMouseSlice & RoomSessionSlice & RoomCameraSlice & RoomChatSlice & RoomSelectedObjectSlice & RoomStackingHeightMapSlice & RoomUsersSlice & RoomWidgetSlice & RoomDoorbellSlice & RoomPollSlice & RoomCustomUserNotificationSlice & RoomQuizSlice & RoomFriendRequestSlice & RoomSettingsFormSlice & RoomFloorPlanSlice & RoomPetsSlice & RoomBotsSlice & RoomSoundSlice & RoomChooserSlice & RoomTeleportRelinkSlice;
+export type RoomStore = State & Actions & RoomMouseSlice & RoomSessionSlice & RoomCameraSlice & RoomChatSlice & RoomSelectedObjectSlice & RoomStackingHeightMapSlice & RoomUsersSlice & RoomWidgetSlice & RoomDoorbellSlice & RoomPollSlice & RoomCustomUserNotificationSlice & RoomQuizSlice & RoomFriendRequestSlice & RoomSettingsFormSlice & RoomFloorPlanSlice & RoomPetsSlice & RoomBotsSlice & RoomSoundSlice & RoomChooserSlice & RoomTeleportRelinkSlice & RoomCinematicSlice;
 
 /**
  * Everything a room starts with, as a fresh deep copy: the store's own initial state with the
@@ -140,6 +141,7 @@ export const createRoomStore = (scopable: boolean = false) => createStore<RoomSt
         ...createRoomSoundSlice(set, get, store),
         ...createRoomChooserSlice(set, get, store),
         ...createRoomTeleportRelinkSlice(set, get, store),
+        ...createRoomCinematicSlice(set, get, store),
     };
 });
 

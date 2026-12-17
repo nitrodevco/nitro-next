@@ -1,5 +1,5 @@
 /**
- * `triggerconfs/§_-8z§.buildInputs` - what is said (a 1000 character field, disabled while the
+ * `triggerconfs/§_-8z§.buildInputs` - the usage info (folded, build 140), what is said (a 1000 character field, disabled while the
  * match type is "all messages", `onTriggerTypeChange`), the match type radio and the options:
  * hide the message (id 1) and owner only (id 0).
  */
@@ -9,12 +9,17 @@ import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';
 import { WiredTextInput } from '../../kit/WiredTextInput';
+import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';
 
 /** `TextInputParam("", 1000, ...)`. */
 const TEXT_MAX_CHARACTERS = 1000;
 
 export const AvatarSaysSomethingView: WiredElementView<AvatarSaysSomethingTriggerForm> = ({ form, setForm }) => (
     <>
+        <WiredUsageInfoSection
+            text="${wiredfurni.params.says_keyword.usage_info}"
+            collapsed
+        />
         <WiredSection title="${wiredfurni.params.whatissaid}">
             <WiredTextInput
                 value={form.text}

@@ -26,7 +26,6 @@ export interface WiredPreferences {
     wiredMenuButton: boolean;
     wiredInspectButton: boolean;
     playTestMode: boolean;
-    wiredWhisperDisabled: boolean;
     showAllNotifications: boolean;
     /** `WiredMenuController.uiStyle` - the raw preference, `''` included. */
     wiredUiStyle: string;
@@ -51,7 +50,6 @@ export const WiredPreferencesSliceInitialState: State = {
     wiredMenuButton: false,
     wiredInspectButton: false,
     playTestMode: false,
-    wiredWhisperDisabled: false,
     showAllNotifications: false,
     wiredUiStyle: STYLE_DEFAULT,
     preferredWiredStyle: STYLE_DEFAULT,

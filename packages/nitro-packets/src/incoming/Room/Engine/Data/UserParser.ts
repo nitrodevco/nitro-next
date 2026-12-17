@@ -10,21 +10,21 @@ import { convertSwimFigure } from './SwimFigureUtils';
 
 /**
  * Build 116's `UsersMessageParser`, the end of a real user: a string it throws away, the worn
- * collectibles (`Ere`), the badges rank, and an int it throws away - where every earlier client
+ * collectibles (`Ere`), the badges rank, and the user's standing in the
+ * room's own group (thrown away until build 140) - where every earlier client
  * read the badges rank alone. The server sends it only to a client that announced
  * `avatar_collectibles`.
  */
-const UserCollectiblesTailParser = (wrapper: IMessageDataWrapper): { collectibles: IAvatarCollectibles | null; badgesRank: number } => {
-    if (!hasClientCapability(ClientCapability.AvatarCollectibles)) return { collectibles: null, badgesRank: wrapper.readInt() };
+const UserCollectiblesTailParser = (wrapper: IMessageDataWrapper): { collectibles: IAvatarCollectibles | null; badgesRank: number; roomGroupStatus: number } => {
+    if (!hasClientCapability(ClientCapability.AvatarCollectibles)) return { collectibles: null, badgesRank: wrapper.readInt(), roomGroupStatus: 0 };
 
     wrapper.readString();
 
     const collectibles = AvatarCollectiblesParser(wrapper);
     const badgesRank = wrapper.readInt();
+    const roomGroupStatus = wrapper.readInt();
 
-    wrapper.readInt();
-
-    return { collectibles, badgesRank };
+    return { collectibles, badgesRank, roomGroupStatus };
 };
 
 /** `UsersMessageParser`'s figure for a plain bot whose own has a `/` in it. */

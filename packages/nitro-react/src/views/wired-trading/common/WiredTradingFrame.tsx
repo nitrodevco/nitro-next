@@ -5,14 +5,15 @@
  * around a list of parts `sectionSpacing` apart, the frame `resizeToWidth`'s given width wide
  * and as high as its parts. With `scroll` the parts scroll between `minHeight` and `maxHeight`
  * (`ListScrollParams`); the footer is the last part and scrolls with them, as Flash's
- * `stickyFooter = false` has it.
+ * `stickyFooter = false` has it, unless it is given as `stickyFooter`, which stays under them.
  *
  * `showFrame` centres the window the first time it shows (`window.center()`, then
  * `xOffsetFromCenter`); `isRememberLocation` windows keep their place after that.
  */
+import { Container } from 'pixi.js';
 import { ReactNode, useState } from 'react';
 
-import { Box, Frame, GetDesktopSize } from '#base/theme';
+import { Box, Frame, GetDesktopSize, useLayoutSize } from '#base/theme';
 import { WiredScrollList } from '#base/views/wired-setup/kit/WiredScrollList';
 import { WiredSpacer } from '#base/views/wired-setup/kit/WiredSpacer';
 import { WiredStyleProvider } from '#base/views/wired-setup/kit/WiredStyleContext';
@@ -31,6 +32,8 @@ export interface WiredTradingFrameProps {
     width: number;
     /** `ListScrollParams(alwaysShowScrollbar, minHeight, maxHeight)`. */
     scroll?: { minHeight: number; maxHeight: number };
+    /** `ListScrollParams.stickyFooter`: the footer, under the parts that scroll. */
+    stickyFooter?: ReactNode;
     /** `xOffsetFromCenter`. */
     xOffsetFromCenter?: number;
     /** `isRememberLocation`. */
@@ -42,15 +45,19 @@ export interface WiredTradingFrameProps {
     parts: ReactNode[];
 }
 
-export const WiredTradingFrame = ({ id, title, width, scroll, xOffsetFromCenter = 0, rememberLocation = false, openOffset, onClose, parts }: WiredTradingFrameProps) => {
+export const WiredTradingFrame = ({ id, title, width, scroll, stickyFooter, xOffsetFromCenter = 0, rememberLocation = false, openOffset, onClose, parts }: WiredTradingFrameProps) => {
     const [ centeredAt ] = useState(() => {
         const desktop = GetDesktopSize();
 
         return { x: Math.max(0, Math.round((desktop.width - width) / 2) + xOffsetFromCenter + (openOffset?.x ?? 0)), y: Math.max(0, Math.round((desktop.height - 300) / 2) + (openOffset?.y ?? 0)) };
     });
+    const [ footerNode, setFooterNode ] = useState<Container | null>(null);
+    const { height: footerHeight } = useLayoutSize(footerNode);
     const shown = parts.filter(part => (part !== null) && (part !== false) && (part !== undefined));
     const contentWidth = width - (FRAME_MARGIN_SIDE * 2);
     const style = UBUNTU_WIRED_STYLE;
+    // `FramePreset.createListView`: the list's limits are what the footer leaves, the space over it scrolling with the parts.
+    const reserved = stickyFooter ? (Math.ceil(footerHeight) + style.sectionSpacing) : 0;
 
     const list = shown.map((part, index) => (
         <Box
@@ -58,7 +65,7 @@ export const WiredTradingFrame = ({ id, title, width, scroll, xOffsetFromCenter 
             layout={{ flexDirection: 'column', alignItems: 'stretch', flexShrink: 0 }}
         >
             {part}
-            {(index < (shown.length - 1)) && <WiredSpacer height={style.sectionSpacing} />}
+            {((index < (shown.length - 1)) || !!stickyFooter) && <WiredSpacer height={style.sectionSpacing} />}
         </Box>
     ));
 
@@ -86,14 +93,22 @@ export const WiredTradingFrame = ({ id, title, width, scroll, xOffsetFromCenter 
                     {scroll
                         ? (
                                 <WiredScrollList
-                                    minHeight={scroll.minHeight}
-                                    maxHeight={scroll.maxHeight}
+                                    minHeight={Math.max(0, scroll.minHeight - reserved)}
+                                    maxHeight={Math.max(0, scroll.minHeight - reserved, scroll.maxHeight - reserved)}
                                     spacing={0}
                                 >
                                     {list}
                                 </WiredScrollList>
                             )
                         : list}
+                    {stickyFooter && (
+                        <Box
+                            ref={setFooterNode}
+                            layout={{ flexDirection: 'column', alignItems: 'stretch', flexShrink: 0 }}
+                        >
+                            {stickyFooter}
+                        </Box>
+                    )}
                 </Box>
             </Frame>
         </WiredStyleProvider>

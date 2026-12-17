@@ -25,17 +25,20 @@
  * The client ships no theme of its own: the hotel serves the bundle as it does any library's, from
  * `asset.bundles.templates` (`assetBundleUrl`), or a theme pack from its own url - and a pack's url
  * that does not load falls back to the hotel's, with the failure on the console (`DownloadTemplateBundle`).
+ * A window skin the library has but the theme was built without is cut from the library's bitmap
+ * (`withLibrarySkins`).
  * If the hotel's own fails, the chrome is missing and the error is on the console - which is the intent,
  * an asset silently taking the slow path is how a regression hides.
  */
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { SpritesheetData, Texture } from 'pixi.js';
 
-import { registerThemeTexture, resetThemeTextures } from '../hooks/usePixiTexture';
+import { registerThemeTexture, resetThemeTextures, textureFromCanvas } from '../hooks/usePixiTexture';
 import { themeHost } from '../host';
+import { LibrarySkinSheet, withLibrarySkins } from './librarySkins';
 import { setFontFaceOverrides, setTextStyleOverrides } from './textStyles';
 import { registerThemeVariants, themeTextureAliases, ThemeVariantsData } from './themeRegistry';
-import { registerThemeAtlas, resetThemeSprites, themeTextureKeys } from './themeSprites';
+import { registerThemeAtlas, registerThemeSprite, resetThemeSprites, themeTextureKeys } from './themeSprites';
 
 /** What the theme's sheet and its manifest are named after, in whichever bundle carries them. */
 const THEME_NAME = 'theme';
@@ -58,6 +61,27 @@ let themeBundle = BUNDLE_NAME;
 /** The loaded theme sheet's manifest frames, by sprite name - their sizes, for the skin map (`themeSkinSprites`); kept with the bundle's data. */
 export const themeSheetFrames = (): SpritesheetData['frames'] | undefined => GetAssetManager().getBundleFile<SpritesheetData>(themeBundle, `${THEME_NAME}_spritesheet`)?.frames;
 
+/** A library skin's sheet drawn from its bitmap; `undefined` when a canvas cannot read that. */
+const drawLibrarySheet = ({ asset, width, height, pieces }: LibrarySkinSheet): HTMLCanvasElement | undefined => {
+    const texture: Texture | undefined = GetAssetManager().getTexture(asset);
+    const image = texture?.source.resource as CanvasImageSource | undefined;
+    const canvas = document.createElement('canvas');
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext('2d');
+
+    if (!texture || !image || !ctx) return undefined;
+
+    for (const { frame, x, y, alpha } of pieces) {
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(image, texture.frame.x + frame.x, texture.frame.y + frame.y, frame.width, frame.height, x, y, frame.width, frame.height);
+    }
+
+    return canvas;
+};
+
 /**
  * Loads the theme from its bundle - the window manager's, or another the host serves a theme under:
  * art that changed is a bundle of its own, a bundle once fetched being kept by its name
@@ -78,7 +102,9 @@ export const preloadThemeAssets = async (bundle: string = BUNDLE_NAME): Promise<
 
     themeBundle = bundle;
 
-    if (variants) registerThemeVariants(variants);
+    const library = variants && withLibrarySkins(variants, asset => !!assetManager.getTexture(asset));
+
+    if (library) registerThemeVariants(library.theme);
 
     setTextStyleOverrides('theme', assetManager.getBundleFile(bundle, TEXT_STYLES_FILE));
     setFontFaceOverrides('theme', assetManager.getBundleFile(bundle, TEXT_FACES_FILE));
@@ -103,6 +129,15 @@ export const preloadThemeAssets = async (bundle: string = BUNDLE_NAME): Promise<
     if (!image) return;
 
     registerThemeAtlas({ image }, manifest.frames, themeTextureAliases(), overlays);
+
+    for (const sheetOf of library?.sheets ?? []) {
+        const canvas = drawLibrarySheet(sheetOf);
+
+        if (!canvas) continue;
+
+        registerThemeTexture(sheetOf.textureKey, textureFromCanvas(canvas, sheetOf.textureKey));
+        registerThemeSprite(sheetOf.textureKey, canvas);
+    }
 
     // The bundle's data is kept: the window manager's carries the library's templates too, which
     // `useTemplate` reads as they are drawn.

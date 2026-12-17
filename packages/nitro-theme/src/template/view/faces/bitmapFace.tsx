@@ -10,7 +10,7 @@ import { Flow, TemplateViewContext } from '../templateViewContext';
 import { TemplateBitmap } from './TemplateBitmap';
 import { TemplateFace } from './TemplateFace';
 
-export const BITMAP_TAGS = new Set([ 'bitmap', 'static_bitmap' ]);
+export const BITMAP_TAGS = new Set([ 'bitmap', 'static_bitmap', 'bitmap_fill' ]);
 
 /** The flag a bitmap var turns from its default, as `FlashBitmapVars` takes it. */
 export const bitmapVars = (vars: Record<string, TemplateValue>): FlashBitmapVars => {
@@ -31,6 +31,10 @@ export const bitmapVars = (vars: Record<string, TemplateValue>): FlashBitmapVars
     flag('flip_x', 'flipX', false);
     flag('flip_y', 'flipY', false);
     number('rotation', 'rotation', 0);
+
+    // A `bitmap_fill` window's `fill_mode`: its bitmap at its own size, over and over.
+    if (vars.fill_mode === 'tile') Object.assign(bitmap, { stretchedX: false, stretchedY: false, wrapX: true, wrapY: true });
+
     flag('fit_size_to_contents', 'fitSizeToContents', false);
 
     const etching = flashUint(vars.etching_color);
@@ -100,8 +104,9 @@ export const drawsAsBareBitmap = (element: TemplateElement, binding: TemplateBin
 
 const bitmapFace: TemplateFace = ({ element, rect, context, binding }) => bitmapFaceOf(element, context, binding, { ...FILL, width: rect.width, height: rect.height });
 
-/** The bitmap windows (`BitmapWrapperController`, `StaticBitmapWrapperController`). */
+/** The bitmap windows (`BitmapWrapperController`, `StaticBitmapWrapperController`, and build 140's `bitmap_fill`). */
 export const BITMAP_FACES: Readonly<Record<string, TemplateFace>> = {
     bitmap: bitmapFace,
     static_bitmap: bitmapFace,
+    bitmap_fill: bitmapFace,
 };

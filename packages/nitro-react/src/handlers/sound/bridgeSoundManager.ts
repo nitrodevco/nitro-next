@@ -4,11 +4,14 @@ import { bindSoundUnlock, GetSoundManager } from '#base/sound';
 
 import { followMusicMachines } from './followMusicMachines';
 
+/** The sample player's room while there is none. */
+const NO_ROOM = -1;
+
 /**
  * What the sound manager hears from the stores, where Flash's heard it from the room engine's
  * events and its own message listeners:
  *
- * - the three volumes of `UserSoundSettingsSlice` - `HabboSoundManagerFlash10.onSoundSettingsEvent`
+ * - the volumes of `UserSoundSettingsSlice` - `HabboSoundManagerFlash10.onSoundSettingsEvent`
  *   and the sound settings window's `previewVolume` both end in `updateVolumeSetting`;
  * - the room's jukeboxes and sound machines (`RoomSoundSlice.musicMachines`, which the furniture
  *   action handler keeps from the machines' `RoomEngineSoundMachineEvent`s): a machine announcing
@@ -16,7 +19,8 @@ import { followMusicMachines } from './followMusicMachines';
  *   `onJukeboxDispose` / `onSoundMachineDispose`, and a sound machine switched on or off is
  *   `SoundMachinePlayListController.onSoundMachinePlayEvent` / `onSoundMachineStopEvent`
  *   (`followMusicMachines`);
- * - the room changing, which lets go of every sound block's sample (`FurniSamplePlaybackManager.reset`);
+ * - the room changing, which lets go of every sound block's sample (`FurniSamplePlaybackManager.reset`)
+ *   and stops the samples wired played in it (`WiredSamplePlayer.setRoom`);
  * - the page's first press or key, which lets the browser start the audio (`bindSoundUnlock`).
  *
  * Its teardown stands for `HabboSoundManagerFlash10.dispose`, as far as the connection's end reaches:
@@ -25,23 +29,27 @@ import { followMusicMachines } from './followMusicMachines';
 export const bridgeSoundManager = () => {
     const soundManager = GetSoundManager();
     const applyVolumes = () => {
-        const { uiVolume, furniVolume, traxVolume } = userStore.getState();
+        const { uiVolume, furniVolume, traxVolume, wiredVolume } = userStore.getState();
 
-        soundManager.updateVolumeSetting(uiVolume, furniVolume, traxVolume);
+        soundManager.updateVolumeSetting(uiVolume, furniVolume, traxVolume, wiredVolume);
     };
 
     applyVolumes();
+    soundManager.wiredSamplePlayer.setRoom(roomStore.getState().room?.roomId ?? NO_ROOM);
 
     const unbindUnlock = bindSoundUnlock();
 
     const unsubscribeUser = userStore.subscribe((state, previous) => {
-        if ((state.uiVolume === previous.uiVolume) && (state.furniVolume === previous.furniVolume) && (state.traxVolume === previous.traxVolume)) return;
+        if ((state.uiVolume === previous.uiVolume) && (state.furniVolume === previous.furniVolume) && (state.traxVolume === previous.traxVolume) && (state.wiredVolume === previous.wiredVolume)) return;
 
         applyVolumes();
     });
 
     const unsubscribeRoom = roomStore.subscribe((state, previous) => {
-        if (state.room !== previous.room) soundManager.furniSamplePlaybackManager.reset();
+        if (state.room !== previous.room) {
+            soundManager.furniSamplePlaybackManager.reset();
+            soundManager.wiredSamplePlayer.setRoom(state.room?.roomId ?? NO_ROOM);
+        }
 
         if (state.musicMachines !== previous.musicMachines) followMusicMachines(soundManager.musicController, state.musicMachines, previous.musicMachines);
     });
@@ -54,5 +62,6 @@ export const bridgeSoundManager = () => {
         unbindUnlock();
         soundManager.musicController.disposeRoomPlaylists();
         soundManager.furniSamplePlaybackManager.reset();
+        soundManager.wiredSamplePlayer.setRoom(NO_ROOM);
     };
 };

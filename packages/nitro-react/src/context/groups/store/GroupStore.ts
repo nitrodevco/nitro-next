@@ -13,8 +13,9 @@ import { createGroupForumSlice, GroupForumSlice } from './GroupForumSlice';
 import { createGroupManagementSlice, GroupManagementSlice } from './GroupManagementSlice';
 import { createGroupMembersSlice, GroupMembersSlice } from './GroupMembersSlice';
 import { createGroupRoomInfoSlice, GroupRoomInfoSlice } from './GroupRoomInfoSlice';
+import { createGroupsOverviewSlice, GroupsOverviewSlice } from './GroupsOverviewSlice';
 
-export type GroupStore = GroupDetailsSlice & GroupMembersSlice & GroupManagementSlice & GroupRoomInfoSlice & GroupForumSlice;
+export type GroupStore = GroupDetailsSlice & GroupMembersSlice & GroupManagementSlice & GroupRoomInfoSlice & GroupForumSlice & GroupsOverviewSlice;
 
 export const createGroupStore = () => createStore<GroupStore>()((set, get, store) => ({
     ...createGroupDetailsSlice(set, get, store),
@@ -22,6 +23,7 @@ export const createGroupStore = () => createStore<GroupStore>()((set, get, store
     ...createGroupManagementSlice(set, get, store),
     ...createGroupRoomInfoSlice(set, get, store),
     ...createGroupForumSlice(set, get, store),
+    ...createGroupsOverviewSlice(set, get, store),
 }));
 
 export const groupStore = createGroupStore();

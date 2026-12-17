@@ -19,8 +19,8 @@
  *
  * A section standing directly in the frame's list is one of its elements (`WiredFrameListItem`):
  * the frame follows it with a spacer, and `InnerBorderFramePreset` hides the first one's
- * splitter. `visible` is `WiredUIPreset.visible` - hidden, the section keeps its place (and its
- * spacer) in that list.
+ * splitter. `visible` is `WiredUIPreset.visible` - hidden, the section keeps its place in that
+ * list, but not its spacer.
  */
 import { ReactNode, useState } from 'react';
 
@@ -68,6 +68,8 @@ export interface WiredSectionProps {
     splitterVisible?: boolean;
     /** `SectionParam.titleTextColor` - a CSS colour; the style's text colour when absent. */
     titleColor?: string | null;
+    /** Whether the title's row is there (build 140's `SectionPreset.unk_38c0a8`). Default `true`. */
+    headerVisible?: boolean;
     /** `WiredUIPreset.visible`. Default `true`. */
     visible?: boolean;
     /**
@@ -89,7 +91,7 @@ export const WiredSection = ({ visible = true, splitterVisible = true, keepsFirs
     </WiredFrameListItem>
 );
 
-const WiredSectionBody = ({ title, children, collapsible = false, defaultCollapsed = false, disabled = false, sourceTypeSelector, headerOptions, headerOptionLeft, titleYOffset = 0, bordered = false, splitterVisible = true, titleColor }: Omit<WiredSectionProps, 'visible' | 'keepsFirstSplitter'>) => {
+const WiredSectionBody = ({ title, children, collapsible = false, defaultCollapsed = false, disabled = false, sourceTypeSelector, headerOptions, headerOptionLeft, titleYOffset = 0, bordered = false, splitterVisible = true, titleColor, headerVisible = true }: Omit<WiredSectionProps, 'visible' | 'keepsFirstSplitter'>) => {
     const style = useWiredStyle();
     const fillLayout = useWiredFillLayout();
     const [ expanded, setExpanded ] = useState(!(collapsible && defaultCollapsed));
@@ -123,7 +125,10 @@ const WiredSectionBody = ({ title, children, collapsible = false, defaultCollaps
                     </WiredFlow>
                 )}
                 <Box layout={{ flexDirection: 'column', gap: style.sectionSpacing, alignSelf: 'stretch', paddingLeft: style.sectionLeftRightMargin, paddingRight: style.sectionLeftRightMargin }}>
-                    <Box layout={{ flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'stretch' }}>
+                    <Box
+                        visible={headerVisible}
+                        layout={{ display: headerVisible ? 'flex' : 'none', flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'stretch' }}
+                    >
                         <Box layout={{
                             flexDirection: 'row',
                             alignItems: 'flex-start',

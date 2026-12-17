@@ -2,13 +2,15 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * `GetGuildMembersMessageComposer`'s own constants: which rows a page asks for. The members
- * window's type dropmenu passes its selection straight through, so these are its option order.
+ * `GetGuildMembersMessageComposer`'s own constants: which rows a page asks for. Build 140's
+ * members window maps its type dropmenu's options to them, leaving out those the viewer has not.
  */
 export const GUILD_MEMBER_SEARCH_MEMBERS = 0;
 export const GUILD_MEMBER_SEARCH_ADMINS = 1;
 export const GUILD_MEMBER_SEARCH_PENDING = 2;
 export const GUILD_MEMBER_SEARCH_BLOCKED = 3;
+/** Build 140: the users invited who have not answered. */
+export const GUILD_MEMBER_SEARCH_INVITED = 4;
 
 export type GetGuildMembersComposerType = {
     groupId: number;

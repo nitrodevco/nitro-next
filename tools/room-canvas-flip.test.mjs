@@ -16,7 +16,7 @@ const methods = (path, names) => {
     const code = `class Subject { ${members.join('\n')} }; Subject;`;
     return runInNewContext(transpile(code, { format: 'script' }), { Point, MouseEventType: { MOUSE_MOVE: 'move' } });
 };
-const Canvas = methods('../packages/nitro-renderer/src/room/RoomSpriteCanvas.ts', [ 'setScale', 'setFlip', 'setTransform', 'displayScale', 'isFlipped', 'isSpriteVisible', 'handleMouseEvent' ]);
+const Canvas = methods('../packages/nitro-renderer/src/room/RoomSpriteCanvas.ts', [ 'setScale', 'setFlip', 'setTransform', 'setTemporaryOffset', 'temporaryOffsetX', 'temporaryOffsetY', 'displayScale', 'isFlipped', 'isSpriteVisible', 'handleMouseEvent' ]);
 const Room = methods('../packages/nitro-renderer/src/room/Room.ts', [ 'getRoomObjectBoundingRectangle', 'getRoomObjectScreenLocation' ]);
 const fixture = () => Object.assign(new Canvas(), {
     _master: {},
@@ -27,6 +27,8 @@ const fixture = () => Object.assign(new Canvas(), {
     _height: 600,
     screenOffsetX: 30,
     screenOffsetY: -20,
+    _temporaryOffsetX: 0,
+    _temporaryOffsetY: 0,
     _mouseLocation: {},
     _mouseCheckCount: 0,
 });

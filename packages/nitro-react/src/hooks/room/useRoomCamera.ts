@@ -447,8 +447,8 @@ export const useRoomCamera = () => {
 
         // AS3 width/height already include scale; Nitro exposes the unscaled canvas size.
         cameraDataRef.current.currentLocation = new Vector3d(
-            -normalizeScreenOffsetForScale(canvas.screenOffsetX, canvas.width, transformScale),
-            -normalizeScreenOffsetForScale(canvas.screenOffsetY, canvas.height, transformScale),
+            -normalizeScreenOffsetForScale(canvas.screenOffsetX - canvas.temporaryOffsetX, canvas.width, transformScale),
+            -normalizeScreenOffsetForScale(canvas.screenOffsetY - canvas.temporaryOffsetY, canvas.height, transformScale),
         );
     };
 
@@ -472,7 +472,8 @@ export const useRoomCamera = () => {
     useRoomEventDispatcher<RoomZoomEvent>(RoomZoomEvent.ROOM_ZOOM, (event) => {
         const canvas = room?.canvas;
 
-        if (!room || !canvas || event.roomId !== room.roomId || !event.isFlipForced || !zoomEnabled) return;
+        // Build 140's `RoomUI`: nothing turns a room the cinematic camera has.
+        if (!room || !canvas || event.roomId !== room.roomId || !event.isFlipForced || !zoomEnabled || room.isCinematicCameraControlled) return;
 
         canvas.setFlip(!canvas.isFlipped);
 

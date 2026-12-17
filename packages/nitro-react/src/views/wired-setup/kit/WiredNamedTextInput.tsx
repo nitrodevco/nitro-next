@@ -1,8 +1,7 @@
 /**
  * `wired_setup.uibuilder.presets.combinations.NamedTextInputPreset` - a one-line name
- * (`TextParam(MODE_STRETCH, bold)`) and a `WiredTextInput`, `genericHorizontalSpacing` apart.
- * The name is lowered by the style's `namedInputOffset` (Flash sets `namedTextYOffset` and then
- * overwrites it with that). The input takes what the name leaves, unless it has a static width
+ * (`TextParam(MODE_STRETCH, bold)`) and a `WiredTextInput`, `genericHorizontalSpacing` apart and
+ * centred on each other (build 140; the name was lowered by a style's offset before). The input takes what the name leaves, unless it has a static width
  * (`TextInputParam.width` of 0 or more) - then the pair has a static width too.
  *
  * `nameWidth` pins the name's width, which is how a box lines several of these up.
@@ -29,14 +28,13 @@ export const WiredNamedTextInput = ({ name, bold = false, nameWidth, width = -1,
     const fillLayout = useWiredFillLayout((width >= 0) ? 'content' : undefined);
 
     return (
-        <Box layout={{ flexDirection: 'row', alignItems: 'flex-start', gap: style.genericHorizontalSpacing, flexShrink: 0, ...fillLayout }}>
+        <Box layout={{ flexDirection: 'row', alignItems: 'center', gap: style.genericHorizontalSpacing, flexShrink: 0, ...fillLayout }}>
             <WiredFlow direction="row">
                 <WiredText
                     text={name}
                     bold={bold}
                     mode="stretch"
                     width={nameWidth}
-                    layout={{ marginTop: style.namedInputOffset }}
                 />
                 <WiredTextInput
                     width={width}

@@ -9,6 +9,7 @@ import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelec
 import { FederatedPointerEvent, Point, Ticker } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 
+import { attachCinematicCamera } from '#base/cinematic/cinematicSession';
 import { clientModuleRoomPointer } from '#base/client-modules/createClientModuleApi';
 import { AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
 import { ClientModuleRoomPointerType } from '#base/context/client-modules';
@@ -83,6 +84,9 @@ export const RoomCanvas = () => {
 
         const mouseData = mouseDataRef.current;
 
+        // Build 140's `handleRoomDragging`: the cinematic camera has the room, which is not dragged.
+        if (room.isCinematicCameraControlled) return false;
+
         if (room.areaSelection.areaSelectionState === RoomAreaSelectionManager.SELECTING) {
             mouseData.isDragged = false;
             mouseData.wasDragged = false;
@@ -107,7 +111,7 @@ export const RoomCanvas = () => {
             if (mouseData.isDragged) {
                 mouseData.isDragged = false;
 
-                if (mouseData.wasDragged) room.dispatchEvent(new RoomDraggedEvent(room.roomId, -room.canvas.screenOffsetX, -room.canvas.screenOffsetY));
+                if (mouseData.wasDragged) room.dispatchEvent(new RoomDraggedEvent(room.roomId, -(room.canvas.screenOffsetX - room.canvas.temporaryOffsetX), -(room.canvas.screenOffsetY - room.canvas.temporaryOffsetY)));
             }
         } else if (type === MouseEventType.MOUSE_MOVE) {
             if (mouseData.isDragged) {
@@ -187,7 +191,10 @@ export const RoomCanvas = () => {
         // `RoomEngine.handleRoomCanvasMouseEvent`: a click with Ctrl and Alt zooms in on the pointer, and out
         // with Shift held as well - `setRoomCanvasScale`, which wants `zoom.enabled` and rests on 0.5 or a whole scale.
         if ((type === MouseEventType.MOUSE_CLICK) && ctrlKey && altKey) {
-            if (!zoomEnabledRef.current) return;
+            if (!zoomEnabledRef.current || !room.isManualZoomAllowed) return;
+
+            // Build 140: the user's own zoom ends the cinematic camera's.
+            room.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, room.roomId));
 
             const scale = room.canvas.scale;
             const next = shiftKey ? (scale >> 1) : ((scale < 1) ? 1 : (scale << 1));
@@ -266,6 +273,8 @@ export const RoomCanvas = () => {
 
         updateCameraRef.current(-1);
 
+        const cinematic = attachCinematicCamera(room, (...args) => sendRef.current(...args));
+
         const resizeCanvas = () => {
             if (!room.canvas) return;
 
@@ -279,6 +288,7 @@ export const RoomCanvas = () => {
              * target and the room jittered from side to side while the window was dragged.
              */
             room.canvas.initialize(width, height);
+            cinematic.resize();
         };
 
         renderer.on('resize', resizeCanvas);
@@ -291,7 +301,14 @@ export const RoomCanvas = () => {
             const mouseData = mouseDataRef.current;
             const time = GetTickerFrameTime(ticker);
 
-            if (!mouseData.isDragged) updateCameraRef.current(time);
+            // The camera moves what the cinematic camera's shake lies over; while that has the room, it does not move.
+            if (!mouseData.isDragged && !room.isCinematicCameraControlled) {
+                const { temporaryOffsetX, temporaryOffsetY } = canvas;
+
+                canvas.setTemporaryOffset(0, 0);
+                updateCameraRef.current(time);
+                canvas.setTemporaryOffset(temporaryOffsetX, temporaryOffsetY);
+            }
 
             if (hasAndResetCursorUpdate()) container.cursor = hasCursorOwners() ? 'pointer' : 'auto';
 
@@ -304,6 +321,14 @@ export const RoomCanvas = () => {
         };
 
         GetTicker().add(tick);
+
+        // `RoomEngine.unk_dffc59`: a drag under way ends where the room is.
+        const dropDrag = () => {
+            mouseDataRef.current.isDragged = false;
+            mouseDataRef.current.wasDragged = false;
+        };
+
+        room.eventDispatcher.addEventListener(RoomEngineEvent.CINEMATIC_CAMERA_CONTROL, dropDrag);
 
         let didMouseMove = false;
         let isMouseDown = false;
@@ -552,6 +577,8 @@ export const RoomCanvas = () => {
             canvasElement.removeEventListener('mousedown', handleNativeMouseDown, true);
             GetRenderer().off('resize', resizeCanvas);
             GetTicker().remove(tick);
+            room.eventDispatcher.removeEventListener(RoomEngineEvent.CINEMATIC_CAMERA_CONTROL, dropDrag);
+            cinematic.detach();
 
             container.off('click', handlePointerEvent);
             container.off('tap', handlePointerEvent);

@@ -23,6 +23,7 @@ export class ButtonWindow extends LayoutWindow {
     private _label: LayoutWindow;
     private _skin: TemplateButtonLabel;
     private _tab: boolean;
+    private _textWidth = 0;
 
     constructor(element: TemplateElement, rect: TemplateRect, param: number, parent: LayoutWindow | undefined, skin: TemplateButtonLabel) {
         const tab = element.tag === 'tab_button';
@@ -60,6 +61,11 @@ export class ButtonWindow extends LayoutWindow {
         }
     }
 
+    /** The `textWidth` of its label (`findChildByName("_BTN_TEXT")`), which code sizes a button by. */
+    public override get textWidth(): number {
+        return this._textWidth;
+    }
+
     /** `ButtonController.caption`: the label's caption, which it lays out as `TextLabelController.refresh` does. */
     public override setCaption(caption: string, input: TemplateLayoutInput): void {
         if (!caption) return;
@@ -69,6 +75,8 @@ export class ButtonWindow extends LayoutWindow {
         const field = input.measure(label, caption, undefined);
 
         if (!field) return;
+
+        this._textWidth = field.textWidth ?? 0;
 
         const width = Math.floor(field.width) + margins.left + margins.right;
         const height = Math.floor(field.height) + margins.top + margins.bottom;

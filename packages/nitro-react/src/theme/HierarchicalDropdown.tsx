@@ -128,11 +128,13 @@ export interface HierarchicalDropdownProps {
     options: readonly HierarchicalOption[];
     value: string;
     onSelect: (value: string) => void;
+    /** What the closed drop-down shows for a value no option has. Default: nothing. */
+    caption?: string;
     disabled?: boolean;
 }
 
 /** As wide as the box it is in. */
-export const HierarchicalDropdown = ({ options, value, onSelect, disabled = false }: HierarchicalDropdownProps) => {
+export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', disabled = false }: HierarchicalDropdownProps) => {
     const template = useTemplate(TEMPLATE);
     const [ anchor, setAnchor ] = useState<Container | null>(null);
     const width = Math.floor(useLayoutSize(anchor).width);
@@ -230,7 +232,7 @@ export const HierarchicalDropdown = ({ options, value, onSelect, disabled = fals
                     bindings={{
                         '': { disableSection: disabled },
                         selector: { onPointerTap: toggle },
-                        selection_label: { caption: hierarchicalCaption(options, value) },
+                        selection_label: { caption: hierarchicalCaption(options, value) || caption },
                     }}
                 />
             )}

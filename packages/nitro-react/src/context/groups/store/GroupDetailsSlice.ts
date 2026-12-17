@@ -14,6 +14,8 @@ type State = {
     detailsById: Record<number, IHabboGroupDetails>;
     /** The group the details window shows; 0 when it is closed (`DetailsWindowCtrl._groupId`). */
     infoGroupId: number;
+    /** The window's join button is disabled from its click until the group's next answer, or the join failing. */
+    infoJoinSent: boolean;
 };
 
 type Actions = {
@@ -22,6 +24,8 @@ type Actions = {
      * server asked for the window to open (`openDetails`).
      */
     setGroupDetails: (details: IHabboGroupDetails) => void;
+    /** `GroupDetailsCtrl.onJoin` / `onJoinFailed`: the window's join button pressed, and let go. */
+    setGroupInfoJoinSent: (infoJoinSent: boolean) => void;
     /** `DetailsWindowCtrl.close`. */
     closeGroupInfo: () => void;
     /** `HabboGroupDeactivatedMessage`: the group is gone, so forget it. */
@@ -31,6 +35,7 @@ type Actions = {
 export const GroupDetailsSliceInitialState: State = {
     detailsById: {},
     infoGroupId: 0,
+    infoJoinSent: false,
 };
 
 export type GroupDetailsSlice = State & Actions;
@@ -40,7 +45,9 @@ export const createGroupDetailsSlice: StateCreator<GroupDetailsSlice, [], [], Gr
     setGroupDetails: details => set(x => ({
         detailsById: { ...x.detailsById, [details.groupId]: details },
         infoGroupId: details.openDetails ? details.groupId : x.infoGroupId,
+        infoJoinSent: (details.openDetails || (details.groupId === x.infoGroupId)) ? false : x.infoJoinSent,
     })),
+    setGroupInfoJoinSent: infoJoinSent => set({ infoJoinSent }),
     closeGroupInfo: () => set({ infoGroupId: 0 }),
     forgetGroup: groupId => set((x) => {
         const detailsById = { ...x.detailsById };

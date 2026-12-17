@@ -4,6 +4,8 @@ import { RoomBotSkillConfigurationWidget } from './bot-skills/RoomBotSkillConfig
 import { RoomChatWidget } from './chat/RoomChatWidget';
 import { RoomFurniChooserWidget } from './chooser/RoomFurniChooserWidget';
 import { RoomUserChooserWidget } from './chooser/RoomUserChooserWidget';
+import { CinematicCameraWidget } from './cinematic/CinematicCameraWidget';
+import { CinematicSkipWidget } from './cinematic/CinematicSkipWidget';
 import { CustomUserNotificationWidget } from './custom-user-notification/CustomUserNotificationWidget';
 import { RoomDoorbellWidget } from './doorbell/RoomDoorbellWidget';
 import { FloorPlanEditorWidget } from './floor-plan-editor/FloorPlanEditorWidget';
@@ -37,6 +39,8 @@ export const RoomWidgets = () => {
         <>
             {/* Under everything else: the frame `createRoomView` adds to the room view itself. */}
             <RoomSpectatorModeWidget />
+            {/* `UnknownClass_6a3629`, which the cinematic camera adds to the room view once wired takes the camera. */}
+            <CinematicCameraWidget />
             {/* The WIRED leaderboard panels, which `VariableLeaderboardController` adds to the same background widgets
                 (`attachToBackgroundLayer`). */}
             <VariableLeaderboardWidget />
@@ -44,6 +48,8 @@ export const RoomWidgets = () => {
                 the rest of the room UI (1318 `DesktopLayoutManager.as` 95). */}
             <FurnitureLabelWidget />
             <RoomChatWidget />
+            {/* The button alone lies over the chat; the rest of its window is under it. */}
+            <CinematicSkipWidget />
             <RoomObjectMenuWidget />
             <RoomFurnitureWidgets />
             <RoomToolsWidget />

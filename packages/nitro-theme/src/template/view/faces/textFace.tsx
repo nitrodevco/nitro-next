@@ -4,7 +4,7 @@ import { Box, BoxLayout } from '../../../Box';
 import { Region } from '../../../Region';
 import { ThemeText } from '../../../ThemeText';
 import { FLASH_INVERT_COLOR, flashBlendMode } from '../../../utils';
-import { isMarkupTemplateText, measureTemplateText, templateFontSize, templateTextFormat, templateTextStyle, templateWrapWidth } from '../../measureTemplateText';
+import { isMarkupTemplateText, measureTemplateText, templateFontSize, templateTextFormat, templateTextStyle, templateWrapWidth, withBoundBold } from '../../measureTemplateText';
 import { TemplateBinding } from '../../templateBindings';
 import { TemplateElement } from '../../templateData';
 import { TemplateRect, templateTextMargins } from '../../templateLayout';
@@ -17,6 +17,7 @@ import { TemplateFace } from './TemplateFace';
 
 const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateViewContext, binding: TemplateBinding | undefined): ReactNode => {
     const label = element.tag === 'label';
+    const formatted = withBoundBold(element, binding?.bold);
     const style = templateTextStyle(element);
     const textColor = binding?.color ?? element.vars.text_color;
     // An inverting text inverts what is behind it whatever its colour: drawn white under `difference`.
@@ -25,7 +26,7 @@ const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateV
     const wordWrap = !label && flashBool(element.vars.word_wrap);
     const autoSize = flashString(element.vars.auto_size) ?? (label ? 'left' : 'none');
     const align = autoSize === 'center' || autoSize === 'right' ? autoSize : undefined;
-    const { fontFamily, flash: layoutFlash } = templateTextFormat(element);
+    const { fontFamily, flash: layoutFlash } = templateTextFormat(formatted);
     const etched = binding?.etchingColor === undefined ? layoutFlash : { ...layoutFlash, etchingColor: binding.etchingColor || undefined };
     const positioned = binding?.etchingPosition === undefined ? etched : { ...etched, etchingPosition: binding.etchingPosition };
     const flash = binding?.underline === undefined ? positioned : { ...positioned, underline: binding.underline };
@@ -45,7 +46,7 @@ const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateV
     // (`TextController.refreshTextImage`) - is cut at the window's edges: the effects widget's
     // centred one-line `no_effects` text. Masked only when it overflows - its floored width, as the
     // window takes it - to keep masks few.
-    const clipped = !label && ((autoSize === 'none') || (Math.floor(measureTemplateText(element, text, wordWrap ? fieldWidth : undefined, markup, binding?.styleSheet, rect.fontSize)?.width ?? 0) > fieldWidth));
+    const clipped = !label && ((autoSize === 'none') || (Math.floor(measureTemplateText(formatted, text, wordWrap ? fieldWidth : undefined, markup, binding?.styleSheet, rect.fontSize)?.width ?? 0) > fieldWidth));
     // `TextController.background`: the `TextField` fills its rect in its `backgroundColor` - the
     // window's colour (`set color`), white when it has none. A label has no field background.
     // A binding's `color` is the text's colour (`textColor` above), so it fills the field only when

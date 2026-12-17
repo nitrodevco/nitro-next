@@ -40,18 +40,18 @@ interface ChatHistoryEntryViewProps {
 const useTimestamp = (time: string) => useChatBubbleText(`<i>${time}</i>`, 'Ubuntu', FONT_SIZE, TIMESTAMP_COLOR, WIDE);
 
 const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps & { entry: Extract<ChatHistoryEntry, { kind: 'chat' }> }) => {
-    const { style, layout, backgroundTexture, shownFaceTexture, render } = useChatBubbleVisual(entry.data, CHAT_BUBBLE_WIDTH_NORMAL);
+    const { style, layout, backgroundTexture, shownFaceTexture, render, mark } = useChatBubbleVisual(entry.data, CHAT_BUBBLE_WIDTH_NORMAL);
     const timestamp = useTimestamp(entry.time);
 
     // `new BitmapData(62 + bubble.width, bubble.height)`, stacked by `height - overlap.y - 8`.
     useLayoutEffect(() => {
-        if (style && layout) onMeasure(entry.id, { height: Math.round(layout.bubbleHeight), overlapY: style.overlap.y, width: CHAT_HISTORY_TIMESTAMP_WIDTH + Math.round(layout.bubbleWidth) });
+        if (style && layout) onMeasure(entry.id, { height: Math.round(layout.bubbleHeight), overlapY: layout.overlap.y, width: CHAT_HISTORY_TIMESTAMP_WIDTH + Math.round(layout.bubbleWidth) });
     }, [ entry.id, style, layout, onMeasure ]);
 
     if (!style || !layout || !backgroundTexture) return null;
 
     // `Math.max(3, 3 + overlap.top)`: the stamp is drawn 3 down, or at the bubble's own top.
-    const stampY = Math.max(3, 3 + style.overlap.y);
+    const stampY = Math.max(3, 3 + layout.overlap.y);
 
     return (
         <pixiContainer
@@ -71,7 +71,9 @@ const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps
                 />
             )}
             <pixiContainer
-                x={CHAT_HISTORY_TIMESTAMP_WIDTH}
+                // `drawToBitmap`: what the mark sticks out by is moved into the bitmap.
+                x={CHAT_HISTORY_TIMESTAMP_WIDTH - (layout.mark?.x ?? 0)}
+                y={-(layout.mark?.y ?? 0)}
                 eventMode="none"
             >
                 <ChatBubbleBody
@@ -80,6 +82,7 @@ const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps
                     backgroundTexture={backgroundTexture}
                     shownFaceTexture={shownFaceTexture}
                     render={render}
+                    mark={mark}
                 />
             </pixiContainer>
         </pixiContainer>

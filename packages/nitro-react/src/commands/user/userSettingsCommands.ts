@@ -1,9 +1,9 @@
 /**
  * The account switches of the toolbar's "other settings" window (`toolbar/extensions/settings/OtherSettingsView`):
  * each is kept where Flash kept it (the messenger, the session data manager, the wired menu) and
- * saved at once. The wired whisper switch is `setWiredWhisperDisabled` in `wiredPreferencesCommands.ts`.
+ * saved at once.
  */
-import { ResetPhoneNumberStateComposer, SetIgnoreRoomInvitesComposer, SetOnlineIndicatorPreferenceComposer, SetRoomCameraPreferencesComposer } from '@nitrodevco/nitro-packets';
+import { ResetPhoneNumberStateComposer, SetIgnoreRoomInvitesComposer, SetKeyboardLayoutComposer, SetOnlineIndicatorPreferenceComposer, SetRoomCameraPreferencesComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
 import { userStore } from '#base/context/user';
@@ -32,6 +32,15 @@ export const setOnlineIndicatorPreference = (send: Send, selection: number) => {
     userStore.getState().setOnlineIndicatorPreference(selection);
 
     send(new SetOnlineIndicatorPreferenceComposer({ selection }));
+};
+
+/** `keyboard_layout` (build 140): `sessionDataManager.keyboardLayout` + its composer; no selection is ignored. */
+export const setKeyboardLayout = (send: Send, keyboardLayout: number) => {
+    if (keyboardLayout < 0) return;
+
+    userStore.getState().setKeyboardLayout(keyboardLayout);
+
+    send(new SetKeyboardLayoutComposer({ layout: keyboardLayout }));
 };
 
 /** `btn_reset_phone_number_collection`: the phone number collection starts over (`§_-7V§`). */

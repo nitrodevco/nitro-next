@@ -205,6 +205,7 @@ export enum RoomObjectVariableEnum {
     IsPlayingGame = 'is_playing_game',
     HanditemControlBlocked = 'handitem_control_blocked',
     ChooserDisabled = 'chooser_disabled',
+    CameraDisabled = 'camera_disabled',
     FreeFurniMovementsMode = 'free_furni_movements_mode',
     InvisibleFurni = 'invisible_furni',
     CameraInitX = 'camera_init_x',

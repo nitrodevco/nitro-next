@@ -2,3 +2,5 @@
 export * from './badgeLeaderboardCommands';
 export * from './groupCommands';
 export * from './groupForumCommands';
+export * from './groupMembersSearchCommands';
+export * from './groupsOverviewCommands';

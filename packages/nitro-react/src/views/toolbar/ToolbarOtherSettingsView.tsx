@@ -1,10 +1,10 @@
 /**
  * The toolbar's "other settings" window - `toolbar/extensions/settings/OtherSettingsView`, drawn from
- * its `me_menu_other_settings` template as build 116 has it: ignore room invites, disable the room
- * camera's follow (its row shown only with `room.camera.follow_user`), turn wired whispers off
- * (`WiredMenuController.wiredWhisperDisabled`), click through avatars (kept in the browser's storage:
- * a plain click on a user goes to what is behind them, `RoomEventHandler`), who is told when this user
- * comes online, and the phone number collection reset (only while `sms.identity.verification.*` and
+ * its `me_menu_other_settings` template as build 140 has it: ignore room invites, disable the room
+ * camera's follow (its row shown only with `room.camera.follow_user`), click through avatars (kept in
+ * the browser's storage: a plain click on a user goes to what is behind them, `RoomEventHandler`), who
+ * is told when this user comes online, the keyboard layout a wired window's keys are shown in (build
+ * 140, which also dropped the wired whisper switch), and the phone number collection reset (only while `sms.identity.verification.*` and
  * the phone statuses say it applies). Every switch is saved the moment it is flipped - a click on the
  * checkbox itself, as `onButtonClicked` reads it. Opened from the settings list under the purse.
  *
@@ -25,11 +25,11 @@
 import { useRef, useState } from 'react';
 
 import { chooseTheme, useThemeSession } from '#base/client-modules/theme/themeSession';
-import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setWiredWhisperDisabled } from '#base/commands';
+import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setKeyboardLayout, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
+import { useCinematicControlled } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
-import { useWiredStore } from '#base/context/wired';
 import { findTemplateChild, TemplateItem, useTemplate } from '#base/theme';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
@@ -46,13 +46,17 @@ const MARGIN = 12;
 const PHONE_STATUS_DONE = 2;
 const PHONE_STATUS_NONE = 0;
 
+/** The `keyboard_layout` menu, by `AccountPreferences.keyboardLayout`. */
+const KEYBOARD_LAYOUTS = [ 'qwerty', 'azerty', 'qwertz' ] as const;
+
 export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
     const roomInvitesIgnored = useUserStore(x => x.roomInvitesIgnored);
     const cameraFollowDisabled = useUserStore(x => x.isRoomCameraFollowDisabled);
     const onlineIndicatorPreference = useUserStore(x => x.onlineIndicatorPreference);
-    const wiredWhisperDisabled = useWiredStore(x => x.wiredWhisperDisabled);
+    const keyboardLayout = useUserStore(x => x.keyboardLayout);
+    const cinematicControlled = useCinematicControlled();
     const cameraFollowEnabled = useConfigBoolean('room.camera.follow_user');
     const smsVerificationEnabled = useConfigBoolean('sms.identity.verification.enabled');
     const smsButtonEnabled = useConfigBoolean('sms.identity.verification.button.enabled');
@@ -144,9 +148,14 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
             bindings={{
                 other_settings_options: { added: themeItems },
                 ignore_room_invites_checkbox: { selected: roomInvitesIgnored, onPointerTap: () => setRoomInvitesIgnored(send, !roomInvitesIgnored) },
-                disable_room_camera_follow: { visible: cameraFollowEnabled },
-                disable_room_camera_follow_checkbox: { selected: cameraFollowDisabled, onPointerTap: () => setRoomCameraFollowDisabled(send, !cameraFollowDisabled) },
-                disable_wired_whisper_checkbox: { selected: wiredWhisperDisabled, onPointerTap: () => setWiredWhisperDisabled(send, !wiredWhisperDisabled) },
+                // `OtherSettingsView.unk_85b931`: a cinematic camera has the room's camera, which then follows nothing.
+                disable_room_camera_follow: { visible: cameraFollowEnabled, disableSection: cinematicControlled },
+                disable_room_camera_follow_checkbox: {
+                    selected: cameraFollowDisabled,
+                    onPointerTap: () => {
+                        if (!cinematicControlled) setRoomCameraFollowDisabled(send, !cameraFollowDisabled);
+                    },
+                },
                 collapse_avatar_actions_checkbox: { selected: avatarActionsCollapsed, onPointerTap: () => setAvatarActionsCollapsed(!avatarActionsCollapsed) },
                 collapse_avatar_actions_label: { caption: t('memenu.settings.other.avatar.clickthrough', 'Click through avatars') },
                 online_indicator_preference: {
@@ -158,6 +167,13 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
                     selection: onlineIndicatorPreference,
                     onSelect: (index) => {
                         if (index !== onlineIndicatorPreference) setOnlineIndicatorPreference(send, index);
+                    },
+                },
+                keyboard_layout: {
+                    options: KEYBOARD_LAYOUTS.map(layout => t(`memenu.settings.other.keyboard_layout.${layout}`, layout.toUpperCase())),
+                    selection: keyboardLayout,
+                    onSelect: (index) => {
+                        if (index !== keyboardLayout) setKeyboardLayout(send, index);
                     },
                 },
                 btn_reset_phone_number_collection: {

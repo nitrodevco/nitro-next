@@ -14,7 +14,8 @@ import { NavigatorRoomEventInfoView } from '#base/views/navigator/NavigatorRoomE
  * gating. It needs `eventinfo.enabled`, and is kept off under the new identity's hidden UI
  * (`new.identity` not 0 with `new.identity.hide.ui`); it needs a room session; and it shows only
  * while an event runs or for whoever may make one - the room's owner (`currentRoomOwner`), an event
- * moderator (`eventMod`) or a room controller (`roomControllerLevel == 1`).
+ * moderator (`eventMod`) or a room controller (`roomControllerLevel == 1`), and since build 140 an
+ * admin of the room's group, who may make an event but not change one.
  *
  * Pressing the card folds or unfolds a running event, or, with none, opens the room ads page
  * (`openCatalogRoomAdsPage`). The edit link toggles the event's settings window
@@ -46,7 +47,9 @@ export const NavigatorRoomEventInfoComponent = () => {
     const hasEvent = !!roomEventData;
     const canModify = isOwner || eventMod || (Number(controllerLevel) === Number(RoomControllerLevelEnum.Guest));
 
-    if (!enabled || !inRoom || (!hasEvent && !isOwner && !canModify)) return null;
+    const canCreate = canModify || (Number(controllerLevel) === Number(RoomControllerLevelEnum.GuildAdmin));
+
+    if (!enabled || !inRoom || (!hasEvent && !canCreate)) return null;
 
     return (
         // `extension_grid` is 192 wide and lays its windows out from its left edge, so the 195 wide card (its
@@ -58,6 +61,7 @@ export const NavigatorRoomEventInfoComponent = () => {
                 expanded={expanded}
                 isOwner={isOwner}
                 canModify={canModify}
+                canCreate={canCreate}
                 canExtend={canExtend}
                 onBackgroundClick={() => {
                     if (hasEvent) setRoomEventInfoExpanded(!expanded);

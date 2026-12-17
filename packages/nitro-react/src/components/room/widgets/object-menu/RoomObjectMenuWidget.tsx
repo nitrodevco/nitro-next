@@ -4,18 +4,20 @@ import { ReactNode, useEffect, useState } from 'react';
 import { useHintActions } from '#base/context/hints';
 import { useOwnRoomObjectId, useRoom, useRoomBotsActions, useRoomFurnitureContextMenu, useRoomIsPlayingGame, useRoomIsSpectating, useRoomObjectIdByWebId, useRoomStore } from '#base/context/room';
 import { useUserStore } from '#base/context/user';
-import { useWiredStore } from '#base/context/wired';
+import { useWiredEnvironmentActions, useWiredStore } from '#base/context/wired';
 import { useHintTarget, useRoomEventDispatcher } from '#base/hooks';
 import { FurnitureContextMenuView } from '#base/views/room-widgets/furniture/FurnitureContextMenuView';
 import { DecorateModeBubbleView } from '#base/views/room-widgets/object-menu/DecorateModeBubbleView';
 import { InfoBubbleAvatarView } from '#base/views/room-widgets/object-menu/InfoBubbleAvatarView';
 import { InfoBubbleOwnAvatarView } from '#base/views/room-widgets/object-menu/InfoBubbleOwnAvatarView';
 import { InfoBubbleRentableBotView } from '#base/views/room-widgets/object-menu/InfoBubbleRentableBotView';
+import { answerWiredUserMenu, holdWiredUserMenu, NO_WIRED_USER_MENU, wiredFurniMenuId, WiredUserMenuState } from '#base/wired';
 
 import { RoomObjectMenuBubble } from './RoomObjectMenuBubble';
 import { RoomObjectMenuFriendNames } from './RoomObjectMenuFriendNames';
 import { RoomObjectMenuNameBubble } from './RoomObjectMenuNameBubble';
 import { RoomObjectMenuPet } from './RoomObjectMenuPet';
+import { RoomObjectMenuWiredFurni, RoomObjectMenuWiredUser } from './RoomObjectMenuWired';
 
 /** `setAvatarHightlightTimer`'s `Timer(5000)`. */
 const AVATAR_HIGHLIGHT_MS = 5000;
@@ -30,7 +32,9 @@ const AVATAR_HIGHLIGHT_MS = 5000;
  *
  * While the room's wired listens for clicks on users (`hasClickUserWired`), a unit's menu is held
  * back (`maybeSetupMenuView`) until the server answers the reported click
- * (`WIRED_USER_CLICK_HANDLED`) with `openMenu` for that same unit (`onUserClickHandledEvent`).
+ * (`WIRED_USER_CLICK_HANDLED`) with `openMenu` for that same unit (`onUserClickHandledEvent`). Build 140
+ * answers with options of the room's own, shown in its place (`RoomObjectMenuWiredUser`), and holds back
+ * a plain bot's name as well; a furni that was clicked may get such options too, over any menu of its own.
  * A spectator (`isSpectatorMode`) gets none of the unit parts: Flash does not create the avatar
  * info widget for them, only the furniture context menu.
  * While the room is playing a game - a game arena, or wired click settings that make it one
@@ -63,9 +67,11 @@ export const RoomObjectMenuWidget = () => {
     const forcedBotObjectId = useRoomObjectIdByWebId(forcedBotMenuId ?? -1, RoomObjectUserType.RentableBot);
     const hasClickUserWired = useWiredStore(x => x.hasClickUserWired);
     const userClickHandled = useWiredStore(x => x.userClickHandled);
-    // `§_-M2g§`: the room index whose menu waits for the server's answer.
-    const [ heldMenuIndex, setHeldMenuIndex ] = useState<number | undefined>(undefined);
-    const [ seenClickAnswer, setSeenClickAnswer ] = useState(userClickHandled?.sequence ?? 0);
+    // `§_-M2g§`: the room index whose menu waits for the server's answer, or the options that came of it.
+    const [ wiredMenu, setWiredMenu ] = useState<WiredUserMenuState>(NO_WIRED_USER_MENU);
+    const furniContextMenu = useWiredStore(x => x.furniContextMenu);
+    const { setFurniContextMenu } = useWiredEnvironmentActions();
+    const [ seenClickAnswer, setSeenClickAnswer ] = useState(userClickHandled);
     const isNoob = useUserStore(x => Number(x.noobnessLevel) !== Number(NoobnessLevelEnum.NotNoob));
     // The room entry whose highlight timer has run out.
     const [ highlightEndedKey, setHighlightEndedKey ] = useState<string | undefined>(undefined);
@@ -73,11 +79,11 @@ export const RoomObjectMenuWidget = () => {
     const ownAvatarInfoRequests = useRoomStore(x => x.ownAvatarInfoRequests);
     const [ seenOwnAvatarInfoRequests, setSeenOwnAvatarInfoRequests ] = useState(ownAvatarInfoRequests);
 
-    // `onUserClickHandledEvent`: an answer with `openMenu` for the held unit lets its menu open.
-    if (userClickHandled && (userClickHandled.sequence !== seenClickAnswer)) {
-        setSeenClickAnswer(userClickHandled.sequence);
+    // `onUserClickHandledEvent`: the answer for the selected unit opens its menu, the wired one or none.
+    if (userClickHandled !== seenClickAnswer) {
+        setSeenClickAnswer(userClickHandled);
 
-        if (userClickHandled.openMenu && (heldMenuIndex === userClickHandled.index)) setHeldMenuIndex(undefined);
+        if (userClickHandled) setWiredMenu(answerWiredUserMenu(wiredMenu, userClickHandled, (Number(selectedData?.category) === Number(RoomObjectCategoryEnum.Unit)) ? selectedData?.objectId : undefined));
     }
 
     // `RWRBFOCME_OPEN`: the server asked for a bot's menu, so it opens as if the bot were clicked.
@@ -95,7 +101,12 @@ export const RoomObjectMenuWidget = () => {
         if ((forcedBotMenuId !== undefined) && (forcedBotMenuId === takenForcedBotMenuId)) setForcedBotMenuId(undefined);
     }, [ forcedBotMenuId, takenForcedBotMenuId, setForcedBotMenuId ]);
 
-    const onClose = () => setSelectedData(undefined);
+    /** Nothing is selected any more; the wired menus go with it. */
+    const onClose = () => {
+        setSelectedData(undefined);
+        setWiredMenu(NO_WIRED_USER_MENU);
+        setFurniContextMenu(undefined);
+    };
 
     // `dispatchOwnAvatarInfo` -> `updateUserView(own, allowNameChange false)`: `AvatarContextInfoButtonView` over the own avatar, once per room entry until something else is selected. A user who may change the name gets the minimised menu selected instead.
     const entryKey = (room && !isSpectating && !nameChangeAllowed && (ownRoomObjectId >= 0)) ? `${room.roomId}:${ownRoomObjectId}` : undefined;
@@ -107,6 +118,7 @@ export const RoomObjectMenuWidget = () => {
 
         if ((selectedData?.objectId !== ownRoomObjectId) && (!entryData || selectedData)) {
             setSelectedData(undefined);
+            setWiredMenu(NO_WIRED_USER_MENU);
             setHighlightEndedKey(entryKey);
             setDismissedEntryKey(undefined);
         }
@@ -129,17 +141,18 @@ export const RoomObjectMenuWidget = () => {
         return () => clearTimeout(timeout);
     }, [ highlighting, isNoob, entryKey ]);
 
-    useRoomEventDispatcher(RoomWidgetUpdateRoomObjectEvent.OBJECT_DESELECTED, () => setSelectedData(undefined));
+    useRoomEventDispatcher(RoomWidgetUpdateRoomObjectEvent.OBJECT_DESELECTED, onClose);
 
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>([ RoomWidgetUpdateRoomObjectEvent.USER_REMOVED, RoomWidgetUpdateRoomObjectEvent.FURNI_REMOVED ], (event) => {
-        if (selectedData && (selectedData.objectId === event.objectId) && (selectedData.category === event.category)) setSelectedData(undefined);
+        if (selectedData && (selectedData.objectId === event.objectId) && (selectedData.category === event.category)) onClose();
     });
 
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>(RoomWidgetUpdateRoomObjectEvent.OBJECT_SELECTED, (event) => {
         setSelectedData({ objectId: event.objectId, category: event.category });
         setHoverData(undefined);
         setDismissedEntryKey(entryKey);
-        setHeldMenuIndex((hasClickUserWired && (Number(event.category) === Number(RoomObjectCategoryEnum.Unit))) ? event.objectId : undefined);
+        setWiredMenu(holdWiredUserMenu(wiredMenu, (hasClickUserWired && (Number(event.category) === Number(RoomObjectCategoryEnum.Unit))) ? event.objectId : undefined));
+        setFurniContextMenu(undefined);
     });
 
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>(RoomWidgetUpdateRoomObjectEvent.OBJECT_ROLL_OVER, (event) => {
@@ -154,9 +167,8 @@ export const RoomObjectMenuWidget = () => {
         setHoverData(undefined);
     });
 
-    // Someone leaving takes their menu and their name with them.
+    // Someone leaving takes their name with them, as their menu above.
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>(RoomWidgetUpdateRoomObjectEvent.USER_REMOVED, (event) => {
-        if (selectedData?.objectId === event.objectId) setSelectedData(undefined);
         if (hoverData?.objectId === event.objectId) setHoverData(undefined);
     });
 
@@ -171,6 +183,18 @@ export const RoomObjectMenuWidget = () => {
         switch (selectedData.category) {
             case RoomObjectCategoryEnum.Floor:
             case RoomObjectCategoryEnum.Wall: {
+                if (furniContextMenu?.furniId === wiredFurniMenuId(selectedData.objectId, selectedData.category === RoomObjectCategoryEnum.Wall)) {
+                    return (
+                        <RoomObjectMenuBubble objectData={selectedData}>
+                            <RoomObjectMenuWiredFurni
+                                objectData={selectedData}
+                                contextMenu={furniContextMenu}
+                                onClose={onClose}
+                            />
+                        </RoomObjectMenuBubble>
+                    );
+                }
+
                 // Selecting furniture asks its logic for a context menu; only some kinds offer one.
                 if (!contextMenu || (contextMenu.objectId !== selectedData.objectId) || (contextMenu.category !== selectedData.category)) return null;
 
@@ -192,9 +216,6 @@ export const RoomObjectMenuWidget = () => {
                 // `isGameMode()` - `updateUserView` / `updatePetView` / `updateRentableBotView` set no menu up.
                 if (isPlayingGame && (userType !== RoomObjectUserType.Bot)) return null;
 
-                // `maybeSetupMenuView` - a plain bot has no menu to hold, only its name.
-                if ((heldMenuIndex === selectedData.objectId) && (userType !== RoomObjectUserType.Bot)) return null;
-
                 const bubble = (children: ReactNode) => (
                     <RoomObjectMenuBubble
                         objectData={selectedData}
@@ -203,6 +224,22 @@ export const RoomObjectMenuWidget = () => {
                         {children}
                     </RoomObjectMenuBubble>
                 );
+
+                // Decorating, your own avatar wears the decorate bubble rather than a menu.
+                if (isDecorating && (selectedData.objectId === ownRoomObjectId)) return null;
+
+                if (wiredMenu.menu?.index === selectedData.objectId) {
+                    return bubble(
+                        <RoomObjectMenuWiredUser
+                            menu={wiredMenu.menu}
+                            onNormalMenu={() => setWiredMenu(NO_WIRED_USER_MENU)}
+                            onClose={onClose}
+                        />,
+                    );
+                }
+
+                // `maybeSetupMenuView`.
+                if (wiredMenu.heldIndex === selectedData.objectId) return null;
 
                 switch (userType) {
                     case RoomObjectUserType.Pet:
@@ -224,9 +261,6 @@ export const RoomObjectMenuWidget = () => {
                         return <RoomObjectMenuNameBubble objectData={selectedData} />;
                     case RoomObjectUserType.User:
                         if (selectedData.objectId === ownRoomObjectId) {
-                            // Decorating, your own avatar wears the decorate bubble rather than a menu.
-                            if (isDecorating) return null;
-
                             return bubble(
                                 <InfoBubbleOwnAvatarView
                                     objectData={selectedData}

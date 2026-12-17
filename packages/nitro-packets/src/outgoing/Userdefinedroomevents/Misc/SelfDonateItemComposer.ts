@@ -21,6 +21,8 @@ export class SelfDonateItemComposer implements IOutgoingPacket<SelfDonateItemCom
             this.params.type.typeId,
             this.params.type.legacyPosterId ?? '',
             this.params.amount,
+            // Build 140: the furni's state, which only a picker its release leaves out fills.
+            '',
         ];
     }
 }

@@ -65,6 +65,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _renderedHeight: number = 0;
     private _screenOffsetX: number = 0;
     private _screenOffsetY: number = 0;
+    /** Build 140's `unk_f5976e`: what `setTemporaryOffset` laid over the screen offset. */
+    private _temporaryOffsetX: number = 0;
+    private _temporaryOffsetY: number = 0;
     private _mouseLocation: Point = new Point();
     private _mouseOldX: number = 0;
     private _mouseOldY: number = 0;
@@ -490,6 +493,12 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private setTransform(scale: number, flipped: boolean, point?: Point, offsetPoint?: Point): void {
         if (!this._master || !this._display) return;
 
+        // Build 140's `setRoomCanvasScale`: the pivot is the canvas's own, without the temporary offset.
+        const temporaryX = this._temporaryOffsetX;
+        const temporaryY = this._temporaryOffsetY;
+
+        this.setTemporaryOffset(0, 0);
+
         if (!point) point = new Point(this._width / 2, this._height / 2);
 
         if (!offsetPoint) offsetPoint = point;
@@ -504,6 +513,24 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         this.screenOffsetX = offsetPoint.x - local.x * this.displayScale;
         this.screenOffsetY = offsetPoint.y - local.y * this.displayScale;
+
+        this.setTemporaryOffset(temporaryX, temporaryY);
+    }
+
+    public setTemporaryOffset(x: number, y: number): void {
+        if (x !== this._temporaryOffsetX) this.screenOffsetX += x - this._temporaryOffsetX;
+        if (y !== this._temporaryOffsetY) this.screenOffsetY += y - this._temporaryOffsetY;
+
+        this._temporaryOffsetX = x;
+        this._temporaryOffsetY = y;
+    }
+
+    public get temporaryOffsetX(): number {
+        return this._temporaryOffsetX;
+    }
+
+    public get temporaryOffsetY(): number {
+        return this._temporaryOffsetY;
     }
 
     public render(time: number, update: boolean = false): void {

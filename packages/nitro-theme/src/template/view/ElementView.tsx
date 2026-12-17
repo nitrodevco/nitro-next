@@ -1,8 +1,9 @@
 import { RenderLayer } from 'pixi.js';
-import { memo, ReactNode, use, useContext, useState, useSyncExternalStore } from 'react';
+import { ComponentProps, memo, ReactNode, use, useContext, useState, useSyncExternalStore } from 'react';
 
 import { Box } from '../../Box';
 import { Bubble, PointerDirection } from '../../Bubble';
+import { dynamicStyleBoxProps, useDynamicStyleEffect } from '../../dynamicstyle';
 import { isTemplateInspecting, TemplateInspectContext } from '../../inspect';
 import { Region, RegionProps } from '../../Region';
 import { TemplateElement } from '../templateData';
@@ -21,11 +22,27 @@ import { tabContextViewOf } from './tabContextView';
 import { faceOf } from './templateFace';
 import { FILL, rectOf } from './templateRects';
 import { CLICKABLE_FACES, dragTargetOf, dragTriggerOf, isRegion } from './templateRegions';
-import { tintOf, tooltipOf } from './templateValues';
+import { dynamicRoleOf, tintOf, tooltipOf } from './templateValues';
 import { ClipEscapeContext, Flow, FLOWS, ParentTintContext, TemplateViewContext } from './templateViewContext';
 
 /** A bubble's `direction` var: the side its pointer is on. */
 const POINTER_DIRECTIONS = new Set<PointerDirection>([ 'up', 'down', 'left', 'right' ]);
+
+/**
+ * The box of a window that holds others. Under a `#icon` / `#bg` tag it takes its `dynamic_style`
+ * host's child rule with everything in it, as `Border`'s `dynamicRole` does (build 140's group
+ * window, whose tagged card borders hold the card). A bitmap and a text take theirs in their face.
+ */
+const HolderBox = ({ element, alpha, ...props }: { element: TemplateElement; alpha: number } & Omit<ComponentProps<typeof Box>, 'ref'>) => {
+    const effect = useDynamicStyleEffect(element.children.length ? dynamicRoleOf(element) : undefined);
+
+    return (
+        <Box
+            {...props}
+            {...dynamicStyleBoxProps(effect, alpha)}
+        />
+    );
+};
 
 interface ElementViewProps {
     element: TemplateElement;
@@ -330,14 +347,15 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
         const spacing = Number(binding?.spacing ?? element.vars.spacing);
 
         return (
-            <Box
+            <HolderBox
+                element={element}
                 pointerTransparent
                 layout={{ ...rectOf(rect, flow), flexDirection: list.direction, flexWrap: list.wrap ? 'wrap' : undefined, gap: Number.isFinite(spacing) && spacing > 0 ? spacing : undefined, overflow: (list.scroll || rect.clip) ? 'hidden' : undefined }}
                 alpha={alpha}
             >
                 {fade(faceOf(element, rect, context, binding))}
                 {children}
-            </Box>
+            </HolderBox>
         );
     }
 
@@ -358,13 +376,14 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     if (drawsAsBareBitmap(element, binding, flow, clipped)) return bitmapFaceOf(element, context, binding, rectOf(rect), alpha);
 
     return (
-        <Box
+        <HolderBox
+            element={element}
             pointerTransparent
             layout={rectOf(rect, flow)}
             alpha={alpha}
         >
             {drawn(fade(faceOf(element, rect, context, binding)))}
-        </Box>
+        </HolderBox>
     );
 };
 

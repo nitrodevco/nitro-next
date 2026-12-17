@@ -3,11 +3,11 @@
 Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
 `FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: build 116 is kept at
 `scripts/prev-116`, with build 110 at `scripts/prev-110` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 137,
+[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 140,
 which carries every class name below over except where [client build 128](client-build-128.md),
-[client build 135](client-build-135.md), [client build 136](client-build-136.md) and
-[client build 137](client-build-137.md) say otherwise. The templates images.nitrodev.co serves,
-which turbo-admin builds, are newer than build 116 (build 136's from 2026-12-10), so a layout's new
+[client build 135](client-build-135.md), [client build 136](client-build-136.md),
+[client build 137](client-build-137.md) and [client build 140](client-build-140.md) say otherwise. The templates images.nitrodev.co serves,
+which turbo-admin builds, are newer than build 116 (build 140's on 2026-12-17), so a layout's new
 controls are drawn whether or not their feature is ported.
 
 ## How a feature is ported
@@ -15,7 +15,7 @@ controls are drawn whether or not their feature is ported.
 Each feature so far went the same way, and the remaining ones should:
 
 1. **Read the build.** Diff the classes of the feature between the previous build's tree
-   (`scripts/prev-136/habbo-js` for build 137) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+   (`scripts/prev-137/habbo-js` for build 140) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
    `UnknownMessageEvent_11f9f7`); the message registry is
    `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
    the previous build's registry lacks. The header ids there are renumbered every build:
@@ -26,7 +26,9 @@ Each feature so far went the same way, and the remaining ones should:
    for newer-client packets, 7700-7799, the same id in both directions' maps on both sides. Used so
    far: 7700-7702 (pets), 7710 (teleport relink), 7720-7721 (inventory by room), 7730-7732 (paid
    name change), 7740-7744 (private marketplace), 7745 (its recall all, build 128: outgoing only,
-   answered by 7744), 7750 (drag to turn). Earlier blocks: 7200, 7500, 7550, 7600.
+   answered by 7744), 7750 (drag to turn), 7760-7767 (groups window and invitations),
+   7770-7775 (wired windows), 7780-7782 (cinematic camera, wired samples), 7785 (wired context
+   menus), 7786 (keyboard layout). Earlier blocks: 7200, 7500, 7550, 7600.
 4. **Layouts that change.** A layout that differs from the plain revision's is read only for a
    feature the hello announced: see [packets](packets.md#layouts-a-client-asks-for). Add the name to
    `PORTED` in `nitro-packets/src/ClientCapabilities.ts` with its parsers, give

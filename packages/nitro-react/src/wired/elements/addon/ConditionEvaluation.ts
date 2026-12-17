@@ -8,6 +8,9 @@
  * `[ 0, 0 ]` after them; a comparison is sent as mode -1, the comparison's index (0 to 2) and its
  * number.
  *
+ * Build 140 forces furni picking (`forceFurniSelection`): the box can take conditions and add-ons
+ * picked in the room.
+ *
  * The reference server reads this box differently (`WiredAddonConditionsEval`: mode 0 to 6 in
  * the first param, N in the second); Flash's layout is the one kept here.
  */
@@ -32,6 +35,7 @@ export interface ConditionEvaluationAddonForm {
 export const conditionEvaluationAddon: WiredElementDefinition<ConditionEvaluationAddonForm> = {
     holder: 'addon',
     code: AddonCodes.CONDITION_EVALUATION,
+    forceFurniSelection: () => true,
     createForm: (triggerable) => {
         const values = new Array<number>(CONDITION_EVALUATION_COMPARE_TYPES).fill(0);
         let mode = getWiredInt(triggerable, 0);

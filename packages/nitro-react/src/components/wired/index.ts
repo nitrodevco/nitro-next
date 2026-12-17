@@ -2,3 +2,4 @@
 export * from './WiredLinkComponent';
 export * from './WiredMenuComponent';
 export * from './WiredSetupComponent';
+export * from './WiredUiComponent';

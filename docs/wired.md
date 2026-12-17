@@ -26,6 +26,26 @@ environment, preferences, element memory, and the wired menu's slices) and
 singletons; `resetRoom` clears only what Flash drops with the room. The dialog's controller is
 `commands/wired/wiredCommands.ts` (`UserDefinedRoomEventsCtrl`), the menu's `wiredMenuCommands.ts`.
 
+## What the server tells the editor
+
+An opened box brings a `WiredContext` (`IWiredContext`), a list of sections the parser reads by
+number. Build 140 added 9 to 13, which the definitions read from the triggerable:
+
+| Section | Field | Who uses it |
+|---|---|---|
+| 9 | `groups` | The group boxes' lists |
+| 10 | `wiredUiInputs` | The input trigger: the inputs the room's windows can give |
+| 11 | `contextMenuOptions` | The menu option trigger, `forUsers` telling users' menus from furni's |
+| 12 | `speechVisibilityEnabled` | The speech visibility effect, which warns while it is off |
+| 13 | `effectIds` | The effect boxes; 0 is no effect |
+
+Two hooks of `WiredElementDefinition` came with those boxes:
+
+- `mergedSourceOptions(form, id)` gives exactly the source types a picker offers, where the element
+  overrides them.
+- `adjustTriggerable(form, triggerable)` changes the triggerable when the edit starts and after each
+  change of the form: the context menu add-on narrows the users its header type allows.
+
 ## A source type the picker does not offer
 
 An element with its own type picker (`hasCustomTypePicker`: the variable conditions and actions,

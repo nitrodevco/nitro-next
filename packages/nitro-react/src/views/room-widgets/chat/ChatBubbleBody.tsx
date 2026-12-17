@@ -1,6 +1,6 @@
 /**
  * What a chat bubble draws, in the order `PooledChatBubble` added it: background, emblem,
- * pointer, face, text. Shared by the live bubble (`ChatBubble`) and the chat history's
+ * pointer, face, text and the speech visibility mark. Shared by the live bubble (`ChatBubble`) and the chat history's
  * copy of it (`ChatHistoryEntryView`, Flash's `ChatBubbleFactory.getHistoryLineEntry`), which
  * each wrap it in their own container.
  */
@@ -17,6 +17,8 @@ interface ChatBubbleBodyProps {
     backgroundTexture: Texture;
     shownFaceTexture: ChatBubbleVisual['shownFaceTexture'];
     render: ChatBubbleVisual['render'];
+    /** The speech visibility mark: its light tinted, its shine added over it. */
+    mark?: ChatBubbleVisual['mark'];
     /** The text's alpha - a live bubble's markup can fade it; the history draws it opaque. */
     textAlpha?: number;
     /**
@@ -26,7 +28,7 @@ interface ChatBubbleBodyProps {
     pointerRef?: Ref<Sprite | null>;
 }
 
-export const ChatBubbleBody = ({ style, layout, backgroundTexture, shownFaceTexture, render, textAlpha = 1, pointerRef }: ChatBubbleBodyProps) => {
+export const ChatBubbleBody = ({ style, layout, backgroundTexture, shownFaceTexture, render, mark, textAlpha = 1, pointerRef }: ChatBubbleBodyProps) => {
     const [ clipMask, setClipMask ] = useState<Graphics | null>(null);
 
     return (
@@ -89,6 +91,24 @@ export const ChatBubbleBody = ({ style, layout, backgroundTexture, shownFaceText
                     roundPixels
                     eventMode="none"
                 />
+            )}
+            {mark && layout.mark && (
+                <pixiContainer
+                    x={layout.mark.x}
+                    y={layout.mark.y}
+                    eventMode="none"
+                >
+                    <pixiSprite
+                        texture={mark.texture}
+                        tint={mark.color}
+                        roundPixels
+                    />
+                    <pixiSprite
+                        texture={mark.shine}
+                        blendMode="add"
+                        roundPixels
+                    />
+                </pixiContainer>
             )}
             {layout.clip && (
                 <pixiGraphics

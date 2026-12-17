@@ -8,13 +8,13 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useConfigValue } from '#base/context/system';
 import { useWindowVisibility } from '#base/hooks';
 
-import { AvatarEditorComponent, CatalogWrapper, FriendListWrapper, InventoryComponent, MysteryBoxToolbarExtensionComponent, NavigatorComponent, NavigatorRoomEventInfoComponent, PurseComponent, RoomWrapper, ToolbarChatSettingsComponent, ToolbarOtherSettingsComponent, ToolbarSoundSettingsComponent, ToolbarWordFilterComponent, WiredChestComponent, WiredContractComponent, WiredLinkComponent, WiredMenuComponent, WiredRewardNotificationsComponent, WiredSelfDonationComponent, WiredSetupComponent, WiredTransactionsComponent } from './components';
+import { AvatarEditorComponent, CatalogWrapper, FriendListWrapper, InventoryComponent, MysteryBoxToolbarExtensionComponent, NavigatorComponent, NavigatorRoomEventInfoComponent, PurseComponent, RoomWrapper, ToolbarChatSettingsComponent, ToolbarOtherSettingsComponent, ToolbarSoundSettingsComponent, ToolbarWordFilterComponent, WiredChestComponent, WiredContractComponent, WiredLinkComponent, WiredMenuComponent, WiredRewardNotificationsComponent, WiredSelfDonationComponent, WiredSetupComponent, WiredTransactionsComponent, WiredUiComponent } from './components';
 import { AchievementResolutionsComponent, AchievementsComponent } from './components/achievements';
 import { TargetedOfferComponent } from './components/catalog/TargetedOfferComponent';
 import { CollectiblesComponent } from './components/collectibles';
 import { CursedDragonAdoptionComponent } from './components/cursed-dragon-adoption';
 import { EarningsComponent } from './components/earnings';
-import { GroupCreatedComponent, GroupHcRequiredComponent, GroupInfoComponent, GroupManagementComponent, GroupMembersComponent, GroupRoomInfoComponent } from './components/groups';
+import { GroupCreatedComponent, GroupHcRequiredComponent, GroupInfoComponent, GroupInvitationComponent, GroupInvitationSettingsComponent, GroupInviteFriendsComponent, GroupManagementComponent, GroupMembersComponent, GroupRoomInfoComponent, GroupsOverviewComponent } from './components/groups';
 import { HabbiconsComponent } from './components/habbicons';
 import { HelpComponent } from './components/help';
 import { HotelViewComponent } from './components/hotel-view';
@@ -67,6 +67,7 @@ import { SystemDialogsView } from './views/system/SystemDialogsView';
 import { TemplatePreviewView } from './views/system/TemplatePreviewView';
 import { ViewErrorBoundaries } from './views/system/ViewErrorBoundary';
 import { ClubDiscountPromoView } from './views/toolbar/ClubDiscountPromoView';
+import { ToolbarExtensionsBox } from './views/toolbar/ToolbarExtensionsBox';
 import { ToolbarTransitionsView } from './views/toolbar/ToolbarTransitionsView';
 import { ToolbarView } from './views/toolbar/ToolbarView';
 import { VipQuestsPromoView } from './views/toolbar/VipQuestsPromoView';
@@ -134,33 +135,36 @@ export const MainView = () => {
                     }}
                     >
                         <PurseTemplateView />
-                        <Box layout={{
-                            flex: 1,
-                            flexDirection: 'column',
-                            alignItems: 'flex-start',
-                            width: 192,
-                        }}
-                        >
-                            <ActivityPointsView />
-                            {/* `club_promo` (priority 10) docks above the targeted offer (13); `vip_quests` (10) detaches it and docks there. */}
-                            <ClubDiscountPromoView />
-                            <VipQuestsPromoView />
-                            {/* `targeted_offer` (13): the targeted offer's or the Habbo Mall offer's, whichever is up. */}
-                            <TargetedOfferMinimizedView />
-                            <MallOfferMinimizedView />
-                            {/* `SingularNotificationController`'s extensions, docked at the end of the column. */}
-                            <SafetyLockedNotificationView />
-                            <ClubGiftNotificationView />
-                            <NewFeatureNotificationsView />
-                        </Box>
-                        {/* `MysteryBoxToolbarExtension` docks `mystery_box` at the column's end as the first room opens, before the banner and event card. */}
-                        <MysteryBoxToolbarExtensionComponent />
-                        {/* `GroupRoomInfoCtrl` docks the banner in this column, before the quest tracker and the event card. */}
-                        <GroupRoomInfoComponent />
-                        {/* `RoomEventInfoCtrl` docks the room's event card here, under the group banner and over the quest trackers. */}
-                        <NavigatorRoomEventInfoComponent />
-                        {/* `QuestController`'s trackers dock here, after the group banner and the event card. */}
-                        <QuestTrackerComponent />
+                        {/* Build 140's `ExtensionView`: the cinematic camera leaves nothing docked but the purse. */}
+                        <ToolbarExtensionsBox>
+                            <Box layout={{
+                                flex: 1,
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                width: 192,
+                            }}
+                            >
+                                <ActivityPointsView />
+                                {/* `club_promo` (priority 10) docks above the targeted offer (13); `vip_quests` (10) detaches it and docks there. */}
+                                <ClubDiscountPromoView />
+                                <VipQuestsPromoView />
+                                {/* `targeted_offer` (13): the targeted offer's or the Habbo Mall offer's, whichever is up. */}
+                                <TargetedOfferMinimizedView />
+                                <MallOfferMinimizedView />
+                                {/* `SingularNotificationController`'s extensions, docked at the end of the column. */}
+                                <SafetyLockedNotificationView />
+                                <ClubGiftNotificationView />
+                                <NewFeatureNotificationsView />
+                            </Box>
+                            {/* `MysteryBoxToolbarExtension` docks `mystery_box` at the column's end as the first room opens, before the banner and event card. */}
+                            <MysteryBoxToolbarExtensionComponent />
+                            {/* `GroupRoomInfoCtrl` docks the banner in this column, before the quest tracker and the event card. */}
+                            <GroupRoomInfoComponent />
+                            {/* `RoomEventInfoCtrl` docks the room's event card here, under the group banner and over the quest trackers. */}
+                            <NavigatorRoomEventInfoComponent />
+                            {/* `QuestController`'s trackers dock here, after the group banner and the event card. */}
+                            <QuestTrackerComponent />
+                        </ToolbarExtensionsBox>
                         <NotificationsExtensionAnchor />
                     </Box>
                     <AvatarEditorComponent />
@@ -176,6 +180,7 @@ export const MainView = () => {
                     <RoomSettingsWidget />
                     <PurseComponent />
                     <WiredSetupComponent />
+                    <WiredUiComponent />
                     <WiredMenuComponent />
                     <WiredLinkComponent />
                     <WiredChestComponent />
@@ -193,6 +198,11 @@ export const MainView = () => {
                     <ModerationComponent />
                     <GroupInfoComponent />
                     <GroupMembersComponent />
+                    {/* Build 140's groups window, and the invitations' own. */}
+                    <GroupsOverviewComponent />
+                    <GroupInvitationComponent />
+                    <GroupInvitationSettingsComponent />
+                    <GroupInviteFriendsComponent />
                     <GroupManagementComponent />
                     <GroupCreatedComponent />
                     <GroupHcRequiredComponent />

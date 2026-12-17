@@ -50,6 +50,9 @@ const toLevel = (scale: number) => Math.log(scale) / Math.LN2;
  * step ahead of the room. Every change of scale is announced (`REE_ROOM_ZOOMED`, as
  * `RoomEngine.setRoomCanvasScale` does) for the camera to follow, and one made elsewhere - the
  * room's Ctrl+Alt click - is taken as the level the buttons act on.
+ *
+ * The cinematic camera of build 140 may not allow it; where it does, the user's zoom ends the camera's
+ * own, and the camera's ends the user's (`RoomDesktop.unk_d90db5`).
  */
 export const useRoomZoom = () => {
     const enabled = useConfigBoolean('zoom.enabled');
@@ -98,7 +101,13 @@ export const useRoomZoom = () => {
     }, []);
 
     const zoomTo = (next: number) => {
-        if (!enabled || (next === scale)) return;
+        const room = getRoom();
+
+        if (!enabled || (room && !room.isManualZoomAllowed)) return;
+
+        room?.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, room.roomId));
+
+        if (next === scale) return;
 
         setScale(next);
         targetRef.current = next;
@@ -109,6 +118,10 @@ export const useRoomZoom = () => {
 
         // `1 << (min(5, floor(level)) - 1)`: level 1 is scale 1, and anything under 1 is half.
         zoomTo((event.level < 1) ? 0.5 : (1 << (Math.min(5, Math.floor(event.level)) - 1)));
+    });
+
+    useRoomEventDispatcher<RoomEngineEvent>(RoomEngineEvent.CINEMATIC_CAMERA_ZOOM, () => {
+        targetRef.current = undefined;
     });
 
     // A scale set while no zoom is running is someone else's: the buttons go on from it.

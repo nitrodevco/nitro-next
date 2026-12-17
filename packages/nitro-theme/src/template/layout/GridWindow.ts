@@ -16,7 +16,7 @@ export class GridWindow extends ListWindow {
     private _verticalSpacing: number | undefined;
 
     constructor(element: TemplateElement, rect: TemplateRect, param: number, parent?: LayoutWindow, spacing?: number) {
-        super(element, rect, param, parent, { horizontal: true, scaleToFit: true, reflectHorizontal: false, spacing });
+        super(element, rect, param, parent, { horizontal: true, scaleToFit: true, reflectsHeight: true, spacing });
     }
 
     /** `ItemGridController.verticalSpacing`: the columns' own spacing, the rows' gap, from then on over `spacing`. */

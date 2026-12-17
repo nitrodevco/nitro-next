@@ -11,4 +11,9 @@ export enum WiredFurniActionEnum {
     ReferencePlaceholders = 6, // _-r1t
     TextPlaceholders = 7, // _-62y._-x1N (WIN63-202610121624)
     VariableLeaderboard = 8, // _-62y.VARIABLE_LEADERBOARD (WIN63-202610121624)
+    Groups = 9, // ObfClass_cw.obf_a2P2 (build 140)
+    WiredUiInputs = 10, // ObfClass_cw.obf_Y2s2 (build 140)
+    ContextMenuOptions = 11, // ObfClass_cw.obf_82L2 (build 140)
+    SpeechVisibility = 12, // ObfClass_cw.obf_5t2 (build 140)
+    Effects = 13, // ObfClass_cw.obf_ya2 (build 140)
 }

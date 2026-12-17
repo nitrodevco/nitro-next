@@ -6,7 +6,7 @@
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { IChatLink } from '@nitrodevco/nitro-packets';
 import { applyChatColourToChat, applyChatMarkupToElements, escapeChatMarkup, escapeChatTableTabMarker, hasChatTableTabMarkup } from '@nitrodevco/nitro-theme/chat';
-import { Texture } from 'pixi.js';
+import { Rectangle, Texture } from 'pixi.js';
 
 import { toCssHexColor } from '#base/utils';
 
@@ -121,6 +121,14 @@ export const buildChatBubbleMarkup = (text: string, userName: string, chatType: 
     return { markup, alpha: themed?.alpha ?? (isItalic ? 0.6 : 1), tableTabs };
 };
 
+/**
+ * The wired speech visibility mark (build 140's `UnknownDisplayObject_b03ae7`): a small light over the
+ * bubble's top left corner on a line only some of the room can read, in the colour the box was set to.
+ */
+export const SPEECH_VISIBILITY_COLORS: readonly number[] = [ 0x64b5f6, 0x66cdaa, 0xf3c447, 0xb39ddb, 0xef8f8f, 0xf3a261, 0xdd88bc, 0x4fcbd3, 0xe5e9ef ];
+const SPEECH_VISIBILITY_MARK_X = -3;
+const SPEECH_VISIBILITY_MARK_Y = -2;
+
 export interface ChatBubbleLayout {
     /** The nine-sliced background's size. */
     width: number;
@@ -141,6 +149,10 @@ export interface ChatBubbleLayout {
     face: { x: number; y: number; width: number; height: number; cropTop: number } | undefined;
     /** The style's emblem - its multi-line variant once the text wraps - drawn over the background. */
     emblem: { texture: Texture; x: number; y: number } | undefined;
+    /** The speech visibility mark, which sticks out of the bubble's corner: its place is negative. */
+    mark: { x: number; y: number } | undefined;
+    /** `ChatBubble.overlap`: the style's, its top lowered by what the mark sticks out above the bubble. */
+    overlap: Rectangle;
 }
 
 export interface ChatBubbleLayoutInput {
@@ -162,10 +174,12 @@ export interface ChatBubbleLayoutInput {
      * asked, so a bubble built before the setting changed is stacked by the new cap.
      */
     displayFontSizeScale: number;
+    /** Whether the line has a speech visibility mark. */
+    marked?: boolean;
 }
 
 /** The size arithmetic of `PooledChatBubble.recreate` - pure, so a bubble can lay itself out in a memo. */
-export const computeChatBubbleLayout = ({ style, textWidth, textHeight, lineCount, maxWidth, minHeight = -1, pointerHeight, faceWidth, faceHeight, fontSizeScale, displayFontSizeScale }: ChatBubbleLayoutInput): ChatBubbleLayout => {
+export const computeChatBubbleLayout = ({ style, textWidth, textHeight, lineCount, maxWidth, minHeight = -1, pointerHeight, faceWidth, faceHeight, fontSizeScale, displayFontSizeScale, marked = false }: ChatBubbleLayoutInput): ChatBubbleLayout => {
     const margins = style.textFieldMargins;
     const base = style.getBackgroundTexture();
     const maxHeight = chatBubbleMaxHeight(fontSizeScale);
@@ -239,6 +253,15 @@ export const computeChatBubbleLayout = ({ style, textWidth, textHeight, lineCoun
         bubbleHeight = Math.max(bubbleHeight, y + shownHeight);
     }
 
+    const overlap = style.overlap.clone();
+
+    // Added after the face was centred; the sprite's bounds grow by what sticks out.
+    if (marked) {
+        bubbleWidth -= SPEECH_VISIBILITY_MARK_X;
+        bubbleHeight -= SPEECH_VISIBILITY_MARK_Y;
+        overlap.y -= SPEECH_VISIBILITY_MARK_Y;
+    }
+
     const clip = (!style.isSystemStyle && (textHeight > maxHeight))
         ? { width: textWidth + 5, height: maxHeight - margins.height }
         : undefined;
@@ -257,5 +280,7 @@ export const computeChatBubbleLayout = ({ style, textWidth, textHeight, lineCoun
         pointerMarginRight: style.getPointerRightMargin(CHAT_BUBBLE_POINTER_DEFAULT_MARGIN_RIGHT),
         face,
         emblem,
+        mark: marked ? { x: SPEECH_VISIBILITY_MARK_X, y: SPEECH_VISIBILITY_MARK_Y } : undefined,
+        overlap,
     };
 };

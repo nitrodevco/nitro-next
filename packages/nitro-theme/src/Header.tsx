@@ -1,5 +1,5 @@
 import { Container as PixiContainer } from 'pixi.js';
-import { forwardRef, ForwardRefExoticComponent, RefAttributes } from 'react';
+import { forwardRef, ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react';
 
 import { Box, BoxLayout } from './Box';
 import { VariantCascadeProvider } from './cascade';
@@ -96,6 +96,11 @@ export interface HeaderProps extends ThemeProps<HeaderVariant> {
      * so it shows unless its window's code hides it.
      */
     helpButtonVisible?: boolean;
+    /**
+     * Windows its code adds to the frame over the title bar, placed against the header's top left - what
+     * stands in the disposed close button's place (the wired keyboard's `transparency_button`).
+     */
+    headerChildren?: ReactNode;
 }
 
 /**
@@ -122,6 +127,7 @@ export const Header: ForwardRefExoticComponent<HeaderProps & RefAttributes<PixiC
         helpPage,
         onHelp,
         helpButtonVisible,
+        headerChildren,
         onPointerOver,
         onPointerOut,
         onPointerDown,
@@ -265,6 +271,7 @@ export const Header: ForwardRefExoticComponent<HeaderProps & RefAttributes<PixiC
                         />
                     )}
                     {closeNode}
+                    {headerChildren}
                 </VariantCascadeProvider>
             </Box>
         );

@@ -585,6 +585,16 @@ export class LayoutWindow {
         return 0;
     }
 
+    /** `IItemListWindow`'s items, for code that sizes them once the list is filled. None for any other window. */
+    public get listItems(): readonly LayoutWindow[] {
+        return [];
+    }
+
+    /** `IScrollableListWindow.isScrollBarVisible`: a scrollable list's items do not fit. False for any other window. */
+    public get isScrollBarVisible(): boolean {
+        return false;
+    }
+
     /** `IItemListWindow.arrangeListItems`: the list arranged again. Nothing for any other window. */
     public arrangeListItems(): void {}
 }

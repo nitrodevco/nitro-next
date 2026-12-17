@@ -1,9 +1,10 @@
 /**
  * Port of the client's `com.sulake.core.window.dynamicstyle` - the hover/press effects a layout
- * names through `dynamic_style="..."`, all five of them, transcribed from
+ * names through `dynamic_style="..."`, all six of them, transcribed from
  * `DynamicStyleManager.fillStyleTable()` (and matching `habbo-js`'s `DynamicStyleManager.js`):
  * `lifted_hover` (toolbar icons, friend bar buttons), `brightness_and_shadow_under` (room tool
- * buttons), `brightness_and_shadow_under_gentle`, `reward_track_item` and `button`.
+ * buttons), `brightness_and_shadow_under_gentle`, `reward_track_item`, `button` and build 140's
+ * `group_button` (the group window's members and forum cards).
  *
  * A style is a rule per window state for the host window itself, plus rules for children
  * tagged `#icon` / `#bg`. `WindowController` picks the state (disabled > pressed > hovering >
@@ -24,9 +25,9 @@ import { parseCssHexColor, toCssHexColor } from './cssHexColor';
 /**
  * The `dynamic_style="..."` names the client's `DynamicStyleManager` knows - `DynamicStyle`'s
  * `STYLE_LIFTED_HOVER`, `BRIGHTNESS_AND_SHADOW_UNDER`, `BRIGHTNESS_AND_SHADOW_UNDER_GENTLE`,
- * `REWARD_TRACK_ITEM` and `BUTTON` (obfuscated `§_-N1X§` in the AS3).
+ * `REWARD_TRACK_ITEM` and `BUTTON` (obfuscated `§_-N1X§` in the AS3), and build 140's `group_button`.
  */
-export type DynamicStyleName = 'lifted_hover' | 'brightness_and_shadow_under' | 'brightness_and_shadow_under_gentle' | 'reward_track_item' | 'button';
+export type DynamicStyleName = 'lifted_hover' | 'brightness_and_shadow_under' | 'brightness_and_shadow_under_gentle' | 'reward_track_item' | 'button' | 'group_button';
 
 /** The child tags a style has rules for (`#icon` / `#bg`). */
 export type DynamicStyleRole = 'icon' | 'bg';
@@ -118,12 +119,26 @@ const BUTTON: DynamicStyleDefinition = {
     },
 };
 
+/** Build 140's `DynamicStyle.unk_faee7e`: only darker under the pointer, and a disabled one keeps its full alpha. */
+const GROUP_BUTTON: DynamicStyleDefinition = {
+    host: {},
+    children: {
+        icon: {
+            default: { etchingColor: 0x48000000, etchingPoint: [ 0, 0 ] },
+            pressed: { etchingColor: 0x80000000, etchingPoint: [ 0, 0 ], offsetY: 1, colorTransform: [ 0.78, 0.9, 0.98, 1, 0, 0, 0, 0 ] },
+            hovering: { etchingColor: 0x48000000, etchingPoint: [ 0, 0 ], colorTransform: [ 0.89, 0.95, 0.99, 1, 0, 0, 0, 0 ] },
+            disabled: { colorTransform: [ 1, 1, 1, 1, 0, 0, 0, 0 ] },
+        },
+    },
+};
+
 export const DYNAMIC_STYLES: Record<DynamicStyleName, DynamicStyleDefinition> = {
     lifted_hover: LIFTED_HOVER,
     brightness_and_shadow_under: BRIGHTNESS_AND_SHADOW_UNDER,
     brightness_and_shadow_under_gentle: BRIGHTNESS_AND_SHADOW_UNDER_GENTLE,
     reward_track_item: REWARD_TRACK_ITEM,
     button: BUTTON,
+    group_button: GROUP_BUTTON,
 };
 
 /** `DynamicStyle.getStyleByWindowState` for the host (`role` undefined) or a tagged child. */

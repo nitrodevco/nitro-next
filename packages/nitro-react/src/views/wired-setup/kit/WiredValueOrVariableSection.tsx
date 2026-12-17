@@ -34,6 +34,7 @@ import { Box, FloatingPopup, getGlobalRect, LayoutImage, Region, ThemeImage, use
 import { determineInitialVariablePickerTab, filterPickerVariables, getPickerSelectedVariable, getTypeNameForSource, getVariablePickerHistory, isValueOrVariableOnSameHolder, isValueOrVariableSameHolderEligible, readValueOrVariableText, registerWiredFormValidationSource, selectPickerVariable, subscribeVariablePickerHistory, VALUE_OR_VARIABLE_ERROR_VARIABLE_OR_EMPTY, VALUE_OR_VARIABLE_OPTION_VARIABLE, valueOrVariableEligibleVariables, valueOrVariableSelectable, valueOrVariableValidationError, VARIABLE_PICKER_TAB_SEARCH, WiredValueOrVariableState } from '#base/wired';
 
 import { useWiredDisabled } from './useWiredDisabled';
+import { useWiredFlow } from './useWiredFillLayout';
 import { WiredCheckboxGroup } from './WiredCheckboxGroup';
 import { WiredFlow } from './WiredFlow';
 import { WiredInputField } from './WiredInputField';
@@ -76,6 +77,8 @@ export interface WiredValueOrVariableSectionProps {
     inputWidth?: number;
     /** `variableOnlyOrEmpty` - a variable or an empty field, never a number. */
     variableOnlyOrEmpty?: boolean;
+    /** With a title: `splitterVisible`. Default `true`. */
+    splitterVisible?: boolean;
     disabled?: boolean;
 }
 
@@ -89,10 +92,11 @@ interface OpenPopup {
 const textOf = (state: WiredValueOrVariableState, selected: IWiredVariable | null): string =>
     (state.option === VALUE_OR_VARIABLE_OPTION_VARIABLE) ? (selected?.variableName ?? '') : String(state.value);
 
-export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions, min, max, state, onChange, onSourceTypeSelect, variables, roomId, sameHolderTarget, variableFilter, inputWidth, variableOnlyOrEmpty = false, disabled: ownDisabled }: WiredValueOrVariableSectionProps) => {
+export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions, min, max, state, onChange, onSourceTypeSelect, variables, roomId, sameHolderTarget, variableFilter, inputWidth, variableOnlyOrEmpty = false, splitterVisible, disabled: ownDisabled }: WiredValueOrVariableSectionProps) => {
     const t = useTranslation();
     const style = useWiredStyle();
     const disabled = useWiredDisabled(ownDisabled);
+    const flow = useWiredFlow();
     const claims = useContext(WiredInputSourceClaimReactContext);
     const anchorRef = useRef<Container>(null);
     const selected = getPickerSelectedVariable(variables, state.picker);
@@ -285,7 +289,7 @@ export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions
     const input = (
         <Box
             ref={anchorRef}
-            layout={{ flexDirection: 'column', alignItems: 'stretch', flexGrow: ((inputWidth ?? -1) < 0) ? 1 : 0, flexShrink: 1, minWidth: 0 }}
+            layout={{ flexDirection: 'column', alignItems: 'stretch', flexGrow: ((flow === 'row') && ((inputWidth ?? -1) < 0)) ? 1 : 0, flexShrink: (flow === 'row') ? 1 : 0, minWidth: 0 }}
         >
             {/* The input sits in this column, whatever the section's own container is: a row would give it a zero flex basis along the column. */}
             <WiredFlow direction="column">
@@ -332,7 +336,10 @@ export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions
     if (title === null) return input;
 
     return (
-        <WiredSection title={title}>
+        <WiredSection
+            title={title}
+            splitterVisible={splitterVisible}
+        >
             {input}
         </WiredSection>
     );

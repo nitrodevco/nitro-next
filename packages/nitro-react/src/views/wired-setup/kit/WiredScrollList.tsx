@@ -44,7 +44,8 @@ export const WiredScrollList = ({ minHeight, maxHeight, centerHorizontally = fal
     const fillLayout = useWiredFillLayout();
     const [ contentNode, setContentNode ] = useState<Container | null>(null);
     const { height: contentHeight } = useLayoutSize(contentNode);
-    const height = clamp(Math.ceil(contentHeight), minHeight, maxHeight);
+    // Never 0: Yoga gives content offered no height none, without measuring it, so a list without a `minHeight` would stay shut.
+    const height = Math.max(1, clamp(Math.ceil(contentHeight), minHeight, maxHeight));
 
     return (
         <Box layout={{ flexDirection: 'column', height, flexShrink: 0, ...fillLayout }}>

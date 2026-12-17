@@ -5,4 +5,6 @@ export * from './GroupForumSlice';
 export * from './GroupManagementSlice';
 export * from './GroupMembersSlice';
 export * from './GroupRoomInfoSlice';
+export * from './GroupsOverviewPages';
+export * from './GroupsOverviewSlice';
 export * from './GroupStore';

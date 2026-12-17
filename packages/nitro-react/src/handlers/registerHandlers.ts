@@ -11,7 +11,7 @@ import { registerDailyTasksHandlers } from './daily-tasks';
 import { registerEarningsHandlers } from './earnings';
 import { registerGameCenterHandlers } from './game-center';
 import { registerGameTokensHandlers } from './game-tokens';
-import { registerBadgeLeaderboardHandlers, registerGroupForumHandlers, registerGroupHandlers } from './groups';
+import { registerBadgeLeaderboardHandlers, registerGroupForumHandlers, registerGroupHandlers, registerGroupsOverviewHandlers } from './groups';
 import { registerHabbiconHandlers } from './habbicons';
 import { registerHelpHandlers } from './help';
 import { registerElementPointerHandlers } from './hints';
@@ -29,6 +29,7 @@ import {
     registerRoomBotHandlers,
     registerRoomBuildersClubHandlers,
     registerRoomChatHandlers,
+    registerRoomCinematicHandlers,
     registerRoomConfigurationItemsHandlers,
     registerRoomCraftingHandlers,
     registerRoomCustomUserNotificationHandlers,
@@ -69,7 +70,7 @@ import { registerSpecialItemsHandlers } from './special-items';
 import { registerBugReportHandlers, registerClientErrorHandlers, registerFurnitureDataHandlers, registerHotelViewHandlers, registerLatencyHandlers, registerTrackingHandlers } from './system';
 import { registerAvatarEditorHandlers, registerAvatarEffectsHandlers, registerChatCommandHandlers, registerFriendBarHandlers, registerMessengerHandlers, registerOnboardingHandlers, registerPaidNameChangeHandlers, registerPurseHandlers, registerUserInfoHandlers, registerUserSocialHandlers, registerWordFilterHandlers } from './user';
 import { registerProfileHandlers } from './user-profile';
-import { bridgeWiredRoomLifecycle, registerWiredEnvironmentHandlers, registerWiredLinkHandlers, registerWiredMenuHandlers, registerWiredPermissionsHandlers, registerWiredSetupHandlers, registerWiredVariableLeaderboardHandlers, registerWiredVariablesHandlers, registerWiredWebApiKeyHandlers } from './wired';
+import { bridgeWiredRoomLifecycle, registerWiredEnvironmentHandlers, registerWiredLinkHandlers, registerWiredMenuHandlers, registerWiredPermissionsHandlers, registerWiredSetupHandlers, registerWiredUiHandlers, registerWiredVariableLeaderboardHandlers, registerWiredVariablesHandlers, registerWiredWebApiKeyHandlers } from './wired';
 import { bridgeWiredTradingLifecycle, registerSelfDonationHandlers, registerWiredChestHandlers, registerWiredContractHandlers, registerWiredTradeHandlers, registerWiredTransactionHandlers, registerWiredTransactionNotificationHandlers } from './wired-trading';
 
 /**
@@ -115,6 +116,7 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerRoomUserHandlers(roomContent),
         registerRoomVariableFxHandlers(socket),
         registerRoomWiredVisualizationHandlers(socket),
+        registerRoomCinematicHandlers(socket),
         // Furniture dialogs: a payload for a dialog that is not open is dropped by the store.
         registerRoomBadgeDisplayHandlers(socket),
         registerRoomCraftingHandlers(socket),
@@ -147,6 +149,7 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerProfileHandlers(socket),
         // Groups: the details cache the infostand also reads, and every group window's own answers.
         registerGroupHandlers(socket),
+        registerGroupsOverviewHandlers(socket),
         // The group forums' unread count, polled for the me menu.
         registerGroupForumHandlers(socket),
         // `DailyTasksController`, a component of the quest engine.
@@ -191,6 +194,8 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         // Wired: the setup dialog, the room's wired environment, the variables cache and the permissions.
         registerWiredSetupHandlers(socket),
         registerWiredEnvironmentHandlers(socket),
+        // After the environment's, whose inputs it settles by: the windows wired open, and their editor.
+        registerWiredUiHandlers(socket),
         registerWiredVariableLeaderboardHandlers(socket),
         registerWiredVariablesHandlers(socket),
         registerWiredPermissionsHandlers(socket),
