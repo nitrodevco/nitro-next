@@ -96,10 +96,11 @@ are found.
 - **Mystery box keys.** `MysteryBoxKeys` is sent once at login with no box or key colour, so
   the tracker (`mysterybox.tracker.active`) never shows one, and Turbo has no mystery box furni
   to open.
-- **The recycler's prize.** Turbo answers the recycler and puts the prize straight into the
-  inventory. It does not wrap it in an ecotron box, so `FurnitureEcotronBoxWidget` is never
-  opened by a recycle. Turbo's `Turbo:Catalog:Recycler:NumberOfSlots` and `DucketCost` must equal
-  the client's `recycler.number_of_slots` and `recycler.ducket_cost` (8 and 10 in both).
+- **The recycler's slots and cost.** Turbo's `Turbo:Catalog:Recycler:NumberOfSlots` and
+  `DucketCost` must equal the client's `recycler.number_of_slots` and `recycler.ducket_cost` (8
+  and 10 in both). Turbo wraps the prize in the box `Turbo:Catalog:Recycler:PrizeBox` names
+  (`ecotron_box`), which `FurnitureEcotronBoxWidget` opens with `PresentOpen` for the box's owner
+  alone, though the card offers Open to the room's owner and to any room's controller.
 - **Self donation.** Turbo answers it for a player holding `command.giveitem`, up to its
   `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
   allowed. The window still opens only on Habbo's sandbox `environment.id`s.

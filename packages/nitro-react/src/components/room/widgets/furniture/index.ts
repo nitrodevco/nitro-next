@@ -6,6 +6,7 @@ export * from './FurnitureClothingChangeWidget';
 export * from './FurnitureCraftingWidget';
 export * from './FurnitureCreditWidget';
 export * from './FurnitureDimmerWidget';
+export * from './FurnitureEcotronBoxOpenedWidget';
 export * from './FurnitureEcotronBoxWidget';
 export * from './FurnitureEffectBoxWidget';
 export * from './FurnitureEngravingWidget';

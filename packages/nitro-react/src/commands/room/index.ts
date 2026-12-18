@@ -9,6 +9,7 @@ export * from './roomChatCommands';
 export * from './roomChooserCommands';
 export * from './roomCraftingCommands';
 export * from './roomDebugCommands';
+export * from './roomEcotronBoxCommands';
 export * from './roomFurnitureCommands';
 export * from './roomPetCommands';
 export * from './roomTeleportRelinkCommands';

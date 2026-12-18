@@ -1,7 +1,7 @@
 import { NitroLogger, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent, RoomWidgetEnum } from '@nitrodevco/nitro-api';
 import { GetGuestRoomComposer, GetGuildFurniContextMenuInfoComposer, GetJukeboxPlayListComposer, GetNowPlayingComposer, GetResolutionAchievementsComposer, GetUserSongDisksComposer, GetYoutubeDisplayStatusComposer, RentableSpaceStatusComposer, UseFurnitureComposer } from '@nitrodevco/nitro-packets';
 
-import { openClientLink, openCraftingTable } from '#base/commands';
+import { ECOTRONBOX_OPENED_WIDGET, EcotronBoxOpenedData, openClientLink, openCraftingTable } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoom, useRoomStore, useRoomWidgetActions } from '#base/context/room';
 import { useTranslation, useWindowActions } from '#base/context/system';
@@ -27,6 +27,8 @@ export const useRoomWidgetRequestHandler = () => {
     const { openRoomWidget, closeRoomWidget, closeRoomWidgetsForObject, setFurnitureContextMenu } = useRoomWidgetActions();
     // The opened gift card is on screen once its contents have arrived.
     const presentOpenedShowing = useRoomStore(x => !!(x.openWidgets[PRESENT_OPENED_WIDGET]?.data as PresentOpenedData | undefined)?.contents);
+    // So is a prize box's card with the prize on it.
+    const ecotronBoxOpenedShowing = useRoomStore(x => !!(x.openWidgets[ECOTRONBOX_OPENED_WIDGET]?.data as EcotronBoxOpenedData | undefined)?.contents);
     const { showSimpleAlert } = useWindowActions();
     const { send } = useWebSocketContext();
     const t = useTranslation();
@@ -156,19 +158,26 @@ export const useRoomWidgetRequestHandler = () => {
             /*
              * `PresentFurniWidget.onObjectUpdate`: another gift's card (`RWPDUE_PACKAGEINFO`)
              * takes down the opened card, and a gift still being opened stops waiting for its
-             * contents (`§_-B28§ = false`).
+             * contents (`§_-B28§ = false`). `EcotronBoxFurniWidget.onPresentUpdate` hides a prize
+             * box's card the same way it hides a gift's (`hideInterface`): a box still being opened
+             * keeps waiting.
              */
             case RoomObjectWidgetRequestEvent.PRESENT:
                 closeRoomWidget(PRESENT_OPENED_WIDGET);
+                closeRoomWidget(RoomObjectWidgetRequestEvent.ECOTRONBOX);
+                if (ecotronBoxOpenedShowing) closeRoomWidget(ECOTRONBOX_OPENED_WIDGET);
                 openRoomWidget(request);
                 return;
             /*
              * `PresentFurniWidget.onEcotronUpdate`: an ecotron box's card only hides the opened
              * card's window (`hideInterface`), so a gift still waiting for its contents keeps
-             * waiting and shows them when they come.
+             * waiting and shows them when they come. `EcotronBoxFurniWidget._onObjectUpdate`'s
+             * `UPDATE_PACKAGEINFO`: a box's card takes down the last box's, prize and all, and a
+             * box still being opened stops waiting (`§_-B28§ = false`).
              */
             case RoomObjectWidgetRequestEvent.ECOTRONBOX:
                 if (presentOpenedShowing) closeRoomWidget(PRESENT_OPENED_WIDGET);
+                closeRoomWidget(ECOTRONBOX_OPENED_WIDGET);
                 openRoomWidget(request);
                 return;
             default:

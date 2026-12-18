@@ -1,6 +1,7 @@
 import { RoomObjectWidgetRequestEvent, RoomWidgetEnum } from '@nitrodevco/nitro-api';
 import { ComponentType } from 'react';
 
+import { ECOTRONBOX_OPENED_WIDGET } from '#base/commands';
 import { FURNITURE_LABEL_SETTINGS_WIDGET, FURNITURE_RECOLOR_WIDGET, PET_PACKAGE_WIDGET, PRESENT_OPENED_WIDGET } from '#base/utils';
 
 import { FurnitureAreaHideWidget } from './FurnitureAreaHideWidget';
@@ -10,6 +11,7 @@ import { FurnitureClothingChangeWidget } from './FurnitureClothingChangeWidget';
 import { FurnitureCraftingWidget } from './FurnitureCraftingWidget';
 import { FurnitureCreditWidget } from './FurnitureCreditWidget';
 import { FurnitureDimmerWidget } from './FurnitureDimmerWidget';
+import { FurnitureEcotronBoxOpenedWidget } from './FurnitureEcotronBoxOpenedWidget';
 import { FurnitureEcotronBoxWidget } from './FurnitureEcotronBoxWidget';
 import { FurnitureEffectBoxWidget } from './FurnitureEffectBoxWidget';
 import { FurnitureEngravingWidget } from './FurnitureEngravingWidget';
@@ -46,8 +48,8 @@ import { FurnitureYoutubeWidget } from './FurnitureYoutubeWidget';
  * Most of these are the `RoomObjectWidgetRequestEvent` a furniture logic dispatches. Five arrive
  * by another road: `RoomWidgetEnum` values name the widget a logic asks for through OPEN_WIDGET,
  * the pet package and the spam wall's note are raised by the server rather than by any furni, an opened gift's
- * card is put up by the gift's own card, since the box is gone by the time it shows, and the recolor window
- * is opened by the infostand's recolor button.
+ * card and an opened prize box's are put up by the box's own card, since the box is gone by the time they
+ * show, and the recolor window is opened by the infostand's recolor button.
  */
 export const FURNITURE_WIDGETS: Record<string, ComponentType> = {
     [RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_ENGRAVING]: FurnitureBadgeEngravingWidget,
@@ -84,6 +86,7 @@ export const FURNITURE_WIDGETS: Record<string, ComponentType> = {
     [RoomWidgetEnum.SPAMWALL_POSTIT_WIDGET]: FurnitureSpamWallPostItWidget,
     [PET_PACKAGE_WIDGET]: FurniturePetPackageWidget,
     [PRESENT_OPENED_WIDGET]: FurniturePresentOpenedWidget,
+    [ECOTRONBOX_OPENED_WIDGET]: FurnitureEcotronBoxOpenedWidget,
     [FURNITURE_RECOLOR_WIDGET]: FurnitureRecolorWidget,
     [FURNITURE_LABEL_SETTINGS_WIDGET]: FurnitureLabelSettingsWidget,
 };
