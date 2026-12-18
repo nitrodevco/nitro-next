@@ -41,7 +41,7 @@ import { groupTradingItems, INVENTORY_TRADING_MAX_ITEMS, InventoryFurniGroup, pe
 import { useSystemStore, useTranslation } from '#base/context/system';
 import { useWiredTradeActions, useWiredTradingStore, WIRED_TRADE_STATE_ADDING_ITEMS, WIRED_TRADE_STATE_CONFIRMED, WIRED_TRADE_STATE_CONFIRMING, WIRED_TRADE_STATE_COUNTDOWN, WIRED_TRADE_STATE_READY } from '#base/context/wired-trading';
 import { useSecondsClock } from '#base/hooks';
-import { Box, findTemplateChild, FloatingPopup, LayoutImage, Template, TemplateBindings, TemplateItem, TemplateWindow, useLayoutSize, useTemplateLibrary } from '#base/theme';
+import { Box, findTemplateChild, FloatingPopup, LayoutImage, Template, TemplateBindings, TemplateItem, TemplateWindow, useChildBounds, useTemplateLibrary } from '#base/theme';
 import { isWiredTradePaymentOnly, twoDigits } from '#base/utils';
 import { INVENTORY_LIBRARY, inventoryTemplateId, inventoryThumbLook } from '#base/views/inventory/inventoryPage';
 import { fixTradeItemWindow, getInventoryFurniIconUrl, inventoryFurniThumbBindings } from '#base/views/inventory/inventoryThumbs';
@@ -118,7 +118,8 @@ export const WiredTradeView = () => {
     const [ windowNode, setWindowNode ] = useState<PixiContainer | null>(null);
     const [ bubbleNode, setBubbleNode ] = useState<PixiContainer | null>(null);
     const [ anchor, setAnchor ] = useState<WiredTradingBubbleAnchor | undefined>(undefined);
-    const bubbleSize = useLayoutSize(bubbleNode);
+    // The bubble's window is placed in its wrapper, which has no size of its own: its height is the window's.
+    const bubbleHeight = useChildBounds(bubbleNode)?.bottom ?? 0;
 
     // `onWiredTradeItemsUpdate`'s `populateItemGroups`, and the box's credits as one group before its furni.
     const [ ownSlots, wiredSlots ] = useMemo(() => {
@@ -295,7 +296,7 @@ export const WiredTradeView = () => {
             {requirementsVisible && requirement && anchor && (
                 <FloatingPopup
                     x={Math.round(anchor.x + anchor.width + BUBBLE_GAP)}
-                    y={Math.round(anchor.y + (anchor.height / 2) - (bubbleSize.height / 2))}
+                    y={Math.round(anchor.y + (anchor.height / 2) - (bubbleHeight / 2))}
                     onOutsideClick={() => undefined}
                 >
                     <Box ref={setBubbleNode}>

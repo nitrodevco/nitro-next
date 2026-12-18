@@ -20,6 +20,7 @@ import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } 
 
 import { Box, BoxLayout } from './Box';
 import { useLatest, useRevealWhenSettled } from './hooks';
+import { ClipEscapeContext } from './template/view/templateViewContext';
 import { ClientPointToStage, isModalDialogContainer, WindowPlacedContext } from './utils';
 
 /** Above every frame (their z-indices count up from 100), below the tooltip layer (100000). */
@@ -107,9 +108,13 @@ export const FloatingPopup = ({ x, y, onOutsideClick, layout, children }: Floati
             layout={{ position: 'absolute', left: 0, top: 0, ...layout }}
         >
             {/* The popup places itself, so a `Frame` in here is part of it and stays where it is
-              * rendered rather than moving itself onto the window layer. */}
+              * rendered rather than moving itself onto the window layer. It is a window of the
+              * desktop, under no window's mask: a template in it draws in the popup, not through
+              * the escape layer of the window that opened it, which stays inside that window. */}
             <WindowPlacedContext.Provider value={true}>
-                {children}
+                <ClipEscapeContext.Provider value={undefined}>
+                    {children}
+                </ClipEscapeContext.Provider>
             </WindowPlacedContext.Provider>
         </Box>
     );
