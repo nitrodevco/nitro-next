@@ -113,6 +113,24 @@ const placePointerAxis = (scale: PointerScale, position: number, size: number, p
 };
 
 /**
+ * How far a pointer laid out beside its bubble (the flow path: no `margins`, no `pointerOffset`)
+ * reaches back over it: the part of its pointer row inside the window's rect, so the pointer sits on
+ * the body where the window layout puts it. Both skins keep a 6px transparent border, so style 0's
+ * down pointer reaches 9 back, 3 of them over the body.
+ */
+const pointerOverlap = (pointer: PointerDirection, windowLayout: BubbleWindowLayout): BoxLayout => {
+    const template = windowLayout.pointers[pointer];
+    const none = { marginLeft: 0, marginTop: 0, marginRight: 0, marginBottom: 0 };
+
+    switch (pointer) {
+        case 'down': return { ...none, marginTop: template.y - windowLayout.height };
+        case 'up': return { ...none, marginBottom: -(template.y + template.height) };
+        case 'left': return { ...none, marginRight: -(template.x + template.width) };
+        case 'right': return { ...none, marginLeft: template.x - windowLayout.width };
+    }
+};
+
+/**
  * Where the pointer sits, as insets Yoga resolves on the first pass: `fixed` is its distance to
  * the near edge, `move` its distance to the far one (`template - position - size`, which the
  * scaling keeps), and the `center` axis - the other one, on every row of both tables - is a box
@@ -181,6 +199,7 @@ export const Bubble: ForwardRefExoticComponent<BubbleProps & RefAttributes<PixiC
         });
         const [ host, setHost ] = useState<PixiContainer | null>(null);
         const measured = useLayoutSize(host);
+        const windowLayout = BUBBLE_WINDOW_LAYOUTS[(String(resolvedVariant) === '7') ? '7' : '0'];
 
         if ((margins === undefined) && (pointerOffset === undefined)) {
             return (
@@ -207,6 +226,7 @@ export const Bubble: ForwardRefExoticComponent<BubbleProps & RefAttributes<PixiC
                             <BubblePointer
                                 direction={pointer}
                                 tintColor={resolvedTint}
+                                layout={pointerOverlap(pointer, windowLayout)}
                             />
                         )}
                     </VariantCascadeProvider>
@@ -214,7 +234,6 @@ export const Bubble: ForwardRefExoticComponent<BubbleProps & RefAttributes<PixiC
             );
         }
 
-        const windowLayout = BUBBLE_WINDOW_LAYOUTS[(String(resolvedVariant) === '7') ? '7' : '0'];
         const [ left, top, right, bottom ] = margins ?? windowLayout.margins;
         const template = windowLayout.pointers[pointer];
         let pointerPlacement = pointerLayout(template, windowLayout);

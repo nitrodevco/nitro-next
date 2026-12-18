@@ -13,8 +13,8 @@ type BubblePointerVariant = ThemeVariant;
 
 /**
  * Each direction's cascade key - the theme's `bubblePointer<Direction>`: the client's
- * `bubble_pointer_<direction>` rows (styles 0 and 7) and their skins, pulled over the bubble's edge
- * by a negative margin where `BubbleController.pointerOffset` puts it.
+ * `bubble_pointer_<direction>` rows (styles 0 and 7) and their skins. `Bubble` places it where the
+ * bubble's window layout does.
  */
 const CASCADE_KEYS: Record<Direction, string> = {
     left: 'bubblePointerLeft',
