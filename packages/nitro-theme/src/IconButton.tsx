@@ -61,6 +61,9 @@ export const IconButton: ForwardRefExoticComponent<IconButtonProps & RefAttribut
             onPointerTap,
         });
 
+        // Its skin is drawn at its own size, so a row too narrow for it does not squeeze it.
+        const boxLayout = { flexShrink: 0, ...expandSides(config.layout), ...expandSides(layout) };
+
         // The skin is a single sprite with nothing layered over it, so the sprite is the button.
         if (resolvedLayer?.kind === 'sprite' && !resolvedOverlay) {
             return (
@@ -72,7 +75,7 @@ export const IconButton: ForwardRefExoticComponent<IconButtonProps & RefAttribut
                     stretch
                     visible={visible}
                     {...handlers}
-                    layout={{ ...expandSides(config.layout), ...expandSides(layout) }}
+                    layout={boxLayout}
                 />
             );
         }
@@ -81,7 +84,7 @@ export const IconButton: ForwardRefExoticComponent<IconButtonProps & RefAttribut
             <Box
                 ref={ref}
                 visible={visible}
-                layout={{ ...expandSides(config.layout), ...expandSides(layout) }}
+                layout={boxLayout}
                 {...handlers}
             >
                 {resolvedLayer && (
