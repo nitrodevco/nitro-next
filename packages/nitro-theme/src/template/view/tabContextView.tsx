@@ -4,7 +4,7 @@ import { Box } from '../../Box';
 import { TabContent } from '../../TabContent';
 import { TabContext } from '../../TabContext';
 import { ThemeVariant, themeVariantOf } from '../../utils';
-import { TemplateElement, templateSkinKey } from '../templateData';
+import { skinUnder, TemplateElement, templateSkinKey } from '../templateData';
 import { TemplateRect } from '../templateLayout';
 import { FILL, rectOf, skinPartRect } from './templateRects';
 import { Flow, TemplateViewContext } from './templateViewContext';
@@ -25,7 +25,8 @@ interface TabContextViewInput {
  * with the context, so it keeps its insets from the edges it stretches to.
  */
 export const tabContextViewOf = ({ element, context, rect, flow, ownAlpha, children }: TabContextViewInput): ReactNode => {
-    const skin = context.skins?.[templateSkinKey(element.tag, element.style)];
+    const layoutSkin = context.skins?.[templateSkinKey(element.tag, element.style)];
+    const skin = layoutSkin && skinUnder(layoutSkin, element.style);
     const content = skin?.elements.find(part => part.tags?.includes('_CONTENT'));
     const contentRect = (skin && content) ? skinPartRect(content, skin, rect) : undefined;
     const contentVariant = content?.style ?? element.style ?? '0';

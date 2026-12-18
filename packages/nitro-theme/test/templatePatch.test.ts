@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { layoutToTemplate } from '../src/template/layoutToTemplate';
 import { resolveTemplateNames, TemplateBindings, TemplateExpander, TemplateItem, TemplateWindows } from '../src/template/templateBindings';
-import type { Template, TemplateElement } from '../src/template/templateData';
+import { skinUnder, type Template, type TemplateElement } from '../src/template/templateData';
 import { buildTemplateWindows, layoutTemplate } from '../src/template/templateLayout';
 import { applyTemplatePatches, chainTemplateArranges, mergeTemplateBindings, mergeTemplateItemBindings, TEMPLATE_OWNER, templateContextKey, TemplatePatch, templatePatchesUseContext, templatePatchMatches, templateWrapperOf, WINDOW_CODE_OWNER } from '../src/template/templatePatch';
 
@@ -58,6 +58,26 @@ void test('a window has its layout\'s style, 0 included, else its parent\'s; a p
     assert.deepEqual(patchedInherits.children.map(child => child.name), [ 'deep', 'skin:added', 'moved' ]);
     assert.deepEqual([ patchedInherits.style, ...patchedInherits.children.map(child => child.style), patchedZero.style ], [ '100', '100', '100', '100', '0' ]);
     assert.equal(inherits.style, '3');
+});
+
+void test('a component\'s window layout is built under it: a part the layout gives no style has the component\'s, a styled one keeps its own', () => {
+    const skin = layoutToTemplate(`<layout name="habbo_window_layout_tab_context_3" width="64" height="64"><window>
+        <tab_content name="content" x="0" y="30" width="64" height="32" tags="_CONTENT" />
+        <container name="styled" style="0"><children><text name="deep" /></children></container>
+    </window></layout>`)!;
+    const under = skinUnder(skin, '3');
+    const [ content, styled ] = under.elements;
+
+    // Read alone, the layout's root hands its children 0: the white style 0 tab content a style 3 inventory drew.
+    assert.equal(skin.elements[0].style, '0');
+    assert.deepEqual([ content.style, styled.style, styled.children[0].style ], [ '3', '0', '0' ]);
+    assert.equal(skinUnder(skin, '3'), under);
+    assert.equal(skinUnder(skin, '0').elements[0], skin.elements[0]);
+
+    // A bundle converted before styles were kept leaves the part unstyled: it has the component's too.
+    const unstyled: Template = { ...skin, elements: [ { ...skin.elements[0], style: undefined, styleInherited: undefined } ] };
+
+    assert.equal(skinUnder(unstyled, '3').elements[0].style, '3');
 });
 
 void test('patches for other templates leave the template as it is (same object)', () => {

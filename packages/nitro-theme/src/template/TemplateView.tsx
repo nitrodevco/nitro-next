@@ -25,7 +25,7 @@ import { FrameOverride, FrameSize } from '../utils';
 import { localizeCaption } from './localizeCaption';
 import { isMarkupTemplateText, measureTemplateText, withBoundBold } from './measureTemplateText';
 import { resolveTemplateNames, TemplateBindings, TemplateBindingStore, TemplateExpander, TemplateItemBindings, TemplateWindows } from './templateBindings';
-import { Template, TemplateElement, templateSkinKey } from './templateData';
+import { skinUnder, Template, TemplateElement, templateSkinKey } from './templateData';
 import { layoutTemplate, LayoutWindow, TEMPLATE_LISTS, TemplateArrange } from './templateLayout';
 import { TemplateScrollStore } from './templateScrollStore';
 import { buttonLabelOf } from './view/buttonLabel';
@@ -186,8 +186,9 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
         // A clone made from another template - a catalogue widget's view - brings that template's skins.
         skinOf: (element) => {
             const key = templateSkinKey(element.tag, element.style);
+            const skin = template.skins?.[key] ?? skins[key];
 
-            return template.skins?.[key] ?? skins[key];
+            return skin && skinUnder(skin, element.style);
         },
         scrollTargets: scrollLinks.scrollTargets,
         autoHideScrollBarOf: element => byElement.get(element)?.autoHideScrollBar ?? true,

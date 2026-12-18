@@ -19,7 +19,7 @@
  */
 import type { VariantCascadeMap } from '../cascade/VariantCascadeMap';
 import type { ThemeVariantsData } from '../utils/themeRegistry';
-import { type Template, type TemplateElement, templateSkinKey } from './templateData';
+import { skinUnder, type Template, type TemplateElement, templateSkinKey } from './templateData';
 import { templateElementKey } from './templateElementKey';
 
 /** The library whose bundle carries the theme sheet: a sprite's `asset.overlays` key is `<this>/<sprite>`. */
@@ -323,7 +323,7 @@ export const buildSkinMap = (theme: ThemeVariantsData, frames: SkinSheetFrames, 
                 const under = cascadeUnder(theme, refs, cascade);
                 const composite = template.skins?.[templateSkinKey(element.tag, element.style)];
 
-                if (composite && (elementKey !== undefined)) walk(composite.elements, at, under, elementKey);
+                if (composite && (elementKey !== undefined)) walk(skinUnder(composite, element.style).elements, at, under, elementKey);
 
                 walk(element.children, at, under, key);
             }

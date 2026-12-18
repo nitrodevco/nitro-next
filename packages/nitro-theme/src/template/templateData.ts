@@ -127,6 +127,38 @@ export interface Template {
 /** A skin's key: the window type and style it lays out (`scrollable_itemlist_vertical:0`). */
 export const templateSkinKey = (tag: string, style: string | undefined) => `${tag}:${style ?? '0'}`;
 
+const skinsUnder = new WeakMap<Template, Map<string, Template>>();
+
+/**
+ * A component's window layout as the component builds it: `WindowParser` parses it under the
+ * component, so a part the layout gives no style has the component's - a style 3 tab context's
+ * `_CONTENT` is a style 3 `tab_content`, not the 0 the layout read alone hands its root's
+ * children. A part the layout styles keeps its style, and hands it down. The same object for the
+ * same skin and style, so the layout and the view that draws it agree.
+ */
+export const skinUnder = (skin: Template, style: string | undefined): Template => {
+    const owner = style ?? '0';
+    let byStyle = skinsUnder.get(skin);
+
+    if (!byStyle) skinsUnder.set(skin, byStyle = new Map());
+
+    const known = byStyle.get(owner);
+
+    if (known) return known;
+
+    const restyle = (elements: readonly TemplateElement[], parentStyle: string): TemplateElement[] => elements.map((element) => {
+        const own = (element.styleInherited || (element.style === undefined)) ? parentStyle : element.style;
+        const children = restyle(element.children, own);
+
+        return ((own === element.style) && children.every((child, index) => child === element.children[index])) ? element : { ...element, style: own, children };
+    });
+    const under = { ...skin, elements: restyle(skin.elements, owner) };
+
+    byStyle.set(owner, under);
+
+    return under;
+};
+
 /**
  * One Flash library's templates, as its bundle (named after the library) carries them: by id,
  * `<library>/<asset>` - the asset the client's code builds the window from
