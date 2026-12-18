@@ -56,7 +56,7 @@ export type ThemeBase = {
      * `_frame.color = style.frameColor` (`FramePreset`) from darkening the illumina light
      * frame the client never tints. A skin where only *some* entities are `colorize="false"`
      * is not this: those pieces are cut into their own sheet and drawn as an untinted `overlay`
-     * or `plain` (Nitro Studio's theme builder, `server/theme/skinArt.ts` there).
+     * or `plain` (turbo-admin's theme builder, `SkinArt` in turbo-cloud).
      */
     colorize?: boolean;
     /**
@@ -73,7 +73,7 @@ export type ThemeBase = {
 export type ThemeVariant = {
     layer?: BackgroundLayerConfig;
     /**
-     * The skin's `colorize="false"` pieces, cut into their own sheet by Nitro Studio's theme
+     * The skin's `colorize="false"` pieces, cut into their own sheet by turbo-admin's theme
      * builder and drawn over `layer` without the window's colour - what
      * `BitmapSkinRenderer.draw` does for an entity the client copies rather than tints. A variant
      * whose untinted pieces are all it has puts them in `overlay` instead (the leaderboard

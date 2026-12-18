@@ -1,10 +1,13 @@
 # Runtime views and theme packs: design notes
 
 Status: written 2026-09-25 as a proposal; parts are built since. The built-in theme data (layer 1)
-comes from Nitro Studio into `themeRegistry`, and view templates (layer 2) are how windows are drawn:
-Nitro Studio converts each library's Flash layouts with `layoutToTemplate` into the library's
-template bundle, and `TemplateView` / `useTemplate` / `TemplateWindow` render them (see
-[Layout views](../layout-views.md)). Theme packs, runtime overrides and code plugins are not built.
+comes from turbo-admin into `themeRegistry`, and view templates (layer 2) are how windows are drawn:
+turbo-admin converts each library's Flash layouts into the library's template bundle
+(`LayoutTemplateMapper` in turbo-cloud, which mirrors nitro-theme's `layoutToTemplate`), and
+`TemplateView` / `useTemplate` / `TemplateWindow` render them (see
+[Layout views](../layout-views.md)). The editor the proposal puts in nitro-studio (The tool) is the
+admin panel's Theme studio instead (see [Template patches](../template-patches.md)). Theme packs,
+runtime overrides and code plugins are not built.
 Names in the proposal below predate the implementation.
 
 ## Goal
@@ -78,8 +81,9 @@ The `*_VARIANTS` tables are already data wearing TS syntax: a sheet id, a `windo
 name, a tint colour, a text style. Move them to JSON (now `theme-variants.json`, read through
 `themeRegistry` / `useThemeVariant`):
 
-- The built-in variant tables are generated JSON in the `theme` bundle. (Done: Nitro Studio's
-  `server/theme/` builds it from the client release's window manager library.)
+- The built-in variant tables are generated JSON in the `theme` bundle. (Done: turbo-admin builds
+  it from the client release's window manager library, `Turbo.Gamedata/Habbo/Client/Theme` in
+  turbo-cloud, into that library's bundle.)
 - A pack adds or overrides entries by `(type, style id)` and ships its own art atlas. Asset
   names are already globally unique by path, so the pack gets its own prefix
   (`pack-<id>-...`).
@@ -128,7 +132,7 @@ the hotel's assets, and has a preview surface (`src/preview`). Pages:
 - **Theme editor:** pick a `(type, style)`, see it rendered at several sizes and states with a
   tint applied (an untinted preview hides tint-dependent defects; see `docs/staying-in-step.md`),
   then edit the entry or import art. Its art is cut by the same rules as the client's theme
-  (`server/theme/skinArt.ts`).
+  (`skinLayers` in nitro-theme, which turbo-admin's `SkinArt` follows).
 - **Template editor:** a tree plus property panel and a live preview. The preview is a real
   nitro-react page mounted with mock slot data from each window's slot schema. Validation runs
   as you edit: unknown slot, missing required slot, unknown style id.

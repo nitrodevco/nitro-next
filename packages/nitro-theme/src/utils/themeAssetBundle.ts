@@ -3,10 +3,11 @@
  * the Habbo client draws its window skins from) and hands it to the registries the chrome reads, once
  * at boot.
  *
- * Nitro Studio builds the theme from the client release (`server/theme/clientTheme.ts` there) into that
- * bundle beside the library's templates and bitmaps: the sprites the theme draws packed into one sheet
- * (`theme.png`) plus a Pixi `SpritesheetData` manifest (`theme_spritesheet.json`), and
- * `theme-variants.json` - every variant, the cascade and the icon set (`themeRegistry.ts`).
+ * turbo-admin builds the theme from the client release (`Turbo.Gamedata/Habbo/Client/Theme` in
+ * turbo-cloud) into that bundle beside the library's templates and bitmaps: the sprites the theme
+ * draws packed into one sheet (`theme.png`) plus a Pixi `SpritesheetData` manifest
+ * (`theme_spritesheet.json`), and `theme-variants.json` - every variant, the cascade and the icon
+ * set (`themeRegistry.ts`).
  * `AssetManager` has already made the sheet one GPU upload and cut a `Texture` per sprite out of it
  * by the time this runs. What is left is naming them the way the theme does - a sprite `theme-<x>` is
  * the texture key `<x>-src`, and the file's `textures` name the keys drawn from another sprite:

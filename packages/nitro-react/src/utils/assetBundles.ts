@@ -10,7 +10,7 @@
  *
  * An asset's name is its path under `public/assets` with the extension dropped and `/` turned
  * into `-` (`window-manager/tile_preview_0.png` -> `window-manager-tile_preview_0`). A Flash library's own bitmaps are
- * not here: Nitro Studio publishes each library's in its template bundle (`loadTemplateBundle`),
+ * not here: turbo-admin publishes each library's in its template bundle (`loadTemplateBundle`),
  * named `<library>-<asset>` - the name `LayoutImage` builds from `<library>/<asset>.png`.
  */
 import { GetConfigValue, GetTemplateBundleUrl, NitroLogger } from '@nitrodevco/nitro-api';
@@ -93,7 +93,7 @@ export const unloadAssetBundle = (name: string): void => {
 
 /**
  * A Flash library's window templates and every bitmap of the library's, in a bundle named after it -
- * which Nitro Studio publishes from the client release, one bundle per library, at
+ * which turbo-admin publishes from the client release, one bundle per library, at
  * `asset.bundles.templates` with `%libname%` the library. Loaded the first time a template of the library
  * is drawn (`useTemplate`) or one of its bitmaps is asked for (`lazyBundleForAsset`); the window
  * manager's, which holds most of the art the views draw, is preloaded. `false` without a request

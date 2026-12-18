@@ -7,7 +7,7 @@ import { boxBlurAlpha } from './boxBlur';
 
 /**
  * One theme asset's rect inside the packed sheet the window manager library's bundle carries
- * (`theme.png`, which Nitro Studio packs from the client release's skins).
+ * (`theme.png`, which turbo-admin packs from the client release's skins).
  */
 export interface ThemeSprite {
     /** The texture key (`themeTextureKeys`). */

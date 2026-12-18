@@ -1,6 +1,6 @@
 /**
  * How a Flash window skin's entities become the layers the theme draws (`BackgroundLayerConfig`) -
- * the rules, shared by whatever builds a theme (Nitro Studio's import of a client release) and
+ * the rules, shared by whatever builds a theme (turbo-admin's, `SkinArt` in turbo-cloud) and
  * typed by the components that draw it.
  *
  * A skin state is a `<template>` (regions of the sheet) and a `<layout>` (where each region sits at

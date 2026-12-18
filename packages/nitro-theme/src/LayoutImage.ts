@@ -4,9 +4,9 @@
  *
  * `file` is `<library>/<asset name>.png`: the Flash library that has the bitmap
  * (`habbo-room-ui-com`, `habbo-window-manager-com`, ...) and the asset name it has there - the way
- * `getAssetByName` finds it, in the component's own library, else the window manager's. Nitro
- * Studio publishes each library's bitmaps in its bundle (named after the library), named
- * after the library: `habbo-room-ui-com/packagecard_icon_hc.png` is `habbo-room-ui-com-packagecard_icon_hc`.
+ * `getAssetByName` finds it, in the component's own library, else the window manager's.
+ * turbo-admin publishes each library's bitmaps in that library's bundle, named after the library:
+ * `habbo-room-ui-com/packagecard_icon_hc.png` is `habbo-room-ui-com-packagecard_icon_hc`.
  *
  * The art the client draws that no library has is under nitro-react's `public/assets/<folder>/`,
  * packed by `scripts/build-asset-bundles.ts` and named after its path the same way:

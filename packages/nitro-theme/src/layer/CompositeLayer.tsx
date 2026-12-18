@@ -36,8 +36,8 @@ const CompositeLayerPieceSprite = ({ piece, tintColor, tintMode }: { piece: Comp
 
 /**
  * A skin that is not one clean nine-slice grid, drawn as every one of its entities: each a sprite
- * pinned, stretched or centred by the insets Nitro Studio derives from its `BitmapSkinRenderer`
- * scale mode.
+ * pinned, stretched or centred by the insets turbo-admin's theme builder (`SkinArt`) derives from
+ * its `BitmapSkinRenderer` scale mode.
  */
 export const CompositeLayer = ({ pieces, tintColor, tintMode }: {
     pieces: CompositeLayerPieceProps[];
