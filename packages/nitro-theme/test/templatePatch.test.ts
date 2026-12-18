@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { layoutToTemplate } from '../src/template/layoutToTemplate';
 import { resolveTemplateNames, TemplateBindings, TemplateExpander, TemplateItem, TemplateWindows } from '../src/template/templateBindings';
 import type { Template, TemplateElement } from '../src/template/templateData';
 import { buildTemplateWindows, layoutTemplate } from '../src/template/templateLayout';
@@ -30,6 +31,33 @@ void test('a theme recolours a window without touching the source template', () 
     assert.equal(template.elements[0].color, 0xffffcc00);
     assert.equal(source.elements[0].color, 0xff336699);
     assert.deepEqual(report, { applied: 1, ops: { classic: 1 }, conflicts: [], unmatched: [], errors: [] });
+});
+
+void test('a window has its layout\'s style, 0 included, else its parent\'s; a patch restyling a parent restyles those that take it, and an added or moved window takes its new parent\'s', () => {
+    const source = layoutToTemplate(`<layout name="styled" width="50" height="50"><window>
+        <frame name="root" style="3"><children>
+            <container name="inherits"><children><text name="deep" /></children></container>
+            <closebutton name="zero" style="0" />
+        </children></frame>
+        <container name="other" style="7"><children><text name="moved" /></children></container>
+    </window></layout>`)!;
+    const [ root ] = source.elements;
+    const [ inherits, zero ] = root.children;
+
+    assert.deepEqual([ root.style, inherits.style, inherits.children[0].style, zero.style ], [ '3', '3', '3', '0' ]);
+    assert.deepEqual([ root.styleInherited, inherits.styleInherited, zero.styleInherited ], [ undefined, true, undefined ]);
+
+    const { template } = applyTemplatePatches(source, ID, [ { owner: 'skin', template: ID, ops: [
+        { element: 'root', set: { style: '100' } },
+        { element: 'inherits', insert: 'last', add: { tag: 'text', name: 'added' } },
+        { element: 'moved', move: 'last', to: 'inherits' },
+    ] } ]);
+    const [ patched ] = template.elements;
+    const [ patchedInherits, patchedZero ] = patched.children;
+
+    assert.deepEqual(patchedInherits.children.map(child => child.name), [ 'deep', 'skin:added', 'moved' ]);
+    assert.deepEqual([ patchedInherits.style, ...patchedInherits.children.map(child => child.style), patchedZero.style ], [ '100', '100', '100', '100', '0' ]);
+    assert.equal(inherits.style, '3');
 });
 
 void test('patches for other templates leave the template as it is (same object)', () => {

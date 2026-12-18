@@ -79,6 +79,12 @@ An added element is named `<owner>:<name>` (the owner is the plugin's key), so i
 with the template's or another plugin's names. Only its owner reaches it by the short name, in later
 ops and bindings.
 
+**Styles** follow Flash's rule for a layout's windows (`WindowParser.parseAndConstruct`): a window
+has the `style` its layout gives it, `0` included, else its parent's. Patches keep to it. An added
+element with no `style` takes its parent's, and so does a `like` copy of one that had none. A moved
+element of that kind takes its new parent's. A `set` of `style` restyles the children that take
+theirs from the element.
+
 **`bindAs`** instead gives an added element a name the window's code fills but the template lacks,
 so the code's own binding reaches it. The catalogue's code puts a `frontpage4` page's text 0 into
 `ctlg_txt1`, which `layout_frontpage_featured` lacks; a theme laying that page out as its own front
@@ -607,7 +613,7 @@ an id the code builds at runtime is a pattern (`wired-reward-*`):
 
 ```json
 { "skins": { "border:9": {
-    "component": "border", "style": "9", "tintColor": "#686661",
+    "component": "border", "style": "9",
     "sprites": [ { "part": "layer", "sprite": "theme-habbo-border-9-border-9-default",
         "overlay": "habbo-window-manager-com/theme-habbo-border-9-border-9-default",
         "width": 15, "height": 16, "slice": { "left": 7, "top": 7, "right": 7, "bottom": 8 } } ],
@@ -615,8 +621,9 @@ an id the code builds at runtime is a pattern (`wired-reward-*`):
   "sprites": { "theme-habbo-frame-frame-default": { "width": 27, "height": 46, "skins": [ "frame:0", "frame:1", "frame:2" ] } } }
 ```
 
-A skin is the element's own `style`, else the one the components around it hand down (a frame's
-header and close button take the frame's), else `0`; a window's code may set another as it draws.
+An element's skin is its style: its layout's, else its parent's (see "Styles" above). The parts a
+component draws itself take the styles it hands down: a frame's header and close button take the
+frame's. A window's code may set another style as it draws.
 The client's build writes the file from the template bundles its `nitro-config.json` names
 (`tools/skin-map.mjs`, run by `vite.config.ts`; the development server makes it on the first
 request). A hotel that publishes other bundles runs the tool against them:

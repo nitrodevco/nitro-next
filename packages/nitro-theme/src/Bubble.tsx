@@ -17,7 +17,8 @@
  * `SkinContainer.getSkinRendererByTypeAndStyle`, `getWindowLayoutByTypeAndStyle` and
  * `getDefaultAttributesByTypeAndStyle` all fall back to the style 0 entry of the type when the
  * style has none. So does this: `useThemeVariant` takes the variant 0 skin, the window layout is
- * style 0's, and the pointers, which no style 0 bubble cascades to, keep their own style 0 art.
+ * style 0's, and the pointers, which a style without a row cascades nothing to, keep their own
+ * style 0 art.
  * There is no style 100 art to cut. The text style still follows the id asked for
  * (`themeDefaultTextStyle`), as `ThemeManager` picks the theme from the window's own style.
  */

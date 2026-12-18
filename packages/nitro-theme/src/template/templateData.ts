@@ -67,8 +67,14 @@ export interface TemplateElement {
     height: number;
     /** `width_min`, `width_max`, `height_min`, `height_max`; `null` where the layout sets none. */
     limits?: [ number | null, number | null, number | null, number | null ];
-    /** Its `style` - the theme variant. */
+    /**
+     * Its `style` - the theme variant: the layout's, 0 included, else its parent's
+     * (`WindowParser.parseAndConstruct`), as `layoutToTemplate` and a patch leave it. An element
+     * made otherwise may have none: its component's cascade picks one.
+     */
     style?: string;
+    /** Its layout gives it no `style`: it has its parent's, and takes the new one when a patch moves or restyles it. */
+    styleInherited?: true;
     /** Its `dynamic_style` (`brightness_and_shadow_under`, ...). */
     dynamicStyle?: string;
     params?: TemplateParams;

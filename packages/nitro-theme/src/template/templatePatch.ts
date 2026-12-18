@@ -262,7 +262,7 @@ const toElement = (owner: string, input: TemplateElementInput, find: (key: strin
         ownChildren.push(element);
     }
 
-    return {
+    const element: TemplateElement = {
         x: 0,
         y: 0,
         width: 0,
@@ -274,6 +274,26 @@ const toElement = (owner: string, input: TemplateElementInput, find: (key: strin
         vars: { ...copy?.vars, ...vars },
         children: children ? ownChildren : (copy?.children ?? []),
     };
+
+    // A style it is given is its own; with none, it takes its parent's, as a window its layout names
+    // no style for does (`inheritStyles`).
+    if (fields.style !== undefined) delete element.styleInherited;
+    else if (element.style === undefined) element.styleInherited = true;
+
+    return element;
+};
+
+/**
+ * `WindowParser.parseAndConstruct`'s inheritance over a patched template: an element its layout (or
+ * the patch that added it) gives no style has its parent's, the new one where a patch restyled the
+ * parent or moved the element.
+ */
+const inheritStyles = (elements: readonly TemplateElement[], parentStyle: string) => {
+    for (const element of elements) {
+        if (element.styleInherited) element.style = parentStyle;
+
+        inheritStyles(element.children, element.style ?? parentStyle);
+    }
 };
 
 /** The list holding `target` (the window's roots or a parent's children), found by identity. */
@@ -415,6 +435,9 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
 
                     byProperty.set(property, [ ...(byProperty.get(property) ?? []), patch.owner ]);
 
+                    // A style a patch sets is the element's own: its children take it, it no longer takes its parent's.
+                    if (property === 'style') delete target.styleInherited;
+
                     // The window's size is its layout's: resizing the window itself (`''`, its one root)
                     // resizes the layout by as much, or it would be drawn and hit-tested at the old size.
                     if (target === result.elements[0] && result.elements.length === 1 && (property === 'width' || property === 'height')) result[property] += (value as number) - target[property];
@@ -548,6 +571,9 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
             if (new Set(owners).size > 1) report.conflicts.push({ template: templateId, element: element.name ?? '', property, owners });
         }
     }
+
+    // The window is built on its own: its roots' parent style is 0.
+    inheritStyles(result.elements, '0');
 
     return { template: result, report };
 };

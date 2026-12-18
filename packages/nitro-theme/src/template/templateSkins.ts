@@ -10,9 +10,12 @@
  * published bundles to the client's `skins.json`. Pure and free of Pixi, so the tool loads it under Node.
  *
  * A skin is resolved as the components resolve their variant (`useResolvedVariant`): the element's
- * own `style`, else what the components around it cascade (`theme-variants.json`'s `cascade`), else
- * `0` - a tab's own `0` without one (`TemplateView`'s `TAB_TAGS`). A window's code may set another
- * style as it draws (`TemplateBinding.style`): the map has the template's.
+ * `style` - its layout's, else its parent's, which `layoutToTemplate` writes on every element - and
+ * for the parts a component draws inside itself, what that component cascades
+ * (`theme-variants.json`'s `cascade`).
+ * An element of an older bundle with no `style` takes what the components around it cascade, else
+ * `0` - a tab its own `0` (`TemplateView`'s `TAB_TAGS`). A window's code may set another style as it
+ * draws (`TemplateBinding.style`): the map has the template's.
  */
 import type { VariantCascadeMap } from '../cascade/VariantCascadeMap';
 import type { ThemeVariantsData } from '../utils/themeRegistry';

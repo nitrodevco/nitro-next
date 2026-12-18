@@ -229,11 +229,13 @@ const readParams = (node: LayoutXmlNode): number => {
     return value;
 };
 
-const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions): TemplateElement => {
+const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, parentStyle: string): TemplateElement => {
     const attrs = node.attrs;
     const number = (key: string) => (attrs[key] === undefined ? undefined : Number(attrs[key]));
     const limits = [ number('width_min'), number('width_max'), number('height_min'), number('height_max') ];
     const variables = child(node, 'variables')?.children.filter(entry => entry.tag === 'var') ?? [];
+    // `WindowParser.parseAndConstruct`: its `style`, 0 included, else its parent's.
+    const style = (attrs.style === undefined) ? parentStyle : (attrs.style || '0');
     const element: TemplateElement = {
         tag: node.tag,
         x: number('x') ?? 0,
@@ -241,12 +243,13 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions): 
         width: number('width') ?? 0,
         height: number('height') ?? 0,
         vars: Object.fromEntries(variables.map(entry => [ entry.attrs.key, varValue(entry, options) ])),
-        children: (child(node, 'children')?.children ?? []).map(entry => convertElement(entry, options)),
+        children: (child(node, 'children')?.children ?? []).map(entry => convertElement(entry, options, style)),
+        style,
     };
 
+    if (attrs.style === undefined) element.styleInherited = true;
     if (attrs.name) element.name = unescapeAs3(attrs.name);
     if (limits.some(limit => limit !== undefined)) element.limits = limits.map(limit => limit ?? null) as TemplateElement['limits'];
-    if (attrs.style && attrs.style !== '0') element.style = attrs.style;
     if (attrs.dynamic_style) element.dynamicStyle = attrs.dynamic_style;
 
     const params = decodeWindowParams(readParams(node));
@@ -300,6 +303,7 @@ export const layoutToTemplate = (xml: string, options: LayoutToTemplateOptions =
         name: layout.attrs.name ?? '',
         width: Number(layout.attrs.width ?? 0),
         height: Number(layout.attrs.height ?? 0),
-        elements: windowNode.children.filter(entry => !STRUCTURE.has(entry.tag)).map(entry => convertElement(entry, options)),
+        // The window is built on its own (`buildFromXML` with no parent): the root's parent style is 0.
+        elements: windowNode.children.filter(entry => !STRUCTURE.has(entry.tag)).map(entry => convertElement(entry, options, '0')),
     };
 };
