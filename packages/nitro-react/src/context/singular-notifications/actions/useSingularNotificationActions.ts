@@ -13,8 +13,6 @@ const actions = {
     closeEpicPopup: state.closeEpicPopup,
     closeClubGiftNotification: state.closeClubGiftNotification,
     attachNewFeatureNotification: state.attachNewFeatureNotification,
-    markNewFeatureNotificationOpened: state.markNewFeatureNotificationOpened,
-    closeNewFeatureNotification: state.closeNewFeatureNotification,
     clearNewFeatureClaim: state.clearNewFeatureClaim,
 };
 

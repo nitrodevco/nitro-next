@@ -5,7 +5,7 @@ This doc covers what Habbo's JavaScript client build 137 (`137_classic-js-bc4f88
 protocol (`FLASH34`), the launcher's host API (`hostApiVersion` 1) and the message registry's set of
 events and composers. Only the header ids are renumbered, as in every build. Build 137 is
 kept at `scripts/prev-137`, with build 136 at `scripts/prev-136` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 140,
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 145,
 which keeps the class names below except where [client build 140](client-build-140.md) says
 otherwise. What build 136 changed over build 135
 is in [client build 136](client-build-136.md).

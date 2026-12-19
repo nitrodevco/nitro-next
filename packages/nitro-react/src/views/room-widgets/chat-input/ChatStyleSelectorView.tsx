@@ -19,7 +19,9 @@ import { FloatingPopup, GlobalRect, TemplateItem, TemplateWindow, TemplateWindow
  * and its label dark (`updateFontSizeSelectionHighlight`). A click on either kind picks it and
  * leaves the menu open; a click anywhere else closes it (`hideIfClickAway`). It floats over the room
  * as a desktop window of its own (`FloatingPopup`), at the selector's x with its bottom 55 above the
- * selector's (`alignToSelector`).
+ * selector's (`alignToSelector`). Build 145's `alignToSelector` first widens the menu while
+ * `font_size_list` starts less than 8 right of the `font_size_title` text, and centres the grid in
+ * it again: a longer title than the layout's room for it no longer runs under the sizes.
  */
 const LIBRARY = 'habbo-room-ui-com';
 
@@ -30,6 +32,8 @@ const MAX_COLUMNS = 6;
 const GRID_SPACING = 1;
 /** `ChatStyleGridView.alignToSelector`: the menu's bottom sits 55 above the selector's. */
 const MENU_ABOVE_SELECTOR = 55;
+/** Build 145's `ChatStyleGridView.unk_6015a8`: the least gap between the font size title and its list. */
+const FONT_SIZE_TITLE_GAP = 8;
 /** `gridItemWindowProc` / `fontSizeItemWindowProc`: `background_color` under the pointer (4291875024) and off it. */
 const BACKGROUND_HOVER = 0xd0d0d0;
 const BACKGROUND = 0xffffff;
@@ -138,7 +142,26 @@ export const ChatStyleSelectorView = ({ anchor, styles, selectedStyleId, onSelec
                     itemgrid: { items: styleItems },
                     font_size_list: { items: fontSizeItems },
                 }}
-                arrange={({ find }) => find('itemgrid')?.setWidth(gridWidth)}
+                arrange={({ find, root }) => {
+                    const grid = find('itemgrid');
+
+                    grid?.setWidth(gridWidth);
+
+                    // Build 145's `alignToSelector`: the menu wider by what the title overlaps the
+                    // sizes, `font_size_list` following its right edge, and the grid centred again.
+                    const menuWindow = root();
+                    const title = find('font_size_title');
+                    const list = find('font_size_list');
+
+                    if (!menuWindow || !title || !list || !grid) return;
+
+                    const overlap = (title.x + title.width + FONT_SIZE_TITLE_GAP) - list.x;
+
+                    if (overlap <= 0) return;
+
+                    menuWindow.setWidth(menuWindow.width + overlap);
+                    grid.setX(Math.floor((menuWindow.width - grid.width) / 2));
+                }}
             />
         </FloatingPopup>
     );

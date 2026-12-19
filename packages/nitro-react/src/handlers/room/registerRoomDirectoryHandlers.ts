@@ -4,7 +4,7 @@ import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 import { adoptSecondaryRoom, keepRoomBeingLeft, leaveRoomAsNewUser, onRoomSessionForNoobLobbyOffer } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { navigatorStore } from '#base/context/navigator';
-import { roomStore } from '#base/context/room';
+import { RoomSessionSliceInitialState, RoomState, roomStore } from '#base/context/room';
 import { systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 
@@ -40,7 +40,8 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
      *   RoomMessageHandler.onRoomReady -> if (currentRoomId != roomId) setCurrentRoom(roomId)
      * (a teleport or server-forced move, where no session was started client-side), and
      * OpenConnection (RS_CONNECTED), which is a no-op for a session already started.
-     * setCurrentRoom disposes the previous room before adopting the new id.
+     * setCurrentRoom disposes the previous room before adopting the new id. Build 145 also
+     * builds the room it is in anew on `RoomReady` (`onRoomReady` below).
      *
      * `force` is RoomSessionManager.createSession: a new session always replaces the current
      * one, even for the same room id.
@@ -77,6 +78,31 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
         roomStore.getState().setRoom(adopted?.room ?? GetRoomEngine().createRoom(roomId), { state: adopted?.state, keepPrevious });
 
         onRoomSessionForNoobLobbyOffer(send, roomId);
+    };
+
+    /**
+     * Build 145's `RoomMessageHandler._onRoomReady`: `RoomReady` for the room already built
+     * (`getRoom(roomId) != null`) is the server sending it again, and the room is built anew -
+     * `setCurrentRoom` disposes it - in the same session: nothing a session's end does happens.
+     * `RoomSessionHandler`'s `sessionReinitialize` resets the session for it (`RoomSession.reset`):
+     * build 145 forgets its users and the own user's index even for the same room, and keeps the
+     * rest of what the session knows of the room (rights, ownership, the trade mode).
+     */
+    const onRoomReady = (roomId: number) => {
+        const state = roomStore.getState();
+
+        if ((currentRoomId !== roomId) || !state.room?.isInitialized) {
+            enterRoom(roomId);
+
+            return;
+        }
+
+        const session = Object.fromEntries(Object.keys(RoomSessionSliceInitialState)
+            .filter(key => key !== 'ownRoomIndex')
+            .map(key => [ key, state[key as keyof typeof RoomSessionSliceInitialState] ])) as RoomState;
+
+        GetRoomEngine().disposeRoom(roomId);
+        roomStore.getState().setRoom(GetRoomEngine().createRoom(roomId), { state: session });
     };
 
     // RSE_ENDED: resetCurrentRoom(); disposeRoom(session.roomId); the landing view comes back
@@ -117,7 +143,7 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
     const unsubscribePackets = subscribeAll(subscribe, [
         on(OpenConnectionMessage, data => enterRoom(data.roomId)),
 
-        on(RoomReadyMessage, data => enterRoom(data.roomId)),
+        on(RoomReadyMessage, data => onRoomReady(data.roomId)),
 
         on(CloseConnectionMessage, () => leaveRoom()),
 

@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
-JavaScript client build 140: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 145: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -136,6 +136,13 @@ marketplace's emerald offers and the old navigator are not, as neither is ported
 Build 140's changes are followed: the groups window and invitations, the windows, context menu
 options, camera and sounds of wired, and its new boxes. What it has compiled out or never sends is
 not. See [client build 140](client-build-140.md).
+
+## Client build 145
+
+Build 145's changes are followed: claiming a product from a new-feature notification, the options of
+`:screenshot`, and its fixes to typing, the chat style menu, `:roomid` and entering the same room
+again. Its GPU darkness for wired's camera is not, as the port's darkness is already a filter. See
+[client build 145](client-build-145.md).
 
 ## Views not yet drawn from their Flash template
 

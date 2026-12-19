@@ -1,8 +1,35 @@
-import { Container, Point, Texture } from 'pixi.js';
+import { Container, Filter, Point, Texture } from 'pixi.js';
 
 import { IRoomGeometry } from './IRoomGeometry';
-import { IRoomObject, ISortableSprite } from './object';
+import { IRoomObject, IRoomObjectSprite, ISortableSprite } from './object';
 import { RoomObjectSpriteData } from './utils';
+
+/**
+ * What build 145's `RoomEngine.objectInitialized` (the `:screenshot` command) answers
+ * `RoomSpriteCanvas.takeScreenShot` for one room object: how its sprites go into the picture.
+ */
+export interface IRoomScreenShotObject {
+    /**
+     * `visible` is drawn; `bounds` is not drawn, but the picture is still sized to take it in;
+     * `hidden` is neither (the tile cursor, the selection arrow).
+     */
+    visibility: 'visible' | 'bounds' | 'hidden';
+    /** `unk_64e603`: one sprite of the object left out entirely - an avatar's typing bubble. */
+    hiddenSprite?: IRoomObjectSprite;
+    /** `unk_6eafea`: one sprite counted in the size but not drawn - an avatar's shadow, under `noshadows`. */
+    boundsSprite?: IRoomObjectSprite;
+    /**
+     * `avatarImage`: build 145 draws a shown avatar from its image without the hover glow or the
+     * variable holder look. Here those looks are filters on the avatar sprite, so these come off
+     * its avatar sprites instead.
+     */
+    avatarFilters?: readonly Filter[];
+    /** `unk_6e1058`: filters taken off every sprite of the object - a furni's own (the chooser's tint, the wired looks). */
+    filters?: readonly Filter[];
+}
+
+/** Build 145's `takeScreenShot` object filter: asked once for each object; `undefined` draws it as it is. */
+export type RoomScreenShotObjectFilter = (object: IRoomObject) => IRoomScreenShotObject | undefined;
 
 export interface IRoomRenderingCanvas {
     dispose(): void;
@@ -55,6 +82,15 @@ export interface IRoomRenderingCanvas {
     setHighlightedObject(object: IRoomObject | null, avatarOnly: boolean): void;
     getSortableSpriteList(): RoomObjectSpriteData[];
     getDisplayAsTexture(): Texture | undefined;
+    /**
+     * Build 145's `RoomSpriteCanvas.takeScreenShot`: the room's sprites drawn onto a new texture
+     * filled with `backgroundColor` (ARGB, 0 transparent). With `view`, the canvas as it shows -
+     * its size, zoom and scroll; otherwise every sprite of the room at scale 1, unflipped, in a
+     * texture just big enough for them. The room's temporary highlighter planes are never drawn, the
+     * chooser's hover tint comes off, and lights are drawn with their brightness as alpha, so they
+     * show over a transparent ground. `objectFilter` decides object by object.
+     */
+    takeScreenShot(backgroundColor?: number, view?: boolean, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined;
     moveLeft(): void;
     moveRight(): void;
     moveUp(): void;

@@ -13,25 +13,33 @@
  *   `accountSafetyLocked` flag is `SessionDataManager`'s, set in `registerUserInfoHandlers`.
  * - `TurboNoticeMessage`: not Flash's - Turbo's `notices.live` puts a `NewFeatureNotification` up
  *   (or takes it down) while the client runs, as a restart's countdown notice.
+ * - `HasClaimedProductResponse` / `ClaimProductResult`: what `NewFeatureNotification` listens for -
+ *   its auto-open's answers, and from build 145 a claim notification's (`unk_5fb361`).
  */
 import { AccountSafetyLockStatusChangeMessage, ClaimProductResultMessage, ClubGiftNotificationEventMessage, EpicPopupMessage, HasClaimedProductResponseMessage, MOTDNotificationEventMessage, TurboNoticeMessage, UserObjectMessage } from '@nitrodevco/nitro-packets';
 
-import { applyLiveNewFeatureNotification } from '#base/commands';
+import { applyLiveNewFeatureNotification, onNewFeatureClaimProductResult, onNewFeatureHasClaimedProduct } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';
 import { singularNotificationStore } from '#base/context/singular-notifications';
 import { configBoolean } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-export const registerSingularNotificationHandlers = ({ subscribe }: WebSocketConnection) => {
+export const registerSingularNotificationHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { showMotdNotification, showClubGiftNotification, showSafetyLockedNotification, hideSafetyLockedNotification, showEpicPopup } = singularNotificationStore.getState();
 
     return subscribeAll(subscribe, [
         // `NewFeatureNotification.onHasClaimedProductResponse` / `onClaimProductResult`: the answers
         // its auto-open waits on - taken stops it, not taken arms it, and a claim of 0 or 1 stops it.
-        on(HasClaimedProductResponseMessage, data => singularNotificationStore.getState().setNewFeatureClaim(data.claimId, data.hasClaimed)),
+        // Build 145's claim notifications hear them too (`unk_5fb361`).
+        on(HasClaimedProductResponseMessage, (data) => {
+            singularNotificationStore.getState().setNewFeatureClaim(data.claimId, data.hasClaimed);
+            onNewFeatureHasClaimedProduct(send, data.claimId, data.hasClaimed);
+        }),
         on(ClaimProductResultMessage, (data) => {
             if ((data.result === 0) || (data.result === 1)) singularNotificationStore.getState().setNewFeatureClaim(data.claimId, true);
+
+            onNewFeatureClaimProductResult(data.claimId, data.result);
         }),
         on(MOTDNotificationEventMessage, (data) => {
             if (!data.messages.length) return;

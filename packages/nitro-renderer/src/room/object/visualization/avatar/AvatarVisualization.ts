@@ -630,6 +630,34 @@ export class AvatarVisualization
         return (index === 0) ? this._wiredHighlightSprite : undefined;
     }
 
+    /** Build 145's `unk_bba2da`: the shadow sprite, which `:screenshot noshadows` leaves undrawn. */
+    public get shadowSprite(): IRoomObjectSprite | undefined {
+        return this.getSprite(AvatarVisualization.SPRITE_INDEX_SHADOW);
+    }
+
+    /**
+     * Build 145's `unk_b49ae0`: the typing bubble's sprite while one shows, which `:screenshot`
+     * leaves out. An addition's sprite follows the avatar's own, in the order the additions came.
+     */
+    public get typingBubbleSprite(): IRoomObjectSprite | undefined {
+        const addition = this._additions.get(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
+
+        if (!addition) return undefined;
+
+        return this.getSprite(this._extraSpritesStartIndex + [ ...this._additions.values() ].indexOf(addition));
+    }
+
+    /**
+     * Build 145's `unk_d11e6b` is the avatar's image without the hover glow or the variable holder
+     * look, for `:screenshot` to draw in place of the one shown. Those looks are filters on the
+     * avatar sprite here, so this is the filters that make whichever of them it carries.
+     */
+    public get avatarLookFilters(): Filter[] {
+        const sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
+
+        return sprite ? AvatarVisualization.getAvatarBaseFilters(sprite.filters) : AvatarVisualization.NO_FILTERS;
+    }
+
     /**
      * Flash `getSpriteList`: the avatar as the camera's server render draws it (`SpriteDataCollector`
      * places these at the avatar's spot) - its figure's parts, its effect's sprites at the normal
@@ -963,7 +991,8 @@ export class AvatarVisualization
             needsUpdate = true;
         }
 
-        const useObject = model.getValue<number>(RoomObjectVariableEnum.FigureUseObject) || 0;
+        // Build 145: the object in use is the one carried while one is used, and a change redraws.
+        const useObject = ((this._carryObject > 0) && ((model.getValue<number>(RoomObjectVariableEnum.FigureUseObject) || 0) > 0)) ? this._carryObject : 0;
 
         if (useObject !== this._useObject) {
             this._useObject = useObject;
@@ -1001,18 +1030,6 @@ export class AvatarVisualization
             needsUpdate = true;
         }
 
-        if (this._carryObject > 0 && useObject > 0) {
-            if (this._useObject !== this._carryObject) {
-                this._useObject = this._carryObject;
-
-                needsUpdate = true;
-            }
-        } else if (this._useObject !== 0) {
-            this._useObject = 0;
-
-            needsUpdate = true;
-        }
-
         let idleAddition = this.getAddition(AvatarVisualization.ADDITION_ID_IDLE_BUBBLE);
 
         if (this._sleep) {
@@ -1044,16 +1061,15 @@ export class AvatarVisualization
 
             const isTyping = model.getValue<number>(RoomObjectVariableEnum.FigureIsTyping) > 0;
 
-            let typingAddition = this.getAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
+            const typingAddition = this.getAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
 
+            // Build 145: a bubble already shown does not redraw the avatar every update.
             if (isTyping) {
-                if (!typingAddition)
+                if (!typingAddition) {
+                    this.addAddition(new TypingBubbleAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE, this));
 
-                    typingAddition = this.addAddition(
-                        new TypingBubbleAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE, this),
-                    );
-
-                needsUpdate = true;
+                    needsUpdate = true;
+                }
             } else if (typingAddition) {
                 this.removeAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
 
@@ -1128,7 +1144,12 @@ export class AvatarVisualization
                 );
 
             needsUpdate = true;
-        } else if (numberAddition) this.removeAddition(AvatarVisualization.ADDITION_ID_NUMBER_BUBBLE);
+        } else if (numberAddition) {
+            this.removeAddition(AvatarVisualization.ADDITION_ID_NUMBER_BUBBLE);
+
+            // Build 145: the bubble's going redraws too.
+            needsUpdate = true;
+        }
 
         let expressionAddition = this.getAddition(AvatarVisualization.ADDITION_ID_EXPRESSION);
 

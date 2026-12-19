@@ -40,6 +40,11 @@ export interface SystemConfirmOptions extends SystemDialogOptions {
     onCancel?: () => void;
     /** `setButtonCaption(16, caption)`: the ok button's caption in place of the layout's. */
     okCaption?: string;
+    /**
+     * Build 145's `ConfirmDialog.unk_2bd26f(image)`: a picture left of the text (`_alert_illustration`,
+     * its `assetUri`), the window widened for it.
+     */
+    illustration?: string;
 }
 
 /** One `AlertDialog` or `ConfirmDialog`. */
@@ -55,6 +60,8 @@ export interface SystemMessageDialog {
     onClose?: (event: SystemDialogCloseEvent) => void;
     /** `setButtonCaption(16, caption)` on `_alert_button_ok`. */
     okCaption?: string;
+    /** A confirmation's `_alert_illustration` asset (`SystemConfirmOptions.illustration`). */
+    illustration?: string;
 }
 
 /** `IHabboWindowManager.simpleAlert`'s arguments, in its order. */
@@ -120,7 +127,7 @@ export const createSystemDialogsSlice: StateCreator<SystemDialogsSlice, [], [], 
     return {
         ...SystemDialogsSliceInitialState,
         showAlert: (title, message, options) => add({ id: nextDialogId++, kind: 'alert', title, message, modal: options?.modal === true, onClose: options?.onClose }),
-        showConfirm: (title, message, onConfirm, options) => add({ id: nextDialogId++, kind: 'confirm', title, message, modal: options?.modal === true, onConfirm, onCancel: options?.onCancel, onClose: options?.onClose, okCaption: options?.okCaption }),
+        showConfirm: (title, message, onConfirm, options) => add({ id: nextDialogId++, kind: 'confirm', title, message, modal: options?.modal === true, onConfirm, onCancel: options?.onCancel, onClose: options?.onClose, okCaption: options?.okCaption, illustration: options?.illustration }),
         showSimpleAlert: alert => add({ ...alert, id: nextDialogId++, kind: 'simpleAlert' }),
         closeDialog: id => set(x => (x.dialogs.some(dialog => dialog.id === id) ? { dialogs: x.dialogs.filter(dialog => dialog.id !== id) } : x)),
     };

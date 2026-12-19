@@ -5,16 +5,36 @@ import {
     IRoomObjectSprite,
     IRoomObjectSpriteVisualization,
     IRoomRenderingCanvas,
+    IRoomScreenShotObject,
     IRoomSpriteMouseEvent,
     MouseEventType,
     RoomGeometryScaleType,
     RoomObjectSpriteData,
     RoomObjectSpriteTypeEnum,
     RoomObjectVariableEnum,
+    RoomScreenShotObjectFilter,
     RoomSpriteMouseEvent,
     Vector3d,
 } from '@nitrodevco/nitro-api';
-import { ColorMatrix, ColorMatrixFilter, Container, Filter, Graphics, Matrix, Point, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import {
+    Bounds,
+    ColorMatrix,
+    ColorMatrixFilter,
+    Container,
+    defaultFilterVert,
+    Filter,
+    getLocalBounds,
+    GlProgram,
+    GpuProgram,
+    Graphics,
+    Matrix,
+    Point,
+    Rectangle,
+    Sprite,
+    Text,
+    TextStyle,
+    Texture,
+} from 'pixi.js';
 
 import { ExtendedSprite, GetTicker, TextureUtils } from '../utils';
 import { RoomObjectCache, RoomObjectCacheItem } from './object';
@@ -28,6 +48,63 @@ import {
 } from './utils';
 import { RoomDownsampleFilter } from './utils/RoomDownsampleFilter';
 import { drawnRoomSpriteShift, snapRoomSpriteCoordinate } from './utils/snapRoomSpriteCoordinate';
+
+/**
+ * Build 145's `$er`, which its `takeScreenShot` puts on every light (an `add` sprite) it draws: the
+ * brightest channel becomes the pixel's alpha and the colour is divided by it, drawn with Pixi's
+ * `add-npm` blend. Over the room's ground that adds what `add` would; over a transparent picture
+ * the light stays, where `add` would leave colour with no alpha under it.
+ */
+const createAdditiveToAlphaFilter = (): Filter => {
+    const fragment = `in vec2 vTextureCoord;
+uniform sampler2D uTexture;
+out vec4 finalColor;
+void main(void) {
+    vec4 color = texture(uTexture, vTextureCoord);
+    float alpha = max(max(color.r, color.g), color.b);
+    finalColor = vec4(alpha > 0.0 ? color.rgb / alpha : vec3(0.0), alpha);
+}`;
+    const source = `struct GlobalFilterUniforms {
+    uInputSize: vec4<f32>, uInputPixel: vec4<f32>, uInputClamp: vec4<f32>,
+    uOutputFrame: vec4<f32>, uGlobalFrame: vec4<f32>, uOutputTexture: vec4<f32>,
+};
+@group(0) @binding(0) var<uniform> gfu: GlobalFilterUniforms;
+@group(0) @binding(1) var uTexture: texture_2d<f32>;
+@group(0) @binding(2) var uSampler: sampler;
+struct VSOutput {
+    @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32>,
+};
+@vertex fn mainVertex(@location(0) aPosition: vec2<f32>) -> VSOutput {
+    var position = aPosition * gfu.uOutputFrame.zw + gfu.uOutputFrame.xy;
+    position.x = position.x * (2.0 / gfu.uOutputTexture.x) - 1.0;
+    position.y = position.y * (2.0 * gfu.uOutputTexture.z / gfu.uOutputTexture.y) - gfu.uOutputTexture.z;
+    return VSOutput(vec4(position, 0.0, 1.0), aPosition * gfu.uOutputFrame.zw * gfu.uInputSize.zw);
+}
+@fragment fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
+    let color = textureSampleLevel(uTexture, uSampler, uv, 0.0);
+    let alpha = max(max(color.r, color.g), color.b);
+    return vec4(color.rgb / max(alpha, 0.00001), alpha);
+}`;
+
+    return new Filter({
+        glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment, name: 'additive-to-alpha-filter' }),
+        gpuProgram: GpuProgram.from({
+            vertex: { source, entryPoint: 'mainVertex' },
+            fragment: { source, entryPoint: 'mainFragment' },
+        }),
+        blendMode: 'add-npm',
+        padding: 0,
+        resolution: 'inherit',
+        antialias: 'off',
+    });
+};
+
+/** A display sprite whose filters (and blend) `drawScreenShot` changed, to be put back from its object sprite. */
+type ScreenShotSprite = {
+    sprite: ExtendedSprite;
+    sortable: SortableSprite;
+    objectSprite: IRoomObjectSprite;
+};
 
 /**
  * One view of a room: every object's sprites, sorted by depth into one display, with the mouse
@@ -1538,6 +1615,210 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         this.render(-1, true);
 
         return texture;
+    }
+
+    /**
+     * Build 145's `RoomSpriteCanvas.takeScreenShot` (`UnknownSprite_3dc96e`): with `view` the canvas
+     * as it shows, otherwise the whole room - drawn again at scale 1 with no offset and every sprite
+     * kept whether in view or not, captured, and the canvas put back as it was. Flash also drops the
+     * stage quality to low for the draw; Pixi draws room sprites unsmoothed either way.
+     */
+    public takeScreenShot(backgroundColor: number = 0, view: boolean = false, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined {
+        if (view) return this.drawScreenShot(backgroundColor, true, objectFilter);
+
+        const noSpriteVisibilityChecking = this._noSpriteVisibilityChecking;
+        const scale = this._scale;
+        const screenOffsetX = this._screenOffsetX;
+        const screenOffsetY = this._screenOffsetY;
+
+        this._noSpriteVisibilityChecking = true;
+
+        try {
+            this.setScale(1);
+
+            this._screenOffsetX = 0;
+            this._screenOffsetY = 0;
+
+            this.render(-1, true);
+
+            return this.drawScreenShot(backgroundColor, false, objectFilter);
+        } finally {
+            this._noSpriteVisibilityChecking = noSpriteVisibilityChecking;
+
+            this.setScale(scale);
+
+            this._screenOffsetX = screenOffsetX;
+            this._screenOffsetY = screenOffsetY;
+
+            // Flash marks the canvas for its next frame; here it is drawn as it was at once.
+            this.render(-1, true);
+        }
+    }
+
+    /**
+     * Build 145's `obf_G2K2`, the draw itself. For each active sprite the object's answer to
+     * `objectFilter` (asked once an object) says how it goes in:
+     *
+     * - left out: a `hidden` object, its `hiddenSprite` (the typing bubble), and the room's
+     *   temporary highlighter planes (a room plane that skips the mouse);
+     * - counted in the size but not drawn: a `bounds` object and its `boundsSprite` (the shadow);
+     * - drawn: the rest, without the canvas's hover highlight, without the object's `filters`, an
+     *   avatar sprite without its `avatarFilters`, and a light (`add`) through `$er` so it keeps its
+     *   brightness as alpha.
+     *
+     * The size is taken before the sprites counted only for it are hidden: `view` uses the canvas's
+     * own size, zoom and offset; otherwise the bounds of the display's sprites, at their own scale
+     * and unflipped (Flash draws the scene, not the display that carries the zoom). The texture is
+     * filled with `backgroundColor` (ARGB) and the sprites drawn over it; every change is undone
+     * after. Flash draws nothing over the fill when no sprite is drawn; here the draw then has
+     * nothing visible to draw.
+     *
+     * The display is drawn from a holder of its own for the moment, so it never becomes a render
+     * group: Pixi makes whatever it is asked to draw one, for good.
+     */
+    private drawScreenShot(backgroundColor: number, view: boolean, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined {
+        const display = this._display;
+        const parent = display?.parent;
+
+        if (!display || !parent) return undefined;
+
+        const answers = new Map<string, IRoomScreenShotObject | undefined>();
+        const hidden: ExtendedSprite[] = [];
+        const boundsOnly: ExtendedSprite[] = [];
+        const changed: ScreenShotSprite[] = [];
+        const mask = display.mask;
+        const displayIndex = parent.getChildIndex(display);
+        const displayX = display.x;
+        const displayY = display.y;
+        const displayScaleX = display.scale.x;
+        const displayScaleY = display.scale.y;
+        const holder = new Container();
+
+        let additiveToAlpha: Filter | undefined = undefined;
+        let texture: Texture | undefined = undefined;
+
+        try {
+            const children = display.children;
+
+            for (let index = 0; index < children.length; index++) {
+                const sprite = children[index] as ExtendedSprite;
+
+                if (!sprite.visible) continue;
+
+                const sortable = (index < this._activeSpriteCount) ? this._sortableSprites[index] : undefined;
+                const objectSprite = sortable?.sprite;
+
+                // A pooled sprite past the active ones: Flash draws only the active ones.
+                if (!sortable || !objectSprite) {
+                    hidden.push(sprite);
+                    sprite.visible = false;
+
+                    continue;
+                }
+
+                if (objectFilter && !answers.has(sortable.name)) {
+                    const object = this._room.getRoomObjectByInstanceId(Number(sortable.name));
+
+                    answers.set(sortable.name, object ? objectFilter(object) : undefined);
+                }
+
+                const answer = answers.get(sortable.name);
+
+                if ((answer?.visibility === 'hidden') || (objectSprite === answer?.hiddenSprite) || ((objectSprite.spriteType === RoomObjectSpriteTypeEnum.RoomPlane) && objectSprite.skipMouseHandling)) {
+                    hidden.push(sprite);
+                    sprite.visible = false;
+
+                    continue;
+                }
+
+                const drawn = (answer?.visibility !== 'bounds') && (objectSprite !== answer?.boundsSprite);
+
+                if (!drawn) boundsOnly.push(sprite);
+
+                const current = sprite.filters ?? [];
+                const additive = drawn && (objectSprite.blendMode === 'add');
+
+                if (!additive && !current.length) continue;
+
+                const isAvatar = (objectSprite.spriteType === RoomObjectSpriteTypeEnum.Avatar) || (objectSprite.spriteType === RoomObjectSpriteTypeEnum.AvatarOwn);
+                const avatarFilters = isAvatar ? answer?.avatarFilters : undefined;
+                const kept = current.filter(filter => (filter !== this._highlightFilter)
+                    && (filter !== this._avatarHighlightFilter)
+                    && !answer?.filters?.includes(filter)
+                    && !avatarFilters?.includes(filter));
+
+                if (additive) {
+                    kept.push(additiveToAlpha ??= createAdditiveToAlphaFilter());
+
+                    // Not batched with its neighbours: that draw leaves the alpha where it was.
+                    sprite.batchAdditive = false;
+                    sprite.blendMode = 'add';
+                } else if (kept.length === current.length) {
+                    continue;
+                }
+
+                changed.push({ sprite, sortable, objectSprite });
+
+                sprite.setFilters(kept);
+            }
+
+            // The mask clips the bounds to the canvas, and the holder draws the display at its own scale.
+            display.mask = null;
+
+            holder.addChild(display);
+
+            display.position.set(0, 0);
+            display.scale.set(1);
+
+            const bounds = getLocalBounds(display, new Bounds());
+            const width = view ? this._width : Math.max(1, Math.ceil(bounds.width));
+            const height = view ? this._height : Math.max(1, Math.ceil(bounds.height));
+            const transform = view
+                ? new Matrix(this.displayScale, 0, 0, this.displayScale, this._screenOffsetX, this._screenOffsetY)
+                : new Matrix(1, 0, 0, 1, -bounds.x, -bounds.y);
+
+            for (const sprite of boundsOnly) sprite.visible = false;
+
+            texture = TextureUtils.createRenderTexture(width, height);
+
+            if (texture) TextureUtils.getRenderer().render({
+                container: holder,
+                target: texture,
+                clear: true,
+                clearColor: [
+                    ((backgroundColor >>> 16) & 0xFF) / 255,
+                    ((backgroundColor >>> 8) & 0xFF) / 255,
+                    (backgroundColor & 0xFF) / 255,
+                    ((backgroundColor >>> 24) & 0xFF) / 255,
+                ],
+                transform,
+            });
+
+            return texture;
+        } catch (error) {
+            texture?.destroy(true);
+
+            throw error;
+        } finally {
+            display.position.set(displayX, displayY);
+            display.scale.set(displayScaleX, displayScaleY);
+
+            parent.addChildAt(display, Math.min(displayIndex, parent.children.length));
+
+            display.mask = mask;
+
+            holder.destroy();
+
+            for (const sprite of hidden) sprite.visible = true;
+            for (const sprite of boundsOnly) sprite.visible = true;
+
+            for (const { sprite, sortable, objectSprite } of changed) {
+                this.updateSpriteFilters(sprite, sortable, objectSprite);
+                this.applyBlendMode(sprite, objectSprite.blendMode, objectSprite.filters);
+            }
+
+            additiveToAlpha?.destroy();
+        }
     }
 
     private doMagic(): void {

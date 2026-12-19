@@ -21,12 +21,20 @@
  * (`onTime` / `tryInitialize`): an expiry already past takes it down unseen, and the countdown's
  * `countdown_widget` runs from the seconds answered.
  *
- * `initializeAutoOpen` (build WIN63-202610151745): a key whose
+ * `initializeAutoOpen` (build WIN63-202610151745; build 145's `unk_217cd0`): a key whose
  * `notifications.new_feature.auto_open_condition.<key>` is `not_claimed:<claimId>` asks the server
  * whether that claim was taken (`HasClaimedProduct`) once it is built. Not taken, it opens its link
  * by itself after 5 seconds on the hotel view - the wait starting over whenever the view is left
  * and come back to; taken, or claimed meanwhile (`ClaimProductResult` 0 or 1), or opened by hand,
  * it never does (`stopAutoOpen`).
+ *
+ * Build 145's claim notifications (`claimId`): one whose internal link is
+ * `claim_product/open/<claimId>` is built hidden and asks whether the claim was taken instead
+ * (`unk_5fb361`, `requestNewFeatureClaim`): taken, it goes unseen; not taken, it docks
+ * (`unk_bd55bf`), and opens at once if its auto-open condition is `not_claimed:<claimId>` - the
+ * 5-second auto-open is not run for it. Opened, it asks to claim in a confirmation rather than
+ * following its link (`unk_3b45f2`). A `ClaimProductResult` other than 4 for the claim takes it down,
+ * and so does its expiry once it comes (`unk_e86b19`).
  *
  * `SingularNotificationController.initComponent` looks for them 2 seconds after it starts
  * (`maybeShowNewFeatureNotification`). The column holds them in the order `init` docked them
@@ -46,7 +54,7 @@
 import { ClubLevelEnum, ColorConverter, NoobnessLevelEnum } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useState } from 'react';
 
-import { isNewFeatureClosedForever, maybeShowNewFeatureNotifications, openNewFeatureLink, rememberNewFeatureClosedForever, requestNewFeatureClaimState, requestNewFeatureSecondsUntil } from '#base/commands';
+import { disposeNewFeatureNotification, isNewFeatureClosedForever, maybeShowNewFeatureNotifications, newFeatureClaimIdOf, newFeatureImageAsset, openNewFeatureLink, rememberNewFeatureClosedForever, requestNewFeatureClaim, requestNewFeatureClaimState, requestNewFeatureSecondsUntil } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useSingularNotificationActions, useSingularNotificationStore } from '#base/context/singular-notifications';
 import { HotelViewSecondsUntil, useConfigData, useIsLandingViewVisible, useSystemStore, useTranslation } from '#base/context/system';
@@ -77,13 +85,6 @@ const autoOpenClaimId = (condition: string) => {
 
     return ((parts.length === 2) && (parts[0] === AUTO_OPEN_CONDITION_NOT_CLAIMED) && parts[1].length) ? parts[1] : '';
 };
-
-/**
- * `static_bitmap.assetUri`: the window context's `ResourceManager.retrieveAsset` takes the window
- * manager's own asset of that name (`reward_track_small_icon`), else loads the name as a url
- * (`${image.library.url}album1584/...png`, `https://...`).
- */
-const imageAsset = (image: string) => ((!image || image.includes('/') || image.includes('$')) ? image : `habbo-window-manager-com-${image}`);
 
 const TYPE_NORMAL = 'normal';
 const TYPE_COUNTDOWN = 'countdown';
@@ -145,8 +146,10 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
     const opened = useSingularNotificationStore(x => x.newFeatureNotificationsOpened.includes(featureKey));
-    const { attachNewFeatureNotification, markNewFeatureNotificationOpened, closeNewFeatureNotification, clearNewFeatureClaim } = useSingularNotificationActions();
+    const docked = useSingularNotificationStore(x => x.newFeatureNotificationsAttached.includes(featureKey));
+    const { attachNewFeatureNotification, clearNewFeatureClaim } = useSingularNotificationActions();
     const { configString } = configReader(useConfigData());
+    const claimId = newFeatureClaimIdOf(configString(`notifications.new_feature.internal_link.${featureKey}`));
     const type = configString(`notifications.new_feature.type.${featureKey}`) || TYPE_NORMAL;
     const expiry = configString(`notifications.new_feature.expiry.${featureKey}`);
     const countdownTo = (type === TYPE_COUNTDOWN) ? configString(`notifications.new_feature.count_down_to.${featureKey}`) : '';
@@ -204,32 +207,60 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
 
     // `onTime`: an expiry already past disposes it before it is ever built.
     useEffect(() => {
-        if (expired) closeNewFeatureNotification(featureKey);
-    }, [ expired, featureKey, closeNewFeatureNotification ]);
+        if (expired) disposeNewFeatureNotification(featureKey);
+    }, [ expired, featureKey ]);
+
+    // Build 145's `onTime` -> `unk_e86b19`: a claim notification goes once its expiry comes, looked
+    // at again after the longest wait `setTimeout` takes.
+    useEffect(() => {
+        if ((claimId === undefined) || !expiryAnswer || (expiryAnswer.seconds <= 0)) return;
+
+        const at = expiryAnswer.receivedAt + (expiryAnswer.seconds * 1000);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
+        const check = () => {
+            const wait = at - performance.now();
+
+            if (wait <= 0) {
+                disposeNewFeatureNotification(featureKey);
+
+                return;
+            }
+
+            timer = setTimeout(check, Math.min(wait, MAX_TIMER_MS));
+        };
+
+        check();
+
+        return () => clearTimeout(timer);
+    }, [ claimId, expiryAnswer, featureKey ]);
 
     // `tryInitialize`: built once every time asked about is answered.
     const built = !((expiry && !expiryAnswer) || expired || (countdownTo && !countdownAnswer))
         && (!showFrom || showFromReached) && inAudience(audience, clubLevel, noobnessLevel) && !closedBefore;
 
-    // `init`: `attachExtension("new_feature_" + key)`, at the end of the column.
+    // `init`: `attachExtension("new_feature_" + key)`, at the end of the column - a claim
+    // notification once the server says its claim is not taken (`unk_5fb361`).
     useEffect(() => {
-        if (built) attachNewFeatureNotification(featureKey);
-    }, [ built, featureKey, attachNewFeatureNotification ]);
+        if (!built) return;
 
-    /** `openConfiguredLink`: the auto-open stopped, the cancel link shown, the link opened. */
+        if (claimId === undefined) attachNewFeatureNotification(featureKey);
+        else requestNewFeatureClaim(send, featureKey, claimId);
+    }, [ built, claimId, featureKey, send, attachNewFeatureNotification ]);
+
+    /** `openConfiguredLink`: the auto-open stopped, the cancel link shown, the link opened (or the claim asked for). */
     const open = () => {
         setAutoOpening(false);
         openNewFeatureLink(send, featureKey);
-        markNewFeatureNotificationOpened(featureKey);
     };
 
-    // `init` -> `initializeAutoOpen`: asked once the notification is built.
+    // `init` -> `initializeAutoOpen`: asked once the notification is built - not a claim notification.
     useEffect(() => {
-        if (!built || !autoOpenClaim) return;
+        if (!built || !autoOpenClaim || (claimId !== undefined)) return;
 
         clearNewFeatureClaim(autoOpenClaim);
         requestNewFeatureClaimState(send, autoOpenClaim);
-    }, [ built, autoOpenClaim, send, clearNewFeatureClaim ]);
+    }, [ built, autoOpenClaim, claimId, send, clearNewFeatureClaim ]);
 
     // `onHasClaimedProductResponse` (taken) / `onClaimProductResult` (0 or 1): `stopAutoOpen`.
     useEffect(() => {
@@ -238,7 +269,7 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
 
     // `onToolbarStateChanged` / `onAutoOpenTimerComplete`: the 5 seconds run while not taken and on
     // the hotel view, and start over when it is left.
-    const autoOpenArmed = built && autoOpening && !!autoOpenClaim && (autoOpenClaimed === false) && onHotelView;
+    const autoOpenArmed = built && autoOpening && !!autoOpenClaim && (claimId === undefined) && (autoOpenClaimed === false) && onHotelView;
 
     useEffect(() => {
         if (!autoOpenArmed) return;
@@ -248,7 +279,8 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         return () => clearTimeout(timer);
     }, [ autoOpenArmed ]);
 
-    if (!built) return null;
+    // A claim notification is built hidden until it docks (`unk_bd55bf`).
+    if (!built || ((claimId !== undefined) && !docked)) return null;
 
     const color = hexToUint(configString(`notifications.new_feature.color.${featureKey}`) || BG_COLOR_NORMAL);
     // `initLayout`: the open button's lightness halfway from the colour's to the top.
@@ -257,14 +289,14 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
     const cancel = () => {
         if ((close === CLOSE_FOREVER) && (userId > 0)) rememberNewFeatureClosedForever(userId, featureKey);
 
-        closeNewFeatureNotification(featureKey);
+        disposeNewFeatureNotification(featureKey);
     };
     const hover = { onPointerOver: () => setHovered(true), onPointerOut: () => setHovered(false) };
     const linkColor = hovered ? LINK_COLOR_HIGHLIGHT : LINK_COLOR_NORMAL;
 
     const bindings: TemplateBindings = {
         desc: { caption: t(`notifications.new_feature.${featureKey}.desc`, `notifications.new_feature.${featureKey}.desc`), setCaptionAfterBuild: true },
-        static_bitmap: { asset: imageAsset(configString(`notifications.new_feature.image.${featureKey}`)) },
+        static_bitmap: { asset: newFeatureImageAsset(configString(`notifications.new_feature.image.${featureKey}`)) },
         cancel_link_region: { visible: (close !== CLOSE_NEVER) && ((type === TYPE_NORMAL) || (type === TYPE_COUNTDOWN) || opened), onPointerTap: cancel },
     };
 

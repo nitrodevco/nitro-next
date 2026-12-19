@@ -3,9 +3,10 @@
 This doc covers what Habbo's JavaScript client build 140 (`140_classic-js-017c98ab5911`, exported
 2026-12-17) changes over build 137, and where the port stands with it. These are unchanged: the
 protocol (`FLASH34`), the launcher's host API (`hostApiVersion` 1) and the features its hello names.
-Build 140 is the export under `scripts/habbo-js`, with build 137 at `scripts/prev-137` to diff
-against (see [Habbo reference code](development.md#habbo-reference-code)). What build 137 changed is
-in [client build 137](client-build-137.md).
+Build 140 is kept at `scripts/prev-140`, with build 137 at `scripts/prev-137` to diff against (see
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 145,
+which keeps the class names below ([client build 145](client-build-145.md)). What build 137 changed
+is in [client build 137](client-build-137.md).
 
 Two systems are new. Groups get an overview window and invitations. Wired gets 33 box codes, and with
 them windows it opens for a user, options in context menus, a camera it controls and sounds it plays.
@@ -52,8 +53,8 @@ The hotel's texts are build 140's except two, for which the port's fallbacks sho
 
 ## Followed
 
-Class names are build 140's under `scripts/habbo-js`; most are unnamed there, and are written here
-by the six characters their name ends in.
+Class names are build 140's under `scripts/prev-140/habbo-js`, and build 145 keeps them; most are
+unnamed there, and are written here by the six characters their name ends in.
 
 ### Groups
 

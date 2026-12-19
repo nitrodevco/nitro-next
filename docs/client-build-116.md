@@ -3,7 +3,7 @@
 Where the port of Habbo's JavaScript client build 116 (`116_classic-js-0466043546d4`, protocol
 `FLASH34`) stands, and how to pick the rest up. None of it is in the AS3: build 116 is kept at
 `scripts/prev-116`, with build 110 at `scripts/prev-110` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 140,
+[Habbo reference code](development.md#habbo-reference-code)). `scripts/habbo-js` is now build 145,
 which carries every class name below over except where [client build 128](client-build-128.md),
 [client build 135](client-build-135.md), [client build 136](client-build-136.md),
 [client build 137](client-build-137.md) and [client build 140](client-build-140.md) say otherwise. The templates images.nitrodev.co serves,
@@ -15,7 +15,7 @@ controls are drawn whether or not their feature is ported.
 Each feature so far went the same way, and the remaining ones should:
 
 1. **Read the build.** Diff the classes of the feature between the previous build's tree
-   (`scripts/prev-137/habbo-js` for build 140) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
+   (`scripts/prev-140/habbo-js` for build 145) and `scripts/habbo-js`. A new class has a placeholder name (`UnknownClass_865deb`,
    `UnknownMessageEvent_11f9f7`); the message registry is
    `com/sulake/habbo/communication/ObfClass_a2f.js`, where a new event or composer shows as a name
    the previous build's registry lacks. The header ids there are renumbered every build:

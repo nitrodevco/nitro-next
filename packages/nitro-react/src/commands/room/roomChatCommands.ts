@@ -17,7 +17,7 @@
  * - `:sign <n>`, `:drop` / `:dropitem` - a sign, the hand item dropped;
  * - `:kick`, `:mute` / `:shutup <name>` - for rights (a 2 minute mute); staff (security 4) have
  *   them said, for the server's own commands;
- * - `:ignore`, `:unignore <name>`; `:visit <name>`, `:roomid <id>`;
+ * - `:ignore`, `:unignore <name>`; `:visit <name>`, `:roomid <id>` (not the room the user is in);
  * - `:aalert <name>`, `:avisit [group]` - for an ambassador or security 4;
  * - `:reload`, `:rollback` - the room's wired, after a confirmation, for the owner or security 5;
  * - `:floor` / `:bcfloor` - the floor plan editor for a group admin or the owner;
@@ -25,8 +25,9 @@
  * - `:fps <n>`, `:cam` / `:camera` (the `CAMERA` perk), `:fs` / `:fullscreen`, `:donate`;
  * - `:shake`, `:iddqd` / `:flip` - the room shaking or turned over (the special room effects');
  * - `:ping` - the latency as a chat bubble; `:showstats` - the canvas's fps counter;
- * - `:screenshot`, `:hidemouse`, `:demonictriggers` - the room saved as a PNG, the mouse and tile
- *   cursor hidden or shown, the wired triggers inverted or not (`roomDebugCommands`);
+ * - `:screenshot` / `:ss` (build 145, with `bg`, `view`, `me` / `avatars` / `noavatars`, `nome`,
+ *   `noshadows`, `crop` after it), `:hidemouse`, `:demonictriggers` - the room saved as a PNG, the
+ *   mouse and tile cursor hidden or shown, the wired triggers inverted or not (`roomDebugCommands`);
  * - `:lang <name>` - the texts of another `localization.<n>` definition;
  * - `:uc <type>`, `:uc hotel <type>` - the room's or the hotel's users of a classification, for
  *   security 4; `:anew` the room's new users, for an ambassador or security 4;
@@ -62,7 +63,7 @@ import { activateLocalizationDefinition } from '../system/localizationCommands';
 import { nextChatTrackingId, trackEventLog } from '../system/trackingCommands';
 import { startTakingPhoto } from './cameraCommands';
 import { openFurniChooser, openUserChooser } from './roomChooserCommands';
-import { createRoomScreenshot, enableRoomFpsCounter, toggleDemonicTriggers, toggleRoomMouseHidden } from './roomDebugCommands';
+import { createRoomScreenshot, enableRoomFpsCounter, readRoomScreenshotOptions, toggleDemonicTriggers, toggleRoomMouseHidden } from './roomDebugCommands';
 import { ambassadorAlert, dropCarryItem, ignoreUser, kickUser, muteUser, unignoreUser } from './roomUserCommands';
 
 /** `sendSpecialCommandMessage`: the command goes to the server as a chat message. */
@@ -152,8 +153,9 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
         case ':showstats':
             enableRoomFpsCounter();
             return true;
+        case ':ss':
         case ':screenshot':
-            createRoomScreenshot();
+            createRoomScreenshot(readRoomScreenshotOptions(words.slice(1)));
             return true;
         case ':hidemouse':
             toggleRoomMouseHidden();
@@ -283,9 +285,14 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
         case ':visit':
             send(new VisitUserComposer({ playerName: argument }));
             return true;
-        case ':roomid':
-            goToRoom(send, parseInt(argument, 10));
+        case ':roomid': {
+            // Build 145: the room the user is in is not entered again.
+            const roomId = parseInt(argument, 10);
+
+            if (roomId !== room.roomId) goToRoom(send, roomId);
+
             return true;
+        }
         case ':cam':
         case ':camera':
             if (userStore.getState().perks.get(PerkCodes.Camera)?.isAllowed === true) startTakingPhoto();

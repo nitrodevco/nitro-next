@@ -277,8 +277,9 @@ export const RoomChatInputView = () => {
         idleTimerRef.current = undefined;
     };
 
+    /** Build 145's typing timer (`unk_334ab7`): whether a start was sent follows the typing state, a stop included. */
     const onTypingTimer = () => {
-        if (isTypingRef.current) typingStartedSentRef.current = true;
+        typingStartedSentRef.current = isTypingRef.current;
 
         sendTypingStatus();
     };
@@ -291,7 +292,23 @@ export const RoomChatInputView = () => {
         sendTypingStatus();
     };
 
-    /** `_Str_14673` - the field changed. */
+    /**
+     * Build 145's `_isTyping2`: the timers go, and the room is told the user stopped when it was told
+     * they type.
+     */
+    const stopTyping = () => {
+        clearTimers();
+        isTypingRef.current = false;
+
+        if (typingStartedSentRef.current) sendTypingStatus();
+
+        typingStartedSentRef.current = false;
+    };
+
+    /**
+     * `onInputChanged` - the field changed. Build 145: text starting with `:` is a command, not
+     * chat, so it stops the typing rather than starting it.
+     */
     const onChange = (next: string) => {
         if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
 
@@ -301,6 +318,8 @@ export const RoomChatInputView = () => {
             if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
 
             typingTimerRef.current = setTimeout(onTypingTimer, TYPING_DELAY_MS);
+        } else if (next.startsWith(':')) {
+            stopTyping();
         } else {
             if (!isTypingRef.current) {
                 isTypingRef.current = true;
@@ -490,6 +509,9 @@ export const RoomChatInputView = () => {
         setValue(next);
         lastContentRef.current = next;
         setFocused(true);
+
+        // Build 145's `displaySpecialChatMessage`: a mode that reads as a command stops the typing.
+        if (next.startsWith(':')) stopTyping();
     });
 
     useEffect(() => () => clearTimers(), []);
@@ -498,15 +520,6 @@ export const RoomChatInputView = () => {
     if (blocked && stylesAnchor) setStylesAnchor(null);
     if (blocked && habbiconsAnchor) setHabbiconsAnchor(null);
 
-    // The timers go, and the room is told the user stopped when it was told they type.
-    const stopTyping = () => {
-        clearTimers();
-        isTypingRef.current = false;
-
-        if (typingStartedSentRef.current) sendTypingStatus();
-
-        typingStartedSentRef.current = false;
-    };
     const stopTypingRef = useLatest(stopTyping);
 
     useEffect(() => {
