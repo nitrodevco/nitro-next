@@ -107,6 +107,26 @@ await test('object bounds and anchors follow the signed display transform with p
         }
     }
 });
+
+await test('object bounds and anchors keep the fractions Flash keeps: no rounding, half an odd canvas', () => {
+    // `RoomEngine.getRoomObjectBoundingRectangle` / `getRoomObjectScreenLocation`: the point, `width / 2`
+    // and the screen offset as they are. A WIRED label rounds `top - height - 4` once; rounding the
+    // point first put it a pixel lower here (round(40.6) = 41).
+    const room = new Room();
+    room._canvas = { width: 801, height: 600, scale: 1, isFlipped: false, screenOffsetX: 0, screenOffsetY: -14.384, geometry: { getScreenPoint: () => new Point(80.25, 40.6) } };
+    room.getRoomObject = () => ({ getLocation: () => ({}), visualization: { getBoundingRectangle: () => new Rectangle(-32, -34, 64, 51) } });
+    const rect = room.getRoomObjectBoundingRectangle(1, 10);
+    const anchor = room.getRoomObjectScreenLocation(1, 10);
+    const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
+    close(anchor.x, 80.25 + 400.5);
+    close(anchor.y, 40.6 + 300 - 14.384);
+    close(rect.x, -32 + 80.25 + 400.5);
+    close(rect.y, -34 + 40.6 + 300 - 14.384);
+    // A 258-wide label: Flash's `round(x - width / 2)` is 352; the rounded anchor (480) gave 351.
+    assert.equal(Math.round(anchor.x - 129), 352);
+    // A 100-high label's bottom: Flash's `round(top - height - 4) + height` is 288; the rounded point gave 289.
+    assert.equal(Math.round(rect.y - 100 - 4) + 100, 288);
+});
 const hookSource = readFileSync(new URL('../packages/nitro-react/src/hooks/room/useRoomCamera.ts', import.meta.url), 'utf8');
 const hookFixture = (enabled = true) => {
     let ref;

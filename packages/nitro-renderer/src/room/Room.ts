@@ -462,6 +462,13 @@ export class Room implements IRoom {
         this._canvas?.update();
     }
 
+    /**
+     * `RoomEngine.getRoomObjectBoundingRectangle`: the visualization's rectangle at the object's
+     * screen point, unrounded - the point, the half canvas (`width / 2`) and the screen offset
+     * keep their fractions, and a caller rounds where it places something (the WIRED label's
+     * `Math.round(top - height - 4 * scale)`). Rounding the point here first put a label a pixel
+     * off Flash's whenever the fractions crossed a half.
+     */
     public getRoomObjectBoundingRectangle(objectId: number, category: RoomObjectCategoryEnum): Rectangle | undefined {
         const roomObject = this.getRoomObject(objectId, category);
         const rectangle = roomObject?.visualization?.getBoundingRectangle();
@@ -472,9 +479,6 @@ export class Room implements IRoom {
         const screenPoint = canvas?.geometry?.getScreenPoint(roomObject.getLocation());
 
         if (!canvas || !screenPoint) return undefined;
-
-        screenPoint.x = Math.round(screenPoint.x);
-        screenPoint.y = Math.round(screenPoint.y);
 
         // Flash `RoomEngine.getCanvasTransformScale`: flipped rectangles keep positive extents.
         const transformScale = canvas.isFlipped ? -canvas.scale : canvas.scale;
@@ -496,9 +500,10 @@ export class Room implements IRoom {
         rectangle.y += screenPoint.y;
 
         // The sprite canvas draws at `screenOffset + (point + canvasSize / 2) * scale` - the
-        // half-size centring lives inside the scaled display, so it scales too.
-        rectangle.x += ((canvas.width >> 1) * transformScale) + canvas.screenOffsetX;
-        rectangle.y += ((canvas.height >> 1) * transformScale) + canvas.screenOffsetY;
+        // half-size centring lives inside the scaled display, so it scales too. The sprites take
+        // `int(width / 2)`; Flash's rectangle takes the half as it is.
+        rectangle.x += ((canvas.width / 2) * transformScale) + canvas.screenOffsetX;
+        rectangle.y += ((canvas.height / 2) * transformScale) + canvas.screenOffsetY;
 
         return rectangle;
     }
@@ -2008,6 +2013,11 @@ export class Room implements IRoom {
         else this._bufferedWiredEffects.delete(key);
     }
 
+    /**
+     * `RoomEngine.getRoomObjectScreenLocation`: the object's location on screen, unrounded as
+     * Flash leaves it (`width / 2`, no rounding); a caller rounds or truncates where it places
+     * something by it.
+     */
     public getRoomObjectScreenLocation(objectId: number, category: RoomObjectCategoryEnum): PointData | undefined {
         const roomObject = this.getRoomObject(objectId, category);
 
@@ -2020,11 +2030,8 @@ export class Room implements IRoom {
         screenPoint.x = screenPoint.x * transformScale;
         screenPoint.y = screenPoint.y * transformScale;
 
-        screenPoint.x += ((this._canvas.width >> 1) * transformScale) + this._canvas.screenOffsetX;
-        screenPoint.y += ((this._canvas.height >> 1) * transformScale) + this._canvas.screenOffsetY;
-
-        screenPoint.x = Math.round(screenPoint.x);
-        screenPoint.y = Math.round(screenPoint.y);
+        screenPoint.x += ((this._canvas.width / 2) * transformScale) + this._canvas.screenOffsetX;
+        screenPoint.y += ((this._canvas.height / 2) * transformScale) + this._canvas.screenOffsetY;
 
         return screenPoint;
     }

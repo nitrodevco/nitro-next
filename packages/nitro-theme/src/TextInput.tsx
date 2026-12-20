@@ -95,6 +95,7 @@ export interface TextInputProps {
     wordWrap?: boolean;
     /** Masks the value with bullets (the Flash `display_as_password` text field). */
     password?: boolean;
+    /** The size over `textStyle`'s own (a layout's `font_size`); 12 when the field names neither. */
     fontSize?: number;
     /**
      * A theme text style for the value, `regular` when none is named - a Flash layout's
@@ -301,7 +302,7 @@ const hiddenInputStyle: Partial<CSSStyleDeclaration> = {
  * to someone - and a caller can intercept keys (`onKeyDown`) before the browser edits.
  */
 export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, TextInputProps>(
-    ({ value: rawValue, onChange, onSelectionChange, selectionAfterChange, selectionEndAfterChange, selectionRequestId, onEnter, onKeyDown, focused: controlledFocused, onFocusChange, focusCapturer = false, placeholder, placeholderColor = '#999999', maxLength, multiline = false, lineBreaks = true, wordWrap = true, password = false, fontSize = 12, textStyle, fontFamily, textColor = '#000000', backgroundColor = '#ffffff', focusedBackgroundColor = '#eef6ff', selectionColor = '#b4d5fe', caretColor, layout, border, restrict, editable = true, marks, alwaysShowSelection = false, flashPlacement = false, flashFormat: fieldFormat, scroll }, ref) => {
+    ({ value: rawValue, onChange, onSelectionChange, selectionAfterChange, selectionEndAfterChange, selectionRequestId, onEnter, onKeyDown, focused: controlledFocused, onFocusChange, focusCapturer = false, placeholder, placeholderColor = '#999999', maxLength, multiline = false, lineBreaks = true, wordWrap = true, password = false, fontSize, textStyle, fontFamily, textColor = '#000000', backgroundColor = '#ffffff', focusedBackgroundColor = '#eef6ff', selectionColor = '#b4d5fe', caretColor, layout, border, restrict, editable = true, marks, alwaysShowSelection = false, flashPlacement = false, flashFormat: fieldFormat, scroll }, ref) => {
         // The hidden `<textarea>` holds line breaks as `\n` only, and the Flash text layout breaks
         // lines on `\n` only. A value with Flash's `\r` (the floor plan's map text) would never equal
         // the native value and would be measured as one long line - the caret and the selection
@@ -620,8 +621,9 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         const textOptions = useMemo<TextStyleOptions>(() => ({
             fill: textColor,
             // Only defined overrides: an `undefined` family would replace the base style's font (and break canvas measuring).
-            ...(textStyle ? {} : { fontSize }),
-            ...((!textStyle && fontFamily) ? { fontFamily } : {}),
+            // A size or face the field names goes over its style, as a template measures the field (`measureTemplateText`).
+            ...(((fontSize !== undefined) || !textStyle) ? { fontSize: fontSize ?? 12 } : {}),
+            ...(fontFamily ? { fontFamily } : {}),
             ...(wraps ? { wordWrap: true, wordWrapWidth: wrapWidth, breakWords: true } : {}),
         }), [ textColor, textStyle, fontSize, fontFamily, wraps, wrapWidth ]);
         /*
