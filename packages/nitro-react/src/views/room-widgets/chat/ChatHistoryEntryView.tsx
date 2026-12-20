@@ -45,7 +45,7 @@ const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps
 
     // `new BitmapData(62 + bubble.width, bubble.height)`, stacked by `height - overlap.y - 8`.
     useLayoutEffect(() => {
-        if (style && layout) onMeasure(entry.id, { height: Math.round(layout.bubbleHeight), overlapY: layout.overlap.y, width: CHAT_HISTORY_TIMESTAMP_WIDTH + Math.round(layout.bubbleWidth) });
+        if (style && layout) onMeasure(entry.id, { height: Math.trunc(layout.bubbleHeight), overlapY: layout.overlap.y, width: CHAT_HISTORY_TIMESTAMP_WIDTH + Math.round(layout.bubbleWidth) });
     }, [ entry.id, style, layout, onMeasure ]);
 
     if (!style || !layout || !backgroundTexture) return null;
@@ -96,7 +96,7 @@ const RoomChangeEntry = ({ entry, y, onMeasure }: ChatHistoryEntryViewProps & { 
 
     // `new BitmapData(415, textHeight + 5 + 8 + 4)`; no overlap.
     useLayoutEffect(() => {
-        if (name) onMeasure(entry.id, { height: name.textHeight + 5 + 8 + ROOM_CHANGE_TOP_MARGIN, overlapY: 0 });
+        if (name) onMeasure(entry.id, { height: Math.trunc(name.textHeight + 5 + 8 + ROOM_CHANGE_TOP_MARGIN), overlapY: 0 });
     }, [ entry.id, name, onMeasure ]);
 
     if (!name) return null;

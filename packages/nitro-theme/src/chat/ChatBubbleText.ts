@@ -67,9 +67,10 @@ export const renderChatBubbleText = (markup: string, fontFace: string, fontSize:
     // Owned by the bubble and destroyed with it - kept out of Pixi's global `Cache`.
     const texture = Texture.from(rendered.canvas, true);
 
-    const lineCount = (rendered.lineHeight > 0) ? Math.max(1, Math.round(rendered.textHeight / rendered.lineHeight)) : 1;
+    // The laid-out lines themselves: `textHeight` is their exact heights, which `lineHeight` (whole px) does not divide.
+    const lineCount = Math.max(1, rendered.lineLayout.length);
 
     const linked = { ...rendered, links };
 
-    return { texture, textWidth: Math.ceil(rendered.textWidth), textHeight: Math.ceil(rendered.textHeight), lineCount, exact: !!exact, linkAt: (x, y) => flashTextLinkAtPoint(linked, x, y) };
+    return { texture, textWidth: Math.ceil(rendered.textWidth), textHeight: rendered.textHeight, lineCount, exact: !!exact, linkAt: (x, y) => flashTextLinkAtPoint(linked, x, y) };
 };

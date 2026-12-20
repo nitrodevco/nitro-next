@@ -53,11 +53,13 @@ const drawChart = (width: number, height: number, dayOffsets: readonly number[],
     context.drawImage(maxLabel.canvas, 0, 0);
 
     const chartWidth = width - maxLabel.textWidth - 2;
-    const chartHeight = height - maxLabel.textHeight;
+    // `_chartHeight:int`, which truncates Volter 9's exact 9.9 px `textHeight`.
+    const chartHeight = Math.trunc(height - maxLabel.textHeight);
     const labelWidth = maxLabel.textWidth;
     const zeroLabel = renderFlashTextCanvas('0', LABEL_FORMAT);
 
-    if (zeroLabel) context.drawImage(zeroLabel.canvas, labelWidth - zeroLabel.textWidth + 1, height - zeroLabel.textHeight - 1);
+    // On a whole pixel: the label is already a bitmap, which a fraction of a pixel would only blur.
+    if (zeroLabel) context.drawImage(zeroLabel.canvas, labelWidth - zeroLabel.textWidth + 1, Math.round(height - zeroLabel.textHeight - 1));
 
     const getX = (index: number) => chartWidth + ((chartWidth / -X_MIN) * dayOffsets[index]);
     const getY = (index: number) => chartHeight - ((chartHeight / maxValue) * values[index]);

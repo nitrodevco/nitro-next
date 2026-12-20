@@ -185,7 +185,8 @@ export const computeChatBubbleLayout = ({ style, textWidth, textHeight, lineCoun
     const maxHeight = chatBubbleMaxHeight(fontSizeScale);
 
     let width = Math.min(maxWidth, (textWidth + margins.x) + margins.width);
-    let height = (textHeight + margins.y) + margins.height;
+    // `var height:int`: the exact `textHeight` (13.4 for a line of Ubuntu 12) and the margins, truncated.
+    let height = Math.trunc((textHeight + margins.y) + margins.height);
 
     if (!style.isSystemStyle) height = Math.min(maxHeight, height);
 

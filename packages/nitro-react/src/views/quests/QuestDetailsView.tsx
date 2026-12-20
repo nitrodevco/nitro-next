@@ -74,7 +74,8 @@ export const QuestDetailsView = ({ quest }: { quest: IQuestMessageData }) => {
     const hintHeight = useMemo(() => {
         if (!hintElement) return 0;
 
-        return (measureTemplateText(hintElement, hint, hintElement.width)?.textHeight ?? 0) + SPACING;
+        // The window's `int` height truncates the exact `textHeight`.
+        return Math.trunc((measureTemplateText(hintElement, hint, hintElement.width)?.textHeight ?? 0) + SPACING);
     }, [ hintElement, hint ]);
     const linkElement = questTemplate && findTemplateChild(questTemplate.elements, 'link_region');
     const linkExtra = link && linkElement ? SPACING + linkElement.height : 0;

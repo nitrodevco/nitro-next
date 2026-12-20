@@ -102,6 +102,13 @@ text naming it passes the face through as `fontFamily` and draws in browser text
   the exact path does.
 - A rendered text is a bitmap with Flash's 2px `TextField` gutter on every side; caret and
   selection geometry (`flashTextCaretRect`) is in that same space.
+- `textHeight` is Flash's `TextField.textHeight`: the lines at their exact heights in twips, with the
+  leading between them (`flashTextHeight`) - 13.4 for a line of Ubuntu 12, 86.1 for seven of Ubuntu
+  11 - and an `autoSize` field is that and the two gutters. The drawn lines snap to whole pixels, so
+  `lineHeight` times the lines is not the text's height, and `lineLayout.length` is its `numLines`.
+  Port what reads it as the client wrote it: `height = textHeight + 5` truncates (a window's height
+  is an `int`, as `setHeight` is), so does an `int` variable or a `BitmapData` size, and a
+  `Math.ceil(textHeight)` in Habbo's JavaScript rounds up.
 - The `il_*` styles are etched: a translucent white line under every glyph, made for dark text on
   a light panel. Never put a light `fill` on one, or the etch shows through as a smear; use Flash's
   separate un-etched styles (`il_button_white`, `il_frame_title_white`, `il_regular_white`, ...).

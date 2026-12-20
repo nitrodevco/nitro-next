@@ -133,8 +133,9 @@ const growWithText = (text: string) => ({ find, root }: TemplateWindows) => {
 
     const resizeMargin = bubble.height - (field.y + field.height);
     const wrap = field.element.vars.word_wrap ? field.width : undefined;
-    const textHeight = Math.ceil(measureTemplateText(field.element, text, wrap)?.textHeight ?? 0);
+    const textHeight = measureTemplateText(field.element, text, wrap)?.textHeight ?? 0;
 
+    // `height = textHeight + _resizeMargin`: the window's `int` height truncates the exact `textHeight`.
     field.setHeight(textHeight + resizeMargin);
     bubble.setHeight(Math.max(bubble.height, field.y + field.height));
 };

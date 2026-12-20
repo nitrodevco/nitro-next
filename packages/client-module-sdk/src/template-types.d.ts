@@ -165,6 +165,7 @@ export interface ClientModuleTemplateWindow {
     readonly height: number;
     /** A text's text size. */
     readonly textWidth: number;
+    /** Flash's `TextField.textHeight`: the lines at their exact heights, so often a fraction (13.4 for a line of Ubuntu 12); the setters truncate as Flash's `int` sizes do. */
     readonly textHeight: number;
     setX: (x: number) => void;
     setY: (y: number) => void;

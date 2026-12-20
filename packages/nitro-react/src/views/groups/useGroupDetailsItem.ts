@@ -71,10 +71,10 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
     const showManage = details.isOwner && details.isGuild;
     // `onDeleteGuild`'s gate: `group.deletion.enabled`, and the owner or a moderator on anyone's group.
     const showDelete = details.isGuild && groupDeletionEnabled && (details.isOwner || canDeleteAnyGroup());
-    // `group_description_scrollbar.visible`: the text, grown to its lines plus 5, is taller than its list.
+    // `group_description_scrollbar.visible`: the text, grown to its lines plus 5 (an `int` height), is taller than its list.
     const descriptionElement = findTemplateChild(template.elements, 'group_description');
     const descriptionList = findTemplateChild(template.elements, 'group_description_item_list');
-    const scrolls = !!descriptionElement && !!descriptionList && ((descriptionTextHeight(descriptionElement, details.description) + 5) > descriptionList.height);
+    const scrolls = !!descriptionElement && !!descriptionList && (Math.trunc(descriptionTextHeight(descriptionElement, details.description) + 5) > descriptionList.height);
 
     /** The name after the decorate icon, the description sized to its text, the link column stepped down. */
     const arrange = ({ find }: TemplateWindows) => {

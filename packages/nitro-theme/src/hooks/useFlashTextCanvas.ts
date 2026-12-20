@@ -1,7 +1,7 @@
 import { Color, TextDropShadow } from 'pixi.js';
 import { useMemo, useState } from 'react';
 
-import { FLASH_TEXT_GUTTER, FlashTextCanvas, FlashTextFace, FlashTextFieldOverrides, FlashTextFormat, FlashTextLayoutOptions, flashTextLineHeight, FlashTextRenderer, FlashTextRun, FlashTextStyleSheet, HABBO_TEXT_STYLES, HabboTextStyleName, layoutFlashTextBlock, parseFlashTextMarkupWithLinks, renderFlashTextCanvas, reportFlashTextFallback, resolveFlashTextFormat } from '../font/flash-text';
+import { FLASH_TEXT_GUTTER, FlashTextCanvas, FlashTextFace, FlashTextFieldOverrides, FlashTextFormat, flashTextHeight, FlashTextLayoutOptions, flashTextLineHeight, FlashTextRenderer, FlashTextRun, FlashTextStyleSheet, HABBO_TEXT_STYLES, HabboTextStyleName, layoutFlashTextBlock, parseFlashTextMarkupWithLinks, renderFlashTextCanvas, reportFlashTextFallback, resolveFlashTextFormat } from '../font/flash-text';
 import { flashFaceOverride } from '../utils/textStyles';
 import { readAtGlyphRevision, useMissingGlyphRefresh } from './useMissingGlyphRefresh';
 
@@ -55,7 +55,7 @@ export const resolveMarkupFace = (face: string): Partial<FlashTextFormat> | unde
 
 /**
  * `TextController.refreshTextImage`'s `overflow_replace` passes, over the exact layout rather
- * than a rasterised field: `textWidth` / `textHeight` are the laid-out lines', and
+ * than a rasterised field: `textWidth` / `textHeight` are the laid-out lines' (`flashTextHeight`), and
  * `getCharBoundaries` is read in field space (the 2px gutter included) off the same layout.
  *
  * Height first: from the end of the last line whose first character's bottom is inside the
@@ -73,10 +73,12 @@ const truncateOverflow = (text: string, format: FlashTextFormat, options: FlashT
 
     if (lineHeight == null || !metrics) return text;
 
+    // `textHeight` of `count` lines: their exact heights (`flashTextHeight`), or the override's whole ones.
+    const linesHeight = (count: number) => ((lineHeightOverride === undefined) ? flashTextHeight(Array.from({ length: count }, () => metrics), format.leading) : (count * lineHeight));
     const measure = (value: string) => {
         const lines = layoutFlashTextBlock(value, format, options);
 
-        return lines ? { lines, textWidth: Math.max(0, ...lines.map(line => line.width)), textHeight: lines.length * lineHeight } : null;
+        return lines ? { lines, textWidth: Math.max(0, ...lines.map(line => line.width)), textHeight: linesHeight(lines.length) } : null;
     };
 
     let current = text;
@@ -86,9 +88,11 @@ const truncateOverflow = (text: string, format: FlashTextFormat, options: FlashT
 
     if (measured.textHeight + marginY > height) {
         const charHeight = metrics.ascent + metrics.descent;
+        // `getCharBoundaries(...).bottom` of a line's first character: the lines above it, then its own ascent and descent.
+        const lineBottom = (index: number) => ((lineHeightOverride === undefined) ? (FLASH_TEXT_GUTTER + linesHeight(index + 1)) : (FLASH_TEXT_GUTTER + index * lineHeight + charHeight));
         let lineIndex = measured.lines.length - 1;
 
-        while (lineIndex >= 0 && (FLASH_TEXT_GUTTER + lineIndex * lineHeight + charHeight) > height) lineIndex--;
+        while (lineIndex >= 0 && lineBottom(lineIndex) > height) lineIndex--;
 
         if (lineIndex < 0) return text;
 

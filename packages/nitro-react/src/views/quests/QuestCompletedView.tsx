@@ -49,7 +49,8 @@ export const QuestCompletedView = ({ quest }: { quest: IQuestMessageData }) => {
     const descHeight = useMemo(() => {
         if (!descElement) return 0;
 
-        return Math.max(MIN_DESC_HEIGHT, (measureTemplateText(descElement, description, descElement.width)?.textHeight ?? 0) + TEXT_HEIGHT_SPACING);
+        // The window's `int` height truncates the exact `textHeight`.
+        return Math.trunc(Math.max(MIN_DESC_HEIGHT, (measureTemplateText(descElement, description, descElement.width)?.textHeight ?? 0) + TEXT_HEIGHT_SPACING));
     }, [ descElement, description ]);
 
     if (!template || !descElement) return null;

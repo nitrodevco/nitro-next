@@ -73,6 +73,10 @@ export interface FlashTextBlock {
     lineHeight: number;
     baseline: number;
     textWidth: number;
+    /**
+     * `TextField.textHeight`: the lines at their exact heights with the leading between them, no gutters
+     * (`flashTextHeight`) - a fraction of a pixel off `lineHeight` times the lines, which whole-pixel lines make.
+     */
     textHeight: number;
     gutter: number;
     /** The laid-out lines, and how far each one is shifted right inside the gutters by `align` - what a hit test reads. */
@@ -349,22 +353,27 @@ const uniformLineTops = (count: number, metrics: FlashTextMetrics, leading: numb
 };
 
 /**
- * `TextField.height` under `autoSize`: the lines' exact heights in twips - ascent and descent, with the
- * leading between them - and the gutter above and below. `TextController` floors it into the window, so
- * one 13.4 px Ubuntu 12 line makes a 17 px window and two make 30, the heights the layouts were saved
- * with; the bitmap, sized for whole-pixel lines, is 18 and 31 tall.
+ * `TextField.textHeight`: the lines' exact heights in twips - ascent and descent, with the leading
+ * between them - and no gutters. Ubuntu 11's lines are 12.3 px, so seven are 86.1 px where seven
+ * whole-pixel lines (12 each) were 84; Ubuntu 13's are 14.55, so seven are 101.85 where 15 each made 105.
  */
-const flashTextFieldHeight = (lines: readonly { ascent: number; descent: number }[], leading: number): number => {
+export const flashTextHeight = (lines: readonly { ascent: number; descent: number }[], leading: number): number => {
     const twips = lines.reduce((total, line) => total + toTwips(line.ascent + line.descent), 0) + (Math.max(0, lines.length - 1) * toTwips(leading));
 
-    return (twips / 20) + (FLASH_TEXT_GUTTER * 2);
+    return twips / 20;
 };
+
+/**
+ * `TextField.height` under `autoSize`: `textHeight` (`flashTextHeight`) and the gutter above and below.
+ * `TextController` floors it into the window, so one 13.4 px Ubuntu 12 line makes a 17 px window and
+ * two make 30, the heights the layouts were saved with; the bitmap, sized for whole-pixel lines, is 18 and 31 tall.
+ */
+const flashTextFieldHeight = (lines: readonly { ascent: number; descent: number }[], leading: number): number => flashTextHeight(lines, leading) + (FLASH_TEXT_GUTTER * 2);
 
 /** `renderTextBlock` for lines of different heights (`mixedLineTops`): every run of a line on the line's baseline. */
 const renderMixedLines = (lines: FlashTextLine[], renderedLines: RenderedLine[], lineTops: number[], { width, metrics, leading, align, lineHeight, textWidth, gutter }: { width: number; metrics: FlashTextMetrics; leading: number; align: 'left' | 'center' | 'right'; lineHeight: number; textWidth: number; gutter: number }): FlashTextBlock => {
     const all = lines.map(line => lineMetricsOf(line, metrics));
     const last = all.length - 1;
-    const textHeight = lineTops[last] + Math.round(all[last].ascent + all[last].descent + leading);
     const height = Math.max(1, lineTops[last] + Math.ceil(all[last].ascent + all[last].descent) + gutter * 2);
     const pixels = new Uint8ClampedArray(width * height * 4);
     const innerWidth = width - gutter * 2;
@@ -381,7 +390,7 @@ const renderMixedLines = (lines: FlashTextLine[], renderedLines: RenderedLine[],
         }
     });
 
-    return { width, height, pixels, lines: lines.map(line => line.text), lineHeight, baseline: metrics.baseline + gutter, textWidth, textHeight, gutter, lineLayout: lines, lineOffsets, lineTops, fieldHeight: flashTextFieldHeight(all, leading) };
+    return { width, height, pixels, lines: lines.map(line => line.text), lineHeight, baseline: metrics.baseline + gutter, textWidth, textHeight: flashTextHeight(all, leading), gutter, lineLayout: lines, lineOffsets, lineTops, fieldHeight: flashTextFieldHeight(all, leading) };
 };
 
 /**
@@ -439,7 +448,9 @@ export const renderTextBlock = (content: string | readonly FlashTextRun[], forma
     const lastTop = tops[tops.length - 1] ?? 0;
     // As tall as whole-pixel lines made it, or more when the exact ones run past that and the last line's ink would be cut.
     const height = Math.max(1, (lines.length - 1) * lineHeight + Math.ceil(metrics.ascent + metrics.descent) + gutter * 2, lastTop + Math.ceil(metrics.ascent + metrics.descent) + gutter);
-    const fieldHeight = (options.lineHeight === undefined) ? flashTextFieldHeight(lines.map(() => metrics), leading) : ((lines.length - 1) * lineHeight + metrics.ascent + metrics.descent + gutter * 2);
+    // A caller's own `lineHeight` has no `TextField` behind it: its lines are that tall, whole.
+    const textHeight = (options.lineHeight === undefined) ? flashTextHeight(lines.map(() => metrics), leading) : (lines.length * lineHeight);
+    const fieldHeight = (options.lineHeight === undefined) ? (textHeight + gutter * 2) : ((lines.length - 1) * lineHeight + metrics.ascent + metrics.descent + gutter * 2);
     const pixels = new Uint8ClampedArray(width * height * 4);
     const innerWidth = width - gutter * 2;
     const lineOffsets = lines.map(line => ((align === 'center') ? Math.floor((innerWidth - line.width) / 2) : (align === 'right') ? Math.floor(innerWidth - line.width) : 0));
@@ -454,5 +465,5 @@ export const renderTextBlock = (content: string | readonly FlashTextRun[], forma
 
     const spread = tops.some((top, index) => top !== index * lineHeight);
 
-    return { width, height, pixels, lines: lines.map(line => line.text), lineHeight, baseline: metrics.baseline + gutter, textWidth, textHeight: lines.length * lineHeight, gutter, lineLayout: lines, lineOffsets, fieldHeight, ...(spread ? { lineTops: tops } : {}) };
+    return { width, height, pixels, lines: lines.map(line => line.text), lineHeight, baseline: metrics.baseline + gutter, textWidth, textHeight, gutter, lineLayout: lines, lineOffsets, fieldHeight, ...(spread ? { lineTops: tops } : {}) };
 };
