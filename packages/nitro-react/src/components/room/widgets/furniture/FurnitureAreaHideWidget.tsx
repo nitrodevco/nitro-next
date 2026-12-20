@@ -6,10 +6,11 @@ import { useEffect, useState } from 'react';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoom, useRoomWidget, useRoomWidgetActions } from '#base/context/room';
 import { AreaHideData } from '#base/handlers';
+import { useLatest } from '#base/theme';
 import { AreaHideOption, FurnitureAreaHideView } from '#base/views/room-widgets/furniture/FurnitureAreaHideView';
 
-/** The area as it is being edited, before Apply sends it. */
-type AreaHideDraft = {
+/** The area as the dialog shows it: the furni's own, then whatever has been changed since it opened. */
+type AreaHideSettings = {
     rootX: number;
     rootY: number;
     width: number;
@@ -20,7 +21,7 @@ type AreaHideDraft = {
 };
 
 /** The area as the furni itself has it, which is where the dialog starts from. */
-const readArea = (roomObject: IRoomObjectController): AreaHideDraft => ({
+const readArea = (roomObject: IRoomObjectController): AreaHideSettings => ({
     rootX: roomObject.model.getValue<number>(RoomObjectVariableEnum.FurnitureAreaHideRootX) ?? 0,
     rootY: roomObject.model.getValue<number>(RoomObjectVariableEnum.FurnitureAreaHideRootY) ?? 0,
     width: roomObject.model.getValue<number>(RoomObjectVariableEnum.FurnitureAreaHideWidth) ?? 0,
@@ -33,15 +34,19 @@ const readArea = (roomObject: IRoomObjectController): AreaHideDraft => ({
 /**
  * An area-hide furni, whose dialog is only half the story: the area itself is marked on the room
  * floor, through the same selection manager Flash used. Opening the dialog lights the current
- * area, Select lets a new one be dragged out, and the draft is not sent until Apply - so a
- * half-drawn area never reaches the server.
+ * area and Select lets a new one be dragged out.
+ *
+ * `AreaHideFurniWidget` saves as it goes (`AUTO_SAVE`): an option ticked, an area dragged out or
+ * cleared is sent at once by `onSettingsChanged`, with the rest of the settings as the dialog
+ * shows them. What the dialog shows stays its own until it closes, as Flash's checkboxes did -
+ * the furni's data is read again only when it opens.
  */
 export const FurnitureAreaHideWidget = () => {
     const request = useRoomWidget<AreaHideData>(RoomObjectWidgetRequestEvent.AREA_HIDE);
     const room = useRoom();
     const { closeRoomWidget } = useRoomWidgetActions();
     const { send } = useWebSocketContext();
-    const [ draft, setDraft ] = useState<AreaHideDraft | undefined>(undefined);
+    const [ changed, setChanged ] = useState<AreaHideSettings | undefined>(undefined);
     const [ lastObjectId, setLastObjectId ] = useState<number>(-1);
 
     const objectId = request?.objectId ?? -1;
@@ -49,10 +54,11 @@ export const FurnitureAreaHideWidget = () => {
     // A different furni is a different area; nothing of the last one carries over.
     if (objectId !== lastObjectId) {
         setLastObjectId(objectId);
-        setDraft(undefined);
+        setChanged(undefined);
     }
 
     const roomObject = (room && request) ? room.getRoomObject(request.objectId, request.category) : undefined;
+    const settings = changed ?? (roomObject ? readArea(roomObject) : undefined);
 
     /*
      * Whether the area is hiding anything at this moment. The furni's own state answers when the
@@ -60,6 +66,19 @@ export const FurnitureAreaHideWidget = () => {
      * model is not reactive and nothing here would notice it change.
      */
     const isOn = request?.data?.isOn ?? (roomObject?.getState() === 1);
+
+    /** `onSettingsChanged` -> `updateData`: show the change and send every setting with it. */
+    const save = (next: AreaHideSettings) => {
+        if (!request) return;
+
+        setChanged(next);
+        send(new SetAreaHideDataComposer({ objectId: request.objectId, ...next }));
+    };
+
+    /** `onAreaSelected`: an area dragged out, or the 0x0 one Clear leaves. */
+    const onAreaSelected = useLatest((rootX: number, rootY: number, width: number, length: number) => {
+        if (settings) save({ ...settings, rootX, rootY, width, length });
+    });
 
     /*
      * The selection manager is the room's, not the widget's, so it is claimed while the dialog
@@ -78,7 +97,7 @@ export const FurnitureAreaHideWidget = () => {
         const current = readArea(roomObject);
 
         const activated = room.areaSelection.activate(
-            (rootX, rootY, width, length) => setDraft(previous => ({ ...(previous ?? current), rootX, rootY, width, length })),
+            (rootX, rootY, width, length) => onAreaSelected.current(rootX, rootY, width, length),
             RoomAreaSelectionManager.HIGHLIGHT_DARKEN,
         );
 
@@ -91,24 +110,19 @@ export const FurnitureAreaHideWidget = () => {
 
     const onClose = () => closeRoomWidget(RoomObjectWidgetRequestEvent.AREA_HIDE);
 
-    if (!request || !room || !roomObject) return null;
+    if (!request || !room || !settings) return null;
 
-    const current: AreaHideDraft = draft ?? readArea(roomObject);
-
-    const toggleOption = (option: AreaHideOption, value: boolean) => setDraft({ ...current, [option]: value });
+    const toggleOption = (option: AreaHideOption, value: boolean) => save({ ...settings, [option]: value });
 
     return (
         <FurnitureAreaHideView
-            width={current.width}
-            length={current.length}
-            invisible={current.invisible}
-            wallItems={current.wallItems}
-            inverted={current.inverted}
+            invisible={settings.invisible}
+            wallItems={settings.wallItems}
+            inverted={settings.inverted}
             isOn={isOn}
             onToggleOption={toggleOption}
             onSelect={() => room.areaSelection.startSelecting()}
             onClear={() => room.areaSelection.clearHighlight()}
-            onApply={() => send(new SetAreaHideDataComposer({ objectId: request.objectId, ...current }))}
             onToggle={() => send(new UseFurnitureComposer({ objectId: request.objectId, param: 0 }))}
             onClose={onClose}
         />

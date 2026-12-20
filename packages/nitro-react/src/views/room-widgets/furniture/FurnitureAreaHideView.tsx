@@ -4,9 +4,6 @@ import { TemplateBinding, TemplateWindow } from '#base/theme';
 export type AreaHideOption = 'invisible' | 'wallItems' | 'inverted';
 
 export interface FurnitureAreaHideViewProps {
-    /** The tiles currently marked, so the dialog can say whether there is an area at all. */
-    width: number;
-    length: number;
     invisible: boolean;
     wallItems: boolean;
     inverted: boolean;
@@ -15,7 +12,6 @@ export interface FurnitureAreaHideViewProps {
     onToggleOption: (option: AreaHideOption, value: boolean) => void;
     onSelect: () => void;
     onClear: () => void;
-    onApply: () => void;
     onToggle: () => void;
     onClose: () => void;
 }
@@ -34,12 +30,10 @@ const TEXT_NAMES = [ 'hidearea_info', 'areaselection_title', 'areaselection_info
  * blend of 0.5. The checkboxes are `wallitems_checkbox`, `invert_checkbox` and
  * `invisiblity_checkbox` (sic).
  *
- * Flash hides `apply_button` (`AUTO_SAVE`) and sends every change as it is made; this port keeps
- * the button, because the widget sends its draft only on Apply.
+ * `createWindow` hides `apply_button` (`applyButton.visible = !AUTO_SAVE`, and `AUTO_SAVE` is
+ * always true): every change is sent as it is made, so there is nothing left to apply.
  */
 export const FurnitureAreaHideView = ({
-    width,
-    length,
     invisible,
     wallItems,
     inverted,
@@ -47,11 +41,9 @@ export const FurnitureAreaHideView = ({
     onToggleOption,
     onSelect,
     onClear,
-    onApply,
     onToggle,
     onClose,
 }: FurnitureAreaHideViewProps) => {
-    const hasArea = ((width > 0) && (length > 0));
     const blend = (isOn ? 0.5 : 1);
 
     const checkbox = (option: AreaHideOption, selected: boolean): TemplateBinding => ({
@@ -72,7 +64,7 @@ export const FurnitureAreaHideView = ({
                 invisiblity_checkbox: checkbox('invisible', invisible),
                 select_button: { disabled: isOn, onPointerTap: onSelect },
                 clear_button: { disabled: isOn, onPointerTap: onClear },
-                apply_button: { disabled: isOn || !hasArea, onPointerTap: onApply },
+                apply_button: { visible: false },
                 on_off_button: { caption: isOn ? '${widget.areahide.button.off}' : '${widget.areahide.button.on}', onPointerTap: onToggle },
             }}
         />
