@@ -17,6 +17,8 @@ export class AssetManager implements IAssetManager {
     private _collections: Map<string, IGraphicAssetCollection> = new Map();
     private _bundles: Map<string, NitroBundle> = new Map();
     private _bundlePromises: Map<string, Promise<IGraphicAssetCollection | undefined>> = new Map();
+    /** The downloads under way, by address (`downloadAsset`). */
+    private _downloads: Map<string, Promise<boolean>> = new Map();
     /**
      * `getAsset`'s answers by name (`null` for none), so a name is looked for through every collection
      * once rather than on every call - an avatar part tries up to four names, most of them missing.
@@ -186,7 +188,29 @@ export class AssetManager implements IAssetManager {
         return Texture.from(canvas);
     }
 
-    public async downloadAsset(url: string): Promise<boolean> {
+    /**
+     * Downloads a file into the store. A file already downloading is not fetched again: the caller
+     * waits on that download, as Flash's `AssetLibrary.loadAssetFromFile` hands back the loader
+     * already running for the address. Two downloads would each set a texture under the address,
+     * and the second would replace the first while a room still draws it - room ads sharing an
+     * image (`ads_background`) each ask for it, and the second's `addAsset` destroyed the first's
+     * texture under the other furni.
+     */
+    public downloadAsset(url: string): Promise<boolean> {
+        if (!url) return this.fetchAsset(url);
+
+        let download = this._downloads.get(url);
+
+        if (!download) {
+            download = this.fetchAsset(url).finally(() => this._downloads.delete(url));
+
+            this._downloads.set(url, download);
+        }
+
+        return download;
+    }
+
+    private async fetchAsset(url: string): Promise<boolean> {
         // The file type of the address's path: a query or fragment after it (a cache tag, a signed
         // link) is not part of it, as Flash's AssetLibrary.getAssetTypeDeclarationByFileName reads it.
         const path = url ? url.split(/[?#]/)[0] : '';
