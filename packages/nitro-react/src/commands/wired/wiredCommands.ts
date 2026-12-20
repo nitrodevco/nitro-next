@@ -419,9 +419,17 @@ export const updateWired = (send: Send, updateMode: number = WIRED_UPDATE_MODE_N
     }
 };
 
-/** `isOwner` - whether the box being saved belongs to this user. */
+/**
+ * `isOwner` - whether the box being saved belongs to this user. A box the room holds no furni for
+ * is one of Turbo's virtual boxes (wired that stands on no tile, opened by a tool such as a
+ * client module): there is no furni of someone else's to warn about, so it counts as the user's.
+ */
 const isOwnWired = (stuffId: number): boolean => {
-    const ownerId = getRoom()?.getRoomObject(stuffId, RoomObjectCategoryEnum.Floor)?.model.getValue<number>(RoomObjectVariableEnum.FurnitureOwnerId);
+    const stuff = getRoom()?.getRoomObject(stuffId, RoomObjectCategoryEnum.Floor);
+
+    if (!stuff) return true;
+
+    const ownerId = stuff.model.getValue<number>(RoomObjectVariableEnum.FurnitureOwnerId);
 
     return (ownerId !== undefined) && (Number(ownerId) === userStore.getState().userId);
 };

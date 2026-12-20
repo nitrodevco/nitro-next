@@ -46,6 +46,14 @@ Two hooks of `WiredElementDefinition` came with those boxes:
 - `adjustTriggerable(form, triggerable)` changes the triggerable when the edit starts and after each
   change of the form: the context menu add-on narrows the users its header type allows.
 
+## A box that is not in the room
+
+Turbo runs wired that stands on no tile (virtual boxes, its `docs/rules/wired.md`). The server
+opens one with the same packets as a placed box (`OpenEventMessage`, then the box's
+`WiredFurni*EventMessage`), under an id the room holds no furni for, and the setup saves it the
+same way. Nothing in the setup may need the box's room object: the save's "you are not the owner"
+confirmation (`isOwnWired`) is skipped for such a box, as there is no furni whose owner to compare.
+
 ## A source type the picker does not offer
 
 An element with its own type picker (`hasCustomTypePicker`: the variable conditions and actions,
