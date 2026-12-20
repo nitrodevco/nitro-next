@@ -3,12 +3,14 @@ import { LegacyWallGeometry, RoomPlaneParser } from '@nitrodevco/nitro-renderer'
 
 /**
  * The legacy wall geometry of a parsed floor plan - `RoomEngine`'s `LegacyWallGeometry` sized to
- * the map, at the zoomed-in scale, with every tile's height copied from the plane parser.
+ * the map, with every tile's height copied from the plane parser. `scale` is the unit of a wall
+ * location's `l=` offsets: a room's floor plan names it (`RoomMessageHandler.onFloorHeightMap`),
+ * and a temp room keeps the class's own 64.
  */
-export const buildRoomWallGeometry = (planeParser: RoomPlaneParser, width: number, height: number): LegacyWallGeometry => {
+export const buildRoomWallGeometry = (planeParser: RoomPlaneParser, width: number, height: number, scale: RoomGeometryScaleType = RoomGeometryScaleType.ZoomedIn): LegacyWallGeometry => {
     const wallGeometry = new LegacyWallGeometry();
 
-    wallGeometry.scale = RoomGeometryScaleType.ZoomedIn;
+    wallGeometry.scale = scale;
     wallGeometry.initialize(width, height, planeParser.floorHeight);
 
     for (let y = height - 1; y >= 0; y--) {

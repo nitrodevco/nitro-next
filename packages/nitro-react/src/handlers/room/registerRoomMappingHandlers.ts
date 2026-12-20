@@ -1,4 +1,4 @@
-import { IRoom, RoomObjectVariableEnum, RoomZoomEvent, SpecialRoomEffectType } from '@nitrodevco/nitro-api';
+import { IRoom, RoomGeometryScaleType, RoomObjectVariableEnum, RoomZoomEvent, SpecialRoomEffectType } from '@nitrodevco/nitro-api';
 import { FloorHeightMapMessage, HeightMapMessage, HeightMapMessageType, HeightMapUpdateMessage, RoomEntryTileMessage, RoomPropertyMessage, RoomVisualizationSettingsMessage, SpecialRoomEffectMessage } from '@nitrodevco/nitro-packets';
 import { RoomPlaneParser, RoomRotatingEffect, RoomShakingEffect } from '@nitrodevco/nitro-renderer';
 
@@ -55,7 +55,7 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
         return decodeIsRoomTile(data.heights[(y * data.width) + x]);
     };
 
-    const parseMapData = (modelData: string, wallHeight: number, entry: EntryTile | undefined) => {
+    const parseMapData = (modelData: string, wallHeight: number, entry: EntryTile | undefined, wallScale: RoomGeometryScaleType) => {
         const model = modelData.split('\r');
 
         let width = 0;
@@ -172,7 +172,7 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
         planeParser.initializeFromTileData(wallHeight);
         planeParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), doorZ + planeParser.wallHeight);
 
-        const wallGeometry = buildRoomWallGeometry(planeParser, width, height);
+        const wallGeometry = buildRoomWallGeometry(planeParser, width, height, wallScale);
 
         const mapData = planeParser.getMapData();
 
@@ -199,12 +199,15 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
 
             if (!room) return;
 
-            const map = `${data.fixedWallsHeight}:${data.modelData}`;
+            // `FloorHeightMapMessageParser`: the first boolean makes the room's wall locations count in
+            // 32 rather than 64 (`LegacyWallGeometry.scale`), so the same `l=x,y` sits twice as far in.
+            const wallScale = data.scaleType ? RoomGeometryScaleType.ZoomedOut : RoomGeometryScaleType.ZoomedIn;
+            const map = `${wallScale}:${data.fixedWallsHeight}:${data.modelData}`;
 
             noteRoomFloorModel(room, data.modelData);
 
             if (!(wasDrawnBeforeEntry(room) && (builtMaps.get(room) === map))) {
-                const { mapData, wallGeometry } = parseMapData(data.modelData, data.fixedWallsHeight, inRoomStoreScope() ? secondaryEntryTiles.get(room) : entryTile);
+                const { mapData, wallGeometry } = parseMapData(data.modelData, data.fixedWallsHeight, inRoomStoreScope() ? secondaryEntryTiles.get(room) : entryTile, wallScale);
 
                 room.applyRoomMap(mapData);
                 room.setLegacyGeometry(wallGeometry);
