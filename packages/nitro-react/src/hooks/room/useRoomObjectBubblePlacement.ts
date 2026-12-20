@@ -11,12 +11,18 @@
  * A bubble whose content changes (another object's menu, a sub-menu, the minimised view) is placed
  * again from the same room frame by its new size (`useRoomFramePlacement`).
  *
- * Given another object, the bubble starts over, hidden until placed. Showing it again is the
- * caller's, from `onRendered`.
+ * A menu holds still while the pointer is over it (`holdOnHover`, `ContextInfoView.onMouseHoverEvent`):
+ * its frames neither move it nor feed the drop smoothing, and a change of its size leaves its corner
+ * where it is. `forcePlacement` (`_forcedPositionUpdate`, which `setMinimized` sets) has it placed by
+ * its object once more, at the size its new content is laid out at: the force lasts until the
+ * layout pass has placed it, as Flash's next `update` came after `updateWindow` had swapped the window.
+ *
+ * Given another object, the bubble starts over, hidden until placed and not held
+ * (`ContextInfoView.setupContext`). Showing it again is the caller's, from `onRendered`.
  */
 import { RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import { Container as PixiContainer, PointData, Rectangle } from 'pixi.js';
-import { RefObject, useLayoutEffect, useRef } from 'react';
+import { createContext, RefObject, useLayoutEffect, useRef } from 'react';
 
 import { useRoom } from '#base/context/room';
 import { GetDesktopSize, useLatest } from '#base/theme';
@@ -50,11 +56,27 @@ export interface RoomObjectBubblePlacementOptions {
      */
     keepOnScreen?: boolean;
     /**
+     * Hold still while the pointer is over the bubble - the menus' windows listen for `WME_OVER` and
+     * `WME_OUT` (`onMouseHoverEvent`); a name, a score board or a vote does not. The bubble says
+     * where the pointer is through the returned `setHovered`.
+     */
+    holdOnHover?: boolean;
+    /**
      * Called after every room frame with whether the bubble could be placed, and again, with no
      * time passed, after a change of its size.
      */
     onRendered?: (placed: boolean, time: number) => void;
 }
+
+/**
+ * What a bubble hands what it holds: `forcePlacement` - a menu minimised or brought back
+ * (`ContextInfoView.setMinimized`) is placed by its object though the pointer is over it.
+ */
+export interface RoomObjectBubbleContextValue {
+    forcePlacement: () => void;
+}
+
+export const RoomObjectBubbleContext = createContext<RoomObjectBubbleContextValue | undefined>(undefined);
 
 /** The object as the last room frame saw it, with the smoothed height above its location. */
 interface ObjectSample {
@@ -70,6 +92,16 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
     const maxStack = useRef(INITIAL_MAX_STACK);
     const sample = useRef<ObjectSample | undefined>(undefined);
     const optionsRef = useLatest(options);
+    /** `§_-S2x§`: the pointer is over the bubble. */
+    const hovered = useRef(false);
+    /** `_forcedPositionUpdate`: placed by its object, held or not, until a layout pass has placed it. */
+    const forced = useRef(false);
+    /** A room frame is being placed, not a layout pass. */
+    const framePlacing = useRef(false);
+    /** Placed over this object yet: until then the (transparent) bubble sits at the corner, and is no place to hold. */
+    const placedOnce = useRef(false);
+
+    const isHeld = () => (!!optionsRef.current.holdOnHover && hovered.current && !forced.current && placedOnce.current);
 
     /** Reads the object from the room and moves the drop smoothing on by one frame. */
     const takeSample = (): ObjectSample | undefined => {
@@ -91,7 +123,7 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
         return { bounds, location, highest };
     };
 
-    /** Puts the bubble over the last sample by its current size. */
+    /** Puts the bubble over the last sample by its current size; a held one keeps its corner. */
     const place = (node: PixiContainer): boolean => {
         const { isAvatar, keepOnScreen = false } = optionsRef.current;
 
@@ -102,15 +134,17 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
 
         if (!nodeWidth || !nodeHeight) return false;
 
-        // `getOffset`.
-        const offset = -nodeHeight - (isAvatar ? AVATAR_GAP : OBJECT_GAP);
-        const lowest = (bounds.top + offset) - Math.trunc(bounds.height * MAX_VERTICAL_LEAD_RATIO);
+        let x = node.x;
+        let y = node.y;
 
-        let x = (location.x - (nodeWidth / 2));
-        let y = Math.max((location.y - highest) + offset, lowest);
+        if (!isHeld()) {
+            // `getOffset`.
+            const offset = -nodeHeight - (isAvatar ? AVATAR_GAP : OBJECT_GAP);
+            const lowest = (bounds.top + offset) - Math.trunc(bounds.height * MAX_VERTICAL_LEAD_RATIO);
 
-        x = Math.trunc(x);
-        y = Math.trunc(y);
+            x = Math.trunc(location.x - (nodeWidth / 2));
+            y = Math.trunc(Math.max((location.y - highest) + offset, lowest));
+        }
 
         // `WindowController.setRectangle` under `bound_to_parent_rect`: not past the left or top edge,
         // then pulled back by whatever still hangs over the right or bottom one.
@@ -126,16 +160,29 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
 
         node.x = x;
         node.y = y;
+        placedOnce.current = true;
 
         return true;
     };
 
     useRoomFramePlacement(bubbleRef, {
+        // `update`: a held bubble takes nothing from the frame - an object gone still leaves it be.
         sample: () => {
+            framePlacing.current = true;
+
+            if (isHeld() && sample.current) return;
+
             sample.current = takeSample();
         },
         place,
-        onPlaced: (placed, time) => optionsRef.current.onRendered?.(placed, time),
+        onPlaced: (placed, time) => {
+            // A frame comes before the layout pass, and places new content by its old size: the
+            // force is spent once the layout pass has placed it by the size it is drawn at.
+            if (framePlacing.current) framePlacing.current = false;
+            else if (placed) forced.current = false;
+
+            optionsRef.current.onRendered?.(placed, time);
+        },
     });
 
     // A layout effect, so the ticker cannot draw the bubble at its old place before this runs.
@@ -143,7 +190,21 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
         locationStack.current = new FixedSizeStack(stackSize);
         maxStack.current = INITIAL_MAX_STACK;
         sample.current = undefined;
+        hovered.current = false;
+        forced.current = false;
+        placedOnce.current = false;
 
         if (bubbleRef.current) bubbleRef.current.alpha = 0;
     }, [ objectId, category, stackSize ]);
+
+    return {
+        /** `onMouseHoverEvent`: the pointer came onto the bubble or left it. */
+        setHovered: (value: boolean) => {
+            hovered.current = value;
+        },
+        /** Call once the new content is in the tree (a layout effect), so the next layout pass is its. */
+        forcePlacement: () => {
+            forced.current = true;
+        },
+    };
 };

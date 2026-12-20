@@ -123,6 +123,7 @@ const QuizAnswerSign = ({ userId, liked, seconds, onExpire }: QuizAnswerSignProp
             objectData={{ objectId, category: RoomObjectCategoryEnum.Unit }}
             // `wordquiz_like` is not bound to the screen.
             keepOnScreen={false}
+            holdOnHover={false}
         >
             <RoomQuizAnswerSignView liked={liked} />
         </RoomObjectMenuBubble>

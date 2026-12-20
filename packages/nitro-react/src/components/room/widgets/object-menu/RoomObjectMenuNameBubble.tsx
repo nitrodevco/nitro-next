@@ -30,6 +30,7 @@ export const RoomObjectMenuNameBubble = (props: RoomObjectMenuNameBubbleProps) =
             userType={nameData.userType}
             fades={true}
             keepOnScreen={false}
+            holdOnHover={false}
             onClose={onClose}
             targetRef={targetRef}
         >

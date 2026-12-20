@@ -45,9 +45,21 @@ const blockContextMenu = (app: PixiApplication) => {
     app.canvas.addEventListener('contextmenu', event => event.preventDefault());
 };
 
+/**
+ * `main.js`'s canvas `wheel` listener (`shouldSuppressBrowserCtrlWheelDefault`): Ctrl+wheel over the
+ * client, alone, does not zoom the page, as it may zoom the room (`RoomCanvas`). Pixi's own wheel
+ * listener is passive and cannot hold it back.
+ */
+const blockCtrlWheelZoom = (app: PixiApplication) => {
+    app.canvas.addEventListener('wheel', (event) => {
+        if (event.cancelable && event.ctrlKey && !event.altKey && !event.shiftKey) event.preventDefault();
+    }, { passive: false });
+};
+
 const initClient = (app: PixiApplication) => {
     addRoomStage(app);
     blockContextMenu(app);
+    blockCtrlWheelZoom(app);
 };
 
 /** The theme's root, with the client's room stage on it. */

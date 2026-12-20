@@ -26,7 +26,7 @@ export const useRoomEventHandler = () => {
     const isDecorating = useRoomStore(x => x.isDecorating);
     // `getActiveRoomIsPlayingGame`, which the room's wired click settings can switch on as well.
     const isPlayingGame = useRoomIsPlayingGame();
-    const { getMouseEventId, setMouseEventId } = useRoomMouseActions();
+    const { getMouseEventId, setMouseEventId, setMoveMouseEventCache } = useRoomMouseActions();
     const { setPlacedObject } = useRoomSelectedObjectActions();
     const { selectAvatar, selectObject, deselectObject } = useRoomObjectSelect();
     const { canManipulateFurniture, modifyRoomObject } = useRoomObjectModify();
@@ -185,6 +185,8 @@ export const useRoomEventHandler = () => {
                 const operation = selectedObject?.operation ?? RoomObjectOperationType.OBJECT_UNDEFINED;
                 const category = room.getRoomObjectCategoryForType(event.objectType);
 
+                // `handleRoomObjectMouseMove`: kept for `recalibrateMovements` (`useRotateActiveObjectPreview`).
+                setMoveMouseEventCache(event);
                 updateCursorForEvent(event);
 
                 if (category === RoomObjectCategoryEnum.Room) {

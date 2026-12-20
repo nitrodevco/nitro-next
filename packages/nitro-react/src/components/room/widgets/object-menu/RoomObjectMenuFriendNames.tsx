@@ -93,6 +93,7 @@ export const RoomObjectMenuFriendNames = ({ menuObjectId = undefined }: RoomObje
                         fades={true}
                         fadeDelay={FRIEND_NAME_FADE_DELAY_MS}
                         keepOnScreen={false}
+                        holdOnHover={false}
                         onClose={() => setTagged(x => (x[user.objectId] ? { ...x, [user.objectId]: false } : x))}
                     >
                         <InfoBubbleNameView

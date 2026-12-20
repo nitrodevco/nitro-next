@@ -3,21 +3,24 @@
  * Build 116's `RoomDesktop.canvasMouseHandler` sits between the pointer and the room: a press closes
  * the furni area menu (`_hideTransientSelectors`), a right click opens it, and a press held on the
  * own avatar may turn it (`roomAvatarTurnCommands`), the clicks after such a turn not reaching the room.
+ * Its `mouseWheelHandler` turns the floor item being placed or moved, and with Ctrl zooms the room
+ * about the pointer.
  */
 import { IRoomObject, MouseEventType, RoomDragEvent, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectMouseEvent, RoomRenderedEvent } from '@nitrodevco/nitro-api';
 import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelectionManager } from '@nitrodevco/nitro-renderer';
-import { FederatedPointerEvent, Point, Ticker } from 'pixi.js';
+import { FederatedPointerEvent, FederatedWheelEvent, Point, Ticker } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 
 import { attachCinematicCamera } from '#base/cinematic/cinematicSession';
 import { clientModuleRoomPointer } from '#base/client-modules/createClientModuleApi';
-import { AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, closeFurniAreaMenu, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
+import { animateRoomCanvasScale, AvatarTurnState, cancelAvatarTurn, clearChooserHighlight, closeFurniAreaMenu, getCurrentRoomCanvasZoomScale, hasSecondaryRooms, moveAvatarTurn, openFurniAreaMenu, pressAvatarTurn, releaseAvatarTurn, roomPlaneTileAt, secondaryRoomTileAt } from '#base/commands';
 import { ClientModuleRoomPointerType } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { getRoomObjectBeingPlaced, useRoom, useRoomMouseActions, useRoomStore } from '#base/context/room';
 import { useConfigBoolean } from '#base/context/system';
-import { useRoomCamera } from '#base/hooks';
+import { useRoomCamera, useRotateActiveObjectPreview } from '#base/hooks';
 import { ClientToStage, DOUBLE_CLICK_MS, useLatest } from '#base/theme';
+import { getFlashWheelDelta, getNextZoomScale, getTimer, isOtherZoomScale } from '#base/utils';
 
 import { roomCanvasPointerType } from './roomCanvasPointerType';
 import { touchPlacementDrop } from './touchPlacementDrop';
@@ -30,6 +33,13 @@ type MouseData = {
 };
 
 const DRAG_THRESHOLD: number = 15;
+
+/**
+ * Build 145's `shouldProcessZoomScroll`: a wheel step this small (a touchpad's) zooms at most once
+ * per `ZOOM_SCROLL_COOLDOWN_MS`; a mouse notch (3) always does.
+ */
+const ZOOM_SCROLL_BYPASS_DELTA = 1;
+const ZOOM_SCROLL_COOLDOWN_MS = 400;
 
 /**
  * A touch while an object follows the pointer - placed from the inventory or the catalogue, or moved.
@@ -64,6 +74,7 @@ export const RoomCanvas = () => {
     const isPlayingGameRef = useLatest(isPlayingGame);
     const zoomEnabledRef = useLatest(useConfigBoolean('zoom.enabled'));
     const sendRef = useLatest(useWebSocketContext().send);
+    const rotatePreviewRef = useLatest(useRotateActiveObjectPreview().rotateActiveObjectPreview);
     const { hasAndResetCursorUpdate, hasCursorOwners } = useRoomMouseActions();
     const mouseDataRef = useRef<MouseData>({
         mouseXY: { x: 0, y: 0 },
@@ -402,6 +413,47 @@ export const RoomCanvas = () => {
             dispatchMouseEvent(event.global.x, event.global.y, MouseEventType.MOUSE_UP, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey, isMouseDown);
         };
 
+        /*
+         * Build 145's `RoomDesktop.mouseWheelHandler`, on the room view's `WME_WHEEL` - the wheel over a
+         * window above the room is that window's. With no key held it turns the floor item being placed
+         * or moved, forward for a wheel turned away from the user; with Ctrl alone it zooms the room a
+         * step about the pointer, in for a wheel turned away. A touchpad's small steps zoom at most once
+         * per `ZOOM_SCROLL_COOLDOWN_MS` (`shouldProcessZoomScroll`). Build 145 zooms nothing in a game
+         * session, which only SnowWar opens and which is not ported. The browser's own Ctrl+wheel page
+         * zoom is held back by `PixiApplicationRoot`, as `main.js`'s canvas listener holds it back.
+         */
+        let lastZoomScrollMillis = 0;
+
+        const handleWheel = (event: FederatedWheelEvent) => {
+            const delta = getFlashWheelDelta(event.nativeEvent as WheelEvent);
+            const { ctrlKey, altKey, shiftKey } = event;
+
+            if (delta === 0) return;
+
+            // `shouldRotateActiveFurnitureWithScroll`; `rotateActiveObjectPreview` checks the selection itself.
+            if (!ctrlKey && !altKey && !shiftKey) {
+                rotatePreviewRef.current(delta > 0);
+
+                return;
+            }
+
+            if (!ctrlKey || altKey || shiftKey) return;
+
+            const now = getTimer();
+
+            if ((Math.abs(delta) < ZOOM_SCROLL_BYPASS_DELTA) && (lastZoomScrollMillis > 0) && ((now - lastZoomScrollMillis) <= ZOOM_SCROLL_COOLDOWN_MS)) return;
+
+            const current = getCurrentRoomCanvasZoomScale();
+            const next = getNextZoomScale(current, (delta < 0) ? -1 : 1);
+
+            if (!isOtherZoomScale(current, next)) return;
+
+            // The room's canvas sits at the stage's origin: the pointer's stage point is its canvas point.
+            animateRoomCanvasScale(next, { x: Math.trunc(event.global.x), y: Math.trunc(event.global.y) });
+
+            lastZoomScrollMillis = now;
+        };
+
         // Build 135's `RoomDesktop._ownRoomEngine3` on the stage's `MOUSE_LEAVE` and `pointerCancel`: a chooser row's highlight goes.
         const handleStageLeave = () => clearChooserHighlight();
 
@@ -563,6 +615,7 @@ export const RoomCanvas = () => {
         container.on('globalpointermove', handleGlobalPointerMove);
         container.on('pointerupoutside', handlePointerUpOutside);
         container.on('pointerleave', handlePointerLeave);
+        container.on('wheel', handleWheel);
         window.addEventListener('pointercancel', handlePointerCancel);
         canvasElement.addEventListener('pointerleave', handleStageLeave);
         window.addEventListener('pointercancel', handleStageLeave);
@@ -571,6 +624,7 @@ export const RoomCanvas = () => {
             container.off('globalpointermove', handleGlobalPointerMove);
             container.off('pointerupoutside', handlePointerUpOutside);
             container.off('pointerleave', handlePointerLeave);
+            container.off('wheel', handleWheel);
             window.removeEventListener('pointercancel', handlePointerCancel);
             canvasElement.removeEventListener('pointerleave', handleStageLeave);
             window.removeEventListener('pointercancel', handleStageLeave);

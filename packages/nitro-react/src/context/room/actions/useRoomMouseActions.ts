@@ -14,6 +14,8 @@ const actions = {
     removeCursorOwner: state.removeCursorOwner,
     hasAndResetCursorUpdate: state.hasAndResetCursorUpdate,
     hasCursorOwners: state.hasCursorOwners,
+    setMoveMouseEventCache: state.setMoveMouseEventCache,
+    getMoveMouseEventCache: state.getMoveMouseEventCache,
 };
 
 export const useRoomMouseActions = () => actions;

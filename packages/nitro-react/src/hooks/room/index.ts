@@ -29,3 +29,4 @@ export * from './useRoomPreviewer';
 export * from './useRoomUserData';
 export * from './useRoomWidgetRequestHandler';
 export * from './useRoomZoom';
+export * from './useRotateActiveObjectPreview';

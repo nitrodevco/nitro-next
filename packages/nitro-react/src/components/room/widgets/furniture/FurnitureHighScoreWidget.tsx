@@ -28,6 +28,7 @@ export const FurnitureHighScoreWidget = () => {
             objectData={{ objectId: request.objectId, category: request.category }}
             // `high_score_display` is not bound to the screen.
             keepOnScreen={false}
+            holdOnHover={false}
         >
             <FurnitureHighScoreView
                 scoreType={scoreType}

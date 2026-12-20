@@ -15,5 +15,6 @@ export * from './roomPetCommands';
 export * from './roomTeleportRelinkCommands';
 export * from './roomThumbnailCameraCommands';
 export * from './roomUserCommands';
+export * from './roomZoomCommands';
 export * from './secondaryRoomGeometry';
 export * from './secondaryRooms';

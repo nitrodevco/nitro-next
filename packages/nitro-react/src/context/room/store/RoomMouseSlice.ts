@@ -1,14 +1,17 @@
 /**
  * Bookkeeping for the room's mouse handling: the last event id per object category, so a move
- * is not handled twice, and who currently owns the cursor.
+ * is not handled twice, who currently owns the cursor, and the last mouse move the room's objects
+ * raised (`RoomObjectEventHandler._moveMouseEventCache`), which `recalibrateMovements` handles
+ * again when the object being placed or moved turns without the pointer moving.
  */
-import { RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
+import { RoomObjectCategoryEnum, RoomObjectMouseEvent } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
 
 type State = {
     eventIds: Map<RoomObjectCategoryEnum, Map<string, number>>;
     cursorOwners: string[];
     hasCursorUpdate: boolean;
+    moveMouseEventCache: RoomObjectMouseEvent | undefined;
 };
 
 type Actions = {
@@ -18,12 +21,15 @@ type Actions = {
     removeCursorOwner: (objectId: number, category: RoomObjectCategoryEnum) => void;
     hasAndResetCursorUpdate: () => boolean;
     hasCursorOwners: () => boolean;
+    setMoveMouseEventCache: (event: RoomObjectMouseEvent) => void;
+    getMoveMouseEventCache: () => RoomObjectMouseEvent | undefined;
 };
 
 export const RoomMouseSliceInitialState: State = {
     eventIds: new Map(),
     cursorOwners: [],
     hasCursorUpdate: false,
+    moveMouseEventCache: undefined,
 };
 
 export type RoomMouseSlice = State & Actions;
@@ -75,4 +81,6 @@ export const createRoomMouseSlice: StateCreator<RoomMouseSlice, [], [], RoomMous
         return true;
     },
     hasCursorOwners: () => get().cursorOwners.length > 0,
+    setMoveMouseEventCache: (event: RoomObjectMouseEvent) => set({ moveMouseEventCache: event }),
+    getMoveMouseEventCache: () => get().moveMouseEventCache,
 });

@@ -3,9 +3,10 @@
  * `ContextInfoView` under it: `showButton` over a row of the `buttons` list, the hover colour of a
  * row's `button`, and the `minimize` region with the `minimized_menu` it collapses to.
  */
-import { useState } from 'react';
+import { use, useLayoutEffect, useState } from 'react';
 
-import { TemplateBinding, TemplateBindings, TemplateWindow } from '#base/theme';
+import { RoomObjectBubbleContext } from '#base/hooks';
+import { TemplateBinding, TemplateBindings, TemplateWindow, useLatest } from '#base/theme';
 
 /** `ContextInfoView.BUTTON_COLOR_DEFAULT` (`0xff2d2a27`) and `BUTTON_COLOR_HOVER` (`0xff48a4cd`). */
 const BUTTON_COLOR = 0x2d2a27;
@@ -82,16 +83,22 @@ export const useButtonMenu = (recolorsOnHover = true) => {
  * `ContextInfoView`'s `minimize` region: `onMinimize` collapses the menu to `minimized_menu`
  * (`getMinimizedView`), whose own `minimize` brings it back (`onMaximize`); either icon turns blue
  * under the pointer (`onMinimizeHover`). `bindings` go on the menu's template; while `minimized`,
- * `minimizedView` is drawn in its place.
+ * `minimizedView` is drawn in its place. Either way the menu is placed by its object again, though
+ * the pointer that pressed it holds it (`setMinimized`'s `_forcedPositionUpdate`).
  */
 export const useMinimizedMenu = () => {
     const [ minimized, setMinimized ] = useState(false);
     const [ hovered, setHovered ] = useState(false);
+    const bubbleRef = useLatest(use(RoomObjectBubbleContext));
 
     const toggle = () => {
         setMinimized(!minimized);
         setHovered(false);
     };
+
+    // Once the other view is in the tree, so the layout pass that sizes it places it. On mount too: a
+    // menu set up in a bubble already up is placed by its object, as `setupContext` lets go of the hover.
+    useLayoutEffect(() => bubbleRef.current?.forcePlacement(), [ minimized, bubbleRef ]);
 
     const bindings: TemplateBindings = {
         minimize: { onPointerTap: toggle, onPointerOver: () => setHovered(true), onPointerOut: () => setHovered(false) },
