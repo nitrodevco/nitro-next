@@ -238,6 +238,12 @@ export interface ClientModuleApi {
         /** Leaves the room for the hotel view, as the toolbar's hotel view icon does. Nothing outside a room. */
         leave: () => void;
         /**
+         * Marks furni of the room as picked, with the look the wired setup gives the furni picked for a
+         * box, until the function returned is called (or the module stops). A wall item is its id made
+         * negative, as wired names it. One the room does not hold is skipped. Nothing outside a room.
+         */
+        highlightFurni: (ids: readonly number[]) => ClientModuleDispose;
+        /**
          * The pointer events over the room that the room did not use: a press, a click or hover where
          * it hit nothing - no avatar, furni, floor or wall, and not a drag or an area selection. Return
          * `true` to take one: the room's own "nothing here" handling (a click there deselects) is

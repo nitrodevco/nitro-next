@@ -312,6 +312,18 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
                 quitRoom(connection.send);
                 systemStore.getState().endRoomSession();
             },
+            // `UserDefinedRoomEventsCtrl`'s look for a picked furni (`RoomObjectHighLighter.show`), single picking.
+            highlightFurni: (ids) => {
+                const room = getRoom();
+                const marked = [ ...ids ];
+
+                room?.objectHighLighter.showAll(marked, false, 0);
+
+                // The room it was put on: one left since has no furni of these ids to clear.
+                return track(() => {
+                    if (getRoom() === room) room?.objectHighLighter.hideAll(marked, false, 0);
+                });
+            },
             onUnhandledPointer: listener => track(clientModuleRoomPointer.add(moduleKey, listener)),
             createSecondary: (roomId, options = {}) => {
                 const room = createSecondaryRoom(moduleKey, roomId, options, warnRoom);
