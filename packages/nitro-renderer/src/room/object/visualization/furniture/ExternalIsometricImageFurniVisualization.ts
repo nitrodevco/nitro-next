@@ -38,7 +38,7 @@ export class ExternalIsometricImageFurniVisualization extends IsometricImageFurn
                 const image = new Image();
 
                 image.src = url;
-                image.crossOrigin = '*';
+                image.crossOrigin = 'anonymous';
 
                 image.onload = () => {
                     // Disposed, or moved on to another picture, while this one downloaded.

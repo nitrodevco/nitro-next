@@ -1,38 +1,8 @@
-diff --git a/lib/events/EventBoundary.js b/lib/events/EventBoundary.js
-index 403a1f23a1b4b5882c79b66af7e76a1b3e4b0fce..bcaaf59b7c4a30d2c5b99b393ac96ff9785ca2ca 100644
---- a/lib/events/EventBoundary.js
-+++ b/lib/events/EventBoundary.js
-@@ -377,7 +377,9 @@ class EventBoundary {
-     }
-     type ?? (type = e.type);
-     const handlerKey = handlerKeys[type] ?? (handlerKeys[type] = `on${type}`);
--    e.currentTarget[handlerKey]?.(e);
-+    if (e.eventPhase !== e.CAPTURING_PHASE) {
-+      e.currentTarget[handlerKey]?.(e);
-+    }
-     const key = e.eventPhase === e.CAPTURING_PHASE || e.eventPhase === e.AT_TARGET ? captureKeys[type] ?? (captureKeys[type] = `${type}capture`) : type;
-     this._notifyListeners(e, key);
-     if (e.eventPhase === e.AT_TARGET) {
-diff --git a/lib/events/EventBoundary.mjs b/lib/events/EventBoundary.mjs
-index 4f2fcb6367b0b1f3fa3d5758adc395bdf40331ec..735a9924ed2281f88e507fc998f686bc801bbc1b 100644
---- a/lib/events/EventBoundary.mjs
-+++ b/lib/events/EventBoundary.mjs
-@@ -375,7 +375,9 @@ class EventBoundary {
-     }
-     type ?? (type = e.type);
-     const handlerKey = handlerKeys[type] ?? (handlerKeys[type] = `on${type}`);
--    e.currentTarget[handlerKey]?.(e);
-+    if (e.eventPhase !== e.CAPTURING_PHASE) {
-+      e.currentTarget[handlerKey]?.(e);
-+    }
-     const key = e.eventPhase === e.CAPTURING_PHASE || e.eventPhase === e.AT_TARGET ? captureKeys[type] ?? (captureKeys[type] = `${type}capture`) : type;
-     this._notifyListeners(e, key);
-     if (e.eventPhase === e.AT_TARGET) {
 diff --git a/lib/index.js b/lib/index.js
-index 62b71ea2fedf5fcc7fe924f5ecf474165be9ee3e..dffd6f011e0589d7cfdc2030027612e4513585ce 100644
+index 822dd31736490580a3513c33af7e170a5a04e477..eda0f68ef79eee10e5796588a6eaa336bba42a29 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -863,6 +863,7 @@ exports.getMaxTexturesPerBatch = maxRecommendedTextures.getMaxTexturesPerBatch;
+@@ -871,6 +871,7 @@ exports.getMaxTexturesPerBatch = maxRecommendedTextures.getMaxTexturesPerBatch;
  exports.generateGPULayout = generateGPULayout.generateGPULayout;
  exports.generateLayout = generateLayout.generateLayout;
  exports.getTextureBatchBindGroup = getTextureBatchBindGroup.getTextureBatchBindGroup;
@@ -41,10 +11,10 @@ index 62b71ea2fedf5fcc7fe924f5ecf474165be9ee3e..dffd6f011e0589d7cfdc2030027612e4
  exports.Batch = Batcher.Batch;
  exports.Batcher = Batcher.Batcher;
 diff --git a/lib/index.mjs b/lib/index.mjs
-index d7a63ab2aff58b5eda35c5e1371cc3a525a60dab..0d925522813310723c030e1f6400951d4bb8e13b 100644
+index 1bfcbcc70228b5e797adcd6ecc44e8ec67c5ba5d..220bec1733f7b622b0baf383d7c98737d6a942df 100644
 --- a/lib/index.mjs
 +++ b/lib/index.mjs
-@@ -190,7 +190,7 @@ export { checkMaxIfStatementsInShader } from './rendering/batcher/gl/utils/check
+@@ -194,7 +194,7 @@ export { checkMaxIfStatementsInShader } from './rendering/batcher/gl/utils/check
  export { getMaxTexturesPerBatch } from './rendering/batcher/gl/utils/maxRecommendedTextures.mjs';
  export { generateGPULayout } from './rendering/batcher/gpu/generateGPULayout.mjs';
  export { generateLayout } from './rendering/batcher/gpu/generateLayout.mjs';
@@ -368,7 +338,7 @@ index 433fedc5a99dea5dd01d0f55f0aba7dffdb6c795..cf598cc9f69d2c6ef2a493aaf13f640a
 +export { getTextureBatchBindGroup, isTextureBatchBindGroupAlive, pruneTextureBatchBindGroups };
  //# sourceMappingURL=getTextureBatchBindGroup.mjs.map
 diff --git a/lib/rendering/index.js b/lib/rendering/index.js
-index d0108757b521c14f0300540c10fb93d3a1b5b55f..fc86afaf3770de36df1dc0f764bada223273ab4b 100644
+index 5780cec822ff84004060d6c2dc01bce387721252..d49916e89e506342f389369189da88cb14761142 100644
 --- a/lib/rendering/index.js
 +++ b/lib/rendering/index.js
 @@ -259,6 +259,7 @@ exports.getMaxTexturesPerBatch = maxRecommendedTextures.getMaxTexturesPerBatch;
@@ -380,7 +350,7 @@ index d0108757b521c14f0300540c10fb93d3a1b5b55f..fc86afaf3770de36df1dc0f764bada22
  exports.Batch = Batcher.Batch;
  exports.Batcher = Batcher.Batcher;
 diff --git a/lib/rendering/index.mjs b/lib/rendering/index.mjs
-index e827e35bc89a4b643fe61db8321d4ebf4dd9557d..68874be7dde96cf1a64509d9331eb91707069993 100644
+index 2b09b6a228f0335e4b548e816313ecd9461dd1b9..79381b6f27062542990349b56c29ddf2b8943bb8 100644
 --- a/lib/rendering/index.mjs
 +++ b/lib/rendering/index.mjs
 @@ -4,7 +4,7 @@ export { checkMaxIfStatementsInShader } from './batcher/gl/utils/checkMaxIfState
@@ -583,10 +553,10 @@ index e3ddba5c5e3416dd5ccfa46995b037158e21e59d..9849318914c012fab824bf0f58ea9179
        let gpuResource;
        if (resource._resourceType === "uniformGroup") {
 diff --git a/lib/rendering/renderers/gpu/shader/BindGroup.d.ts b/lib/rendering/renderers/gpu/shader/BindGroup.d.ts
-index 402c9e3d256a41fda1614766b74106a862db3147..49f202c6639c4f0aedbcd8815ef9395b8c586726 100644
+index 17a53e16e3a02efdfa076a097f56bfe4bf4b2ee6..852c18e266209a8dbe6a4ec6c481776c44fd215d 100644
 --- a/lib/rendering/renderers/gpu/shader/BindGroup.d.ts
 +++ b/lib/rendering/renderers/gpu/shader/BindGroup.d.ts
-@@ -176,6 +176,10 @@ export declare class BindGroup {
+@@ -183,6 +183,10 @@ export declare class BindGroup {
       * @internal
       */
      _touch(now: number): void;
@@ -596,12 +566,12 @@ index 402c9e3d256a41fda1614766b74106a862db3147..49f202c6639c4f0aedbcd8815ef9395b
 +    _reattach(): void;
      /** The binding numbers {@link BindGroup#_touch} stamps, see {@link BindGroup#_touchKeysValue}. */
      private get _touchKeys();
-     /** Destroys this bind group and removes all listeners. */
+     /**
 diff --git a/lib/rendering/renderers/gpu/shader/BindGroup.js b/lib/rendering/renderers/gpu/shader/BindGroup.js
-index 0da8db035904d943563f8caa321f330ead4d31e6..6f9af59e895eac1316ccc8896fee902ec2f6be30 100644
+index 85a43e02a26d99fc092e967785316a8794a64a9f..fdb720bcb2399229c5e628ca0df19880f4daadb1 100644
 --- a/lib/rendering/renderers/gpu/shader/BindGroup.js
 +++ b/lib/rendering/renderers/gpu/shader/BindGroup.js
-@@ -188,6 +188,8 @@ class BindGroup {
+@@ -202,6 +202,8 @@ class BindGroup {
     * @internal
     */
    _touch(now) {
@@ -610,9 +580,9 @@ index 0da8db035904d943563f8caa321f330ead4d31e6..6f9af59e895eac1316ccc8896fee902e
      const resources = this.resources;
      const keys = this._touchKeys;
      for (let i = 0; i < keys.length; i++) {
-@@ -201,6 +203,46 @@ class BindGroup {
-     this._touchKeysValue ?? (this._touchKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType !== "textureSampler"));
-     return this._touchKeysValue;
+@@ -223,6 +225,46 @@ class BindGroup {
+     this._syncKeysValue ?? (this._syncKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType === "uniformGroup"));
+     return this._syncKeysValue;
    }
 +  /**
 +   * Stops listening to its resources, so they no longer keep this group alive. The group stays
@@ -658,10 +628,10 @@ index 0da8db035904d943563f8caa321f330ead4d31e6..6f9af59e895eac1316ccc8896fee902e
    destroy() {
      const resources = this.resources;
 diff --git a/lib/rendering/renderers/gpu/shader/BindGroup.mjs b/lib/rendering/renderers/gpu/shader/BindGroup.mjs
-index 20ac4b156ae3106fc7297de0d556743117f02915..c4c013a77a643a7c96159aa3c2b1862faa9bba5f 100644
+index 6e5c1d40fca131420837cb39d4b8b544594316f2..246f5b9aabecaad773e9065609e26a163fdeea89 100644
 --- a/lib/rendering/renderers/gpu/shader/BindGroup.mjs
 +++ b/lib/rendering/renderers/gpu/shader/BindGroup.mjs
-@@ -186,6 +186,8 @@ class BindGroup {
+@@ -200,6 +200,8 @@ class BindGroup {
     * @internal
     */
    _touch(now) {
@@ -670,9 +640,9 @@ index 20ac4b156ae3106fc7297de0d556743117f02915..c4c013a77a643a7c96159aa3c2b1862f
      const resources = this.resources;
      const keys = this._touchKeys;
      for (let i = 0; i < keys.length; i++) {
-@@ -199,6 +201,46 @@ class BindGroup {
-     this._touchKeysValue ?? (this._touchKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType !== "textureSampler"));
-     return this._touchKeysValue;
+@@ -221,6 +223,46 @@ class BindGroup {
+     this._syncKeysValue ?? (this._syncKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType === "uniformGroup"));
+     return this._syncKeysValue;
    }
 +  /**
 +   * Stops listening to its resources, so they no longer keep this group alive. The group stays
