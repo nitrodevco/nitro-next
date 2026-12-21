@@ -257,13 +257,15 @@ await test('the installed room ticker and resize listener use the latest camera 
         '#base/context/room': { useRoom: () => room, useRoomStore: select => select({}), useRoomMouseActions: () => ({ hasAndResetCursorUpdate: () => false }) },
         '#base/context/system': { useConfigBoolean: () => false },
         '#base/context/communication': { useWebSocketContext: () => ({ send() {} }) },
-        '#base/hooks': { useRoomCamera: () => ({ updateRoomCamera: callback }) },
+        '#base/hooks': { useRoomCamera: () => ({ updateRoomCamera: callback }), useRotateActiveObjectPreview: () => ({ rotateActiveObjectPreview() {} }) },
         './touchPlacementDrop': { touchPlacementDrop: { objectId: -1, category: -1 } },
         './roomCanvasPointerType': { roomCanvasPointerType: event => event.type },
         'pixi.js': { Point: class {} },
         '#base/cinematic/cinematicSession': { attachCinematicCamera: () => ({ resize() {}, detach() {} }) },
         '#base/client-modules/createClientModuleApi': { clientModuleRoomPointer: { has: () => false, offer: () => false } },
         '#base/commands': { hasSecondaryRooms: () => false, roomPlaneTileAt: () => undefined, secondaryRoomTileAt: () => undefined },
+        // Only the wheel handler uses them, and nothing here scrolls.
+        '#base/utils': { getFlashWheelDelta: () => 0, getNextZoomScale: scale => scale, getTimer: () => 0, isOtherZoomScale: () => false },
     });
     callback = time => seen.push([ 'initial', time ]);
     RoomCanvas();

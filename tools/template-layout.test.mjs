@@ -422,9 +422,10 @@ await test('a scrollable list reports its viewport, its scrollbar and its conten
     const list = element('scrollable_itemlist_vertical', [ 10, 20, 200, 100 ], { children: items });
     const rects = layoutTemplate([ list ], skinned);
 
+    // The skin's `_SCROLLBAR` names style 0, which `WindowParser` keeps.
     assert.deepEqual(rects.get(list).scroll, {
         viewport: { x: 0, y: 0, width: 183, height: 100 },
-        scrollbar: { x: 183, y: 0, width: 17, height: 100, style: undefined },
+        scrollbar: { x: 183, y: 0, width: 17, height: 100, style: '0' },
         content: { width: 183, height: 150 },
     });
     assert.deepEqual(rects.get(items[3]), { x: 0, y: 90, width: 180, height: 30 });
