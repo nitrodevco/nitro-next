@@ -5,6 +5,7 @@
  */
 import { WIRED_UI_CUTSCENE, WIRED_UI_KEYBOARD } from '@nitrodevco/nitro-packets';
 
+import { acknowledgeWiredUiSafetyWarning } from '#base/commands';
 import { useCinematicControlled } from '#base/context/room';
 import { useWiredStore } from '#base/context/wired';
 import { WiredUiCutsceneView } from '#base/views/wired-ui/WiredUiCutsceneView';
@@ -49,7 +50,7 @@ export const WiredUiComponent = () => {
                     ui={editor.ui}
                 />
             )}
-            {safetyWarningVisible && <WiredUiSafetyWarningView />}
+            {safetyWarningVisible && <WiredUiSafetyWarningView onConfirm={acknowledgeWiredUiSafetyWarning} />}
         </>
     );
 };

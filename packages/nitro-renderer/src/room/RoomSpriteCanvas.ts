@@ -99,6 +99,40 @@ struct VSOutput {
     });
 };
 
+/** A texture fill (`clearColor`) for an ARGB colour: 0 is transparent. */
+const argbClearColor = (color: number): [ number, number, number, number ] => [
+    ((color >>> 16) & 0xFF) / 255,
+    ((color >>> 8) & 0xFF) / 255,
+    (color & 0xFF) / 255,
+    ((color >>> 24) & 0xFF) / 255,
+];
+
+/**
+ * `BitmapData.getColorBoundsRect(0xFF000000, 0, false)` (build 147's `unk_983da4`): the smallest
+ * rectangle holding every pixel that is not fully transparent - empty when there is none.
+ */
+const getDrawnBounds = (texture: Texture): Rectangle => {
+    const { pixels, width, height } = TextureUtils.getPixels(texture);
+
+    let left = width;
+    let top = height;
+    let right = -1;
+    let bottom = -1;
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            if (!pixels[(((y * width) + x) * 4) + 3]) continue;
+
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+        }
+    }
+
+    return (right < 0) ? new Rectangle() : new Rectangle(left, top, (right - left) + 1, (bottom - top) + 1);
+};
+
 /** A display sprite whose filters (and blend) `drawScreenShot` changed, to be put back from its object sprite. */
 type ScreenShotSprite = {
     sprite: ExtendedSprite;
@@ -1618,13 +1652,13 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 145's `RoomSpriteCanvas.takeScreenShot` (`UnknownSprite_3dc96e`): with `view` the canvas
+     * Build 147's `RoomSpriteCanvas.takeScreenShot` (`UnknownSprite_3dc96e`): with `view` the canvas
      * as it shows, otherwise the whole room - drawn again at scale 1 with no offset and every sprite
      * kept whether in view or not, captured, and the canvas put back as it was. Flash also drops the
      * stage quality to low for the draw; Pixi draws room sprites unsmoothed either way.
      */
-    public takeScreenShot(backgroundColor: number = 0, view: boolean = false, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined {
-        if (view) return this.drawScreenShot(backgroundColor, true, objectFilter);
+    public takeScreenShot(backgroundColor: number = 0, view: boolean = false, objectFilter?: RoomScreenShotObjectFilter, crop: boolean = false): Texture | undefined {
+        if (view) return this.drawScreenShot(backgroundColor, true, objectFilter, crop);
 
         const noSpriteVisibilityChecking = this._noSpriteVisibilityChecking;
         const scale = this._scale;
@@ -1641,7 +1675,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
             this.render(-1, true);
 
-            return this.drawScreenShot(backgroundColor, false, objectFilter);
+            return this.drawScreenShot(backgroundColor, false, objectFilter, crop);
         } finally {
             this._noSpriteVisibilityChecking = noSpriteVisibilityChecking;
 
@@ -1673,10 +1707,18 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
      * after. Flash draws nothing over the fill when no sprite is drawn; here the draw then has
      * nothing visible to draw.
      *
+     * Build 147 crops here (`crop`): the sprites are drawn on a transparent fill and the picture is
+     * cut to its drawn pixels - kept as it is when that is all of it and there is no ground, else
+     * laid over `backgroundColor` (`copyPixels`, the drawn pixels merged over the fill; 1 by 1 when
+     * nothing was drawn). An opaque ground under a drawn sprite with a blend mode of its own (a
+     * light) is drawn again at the cut instead, onto the ground, so the blend mixes with the ground
+     * as it does without `crop`: Flash puts the ground into the scene for that (`obf_G2K22`), where
+     * a texture's fill here is already what its sprites blend with.
+     *
      * The display is drawn from a holder of its own for the moment, so it never becomes a render
      * group: Pixi makes whatever it is asked to draw one, for good.
      */
-    private drawScreenShot(backgroundColor: number, view: boolean, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined {
+    private drawScreenShot(backgroundColor: number, view: boolean, objectFilter?: RoomScreenShotObjectFilter, crop: boolean = false): Texture | undefined {
         const display = this._display;
         const parent = display?.parent;
 
@@ -1696,6 +1738,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         let additiveToAlpha: Filter | undefined = undefined;
         let texture: Texture | undefined = undefined;
+        let cropped: Texture | undefined = undefined;
+        // `local8`: an opaque ground under a drawn sprite that blends.
+        let blendsWithGround = false;
 
         try {
             const children = display.children;
@@ -1734,6 +1779,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
                 const drawn = (answer?.visibility !== 'bounds') && (objectSprite !== answer?.boundsSprite);
 
                 if (!drawn) boundsOnly.push(sprite);
+                else if (((backgroundColor >>> 24) === 0xFF) && (objectSprite.blendMode !== 'normal')) blendsWithGround = true;
 
                 const current = sprite.filters ?? [];
                 const additive = drawn && (objectSprite.blendMode === 'add');
@@ -1779,23 +1825,45 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
             for (const sprite of boundsOnly) sprite.visible = false;
 
+            const renderer = TextureUtils.getRenderer();
+            const draw = (target: Texture, fill: number) => renderer.render({ container: holder, target, clear: true, clearColor: argbClearColor(fill), transform });
+
             texture = TextureUtils.createRenderTexture(width, height);
 
-            if (texture) TextureUtils.getRenderer().render({
-                container: holder,
-                target: texture,
-                clear: true,
-                clearColor: [
-                    ((backgroundColor >>> 16) & 0xFF) / 255,
-                    ((backgroundColor >>> 8) & 0xFF) / 255,
-                    (backgroundColor & 0xFF) / 255,
-                    ((backgroundColor >>> 24) & 0xFF) / 255,
-                ],
-                transform,
-            });
+            if (!texture) return undefined;
+
+            draw(texture, crop ? 0 : backgroundColor);
+
+            if (!crop) return texture;
+
+            const drawnBounds = getDrawnBounds(texture);
+
+            if (!backgroundColor && (drawnBounds.width === width) && (drawnBounds.height === height)) return texture;
+
+            cropped = TextureUtils.createRenderTexture(Math.max(1, drawnBounds.width), Math.max(1, drawnBounds.height));
+
+            if (!cropped) return texture;
+
+            if (blendsWithGround && !drawnBounds.isEmpty()) {
+                transform.tx -= drawnBounds.x;
+                transform.ty -= drawnBounds.y;
+
+                draw(cropped, backgroundColor);
+            } else {
+                const copy = new Sprite(texture);
+
+                copy.position.set(-drawnBounds.x, -drawnBounds.y);
+                renderer.render({ container: copy, target: cropped, clear: true, clearColor: argbClearColor(backgroundColor) });
+                copy.destroy();
+            }
+
+            texture.destroy(true);
+            texture = cropped;
+            cropped = undefined;
 
             return texture;
         } catch (error) {
+            cropped?.destroy(true);
             texture?.destroy(true);
 
             throw error;

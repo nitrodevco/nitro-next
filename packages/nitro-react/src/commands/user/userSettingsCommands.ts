@@ -3,10 +3,10 @@
  * each is kept where Flash kept it (the messenger, the session data manager, the wired menu) and
  * saved at once.
  */
-import { ResetPhoneNumberStateComposer, SetIgnoreRoomInvitesComposer, SetKeyboardLayoutComposer, SetOnlineIndicatorPreferenceComposer, SetRoomCameraPreferencesComposer } from '@nitrodevco/nitro-packets';
+import { ResetPhoneNumberStateComposer, SetIgnoreRoomInvitesComposer, SetKeyboardLayoutComposer, SetOnlineIndicatorPreferenceComposer, SetRoomCameraPreferencesComposer, SetUIFlagsComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
-import { userStore } from '#base/context/user';
+import { UiFlagEnum, userStore } from '#base/context/user';
 
 /** `ignore_room_invites_checkbox`: `messenger.setRoomInvitesIgnored` + `SetIgnoreRoomInvitesMessageComposer`. */
 export const setRoomInvitesIgnored = (send: Send, roomInvitesIgnored: boolean) => {
@@ -41,6 +41,18 @@ export const setKeyboardLayout = (send: Send, keyboardLayout: number) => {
     userStore.getState().setKeyboardLayout(keyboardLayout);
 
     send(new SetKeyboardLayoutComposer({ layout: keyboardLayout }));
+};
+
+/**
+ * Build 147's `ignore_wired_ui_warning_checkbox`: `sessionDataManager.setWiredUIWarningIgnored`, bit 4
+ * of the account's UI flags, which `setUIFlag` sends whole - and only when the bit changes.
+ */
+export const setWiredUiWarningIgnored = (send: Send, ignored: boolean) => {
+    const { uiFlags, setUiFlag } = userStore.getState();
+
+    if (((uiFlags & UiFlagEnum.WiredUiWarningIgnored) !== 0) === ignored) return;
+
+    send(new SetUIFlagsComposer({ flags: setUiFlag(UiFlagEnum.WiredUiWarningIgnored, ignored) }));
 };
 
 /** `btn_reset_phone_number_collection`: the phone number collection starts over (`§_-7V§`). */

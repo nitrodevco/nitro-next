@@ -27,7 +27,7 @@ import { createWiredMenuSlice, WiredMenuSlice, WiredMenuSliceInitialState } from
 import { createWiredPreferencesSlice, WiredPreferencesSlice } from './WiredPreferencesSlice';
 import { createWiredRoomLogsSlice, WiredRoomLogsSlice, WiredRoomLogsSliceInitialState } from './WiredRoomLogsSlice';
 import { createWiredSetupSlice, WiredSetupSlice, WiredSetupSliceRoomState } from './WiredSetupSlice';
-import { createWiredUiSlice, WiredUiSlice, WiredUiSliceRoomState } from './WiredUiSlice';
+import { createWiredUiSlice, wiredUiSafetySnooze, WiredUiSlice, WiredUiSliceRoomState } from './WiredUiSlice';
 import { createWiredVariableLeaderboardSlice, WiredVariableLeaderboardSlice } from './WiredVariableLeaderboardSlice';
 import { createWiredVariableManagementSlice, WiredVariableManagementSlice, WiredVariableManagementSliceInitialState } from './WiredVariableManagementSlice';
 import { createWiredVariablesSlice, WiredVariablesSlice, WiredVariablesSliceInitialState } from './WiredVariablesSlice';
@@ -61,7 +61,7 @@ const freshRoomState = (): Partial<WiredStore> => structuredClone({
 });
 
 export const createWiredStore = () => createStore<WiredStore>()((set, get, store) => ({
-    resetRoom: () => set(freshRoomState()),
+    resetRoom: () => set(x => ({ ...freshRoomState(), ...wiredUiSafetySnooze(x) })),
     resetWiredMenu: () => set(freshWiredMenuState()),
     ...createWiredSetupSlice(set, get, store),
     ...createWiredElementMemorySlice(set, get, store),

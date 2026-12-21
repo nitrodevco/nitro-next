@@ -24,13 +24,16 @@ const multiply = (color: number, by: number): number => (Math.round((((color >> 
     | (Math.round((((color >> 8) & 0xFF) * ((by >> 8) & 0xFF)) / 255) << 8)
     | Math.round(((color & 0xFF) * (by & 0xFF)) / 255);
 
+/** Build 147's `RoomDesktop.roomBackgroundFill`: what the backdrop is filled with for the toner's colour. */
+const backgroundFill = (color: number) => ((getRoomLightColor() === 0xFFFFFF) ? color : multiply(color, getRoomLightColor()));
+
 const backdrop = createRoomColorLayer({
     label: 'room-background-color',
     atBack: true,
     neutral: 0,
     createTransitioner: () => new ColorTransitioner(0, 0),
     onRedraw: visible => roomCanvas?.setBackgroundVisible(!visible),
-    display: color => ((getRoomLightColor() === 0xFFFFFF) ? color : multiply(color, getRoomLightColor())),
+    display: backgroundFill,
 });
 
 onRoomLightColor(() => backdrop.redraw());
@@ -59,3 +62,9 @@ export const DisposeRoomBackgroundColor = () => {
 
 /** `RoomDesktop.roomBackgroundColor`: the toner's colour as it shows now, 0 without one. */
 export const GetRoomBackgroundColor = () => backdrop.getColor();
+
+/**
+ * Build 147's `RoomDesktop.roomBackgroundFill`: the toner's colour as the backdrop is filled with it -
+ * multiplied by a dimmer that keeps the furniture lights unchanged - 0 without one.
+ */
+export const GetRoomBackgroundFill = () => backgroundFill(backdrop.getColor());

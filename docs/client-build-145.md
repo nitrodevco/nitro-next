@@ -4,9 +4,10 @@ This doc covers what Habbo's JavaScript client build 145 (`145_classic-js-2b5263
 2026-12-18) changes over build 140, and where the port stands with it. These are unchanged: the
 protocol (`FLASH34`), the launcher's host API (`hostApiVersion` 1), the features its hello names and
 the message registry's set of events and composers. Only the header ids are renumbered, as in every
-build. Build 145 is the export under `scripts/habbo-js`, with build 140 at `scripts/prev-140` to diff
-against (see [Habbo reference code](development.md#habbo-reference-code)). Builds 142 to 144 came
-between the two and have no export here. What build 140 changed is in
+build. Build 145 is kept at `scripts/prev-145`, with build 140 at `scripts/prev-140` to diff against
+(see [Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build
+147, which keeps the class names below ([client build 147](client-build-147.md)). Builds 142 to 144
+came between 140 and 145 and have no export here. What build 140 changed is in
 [client build 140](client-build-140.md).
 
 The build is small. A new-feature notification can offer a product to claim, and `:screenshot`
@@ -22,7 +23,7 @@ bundle's release.
 
 ## Followed
 
-Class names are build 145's under `scripts/habbo-js`, which keeps every build 140 name the
+Class names are build 145's under `scripts/prev-145/habbo-js`, which keeps every build 140 name the
 [client build 140](client-build-140.md) doc uses. Unnamed classes are written by the six characters
 their name ends in.
 

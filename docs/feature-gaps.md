@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
-JavaScript client build 145: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 147: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -143,6 +143,13 @@ Build 145's changes are followed: claiming a product from a new-feature notifica
 `:screenshot`, and its fixes to typing, the chat style menu, `:roomid` and entering the same room
 again. Its GPU darkness for wired's camera is not, as the port's darkness is already a filter. See
 [client build 145](client-build-145.md).
+
+## Client build 147
+
+Build 147's changes are followed: the setting that skips the warning before a room's own windows,
+with its question and UI flag 4, the warning held back for a minute after leaving a room with it
+up, and screenshots coloured by the room's dimmer and cropped by the canvas. See
+[client build 147](client-build-147.md).
 
 ## Views not yet drawn from their Flash template
 

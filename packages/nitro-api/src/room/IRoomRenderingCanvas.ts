@@ -83,14 +83,15 @@ export interface IRoomRenderingCanvas {
     getSortableSpriteList(): RoomObjectSpriteData[];
     getDisplayAsTexture(): Texture | undefined;
     /**
-     * Build 145's `RoomSpriteCanvas.takeScreenShot`: the room's sprites drawn onto a new texture
+     * Build 147's `RoomSpriteCanvas.takeScreenShot`: the room's sprites drawn onto a new texture
      * filled with `backgroundColor` (ARGB, 0 transparent). With `view`, the canvas as it shows -
      * its size, zoom and scroll; otherwise every sprite of the room at scale 1, unflipped, in a
      * texture just big enough for them. The room's temporary highlighter planes are never drawn, the
      * chooser's hover tint comes off, and lights are drawn with their brightness as alpha, so they
-     * show over a transparent ground. `objectFilter` decides object by object.
+     * show over a transparent ground. `objectFilter` decides object by object. With `crop` the
+     * texture is cut to the pixels drawn, then laid over `backgroundColor`.
      */
-    takeScreenShot(backgroundColor?: number, view?: boolean, objectFilter?: RoomScreenShotObjectFilter): Texture | undefined;
+    takeScreenShot(backgroundColor?: number, view?: boolean, objectFilter?: RoomScreenShotObjectFilter, crop?: boolean): Texture | undefined;
     moveLeft(): void;
     moveRight(): void;
     moveUp(): void;

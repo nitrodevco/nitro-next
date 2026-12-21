@@ -6,17 +6,29 @@ import { GetWiredUiEditorComposer, IWiredUi, SaveWiredUiComposer, WIRED_UI_KEYBO
 
 import { Send } from '#base/context/communication';
 import { systemStore } from '#base/context/system';
+import { UiFlagEnum, userStore } from '#base/context/user';
 import { getWiredHasWritePermission, wiredStore } from '#base/context/wired';
+import { getTimer } from '#base/utils';
 import { beginWiredUiInput, isWiredUiInputAnsweredHere, isWiredUiSupported, settleWiredUiInput, WIRED_UI_INPUT_CLOSE, wiredUiInputCloses } from '#base/wired';
 
 const wiredUi = () => wiredStore.getState();
 
-/** `unk_363503`: the warning that the room's windows are its owner's, until the user has read it this session. */
+/**
+ * `unk_363503`: the warning that the room's windows are its owner's, until the user has read it this
+ * session. Build 147 leaves it down while the account skips it (`ignore_wired_ui_warning`) and for a
+ * minute after a room took it away unread (`wiredUiSafetySnooze`).
+ */
 export const showWiredUiSafetyWarning = () => {
-    if (!wiredUi().wiredUiSafetyAcknowledged) wiredUi().patchWiredUi({ wiredUiSafetyWarningVisible: true });
+    const { wiredUiSafetyAcknowledged, wiredUiSafetyWarningVisible, wiredUiSafetySnoozedUntil } = wiredUi();
+
+    if (wiredUiSafetyAcknowledged || wiredUiSafetyWarningVisible || (getTimer() < wiredUiSafetySnoozedUntil)) return;
+
+    if (userStore.getState().uiFlags & UiFlagEnum.WiredUiWarningIgnored) return;
+
+    wiredUi().patchWiredUi({ wiredUiSafetyWarningVisible: true });
 };
 
-/** `unk_00775d`. */
+/** The safety warning's callback: read for the rest of the session. */
 export const acknowledgeWiredUiSafetyWarning = () => wiredUi().patchWiredUi({ wiredUiSafetyAcknowledged: true, wiredUiSafetyWarningVisible: false });
 
 /** `WiredUiShow`: a window a wired opens - after the safety warning, unless it is only a keyboard. */

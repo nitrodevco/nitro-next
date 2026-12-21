@@ -107,6 +107,8 @@ export enum UiFlagEnum {
     FriendBarExpanded = 1,
     /** Set while the room tools are expanded; cleared while they are collapsed. */
     RoomToolsExpanded = 2,
+    /** Build 147's `setWiredUIWarningIgnored`: no warning before a room's own windows, in any room. */
+    WiredUiWarningIgnored = 4,
 }
 
 export interface UserChatPreferences {

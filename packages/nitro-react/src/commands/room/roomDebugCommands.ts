@@ -4,7 +4,7 @@
  *
  * - `:showstats` - `RoomEngine.setFpsCounterEnabled(true)`: the active canvas's fps counter;
  * - `:hidemouse` - `Mouse.hide()` / `Mouse.show()` and `RoomEngine.toggleTileCursorVisibility`;
- * - `:screenshot` / `:ss` - `RoomEngine.objectInitialized` (build 145's `createScreenShot`): the
+ * - `:screenshot` / `:ss` - `RoomEngine.objectInitialized` (build 147's `createScreenShot`): the
  *   room canvas saved as a PNG;
  * - `:demonictriggers` - every wired trigger's sprites inverted, or no longer.
  *
@@ -15,7 +15,8 @@ import { IRoom, IRoomObjectSpriteVisualization, IRoomScreenShotObject, RoomObjec
 import { AvatarVisualization, FurnitureVisualization, ObjectTileCursorUpdateMessage, Room, TextureUtils } from '@nitrodevco/nitro-renderer';
 import { ColorMatrixFilter, Filter } from 'pixi.js';
 
-import { GetRoomBackgroundColor } from '#base/components/room/roomBackgroundColor';
+import { GetRoomBackgroundFill } from '#base/components/room/roomBackgroundColor';
+import { GetRoomOverlayColor } from '#base/components/room/roomViewColor';
 import { navigatorStore } from '#base/context/navigator';
 import { getRoom, roomStore, roomUserWebIdKey } from '#base/context/room';
 import { systemStore } from '#base/context/system';
@@ -110,11 +111,13 @@ const screenShotDateStamp = (date: Date) => {
 /** Which of the room's objects `:screenshot` draws; the others only size the picture. */
 export type RoomScreenshotLayer = 'all' | 'me' | 'avatars' | 'noavatars';
 
-/** Build 145's options for `RoomEngine.objectInitialized`, as `ChatInputWidgetHandler` reads them off the command. */
+/** Build 147's options for `RoomEngine.objectInitialized`, as `ChatInputWidgetHandler` reads them off the command. */
 export type RoomScreenshotOptions = {
     /** `bgColor`: the ARGB ground, 0 (transparent) without `bg`. */
     backgroundColor: number;
-    /** `unk_67c1ba` (`view`): the canvas as it shows instead of the whole room. */
+    /** `unk_67c1ba` (build 147): the room view's colorizer, multiplied over the picture; white is none. */
+    overlayColor: number;
+    /** `unk_ec13df` (`view`): the canvas as it shows instead of the whole room. */
     view: boolean;
     /** `layer`: `all` without one of `me`, `avatars` or `noavatars`. */
     layer: RoomScreenshotLayer;
@@ -131,10 +134,11 @@ export type RoomScreenshotOptions = {
 const SCREENSHOT_LAYERS: readonly string[] = [ 'me', 'avatars', 'noavatars' ];
 
 /**
- * Build 145's `ChatInputWidgetHandler` for `:ss` / `:screenshot`: the words after the command,
- * lowercased, are its options - `bg` / `background` (the background toner's colour as the ground,
- * opaque: `RoomDesktop.roomBackgroundColor`), `view`, the first of `me` / `avatars` / `noavatars`,
- * `nome`, `noshadows`, `crop`.
+ * Build 147's `ChatInputWidgetHandler` for `:ss` / `:screenshot`: the words after the command,
+ * lowercased, are its options - `bg` / `background` (the background toner's backdrop as the ground,
+ * opaque: `RoomDesktop.roomBackgroundFill`), `view`, the first of `me` / `avatars` / `noavatars`,
+ * `nome`, `noshadows`, `crop`. The room view's colorizer goes over the picture whatever the options
+ * (`RoomDesktop.roomOverlayColor`).
  */
 export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOptions => {
     const options = words.map(word => word.toLowerCase());
@@ -142,7 +146,8 @@ export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOption
     const { objectIdsByWebId, ownRoomIndex } = roomStore.getState();
 
     return {
-        backgroundColor: background ? ((0xFF000000 | GetRoomBackgroundColor()) >>> 0) : 0,
+        backgroundColor: background ? ((0xFF000000 | GetRoomBackgroundFill()) >>> 0) : 0,
+        overlayColor: GetRoomOverlayColor(),
         view: options.includes('view'),
         layer: (options.find(option => SCREENSHOT_LAYERS.includes(option)) ?? 'all') as RoomScreenshotLayer,
         // The own avatar by the user's web id, as `useOwnRoomObjectId` finds it: the index alone can stay -1.
@@ -154,65 +159,40 @@ export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOption
 };
 
 /**
- * Build 145's static `RoomEngine.takeScreenShot`: the picture cut to the bounds of its pixels that
- * are not fully transparent (`BitmapData.unk_983da4`, `getColorBoundsRect(0xFF000000, 0, false)`)
- * and laid over `backgroundColor` - or the picture itself, when nothing is cut and there is no ground.
+ * Build 147's static `RoomEngine.takeScreenShot`: the picture multiplied by `overlayColor`, channel by
+ * channel, as `colorTransform` with those multipliers rounds it - its alpha kept. White leaves it as it is.
  */
-const cropScreenshot = (image: HTMLCanvasElement, backgroundColor: number): HTMLCanvasElement => {
+const tintScreenshot = (image: HTMLCanvasElement, overlayColor: number): HTMLCanvasElement => {
+    if ((overlayColor & 0xFFFFFF) === 0xFFFFFF) return image;
+
     const { width, height } = image;
     // Under WebGPU the extracted canvas has no 2D context to read: its pixels are read from a copy.
-    const source = document.createElement('canvas');
+    const tinted = document.createElement('canvas');
 
-    source.width = width;
-    source.height = height;
+    tinted.width = width;
+    tinted.height = height;
 
-    const sourceContext = source.getContext('2d', { willReadFrequently: true });
-
-    sourceContext?.drawImage(image, 0, 0);
-
-    const pixels = sourceContext?.getImageData(0, 0, width, height).data;
-
-    let left = width;
-    let top = height;
-    let right = -1;
-    let bottom = -1;
-
-    if (pixels) for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-            if (!pixels[(((y * width) + x) * 4) + 3]) continue;
-
-            if (x < left) left = x;
-            if (x > right) right = x;
-            if (y < top) top = y;
-            if (y > bottom) bottom = y;
-        }
-    }
-
-    const cropWidth = (right < 0) ? 0 : ((right - left) + 1);
-    const cropHeight = (bottom < 0) ? 0 : ((bottom - top) + 1);
-
-    if (!backgroundColor && (cropWidth === width) && (cropHeight === height)) return image;
-
-    const cropped = document.createElement('canvas');
-
-    cropped.width = Math.max(1, cropWidth);
-    cropped.height = Math.max(1, cropHeight);
-
-    const context = cropped.getContext('2d');
+    const context = tinted.getContext('2d', { willReadFrequently: true });
 
     if (!context) return image;
 
-    // `new BitmapData(w, h, true, backgroundColor)`: the ground's own alpha, 0 or opaque here.
-    if (backgroundColor) {
-        context.fillStyle = `rgba(${(backgroundColor >>> 16) & 0xFF}, ${(backgroundColor >>> 8) & 0xFF}, ${backgroundColor & 0xFF}, ${((backgroundColor >>> 24) & 0xFF) / 255})`;
-        context.fillRect(0, 0, cropped.width, cropped.height);
+    context.drawImage(image, 0, 0);
+
+    const pixels = context.getImageData(0, 0, width, height);
+    const data = pixels.data;
+    const red = ((overlayColor >> 16) & 0xFF) / 255;
+    const green = ((overlayColor >> 8) & 0xFF) / 255;
+    const blue = (overlayColor & 0xFF) / 255;
+
+    for (let index = 0; index < data.length; index += 4) {
+        data[index] = Math.round(data[index] * red);
+        data[index + 1] = Math.round(data[index + 1] * green);
+        data[index + 2] = Math.round(data[index + 2] * blue);
     }
 
-    // `copyPixels` merges onto the ground when there is one and copies where there is not - which
-    // over a transparent canvas is the same draw.
-    if (cropWidth && cropHeight) context.drawImage(source, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+    context.putImageData(pixels, 0, 0);
 
-    return cropped;
+    return tinted;
 };
 
 /** Flash's `FileReference.save` asks where to save; a browser downloads it. */
@@ -230,7 +210,7 @@ const saveScreenshot = (image: HTMLCanvasElement, fileName: string) => image.toB
 }, 'image/png');
 
 /**
- * `:screenshot` / `:ss` and build 145's `RoomEngine.objectInitialized`: the room canvas
+ * `:screenshot` / `:ss` and build 147's `RoomEngine.objectInitialized`: the room canvas
  * (`takeScreenShot`) saved as `<room name> YYYY-MM-DD HH-MM-SS.mmm.png` - the room's name trimmed
  * and stripped of what a file name may not hold, `Habbo` without one.
  *
@@ -242,8 +222,9 @@ const saveScreenshot = (image: HTMLCanvasElement, fileName: string) => image.toB
  * its own filters (the chooser's tint, the wired looks); anything else the chooser's tint, which
  * only furni carry here.
  *
- * With `crop` the canvas draws on a transparent ground, and the picture is cut to what was drawn
- * and laid over the ground after.
+ * With `crop` the canvas cuts the picture to what was drawn and lays it over the ground (build 147:
+ * the canvas's `takeScreenShot`, not `RoomEngine`'s). The room view's colorizer is then multiplied
+ * over it, ground and all, as the room shows it under a dimmer.
  */
 export const createRoomScreenshot = (options: RoomScreenshotOptions) => {
     const canvas = getRoom()?.canvas;
@@ -252,9 +233,9 @@ export const createRoomScreenshot = (options: RoomScreenshotOptions) => {
 
     const suffix = ` ${screenShotDateStamp(new Date())}.png`;
     const name = (navigatorStore.getState().enteredRoom?.info.name ?? '').trim().replace(FILE_NAME_INVALID, '') || 'Habbo';
-    const { backgroundColor, view, layer, ownUserRoomId, noMe, noShadows, crop } = options;
+    const { backgroundColor, overlayColor, view, layer, ownUserRoomId, noMe, noShadows, crop } = options;
 
-    const texture = canvas.takeScreenShot(crop ? 0 : backgroundColor, view, (object): IRoomScreenShotObject => {
+    const texture = canvas.takeScreenShot(backgroundColor, view, (object): IRoomScreenShotObject => {
         const type = object.type;
 
         if ((type === Room.CURSOR_OBJECT_TYPE) || (type === Room.ARROW_OBJECT_TYPE)) return { visibility: 'hidden' };
@@ -277,15 +258,13 @@ export const createRoomScreenshot = (options: RoomScreenshotOptions) => {
             avatarFilters: visible ? avatar?.avatarLookFilters : undefined,
             filters: (visualization instanceof FurnitureVisualization) ? visualization.filters : undefined,
         };
-    });
+    }, crop);
 
     if (!texture) return;
 
-    let image = TextureUtils.generateCanvas(texture) as HTMLCanvasElement;
+    const image = tintScreenshot(TextureUtils.generateCanvas(texture) as HTMLCanvasElement, overlayColor);
 
     texture.destroy(true);
-
-    if (crop) image = cropScreenshot(image, backgroundColor);
 
     saveScreenshot(image, name + suffix);
 };

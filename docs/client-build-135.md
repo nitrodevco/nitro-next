@@ -5,7 +5,7 @@ over build 128, and where the port stands with it. The protocol (`FLASH34`), the
 list, the wire format, the launcher's host API (`hostApiVersion` 1) and the message registry's set of
 events and composers are unchanged: only the header ids are renumbered, as every build. Build 135 is
 kept at `scripts/prev-135`, with build 128 at `scripts/prev-128` to diff against (see
-[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 145,
+[Habbo reference code](development.md#habbo-reference-code)); `scripts/habbo-js` is now build 147,
 which keeps the class names below except where [client build 136](client-build-136.md),
 [client build 137](client-build-137.md) and [client build 140](client-build-140.md) say otherwise. What build 128 changed over build 116 is in [client build 128](client-build-128.md).
 

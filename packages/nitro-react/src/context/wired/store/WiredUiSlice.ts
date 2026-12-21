@@ -6,7 +6,11 @@
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
+import { getTimer } from '#base/utils/getTimer';
 import type { WiredUiWindow } from '#base/wired';
+
+/** Build 147's `unk_3a1008`: how long a safety warning the room took away stays away, in ms. */
+const WIRED_UI_SAFETY_SNOOZE_MS = 60000;
 
 /** An editor that is open: the window as the server sent it, and a number of its own, so one opened again starts over. */
 export interface WiredUiEditorState {
@@ -26,6 +30,8 @@ type State = {
     wiredUiSafetyWarningVisible: boolean;
     /** The user has read the safety warning, which comes up once a session. */
     wiredUiSafetyAcknowledged: boolean;
+    /** Build 147's `unk_6ebc842`: the `getTimer()` before which the safety warning does not come up. */
+    wiredUiSafetySnoozedUntil: number;
 };
 
 type Actions = {
@@ -48,7 +54,16 @@ const WiredUiSliceInitialState: State = {
     ...WiredUiSliceRoomState,
     wiredUiSequence: 0,
     wiredUiSafetyAcknowledged: false,
+    wiredUiSafetySnoozedUntil: 0,
 };
+
+/**
+ * What build 147's `clear` keeps of the safety warning as the room goes: one still up is taken down
+ * with the room (`WiredUiSliceRoomState`) and does not come up again for a minute.
+ */
+export const wiredUiSafetySnooze = (state: Pick<State, 'wiredUiSafetyWarningVisible'>): Partial<Pick<State, 'wiredUiSafetySnoozedUntil'>> => (state.wiredUiSafetyWarningVisible
+    ? { wiredUiSafetySnoozedUntil: getTimer() + WIRED_UI_SAFETY_SNOOZE_MS }
+    : {});
 
 export type WiredUiSlice = State & Actions;
 

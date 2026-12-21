@@ -8,6 +8,12 @@
  * the phone statuses say it applies). Every switch is saved the moment it is flipped - a click on the
  * checkbox itself, as `onButtonClicked` reads it. Opened from the settings list under the purse.
  *
+ * Build 147 adds "Skip custom window warnings" (`ignore_wired_ui_warning`, shown unless the hotel sets
+ * `wired.ui.safety.ignore.enabled` false): bit 4 of the account's UI flags, which leaves the warning
+ * before a room's own windows down. Ticking it asks first, in the warning's own dialog
+ * (`WiredUiSafetyWarningView` with `ignore`), and only its confirmation sets the bit; unticking clears
+ * it at once. The dialog goes with this window.
+ *
  * The options list is as high as the rows it shows, `back_btn` sits 12 under it and the window ends
  * 12 under the button (`OtherSettingsView`'s layout pass after `createWindow`).
  *
@@ -25,12 +31,13 @@
 import { useRef, useState } from 'react';
 
 import { chooseTheme, useThemeSession } from '#base/client-modules/theme/themeSession';
-import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setKeyboardLayout, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored } from '#base/commands';
+import { resetPhoneNumberCollection, setAvatarActionsCollapsed, setKeyboardLayout, setOnlineIndicatorPreference, setRoomCameraFollowDisabled, setRoomInvitesIgnored, setWiredUiWarningIgnored } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useCinematicControlled } from '#base/context/room';
 import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
-import { useUserStore } from '#base/context/user';
+import { UiFlagEnum, useUserStore } from '#base/context/user';
 import { findTemplateChild, TemplateItem, useTemplate } from '#base/theme';
+import { WiredUiSafetyWarningView } from '#base/views/wired-ui/WiredUiSafetyWarningView';
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 
@@ -45,6 +52,9 @@ const MARGIN = 12;
 /** `phone.verification.status` / `phone.collection.status` values the reset button tests. */
 const PHONE_STATUS_DONE = 2;
 const PHONE_STATUS_NONE = 0;
+
+/** Build 147's `OtherSettingsView.unk_3539d8`: the hotel's switch for the skip warnings row, on when unset. */
+const WIRED_UI_WARNING_SKIP_ENABLED_KEY = 'wired.ui.safety.ignore.enabled';
 
 /** The `keyboard_layout` menu, by `AccountPreferences.keyboardLayout`. */
 const KEYBOARD_LAYOUTS = [ 'qwerty', 'azerty', 'qwertz' ] as const;
@@ -63,6 +73,10 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const phoneVerificationStatus = useConfigValue<number>('phone.verification.status') ?? 0;
     const phoneCollectionStatus = useConfigValue<number>('phone.collection.status') ?? 0;
     const avatarActionsCollapsed = useUserStore(x => x.avatarActionsCollapsed);
+    const wiredUiWarningSkipEnabled = useConfigBoolean(WIRED_UI_WARNING_SKIP_ENABLED_KEY, true);
+    const wiredUiWarningIgnored = useUserStore(x => (x.uiFlags & UiFlagEnum.WiredUiWarningIgnored) !== 0);
+    // `unk_85b9312`: the question before the warnings are skipped, while it is up.
+    const [ askingWiredUiWarningSkip, setAskingWiredUiWarningSkip ] = useState(false);
     const template = useTemplate(TEMPLATE_ID);
     const statusTemplate = useTemplate(STATUS_TEMPLATE_ID);
     const themes = useThemeSession();
@@ -82,6 +96,7 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const backButton = template && findTemplateChild(template.elements, 'back_btn');
     const rows = (options?.children ?? []).filter(row => !row.hidden
         && ((row.name !== 'disable_room_camera_follow') || cameraFollowEnabled)
+        && ((row.name !== 'ignore_wired_ui_warning') || wiredUiWarningSkipEnabled)
         && ((row.name !== 'btn_reset_phone_number_collection') || showPhoneReset));
 
     // The theme chooser's rows, after the list's own: a label, the menu and, after a refusal, the reason.
@@ -140,51 +155,71 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const backY = (options?.y ?? 0) + optionsHeight + MARGIN;
 
     return (
-        <ToolbarSettingsWindow
-            windowId="toolbar_other_settings"
-            templateId={TEMPLATE_ID}
-            height={backButton ? (backY + backButton.height + MARGIN) : undefined}
-            arrange={({ find }) => find('back_btn')?.setY(backY)}
-            bindings={{
-                other_settings_options: { added: themeItems },
-                ignore_room_invites_checkbox: { selected: roomInvitesIgnored, onPointerTap: () => setRoomInvitesIgnored(send, !roomInvitesIgnored) },
-                // `OtherSettingsView.unk_85b931`: a cinematic camera has the room's camera, which then follows nothing.
-                disable_room_camera_follow: { visible: cameraFollowEnabled, disableSection: cinematicControlled },
-                disable_room_camera_follow_checkbox: {
-                    selected: cameraFollowDisabled,
-                    onPointerTap: () => {
-                        if (!cinematicControlled) setRoomCameraFollowDisabled(send, !cameraFollowDisabled);
+        <>
+            <ToolbarSettingsWindow
+                windowId="toolbar_other_settings"
+                templateId={TEMPLATE_ID}
+                height={backButton ? (backY + backButton.height + MARGIN) : undefined}
+                arrange={({ find }) => find('back_btn')?.setY(backY)}
+                bindings={{
+                    other_settings_options: { added: themeItems },
+                    ignore_room_invites_checkbox: { selected: roomInvitesIgnored, onPointerTap: () => setRoomInvitesIgnored(send, !roomInvitesIgnored) },
+                    // `OtherSettingsView.unk_85b931`: a cinematic camera has the room's camera, which then follows nothing.
+                    disable_room_camera_follow: { visible: cameraFollowEnabled, disableSection: cinematicControlled },
+                    disable_room_camera_follow_checkbox: {
+                        selected: cameraFollowDisabled,
+                        onPointerTap: () => {
+                            if (!cinematicControlled) setRoomCameraFollowDisabled(send, !cameraFollowDisabled);
+                        },
                     },
-                },
-                collapse_avatar_actions_checkbox: { selected: avatarActionsCollapsed, onPointerTap: () => setAvatarActionsCollapsed(!avatarActionsCollapsed) },
-                collapse_avatar_actions_label: { caption: t('memenu.settings.other.avatar.clickthrough', 'Click through avatars') },
-                online_indicator_preference: {
-                    options: [
-                        t('memenu.settings.other.friend.online.notification.0', 'Everyone'),
-                        t('memenu.settings.other.friend.online.notification.1', 'Users in my relationship status'),
-                        t('memenu.settings.other.friend.online.notification.2', 'Nobody'),
-                    ],
-                    selection: onlineIndicatorPreference,
-                    onSelect: (index) => {
-                        if (index !== onlineIndicatorPreference) setOnlineIndicatorPreference(send, index);
+                    ignore_wired_ui_warning: { visible: wiredUiWarningSkipEnabled },
+                    ignore_wired_ui_warning_checkbox: {
+                        selected: wiredUiWarningIgnored,
+                        onPointerTap: () => {
+                            if (wiredUiWarningIgnored) setWiredUiWarningIgnored(send, false);
+                            else setAskingWiredUiWarningSkip(true);
+                        },
                     },
-                },
-                keyboard_layout: {
-                    options: KEYBOARD_LAYOUTS.map(layout => t(`memenu.settings.other.keyboard_layout.${layout}`, layout.toUpperCase())),
-                    selection: keyboardLayout,
-                    onSelect: (index) => {
-                        if (index !== keyboardLayout) setKeyboardLayout(send, index);
+                    collapse_avatar_actions_checkbox: { selected: avatarActionsCollapsed, onPointerTap: () => setAvatarActionsCollapsed(!avatarActionsCollapsed) },
+                    collapse_avatar_actions_label: { caption: t('memenu.settings.other.avatar.clickthrough', 'Click through avatars') },
+                    online_indicator_preference: {
+                        options: [
+                            t('memenu.settings.other.friend.online.notification.0', 'Everyone'),
+                            t('memenu.settings.other.friend.online.notification.1', 'Users in my relationship status'),
+                            t('memenu.settings.other.friend.online.notification.2', 'Nobody'),
+                        ],
+                        selection: onlineIndicatorPreference,
+                        onSelect: (index) => {
+                            if (index !== onlineIndicatorPreference) setOnlineIndicatorPreference(send, index);
+                        },
                     },
-                },
-                btn_reset_phone_number_collection: {
-                    visible: showPhoneReset,
-                    onPointerTap: () => {
-                        setPhoneResetSent(true);
-                        resetPhoneNumberCollection(send);
+                    keyboard_layout: {
+                        options: KEYBOARD_LAYOUTS.map(layout => t(`memenu.settings.other.keyboard_layout.${layout}`, layout.toUpperCase())),
+                        selection: keyboardLayout,
+                        onSelect: (index) => {
+                            if (index !== keyboardLayout) setKeyboardLayout(send, index);
+                        },
                     },
-                },
-                back_btn: { onPointerTap: onClose },
-            }}
-        />
+                    btn_reset_phone_number_collection: {
+                        visible: showPhoneReset,
+                        onPointerTap: () => {
+                            setPhoneResetSent(true);
+                            resetPhoneNumberCollection(send);
+                        },
+                    },
+                    back_btn: { onPointerTap: onClose },
+                }}
+            />
+            {askingWiredUiWarningSkip && (
+                <WiredUiSafetyWarningView
+                    ignore
+                    onConfirm={() => {
+                        setWiredUiWarningIgnored(send, true);
+                        setAskingWiredUiWarningSkip(false);
+                    }}
+                    onCancel={() => setAskingWiredUiWarningSkip(false)}
+                />
+            )}
+        </>
     );
 };

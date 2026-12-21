@@ -50,6 +50,12 @@ export const SetRoomViewColor = (canvas: IRoomRenderingCanvas | undefined, color
     colorizer.redraw();
 };
 
+/**
+ * Build 147's `RoomDesktop.roomOverlayColor`: what the colorizer multiplies the room view by now -
+ * white while a dimmer keeps the furniture lights unchanged, as the canvas's sprites carry the colour then.
+ */
+export const GetRoomOverlayColor = () => (keepLights ? 0xFFFFFF : colorizer.getColor());
+
 /** `RoomDesktop.dispose`: the colorizer goes with the room; the next room starts white. */
 export const DisposeRoomViewColor = () => {
     colorizer.dispose();
