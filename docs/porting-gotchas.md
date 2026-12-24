@@ -64,6 +64,8 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   (`ClipEscapeContext`, the frame's own in `FrameContentClip`); `ContentArea` still crops at the
   frame's rectangle. A scrolled list is the exception: Flash hides a child context once it is out of
   the region its parents show, so the items of one draw under the viewport's mask, never past it.
+  A child with `clipping="false"` lets its own children past it, up to the first window above that
+  clips: a forum message's figure leaves its `avatar_image` and is cut at the row's `msg_container`.
 - **A dialog goes beside the window that raises it, not in its template.** A `ModalDialog` (or any
   frame) handed to a template binding's `children` is drawn through that template's render layers:
   inside the window's clip and under the modal backdrop, so it shows nothing and logs nothing.

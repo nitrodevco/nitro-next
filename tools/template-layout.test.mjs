@@ -772,6 +772,37 @@ await test('a window clips the children drawn into its graphic context, not thos
     assert.equal(rects.get(row).clip, true);
 });
 
+await test('a window clips what reaches past a child that does not clip, at the first window above that does', () => {
+    const params = { parentGraphics: true };
+    const figure = element('widget', [ -20, 10, 90, 130 ], { params });
+    const open = element('region', [ 0, 0, 130, 100 ], { params, clipping: false, children: [ figure ] });
+    const row = element('container', [ 0, 26, 670, 100 ], { params, children: [ open ] });
+    const outer = element('container', [ 0, 0, 670, 126 ], { params, children: [ row ] });
+    // The same figure in a child that clips is cut there, and the windows above it cut nothing.
+    const cutFigure = element('widget', [ 0, 10, 90, 130 ], { params });
+    const closed = element('region', [ 0, 0, 130, 100 ], { params, children: [ cutFigure ] });
+    const holder = element('container', [ 0, 0, 670, 100 ], { params, children: [ closed ] });
+    // One in a child with a graphic context of its own is not drawn into the row.
+    const own = element('region', [ 0, 0, 130, 100 ], { clipping: false, children: [ element('widget', [ 0, 10, 90, 130 ], { params }) ] });
+    const beside = element('container', [ 0, 0, 670, 100 ], { params, children: [ own ] });
+    const rects = layoutTemplate([ outer, holder, beside ], input(undefined));
+
+    assert.deepEqual([ outer, row, open ].map(window => rects.get(window).clip), [ undefined, true, undefined ]);
+    assert.deepEqual([ holder, closed ].map(window => rects.get(window).clip), [ undefined, true ]);
+    assert.equal(rects.get(beside).clip, undefined);
+});
+
+const forumMessage = reference('habbo-friend-bar-com/groupforum_message_list_item.xml');
+
+await test('a forum message cuts its author\'s figure at the row (`msg_container`)', { skip: forumMessage.skip }, () => {
+    const template = forumMessage();
+    const rects = layoutTemplate(template.elements, input({ width: 40, height: 16 }));
+    const row = template.elements[0].children.find(child => child.name === 'msg_container');
+
+    assert.equal(rects.get(row).height, 100);
+    assert.equal(rects.get(row).clip, true);
+});
+
 await test('_Str_14067: only the children that show count when a window takes its children\'s extent', () => {
     const parent = new LayoutWindow(undefined, { x: 0, y: 0, width: 10, height: 10 }, 0);
     const shown = new LayoutWindow(undefined, { x: 0, y: 0, width: 43, height: 20 }, 0, parent);

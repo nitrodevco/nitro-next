@@ -258,19 +258,28 @@ export const layoutTemplate = (elements: readonly TemplateElement[], input: Temp
     // with a context of its own is a display object over the parent's, which the parent's mask does
     // not reach - the VIP page's `hccenter_link` rises 13px out of its 17px container. Marked only
     // where something is cut, so the renderer masks no window it need not. A frame's and a bubble's
-    // children are in their content area, which their components place and clip.
+    // children are in their content area, which their components place and clip. A child that does not
+    // clip lets its own children past it, up to the first window above that does: a forum message's
+    // figure, 130 tall in its 100 tall `avatar_image`, is cut at the `msg_container` round that.
+    const placesOwnChildren = (element: TemplateElement, rect: TemplateRect) => element.tag === 'frame' || element.tag === 'bubble' || !!rect.scroll || !!rect.scrollContent;
+
+    /** Whether a window under `element`, whose origin is at (`x`, `y`) in the clipping window, reaches outside that one. */
+    const reachesOutside = (element: TemplateElement, clip: TemplateRect, x: number, y: number): boolean => element.children.some((child) => {
+        const inner = templateUsesParentGraphics(child) ? rects.get(child) : undefined;
+
+        if (!inner) return false;
+
+        const left = x + inner.x;
+        const top = y + inner.y;
+
+        if (left < 0 || top < 0 || left + inner.width > clip.width || top + inner.height > clip.height) return true;
+
+        return child.clipping === false && !placesOwnChildren(child, inner) && reachesOutside(child, clip, left, top);
+    });
+
     for (const [ element, rect ] of rects) {
-        if (element.clipping === false || element.tag === 'frame' || element.tag === 'bubble' || rect.scroll || rect.scrollContent) continue;
-
-        const outside = element.children.some((child) => {
-            if (!templateUsesParentGraphics(child)) return false;
-
-            const inner = rects.get(child);
-
-            return !!inner && (inner.x < 0 || inner.y < 0 || inner.x + inner.width > rect.width || inner.y + inner.height > rect.height);
-        });
-
-        if (outside) rect.clip = true;
+        if (element.clipping === false || placesOwnChildren(element, rect)) continue;
+        if (reachesOutside(element, rect, 0, 0)) rect.clip = true;
     }
 
     return rects;
