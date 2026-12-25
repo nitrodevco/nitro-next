@@ -20,7 +20,7 @@ export interface RoomChatInputContent {
 type State = {
     /** The bubbles currently in the flow - `RoomChatBubbles` renders one `ChatBubble` per entry. */
     chatBubbles: ChatBubbleData[];
-    /** Seconds the server told us to stop talking for (flood control), with when it said so. */
+    /** Seconds the server told us to stop talking for (flood control), with when it said so. `setRoom` carries them into the next room. */
     floodBlockSeconds: number;
     floodBlockStamp: number;
     chatInputContent: RoomChatInputContent | undefined;

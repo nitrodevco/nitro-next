@@ -25,7 +25,7 @@ import { createRoomWidgetSlice, RoomWidgetSlice } from './RoomWidgetSlice';
 
 /**
  * The room store: the room on screen and every per-room slice, composed into one Zustand store.
- * A new room (or none) resets every slice to its initial state.
+ * A new room (or none) resets every slice to its initial state, all but the flood control block.
  */
 type State = {
     room: IRoom | undefined;
@@ -44,7 +44,8 @@ export interface SetRoomOptions {
 type Actions = {
     /**
      * Adopts a new room (or none) and resets every slice to a fresh copy of its initial state - or to
-     * `options.state`, for a room that was drawn before it was entered.
+     * `options.state`, for a room that was drawn before it was entered. The flood control block stays:
+     * `RoomUI._reuseRoomDesktopWidgetTypes` hands the chat input widget, its countdown running, to the next room.
      */
     setRoom: (room: IRoom | undefined, options?: SetRoomOptions) => void;
 };
@@ -119,7 +120,7 @@ export const createRoomStore = (scopable: boolean = false) => createStore<RoomSt
             // The room reads tile heights off this store, live, so the map the handlers fill in is the one it sees.
             room?.setStackingHeightMap({ getTileHeight: (tileX, tileY) => ownGet().getTileHeight(tileX, tileY) });
 
-            return { ...freshRoomState(store), ...options.state, room };
+            return { ...freshRoomState(store), ...options.state, floodBlockSeconds: x.floodBlockSeconds, floodBlockStamp: x.floodBlockStamp, room };
         }),
         ...createRoomMouseSlice(set, get, store),
         ...createRoomSessionSlice(set, get, store),
