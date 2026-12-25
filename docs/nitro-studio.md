@@ -2,9 +2,9 @@
 
 `nitro-studio` is a hosted, multi-user web application for the assets the hotel serves: bundles,
 gamedata, texts, images and the client's UI theme. It follows Habbo's hotel and client releases,
-converts SWF and `.hab` libraries, and keeps one versioned workspace per account - Habbo's latest
-with the account's own changes on top - downloaded for a hotel to serve. It is separate from the client runtime's `AssetManager`, which loads textures and bundles while the
-client runs.
+converts SWF and `.hab` libraries, and keeps one workspace per account - Habbo's latest with
+the account's own changes on top - downloaded for a hotel to serve. It is separate from the client
+runtime's `AssetManager`, which loads textures and bundles while the client runs.
 
 The application is its own git repository, checked out at `packages/nitro-studio` (this repository
 ignores that folder), where it is still a Yarn workspace of this repository:
@@ -16,7 +16,7 @@ locally; a missing local installation does not mean the tool is obsolete.
 ## Application structure
 
 The server is Hono; the client is React DOM, Vite and Tailwind. Accounts, workspaces, file
-metadata and versions live in Postgres, file contents in a content-addressed blob store. Its
+metadata and history live in Postgres, file contents in a content-addressed blob store. Its
 `converter/` originated from the nitro-tools converter. The README owns setup, scripts, access and
 the page map.
 
@@ -46,8 +46,8 @@ read it at `/cdn/<workspace>/...`; a download is a copy of it for the hotel to s
 - Keep `nitro-config.json` aligned with the workspace's external variables and generated asset URLs.
   Check the files actually served to the client as well as the workspace's source files.
 - An update from Habbo never overwrites what the account changed itself; it leaves a warning, settled
-  by keeping one's own or taking Habbo's. Use the workspace's history (versions, compare, go back)
-  rather than replacing its files wholesale.
+  by keeping one's own or taking Habbo's. My changes > History lists everything the account did,
+  to compare and revert; revert there rather than replacing files wholesale.
 - The drift checks read a workspace's `gamedata/` from disk: point `STUDIO_GAMEDATA` at a local
   copy (a downloaded workspace, unpacked). Without it they fall back to the older local-workspace
   folder (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
