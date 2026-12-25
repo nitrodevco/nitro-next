@@ -33,7 +33,7 @@ look for each changed layout's name under `packages/`.
 
 | What | Source of truth | How it gets here |
 |---|---|---|
-| The avatar data the renderer starts from (the `habbo-avatar-render-lib` bundle from `asset.bundles.templates`, nitro-api's `IAvatarRenderData`) | the client release's `habbo-avatar-render-lib` (`HabboAvatarGeometry`, `HabboAvatarPartSets`, the placeholder `HabboAvatarFigure`, `dance_sixseven_animation`, `action_offset_lay` / `_swim`, `HabboAvatarAnimation`) and the hotel's `HabboAvatarActions.xml` | Nitro Studio imports both (Workspace > Habbo) into its workspace's gamedata and builds them into the bundle on import, edit and publish; `run-all.sh` diffs the studio's copies against the SWF |
+| The avatar data the renderer starts from (the `habbo-avatar-render-lib` bundle from `asset.bundles.templates`, nitro-api's `IAvatarRenderData`) | the client release's `habbo-avatar-render-lib` (`HabboAvatarGeometry`, `HabboAvatarPartSets`, the placeholder `HabboAvatarFigure`, `dance_sixseven_animation`, `action_offset_lay` / `_swim`, `HabboAvatarAnimation`) and the hotel's `HabboAvatarActions.xml` | Nitro Studio imports both (Workspace > Habbo) into its workspace's gamedata and builds them into the bundle on import and edit and before a download; `run-all.sh` diffs the studio's copies against the SWF |
 | `HabboAvatarActionsDefault.ts` (the stand and the snowwar postures) | the XML literal in `AvatarRenderManager.as` - Flash code, not an asset | by hand; diffed (its offsets come with the avatar data) |
 | `nitro-theme/src/font/flash-text/habboTextStyles.ts` | `styles_css` in the SWF (`scripts/habbo-js-resources/habbo-window-manager-com/text_styles_css.txt`) | `node scripts/generate-habbo-text-styles.ts ../../scripts/habbo-js-resources/habbo-window-manager-com/text_styles_css.txt` from `packages/nitro-react` |
 | `nitro-react/src/context/notifications/store/NotificationConfig.ts` | `habbo_notifications_config_xml` and the bitmaps of `HabboNotificationsCom.as` | by hand; `notifications_config.py` diffs styles, view timings and asset names |
@@ -91,7 +91,8 @@ Rules that come out of that:
   avatar manager from it (`init(data)`) before the figure map, effect map and figure data; `init`
   applies the baked-in `HabboAvatarActionsDefault` first and the hotel's actions over it (Flash's
   `initActions` then `updateActions`). After a revision bump, import the hotel's and the client
-  release's data in Nitro Studio (Workspace > Habbo) and publish - the renderer does not change.
+  release's data in Nitro Studio (Workspace > Habbo) and put its download on the asset host - the
+  renderer does not change.
 - **The UI theme is loaded, not compiled in.** turbo-admin builds every variant from the client
   release's window manager library (`Turbo.Gamedata/Habbo/Client/Theme` in turbo-cloud): its
   fields from the element description row and the window layout it names, its art from its skin,

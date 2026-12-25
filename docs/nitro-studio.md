@@ -2,8 +2,8 @@
 
 `nitro-studio` is a hosted, multi-user web application for the assets the hotel serves: bundles,
 gamedata, texts, images and the client's UI theme. It follows Habbo's hotel and client releases,
-converts SWF and `.hab` libraries, and keeps versioned workspaces that each publish to a hotel. It
-is separate from the client runtime's `AssetManager`, which loads textures and bundles while the
+converts SWF and `.hab` libraries, and keeps versioned workspaces, each downloaded for a hotel to
+serve. It is separate from the client runtime's `AssetManager`, which loads textures and bundles while the
 client runs.
 
 The application is its own git repository, checked out at `packages/nitro-studio` (this repository
@@ -22,7 +22,7 @@ the page map.
 
 A workspace is laid out as the asset host serves it (`gamedata/`, `bundled/<kind>/`, `images/...`;
 the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). Members see it at
-`/cdn/<workspace>/...`; publishing sends it to the hotel.
+`/cdn/<workspace>/...`; a download is a copy of it for the hotel to serve.
 
 ## Gamedata and localization
 
@@ -30,13 +30,13 @@ the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key)
   import what the latest scan and client release bring on the workspace's Habbo page (Workspace >
   Habbo): furniture and the rest, texts, the UI theme, images, chat styles, effect icons and client
   data (the room content and placeholder libraries, default localizations, avatar animations and
-  tables, the renderer's bitmaps). Then publish.
+  tables, the renderer's bitmaps). Then download the workspace and put it where the hotel serves its assets.
 - The workspace provides external variables, external texts, default localizations and avatar
   data. Correct imported/generated text at its source instead of patching the client to compensate.
 - The avatar data the renderer starts from - the client's avatar tables and the hotel's actions and
   animations - is the avatar render library's bundle, the workspace's
   `bundled/templates/habbo-avatar-render-lib.nitro` (read from `asset.bundles.templates`, with the
-  avatar additions), built from its gamedata on import, edit and publish. The renderer compiles
+  avatar additions), built from its gamedata on import and edit and before a download. The renderer compiles
   none of it in.
 - The default localizations go out the same way: every `gamedata/DefaultLocalizations_<lang>.json`
   as `default_localizations_<lang>.txt` in the localization library's bundle,
@@ -47,7 +47,7 @@ the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key)
 - Preserve workspace-specific assets when updating from Habbo. Use the workspace's history
   (versions, compare, go back) rather than replacing its files wholesale.
 - The drift checks read a workspace's `gamedata/` from disk: point `STUDIO_GAMEDATA` at a local
-  copy (a published or zipped workspace). Without it they fall back to the older local-workspace
+  copy (a downloaded workspace, unpacked). Without it they fall back to the older local-workspace
   folder (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
   which the hosted Studio keeps only caches in, so the gamedata checks report it missing.
 
