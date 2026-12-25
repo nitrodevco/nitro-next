@@ -2,8 +2,8 @@
 
 `nitro-studio` is a hosted, multi-user web application for the assets the hotel serves: bundles,
 gamedata, texts, images and the client's UI theme. It follows Habbo's hotel and client releases,
-converts SWF and `.hab` libraries, and keeps versioned workspaces, each downloaded for a hotel to
-serve. It is separate from the client runtime's `AssetManager`, which loads textures and bundles while the
+converts SWF and `.hab` libraries, and keeps one versioned workspace per account - Habbo's latest
+with the account's own changes on top - downloaded for a hotel to serve. It is separate from the client runtime's `AssetManager`, which loads textures and bundles while the
 client runs.
 
 The application is its own git repository, checked out at `packages/nitro-studio` (this repository
@@ -17,20 +17,21 @@ locally; a missing local installation does not mean the tool is obsolete.
 
 The server is Hono; the client is React DOM, Vite and Tailwind. Accounts, workspaces, file
 metadata and versions live in Postgres, file contents in a content-addressed blob store. Its
-`converter/` originated from the nitro-tools converter. The README owns setup, scripts, roles and
+`converter/` originated from the nitro-tools converter. The README owns setup, scripts, access and
 the page map.
 
 A workspace is laid out as the asset host serves it (`gamedata/`, `bundled/<kind>/`, `images/...`;
-the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). Members see it at
-`/cdn/<workspace>/...`; a download is a copy of it for the hotel to serve.
+the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). The Studio's pages
+read it at `/cdn/<workspace>/...`; a download is a copy of it for the hotel to serve.
 
 ## Gamedata and localization
 
-- The server scans the hotel and its client releases on its own. After a client revision bump,
-  import what the latest scan and client release bring on the workspace's Habbo page (Workspace >
-  Habbo): furniture and the rest, texts, the UI theme, images, chat styles, effect icons and client
-  data (the room content and placeholder libraries, default localizations, avatar animations and
-  tables, the renderer's bitmaps). Then download the workspace and put it where the hotel serves its assets.
+- The server scans the hotel and its client releases on its own, and every workspace is brought up to
+  each release by itself: furniture and the rest, texts, the UI theme, images, chat styles, effect icons
+  and client data (the room content and placeholder libraries, default localizations, avatar animations
+  and tables, the renderer's bitmaps). After a client revision bump, see on New at Habbo that the
+  release is in, settle what My changes > Warnings lists, then download the workspace and put it where
+  the hotel serves its assets.
 - The workspace provides external variables, external texts, default localizations and avatar
   data. Correct imported/generated text at its source instead of patching the client to compensate.
 - The avatar data the renderer starts from - the client's avatar tables and the hotel's actions and
@@ -44,8 +45,9 @@ the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key)
   one language of it at a time (`localization.default.language`, then `:lang <code>`).
 - Keep `nitro-config.json` aligned with the workspace's external variables and generated asset URLs.
   Check the files actually served to the client as well as the workspace's source files.
-- Preserve workspace-specific assets when updating from Habbo. Use the workspace's history
-  (versions, compare, go back) rather than replacing its files wholesale.
+- An update from Habbo never overwrites what the account changed itself; it leaves a warning, settled
+  by keeping one's own or taking Habbo's. Use the workspace's history (versions, compare, go back)
+  rather than replacing its files wholesale.
 - The drift checks read a workspace's `gamedata/` from disk: point `STUDIO_GAMEDATA` at a local
   copy (a downloaded workspace, unpacked). Without it they fall back to the older local-workspace
   folder (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
