@@ -51,7 +51,7 @@ export class FurnitureGiftWrappedFireworksVisualization extends FurnitureFirewor
         let assetName = this._type;
         let layerCode = '';
 
-        if (layerId < this.spriteCount - 1) {
+        if (layerId !== this._shadowLayerIndex) {
             layerCode = String.fromCharCode('a'.charCodeAt(0) + layerId);
         } else {
             layerCode = 'sd';

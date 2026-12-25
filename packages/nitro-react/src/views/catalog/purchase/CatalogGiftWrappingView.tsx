@@ -99,8 +99,9 @@ const suggestionItem = (from: Template, name: string, typed: string, index: numb
  * tinted in the furni's first colour, `selection` shown only on the chosen furni
  * (`updateColorGrid`). A press picks it (`onColorItemClick`).
  */
-const paletteItem = (from: Template, stuffType: number, colour: number, selected: boolean, onSelect: () => void): TemplateItem => ({
-    key: String(stuffType),
+const paletteItem = (from: Template, index: number, colour: number, selected: boolean, onSelect: () => void): TemplateItem => ({
+    // By place: the server's list may name a furni twice, and Flash adds an item for each.
+    key: String(index),
     from,
     bindings: {
         '': { onPointerTap: onSelect },
@@ -296,12 +297,12 @@ export const CatalogGiftWrappingView = ({ purchase }: CatalogGiftWrappingViewPro
     if (!paletteTemplate || !suggestionTemplate) return null;
 
     // `initColorGrid`: a box furni the furni data does not know gets no swatch.
-    const swatches = stuffTypes.flatMap((stuffType) => {
+    const swatches = stuffTypes.flatMap((stuffType, index) => {
         const colour = floorItems[stuffType]?.colors[0];
 
         if (colour === undefined) return [];
 
-        return [ paletteItem(paletteTemplate, stuffType, colour, stuffType === selectedStuffType, () => {
+        return [ paletteItem(paletteTemplate, index, colour, stuffType === selectedStuffType, () => {
             if (!colourEnabled) return;
 
             setSelectedStuffType(stuffType);

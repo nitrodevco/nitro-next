@@ -11,7 +11,8 @@ export class ObjectDataUpdateMessage extends RoomObjectUpdateMessage {
     constructor(state: number, data?: IObjectData, extra?: number) {
         super(undefined, undefined);
 
-        this._state = state;
+        // An `int` in Flash: the state `parseInt` reads off empty data (a furni's preview) is 0, not NaN.
+        this._state = state | 0;
         this._data = data;
         // NaN is Flash's "no extra": the logic then leaves the stored one alone.
         this._extra = extra ?? NaN;
