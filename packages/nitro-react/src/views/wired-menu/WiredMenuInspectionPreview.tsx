@@ -7,16 +7,13 @@
  * length (`preview_avatar`, cropped), a pet as the pet image widget draws it (`preview_pet`). The
  * object is drawn by code into the border, where the widget would be centred; the layout's widgets
  * and bitmap stay hidden. The tab binds the rest of the border's windows.
- *
- * The furni is rendered from its type and colour (`getGenericRoomObjectTexture`); what its stuff
- * data would add to the picture (a poster's image, a trophy's plate) is not drawn.
  */
-import { AvatarGenderType, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
+import { AvatarGenderType, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 
 import { AvatarImage } from '#base/components/AvatarImage';
-import { useRoom, useRoomUserByObjectId } from '#base/context/room';
+import { useRoomUserByObjectId } from '#base/context/room';
 import { WiredInspectionPreview } from '#base/context/wired';
-import { useChatPetFace, useFurnitureImageTexture } from '#base/hooks';
+import { useChatPetFace, useRoomFurnitureImageTexture } from '#base/hooks';
 import { Box, ThemeImage } from '#base/theme';
 
 /**
@@ -27,20 +24,17 @@ const ZOOM_WIDTH = 150 - 6;
 const ZOOM_HEIGHT = 274 - 6;
 
 const FurniPreview = ({ objectId }: { objectId: number }) => {
-    const room = useRoom();
-    const roomObject = room?.getRoomObject(Math.abs(objectId), (objectId < 0) ? RoomObjectCategoryEnum.Wall : RoomObjectCategoryEnum.Floor);
-    const colorIndex = roomObject?.model.getValue<number>(RoomObjectVariableEnum.FurnitureColor) ?? 0;
-    const extras = roomObject?.model.getValue<number>(RoomObjectVariableEnum.FurnitureExtras) ?? 0;
-    const { texture, width, height } = useFurnitureImageTexture(roomObject?.type, Number(colorIndex) || 0, 180, RoomGeometryScaleType.ZoomedIn, Number(extras) || 0);
+    const texture = useRoomFurnitureImageTexture(Math.abs(objectId), (objectId < 0) ? RoomObjectCategoryEnum.Wall : RoomObjectCategoryEnum.Floor);
 
     if (!texture) return null;
 
+    const { width, height } = texture;
     const zoom = ((width >= ZOOM_WIDTH) || (height > ZOOM_HEIGHT)) ? 0.5 : 1;
 
     return (
         <ThemeImage
             texture={texture}
-            layout={{ width: width * zoom, height: height * zoom }}
+            scale={zoom}
         />
     );
 };

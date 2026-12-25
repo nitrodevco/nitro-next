@@ -1,8 +1,7 @@
-import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
+import { Texture } from 'pixi.js';
 import { useState } from 'react';
 
 import { useGroupBadgeImageUrl, useTranslation } from '#base/context/system';
-import { useFurnitureImageTexture } from '#base/hooks';
 import { findTemplateChild, LayoutImage, TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, ThemeImage, useTemplate } from '#base/theme';
 import { GetFriendlyTime } from '#base/utils';
 import { LimitedItemPreviewOverlayView } from '#base/views/shared/LimitedItemPreviewOverlayView';
@@ -64,7 +63,6 @@ export interface InfostandFurniDetails {
     /** `set description`: the furnidata's description, a poster's `poster_<id>_desc`. */
     description: string;
     className: string;
-    colorIndex: number;
     isNft: boolean;
     /** Builders club and temporary furni name their catalogue rather than a person. */
     ownerKind: 'user' | 'builders_club' | 'temporary';
@@ -94,6 +92,8 @@ export interface InfostandFurniDetails {
 
 export interface InfostandFurniViewProps {
     details: InfostandFurniDetails;
+    /** `setImage`: the picture of the furni, none until it is drawn. */
+    texture: Texture | undefined;
     canMove: boolean;
     canRotate: boolean;
     canUse: boolean;
@@ -154,10 +154,9 @@ export interface InfostandFurniViewProps {
  * Not Flash's: the window's template context says which furni it shows (`docs/template-patches.md`),
  * so a theme's patch or binding can add a line of its own (the description, say).
  */
-export const InfostandFurniView = ({ details, canMove, canRotate, canUse, canWiredInspect, canRecolor, onRecolor, canLabelSettings, onLabelSettings, canRelink, onRelink, pickupMode, canSaveBranding, buttonsVisible, moduleButtons = [], onMove, onRotate, onPickup, onUse, onWiredInspect, onPlaceMore, onBuy, onRent, onExtend, onBuyout, onOpenOwner, onOpenGroup, onSaveBranding, onSetCustomVariables, onClose }: InfostandFurniViewProps) => {
+export const InfostandFurniView = ({ details, texture, canMove, canRotate, canUse, canWiredInspect, canRecolor, onRecolor, canLabelSettings, onLabelSettings, canRelink, onRelink, pickupMode, canSaveBranding, buttonsVisible, moduleButtons = [], onMove, onRotate, onPickup, onUse, onWiredInspect, onPlaceMore, onBuy, onRent, onExtend, onBuyout, onOpenOwner, onOpenGroup, onSaveBranding, onSetCustomVariables, onClose }: InfostandFurniViewProps) => {
     const t = useTranslation();
     const groupBadgeUrl = useGroupBadgeImageUrl();
-    const { texture, height } = useFurnitureImageTexture(details.className, details.colorIndex, 2, RoomGeometryScaleType.ZoomedIn);
     const template = useTemplate(VARIANT_TEMPLATES[details.variant]);
     const brandingTemplate = useTemplate(BRANDING_ELEMENT_TEMPLATE);
     // Branding and custom variable edits are kept per furni id, so another furni starts from its own values.
@@ -171,7 +170,7 @@ export const InfostandFurniView = ({ details, canMove, canRotate, canUse, canWir
     const editedValues = (customValues?.id === staffId) ? customValues.values : {};
     const customVariables = (details.customVariables ?? []).map(variable => ({ name: variable.name, value: editedValues[variable.name] ?? variable.value }));
     const colors = KIND_COLORS[details.ownerKind];
-    const imageHeight = texture ? Math.min(height, MAX_IMAGE_HEIGHT) : NO_IMAGE_HEIGHT;
+    const imageHeight = texture ? Math.min(texture.height, MAX_IMAGE_HEIGHT) : NO_IMAGE_HEIGHT;
     // `setOwnerInfo`: a builders club or temporary furni always names its catalogue; no owner hides the region.
     const showsOwner = (details.ownerKind !== 'user') || (details.ownerId !== 0);
     const ownerName = (details.ownerKind === 'builders_club')

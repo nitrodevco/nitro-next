@@ -31,6 +31,7 @@ export * from './FriendlyTime';
 export * from './furniAreaMenu';
 export * from './furniByRoom';
 export * from './furnitureData';
+export * from './furnitureImageKey';
 export * from './furnitureNames';
 export * from './furnitureOwner';
 export * from './furniturePickupMode';

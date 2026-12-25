@@ -4,7 +4,10 @@
  * buttons, or a visitor's none, by the state - as `InfostandFurni` gives it for a selected furni. A
  * button sends nothing. Not a Flash feature.
  */
+import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
+
 import { useSystemStore } from '#base/context/system';
+import { useFurnitureImageTexture } from '#base/hooks';
 import { designState, INFOSTAND_FURNI_WINDOW } from '#base/preview/designStates';
 import { Box } from '#base/theme';
 import { InfostandFurniDetails, InfostandFurniView } from '#base/views/room-widgets/object-infostand/InfostandFurniView';
@@ -13,6 +16,7 @@ const none = () => undefined;
 
 export const DesignInfostandView = ({ state }: { state: string }) => {
     const furni = useSystemStore(x => Object.values(x.floorItems)[0]);
+    const { texture } = useFurnitureImageTexture(furni?.className, 0, 180, RoomGeometryScaleType.ZoomedIn);
     const owner = designState(INFOSTAND_FURNI_WINDOW, state)?.tab === 'owner';
     const details: InfostandFurniDetails = {
         variant: 'furni',
@@ -22,7 +26,6 @@ export const DesignInfostandView = ({ state }: { state: string }) => {
         name: furni?.localizedName ?? 'Chair',
         description: furni?.description ?? 'A comfy chair',
         className: furni?.className ?? '',
-        colorIndex: 0,
         isNft: false,
         ownerKind: 'user',
         ownerId: 1,
@@ -48,6 +51,7 @@ export const DesignInfostandView = ({ state }: { state: string }) => {
         <Box layout={{ position: 'absolute', right: 3, bottom: 52, flexDirection: 'column', alignItems: 'flex-end' }}>
             <InfostandFurniView
                 details={details}
+                texture={texture}
                 canMove={owner}
                 canRotate={owner}
                 canUse={owner}

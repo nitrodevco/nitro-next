@@ -26,7 +26,7 @@ import { useSoundStore } from '#base/context/sound';
 import { useConfigBoolean, useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnUserId } from '#base/context/user';
 import { useWiredHasWritePermission, useWiredShowInspectButton } from '#base/context/wired';
-import { useCanPlaceWithBuildersClub, useRoomFurnitureData, useRoomObjectModify, useSecondsClock } from '#base/hooks';
+import { useCanPlaceWithBuildersClub, useRoomFurnitureData, useRoomFurnitureImageTexture, useRoomObjectModify, useSecondsClock } from '#base/hooks';
 import { FURNITURE_LABEL_SETTINGS_WIDGET, FURNITURE_RECOLOR_WIDGET, getFurniturePickupMode, PICKUP_FULL, PICKUP_NONE, relinkableTeleportName } from '#base/utils';
 import { InfostandFurniDetails, InfostandFurniVariant, InfostandFurniView } from '#base/views/room-widgets/object-infostand/InfostandFurniView';
 import { useClientModuleMenuButtons } from '#base/views/room-widgets/object-menu/useClientModuleMenuButtons';
@@ -35,6 +35,9 @@ type InfostandFurniProps = {
     objectData: ISimpleRoomObjectData;
     onClose: () => void;
 };
+
+/** `handleGetFurniInfoMessage`: a furni whose picture is larger than this shows its icon. */
+const MAX_PICTURE_SIZE = { width: 140, height: 200 };
 
 /**
  * `InfoStandWidget.onFurniInfo`'s choice of view, by the furni's infostand extra param: the jukebox,
@@ -52,6 +55,8 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const { objectId, category } = objectData;
     const room = useRoom();
     const furniData = useRoomFurnitureData(objectId, category);
+    // `handleGetFurniInfoMessage`: the room object itself is drawn (`getRoomObjectImage`), so a recolorable shows its colour and state.
+    const texture = useRoomFurnitureImageTexture(objectId, category, MAX_PICTURE_SIZE);
     const ownUserId = useOwnUserId();
     const isAnyRoomController = useClientGate(ClientGates.AnyRoomController);
     const canStealFurni = useClientGate(ClientGates.FurniSteal);
@@ -194,10 +199,8 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
         typeId: furniData.furnitureData?.id ?? -1,
         name: furniData.name,
         description: furniData.description ?? '',
-        // Flash draws the room object itself (`getRoomObjectImage`): a poster is its own `poster<id>`,
-        // the furnidata's one `poster` item has no asset.
+        // A poster is its own `poster<id>`: the furnidata has one `poster` item for them all.
         className: roomObject.type.startsWith('poster') ? roomObject.type : (furniData.furnitureData?.className ?? roomObject.type),
-        colorIndex: furniData.furnitureData?.colorIndex ?? 0,
         isNft: (furniData.furnitureData?.className ?? '').startsWith('nft_'),
         ownerKind,
         ownerId: furniData.ownerId,
@@ -223,6 +226,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     return (
         <InfostandFurniView
             details={details}
+            texture={texture}
             canMove={canMove}
             canRotate={canMove && !furniData.isWallItem}
             canUse={canUse}
