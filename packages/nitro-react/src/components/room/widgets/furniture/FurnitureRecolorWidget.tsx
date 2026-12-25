@@ -9,8 +9,12 @@ import { ClientGates, useClientGate } from '#base/context/user';
 import { configReader, FURNITURE_RECOLOR_WIDGET, FurnitureRecolorData, getRecolorableColors } from '#base/utils';
 import { FurnitureRecolorView } from '#base/views/room-widgets/furniture/FurnitureRecolorView';
 
-/** A recolorable furni's colour, read from its model; undefined for any other furni (Flash's NaN). */
-const recolorableColor = (room: IRoom, objectId: number): number | undefined => {
+/**
+ * A recolorable furni's colour, read from its model as of `_reading`; undefined for any other furni
+ * (Flash's NaN). The room and the id stay the same over a recolor, and the React Compiler keeps a
+ * read until something it is given changes: `_reading` is what does.
+ */
+const recolorableColor = (room: IRoom, objectId: number, _reading: string): number | undefined => {
     const value = room.getRoomObject(objectId, RoomObjectCategoryEnum.Floor)?.model.getValue<number>(RoomObjectVariableEnum.FurnitureRecolorableColor);
 
     return ((value === undefined) || isNaN(value)) ? undefined : value;
@@ -20,11 +24,11 @@ const recolorableColor = (room: IRoom, objectId: number): number | undefined => 
  * `collectRoomColors`: every floor furni's recolorable colour that the palette holds, once each,
  * in numeric order (`sort(Array.NUMERIC)`).
  */
-const collectRoomColors = (room: IRoom, allowedColors: readonly number[]): number[] => {
+const collectRoomColors = (room: IRoom, allowedColors: readonly number[], reading: string): number[] => {
     const colors = new Set<number>();
 
     for (const object of room.getRoomObjectsForCategory(RoomObjectCategoryEnum.Floor)) {
-        const color = recolorableColor(room, object.id);
+        const color = recolorableColor(room, object.id, reading);
 
         if ((color !== undefined) && allowedColors.includes(color)) colors.add(color);
     }
@@ -63,7 +67,9 @@ export const FurnitureRecolorWidget = () => {
 
     if (!request || !room || !roomObject || !hasRights) return null;
 
-    const originalColor = recolorableColor(room, objectId);
+    // The colours are read when the window opens on the furni and when a recolor is confirmed.
+    const reading = `${request.sequence}:${request.data?.confirmed ?? 0}`;
+    const originalColor = recolorableColor(room, objectId, reading);
 
     if (originalColor === undefined) return null;
 
@@ -78,7 +84,7 @@ export const FurnitureRecolorWidget = () => {
             originalColor={originalColor}
             color={current.color}
             defaultColors={allowedColors}
-            roomColors={collectRoomColors(room, allowedColors)}
+            roomColors={collectRoomColors(room, allowedColors, reading)}
             scope={current.scope}
             onColor={color => setPicked({ ...current, color })}
             onScope={scope => setPicked({ ...current, scope })}
