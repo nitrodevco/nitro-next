@@ -1,11 +1,13 @@
 /**
  * The free-flow chat's numeric constants: the flow stage's scroll step and collision slack,
- * `ChatBubbleWidth` - the wrap widths the bubble-width setting chooses between - and the chat
- * font size setting (`HabboFreeFlowChat.chatFontSizeMode` / `chatFontSizeScale`, and
+ * `ChatBubbleWidth` - the wrap widths the bubble-width setting chooses between
+ * (`ChatBubbleWidthSetting.ts`) - the height a bubble is capped at, and the chat font size setting
+ * (`HabboFreeFlowChat.chatFontSizeMode` / `chatFontSizeScale`, and
  * `ChatStyleSelector.FONT_SIZE_LABELS`). The font size tables are held to Flash by
  * `drift/constants.py`.
+ *
+ * Imports nothing: nitro-api's index would bring the room engine into Nitro Studio's chat bubble page.
  */
-import { RoomChatBubbleWidthType } from '@nitrodevco/nitro-api';
 
 /** `ChatFlowStage._Str_7698`: how many pixels every bubble scrolls up per cycle. */
 export const CHAT_FLOW_SCROLL_UP_STEP = 19;
@@ -18,25 +20,11 @@ export const CHAT_BUBBLE_WIDTH_NORMAL = 350;
 export const CHAT_BUBBLE_WIDTH_THIN = 240;
 export const CHAT_BUBBLE_WIDTH_WIDE = 2000;
 
-/** `ChatBubbleWidth.accordingToRoomChatSetting`: 0 is wide, 1 normal, 2 thin; anything else normal. */
-export const chatBubbleWidthFromSetting = (setting: RoomChatBubbleWidthType): number => {
-    switch (setting) {
-        case RoomChatBubbleWidthType.Wide:
-            return CHAT_BUBBLE_WIDTH_WIDE;
-        case RoomChatBubbleWidthType.Normal:
-            return CHAT_BUBBLE_WIDTH_NORMAL;
-        case RoomChatBubbleWidthType.Thin:
-            return CHAT_BUBBLE_WIDTH_THIN;
-    }
+/** `PooledChatBubble.MAX_HEIGHT` - a non-system bubble never grows taller than this times the chat font size scale; longer text is clipped. */
+export const CHAT_BUBBLE_MAX_TEXT_HEIGHT = 108;
 
-    return CHAT_BUBBLE_WIDTH_NORMAL;
-};
-
-/** `ChatItem.chatBubbleWidthOverride`'s default: the line leaves its width to the viewer's setting. */
-export const NO_CHAT_BUBBLE_WIDTH_OVERRIDE = -1;
-
-/** `PooledChatBubble.recreate`: the width the line is sent with (a wired message's), else the viewer's own setting. */
-export const chatBubbleWidthFor = (override: number, setting: RoomChatBubbleWidthType): number => chatBubbleWidthFromSetting((override !== NO_CHAT_BUBBLE_WIDTH_OVERRIDE) ? override : setting);
+/** `int(108 * freeFlowChat.chatFontSizeScale)`: the height cap `PooledChatBubble.recreate` and `displayedHeight` work with. */
+export const chatBubbleMaxHeight = (fontSizeScale: number): number => Math.trunc(CHAT_BUBBLE_MAX_TEXT_HEIGHT * fontSizeScale);
 
 /** `HabboFreeFlowChat.clampChatFontSizeMode` / `ChatStyleSelector.clampFontSize`: the modes run 0 (S) to 4 (XXL). */
 export const CHAT_FONT_SIZE_MODE_MIN = 0;

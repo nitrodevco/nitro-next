@@ -114,7 +114,7 @@ text naming it passes the face through as `fontFamily` and draws in browser text
   separate un-etched styles (`il_button_white`, `il_frame_title_white`, `il_regular_white`, ...).
 - For anything that is not a `ThemeText` - chat bubbles, a texture you own - use
   `renderFlashTextCanvas` (plain text or `parseFlashTextMarkup` runs) and fall back to
-  `renderBrowserTextCanvas`, the way `chat/ChatBubbleText.ts` does.
+  `renderBrowserTextCanvas`, the way `chat/ChatBubbleCanvas.ts` does.
 
 The words come from two files, loaded in Flash's order by `useLocalizationLoader` and parsed as
 `CoreLocalizationManager.parseLocalizationData` does (`utils/localizationData.ts`: the key ends at

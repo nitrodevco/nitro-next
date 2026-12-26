@@ -9,6 +9,7 @@
     "exports": {
         ".": "./src/index.ts",
         "./chat": "./src/chat/index.ts",
+        "./chat/*": "./src/chat/*.ts",
         "./flash-text": "./src/font/flash-text/index.ts",
         "./utils/*": "./src/utils/*.ts",
         "./template/*": "./src/template/*.ts",

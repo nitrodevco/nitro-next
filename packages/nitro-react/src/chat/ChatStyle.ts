@@ -1,5 +1,5 @@
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
-import { ChatStyleDefinition } from '@nitrodevco/nitro-theme/chat';
+import { CHAT_STYLE_DEFAULT_FONT_FACE, CHAT_STYLE_DEFAULT_FONT_SIZE, CHAT_STYLE_DEFAULT_TEXT_COLOR, ChatStyleDefinition } from '@nitrodevco/nitro-theme/chat';
 import { Point, Rectangle, Texture } from 'pixi.js';
 
 import { destroyOwnedTexture, RetainedCache, toCssHexColor } from '#base/utils';
@@ -84,11 +84,6 @@ export interface ChatStyleTextures {
 const toRectangle = (rect: { x: number; y: number; width: number; height: number }) => new Rectangle(rect.x, rect.y, rect.width, rect.height);
 
 const toPoint = (point: { x: number; y: number } | undefined) => (point ? new Point(point.x, point.y) : undefined);
-
-/** `ChatStyleLibrary.initializeStyleFromAssets`'s defaults for the keys a regpoints file may leave out. */
-const DEFAULT_TEXT_COLOR = 0;
-const DEFAULT_FONT_FACE = 'Volter';
-const DEFAULT_FONT_SIZE = 9;
 
 /**
  * Blits one texture onto a canvas at `(x, y)`, for the compositing `createBackground` does.
@@ -216,7 +211,7 @@ export class ChatStyle implements IChatStyle {
     }
 
     public get textColor(): number {
-        return this._definition.regPoints.textColorRGB ?? DEFAULT_TEXT_COLOR;
+        return this._definition.regPoints.textColorRGB ?? CHAT_STYLE_DEFAULT_TEXT_COLOR;
     }
 
     public get linkColor(): number {
@@ -224,11 +219,11 @@ export class ChatStyle implements IChatStyle {
     }
 
     public get fontFace(): string {
-        return this._definition.regPoints.fontFace ?? DEFAULT_FONT_FACE;
+        return this._definition.regPoints.fontFace ?? CHAT_STYLE_DEFAULT_FONT_FACE;
     }
 
     public get fontSize(): number {
-        return this._definition.regPoints.fontSize ?? DEFAULT_FONT_SIZE;
+        return this._definition.regPoints.fontSize ?? CHAT_STYLE_DEFAULT_FONT_SIZE;
     }
 
     public get usePixelPerfectNineSlice(): boolean {

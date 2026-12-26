@@ -9,10 +9,10 @@ it set none; git history keeps the details.
 
 ## Open
 
-- **Nitro Studio's copies** (the Studio repository's change). Its pet figure builder
-  (`preview/engine/chat.ts`) can use nitro-renderer's `petImageValue`, and its chat copies
-  (`src/lib/chatBubble.ts`, `src/lib/flashText.ts`, `src/preview/engine/chat.ts`) can import
-  `@nitrodevco/nitro-theme/chat`.
+- **Nitro Studio's bubble layout** (S). `layoutBubble` (the Studio's `src/lib/chatBubble.ts`) is a copy
+  of the arithmetic of `computeChatBubbleLayout` (`chat/ChatBubbleContent.ts`), without a notification
+  style's re-centred face or the emblem. The layout reads only sizes of the style's bitmaps, so it can
+  move to nitro-theme's `src/chat` over a plain shape both sides give it.
 - **Not checked live** after their refactors: the group forum (open one and look for React's
   warning about a store write during render), wired forms keeping a saved source type their picker
   does not offer, the chat NUX reminder, NFT outfits and the collectibles windows.
@@ -81,6 +81,11 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   `import type`, as `tools/template-layout.test.mjs` runs it under Node's own TypeScript loading.
 - The chat definitions (`ChatStyleDefinitions`, `ChatConstants`, `ChatMarkup`, `ChatTabLayout`,
   `ChatBubbleText`) are nitro-theme's `src/chat`.
+- Nitro Studio's chat bubble page draws with nitro-theme's chat modules and loads neither Pixi nor the
+  room engine, so it imports them by file (`@nitrodevco/nitro-theme/chat/ChatBubbleCanvas`,
+  `ChatConstants`, `ChatStyleDefinitions`), and those import nothing from `pixi.js`, nitro-api's index
+  or `font/flash-text`'s: one enum from nitro-api's index took the page from 0.7 to 2.2 MB, which no
+  typecheck shows. What needs them has a module beside (`ChatBubbleText`, `ChatBubbleWidthSetting`).
 - `Send` is exported once, from `context/communication/WebSocketContext.ts`.
 - The checks that read only the source - `tools/store-access.mjs`, `tools/dead-code.mjs` and
   `generate-barrels.ts --check` - are committed and run in CI's `conventions` job, so a merged

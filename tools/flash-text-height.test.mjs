@@ -102,9 +102,10 @@ await test('a caller\'s own line height keeps whole lines of that height', () =>
 });
 
 const chatLoad = createLoader();
+const chatConstants = chatLoad(new URL('../packages/nitro-theme/src/chat/ChatConstants.ts', import.meta.url));
 const { computeChatBubbleLayout } = chatLoad(new URL('../packages/nitro-react/src/chat/ChatBubbleContent.ts', import.meta.url), {
     '@nitrodevco/nitro-api': { RoomChatTypeEnum: {} },
-    '@nitrodevco/nitro-theme/chat': {},
+    '@nitrodevco/nitro-theme/chat': chatConstants,
     'pixi.js': { Rectangle },
     '#base/utils': {},
 });

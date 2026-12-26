@@ -10,7 +10,7 @@ import { createLoader } from './load-source.mjs';
 
 const load = createLoader();
 const api = { '@nitrodevco/nitro-api': { RoomChatBubbleWidthType: { Wide: 0, Normal: 1, Thin: 2 } } };
-const { chatBubbleWidthFor } = load(new URL('../packages/nitro-theme/src/chat/ChatConstants.ts', import.meta.url), api);
+const { chatBubbleWidthFor } = load(new URL('../packages/nitro-theme/src/chat/ChatBubbleWidthSetting.ts', import.meta.url), api);
 
 /** A message of these values, read in turn; `bytesAvailable` while some are left. */
 const wrapperOf = (values) => {

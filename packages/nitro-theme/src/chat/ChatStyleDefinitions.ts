@@ -93,6 +93,11 @@ export interface ChatStyleDefinition {
     bitmaps: ChatStyleOptionalBitmap[];
 }
 
+/** `ChatStyleLibrary.initializeStyleFromAssets`'s defaults for the text keys a regpoints file may leave out. */
+export const CHAT_STYLE_DEFAULT_TEXT_COLOR = 0;
+export const CHAT_STYLE_DEFAULT_FONT_FACE = 'Volter';
+export const CHAT_STYLE_DEFAULT_FONT_SIZE = 9;
+
 /** `ChatStyleLibrary.DEFAULT_STYLE` - the style every unknown id falls back to. */
 export const CHAT_STYLE_DEFAULT_ID = 0;
 

@@ -5,7 +5,7 @@
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { IChatLink } from '@nitrodevco/nitro-packets';
-import { applyChatColourToChat, applyChatMarkupToElements, escapeChatMarkup, escapeChatTableTabMarker, hasChatTableTabMarkup } from '@nitrodevco/nitro-theme/chat';
+import { applyChatColourToChat, applyChatMarkupToElements, chatBubbleMaxHeight, escapeChatMarkup, escapeChatTableTabMarker, hasChatTableTabMarkup } from '@nitrodevco/nitro-theme/chat';
 import { Rectangle, Texture } from 'pixi.js';
 
 import { toCssHexColor } from '#base/utils';
@@ -15,12 +15,6 @@ import { chatBubbleTheme, themedChatBubbleLine } from './chatBubbleTheme';
 import { IChatStyle } from './ChatStyle';
 
 export type ChatLocalizer = (key: string, defaultValue?: string, replacements?: Record<string, string>) => string;
-
-/** `PooledChatBubble.MAX_HEIGHT` - a non-system bubble never grows taller than this times the chat font size scale; longer text is clipped. */
-export const CHAT_BUBBLE_MAX_TEXT_HEIGHT = 108;
-
-/** `int(108 * freeFlowChat.chatFontSizeScale)`: the height cap `PooledChatBubble.recreate` and `displayedHeight` work with. */
-export const chatBubbleMaxHeight = (fontSizeScale: number): number => Math.trunc(CHAT_BUBBLE_MAX_TEXT_HEIGHT * fontSizeScale);
 
 /**
  * `PooledChatBubble.createScaledTextFormat`: the style's text size times the chat font size scale,
