@@ -1,10 +1,11 @@
-import {
+import type {
     IAssetVisualAnimation,
     IAssetVisualAnimationLayer,
     IAssetVisualAnimationSequenceFrame,
 } from '@nitrodevco/nitro-api';
 
 import { AnimationFrame } from './AnimationFrame';
+import { AnimationFrameSequenceData } from './AnimationFrameSequenceData';
 import { AnimationLayerData } from './AnimationLayerData';
 import { DirectionalOffsetData } from './DirectionalOffsetData';
 
@@ -92,26 +93,11 @@ export class AnimationData {
 
                 const frame = layerData.addFrameSequence(loopCount, isSequenceRandom);
 
-                if (animationSequence.frames) {
-                    for (const animationFrame of animationSequence.frames) {
-                        if (!animationFrame) {
-                            layerData.dispose();
+                if (!AnimationData.addFrames(frame, animationSequence.frames)) {
+                    layerData.dispose();
 
-                            return false;
-                        }
-
-                        frame.addFrame(
-                            animationFrame.id,
-                            animationFrame.x ?? 0,
-                            animationFrame.y ?? 0,
-                            animationFrame.randomX ?? 0,
-                            animationFrame.randomY ?? 0,
-                            this.readDirectionalOffsets(animationFrame),
-                        );
-                    }
+                    return false;
                 }
-
-                frame.initialize();
             }
         }
 
@@ -126,7 +112,23 @@ export class AnimationData {
         return true;
     }
 
-    private readDirectionalOffsets(frame: IAssetVisualAnimationSequenceFrame): DirectionalOffsetData | undefined {
+    /**
+     * Reads a sequence's frames into it, ready to play; false when one is missing. On its own for
+     * Nitro Studio's animation timeline, which has to show the frames the room will.
+     */
+    public static addFrames(sequence: AnimationFrameSequenceData, frames: IAssetVisualAnimationSequenceFrame[] | undefined): boolean {
+        for (const frame of frames ?? []) {
+            if (!frame) return false;
+
+            sequence.addFrame(frame.id, frame.x ?? 0, frame.y ?? 0, frame.randomX ?? 0, frame.randomY ?? 0, AnimationData.readDirectionalOffsets(frame));
+        }
+
+        sequence.initialize();
+
+        return true;
+    }
+
+    private static readDirectionalOffsets(frame: IAssetVisualAnimationSequenceFrame): DirectionalOffsetData | undefined {
         let directionalOffset: DirectionalOffsetData | undefined = undefined;
 
         if (frame && frame.offsets) {

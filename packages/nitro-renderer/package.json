@@ -10,7 +10,8 @@
         "#renderer/utils": "./src/utils/index.ts"
     },
     "exports": {
-        ".": "./src/index.ts"
+        ".": "./src/index.ts",
+        "./visualization/*": "./src/room/object/visualization/*.ts"
     },
     "scripts": {
         "build": "vite build",

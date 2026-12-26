@@ -36,6 +36,7 @@ export class AnimationFrameData {
         return this._x;
     }
 
+    /** Flash's answers the x too. Only `AnimationFrameSequenceData.addFrame` asks, to tell a frame that repeats the last. */
     public get y(): number {
         return this._x;
     }

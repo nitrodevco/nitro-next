@@ -96,11 +96,8 @@ export class AnimationFrameSequenceData {
     public getFrameIndex(frameCount: number): number {
         if (frameCount < 0 || frameCount >= this.frameCount) return -1;
 
-        if (this._isRandom) {
-            frameCount = Math.round(Math.random() * this._frameIndexes.length);
-
-            if (frameCount === this._frameIndexes.length) frameCount--;
-        }
+        // Flash's `int` cuts the fraction off, so every frame is as likely as the next.
+        if (this._isRandom) frameCount = Math.trunc(Math.random() * this._frameIndexes.length);
 
         return frameCount;
     }
