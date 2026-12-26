@@ -55,7 +55,7 @@ import { DEFAULT_WARDROBE_SLOTS, useAvatarEditorActions, useAvatarEditorStore, W
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useConfigValue, useWindowParams } from '#base/context/system';
 import { useOwnClubLevel, useOwnUserFigure, useOwnUserGender, useUserStore } from '#base/context/user';
-import { AvatarEditorColorData, AvatarEditorPartData, useAvatarEditorData, usePartThumbnailLifetime, useWindowVisibility } from '#base/hooks';
+import { AvatarEditorColorData, AvatarEditorPartData, useAvatarEditorData, useDeferredMount, usePartThumbnailLifetime, useWindowVisibility } from '#base/hooks';
 import { findTemplateChild, TemplateBindings, TemplateItem, TemplateWindow, TemplateWindows, ThemeImage, useTemplate } from '#base/theme';
 import { firstSelectableColorId } from '#base/utils';
 
@@ -201,6 +201,8 @@ export const AvatarEditor = () => {
     const hotLooks = useAvatarEditorStore(x => x.hotLooks);
     const outfitTemplate = useTemplate(`${LIBRARY}/Outfit`);
     const contentTemplate = useTemplate(`${LIBRARY}/AvatarEditorContent`);
+    // Some 600 display objects, which held the room and the pointer up for 100 ms when built in one go.
+    const isContentDrawn = useDeferredMount(!!contentTemplate);
     const zoom = useConfigBoolean('zoom.enabled');
     const { parts, palettes } = useAvatarEditorData(activeSetType);
     const { hide } = useWindowVisibility('avatar_editor');
@@ -595,7 +597,7 @@ export const AvatarEditor = () => {
     };
 
     // The frame is sized from the content's layout, so it waits for it.
-    if (!contentTemplate) return null;
+    if (!contentTemplate || !isContentDrawn) return null;
 
     return (
         <TemplateWindow

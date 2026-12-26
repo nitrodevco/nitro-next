@@ -253,7 +253,9 @@ export class TextureUtils {
         canvas.width = frame.width;
         canvas.height = frame.height;
 
-        const ctx = canvas.getContext('2d');
+        // Kept off the GPU: the first room of a session makes every plane mask here at once, and reading
+        // each one back from a GPU canvas held the page up for 50-120 ms (3 ms from this one, same pixels).
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
         if (!ctx) return texture;
 
