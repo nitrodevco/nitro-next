@@ -55,7 +55,14 @@ const MAX_VISIBLE_TASKS = 4;
 /** `new ProgressBar(.., progressBarContainer.width - 8, ..)`. */
 const PROGRESS_BAR_WIDTH = 102;
 
+/** Both windows while either is shown: their library is loaded only then. */
 export const DailyTasksView = () => {
+    const isOpen = useDailyTasksStore(x => x.shown || x.unclaimedShown);
+
+    return isOpen ? <DailyTasksWindows /> : null;
+};
+
+const DailyTasksWindows = () => {
     const shown = useDailyTasksStore(x => x.shown);
     const unclaimedShown = useDailyTasksStore(x => x.unclaimedShown);
     const tasks = useDailyTasksStore(x => x.tasks);
@@ -80,7 +87,7 @@ export const DailyTasksView = () => {
     const taskTemplate = mainTemplate ? findTemplateChild(mainTemplate.elements, 'task_template') : undefined;
     const rewardTemplate = taskTemplate ? findTemplateChild(taskTemplate.children, 'reward_template') : undefined;
 
-    if (!taskTemplate || !rewardTemplate || (!shown && !unclaimedShown)) return null;
+    if (!taskTemplate || !rewardTemplate) return null;
 
     const currentTasks = tasks.filter(task => !isDailyTaskExpired(task, now));
     const expiredTasks = tasks.filter(task => isDailyTaskExpired(task, now));

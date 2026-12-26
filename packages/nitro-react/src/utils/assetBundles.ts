@@ -33,6 +33,12 @@ const DEFAULT_BUNDLE_URL = '/assets/bundles/%name%.nitro';
  */
 const DEFAULT_PRELOAD = [ 'fonts', 'nitro-layouts', 'habbo-window-manager-com', 'habbo-free-flow-chat-com', 'habbo-avatar-render-lib' ];
 
+/**
+ * The libraries of windows a player is likely to open that nothing on screen at login draws from,
+ * the inventory's first: it is the largest (1.5 MB) and the one opened most.
+ */
+const BACKGROUND_LIBRARIES = [ 'habbo-inventory-com', 'habbo-catalog-com', 'habbo-quest-engine-com', 'habbo-games-com' ];
+
 /** Tells a bundle asset name from a url - the theme's own. */
 export { isAssetName } from '@nitrodevco/nitro-theme';
 
@@ -100,6 +106,16 @@ export const unloadAssetBundle = (name: string): void => {
  * when the config names no url: the client ships none.
  */
 export const loadTemplateBundle = (library: string): Promise<boolean> => loadAssetBundle(library);
+
+/**
+ * Loads `BACKGROUND_LIBRARIES` once the client is up, so the first open of their windows does not wait
+ * for a download. One at a time, to leave the connection to what the player is doing; a window opened
+ * before its library's turn loads it itself, and this joins that load. One that fails is passed over:
+ * its window asks for it again.
+ */
+export const loadBackgroundLibraries = async (): Promise<void> => {
+    for (const library of BACKGROUND_LIBRARIES) await loadTemplateBundle(library);
+};
 
 /**
  * The boot load. A bundle that fails is logged and skipped rather than failing the boot - the

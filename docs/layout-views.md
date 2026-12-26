@@ -26,6 +26,11 @@ beside each binding:
 />
 ```
 
+A view mounted for good (beside `MainView`'s other windows) returns early while its window is closed
+*before* it calls `useTemplate`: the hook loads the template's library, so a closed window that
+calls it downloads its art at login. Put the open window in a component of its own
+(`GamesMainView` and its `GamesWindow`).
+
 What Flash builds in code (a table, a previewer, a rotating image) is drawn by the port's own
 components inside the layout's containers. To write a view, read the layout XML under
 `scripts/habbo-js-resources/<component>/` and the AS3 controller in `scripts/habbo-as3` that

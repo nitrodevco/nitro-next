@@ -30,6 +30,7 @@ import { UserProfileComponent } from './components/user-profile';
 import { registerHandlers } from './handlers';
 import { useRegisterHandlers } from './hooks';
 import { Box, ModalLayer, TooltipLayer, WindowLayer } from './theme';
+import { loadBackgroundLibraries } from './utils';
 import { PaidNameChangeView } from './views/avatar-editor/PaidNameChangeView';
 import { BadgeLeaderboardView } from './views/badge-leaderboard/BadgeLeaderboardView';
 import { CampaignCalendarView } from './views/campaign/CampaignCalendarView';
@@ -72,6 +73,9 @@ import { ToolbarTransitionsView } from './views/toolbar/ToolbarTransitionsView';
 import { ToolbarView } from './views/toolbar/ToolbarView';
 import { VipQuestsPromoView } from './views/toolbar/VipQuestsPromoView';
 
+/** How long after the client comes up the closed windows' libraries start loading: login's own downloads go first. */
+const BACKGROUND_LOAD_DELAY_MS = 3000;
+
 /**
  * The client once `NitroView` shows it: the room and hotel view under the window layer, which holds
  * every window, the toolbar, the purse and the notifications, with the modal and tooltip layers on
@@ -102,6 +106,12 @@ export const MainView = () => {
         trackEventLog(send, 'Login', 'socket', 'client.auth_ok');
         send(new GetFurnitureAliasesComposer({}));
         setReady();
+    }, []);
+
+    useEffect(() => {
+        const timer = setTimeout(() => void loadBackgroundLibraries(), BACKGROUND_LOAD_DELAY_MS);
+
+        return () => clearTimeout(timer);
     }, []);
 
     return (

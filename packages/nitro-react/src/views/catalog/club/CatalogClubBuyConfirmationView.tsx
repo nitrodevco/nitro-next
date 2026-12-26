@@ -13,7 +13,7 @@
 import { useState } from 'react';
 
 import { cancelClubBuy, confirmClubBuy } from '#base/commands';
-import { useCatalogStore, useCatalogStoreApi } from '#base/context/catalog';
+import { ClubBuyConfirmation, useCatalogStore, useCatalogStoreApi } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useConfigData, useTranslation } from '#base/context/system';
 import { getPurseHasClubLeft, useOwnClubSubscription } from '#base/context/user';
@@ -23,8 +23,14 @@ import { getClubOfferPrices } from '#base/utils';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../page/catalogTemplates';
 import { priceDisplayBindings } from '../page/widgets/catalogPrice';
 
+/** One dialog per confirmation, as `ClubBuyController` makes it: the catalogue's library is loaded, and the disclaimer unchecked, as it opens. */
 export const CatalogClubBuyConfirmationView = () => {
     const confirmation = useCatalogStore(x => x.clubBuyConfirmation);
+
+    return confirmation ? <ClubBuyConfirmationDialog confirmation={confirmation} /> : null;
+};
+
+const ClubBuyConfirmationDialog = ({ confirmation }: { confirmation: ClubBuyConfirmation }) => {
     const clubSubscription = useOwnClubSubscription();
     const hasDisclaimer = useConfigBoolean('disclaimer.credit_spending.enabled');
     const config = useConfigData();
@@ -33,8 +39,6 @@ export const CatalogClubBuyConfirmationView = () => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const [ disclaimer, setDisclaimer ] = useState({ offerId: -1, accepted: false });
-
-    if (!confirmation) return null;
 
     const { offer } = confirmation;
     const accepted = (disclaimer.offerId === offer.offerId) && disclaimer.accepted;

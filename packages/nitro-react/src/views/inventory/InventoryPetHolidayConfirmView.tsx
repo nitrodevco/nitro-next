@@ -41,9 +41,8 @@ const arrange = ({ find, root }: TemplateWindows) => {
  */
 export const InventoryPetHolidayConfirmView = () => {
     const confirm = useInventoryStore(x => x.petHolidayConfirm);
-    const template = useTemplate(INVENTORY_PET_HOLIDAY_CONFIRM_TEMPLATE);
 
-    if (!confirm || !template) return null;
+    if (!confirm) return null;
 
     return (
         <HolidayConfirmDialog
@@ -55,8 +54,12 @@ export const InventoryPetHolidayConfirmView = () => {
 
 const HolidayConfirmDialog = ({ caption, message }: { caption: string; message: string }) => {
     const { send } = useWebSocketContext();
+    // Asked for here, not in the view above, which is mounted for good: the library is the inventory's, 1.5 MB.
+    const template = useTemplate(INVENTORY_PET_HOLIDAY_CONFIRM_TEMPLATE);
     const onCancel = closeInventoryPetHolidayConfirm;
     const frame = useTemplateFrame({ id: 'pet_holiday_confirm', modal: true, rememberPosition: false, onClose: onCancel });
+
+    if (!template) return null;
 
     return (
         <ModalDialog>

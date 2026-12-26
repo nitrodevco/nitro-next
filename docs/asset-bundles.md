@@ -31,7 +31,9 @@ cascade and the icon set's rects (`themeRegistry.ts`) - read by `preloadThemeAss
 layout finds in the window manager's library is only in `habbo-window-manager-com`'s bundle, which
 `useTemplate` loads with any library's and the preload fetches at boot. Any other library's bundle
 loads the first time one of its bitmaps is asked for (`lazyBundleForAsset`: a Flash asset name has
-no `-`, so the library is the name up to its last one).
+no `-`, so the library is the name up to its last one). A few seconds after login the inventory's,
+catalogue's, quests' and games' are loaded in the background (`loadBackgroundLibraries`), one at a
+time, so their windows are not waiting for a download when first opened.
 
 The chat styles are a library's bundle too, as the Habbo client reads them from its
 `habbo-free-flow-chat-com` library: `bundled/templates/habbo-free-flow-chat-com.nitro`, loaded as

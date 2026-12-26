@@ -76,8 +76,14 @@ const useAnimationFrame = (frames: number, length: number, key: string) => {
 /** `checkBlockStatus`'s caption: minutes and two-digit seconds. */
 const blockCaption = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(seconds % 60)}`;
 
+/** The window from `createWindow` to `disposeViews`: its library is loaded and its animations run only while it is open. */
 export const GamesMainView = () => {
     const open = useGameCenterStore(x => x.open);
+
+    return open ? <GamesWindow /> : null;
+};
+
+const GamesWindow = () => {
     const visible = useGameCenterStore(x => x.visible);
     const quickPlayVisible = useGameCenterStore(x => x.quickPlayVisible);
     const instructions = useGameCenterStore(x => x.instructions);
@@ -98,7 +104,7 @@ export const GamesMainView = () => {
     const instructionFrame = useAnimationFrame(page.frames, GAME_INSTRUCTION_FRAME_LENGTH, `${instructionPage}/${instructions}`);
     const loadFrame = useAnimationFrame(LOAD_FRAMES, LOAD_FRAME_LENGTH, String(lobby?.maxNumberOfPlayers));
 
-    if (!open || !visible) return null;
+    if (!visible) return null;
 
     // `checkGameAmountStatus`: whether the block is drawn on the button at all.
     const checksBlock = hasUnlimitedGames || (freeGamesLeft !== 0);
