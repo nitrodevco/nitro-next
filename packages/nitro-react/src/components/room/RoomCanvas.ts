@@ -23,6 +23,7 @@ import { ClientToStage, DOUBLE_CLICK_MS, useLatest } from '#base/theme';
 import { getFlashWheelDelta, getNextZoomScale, getTimer, isOtherZoomScale } from '#base/utils';
 
 import { roomCanvasPointerType } from './roomCanvasPointerType';
+import { roomPointerPoint } from './roomPointerPoint';
 import { touchPlacementDrop } from './touchPlacementDrop';
 
 type MouseData = {
@@ -385,9 +386,11 @@ export const RoomCanvas = () => {
             if (type === MouseEventType.MOUSE_MOVE) didMouseMove = true;
             else isMouseDown = false;
 
-            handleRoomDragging(event.global.x, event.global.y, type, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey);
+            const { x, y } = roomPointerPoint(event.global);
 
-            mouseDataRef.current.mouseXY = { x: event.global.x, y: event.global.y };
+            handleRoomDragging(x, y, type, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey);
+
+            mouseDataRef.current.mouseXY = { x, y };
         };
 
         // Over the room, its own `pointermove` already moved it.
@@ -409,8 +412,10 @@ export const RoomCanvas = () => {
         const handlePointerLeave = (event: FederatedPointerEvent) => {
             if (!event.isPrimary || !avatarTurn.tracker) return;
 
+            const { x, y } = roomPointerPoint(event.global);
+
             cancelAvatarTurn(avatarTurn);
-            dispatchMouseEvent(event.global.x, event.global.y, MouseEventType.MOUSE_UP, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey, isMouseDown);
+            dispatchMouseEvent(x, y, MouseEventType.MOUSE_UP, event.altKey, event.ctrlKey || event.metaKey, event.shiftKey, isMouseDown);
         };
 
         /*
@@ -449,7 +454,7 @@ export const RoomCanvas = () => {
             if (!isOtherZoomScale(current, next)) return;
 
             // The room's canvas sits at the stage's origin: the pointer's stage point is its canvas point.
-            animateRoomCanvasScale(next, { x: Math.trunc(event.global.x), y: Math.trunc(event.global.y) });
+            animateRoomCanvasScale(next, roomPointerPoint(event.global));
 
             lastZoomScrollMillis = now;
         };
@@ -463,8 +468,10 @@ export const RoomCanvas = () => {
 
             isMouseDown = false;
 
+            const { x, y } = roomPointerPoint({ x: ClientToStage(event.clientX), y: ClientToStage(event.clientY) });
+
             cancelAvatarTurn(avatarTurn);
-            handleRoomDragging(ClientToStage(event.clientX), ClientToStage(event.clientY), MouseEventType.MOUSE_UP, false, false, false);
+            handleRoomDragging(x, y, MouseEventType.MOUSE_UP, false, false, false);
         };
 
         /*
@@ -494,8 +501,7 @@ export const RoomCanvas = () => {
 
         /** `isTouchPlacing`: the press puts the ghost under the finger, a drag moves it, lifting drops it. */
         const handleTouchPlacing = (event: FederatedPointerEvent) => {
-            const x = event.global.x;
-            const y = event.global.y;
+            const { x, y } = roomPointerPoint(event.global);
 
             switch (event.type) {
                 case 'pointerdown':
@@ -567,16 +573,17 @@ export const RoomCanvas = () => {
                     return;
             }
 
+            const { x, y } = roomPointerPoint(event.global);
             const ctrlKey = event.ctrlKey || event.metaKey;
 
             // `canvasMouseHandler` and `unk_5d91aa`: what the drag to turn and the furni area menu take before the room.
             switch (eventType) {
                 case MouseEventType.MOUSE_DOWN:
                     // Flash's `WME_DOWN` is the main button's; another button's press turns nothing.
-                    if (event.button === 0) pressAvatarTurn(avatarTurn, event.global.x, event.global.y, event.altKey, ctrlKey, event.shiftKey);
+                    if (event.button === 0) pressAvatarTurn(avatarTurn, x, y, event.altKey, ctrlKey, event.shiftKey);
                     break;
                 case MouseEventType.MOUSE_MOVE:
-                    if (moveAvatarTurn(avatarTurn, event.global.x, event.global.y, isMouseDown)) return;
+                    if (moveAvatarTurn(avatarTurn, x, y, isMouseDown)) return;
                     break;
                 case MouseEventType.MOUSE_UP:
                     releaseAvatarTurn(sendRef.current, avatarTurn);
@@ -591,13 +598,13 @@ export const RoomCanvas = () => {
                 case MouseEventType.RIGHT_CLICK:
                     // Build 116 hands the room no right click. One that opens no menu goes on as before,
                     // for the client modules a right click on the room's empty space is offered to.
-                    if (openFurniAreaMenu(event.global.x, event.global.y)) return;
+                    if (openFurniAreaMenu(x, y)) return;
                     break;
             }
 
             dispatchMouseEvent(
-                event.global.x,
-                event.global.y,
+                x,
+                y,
                 eventType,
                 event.altKey,
                 ctrlKey,

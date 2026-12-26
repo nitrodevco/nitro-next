@@ -7,6 +7,7 @@ export * from './roomColorLayer';
 export * from './RoomContainer';
 export * from './RoomEventHandler';
 export * from './roomLightColor';
+export * from './roomPointerPoint';
 export * from './RoomPreviewer';
 export * from './roomViewColor';
 export * from './RoomWrapper';

@@ -260,6 +260,7 @@ await test('the installed room ticker and resize listener use the latest camera 
         '#base/hooks': { useRoomCamera: () => ({ updateRoomCamera: callback }), useRotateActiveObjectPreview: () => ({ rotateActiveObjectPreview() {} }) },
         './touchPlacementDrop': { touchPlacementDrop: { objectId: -1, category: -1 } },
         './roomCanvasPointerType': { roomCanvasPointerType: event => event.type },
+        './roomPointerPoint': { roomPointerPoint: point => point },
         'pixi.js': { Point: class {} },
         '#base/cinematic/cinematicSession': { attachCinematicCamera: () => ({ resize() {}, detach() {} }) },
         '#base/client-modules/createClientModuleApi': { clientModuleRoomPointer: { has: () => false, offer: () => false } },
