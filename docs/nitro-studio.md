@@ -15,10 +15,24 @@ locally; a missing local installation does not mean the tool is obsolete.
 
 ## Application structure
 
-The server is Hono; the client is React DOM, Vite and Tailwind. Accounts, workspaces, file
-metadata and history live in Postgres, file contents in a content-addressed blob store. Its
-`converter/` originated from the nitro-tools converter. The README owns setup, scripts, access and
-the page map.
+The server (`NitroStudio.Server/`) is ASP.NET Core on .NET 11; the client is React DOM, Vite and
+Tailwind, served by the same server once built. Accounts, workspaces, file metadata and history live
+in Postgres, file contents in a content-addressed blob store on disk. What it has in common with the
+hotel is turbo-cloud's own code, a git submodule (`turbo-cloud/`): the converter and bundler
+(`Turbo.Assets`), Habbo's downloads and what is built from its client (`Turbo.Habbo`). Change those
+there. The README owns setup, scripts, access and the page map; `HOSTING.md` running it for others.
+
+What its pages have in common with the client is this repository's packages, so both draw and work
+things out the same way:
+
+- the room previews run `nitro-renderer`, whole, in a frame of their own; the UI theme and template
+  pages draw with `nitro-theme`, whole;
+- every other page loads neither Pixi nor the engine. They take single modules: `nitro-api`'s enums
+  and settings by file (`#api/...`), chat bubbles, Flash text and template reading from `nitro-theme`
+  (`/chat/*`, `/flash-text/*`, `/template/*`), and an animation's frames and a particle effect's emitter
+  from `nitro-renderer` (`/visualization/*`). Such a module may import only others like it; the
+  Studio's `vite.config.ts` puts them in small chunks of their own, so add one it starts to use there;
+- types come from the packages, never a copy (`import type` costs a page nothing).
 
 A workspace is laid out as the asset host serves it (`gamedata/`, `bundled/<kind>/`, `images/...`;
 the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). The Studio's pages
@@ -49,9 +63,10 @@ read it at `/cdn/<workspace>/...`; a download is a copy of it for the hotel to s
   by keeping one's own or taking Habbo's. My changes > History lists everything the account did,
   to compare and revert; revert there rather than replacing files wholesale.
 - The drift checks read a workspace's `gamedata/` from disk: point `STUDIO_GAMEDATA` at a local
-  copy (a downloaded workspace, unpacked). Without it they fall back to the older local-workspace
-  folder (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
-  which the hosted Studio keeps only caches in, so the gamedata checks report it missing.
+  copy (a downloaded workspace, unpacked). The Studio itself keeps workspaces in its database and blob
+  store, not as folders. Without `STUDIO_GAMEDATA` the checks look where it kept one before it had
+  accounts (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
+  and report the gamedata missing when that is gone.
 
 ## Integration contracts
 

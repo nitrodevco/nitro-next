@@ -235,6 +235,7 @@ export * from './room/enum/FurniturePickupMode';
 export * from './room/enum/FurnitureUsagePolicyEnum';
 export * from './room/enum/PostureTypeEnum';
 export * from './room/enum/RoomControllerLevelEnum';
+export * from './room/enum/RoomDimmerSettings';
 export * from './room/enum/RoomGeometryScaleType';
 export * from './room/enum/RoomObjectPlacementSource';
 export * from './room/enum/RoomThicknessType';

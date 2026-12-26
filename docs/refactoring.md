@@ -93,6 +93,9 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   renderer), and those import nothing from `pixi.js`, nitro-api's index
   or `font/flash-text`'s: one enum from nitro-api's index took the page from 0.7 to 2.2 MB, which no
   typecheck shows. What needs them has a module beside (`ChatBubbleText`, `ChatBubbleWidthSetting`).
+- Nitro Studio's animation timeline and particle gallery run nitro-renderer's `AnimationData` with its
+  frame and sequence classes, and `FurnitureParticleSystemEmitter`, on the same terms
+  (`@nitrodevco/nitro-renderer/visualization/...`): those import types, each other and `Vector3d` by file.
 - `Send` is exported once, from `context/communication/WebSocketContext.ts`.
 - The checks that read only the source - `tools/store-access.mjs`, `tools/dead-code.mjs` and
   `generate-barrels.ts --check` - are committed and run in CI's `conventions` job, so a merged

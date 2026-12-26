@@ -1,3 +1,4 @@
+import { RoomDimmerSettings } from '@nitrodevco/nitro-api';
 import { IRoomDimmerPreset } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
 
@@ -5,13 +6,6 @@ import { useTranslation } from '#base/context/system';
 import { LayoutImage, TemplateItem, TemplateWindow, useTemplate } from '#base/theme';
 import { formatHexColorText, HEX_COLOR_TEXT_MAX_CHARS, parseHexColorText } from '#base/utils';
 import { useFurnitureSlider } from '#base/views/room-widgets/furniture/useFurnitureSlider';
-
-/** The seven moods the dimmer offers, as `DimmerFurniWidget.AVAILABLE_COLORS` lists them. */
-const DIMMER_COLORS: number[] = [ 0x74F5F5, 0x0053F7, 0xE759DE, 0xEA4532, 0xF2F851, 0x82F349, 0x000000 ];
-
-/** `DimmerFurniWidget.minLights` (76 for both effects) and `DimmerViewAlphaSlider`'s default max. */
-const MIN_BRIGHTNESS = 76;
-const MAX_BRIGHTNESS = 255;
 
 /** `populateColourGrid` sizes each cell to `dimmer_color_frame`. */
 const COLOR_CELL_WIDTH = 27;
@@ -105,10 +99,10 @@ export const FurnitureDimmerView = ({
 
         if (typed !== undefined) onChangeColor(typed);
     };
-    const slider = useFurnitureSlider({ container: 'brightness_container', value: brightness, min: MIN_BRIGHTNESS, max: MAX_BRIGHTNESS, reportOnEveryEvent: false, onChange: onChangeBrightness });
+    const slider = useFurnitureSlider({ container: 'brightness_container', value: brightness, min: RoomDimmerSettings.MIN_BRIGHTNESS, max: RoomDimmerSettings.MAX_BRIGHTNESS, reportOnEveryEvent: false, onChange: onChangeBrightness });
 
     const cells: TemplateItem[] = cell
-        ? DIMMER_COLORS.map(swatch => ({
+        ? RoomDimmerSettings.COLORS.map(swatch => ({
                 key: String(swatch),
                 from: cell,
                 bindings: {

@@ -6,6 +6,7 @@ export * from './FurniturePickupMode';
 export * from './FurnitureUsagePolicyEnum';
 export * from './PostureTypeEnum';
 export * from './RoomControllerLevelEnum';
+export * from './RoomDimmerSettings';
 export * from './RoomGeometryScaleType';
 export * from './RoomObjectPlacementSource';
 export * from './RoomThicknessType';
