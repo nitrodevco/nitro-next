@@ -399,6 +399,7 @@ export * from './room/object/visualization/variablefx/VariableFxVisualizationCon
 export * from './room/object/visualization/variablefx/VariableFxVisualizationRoomData';
 export * from './room/object/visualization/variablefx/VariableFxVisualizer';
 export * from './room/PetColorResult';
+export * from './room/renderPetFigureTexture';
 export * from './room/Room';
 export * from './room/RoomContentLoader';
 export * from './room/RoomEngine';

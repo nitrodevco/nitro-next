@@ -2,8 +2,9 @@
  * The speaker's head and chest colour for a chat bubble, rendered once per figure and cached for
  * every bubble; a figure still downloading re-renders its bubbles when it lands.
  */
-import { AvatarFigurePartType, AvatarGenderType, AvatarScaleType, AvatarSetType } from '@nitrodevco/nitro-api';
-import { GetAssetManager, GetAvatarRenderManager, TexturePool } from '@nitrodevco/nitro-renderer';
+import { AvatarGenderType } from '@nitrodevco/nitro-api';
+import { GetAssetManager, TexturePool } from '@nitrodevco/nitro-renderer';
+import { renderChatHead } from '@nitrodevco/nitro-theme/chat';
 import { RenderTexture, Texture } from 'pixi.js';
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 
@@ -15,8 +16,6 @@ export interface ChatAvatarHead {
     chestColor: number | undefined;
 }
 
-/** Flash rendered the "small" head as the large head at half size when zoom was enabled - which it always is here (64px room scale). */
-const HEAD_SCALE = 0.5;
 const EMPTY: ChatAvatarHead = { texture: undefined, chestColor: undefined };
 
 /** Bounds GPU memory in a busy hotel - the oldest untouched figure's head is dropped past this many. */
@@ -53,7 +52,7 @@ const evictAvatarHead = (figure: string) => {
     notify(figure);
 };
 
-/** `ChatBubbleFactory._Str_7081`: the head at chat size plus the chest colour, cached per figure across every bubble. */
+/** The head at chat size plus the chest colour (`renderChatHead`), cached per figure across every bubble. */
 const renderAvatarHead = (figure: string, gender: AvatarGenderType): ChatAvatarHead => {
     const cached = cache.get(figure);
 
@@ -63,34 +62,18 @@ const renderAvatarHead = (figure: string, gender: AvatarGenderType): ChatAvatarH
 
     if (placeholder) return placeholder;
 
-    const avatarImage = GetAvatarRenderManager().createAvatarImage(
-        figure,
-        AvatarScaleType.Large,
-        gender,
-        { resetFigure: () => evictAvatarHead(figure) },
-        { resetEffect: () => evictAvatarHead(figure) },
-    );
+    const head = renderChatHead(figure, gender, () => evictAvatarHead(figure));
 
-    if (!avatarImage) return EMPTY;
+    if (!head) return EMPTY;
 
-    const entry: ChatAvatarHead = {
-        texture: avatarImage.getCroppedImage(AvatarSetType.Head, false, HEAD_SCALE),
-        chestColor: avatarImage.getPartColor(AvatarFigurePartType.Chest)?.rgb,
-    };
-    const isPlaceholder = avatarImage.isPlaceholder();
+    const entry: ChatAvatarHead = { texture: head.texture, chestColor: head.chestColor };
 
-    avatarImage.dispose();
+    // The figure's libraries are still downloading: once they land it is evicted, and every bubble
+    // showing this figure re-renders with the real head.
+    if (head.placeholder) {
+        placeholders.set(figure, entry);
 
-    // A placeholder means the figure's libraries are still downloading - `resetFigure` fires
-    // when they land and every bubble showing this figure re-renders with the real head.
-    if (isPlaceholder) {
-        if (entry.texture) TexturePool.releaseTexture(entry.texture as RenderTexture);
-
-        const waiting: ChatAvatarHead = { texture: undefined, chestColor: entry.chestColor };
-
-        placeholders.set(figure, waiting);
-
-        return waiting;
+        return entry;
     }
 
     if (entry.texture) GetAssetManager().setTexture(headKey(figure), entry.texture);

@@ -47,3 +47,10 @@ export const clampChatFontSizeMode = (mode: number): number => {
 
 /** `HabboFreeFlowChat.chatFontSizeScale` - what a bubble's font size and height cap are multiplied by. */
 export const chatFontSizeScale = (mode: number): number => CHAT_FONT_SIZE_SCALES[mode] ?? 1;
+
+/** The room a one-line bubble has for a face: its height, and twice the 13px its face is centred on (`faceXY`), as Habbo's own styles have it. */
+const CHAT_FACE_MAX_WIDTH = 26;
+const CHAT_FACE_MAX_HEIGHT = 24;
+
+/** How much a pet's face of this size is reduced to fit a bubble whole; 1 for one that fits as it is, never enlarged. */
+export const chatPetFaceScale = (width: number, height: number): number => Math.min(1, CHAT_FACE_MAX_WIDTH / width, CHAT_FACE_MAX_HEIGHT / height);

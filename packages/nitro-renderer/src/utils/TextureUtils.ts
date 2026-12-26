@@ -1,6 +1,7 @@
-import { BindGroup, Container, ExtractImageOptions, ExtractOptions, GenerateTextureOptions, ImageSource, Matrix, pruneTextureBatchBindGroups, RendererType, RenderGroup, RenderTexture, Sprite, Texture, TextureSource } from 'pixi.js';
+import { BindGroup, Container, ExtractImageOptions, ExtractOptions, GenerateTextureOptions, ImageSource, Matrix, pruneTextureBatchBindGroups, Rectangle, RendererType, RenderGroup, RenderTexture, Sprite, Texture, TextureSource } from 'pixi.js';
 
 import { averageColor } from './averageColor';
+import { drawnBounds } from './drawnBounds';
 import { GetRenderer } from './GetRenderer';
 import { TexturePool } from './TexturePool';
 
@@ -282,10 +283,13 @@ export class TextureUtils {
      * RGBA (alpha gets sharpened too, fringing the edges) and its texel size drifts with the
      * render target's resolution. The result is a pooled render texture the caller owns
      * (`TexturePool.releaseTexture` when done).
+     *
+     * `region` copies that part of `source` alone (`getDrawnBounds`: without its empty edges), at a
+     * `scale` of 1 as it is.
      */
-    public static createReducedTexture(source: Texture, scale: number): RenderTexture | undefined {
-        const width = Math.max(1, Math.ceil(source.width * scale));
-        const height = Math.max(1, Math.ceil(source.height * scale));
+    public static createReducedTexture(source: Texture, scale: number, region: Rectangle = new Rectangle(0, 0, source.width, source.height)): RenderTexture | undefined {
+        const width = Math.max(1, Math.ceil(region.width * scale));
+        const height = Math.max(1, Math.ceil(region.height * scale));
         const sourceCanvas = this.generateCanvas(source) as HTMLCanvasElement;
         const canvas = document.createElement('canvas');
 
@@ -298,11 +302,10 @@ export class TextureUtils {
 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(sourceCanvas, 0, 0, width, height);
+        ctx.drawImage(sourceCanvas, region.x, region.y, region.width, region.height, 0, 0, width, height);
 
-        const image = ctx.getImageData(0, 0, width, height);
-
-        ctx.putImageData(this.sharpen(image), 0, 0);
+        // At its own size nothing was averaged, so there is nothing to sharpen.
+        if (scale !== 1) ctx.putImageData(this.sharpen(ctx.getImageData(0, 0, width, height)), 0, 0);
 
         const texture = TexturePool.createRenderTexture(width, height);
 
@@ -324,6 +327,13 @@ export class TextureUtils {
         uploadTexture.destroy(true);
 
         return texture;
+    }
+
+    /** The part of a texture anything is drawn on (`drawnBounds`), in its own pixels; empty for a texture with nothing on it. */
+    public static getDrawnBounds(texture: Texture): Rectangle {
+        const { pixels, width, height } = this.getPixels(texture);
+
+        return drawnBounds(pixels, width, height);
     }
 
     /** The Flash `AvatarImage` sharpen: 3x3 kernel, divisor 1, alpha preserved, edges clamped. */

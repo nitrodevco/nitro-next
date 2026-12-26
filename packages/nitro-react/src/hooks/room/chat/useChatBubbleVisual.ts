@@ -7,7 +7,6 @@
  * change's bubble, and the port's own preview tools), which gives a forced figure its colour.
  */
 import { AvatarGenderType, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
-import { PetFigureData } from '@nitrodevco/nitro-renderer';
 import { chatFontSizeScale, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
 import { Rectangle, Texture } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -28,9 +27,6 @@ const EMPTY_LINKS: never[] = [];
 
 const SPEECH_VISIBILITY_INDICATOR = LayoutImage('habbo-free-flow-chat-com/speech_visibility_indicator.png');
 const SPEECH_VISIBILITY_SHINE = LayoutImage('habbo-free-flow-chat-com/speech_visibility_indicator_shine.png');
-
-/** `ChatBubbleFactory.getPetImage` draws every pet's head alone except this type's (the cow). */
-const FULL_BODY_CHAT_PET_TYPE = 35;
 
 export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { preview = false }: { preview?: boolean } = {}) => {
     const t = useTranslation();
@@ -53,9 +49,7 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
     const petPosture = isPet ? (room?.getRoomObject(data.objectId, RoomObjectCategoryEnum.Unit)?.model.getValue<string>(RoomObjectVariableEnum.FigurePosture) ?? undefined) : undefined;
 
     const head = useChatAvatarHead(figure, userData?.gender ?? AvatarGenderType.Male);
-    const petFigure = isPet ? userData?.figure : undefined;
-    const petHeadOnly = !!petFigure && (new PetFigureData(petFigure).typeId !== FULL_BODY_CHAT_PET_TYPE);
-    const pet = useChatPetFace(petFigure, petPosture, { headOnly: petHeadOnly });
+    const pet = useChatPetFace(isPet ? userData?.figure : undefined, petPosture);
     // `ChatBubbleFactory.getNewChatBubble`: the style's icon, else a forced figure's head, a user's head or a pet's face - bots get none.
     const isForced = !!(data.forcedFigure || data.forcedUserName);
     const faceTexture = style?.iconTexture ?? ((isForced || (userData?.userType === RoomObjectUserType.User)) ? head.texture : (isPet ? pet.texture : undefined));

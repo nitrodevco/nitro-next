@@ -77,7 +77,11 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   `import type`, as `tools/template-layout.test.mjs` runs it under Node's own TypeScript loading.
 - The chat definitions (`ChatStyleDefinitions`, `ChatConstants`, `ChatMarkup`, `ChatTabLayout`,
   `ChatBubbleText`) and a bubble's layout (`ChatBubbleLayout`: `computeChatBubbleLayout`, and the
-  `ChatStyleParts` that nitro-react's `ChatStyle` extends) are nitro-theme's `src/chat`.
+  `ChatStyleParts` that nitro-react's `ChatStyle` extends) are nitro-theme's `src/chat`. So is a
+  speaker's face (`ChatHead`: `renderChatHead`, and `renderChatPetFace` for a pet's, cut to what is drawn
+  and reduced only where a bubble has no room for it); any other picture of a pet is nitro-renderer's
+  `renderPetFigureTexture`. Who keeps a render, and for how long, stays with the caller. A pet still
+  downloading answers a placeholder: pass a `listener`.
 - A window layout is read in one place, nitro-theme's `template/layoutToTemplate.ts`, for the client and
   Nitro Studio's template editor: the editor keeps the XML tree (`LayoutXmlNode`) and draws it through
   `layoutNodeToTemplate`, so it shows what the client builds. The content areas of its frames and bubbles
@@ -85,7 +89,8 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   nothing at run time.
 - Nitro Studio's chat bubble page draws with nitro-theme's chat modules and loads neither Pixi nor the
   room engine, so it imports them by file (`@nitrodevco/nitro-theme/chat/ChatBubbleCanvas`,
-  `ChatBubbleLayout`, `ChatConstants`, `ChatStyleDefinitions`), and those import nothing from `pixi.js`, nitro-api's index
+  `ChatBubbleLayout`, `ChatConstants`, `ChatStyleDefinitions`; never `ChatHead` or the `chat` index, which need the
+  renderer), and those import nothing from `pixi.js`, nitro-api's index
   or `font/flash-text`'s: one enum from nitro-api's index took the page from 0.7 to 2.2 MB, which no
   typecheck shows. What needs them has a module beside (`ChatBubbleText`, `ChatBubbleWidthSetting`).
 - `Send` is exported once, from `context/communication/WebSocketContext.ts`.

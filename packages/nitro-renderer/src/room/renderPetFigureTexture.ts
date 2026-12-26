@@ -1,6 +1,10 @@
 import { IGetImageListener, RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
-import { GetRoomContentLoader, GetRoomEngine, PetFigureData, petImageValue } from '@nitrodevco/nitro-renderer';
 import { Texture } from 'pixi.js';
+
+import { PetFigureData } from '../session/pet/PetFigureData';
+import { GetRoomContentLoader } from './GetRoomContentLoader';
+import { GetRoomEngine } from './GetRoomEngine';
+import { petImageValue } from './utils/petImageValue';
 
 export interface PetFigureRender {
     /** The direction in degrees. */

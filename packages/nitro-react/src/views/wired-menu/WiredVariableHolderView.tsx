@@ -15,7 +15,7 @@
  *
  * The reference server (turbo-cloud) does not implement these packets.
  */
-import { AvatarGenderType } from '@nitrodevco/nitro-api';
+import { AvatarGenderType, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import type { IWiredUserPermanentVariablesList, IWiredVariable } from '@nitrodevco/nitro-packets';
 import { isWiredVariablePersisted } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';
@@ -44,7 +44,7 @@ const LOADING_FRAMES = [ 23, 24, 25, 26 ];
 const LOADING_FRAME_MS = 160;
 
 const PetHolderPreview = ({ figure }: { figure: string }) => {
-    const { texture } = useChatPetFace(figure, undefined, { direction: 2 });
+    const { texture } = useChatPetFace(figure, undefined, { scale: RoomGeometryScaleType.ZoomedIn, direction: 2 });
 
     if (!texture) return null;
 

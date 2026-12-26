@@ -272,6 +272,7 @@ export * from './object/visualization/RoomObjectSpriteVisualization';
 export * from './object/visualization/stacked';
 export * from './object/visualization/variablefx';
 export * from './PetColorResult';
+export * from './renderPetFigureTexture';
 export * from './Room';
 export * from './RoomContentLoader';
 export * from './RoomEngine';

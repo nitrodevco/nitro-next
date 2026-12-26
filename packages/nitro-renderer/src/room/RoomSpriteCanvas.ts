@@ -107,32 +107,6 @@ const argbClearColor = (color: number): [ number, number, number, number ] => [
     ((color >>> 24) & 0xFF) / 255,
 ];
 
-/**
- * `BitmapData.getColorBoundsRect(0xFF000000, 0, false)` (build 147's `unk_983da4`): the smallest
- * rectangle holding every pixel that is not fully transparent - empty when there is none.
- */
-const getDrawnBounds = (texture: Texture): Rectangle => {
-    const { pixels, width, height } = TextureUtils.getPixels(texture);
-
-    let left = width;
-    let top = height;
-    let right = -1;
-    let bottom = -1;
-
-    for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-            if (!pixels[(((y * width) + x) * 4) + 3]) continue;
-
-            if (x < left) left = x;
-            if (x > right) right = x;
-            if (y < top) top = y;
-            if (y > bottom) bottom = y;
-        }
-    }
-
-    return (right < 0) ? new Rectangle() : new Rectangle(left, top, (right - left) + 1, (bottom - top) + 1);
-};
-
 /** A display sprite whose filters (and blend) `drawScreenShot` changed, to be put back from its object sprite. */
 type ScreenShotSprite = {
     sprite: ExtendedSprite;
@@ -1836,7 +1810,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
             if (!crop) return texture;
 
-            const drawnBounds = getDrawnBounds(texture);
+            const drawnBounds = TextureUtils.getDrawnBounds(texture);
 
             if (!backgroundColor && (drawnBounds.width === width) && (drawnBounds.height === height)) return texture;
 

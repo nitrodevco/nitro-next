@@ -1,8 +1,7 @@
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
-import { PetFigureData } from '@nitrodevco/nitro-renderer';
+import { PetFigureData, renderPetFigureTexture } from '@nitrodevco/nitro-renderer';
 import { Texture } from 'pixi.js';
 
-import { renderPetFigureTexture } from './renderPetFigureTexture';
 import { useOwnedEngineTexture } from './useRoomEngineTexture';
 
 /** `PetImageWidget`'s defaults: `pet_image:direction` southeast (2, so 90 degrees), `pet_image:scale` 64, posture `std`. */

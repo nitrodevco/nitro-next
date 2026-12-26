@@ -5,7 +5,7 @@
  * says what shows and places the card every frame.
  */
 import { RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
-import { PetFigureData } from '@nitrodevco/nitro-renderer';
+import { PetFigureData, renderPetFigureTexture } from '@nitrodevco/nitro-renderer';
 import { Container as PixiContainer, Graphics, Texture } from 'pixi.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
@@ -14,7 +14,7 @@ import type { CinematicSpeech, CinematicSpeechView as CinematicSpeechState } fro
 import { CINEMATIC_SPEECH_PORTRAIT_SIZE, CINEMATIC_SPEECH_TEXT_Y } from '#base/cinematic/cinematicSpeechLayout';
 import { CINEMATIC_SPEECH_DARK, CINEMATIC_SPEECH_TEMPLATE, drawCinematicSpeechLine } from '#base/cinematic/cinematicSpeechText';
 import { useRoom } from '#base/context/room';
-import { COLLECTIBLE_PET_DIRECTION_DEFAULT, renderPetFigureTexture, useRoomEngineTexture } from '#base/hooks';
+import { COLLECTIBLE_PET_DIRECTION_DEFAULT, useRoomEngineTexture } from '#base/hooks';
 import { Box, findTemplateChild, FlashTextRenderer, readAtGlyphRevision, TemplateElement, TemplateWindow, TemplateWindows, useMissingGlyphRefresh, useTemplate } from '#base/theme';
 import { destroyOwnedTexture } from '#base/utils';
 import { AvatarImageWidgetHead } from '#base/views/shared/AvatarImageWidgetHead';

@@ -1,21 +1,19 @@
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
-import { GetAssetManager, PetFigureData } from '@nitrodevco/nitro-renderer';
+import { GetAssetManager, PetFigureData, renderPetFigureTexture } from '@nitrodevco/nitro-renderer';
+import { renderChatPetFace } from '@nitrodevco/nitro-theme/chat';
 import { Texture } from 'pixi.js';
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 
 import { useRoom } from '#base/context/room';
 import { destroyOwnedTexture } from '#base/utils';
 
-import { renderPetFigureTexture } from '../images/renderPetFigureTexture';
 import { createPetFaceStore } from './petFaceStore';
 
-/** How big and which way round a pet render is wanted. */
+/** How big and which way round a whole pet is wanted. */
 export interface PetFaceOptions {
-    scale?: RoomGeometryScaleType;
+    scale: RoomGeometryScaleType;
     /** In eighths of a turn, as the room counts directions. */
-    direction?: number;
-    /** Only the head and hair layers (`RoomEngine.getPetImage` without its full-body flag). */
-    headOnly?: boolean;
+    direction: number;
 }
 
 export interface ChatPetFace {
@@ -46,22 +44,15 @@ const freeFace = (cacheKey: string, texture: Texture) => {
  */
 const faces = createPetFaceStore<Texture>(MAX_CACHED_FACES, storeFace, freeFace);
 
-/** `ChatBubbleFactory.getPetImage`'s scale and direction: the zoomed-out (32px) scale, facing direction 2. */
-const DEFAULT_SCALE = RoomGeometryScaleType.ZoomedOut;
-const DEFAULT_DIRECTION = 2;
-
 /**
- * A pet drawn by the room engine, cached across everything that shows one. The chat bubble takes
- * the scale and direction defaults and asks for the head only; the infostand asks for a bigger
- * whole-body render, which is a different cache entry. A pet whose library is still downloading
+ * A pet drawn by the room engine, cached across everything that shows one. Without `options` it is
+ * the face a chat bubble shows (`renderChatPetFace`); the infostand and the others that ask for a
+ * scale and a direction get the whole pet, which is a different cache entry. A pet whose library is still downloading
  * shows the engine's placeholder until the finished render replaces it.
  */
 export const useChatPetFace = (figure: string | undefined, posture: string | undefined, options?: PetFaceOptions): ChatPetFace => {
-    const scale = options?.scale ?? DEFAULT_SCALE;
-    const direction = options?.direction ?? DEFAULT_DIRECTION;
-    const headOnly = options?.headOnly ?? false;
     const room = useRoom();
-    const cacheKey = `${figure}|${posture ?? ''}|${scale}|${direction}|${headOnly ? 'head' : 'full'}`;
+    const cacheKey = `${figure}|${posture ?? ''}|${options ? `${options.scale}|${options.direction}` : 'chat'}`;
     const canRender = !!room && !!figure;
 
     // The shared face cache is the source of truth; a hit is moved to the back, the most recent end.
@@ -77,7 +68,11 @@ export const useChatPetFace = (figure: string | undefined, posture: string | und
 
         const unwatch = faces.watch(cacheKey, onChange);
 
-        faces.request(cacheKey, listener => renderPetFigureTexture(new PetFigureData(figure), { direction: direction * 45, scale, posture: posture ?? '', headOnly, listener }));
+        const data = new PetFigureData(figure);
+
+        faces.request(cacheKey, listener => (options
+            ? renderPetFigureTexture(data, { direction: options.direction * 45, scale: options.scale, posture: posture ?? '', listener })
+            : renderChatPetFace(data, posture ?? '', listener)));
 
         return unwatch;
     };
