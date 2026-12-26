@@ -1,7 +1,7 @@
-import { Container, Point, Rectangle, Sprite } from 'pixi.js';
+import { ChatBubbleLayout, ChatStyleRect } from '@nitrodevco/nitro-theme/chat';
+import { Container, Point, Sprite } from 'pixi.js';
 import { RefObject } from 'react';
 
-import { ChatBubbleLayout } from './ChatBubbleContent';
 import { ChatBubbleData } from './ChatBubbleData';
 import { IChatFlowBubble, IChatFlowHost } from './simulation/IChatFlowBubble';
 
@@ -24,7 +24,7 @@ export interface ChatBubbleMotionOptions {
 
 export interface ChatBubbleMotionMetrics {
     layout: ChatBubbleLayout;
-    overlap: Rectangle;
+    overlap: ChatStyleRect;
     pointerOffsetY: number;
     useDesktopMargins: boolean;
     minHeight?: number;
@@ -87,8 +87,8 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         return this._metrics?.minHeight ?? -1;
     }
 
-    public get overlap(): Rectangle {
-        return this._metrics?.overlap ?? new Rectangle(0, 0, 0, 0);
+    public get overlap(): ChatStyleRect {
+        return this._metrics?.overlap ?? { x: 0, y: 0, width: 0, height: 0 };
     }
 
     public get x(): number {

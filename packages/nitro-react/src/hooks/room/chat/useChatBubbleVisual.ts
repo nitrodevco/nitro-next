@@ -8,11 +8,11 @@
  */
 import { AvatarGenderType, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { PetFigureData } from '@nitrodevco/nitro-renderer';
-import { chatFontSizeScale } from '@nitrodevco/nitro-theme/chat';
+import { chatFontSizeScale, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
 import { Rectangle, Texture } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
 
-import { buildChatBubbleMarkup, ChatBubbleData, computeChatBubbleLayout, resolveChatBubbleText, scaleChatFontSize, SPEECH_VISIBILITY_COLORS } from '#base/chat';
+import { buildChatBubbleMarkup, ChatBubbleData, resolveChatBubbleText, scaleChatFontSize, SPEECH_VISIBILITY_COLORS } from '#base/chat';
 import { useRoom, useRoomUserByObjectId } from '#base/context/room';
 import { useTranslation } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
@@ -83,7 +83,6 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
                 textHeight: render?.textHeight ?? 0,
                 lineCount: render?.lineCount ?? 1,
                 maxWidth,
-                pointerHeight: style.pointerTexture?.height ?? 0,
                 faceWidth: faceTexture?.width,
                 faceHeight: faceTexture?.height,
                 fontSizeScale,

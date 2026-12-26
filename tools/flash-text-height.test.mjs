@@ -12,8 +12,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-import { Rectangle } from 'pixi.js';
-
 import { createLoader, transpile } from './load-source.mjs';
 
 const FT = new URL('../packages/nitro-theme/src/font/flash-text/', import.meta.url);
@@ -103,30 +101,12 @@ await test('a caller\'s own line height keeps whole lines of that height', () =>
 
 const chatLoad = createLoader();
 const chatConstants = chatLoad(new URL('../packages/nitro-theme/src/chat/ChatConstants.ts', import.meta.url));
-const { computeChatBubbleLayout } = chatLoad(new URL('../packages/nitro-react/src/chat/ChatBubbleContent.ts', import.meta.url), {
-    '@nitrodevco/nitro-api': { RoomChatTypeEnum: {} },
-    '@nitrodevco/nitro-theme/chat': chatConstants,
-    'pixi.js': { Rectangle },
-    '#base/utils': {},
-});
+const { ChatStyleParts, computeChatBubbleLayout } = chatLoad(new URL('../packages/nitro-theme/src/chat/ChatBubbleLayout.ts', import.meta.url), { './ChatConstants': chatConstants });
 
 /** A plain style: margins 6 / 2 / 12 / 6, a 1x1 background, no pointer, emblem or face. */
-const plainStyle = {
-    textFieldMargins: new Rectangle(6, 2, 12, 6),
-    getBackgroundTexture: () => ({ width: 1, height: 1 }),
-    isSystemStyle: false,
-    isAnonymous: true,
-    isNotification: false,
-    usePixelPerfectNineSlice: false,
-    pointerTexture: null,
-    faceOffset: null,
-    overlap: new Rectangle(0, 0, 0, 0),
-    getEmblem: () => null,
-    getEmblemOffset: () => null,
-    getPointerLeftMargin: margin => margin,
-    getPointerRightMargin: margin => margin,
-};
-const bubbleOf = (textHeight, lineCount) => computeChatBubbleLayout({ style: plainStyle, textWidth: 50, textHeight, lineCount, maxWidth: 300, pointerHeight: 0, fontSizeScale: 1, displayFontSizeScale: 1 });
+const plainStyle = new ChatStyleParts({ scale9: { x: 0, y: 0, width: 1, height: 1 }, textFieldMargins: { x: 6, y: 2, width: 12, height: 6 }, anonymous: true }, {}, { base: { width: 1, height: 1 } });
+const layoutOf = (style, textHeight, lineCount, more) => computeChatBubbleLayout({ style, textWidth: 50, textHeight, lineCount, maxWidth: 300, fontSizeScale: 1, displayFontSizeScale: 1, ...more });
+const bubbleOf = (textHeight, lineCount) => layoutOf(plainStyle, textHeight, lineCount);
 
 await test('a chat bubble is its exact text height and margins, truncated', () => {
     // Ubuntu 12's lines are 13.4: whole-pixel lines (13 each) were a pixel short from the third line on,
@@ -137,4 +117,32 @@ await test('a chat bubble is its exact text height and margins, truncated', () =
     assert.equal(bubbleOf(53.6, 4).height, 53 + 8);
     // The sprite holds the text field: `textHeight + margins.height` tall at `margins.y`.
     assert.equal(bubbleOf(26.8, 2).bubbleHeight, 2 + 26.8 + 6);
+});
+
+await test('a face is centred on its point, and a notification style\'s down the whole bubble', () => {
+    const regPoints = { scale9: { x: 5, y: 5, width: 1, height: 1 }, textFieldMargins: { x: 30, y: 5, width: 10, height: 5 }, faceXY: { x: 15, y: 9 }, pointerY: 20 };
+    const bitmaps = { base: { width: 40, height: 24 }, pointer: { width: 9, height: 6 } };
+    const face = { faceWidth: 20, faceHeight: 16 };
+    const spoken = layoutOf(new ChatStyleParts(regPoints, {}, bitmaps), 53.6, 4, face);
+    const notified = layoutOf(new ChatStyleParts(regPoints, { notification: true }, bitmaps), 53.6, 4, face);
+
+    assert.deepEqual([ spoken.face.x, spoken.face.y ], [ 5, 1 ]);
+    // 63 tall, the pointer 4 above its foot and 6 tall: 65 in all, less half the face, half the pointer and a pixel.
+    assert.equal(notified.bubbleHeight, 65);
+    assert.deepEqual([ notified.face.x, notified.face.y ], [ 4.5, 32.5 - 8 - 2 ]);
+});
+
+await test('a style\'s emblem gives way to its multi-line one once the text wraps', () => {
+    const regPoints = { scale9: { x: 0, y: 0, width: 1, height: 1 }, textFieldMargins: { x: 6, y: 2, width: 12, height: 6 }, emblemXY: { x: 1, y: 2 }, emblemMultilineXY: { x: 3, y: 4 } };
+    const emblem = { width: 5, height: 5 };
+    const emblemMultiline = { width: 6, height: 6 };
+    const base = { width: 1, height: 1 };
+    const style = new ChatStyleParts(regPoints, {}, { base, emblem, emblemMultiline });
+
+    const placeOf = ({ emblem: { texture, x, y } }) => [ texture, x, y ];
+
+    assert.deepEqual(placeOf(layoutOf(style, 13.4, 1)), [ emblem, 1, 2 ]);
+    assert.deepEqual(placeOf(layoutOf(style, 26.8, 2)), [ emblemMultiline, 3, 4 ]);
+    // A regpoint without its bitmap is no emblem.
+    assert.equal(layoutOf(new ChatStyleParts(regPoints, {}, { base }), 13.4, 1).emblem, undefined);
 });

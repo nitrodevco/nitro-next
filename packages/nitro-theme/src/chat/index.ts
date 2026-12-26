@@ -1,4 +1,5 @@
 export * from './ChatBubbleCanvas';
+export * from './ChatBubbleLayout';
 export * from './ChatBubbleText';
 export * from './ChatBubbleWidthSetting';
 export * from './ChatConstants';

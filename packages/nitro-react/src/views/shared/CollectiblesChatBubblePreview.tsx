@@ -10,10 +10,10 @@
  * where `recreate` clamps it for a bubble that follows no user on the screen.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
-import { CHAT_BUBBLE_WIDTH_NORMAL } from '@nitrodevco/nitro-theme/chat';
+import { CHAT_BUBBLE_WIDTH_NORMAL, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
 import { useMemo } from 'react';
 
-import { buildChatBubbleMarkup, computeChatBubbleLayout, scaleChatFontSize } from '#base/chat';
+import { buildChatBubbleMarkup, scaleChatFontSize } from '#base/chat';
 import { useChatBackgroundTexture, useChatBubbleText, useChatStyle } from '#base/hooks';
 import { Box, BoxLayout } from '#base/theme';
 
@@ -44,7 +44,6 @@ export const CollectiblesChatBubblePreview = ({ styleId, userName, layout }: Col
                 textHeight: render?.textHeight ?? 0,
                 lineCount: render?.lineCount ?? 1,
                 maxWidth: CHAT_BUBBLE_WIDTH_NORMAL,
-                pointerHeight: style.pointerTexture?.height ?? 0,
                 faceWidth: faceTexture?.width,
                 faceHeight: faceTexture?.height,
                 fontSizeScale: 1,

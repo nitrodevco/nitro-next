@@ -1,6 +1,6 @@
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
-import { CHAT_STYLE_DEFAULT_FONT_FACE, CHAT_STYLE_DEFAULT_FONT_SIZE, CHAT_STYLE_DEFAULT_TEXT_COLOR, ChatStyleDefinition } from '@nitrodevco/nitro-theme/chat';
-import { Point, Rectangle, Texture } from 'pixi.js';
+import { CHAT_STYLE_DEFAULT_FONT_FACE, CHAT_STYLE_DEFAULT_FONT_SIZE, CHAT_STYLE_DEFAULT_TEXT_COLOR, ChatStyleDefinition, ChatStyleParts, IChatStyleParts } from '@nitrodevco/nitro-theme/chat';
+import { Texture } from 'pixi.js';
 
 import { destroyOwnedTexture, RetainedCache, toCssHexColor } from '#base/utils';
 
@@ -10,41 +10,20 @@ import { ChatBubbleTint, subtractChatBubbleTint } from './chatBubbleTheme';
 const MAX_TINTED_BACKGROUNDS = 32;
 
 /** What a chat bubble needs from its style - the Flash `IChatStyle` + `IChatStyleInternal` pair. */
-export interface IChatStyle {
+export interface IChatStyle extends IChatStyleParts<Texture> {
     readonly id: number;
     readonly assetId: string;
-    readonly isSystemStyle: boolean;
     readonly isPurchasable: boolean;
     readonly isHcOnly: boolean;
     readonly isAmbassadorOnly: boolean;
     readonly isStaffOverrideable: boolean;
-    /** `[b]` / `[red]` ... markup is applied, and the icon is centred on the bubble's height. */
-    readonly isNotification: boolean;
     readonly allowHTML: boolean;
-    /** No name prefix, no pointer, and clicking the bubble does nothing. */
-    readonly isAnonymous: boolean;
     readonly textColor: number;
     readonly linkColor: number;
     readonly fontFace: string;
     readonly fontSize: number;
-    /** Left / top / right / bottom padding around the text (Flash stored them as a Rectangle's x/y/width/height). */
-    readonly textFieldMargins: Rectangle;
-    /** How far neighbours may overlap this bubble's art (left / top / right / bottom, same encoding). */
-    readonly overlap: Rectangle;
-    readonly pointerTexture: Texture | undefined;
-    /** `base bitmap height - pointerY`: the pointer's top sits this far above the bubble's bottom edge. */
-    readonly pointerOffsetY: number;
-    /** `getPointerLeftMargin` - the style's own `pointerXMargins[0]`, else `fallback`. */
-    getPointerLeftMargin(fallback: number): number;
-    /** `getPointerRightMargin` - the style's own `pointerXMargins[1]`, else `fallback`. */
-    getPointerRightMargin(fallback: number): number;
-    /** Where the speaker's head (or `iconTexture`) is centred; `undefined` when the style shows no face. */
-    readonly faceOffset: Point | undefined;
     /** A style-provided picture that replaces the speaker's head (bot bubbles, notifications). */
     readonly iconTexture: Texture | undefined;
-    /** `getEmblem` - the badge drawn over the background (the staff hexagon's), its multi-line variant once the text wraps. */
-    getEmblem(multiline: boolean): Texture | undefined;
-    getEmblemOffset(multiline: boolean): Point | undefined;
     readonly selectorPreviewTexture: Texture | undefined;
     /** The bitmap the background nine-slice is cut from; `color` tints the colour layer where the style has one. */
     getBackgroundTexture(color?: number): Texture;
@@ -54,21 +33,6 @@ export interface IChatStyle {
      */
     retainBackgroundTexture(texture: Texture): void;
     releaseBackgroundTexture(texture: Texture): void;
-    /** The nine-slice borders (`9sliceXY` / `9sliceWH`) for `getBackgroundTexture`. */
-    readonly nineSliceBorders: ChatStyleNineSliceBorders;
-    /**
-     * `usePixelPerfectNineSlice`: Flash's `ManualNineSliceSprite`, whose size is rounded to whole
-     * pixels and never smaller than its fixed borders. The port draws every style with a
-     * nearest-neighbour `NineSliceSprite`, which is what that class does; the flag adds its sizing.
-     */
-    readonly usePixelPerfectNineSlice: boolean;
-}
-
-export interface ChatStyleNineSliceBorders {
-    leftWidth: number;
-    topHeight: number;
-    rightWidth: number;
-    bottomHeight: number;
 }
 
 export interface ChatStyleTextures {
@@ -80,10 +44,6 @@ export interface ChatStyleTextures {
     emblem?: Texture;
     emblemMultiline?: Texture;
 }
-
-const toRectangle = (rect: { x: number; y: number; width: number; height: number }) => new Rectangle(rect.x, rect.y, rect.width, rect.height);
-
-const toPoint = (point: { x: number; y: number } | undefined) => (point ? new Point(point.x, point.y) : undefined);
 
 /**
  * Blits one texture onto a canvas at `(x, y)`, for the compositing `createBackground` does.
@@ -107,8 +67,9 @@ const drawTexture = (ctx: CanvasRenderingContext2D, texture: Texture, x: number,
 
 /**
  * One entry of the Flash `ChatStyleLibrary` - a port of `ChatStyle`: the style's bitmaps plus the
- * regpoints that say how they fit together (pointer row and x margins, face, emblems, text
- * margins, font) and the `chatstyles_xml` flags. `getBackgroundTexture` reproduces
+ * regpoints that say how they fit together (nitro-theme's `ChatStyleParts`: pointer row and x
+ * margins, face, emblems, text margins), its font and the `chatstyles_xml` flags.
+ * `getBackgroundTexture` reproduces
  * `ChatStyle.getNewBackgroundSprite(color)`: with a `chat_bubble_color` layer, that bitmap is
  * colour-transformed to the speaker's chest colour and DARKEN-blended onto a copy of the base;
  * `nineSliceBorders` says how the result is nine-sliced along the `9slice` grid. Tinted results are kept per colour in the
@@ -116,32 +77,20 @@ const drawTexture = (ctx: CanvasRenderingContext2D, texture: Texture, x: number,
  * - a room full of people wearing the same shirt composes the bitmap once, and a parade of
  * colours doesn't accumulate a texture each.
  */
-export class ChatStyle implements IChatStyle {
+export class ChatStyle extends ChatStyleParts<Texture> implements IChatStyle {
     private readonly _definition: ChatStyleDefinition;
     private readonly _textures: ChatStyleTextures;
     /** Not Flash's: how the colour layer takes the colour - a theme's `chat.bubbles` (`multiply` is Flash's). */
     private readonly _tint: ChatBubbleTint;
-    private readonly _textFieldMargins: Rectangle;
-    private readonly _overlap: Rectangle;
-    private readonly _faceOffset: Point | undefined;
-    private readonly _emblemOffset: Point | undefined;
-    private readonly _emblemMultilineOffset: Point | undefined;
     /** By colour; past the cap the least recently used one nothing draws is rebuilt on demand. */
     private readonly _tintedBackgrounds = new RetainedCache<number, Texture>(MAX_TINTED_BACKGROUNDS, (color, texture) => this.freeTintedBackground(color, texture));
 
     constructor(definition: ChatStyleDefinition, textures: ChatStyleTextures, tint: ChatBubbleTint = 'multiply') {
+        super(definition.regPoints, definition.flags, textures);
+
         this._definition = definition;
         this._textures = textures;
         this._tint = tint;
-        const { textFieldMargins, overlapRect, faceXY, emblemXY, emblemMultilineXY } = definition.regPoints;
-
-        this._textFieldMargins = toRectangle(textFieldMargins);
-        // Flash leaves a style without `overlapRect` at `null`, which every reader takes as no overlap.
-        this._overlap = overlapRect ? toRectangle(overlapRect) : new Rectangle(0, 0, 0, 0);
-        this._faceOffset = toPoint(faceXY);
-        // An emblem needs both its regpoint and its bitmap (`hasConfig(...) && hasAsset(...)`).
-        this._emblemOffset = textures.emblem ? toPoint(emblemXY) : undefined;
-        this._emblemMultilineOffset = textures.emblemMultiline ? toPoint(emblemMultilineXY) : undefined;
     }
 
     public dispose(): void {
@@ -178,10 +127,6 @@ export class ChatStyle implements IChatStyle {
         return this._definition;
     }
 
-    public get isSystemStyle(): boolean {
-        return this._definition.flags.systemStyle ?? false;
-    }
-
     public get isPurchasable(): boolean {
         return this._definition.flags.purchasable ?? false;
     }
@@ -198,16 +143,8 @@ export class ChatStyle implements IChatStyle {
         return this._definition.flags.staffOverrideable ?? false;
     }
 
-    public get isNotification(): boolean {
-        return this._definition.flags.notification ?? false;
-    }
-
     public get allowHTML(): boolean {
         return this._definition.flags.allowHTML ?? false;
-    }
-
-    public get isAnonymous(): boolean {
-        return this._definition.regPoints.anonymous ?? false;
     }
 
     public get textColor(): number {
@@ -226,59 +163,11 @@ export class ChatStyle implements IChatStyle {
         return this._definition.regPoints.fontSize ?? CHAT_STYLE_DEFAULT_FONT_SIZE;
     }
 
-    public get usePixelPerfectNineSlice(): boolean {
-        return this._definition.regPoints.usePixelPerfectNineSlice ?? false;
-    }
-
-    public get textFieldMargins(): Rectangle {
-        return this._textFieldMargins;
-    }
-
-    public get overlap(): Rectangle {
-        return this._overlap;
-    }
-
-    public get pointerTexture(): Texture | undefined {
-        return this.isAnonymous ? undefined : this._textures.pointer;
-    }
-
-    public get pointerOffsetY(): number {
-        return this._textures.base.height - (this._definition.regPoints.pointerY ?? 0);
-    }
-
-    public getPointerLeftMargin(fallback: number): number {
-        const margins = this._definition.regPoints.pointerXMargins;
-
-        return (margins && (margins.length >= 1)) ? margins[0] : fallback;
-    }
-
-    public getPointerRightMargin(fallback: number): number {
-        const margins = this._definition.regPoints.pointerXMargins;
-
-        return (margins && (margins.length >= 2)) ? margins[1] : fallback;
-    }
-
-    public getEmblem(multiline: boolean): Texture | undefined {
-        if (multiline && this._emblemMultilineOffset) return this._textures.emblemMultiline;
-
-        return this._emblemOffset ? this._textures.emblem : undefined;
-    }
-
-    public getEmblemOffset(multiline: boolean): Point | undefined {
-        if (multiline && this._emblemMultilineOffset) return this._emblemMultilineOffset;
-
-        return this._emblemOffset;
-    }
-
     /** Every bitmap the style owns, for the library's one-time `nearest` pass. */
     public get textures(): Texture[] {
         const { base, pointer, color, selectorPreview, icon, emblem, emblemMultiline } = this._textures;
 
         return [ base, pointer, color, selectorPreview, icon, emblem, emblemMultiline ].filter((texture): texture is Texture => !!texture);
-    }
-
-    public get faceOffset(): Point | undefined {
-        return this._faceOffset;
     }
 
     public get iconTexture(): Texture | undefined {
@@ -287,18 +176,6 @@ export class ChatStyle implements IChatStyle {
 
     public get selectorPreviewTexture(): Texture | undefined {
         return this._textures.selectorPreview;
-    }
-
-    public get nineSliceBorders(): ChatStyleNineSliceBorders {
-        const grid = this._definition.regPoints.scale9;
-        const texture = this._textures.base;
-
-        return {
-            leftWidth: grid.x,
-            topHeight: grid.y,
-            rightWidth: Math.max(0, texture.width - (grid.x + grid.width)),
-            bottomHeight: Math.max(0, texture.height - (grid.y + grid.height)),
-        };
     }
 
     public getBackgroundTexture(color: number = 0xffffff): Texture {

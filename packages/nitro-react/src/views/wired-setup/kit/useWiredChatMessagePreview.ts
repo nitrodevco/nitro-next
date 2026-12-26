@@ -3,10 +3,10 @@
  * fits the preview area (`MessageEditorPreviewPreset.setBitmap`).
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
-import { chatBubbleWidthFromSetting } from '@nitrodevco/nitro-theme/chat';
+import { chatBubbleWidthFromSetting, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
 import { useMemo } from 'react';
 
-import { buildChatBubbleMarkup, computeChatBubbleLayout, scaleChatFontSize } from '#base/chat';
+import { buildChatBubbleMarkup, scaleChatFontSize } from '#base/chat';
 import { useUserStore } from '#base/context/user';
 import { useChatBackgroundTexture, useChatBubbleText, useChatStyle } from '#base/hooks';
 import { messageEditorPreviewFit } from '#base/wired';
@@ -44,7 +44,6 @@ export const useWiredChatMessagePreview = ({ text, styleId, chatType, bubbleWidt
                 textHeight: render?.textHeight ?? 0,
                 lineCount: render?.lineCount ?? 1,
                 maxWidth,
-                pointerHeight: style.pointerTexture?.height ?? 0,
                 faceWidth: faceTexture?.width,
                 faceHeight: faceTexture?.height,
                 fontSizeScale: 1,

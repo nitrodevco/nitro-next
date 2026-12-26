@@ -1,5 +1,6 @@
 import { IVector3D, RoomChatBubbleWidthType, RoomChatModeType, RoomChatScrollSpeedType } from '@nitrodevco/nitro-api';
-import { Point, PointData, Rectangle } from 'pixi.js';
+import { ChatStyleRect } from '@nitrodevco/nitro-theme/chat';
+import { Point, PointData } from 'pixi.js';
 
 /** The FreeFlow knobs - in the current client these come from the account preferences (`chatMode` / `chatBubbleWidth` / `chatScrollSpeed`), not the room. */
 export interface IChatFlowSettings {
@@ -23,7 +24,7 @@ export interface IChatFlowBubble {
     readonly limitedHeight: number;
     /** A forced height (spacers), else -1. */
     readonly minHeight: number;
-    readonly overlap: Rectangle;
+    readonly overlap: ChatStyleRect;
     /** The sprite's current position. */
     readonly x: number;
     readonly y: number;
