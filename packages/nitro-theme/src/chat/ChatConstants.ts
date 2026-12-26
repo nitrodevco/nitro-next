@@ -52,5 +52,12 @@ export const chatFontSizeScale = (mode: number): number => CHAT_FONT_SIZE_SCALES
 const CHAT_FACE_MAX_WIDTH = 26;
 const CHAT_FACE_MAX_HEIGHT = 24;
 
-/** How much a pet's face of this size is reduced to fit a bubble whole; 1 for one that fits as it is, never enlarged. */
-export const chatPetFaceScale = (width: number, height: number): number => Math.min(1, CHAT_FACE_MAX_WIDTH / width, CHAT_FACE_MAX_HEIGHT / height);
+/**
+ * How much a pet's face of this size is reduced for a bubble. A face keeps its size, and loses its top rows
+ * to a bubble it is a little too tall for (a lion's, a rabbit's, a horse's), as any face does. One the
+ * bubble would cut half of or more is a whole animal (a cow, a dragon, a monkey), whose legs alone would
+ * be left: that is reduced until all of it fits.
+ */
+export const chatPetFaceScale = (width: number, height: number): number => ((height < (CHAT_FACE_MAX_HEIGHT * 2))
+    ? 1
+    : Math.min(CHAT_FACE_MAX_WIDTH / width, CHAT_FACE_MAX_HEIGHT / height));

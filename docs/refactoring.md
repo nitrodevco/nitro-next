@@ -79,7 +79,7 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   `ChatBubbleText`) and a bubble's layout (`ChatBubbleLayout`: `computeChatBubbleLayout`, and the
   `ChatStyleParts` that nitro-react's `ChatStyle` extends) are nitro-theme's `src/chat`. So is a
   speaker's face (`ChatHead`: `renderChatHead`, and `renderChatPetFace` for a pet's, cut to what is drawn
-  and reduced only where a bubble has no room for it); any other picture of a pet is nitro-renderer's
+  and reduced only where a bubble would cut half of it); any other picture of a pet is nitro-renderer's
   `renderPetFigureTexture`. Who keeps a render, and for how long, stays with the caller. A pet still
   downloading answers a placeholder: pass a `listener`.
 - A window layout is read in one place, nitro-theme's `template/layoutToTemplate.ts`, for the client and

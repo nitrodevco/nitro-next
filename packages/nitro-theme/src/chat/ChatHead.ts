@@ -49,7 +49,7 @@ const CHAT_PET_DIRECTION = 90;
 /** The one pet type `ChatBubbleFactory.getPetImage` draws whole (the cow). */
 const FULL_BODY_CHAT_PET_TYPE = 35;
 
-/** The engine's picture without its empty edges, no bigger than a bubble has room for; the picture itself is let go. */
+/** The engine's picture without its empty edges, reduced where a bubble would leave only its legs; the picture itself is let go. */
 const reducePetPicture = (picture: Texture): RenderTexture | undefined => {
     const bounds = TextureUtils.getDrawnBounds(picture);
     const face = bounds.width ? TextureUtils.createReducedTexture(picture, chatPetFaceScale(bounds.width, bounds.height), bounds) : undefined;
@@ -66,9 +66,8 @@ const reducePetPicture = (picture: Texture): RenderTexture | undefined => {
  *
  * Not as Flash has it:
  * - Flash asks the room engine for its 32px graphics. Only the 64px ones are published, so those are
- *   drawn, at their own size where they fit the bubble and reduced until they do where not
- *   (`chatPetFaceScale`) - a bubble keeps the bottom rows of a face too tall for it, which left a cow
- *   its legs.
+ *   drawn at their own size. A bubble keeps the bottom rows of a face too tall for it, which would
+ *   leave a cow its legs, so a picture it would cut half of is reduced to fit (`chatPetFaceScale`).
  * - The picture is cut to what is drawn on it. Flash's `RoomObjectSpriteVisualization.boundingRectangle`
  *   measures from the object's origin when the first layer, here the hidden body, has no bitmap, so a
  *   head came with empty rows under it. Habbo's JavaScript client measures only the layers that have one.
