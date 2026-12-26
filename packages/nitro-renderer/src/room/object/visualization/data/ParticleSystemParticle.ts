@@ -8,5 +8,6 @@ export interface ParticleSystemParticle {
     isEmitter?: boolean;
     lifeTime?: number;
     fade?: boolean;
-    frames?: IGraphicAsset[];
+    /** One per frame name, `undefined` where the furniture has no such image. */
+    frames?: (IGraphicAsset | undefined)[];
 }

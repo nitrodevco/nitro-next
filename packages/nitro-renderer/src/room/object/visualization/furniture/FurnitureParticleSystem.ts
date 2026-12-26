@@ -7,13 +7,18 @@ import {
     Vector3d,
 } from '@nitrodevco/nitro-api';
 import { AdvancedMap } from '@nitrodevco/nitro-api';
-import { AlphaFilter, Container, Graphics, Matrix, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
 
-import { TextureUtils } from '../../../../utils';
+import { ExtendedSprite, TextureUtils } from '../../../../utils';
 import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization';
 import { FurnitureParticleSystemEmitter } from './FurnitureParticleSystemEmitter';
 
-/** Port of Flash `FurnitureParticleSystem`. */
+/**
+ * Port of Flash `FurnitureParticleSystem`: a furniture's particles, drawn onto the sprite of its
+ * canvas layer. Every frame the canvas is filled with `bgColor` - or, with a `blend` under 1, has it
+ * drawn over at that alpha, which leaves the frames before to fade out as trails - and the
+ * particles go on top, at whole pixels.
+ */
 export class FurnitureParticleSystem {
     private _emitters: IAdvancedMap<number, FurnitureParticleSystemEmitter> = new AdvancedMap();
     private _visualization: AnimatedFurnitureVisualization;
@@ -27,12 +32,13 @@ export class FurnitureParticleSystem {
     private _centerX: number = 0;
     private _centerY: number = 0;
     private _scaleMultiplier: number = 1;
-    private _blackOverlay: Graphics;
-    private _blackOverlayAlphaTransform: AlphaFilter = new AlphaFilter({ alpha: 1 });
-    private _identityMatrix: Matrix = new Matrix();
     private _blend: number = 1;
-    private _bgColor: number = 0xff000000;
-    private _emptySprite: Sprite;
+    /** `0xAARRGGBB`. Opaque black adds nothing on an `ADD` layer, which is what Habbo's fireworks draw on. */
+    private _bgColor: number = 0xFF000000;
+    /** Draws nothing: a render of it only clears. */
+    private _emptyLayer: Container = new Container();
+    /** `bgColor` over the whole canvas at `blend`, under the particles: what Flash draws from a second bitmap through a colour transform. */
+    private _fadeSprite: Sprite = new Sprite(Texture.WHITE);
     /**
      * One pooled sprite per live particle, drawn into the canvas in a single render pass a frame.
      * Drawing each particle with its own render (and a fade filter on top) cost a gift's 150-particle
@@ -40,10 +46,14 @@ export class FurnitureParticleSystem {
      */
     private _particleLayer: Container = new Container();
     private _particleSprites: Sprite[] = [];
+    /** Frames drawn since the last particle went (`trailFrames`). */
+    private _framesSinceLast: number = 0;
+    /** Nitro's own: nothing on the canvas changes any more, so it is not drawn again (Flash fills it for good). */
     private _isDone: boolean = false;
 
     constructor(visualization: AnimatedFurnitureVisualization) {
         this._visualization = visualization;
+        this._particleLayer.addChild(this._fadeSprite);
     }
 
     public dispose(): void {
@@ -53,14 +63,9 @@ export class FurnitureParticleSystem {
 
         this.destroyCanvas();
 
-        if (this._blackOverlay) this._blackOverlay.destroy();
-
-        if (this._emptySprite) this._emptySprite.destroy();
-
+        this._emptyLayer.destroy();
         this._particleLayer.destroy({ children: true });
         this._particleSprites = [];
-
-        this._blackOverlayAlphaTransform.destroy();
     }
 
     /**
@@ -83,6 +88,7 @@ export class FurnitureParticleSystem {
 
         this._currentEmitter = undefined;
         this._hasIgnited = false;
+        this._framesSinceLast = 0;
         this._isDone = false;
 
         this.updateCanvas();
@@ -93,13 +99,14 @@ export class FurnitureParticleSystem {
 
         this._currentEmitter = this._emitters.getValue(id);
         this._hasIgnited = false;
+        this._framesSinceLast = 0;
         this._isDone = false;
 
         this.updateCanvas();
     }
 
     private updateCanvas(): void {
-        if (!this._currentEmitter || this._canvasId === -1) return;
+        if (!this._currentEmitter || this._canvasId < 0) return;
 
         this._roomSprite = this._visualization.getSprite(this._canvasId);
 
@@ -114,7 +121,9 @@ export class FurnitureParticleSystem {
                 this.destroyCanvas();
             }
 
-            this.clearCanvas();
+            if (!this._canvasTexture) this._canvasTexture = TextureUtils.createRenderTexture(this._roomSprite.width, this._roomSprite.height);
+
+            this.fillCanvas(this._bgColor);
 
             this._centerX = -this._roomSprite.offsetX;
             this._centerY = -this._roomSprite.offsetY;
@@ -125,7 +134,7 @@ export class FurnitureParticleSystem {
 
     public getLayerYOffset(scale: RoomGeometryScaleType, direction: number, layerId: number): number {
         if (this._currentEmitter && this._currentEmitter.roomObjectSpriteId === layerId) {
-            return this._currentEmitter.y * this._scaleMultiplier;
+            return Math.trunc(this._currentEmitter.y * this._scaleMultiplier);
         }
 
         return 0;
@@ -172,7 +181,7 @@ export class FurnitureParticleSystem {
 
         if (!this._hasIgnited && this._currentEmitter.hasIgnited) this._hasIgnited = true;
 
-        const offsetY = this._offsetY * this._scaleMultiplier;
+        const offsetY = Math.trunc(this._offsetY * this._scaleMultiplier);
 
         this._currentEmitter.update();
 
@@ -188,42 +197,94 @@ export class FurnitureParticleSystem {
 
             for (let i = 0; i < particles.length; i++) {
                 const particle = particles[i];
-                const tx = this._centerX + (((particle.x - particle.z) * k) / 10) * this._scaleMultiplier;
-                const ty
-                    = this._centerY
-                        - offsetY
-                        + (((particle.y + (particle.x + particle.z) / 2) * k) / 10) * this._scaleMultiplier;
+                // Flash keeps both in an `int`.
+                const tx = Math.trunc(this._centerX + (((particle.x - particle.z) * k) / 10) * this._scaleMultiplier);
+                const ty = Math.trunc(
+                    this._centerY
+                    - offsetY
+                    + (((particle.y + (particle.x + particle.z) / 2) * k) / 10) * this._scaleMultiplier,
+                );
                 const asset = particle.getAsset();
                 const sprite = this.getParticleSprite(i);
 
-                sprite.visible = true;
-
-                if (asset && asset.texture) {
-                    sprite.texture = asset.texture;
-                    sprite.x = tx + asset.offsetX;
-                    sprite.y = ty + asset.offsetY;
+                if (asset) {
+                    sprite.visible = !!asset.texture;
+                    sprite.texture = asset.texture ?? Texture.EMPTY;
+                    sprite.scale.set(1);
+                    sprite.position.set(tx + asset.offsetX, ty + asset.offsetY);
                     // The fade is Flash's alpha-only colour transform: on one sprite that is its alpha.
                     sprite.alpha = (particle.fade && particle.alphaMultiplier < 1) ? particle.alphaMultiplier : 1;
                 } else {
-                    // A frame with no asset draws nothing, as before (an empty texture).
-                    sprite.texture = Texture.EMPTY;
-                    sprite.x = tx - 1;
-                    sprite.y = ty - 1;
+                    // With no image to show, a particle is a white point of 2 x 2 pixels, which never fades.
+                    sprite.visible = true;
+                    sprite.texture = Texture.WHITE;
+                    sprite.scale.set(2);
+                    sprite.position.set(tx - 1, ty - 1);
                     sprite.alpha = 1;
                 }
             }
 
             for (let i = particles.length; i < this._particleSprites.length; i++) this._particleSprites[i].visible = false;
 
-            // Clears the canvas and draws every particle in the one pass.
-            if (this._canvasTexture) TextureUtils.writeToTexture(this._particleLayer, this._canvasTexture, true);
+            this.drawCanvas();
 
-            if (!particles.length) {
-                this._isDone = true;
-
-                return;
-            }
+            // A burst can die out before the next one, so no particles is not the end until the last is out.
+            if (!particles.length && this._currentEmitter.hasReleasedAll) this.finishTrails();
         }
+    }
+
+    /** The background - filled, or drawn over the last frame at `blend` - and every particle, in the one pass. */
+    private drawCanvas(): void {
+        if (!this._canvasTexture) return;
+
+        const fills = this._blend === 1;
+
+        this._fadeSprite.visible = !fills;
+
+        if (!fills) {
+            this._fadeSprite.setSize(this._canvasTexture.width, this._canvasTexture.height);
+            this._fadeSprite.tint = this._bgColor & 0xFFFFFF;
+            this._fadeSprite.alpha = this.fadeAlpha;
+        }
+
+        TextureUtils.writeToTexture(this._particleLayer, this._canvasTexture, fills, undefined, FurnitureParticleSystem.clearColorOf(this._bgColor));
+        ExtendedSprite.removeHitmap(this._canvasTexture.source);
+    }
+
+    private fillCanvas(color: number): void {
+        if (!this._canvasTexture) return;
+
+        TextureUtils.writeToTexture(this._emptyLayer, this._canvasTexture, true, undefined, FurnitureParticleSystem.clearColorOf(color));
+        ExtendedSprite.removeHitmap(this._canvasTexture.source);
+    }
+
+    /** `0xAARRGGBB` as Pixi clears with it: 0 to 1, premultiplied. */
+    private static clearColorOf(color: number): [ number, number, number, number ] {
+        const alpha = (color >>> 24) / 255;
+
+        return [ (((color >> 16) & 0xFF) / 255) * alpha, (((color >> 8) & 0xFF) / 255) * alpha, ((color & 0xFF) / 255) * alpha, alpha ];
+    }
+
+    /** How much of the background each frame lays over the one before; nothing of a clear one. */
+    private get fadeAlpha(): number {
+        return Math.max(this._blend, 0) * ((this._bgColor >>> 24) / 255);
+    }
+
+    /**
+     * The particles are over: a filled canvas is empty already, trails still take some frames to go
+     * under half a colour step. The canvas is then filled once, as its 8-bit colours can stop fading
+     * a step or two short. Trails under a clear background never fade, and stay as they are.
+     */
+    private finishTrails(): void {
+        if ((this._blend !== 1) && (this.fadeAlpha > 0)) {
+            const trailFrames = (this.fadeAlpha < 1) ? Math.ceil(Math.log(1 / 512) / Math.log(1 - this.fadeAlpha)) : 0;
+
+            if (this._framesSinceLast++ < trailFrames) return;
+
+            this.fillCanvas((0xFF000000 | this._bgColor) >>> 0);
+        }
+
+        this._isDone = true;
     }
 
     public parseData(particleSystem: IParticleSystem): void {
@@ -234,11 +295,8 @@ export class FurnitureParticleSystem {
         this._blend = particleSystem.blend !== undefined ? particleSystem.blend : 1;
         this._blend = Math.min(this._blend, 1);
 
-        this._blackOverlayAlphaTransform.alpha = this._blend;
-
-        const bgColor = particleSystem.bgColor !== undefined ? particleSystem.bgColor : '0';
-
-        this._bgColor = parseInt(bgColor, 16) || 0x000000;
+        // A colour written without its alpha (the presents' `ffffff`) is a clear one, as in Flash.
+        this._bgColor = particleSystem.bgColor !== undefined ? ((parseInt(particleSystem.bgColor, 16) || 0) >>> 0) : 0xFF000000;
 
         if (!particleSystem.emitters || !particleSystem.emitters.length) return;
 
@@ -258,14 +316,11 @@ export class FurnitureParticleSystem {
                     const lifeTime = particle.lifeTime ?? 0;
                     const isEmitter = particle.isEmitter ?? false;
                     const fade = particle.fade ?? false;
-                    const frames: IGraphicAsset[] = [];
+                    const frames: (IGraphicAsset | undefined)[] = [];
 
                     if (particle.frames && particle.frames.length > 0)
-                        for (const name of particle.frames) {
-                            const asset = this._visualization.asset?.getAsset(name);
-
-                            if (asset) frames.push(asset);
-                        }
+                        // A name with no asset keeps its turn, as in Flash: the particle is a point then.
+                        for (const name of particle.frames) frames.push(this._visualization.asset?.getAsset(name));
 
                     particleEmitter.configureParticle(lifeTime, isEmitter, frames, fade);
                 }
@@ -302,19 +357,5 @@ export class FurnitureParticleSystem {
             this._currentEmitter.copyStateFrom(particleSystem._currentEmitter, particleSystem._size / this._size);
 
         this.destroyCanvas();
-    }
-
-    private clearCanvas(): void {
-        if (!this._emptySprite) {
-            this._emptySprite = new Sprite(Texture.EMPTY);
-            this._emptySprite.alpha = 0;
-        }
-
-        if (!this._canvasTexture) {
-            if (this._roomSprite)
-                this._canvasTexture = TextureUtils.createRenderTexture(this._roomSprite.width, this._roomSprite.height);
-        } else {
-            TextureUtils.writeToTexture(this._emptySprite, this._canvasTexture, true);
-        }
     }
 }

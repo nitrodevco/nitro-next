@@ -150,7 +150,10 @@ export class Vector3d implements IVector3D {
         return newVector;
     }
 
+    /** As Flash's `Vector3D.normalize`: a vector with no length stays as it is. */
     public normalize(): void {
+        if (!this.length) return;
+
         const k = 1 / this.length;
 
         this._x = this._x * k;

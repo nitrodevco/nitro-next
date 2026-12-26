@@ -1,6 +1,8 @@
-import { IGraphicAsset, IVector3D, RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
+import type { IGraphicAsset, IVector3D, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
+// By file: Nitro Studio's pages play an emitter with none of the rest loaded.
+import { Vector3d } from '@nitrodevco/nitro-api/utils/Vector3d';
 
-import { ParticleSystemParticle } from '../data';
+import type { ParticleSystemParticle } from '../data';
 import { FurnitureParticleSystemParticle } from './FurnitureParticleSystemParticle';
 
 /** Port of Flash `FurnitureParticleSystemEmitter`. */
@@ -94,10 +96,10 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         this._hasIgnited = emitter._hasIgnited;
     }
 
-    public configureParticle(lifeTIme: number, isEmitter: boolean, frames: IGraphicAsset[], fade: boolean): void {
+    public configureParticle(lifeTime: number, isEmitter: boolean, frames: (IGraphicAsset | undefined)[], fade: boolean): void {
         const particle: ParticleSystemParticle = {};
 
-        particle.lifeTime = lifeTIme;
+        particle.lifeTime = lifeTime;
         particle.isEmitter = isEmitter;
         particle.frames = frames;
         particle.fade = fade;
@@ -147,7 +149,7 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
             let lifeTime = 0;
             let isEmitter = false;
             let fade = false;
-            let frames: IGraphicAsset[] = [];
+            let frames: (IGraphicAsset | undefined)[] = [];
 
             if (randomParticle !== undefined) {
                 lifeTime = Math.floor(Math.random() * (randomParticle.lifeTime ?? 0) + 10);
@@ -155,7 +157,7 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
                 frames = randomParticle.frames ?? [];
                 fade = randomParticle.fade ?? false;
             } else {
-                lifeTime = Math.trunc(Math.floor(Math.random() * 20 + 10));
+                lifeTime = Math.floor(Math.random() * 20 + 10);
                 isEmitter = false;
                 frames = [];
             }
@@ -181,9 +183,7 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
     }
 
     private getRandomParticleConfiguration(): ParticleSystemParticle | undefined {
-        return this._particleConfigurations[
-            Math.trunc(Math.floor(Math.random() * this._particleConfigurations.length))
-        ];
+        return this._particleConfigurations[Math.floor(Math.random() * this._particleConfigurations.length)];
     }
 
     public override update(): void {
@@ -257,6 +257,11 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
 
     public get hasIgnited(): boolean {
         return this._hasIgnited;
+    }
+
+    /** Nitro's own: every particle it will ever release is out, dead ones included. */
+    public get hasReleasedAll(): boolean {
+        return this._emittedParticles >= this._maxNumberOfParticles;
     }
 
     private randomBoolean(k: number): boolean {

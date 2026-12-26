@@ -229,12 +229,15 @@ export class TextureUtils {
         target: Texture,
         clear: boolean = true,
         transform: Matrix | undefined = undefined,
+        /** What `clear` fills with, clear by default: red, green, blue and alpha from 0 to 1, premultiplied. */
+        clearColor: [ number, number, number, number ] | undefined = undefined,
     ): Texture {
         if (container && target)
             this.getRenderer().render({
                 container,
                 target,
                 clear,
+                clearColor,
                 transform,
             });
 

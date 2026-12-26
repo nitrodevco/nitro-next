@@ -1,4 +1,5 @@
-import { IGraphicAsset, IVector3D, RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
+import type { IGraphicAsset, IVector3D, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
+import { Vector3d } from '@nitrodevco/nitro-api/utils/Vector3d';
 
 /** Port of Flash `FurnitureParticleSystemParticle`. */
 export class FurnitureParticleSystemParticle {
@@ -16,7 +17,7 @@ export class FurnitureParticleSystemParticle {
     private _fade: boolean = false;
     private _fadeTime: number;
     private _alphaMultiplier: number = 1;
-    private _frames: IGraphicAsset[];
+    private _frames: (IGraphicAsset | undefined)[];
 
     public init(
         x: number,
@@ -27,7 +28,7 @@ export class FurnitureParticleSystemParticle {
         timeStep: number,
         lifeTime: number,
         isEmitter: boolean = false,
-        frames: IGraphicAsset[] = [],
+        frames: (IGraphicAsset | undefined)[] = [],
         fade: boolean = false,
     ): void {
         this._x = x;
