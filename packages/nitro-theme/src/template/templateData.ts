@@ -1,13 +1,16 @@
 /**
  * A Flash window template as data: the `<layout>` XML a `WindowParser` builds, converted once where
- * it is published (`layoutToTemplate`) and drawn by `TemplateView`. Nitro Studio's template preview
- * builds the same shape from its own reading of the XML, with its variables left as strings.
+ * it is published (`layoutToTemplate`) and drawn by `TemplateView`. Nitro Studio's template editor
+ * converts the layout it is editing the same way, each time it changes.
  *
  * Kept free of imports so a build script can load it under Node as it stands.
  */
 
 /** A `<var>` value: typed by its declared `type` when converted, the raw string otherwise. */
 export type TemplateValue = string | number | boolean | TemplateValue[] | { [key: string]: TemplateValue };
+
+/** A content area, from its window's edges (`FrameController.margins`): left, top, right, bottom. */
+export type TemplateMargins = readonly [ left: number, top: number, right: number, bottom: number ];
 
 /** What the `WindowParam` layout flags set, per axis. */
 export type TemplateScale = 'fixed' | 'move' | 'stretch' | 'center';
@@ -82,8 +85,8 @@ export interface TemplateElement {
     caption?: string;
     /** `visible="false"`: built, and not drawn until its window's code shows it. */
     hidden?: boolean;
-    /** Its `color` attribute: `0xAARRGGBB` as a number once converted, the attribute's text in Studio's preview. */
-    color?: string | number;
+    /** Its `color` attribute: `0xAARRGGBB`. */
+    color?: number;
     /** `background="true"`: the window fills its rect with `color`. */
     background?: boolean;
     /** Its `blend`: its opacity. */
@@ -99,7 +102,7 @@ export interface TemplateElement {
     /** Its `<variables>`, by key. */
     vars: Record<string, TemplateValue>;
     /** A frame's content area, from its edges (`FrameController.margins`): where its children are placed. */
-    margins?: readonly [ number, number, number, number ];
+    margins?: TemplateMargins;
     children: TemplateElement[];
     /** A clone's key (`TemplateItem.key`): which of its list's items it is, across renders. */
     itemKey?: string;

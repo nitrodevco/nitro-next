@@ -14,15 +14,15 @@
  * click. Its texts (`${key}`) are read through `resolveText`, and its bitmaps (`asset_uri`) through
  * `imageUrl`.
  *
- * Takes a template converted by `layoutToTemplate` (variables typed, colours numbers) or Studio's
- * preview of one (everything the XML's text).
+ * Takes a template converted by `layoutToTemplate`: the published one, or the layout Nitro Studio's
+ * template editor has open.
  */
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
 import { Box } from '../Box';
 import { FrameProps } from '../Frame';
 import { FrameOverride, FrameSize } from '../utils';
-import { localizeCaption } from './localizeCaption';
+import { localizeCaption, resolveTextKeys } from './localizeCaption';
 import { isMarkupTemplateText, measureTemplateText, withBoundBold } from './measureTemplateText';
 import { resolveTemplateNames, TemplateBindings, TemplateBindingStore, TemplateExpander, TemplateItemBindings, TemplateWindows } from './templateBindings';
 import { skinUnder, Template, TemplateElement, templateSkinKey } from './templateData';
@@ -127,14 +127,7 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
     const missing = missingKeys.join('\n');
 
     const context = useMemo<TemplateViewContext>(() => ({
-        // A text may name another (`${key}` in its value): read through, a few levels deep.
-        resolveText: (caption) => {
-            let text = caption ?? '';
-
-            for (let depth = 0; depth < 4 && text.includes('${'); depth++) text = text.replace(/\$\{([^}]+)\}/g, (whole, key: string) => resolveText?.(key) ?? whole);
-
-            return text;
-        },
+        resolveText: caption => resolveTextKeys(caption ?? '', key => resolveText?.(key)),
         imageUrl,
         store,
         showHidden,

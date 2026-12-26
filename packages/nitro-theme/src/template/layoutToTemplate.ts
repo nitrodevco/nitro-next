@@ -1,10 +1,13 @@
 /**
  * Converts a Flash `<layout>` XML into a `Template` once, where it is published, so the client draws
  * it without reading XML: `WindowParser.parseAndConstruct`'s reading of each element, with its
- * `params` decoded, its escapes undone and its variables typed.
+ * `params` decoded, its escapes undone and its variables typed. Nitro Studio's template editor holds
+ * the parsed nodes and converts them as they change (`layoutNodeToTemplate`), so what it draws is what
+ * the client will; it reads single elements with the same helpers.
  *
  * - `params`: the attribute's bits ORed with every `<params><param name/>` child, the names from
- *   `WindowParam`'s table (`fillTables`); an unknown name throws, as `WindowParser` does.
+ *   `WindowParam`'s table (`fillTables`); an unknown name throws, as `WindowParser` does, unless
+ *   `ignoreUnknownParams` asks for what the rest of the layout draws.
  * - Attributes are `unescape`d as the parser does (`%24%7Bkey%7D` -> `${key}`, `%23icon` -> `#icon`).
  * - A `<var>` is typed by its `type`: `hex` and `uint` are `uint(...)` (the low 32 bits), `int`,
  *   `Integer` and `Number` numbers, `Boolean` a boolean; an `<Array>` value a list.
@@ -15,7 +18,7 @@
  *
  * Kept free of runtime imports so a build script can load it under Node as it stands.
  */
-import type { Template, TemplateAlignH, TemplateAlignV, TemplateElement, TemplateParams, TemplateScale, TemplateValue } from './templateData';
+import type { Template, TemplateAlignH, TemplateAlignV, TemplateElement, TemplateMargins, TemplateParams, TemplateScale, TemplateValue } from './templateData';
 
 /** An XML element as `parseLayoutXml` reads it. */
 export interface LayoutXmlNode {
@@ -29,7 +32,10 @@ const ENTITIES: Record<string, string> = { quot: '"', apos: '\'', lt: '<', gt: '
 const decodeEntities = (value: string) => value.replace(/&(quot|apos|lt|gt|amp|#\d+|#x[0-9a-f]+);/gi, (whole, entity: string) => {
     if (entity[0] !== '#') return ENTITIES[entity.toLowerCase()] ?? whole;
 
-    return String.fromCodePoint(entity[1].toLowerCase() === 'x' ? Number.parseInt(entity.slice(2), 16) : Number(entity.slice(1)));
+    const code = entity[1].toLowerCase() === 'x' ? Number.parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+
+    // Past the last code point there is no character: left as written.
+    return code <= 0x10FFFF ? String.fromCodePoint(code) : whole;
 });
 
 /** Reads a layout's elements and attributes: text content, comments and declarations are skipped. */
@@ -61,8 +67,17 @@ export const parseLayoutXml = (text: string): LayoutXmlNode | undefined => {
     return root.children[0];
 };
 
+/** What sits beside a window's elements in its XML rather than being one. */
+const STRUCTURE = new Set([ 'variables', 'params', 'filters', 'children' ]);
+
+/** A node's first child of a tag; `undefined` for none. */
+export const layoutXmlChild = (node: LayoutXmlNode | undefined, tag: string) => node?.children.find(entry => entry.tag === tag);
+
+/** A `<window>`'s or an element's own elements: the window's children, an element's `<children>`'. */
+export const layoutXmlElements = (node: LayoutXmlNode): LayoutXmlNode[] => (node.tag === 'window' ? node.children : layoutXmlChild(node, 'children')?.children ?? []).filter(entry => !STRUCTURE.has(entry.tag));
+
 /** `WindowParam`'s names, as `WindowParser` reads a `<param name>` (`fillTables`, 2026 client). */
-const WINDOW_PARAMS: Readonly<Record<string, number>> = {
+export const WINDOW_PARAMS: Readonly<Record<string, number>> = {
     null: 0,
     bound_to_parent_rect: 32,
     child_window: 33,
@@ -160,7 +175,7 @@ const decodeWindowParams = (value: number): TemplateParams | undefined => {
 };
 
 /** Flash `unescape`: `%XX` and `%uXXXX` sequences. */
-const unescapeAs3 = (value: string) => value.replace(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (_, wide: string | undefined, narrow: string | undefined) => String.fromCharCode(Number.parseInt(wide ?? narrow ?? '0', 16)));
+export const unescapeAs3 = (value: string) => value.replace(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (_, wide: string | undefined, narrow: string | undefined) => String.fromCharCode(Number.parseInt(wide ?? narrow ?? '0', 16)));
 
 /** Flash `uint("0x...")`: the low 32 bits. */
 const flashUint = (value: string): number => {
@@ -181,13 +196,27 @@ export interface LayoutToTemplateOptions {
      * its style's window layout's `content_area`, under its own `margin_*` variables. Only the
      * publisher, holding the window manager's element descriptions, knows it.
      */
-    frameMargins?: (frame: TemplateElement) => readonly [ number, number, number, number ] | undefined;
+    frameMargins?: (frame: TemplateElement) => TemplateMargins | undefined;
+    /** Leaves out a `<param>` name `WindowParam` does not have, rather than refusing the layout: for one being written. */
+    ignoreUnknownParams?: boolean;
 }
 
-const child = (node: LayoutXmlNode, tag: string) => node.children.find(entry => entry.tag === tag);
+/**
+ * A frame's content area: its style's (`base`), each edge under the frame's own `margin_*` variable.
+ * The variables may be typed or the XML's text.
+ */
+export const frameMarginsOf = (vars: Readonly<Record<string, TemplateValue>>, base: TemplateMargins = [ 0, 0, 0, 0 ]): TemplateMargins => {
+    const own = (edge: string, fallback: number) => {
+        const value = vars[`margin_${edge}`];
+
+        return value !== undefined && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    };
+
+    return [ own('left', base[0]), own('top', base[1]), own('right', base[2]), own('bottom', base[3]) ];
+};
 
 const varValue = (node: LayoutXmlNode, options: LayoutToTemplateOptions): TemplateValue => {
-    const nested = child(node, 'value')?.children[0];
+    const nested = layoutXmlChild(node, 'value')?.children[0];
 
     if (nested) {
         const entries = nested.children.filter(entry => entry.tag === 'var');
@@ -215,13 +244,18 @@ const varValue = (node: LayoutXmlNode, options: LayoutToTemplateOptions): Templa
     }
 };
 
-const readParams = (node: LayoutXmlNode): number => {
+/** An element's `params` as bits: its `params` attribute and its `<params>` names together. */
+export const layoutParamBits = (node: LayoutXmlNode, ignoreUnknown = false): number => {
     let value = flashUint(node.attrs.params ?? '0');
 
-    for (const param of child(node, 'params')?.children ?? []) {
+    for (const param of layoutXmlChild(node, 'params')?.children ?? []) {
         const flag = WINDOW_PARAMS[param.attrs.name];
 
-        if (flag === undefined) throw new Error(`Unknown window parameter "${param.attrs.name}"!`);
+        if (flag === undefined) {
+            if (ignoreUnknown) continue;
+
+            throw new Error(`Unknown window parameter "${param.attrs.name}"!`);
+        }
 
         value = (value | flag) >>> 0;
     }
@@ -233,7 +267,7 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
     const attrs = node.attrs;
     const number = (key: string) => (attrs[key] === undefined ? undefined : Number(attrs[key]));
     const limits = [ number('width_min'), number('width_max'), number('height_min'), number('height_max') ];
-    const variables = child(node, 'variables')?.children.filter(entry => entry.tag === 'var') ?? [];
+    const variables = layoutXmlChild(node, 'variables')?.children.filter(entry => entry.tag === 'var') ?? [];
     // `WindowParser.parseAndConstruct`: its `style`, 0 included, else its parent's.
     const style = (attrs.style === undefined) ? parentStyle : (attrs.style || '0');
     const element: TemplateElement = {
@@ -243,7 +277,7 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
         width: number('width') ?? 0,
         height: number('height') ?? 0,
         vars: Object.fromEntries(variables.map(entry => [ entry.attrs.key, varValue(entry, options) ])),
-        children: (child(node, 'children')?.children ?? []).map(entry => convertElement(entry, options, style)),
+        children: layoutXmlElements(node).map(entry => convertElement(entry, options, style)),
         style,
     };
 
@@ -252,7 +286,7 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
     if (limits.some(limit => limit !== undefined)) element.limits = limits.map(limit => limit ?? null) as TemplateElement['limits'];
     if (attrs.dynamic_style) element.dynamicStyle = attrs.dynamic_style;
 
-    const params = decodeWindowParams(readParams(node));
+    const params = decodeWindowParams(layoutParamBits(node, options.ignoreUnknownParams));
 
     if (params) element.params = params;
     if (attrs.caption !== undefined) element.caption = unescapeAs3(attrs.caption);
@@ -265,7 +299,7 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
     if (attrs.tags) element.tags = unescapeAs3(attrs.tags).split(',').map(tag => tag.trim()).filter(Boolean);
 
     // `WindowParser`'s `DropShadowFilter`, with its defaults; `GraphicContext` draws the first outer one.
-    const shadow = (child(node, 'filters')?.children ?? []).find(entry => (entry.tag === 'DropShadowFilter') && (entry.attrs.inner !== 'true'));
+    const shadow = (layoutXmlChild(node, 'filters')?.children ?? []).find(entry => (entry.tag === 'DropShadowFilter') && (entry.attrs.inner !== 'true'));
 
     if (shadow) {
         const value = (key: string, fallback: number) => (shadow.attrs[key] === undefined ? fallback : Number(shadow.attrs[key]));
@@ -289,13 +323,9 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
     return element;
 };
 
-/** What sits beside a window's elements in its XML rather than being one. */
-const STRUCTURE = new Set([ 'variables', 'params', 'filters', 'children' ]);
-
-/** A `<layout>` document as a `Template`; `undefined` when the text holds no layout window. */
-export const layoutToTemplate = (xml: string, options: LayoutToTemplateOptions = {}): Template | undefined => {
-    const layout = parseLayoutXml(xml);
-    const windowNode = layout?.tag === 'layout' ? child(layout, 'window') : undefined;
+/** A parsed `<layout>` as a `Template`; `undefined` when it holds no window. */
+export const layoutNodeToTemplate = (layout: LayoutXmlNode | undefined, options: LayoutToTemplateOptions = {}): Template | undefined => {
+    const windowNode = layout?.tag === 'layout' ? layoutXmlChild(layout, 'window') : undefined;
 
     if (!layout || !windowNode) return undefined;
 
@@ -304,6 +334,9 @@ export const layoutToTemplate = (xml: string, options: LayoutToTemplateOptions =
         width: Number(layout.attrs.width ?? 0),
         height: Number(layout.attrs.height ?? 0),
         // The window is built on its own (`buildFromXML` with no parent): the root's parent style is 0.
-        elements: windowNode.children.filter(entry => !STRUCTURE.has(entry.tag)).map(entry => convertElement(entry, options, '0')),
+        elements: layoutXmlElements(windowNode).map(entry => convertElement(entry, options, '0')),
     };
 };
+
+/** A `<layout>` document as a `Template`; `undefined` when the text holds no layout window. */
+export const layoutToTemplate = (xml: string, options: LayoutToTemplateOptions = {}): Template | undefined => layoutNodeToTemplate(parseLayoutXml(xml), options);

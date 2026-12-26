@@ -9,3 +9,10 @@ export const localizeCaption = (caption: string | undefined, resolveText: (text:
 
     return resolveText(`\${${caption.slice(2, caption.indexOf('}'))}}`);
 };
+
+/** A text with each `${key}` in it read, a key with no text left as it is. A text may name another: read through, a few levels deep. */
+export const resolveTextKeys = (text: string, resolveText: (key: string) => string | undefined): string => {
+    for (let depth = 0; depth < 4 && text.includes('${'); depth++) text = text.replace(/\$\{([^}]+)\}/g, (whole, key: string) => resolveText(key) ?? whole);
+
+    return text;
+};
