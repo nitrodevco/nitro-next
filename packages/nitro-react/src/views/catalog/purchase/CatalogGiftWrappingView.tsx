@@ -8,7 +8,7 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useConfigValue, useSystemStore, useTranslation } from '#base/context/system';
 import { ClientGates, useClientGate, useFriends, useOwnUserFigure, useOwnUserGender, useUserStore } from '#base/context/user';
 import { useFurnitureImageTexture } from '#base/hooks';
-import { Box, escapeMarkup, LayoutImage, TemplateWindow, ThemeImage, useAvatarImageTexture, useTemplateLibrary } from '#base/theme';
+import { Box, escapeMarkup, LayoutImage, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture, useTemplateLibrary } from '#base/theme';
 
 import { CATALOG_LIBRARY, catalogTemplateId } from '../page/catalogTemplates';
 
@@ -26,6 +26,7 @@ const PREVIEW_DIRECTION = 4;
 
 /** `updateUnknownSenderAvatarImage`: a moderator hiding their face shows the incognito head. */
 const GIFT_INCOGNITO = LayoutImage('habbo-catalog-com/gift_incognito.png');
+const GIFT_INCOGNITO_SIZE = { width: 37, height: 48 };
 
 /** `getColor` (`COLOR_EVEN` / `COLOR_ODD`) and `highlightSuggestion`'s highlight. */
 const COLOR_EVEN = 0xFFEEEEEE;
@@ -126,8 +127,10 @@ export interface CatalogGiftWrappingViewProps {
  * message. A press on the name field or a focused message field closes the list. Both fields show
  * their hint while empty (`updateNameHint` / `updateMessageHint`).
  *
- * The own head sits in `avatar_image` with "from <name>" in `message_from`; a moderator may hide it
- * (`show_face_checkbox`, selected at first), which puts the incognito head there and hides the line.
+ * The own head (`getCroppedImage("head")`) sits in `avatar_image` with "from <name>" in `message_from`;
+ * a moderator may hide it (`show_face_checkbox`, selected at first), which puts the incognito head there
+ * and hides the line. `updateAvatarImage` makes the window the picture's size, and its
+ * `on_resize_align_center` / `_middle` params keep it in the middle of `avatar_image_container`.
  * `gift_card` is `catalog.gift_wrapping_new.gift_card` from the image library when the hotel names one.
  *
  * The box picker walks the boxes (the configuration's, then the default box the dialog drew) and
@@ -191,7 +194,7 @@ export const CatalogGiftWrappingView = ({ purchase }: CatalogGiftWrappingViewPro
     const previewFurni = floorItems[previewStuffType];
     const preview = useFurnitureImageTexture(previewFurni?.className, previewFurni?.colorIndex ?? 0, PREVIEW_DIRECTION, RoomGeometryScaleType.ZoomedIn, previewExtra);
     const faceShown = !isModerator || showFace;
-    const head = useAvatarImageTexture(faceShown ? figure : undefined, gender, { headOnly: true, direction: 2 });
+    const head = useAvatarImageTexture(faceShown ? figure : undefined, gender, { headOnly: true, cropped: true, direction: 2 });
     const friendNames = Object.values(friends).map(friend => friend.name);
 
     /** `showSuggestions(false)`: the list goes and the message field comes back. */
@@ -312,10 +315,22 @@ export const CatalogGiftWrappingView = ({ purchase }: CatalogGiftWrappingViewPro
 
     const suggestionHeight = suggestions.length * SUGGESTION_ROW_HEIGHT;
 
+    /** `updateAvatarImage`: only the size is set, so the window's align params centre it. */
+    const arrange = ({ find }: TemplateWindows) => {
+        const avatar = find('avatar_image');
+        const image = faceShown ? head : GIFT_INCOGNITO_SIZE;
+
+        if (!avatar || !image.width || !image.height) return;
+
+        avatar.setWidth(image.width);
+        avatar.setHeight(image.height);
+    };
+
     return (
         <TemplateWindow
             id={catalogTemplateId('gift_wrapping')}
             frame={frame}
+            arrange={arrange}
             bindings={{
                 '': {
                     added: suggestionsVisible
@@ -352,7 +367,6 @@ export const CatalogGiftWrappingView = ({ purchase }: CatalogGiftWrappingViewPro
                     : (
                             <ThemeImage
                                 src={GIFT_INCOGNITO}
-                                bitmap={{ stretchedX: false, stretchedY: false }}
                                 layout={{ position: 'absolute', left: 0, top: 0 }}
                             />
                         ) },

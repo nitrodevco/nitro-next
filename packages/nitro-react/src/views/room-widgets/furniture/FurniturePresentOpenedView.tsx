@@ -38,8 +38,8 @@ export interface FurniturePresentOpenedViewProps {
  *   at its own size (`showIcon`);
  * - `gift_message` the text, hidden when there is none;
  * - `give_gift_button` (`widget.furni.present.give_gift`) for a known sender, and the sender's head
- *   in `avatar_image`, centred across `avatar_image_container` and at a half (two thirds for a
- *   trusted sender) of its height (`updateAvatarImageContainer`).
+ *   (`getCroppedImage("head")`) in `avatar_image`, centred across `avatar_image_container` and at a
+ *   half (two thirds for a trusted sender) of its height (`updateAvatarImageContainer`).
  *
  * `updateRoomAndInventoryButtons` then shows whichever of `keep_in_room_button`,
  * `place_in_room_button` and `put_in_inventory_button` the widget offers, `close_button` (build
@@ -53,7 +53,7 @@ export interface FurniturePresentOpenedViewProps {
 export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, showClose, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onClose }: FurniturePresentOpenedViewProps) => {
     const t = useTranslation();
     const knownSender = !!senderName.length;
-    const head = useAvatarImageTexture((knownSender && senderFigure) ? senderFigure : undefined, AvatarGenderType.Male, { headOnly: true, direction: 2 });
+    const head = useAvatarImageTexture((knownSender && senderFigure) ? senderFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
 
     const arrange = ({ find, root }: TemplateWindows) => {
         const avatar = find('avatar_image');

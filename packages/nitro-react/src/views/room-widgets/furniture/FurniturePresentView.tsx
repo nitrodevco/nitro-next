@@ -11,10 +11,11 @@ import { LayoutImage, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImag
  * - an untrusted sender's `warning`: `warning_foreground_border` coloured 0xB1004C, `warning_icon`
  *   the alert icon at (22, 12) 26x26, and `warning_text` `gift.untrusted.banner.text`;
  * - `gift_card` the staff card for a trusted sender;
- * - the head in `avatar_image` (`updateAvatarImageContainer`): the sender's, or `gift_incognito` for
- *   an unknown one, centred across `avatar_image_container` and at a half (untrusted) or two thirds
- *   (trusted) of its height. A trusted gift from no one shows no head, and `staff_image` centred
- *   instead; an untrusted one drops `staff_image`;
+ * - the head in `avatar_image` (`updateAvatarImageContainer`): the sender's
+ *   (`getCroppedImage("head")`), or `gift_incognito` for an unknown one, centred across
+ *   `avatar_image_container` and at a half (untrusted) or two thirds (trusted) of its height. A
+ *   trusted gift from no one shows no head, and `staff_image` centred instead; an untrusted one
+ *   drops `staff_image`;
  * - `message_text` the note and `message_from` the sender, hidden for an unknown one;
  * - in `button_list`, `open_gift_button` and `give_gift_button` (`widget.furni.present.give_gift`),
  *   each only when the widget offers it.
@@ -54,7 +55,7 @@ const INCOGNITO_SIZE = { width: 37, height: 48 };
 export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, trustedSender, canOpen, canGiveGift, onOpen, onGiveGift, onClose }: FurniturePresentViewProps) => {
     const t = useTranslation();
     const knownSender = !!purchaserName.length;
-    const head = useAvatarImageTexture((knownSender && purchaserFigure) ? purchaserFigure : undefined, AvatarGenderType.Male, { headOnly: true, direction: 2 });
+    const head = useAvatarImageTexture((knownSender && purchaserFigure) ? purchaserFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
 
     // `updateAvatarImageContainer`: what `avatar_image` shows and its size.
     const showsHead = !(trustedSender && !knownSender);
