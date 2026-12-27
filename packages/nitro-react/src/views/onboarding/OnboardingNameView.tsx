@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 
 import { useOnboardingStore } from '#base/context/onboarding';
 import { useTranslation } from '#base/context/system';
-import { Box, TextInput } from '#base/theme';
+import { Box, LayoutImage, TextInput } from '#base/theme';
 
 import { OnboardingImage, OnboardingNineSlice, OnboardingText, OnboardingWaitIndicator } from './OnboardingWidgets';
 
@@ -90,7 +90,7 @@ export const OnboardingNameView = ({ x, y, value, defaultName, onChange, onCheck
 
     return (
         <Box layout={{ position: 'absolute', left: x, top: y, width: FIELD_WIDTH, height: FIELD_HEIGHT }}>
-            <OnboardingImage name={error ? 'input_error_hitch' : 'input_field_hitch'} />
+            <OnboardingImage src={error ? LayoutImage('habbo-loader-ui/input_error_hitch_hc.png') : LayoutImage('habbo-loader-ui/input_field_hitch.png')} />
             <Box layout={{ position: 'absolute', left: TEXT_X, top: Math.trunc((FIELD_HEIGHT - TEXT_HEIGHT) / 2), width: FIELD_WIDTH - 30, height: TEXT_HEIGHT }}>
                 <TextInput
                     value={value}
@@ -114,13 +114,13 @@ export const OnboardingNameView = ({ x, y, value, defaultName, onChange, onCheck
                 />
             </Box>
             <OnboardingImage
-                name="icon_name_ok"
+                src={LayoutImage('habbo-friend-bar-com/icon_name_ok.png')}
                 x={FIELD_WIDTH - ICON_SIZE.width - ICON_MARGIN}
                 y={Math.trunc((FIELD_HEIGHT - ICON_SIZE.height) / 2)}
                 visible={showTick}
             />
             <OnboardingImage
-                name="icon_name_alert"
+                src={LayoutImage('habbo-friend-bar-com/icon_name_alert.png')}
                 x={FIELD_WIDTH - ICON_SIZE.width - ICON_MARGIN}
                 y={Math.trunc((FIELD_HEIGHT - ICON_SIZE.height) / 2)}
                 visible={!!error}
@@ -129,7 +129,7 @@ export const OnboardingNameView = ({ x, y, value, defaultName, onChange, onCheck
             {error && (
                 <Box layout={{ position: 'absolute', left: 0, top: FIELD_HEIGHT + ERROR_GAP, width: FIELD_WIDTH, height: ERROR_HEIGHT }}>
                     <OnboardingNineSlice
-                        name="input_error_alert_hitch"
+                        src={LayoutImage('habbo-loader-ui/input_error_alert_hitch.png')}
                         left={3}
                         top={3}
                         right={3}

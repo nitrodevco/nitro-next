@@ -2,16 +2,13 @@
  * The client's own `.nitro` asset bundles: where they live, which ones are fetched before the
  * first view renders, and how a bundled bitmap is named.
  *
- * `scripts/build-asset-bundles.ts` packs everything under `public/assets/**` into a handful of
- * archives (see its docblock for the split between packed sheets and loose PNGs). Loading one
- * hands every bitmap in it to the shared `AssetManager` under its own name, so the room engine
- * and the UI share one decoded, GPU-uploaded copy and `getTexture(name)` reaches it from
- * anywhere - the same contract furniture, pet and figure libraries have always had.
- *
- * An asset's name is its path under `public/assets` with the extension dropped and `/` turned
- * into `-` (`window-manager/tile_preview_0.png` -> `window-manager-tile_preview_0`). A Flash library's own bitmaps are
- * not here: turbo-admin publishes each library's in its template bundle (`loadTemplateBundle`),
- * named `<library>-<asset>` - the name `LayoutImage` builds from `<library>/<asset>.png`.
+ * The client ships no bitmap: every one is a Flash library's, which turbo-admin publishes in that
+ * library's template bundle (`loadTemplateBundle`), named `<library>-<asset>` - the name
+ * `LayoutImage` builds from `<library>/<asset>.png`. Loading one hands every bitmap in it to the
+ * shared `AssetManager` under its own name, so the room engine and the UI share one decoded,
+ * GPU-uploaded copy and `getTexture(name)` reaches it from anywhere - the same contract furniture,
+ * pet and figure libraries have always had. What the client does ship is its fonts, packed by
+ * `scripts/build-asset-bundles.ts`.
  */
 import { GetConfigValue, GetTemplateBundleUrl, NitroLogger } from '@nitrodevco/nitro-api';
 import { DownloadTemplateBundle, GetAssetManager } from '@nitrodevco/nitro-renderer';
@@ -31,7 +28,7 @@ const DEFAULT_BUNDLE_URL = '/assets/bundles/%name%.nitro';
  * cannot draw its chat and avatar additions without. The room object visualization library's is the room engine's to load
  * (`VariableFxAssetLibrary`).
  */
-const DEFAULT_PRELOAD = [ 'fonts', 'nitro-layouts', 'habbo-window-manager-com', 'habbo-free-flow-chat-com', 'habbo-avatar-render-lib' ];
+const DEFAULT_PRELOAD = [ 'fonts', 'habbo-window-manager-com', 'habbo-free-flow-chat-com', 'habbo-avatar-render-lib' ];
 
 /**
  * The libraries of windows a player is likely to open that nothing on screen at login draws from,

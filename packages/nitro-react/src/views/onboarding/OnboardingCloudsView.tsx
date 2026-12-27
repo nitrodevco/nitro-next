@@ -9,11 +9,14 @@
  */
 import { useEffect, useState } from 'react';
 
-import { Box, BoxLayout } from '#base/theme';
+import { Box, BoxLayout, LayoutImage } from '#base/theme';
 
 import { OnboardingImage } from './OnboardingWidgets';
 
 const TICK_MS = 80;
+
+/** One of the four sets' frames (`c1_1` to `c4_4`). */
+const cloud = (set: number, frame: number) => LayoutImage(`habbo-friend-bar-com/c${set}_${frame}.png`);
 
 /** `resetAnimation`'s positions. */
 const START = {
@@ -89,17 +92,17 @@ export const OnboardingCloudsView = ({ roll, drift, layout }: OnboardingCloudsVi
     return (
         <Box layout={{ position: 'absolute', ...layout }}>
             <OnboardingImage
-                name={(state.alt === 'down') ? `c4_${frame}` : `c3_${frame}`}
+                src={cloud((state.alt === 'down') ? 4 : 3, frame)}
                 x={state.down.x}
                 y={state.down.y}
             />
             <OnboardingImage
-                name={`c2_${frame}`}
+                src={cloud(2, frame)}
                 x={state.left.x}
                 y={state.left.y}
             />
             <OnboardingImage
-                name={(state.alt === 'right') ? `c4_${frame}` : `c1_${frame}`}
+                src={cloud((state.alt === 'right') ? 4 : 1, frame)}
                 x={state.right.x}
                 y={state.right.y}
             />

@@ -2,7 +2,8 @@
  * The Builders Club membership as the catalogue knows it: the furni limit and the seconds left (with
  * and without the grace period) as last sent, the time that packet landed, so the seconds keep
  * counting down from it, the furni the user has placed, and what `refreshBuilderStatus` last worked
- * out for the window header.
+ * out for the window header. Only the Builders Club catalogue's store is filled in; the normal
+ * catalogue's keeps the initial values.
  *
  * The floor plan editor keeps its own countdown in the user store, as Flash keeps the two apart.
  * `youAreOwnerSerial` is not Flash's: a view registers no packet listeners, so the catalogue's

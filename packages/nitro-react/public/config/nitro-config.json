@@ -17,8 +17,7 @@
         "fonts",
         "habbo-avatar-render-lib",
         "habbo-free-flow-chat-com",
-        "habbo-window-manager-com",
-        "nitro-layouts"
+        "habbo-window-manager-com"
     ],
     "asset.bundles.room": "https://images.nitrodev.co/bundled/room/%libname%.nitro",
     "asset.bundles.templates": "https://images.nitrodev.co/bundled/templates/%libname%.nitro",

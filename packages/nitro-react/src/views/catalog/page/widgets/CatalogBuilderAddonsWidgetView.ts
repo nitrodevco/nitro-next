@@ -18,7 +18,7 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
  */
 export const CatalogBuilderAddonsWidgetView = ({ page }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();
-    const [ hasSecondsLeft ] = useState(() => hasBuilderSecondsLeft(store));
+    const [ hasSecondsLeft ] = useState(hasBuilderSecondsLeft);
     const productData = useSystemStore(x => x.productData);
     const floorItems = useSystemStore(x => x.floorItems);
     const wallItems = useSystemStore(x => x.wallItems);

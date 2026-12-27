@@ -30,7 +30,6 @@
     "devDependencies": {
         "@babel/core": "^8.1.9",
         "@eslint/js": "^10.0.1",
-        "@napi-rs/canvas": "^1.2.1",
         "@rolldown/plugin-babel": "^0.3.2",
         "@stylistic/eslint-plugin": "^6.1.0",
         "@types/react": "^19.3.4",

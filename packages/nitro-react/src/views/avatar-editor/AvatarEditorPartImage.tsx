@@ -40,7 +40,7 @@ export const AvatarEditorPartImage = ({ part, setType, colors, usesColors, isCle
     if (isClear || !thumbnail) {
         return (
             <ThemeImage
-                src={LayoutImage(isClear ? 'avatar-editor/avatar_editor_generic_remove_selection.png' : 'habbo-window-manager-com/avatar_editor_avatar_editor_download_icon.png')}
+                src={LayoutImage(isClear ? 'habbo-window-manager-com/avatar_editor_generic_remove_selection.png' : 'habbo-window-manager-com/avatar_editor_avatar_editor_download_icon.png')}
                 bitmap={CENTERED}
                 layout={{ position: 'absolute', left: 0, width: CELL, top: 0, height: CELL }}
             />

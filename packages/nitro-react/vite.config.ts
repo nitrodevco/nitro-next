@@ -10,17 +10,9 @@ import { BUILT_REVISION_FILE, fetchPacketManifest, PacketManifestFile, packetMan
 const r = (p: string) => `${import.meta.dirname}/${p}`;
 
 /**
- * Drops the art that is already inside a `.nitro` bundle from the built output.
- *
- * Everything under `public/assets/<component>/` is the input of
- * `scripts/build-asset-bundles.ts`, not something the client fetches: it is packed into
- * `public/assets/bundles/*.nitro` and reached through the `AssetManager` by asset name. Vite
- * copies `public/` verbatim, though, so without this the same ~1,800 files ship a second time
- * loose beside the bundles that contain them.
- *
- * The prune list is the builder's own manifest (`bundles.json`, one `absorbed` entry per file a
- * bundle took in), so a bundle definition and the files it removes can never drift apart - and
- * a hand-placed file no bundle names is left alone.
+ * Drops from the built output the fonts that are already inside a `.nitro` bundle, by the list
+ * `scripts/build-asset-bundles.ts` writes (`bundles.json`): Vite copies `public/` as it is, so they
+ * would ship twice.
  */
 const pruneBundledAssets = (): Plugin => ({
     name: 'prune-bundled-assets',
@@ -29,7 +21,7 @@ const pruneBundledAssets = (): Plugin => ({
         const manifest = r('public/assets/bundles/bundles.json');
 
         if (!existsSync(manifest)) {
-            this.warn('No public/assets/bundles/bundles.json - run `yarn build-asset-bundles`. The loose art has been left in the output.');
+            this.warn('No public/assets/bundles/bundles.json - run `yarn build-asset-bundles`. The loose fonts have been left in the output.');
 
             return;
         }
