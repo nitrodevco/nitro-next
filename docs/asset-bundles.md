@@ -17,7 +17,6 @@ node scripts/build-asset-bundles.ts nitro-layouts fonts        # or just these
 | `fonts-extended` | loose | the rest of the same captures (Cyrillic, Greek, Latin Extended-B and beyond), loaded the first time a text has a glyph `fonts` lacks |
 | `font-faces` | loose | the `.ttf` faces the browser falls back to |
 | `loading-screen` | loose | `assets/loading-screen` - the loading screen's frame and photos, loaded by name before anything else and unloaded (`unloadAssetBundle`) once the client replaces the screen |
-| `sounds` | loose | the `.mp3` sounds under `assets/sounds`, loaded by name the first time one plays |
 | `onboarding` | loose | `assets/onboarding` - the new user flow's art, loaded by name when the flow opens |
 
 The window templates are built in turbo-admin from a client release and served from
@@ -56,6 +55,11 @@ client keeps them: the Variable FX in `bundled/templates/habbo-room-object-visua
 and the avatar additions in `bundled/templates/habbo-avatar-render-lib.nitro` beside the avatar
 data's tables (geometry, part sets, actions, ... - which `LoadAvatarData` reads and lets go of),
 preloaded because the room draws the additions by name. Both keep the library's bitmap names.
+
+The client's own sounds - the UI's, the games' and the cuckoo clock's - are the sound library's:
+`bundled/templates/habbo-sound-manager-flash10-com.nitro`, which turbo-admin builds from the client
+release with each sound as `<asset>.mp3`. `HabboSoundManager` loads it the first time one plays and
+decodes the bytes (`getBundleBinary`). A hotel that has not published it plays none of them.
 
 The client ships no copy: with a key (or `asset.bundles.templates`) unset, that bundle is not
 loaded - and without the window manager's, no window has its chrome.

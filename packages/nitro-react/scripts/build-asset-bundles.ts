@@ -25,7 +25,7 @@
  * The Flash libraries' own bitmaps are not here: Nitro Studio publishes each library's in its
  * bundle (named after the library, from `asset.bundles.templates`), named `<library>-<asset>`.
  *
- * A bundle may also carry files beside its bitmaps (the captured font bundles, the sounds).
+ * A bundle may also carry files beside its bitmaps (the captured font bundles).
  * Those are read back with `AssetManager.getBundleFile`; only `<name>.json` is asset data.
  *
  * The UI theme, the chat styles and the renderer's bitmaps are not built here: Nitro Studio builds and
@@ -66,12 +66,6 @@ const fontFiles = (folder: string, pattern: RegExp): Record<string, string> => O
     .sort()
     .map(file => [ file, `${folder}/${file}` ]));
 
-/** `assets/sounds`: the client's own mp3s, carried verbatim under their Flash asset names. */
-const soundFiles = (): Record<string, string> => Object.fromEntries(readdirSync(join(ASSETS_DIR, 'sounds'))
-    .filter(file => file.endsWith('.mp3'))
-    .sort()
-    .map(file => [ file, `sounds/${file}` ]));
-
 /**
  * The folders of the art the client's views draw that no Flash library has (a library's own is in
  * its template bundle): the floor plan editor's preview tiles and large tiles, and the avatar editor's
@@ -102,11 +96,6 @@ export const ASSET_BUNDLES: BundleDefinition[] = [
     // The rest of the same captures (Cyrillic, Greek, Latin Extended-B and beyond), which
     // `flashFonts.ts` adds when the renderer first meets a glyph the base captures lack.
     { name: 'fonts-extended', mode: 'loose', sources: [], files: fontFiles('fonts-extended', /\.air51\.json$/) },
-
-    // No bitmaps either: the sounds `HabboSoundManagerFlash10Com` embeds (the UI's, the games' and
-    // the cuckoo clock's), which `HabboSoundManager` decodes from the archive's bytes. Loaded by
-    // name the first time a sound is played - nothing needs them to draw the first frame.
-    { name: 'sounds', mode: 'loose', sources: [], files: soundFiles() },
 
     // The new user flow's art (`OnboardingComponent`): loaded by name when the flow opens.
     { name: 'onboarding', mode: 'loose', sources: [ 'onboarding' ] },

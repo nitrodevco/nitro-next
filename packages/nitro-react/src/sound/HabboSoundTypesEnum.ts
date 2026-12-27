@@ -1,7 +1,7 @@
 /**
  * The client's own sounds by the id its classes ask for them with - Flash's `HabboSoundTypesEnum`.
  * `HabboSoundManager.getSoundBySoundId` maps each onto the mp3 `HabboSoundManagerFlash10Com`
- * embeds, which ships here in the `sounds` bundle (`public/assets/sounds`).
+ * embeds, which the hotel serves in that library's bundle (`habbo-sound-manager-flash10-com`).
  */
 export class HabboSoundTypesEnum {
     public static readonly SOUND_CALL_FOR_HELP = 'HBST_call_for_help';

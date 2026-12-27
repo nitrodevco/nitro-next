@@ -4,7 +4,7 @@ import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { configBoolean, systemStore } from '#base/context/system';
-import { loadAssetBundle } from '#base/utils';
+import { loadTemplateBundle } from '#base/utils';
 
 import { FurniSamplePlaybackManager } from './furni/FurniSamplePlaybackManager';
 import { HabboSoundBase } from './HabboSoundBase';
@@ -17,8 +17,8 @@ import { TraxData } from './trax/TraxData';
 import { TraxSequencer } from './trax/TraxSequencer';
 import { WiredSamplePlayer } from './wired/WiredSamplePlayer';
 
-/** The bundle `build-asset-bundles.ts` packs `public/assets/sounds` into. */
-const SOUND_BUNDLE = 'sounds';
+/** The library the client's own sounds are embedded in, whose bundle carries each as `<asset>.mp3` (`loadTemplateBundle`). */
+const SOUND_LIBRARY = 'habbo-sound-manager-flash10-com';
 /** `playSound`: the same sound asked for again within this many milliseconds is not replayed. */
 const REPLAY_GUARD_MS = 200;
 
@@ -61,9 +61,9 @@ const SOUND_ASSETS: Record<string, string> = {
  * settings window write, as Flash's `onSoundSettingsEvent` and `previewVolume` did) and the room's
  * machine, and the room hooks the furni events.
  *
- * The client's own sounds were embedded in the SWF; here they are the `sounds` bundle, fetched and
- * decoded the first time one is played - so the very first sound of a session starts as late as
- * that takes. Not ported: `mute`, which only Flash's video offers used.
+ * The client's own sounds were embedded in the SWF; here they are the sound library's bundle, served
+ * with the hotel's other libraries, fetched and decoded the first time one is played - so the very
+ * first sound of a session starts as late as that takes. Not ported: `mute`, which only Flash's video offers used.
  *
  * `playSoundAtPitch` differs from Flash on purpose: Flash's `HabboSoundWithPitch` starts its channel
  * silent and relies on a frame receiver to bring the volume up, and `playSoundAtPitch` never
@@ -316,15 +316,15 @@ export class HabboSoundManager {
         }
     }
 
-    /** `getSoundByAssetName`: the embedded sound, decoded once from the `sounds` bundle. */
+    /** `getSoundByAssetName`: the embedded sound, decoded once from the library's bundle. */
     private getSoundByAssetName(asset: string): Promise<AudioBuffer | undefined> {
         let decoded = this._decodedAssets.get(asset);
 
         if (!decoded) {
             decoded = (async () => {
-                if (!await loadAssetBundle(SOUND_BUNDLE)) return undefined;
+                if (!await loadTemplateBundle(SOUND_LIBRARY)) return undefined;
 
-                const bytes = GetAssetManager().getBundleBinary(SOUND_BUNDLE, `${asset}.mp3`);
+                const bytes = GetAssetManager().getBundleBinary(SOUND_LIBRARY, `${asset}.mp3`);
 
                 return bytes ? decodeSound(bytes) : undefined;
             })();
