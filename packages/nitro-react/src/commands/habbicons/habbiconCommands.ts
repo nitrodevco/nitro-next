@@ -3,7 +3,7 @@
  * `HabbiconAssetManager`). Every entry point is gated on `habbicons.enabled`.
  */
 import { FurnitureTypeEnum, IPurchasableOffer, NitroLogger } from '@nitrodevco/nitro-api';
-import { BuyHabbiconCollectionComposer, BuyHabbiconComposer, ClaimHabbiconComposer, FavoriteHabbiconComposer, GetHabbiconInfoComposer, GetHabbiconShopDataComposer, IHabbiconShopItem, TriggerHabbiconComposer, UnfavoriteHabbiconComposer } from '@nitrodevco/nitro-packets';
+import { BuyHabbiconCollectionComposer, BuyHabbiconComposer, ClaimHabbiconComposer, FavoriteHabbiconComposer, GetHabbiconInfoComposer, GetHabbiconShopDataComposer, TriggerHabbiconComposer, UnfavoriteHabbiconComposer } from '@nitrodevco/nitro-packets';
 import { AvatarLogic, GetAssetManager, HabbiconAssetManager } from '@nitrodevco/nitro-renderer';
 import type { Texture } from 'pixi.js';
 
@@ -65,10 +65,6 @@ export const noteHabbiconUsed = (habbiconId: number) => {
     addRecentHabbiconId(habbiconId);
     notifyHabbiconChange('recent', habbiconId);
 };
-
-export const isUnseenHabbicon = (habbiconId: number): boolean => habbiconsStore.getState().unseenHabbiconIds.includes(habbiconId);
-
-export const getUnseenHabbiconCount = (): number => habbiconsStore.getState().unseenHabbiconIds.length;
 
 /** Nothing is told to the server. */
 export const removeUnseenHabbicon = (habbiconId: number) => {
@@ -148,8 +144,6 @@ export const tryGetOwnedHabbicon = (habbiconId: number): { habbiconId: number; h
 
     return (habbiconState === undefined) ? undefined : { habbiconId, habbiconState };
 };
-
-export const tryGetShopItem = (habbiconId: number): IHabbiconShopItem | undefined => habbiconsStore.getState().shopItems[habbiconId];
 
 export const isHabbiconOwned = (habbiconId: number): boolean => habbiconsEnabled() && (tryGetOwnedHabbicon(habbiconId) !== undefined);
 

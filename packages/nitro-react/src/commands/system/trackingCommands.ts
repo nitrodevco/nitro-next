@@ -89,8 +89,6 @@ export const trackEventLogOncePerSession = (send: Send, category: string, type: 
     onceTrackedEvents.add(key);
 };
 
-export const trackTalentTrackOpen = (send: Send, track: string, source: string) => trackEventLog(send, 'Talent', track, 'talent.open', source);
-
 /** The tracking id the next chat line goes with. */
 export const nextChatTrackingId = () => chatLag.nextTrackingId(getTimer());
 

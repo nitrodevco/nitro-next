@@ -141,16 +141,6 @@ export const compareVariables = (a: IWiredVariable, b: IWiredVariable): number =
 /** Returns a sorted copy, as stores hold immutable arrays. */
 export const sortVariables = <T extends IWiredVariable>(variables: readonly T[]): T[] => [ ...variables ].sort(compareVariables);
 
-export const compareIntArrays = (a: readonly number[], b: readonly number[]): boolean => {
-    if (a.length !== b.length) return false;
-
-    for (let i = 0; i < a.length; i++) {
-        if (a[i] !== b[i]) return false;
-    }
-
-    return true;
-};
-
 export const findVariableById = <T extends IWiredVariable>(variables: readonly T[], variableId: string): T | null =>
     variables.find(variable => variable.variableId === variableId) ?? null;
 
