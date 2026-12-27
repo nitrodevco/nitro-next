@@ -138,10 +138,9 @@ Many unused packets are protocol the port does not need:
   `RoomAdListCtrl`), its `RoomSessionTags` (`SetRoomSessionTagsComposer`), its `My*` and
   `GuildBase*` searches and its category counts (`CategoriesWithVisitorCountMessage`). The client
   uses the new navigator.
-- **The handshake and shell.** `InitDiffieHandshake`, `CompleteDiffieHandshake`, `VersionCheck`,
-  `UniqueId`, `IdentityAccounts`, `RestoreClientMessage`, and `DisconnectComposer`, which
-  `HabboCommunicationManager` sends as it closes: the port's socket speaks plaintext and the client
-  is a page, not an AIR shell.
+- **The shell.** `VersionCheck`, `UniqueId`, `IdentityAccounts`, `RestoreClientMessage`, and
+  `DisconnectComposer`, which `HabboCommunicationManager` sends as it closes: the client is a page,
+  not an AIR shell.
 - **Tracking.** Lag warnings and performance logs. The latency pings are ported
   (`latencyCommands`): `:ping` and the fps counter show them.
 - **Packets this revision's Flash client registers or defines but never acts on.**

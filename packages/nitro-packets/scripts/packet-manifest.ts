@@ -14,6 +14,8 @@ export type PacketManifestFile = {
     revision: string;
     incoming: Record<string, number>;
     outgoing: Record<string, number>;
+    /** The hotel's RSA public key, both numbers in hex; left out by a hotel that does not encrypt. */
+    encryption?: { modulus: string; exponent: string };
 };
 
 /** Where a hotel serves the manifest and hears of a finished build, and the token for both. */
@@ -82,7 +84,21 @@ export const checkPacketManifest = (served: unknown, base: PacketManifestFile): 
         if (result[side][name] !== base[side][name]) throw new Error(`The packet manifest moves ${name} from ${base[side][name]} to ${result[side][name]}: that packet's id never changes, or no server could tell this build what it is.`);
     }
 
-    return result;
+    const encryption = checkEncryption(manifest.encryption);
+
+    return encryption ? { ...result, encryption } : result;
+};
+
+/** The public key a hotel served with its manifest, if it encrypts. A malformed one is refused: its client could not log in. */
+const checkEncryption = (served: unknown): PacketManifestFile['encryption'] => {
+    if ((served === undefined) || (served === null)) return undefined;
+
+    const { modulus, exponent } = served as Record<string, unknown>;
+    const isHex = (value: unknown): value is string => (typeof value === 'string') && /^[0-9a-f]+$/i.test(value);
+
+    if (!isHex(modulus) || !isHex(exponent)) throw new Error('The packet manifest\'s encryption key is not a modulus and an exponent in hex.');
+
+    return { modulus, exponent };
 };
 
 const request = async (url: string, token: string, init: RequestInit, what: string) => {

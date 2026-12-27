@@ -9,7 +9,7 @@ import { GetIncomingPackets } from '../src/GetIncomingPackets';
 import { GetOutgoingPackets } from '../src/GetOutgoingPackets';
 import { IncomingHeader } from '../src/IncomingHeader';
 import { OutgoingHeader } from '../src/OutgoingHeader';
-import { PACKET_REVISION } from '../src/PacketManifest';
+import { PACKET_REVISION, SERVER_PUBLIC_KEY } from '../src/PacketManifest';
 
 const TOKEN = 'build-token';
 
@@ -79,6 +79,21 @@ void test('a manifest that cannot be built with is refused, with what is wrong',
     assert.throws(() => checkPacketManifest({ ...served, outgoing: { ...served.outgoing, PongComposer: 40000 } }, manifest), /not a header/);
     assert.throws(() => checkPacketManifest({ ...served, revision: '' }, manifest), /no revision/);
     assert.throws(() => checkPacketManifest('nothing', manifest), /no revision/);
+});
+
+void test('a hotel that encrypts has its public key compiled in, and the committed manifest has none', () => {
+    const served = rotated();
+    const encryption = { modulus: 'c0ffee', exponent: '10001' };
+
+    assert.equal(SERVER_PUBLIC_KEY, undefined);
+    assert.deepEqual(checkPacketManifest({ ...served, encryption: { ...encryption, more: 1 } }, manifest).encryption, encryption);
+
+    // Turbo writes null while its encryption is off; an older one leaves it out.
+    assert.deepEqual(checkPacketManifest({ ...served, encryption: null }, manifest), served);
+
+    for (const malformed of [ 'c0ffee', {}, { modulus: 'c0ffee' }, { modulus: '', exponent: '3' }, { modulus: 'not hex', exponent: '3' }, { modulus: 'c0ffee', exponent: 3 } ]) {
+        assert.throws(() => checkPacketManifest({ ...served, encryption: malformed }, manifest), /encryption key is not a modulus and an exponent in hex/);
+    }
 });
 
 void test('a build reads the manifest with its token and tells the hotel the revision it built', async () => {

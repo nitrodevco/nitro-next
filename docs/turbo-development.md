@@ -14,6 +14,7 @@ WIP does not prove that either PR works on its own.
 | Protocol revision and packet ids | `packages/nitro-packets/packet-manifest.json`, or the hotel's manifest fetched by the build ([packets](packets.md#packet-ids-come-from-the-manifest)); its `revision` goes out in the hello | The hotel's stored manifest (`IPacketProtocol`), `Turbo.Protocol/default-manifest.json` until it rotates; a hello naming another revision is closed with reason 122 |
 | Newer packet layouts | `client.capabilities` in the loaded client configuration, announced in the hello ([packets](packets.md#layouts-a-client-asks-for)) | The session's client features, read from the hello; a feature serializer per changed composer |
 | Connection | `socket.url` | `serverOptions:WebSocketServer:listeners` and any configured proxy/TLS endpoint |
+| Encryption | The hotel's public key, compiled in by a build that names the hotel ([Encrypting the connection](#encrypting-the-connection)); no key, no encryption | `Turbo:Crypto`; the key comes with the packet manifest |
 | Authentication | `sso` URL query parameter sent by `SSOTicketComposer` | `SSOTicketMessageHandler` and `AuthenticationService` |
 | Gamedata and assets | Loaded config URLs, asset bundles and furniture definitions | Development hotel's definitions, catalog and room models |
 | Test state | Dedicated account, room and fixture | The same account and room in the configured development database |
@@ -59,6 +60,28 @@ in `ClientHelloComposer` before the SSO packet. The inspected Turbo authenticati
 up `SecurityTickets` and consumes unlocked tickets, so a reused ticket can fail. Ticket issuing is
 environment-specific; this guide assumes no ticket API or CLI. Do not copy live tickets into
 documentation, logs, screenshots or PRs.
+
+## Encrypting the connection
+
+The client has Habbo's key exchange: after the hello it sends `InitDiffieHandshakeComposer`, checks
+the server's signed Diffie-Hellman values against the hotel's RSA public key, answers with its own
+public key, and sends everything from the SSO ticket on through RC4. The server says in
+`CompleteDiffieHandshakeMessage` whether it encrypts its side too.
+
+The public key is compiled into the client, as Habbo's is, and comes from the hotel with its packet
+manifest ([packets](packets.md#building-for-a-hotel)). To run it:
+
+1. Turn on `Turbo:Crypto:Enabled` on the panel's Settings page. Turbo makes the key pair itself when
+   the first build asks for it.
+2. Build, or start `yarn dev`, with `TURBO_MANIFEST_URL` and `TURBO_BUILD_TOKEN` set. The output says
+   `Packet ids of revision ..., from the hotel, with its encryption key`.
+
+A client built any other way has no key and connects in plaintext, which Turbo still accepts.
+
+A client that has the key never falls back to plaintext: a value the key did not sign closes the
+connection (`Key exchange failed` in the console, with `log.error` on). That is what a client built
+for another hotel, or before the hotel's key changed, does: build it again. The exchange is Habbo's,
+for parity: use `wss` to protect a hotel's traffic.
 
 ## Trace a feature across the boundary
 
@@ -140,6 +163,7 @@ removed.
 | Symptom | Check first |
 | --- | --- |
 | Socket never opens | Loaded `socket.url`, WebSocket listener, port conflicts and TLS/proxy configuration |
+| Login stops at the key exchange | The client was built with another key than the hotel has now: build it again ([Encrypting the connection](#encrypting-the-connection)) |
 | Socket opens but login fails | Matching revision, ticket for this database, ticket consumption and SSO handler logs |
 | Login works but an action does nothing | Outgoing registration, Turbo parser/handler mapping, permission/configuration gates |
 | Server sends data but UI does not update | Field order/types, incoming registration, subscription and current store state |

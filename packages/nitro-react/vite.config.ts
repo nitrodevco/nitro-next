@@ -121,12 +121,13 @@ const skinMap = (): Plugin => {
  * The hotel's packet ids (Turbo's `docs/packet-ids.md`). The client is written against
  * `nitro-packets/packet-manifest.json`, the stock ids; a build whose environment names a hotel
  * (`TURBO_MANIFEST_URL`, with `TURBO_BUILD_TOKEN`) is given that hotel's manifest in the file's
- * place, so it speaks the ids the hotel rotated to and names their revision in its hello. A hotel
- * that cannot be read fails the build: a client with other ids would only be turned away.
+ * place, so it speaks the ids the hotel rotated to and names their revision in its hello, and has
+ * the public key it encrypts with when the hotel does. A hotel that cannot be read fails the build:
+ * a client with other ids would only be turned away.
  *
  * When the build is written it tells the hotel (`TURBO_BUILD_REPORT=off` leaves that to
  * `yarn packets:activate`, for a host that publishes later), which then warns everyone online and
- * starts speaking the new ids. The token stays in this process: only the ids reach the output.
+ * starts speaking the new ids. The token stays in this process: only the manifest reaches the output.
  */
 const packetManifest = (env: Record<string, string | undefined>): Plugin => {
     const file = path.resolve(r('../nitro-packets/packet-manifest.json'));
@@ -148,7 +149,7 @@ const packetManifest = (env: Record<string, string | undefined>): Plugin => {
 
             const served = await manifest;
 
-            this.info(`Packet ids of revision ${served.revision}, from the hotel`);
+            this.info(`Packet ids of revision ${served.revision}, from the hotel, ${served.encryption ? 'with its encryption key' : 'which does not encrypt'}`);
 
             return JSON.stringify(served);
         },

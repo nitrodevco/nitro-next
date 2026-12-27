@@ -1,12 +1,13 @@
 /**
  * The client's one connection to the server (`HabboCommunicationManager`). It opens the socket to
- * `socket.url`, says hello and sends the SSO ticket from the page's `sso` query, frames and parses
- * packets and answers pings. From authentication until `setReady` it holds packets both ways, so
- * nothing is handled or sent before the handlers are registered; a disconnect reason or a closed
- * socket ends the session and shows the alert.
+ * `socket.url`, says hello, agrees on keys when the build has the hotel's public key and sends the
+ * SSO ticket from the page's `sso` query, frames and parses packets and answers pings. From
+ * authentication until `setReady` it holds packets both ways, so nothing is handled or sent before
+ * the handlers are registered; a disconnect reason or a closed socket ends the session and shows the
+ * alert.
  */
-import { BinaryReader, BinaryWriter, Byte, ClientDeviceCategoryEnum, ClientPlatformEnum, EvaWireDataWrapper, IMessageDataWrapper, IncomingPacketConstructor, IOutgoingPacket, NitroLogger, Short } from '@nitrodevco/nitro-api';
-import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PACKET_REVISION, PingMessage, PongComposer, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
+import { BinaryWriter, Byte, ClientDeviceCategoryEnum, ClientPlatformEnum, EvaWireDataWrapper, IMessageDataWrapper, IncomingPacketConstructor, IOutgoingPacket, NitroLogger, Short } from '@nitrodevco/nitro-api';
+import { AuthenticationOKMessage, ClientHelloComposer, CompleteDiffieHandshakeComposer, CompleteDiffieHandshakeMessage, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, InitDiffieHandshakeComposer, InitDiffieHandshakeMessage, PACKET_REVISION, PingMessage, PongComposer, SERVER_PUBLIC_KEY, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
 import { GetTickerTime } from '@nitrodevco/nitro-renderer';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -18,13 +19,16 @@ import { useCommunicationIncoming, useCommunicationOutgoing } from '#base/hooks/
 import { isPreviewHost } from '#base/utils';
 
 import { useConfigValue } from '../system';
+import { ArcFour } from './ArcFour';
+import { IncomingPacketBuffer } from './IncomingPacketBuffer';
+import { KeyExchange } from './KeyExchange';
 import { ExtensionPacket, WebSocketContext } from './WebSocketContext';
 
 type ProviderProps = {
     children: ReactNode;
 };
 
-type ConnectionPhase = 'idle' | 'connecting' | 'authenticating' | 'awaitingHandlers' | 'ready' | 'closed';
+type ConnectionPhase = 'idle' | 'connecting' | 'exchangingKeys' | 'authenticating' | 'awaitingHandlers' | 'ready' | 'closed';
 
 /** The port the socket went to, the scheme's own when the URL names none. */
 const socketPort = (url: string) => {
@@ -46,7 +50,9 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
     // The newer packet layouts the hotel's server honours (`ClientCapabilities.ts`); none for a server of the plain revision.
     const configuredCapabilities = useConfigValue<string[]>('client.capabilities');
     const ws = useRef<WebSocket | undefined>(undefined);
-    const wsBuffer = useRef<ArrayBuffer>(new ArrayBuffer(0));
+    const incomingBuffer = useRef(new IncomingPacketBuffer());
+    const keyExchange = useRef<KeyExchange | undefined>(undefined);
+    const outgoingCipher = useRef<ArcFour | undefined>(undefined);
     const listeners = useRef<Map<IncomingPacketConstructor<object>, Array<(data: object) => void>>>(new Map());
     const pendingClientMessages = useRef<IOutgoingPacket<object>[]>([]);
     const pendingServerMessages = useRef<IMessageDataWrapper[]>([]);
@@ -70,13 +76,12 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
             setPhase('connecting');
 
             socket.onopen = () => {
-                setPhase('authenticating');
+                setPhase('exchangingKeys');
 
-                // The socket has no key exchange, so the handshake is done once the hello is out.
                 trackLoginStep('client.init.socket.ok', socketPort(socketUrl));
                 trackLoginStep('client.init.handshake.start');
 
-                send(new ClientHelloComposer({
+                writePacket(new ClientHelloComposer({
                     // The revision of the packet ids this build speaks, not Habbo's production name: a server that speaks others closes with reason 122.
                     production: PACKET_REVISION,
                     platform: 'WEB',
@@ -85,15 +90,19 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
                     capabilities: setClientCapabilities(Array.isArray(configuredCapabilities) ? configuredCapabilities : []),
                 }));
 
-                trackLoginStep('client.init.handshake.ok');
+                if (!SERVER_PUBLIC_KEY) {
+                    authenticate();
 
-                const params = new URLSearchParams(window.location.search);
-                const sso = params.get('sso');
+                    return;
+                }
 
-                if (sso && sso.length) send(new SSOTicketComposer({
-                    ssoTicket: sso,
-                    elapsedMilliseconds: GetTickerTime(),
-                }));
+                const { modulus, exponent } = SERVER_PUBLIC_KEY;
+
+                exchangeKeys(() => {
+                    keyExchange.current = new KeyExchange(modulus, exponent);
+
+                    writePacket(new InitDiffieHandshakeComposer({}));
+                });
             };
 
             socket.onerror = (event: Event) => {
@@ -109,17 +118,38 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
             };
 
             socket.onmessage = (event: MessageEvent<ArrayBuffer>) => {
-                const array = new Uint8Array(wsBuffer.current.byteLength + event.data.byteLength);
-
-                array.set(new Uint8Array(wsBuffer.current), 0);
-                array.set(new Uint8Array(event.data), wsBuffer.current.byteLength);
-
-                wsBuffer.current = array.buffer;
+                incomingBuffer.current.append(event.data);
 
                 processBuffer();
             };
         } catch (err) {
             NitroLogger.error(err);
+        }
+    };
+
+    /** The ticket goes out once the keys are agreed, or right after the hello when there are none to agree. */
+    const authenticate = () => {
+        trackLoginStep('client.init.handshake.ok');
+        setPhase('authenticating');
+
+        const params = new URLSearchParams(window.location.search);
+        const sso = params.get('sso');
+
+        if (sso && sso.length) send(new SSOTicketComposer({
+            ssoTicket: sso,
+            elapsedMilliseconds: GetTickerTime(),
+        }));
+    };
+
+    /** Runs a step of the key exchange. One that fails ends the session: it never goes on in plaintext. */
+    const exchangeKeys = (step: () => void) => {
+        if (phase.current !== 'exchangingKeys') return;
+
+        try {
+            step();
+        } catch (err) {
+            NitroLogger.error('Key exchange failed:', err);
+            closeConnection(DISCONNECT_REASON_SOCKET_CLOSED);
         }
     };
 
@@ -130,7 +160,9 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         const socket = ws.current;
 
         ws.current = undefined;
-        wsBuffer.current = new ArrayBuffer(0);
+        incomingBuffer.current.clear();
+        keyExchange.current = undefined;
+        outgoingCipher.current = undefined;
         pendingClientMessages.current = [];
         pendingServerMessages.current = [];
         setPhase('closed');
@@ -140,11 +172,18 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
 
     const processBuffer = () => {
         try {
-            if (wsBuffer.current.byteLength === 0) return;
+            // One at a time: handling a packet can turn on decryption for the ones behind it.
+            for (let reader = incomingBuffer.current.next(); reader; reader = incomingBuffer.current.next()) {
+                const length = reader.remaining();
+                const header = reader.readShort();
 
-            dispatchWrappers(decodeWrappers());
+                recordBugReportPacket('in', header, incomingByHeader.current.get(header)?.name ?? '', length + 4);
+
+                dispatchWrapper(new EvaWireDataWrapper(header, reader));
+            }
         } catch (err) {
-            NitroLogger.error(err);
+            NitroLogger.error('WebSocket:', err);
+            ws.current?.close();
         }
     };
 
@@ -197,45 +236,6 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         return new BinaryWriter().writeInt(buffer.byteLength).writeBytes(buffer);
     };
 
-    const decodeWrappers = () => {
-        const wrappers: IMessageDataWrapper[] = [];
-
-        if (!wsBuffer.current || !wsBuffer.current.byteLength) return wrappers;
-
-        const reader = new BinaryReader(wsBuffer.current);
-
-        let consumed = 0;
-
-        try {
-            while (wsBuffer.current.byteLength - consumed >= 4) {
-                const length = reader.readInt();
-
-                if (length < 2) {
-                    NitroLogger.error(`WebSocket: Malformed packet length: ${length}`);
-                    ws.current?.close();
-                    break;
-                }
-
-                if (length > reader.remaining()) break;
-
-                const extracted = reader.readBytes(length);
-                const header = extracted.readShort();
-
-                recordBugReportPacket('in', header, incomingByHeader.current.get(header)?.name ?? '', length + 4);
-
-                wrappers.push(new EvaWireDataWrapper(header, extracted));
-
-                consumed += length + 4;
-            }
-        } catch (err) {
-            NitroLogger.error(err);
-        }
-
-        if (consumed) wsBuffer.current = wsBuffer.current.slice(consumed);
-
-        return wrappers;
-    };
-
     const processWrapper = (wrapper: IMessageDataWrapper) => {
         try {
             const ctor = incomingByHeader.current.get(wrapper.header);
@@ -267,22 +267,18 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         }
     };
 
-    const dispatchWrappers = (wrappers: IMessageDataWrapper[]) => {
-        for (let index = 0; index < wrappers.length; index++) {
-            if (phase.current === 'closed') return;
+    const dispatchWrapper = (wrapper: IMessageDataWrapper) => {
+        if (phase.current === 'closed') return;
 
-            if (phase.current === 'awaitingHandlers') {
-                const queued = wrappers.slice(index);
+        if (phase.current === 'awaitingHandlers') {
+            NitroLogger.packets('IncomingQueued', wrapper.header);
 
-                for (const item of queued) NitroLogger.packets('IncomingQueued', item.header);
+            pendingServerMessages.current.push(wrapper);
 
-                pendingServerMessages.current.push(...queued);
-
-                return;
-            }
-
-            processWrapper(wrappers[index]);
+            return;
         }
+
+        processWrapper(wrapper);
     };
 
     const send = <T extends object>(...packets: IOutgoingPacket<T>[]) => {
@@ -315,33 +311,42 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
             return;
         }
 
-        for (const outgoing of packets) {
-            try {
-                const name = outgoing.constructor.name;
-                const header = outgoingHeaderByComposerName.current.get(name);
+        // The server decrypts from the moment it has our key, before we know that it has: only the
+        // exchange itself (`writePacket`) may go out until then.
+        if (phase.current === 'exchangingKeys') {
+            for (const item of packets) NitroLogger.packets('OutgoingDropped', item.constructor.name, 'exchanging keys');
 
-                if (header == null) {
-                    NitroLogger.packets('UnknownOutgoing', name);
+            return;
+        }
 
-                    continue;
-                }
+        for (const outgoing of packets) writePacket(outgoing);
+    };
 
-                const message = outgoing.compose();
-                const encoded = encode(header, message);
+    const writePacket = (outgoing: IOutgoingPacket<object>) => {
+        try {
+            const name = outgoing.constructor.name;
+            const header = outgoingHeaderByComposerName.current.get(name);
 
-                if (!encoded) continue;
+            if (header == null) {
+                NitroLogger.packets('UnknownOutgoing', name);
 
-                NitroLogger.packets('OutgoingComposer', header, name, message);
-
-                const buffer = encoded.getBuffer();
-
-                recordBugReportPacket('out', header, name, buffer.byteLength);
-                recordClientErrorBreadcrumb('sent', name);
-
-                ws.current.send(buffer);
-            } catch (e) {
-                NitroLogger.error(e);
+                return;
             }
+
+            const message = outgoing.compose();
+            const encoded = encode(header, message);
+
+            NitroLogger.packets('OutgoingComposer', header, name, message);
+
+            const buffer = encoded.getBuffer();
+
+            recordBugReportPacket('out', header, name, buffer.byteLength);
+            recordClientErrorBreadcrumb('sent', name);
+
+            outgoingCipher.current?.process(new Uint8Array(buffer));
+            ws.current?.send(buffer);
+        } catch (e) {
+            NitroLogger.error(e);
         }
     };
 
@@ -391,7 +396,8 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
 
         setPhase('ready');
 
-        dispatchWrappers(pendingServer);
+        for (const wrapper of pendingServer) dispatchWrapper(wrapper);
+
         sendRaw(...pendingClient);
     };
 
@@ -427,9 +433,31 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         registerManyIncoming(GetIncomingPackets());
         registerManyOutgoing(GetOutgoingPackets());
 
+        const unsubscribeInitDiffie = subscribe(InitDiffieHandshakeMessage, data => exchangeKeys(() => {
+            const publicKey = keyExchange.current?.start(data.prime, data.generator);
+
+            if (publicKey) writePacket(new CompleteDiffieHandshakeComposer({ sharedKey: publicKey }));
+        }));
+
+        const unsubscribeCompleteDiffie = subscribe(CompleteDiffieHandshakeMessage, data => exchangeKeys(() => {
+            const key = keyExchange.current?.finish(data.publicKey);
+
+            if (!key) return;
+
+            keyExchange.current = undefined;
+            outgoingCipher.current = new ArcFour(key);
+
+            if (data.serverClientEncryption) incomingBuffer.current.decryptWith(new ArcFour(key));
+
+            authenticate();
+        }));
+
         // Suggested login actions are set from this packet here, before any view's handlers are
         // registered: the new user flow reads them when the hotel view comes up.
         const unsubscribeAuth = subscribe(AuthenticationOKMessage, (data) => {
+            // No ticket has gone out yet, and taking this would leave the session in plaintext.
+            if (phase.current === 'exchangingKeys') return;
+
             trackLoginStep('client.init.auth.ok');
             onboardingStore.getState().setLoginActions(data.suggestedLoginActions);
             setPhase('awaitingHandlers');
@@ -449,6 +477,8 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         const unsubscribePing = subscribe(PingMessage, () => sendRaw(new PongComposer({})));
 
         return () => {
+            unsubscribeInitDiffie();
+            unsubscribeCompleteDiffie();
             unsubscribeAuth();
             unsubscribeDisconnect();
             unsubscribeErrorReport();

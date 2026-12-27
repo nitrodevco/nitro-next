@@ -9,7 +9,7 @@ export class CompleteDiffieHandshakeMessage implements IIncomingPacket<CompleteD
     public parse(wrapper: IMessageDataWrapper): CompleteDiffieHandshakeMessageType {
         const packet: CompleteDiffieHandshakeMessageType = {
             publicKey: wrapper.readString(),
-            serverClientEncryption: wrapper.readBoolean(),
+            serverClientEncryption: wrapper.bytesAvailable ? wrapper.readBoolean() : false,
         };
 
         return packet;
