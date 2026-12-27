@@ -6,9 +6,9 @@
  * With premultiplied alpha the normal blend is `src + dst * (1 - src.a)`; with the source's alpha
  * written as 0 that is `src + dst`, the additive blend's colour. So a sprite flagged `batchAdditive`
  * (`ExtendedSprite`) draws with the normal blend mode, and this batcher marks its vertices so the
- * shader zeroes its output alpha. Only the destination's alpha differs from `add` (left as it was
- * rather than raised), which is why the room uses it only over its own opaque background
- * (`RoomSpriteCanvas`).
+ * shader zeroes its output alpha. The destination's alpha is left as it was, where `add` raises it:
+ * the same picture over an opaque background, and over a transparent one the light still adds to
+ * whatever that is laid on.
  *
  * A sprite flagged `batchSilhouette` (`RoomSilhouetteMask`'s) draws its texture's shape in its tint,
  * flat: the texture gives the alpha alone. Marked the same way.

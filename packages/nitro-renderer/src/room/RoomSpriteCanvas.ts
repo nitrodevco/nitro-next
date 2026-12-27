@@ -478,14 +478,6 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         this._backgroundVisible = flag;
 
         if (this._background) this._background.visible = flag;
-
-        // Without the opaque background under them, additive sprites go back to the `add` blend at once.
-        if (!flag && this._display) for (const child of this._display.children) {
-            if (!(child instanceof ExtendedSprite) || !child.batchAdditive) continue;
-
-            child.batchAdditive = false;
-            child.blendMode = 'add';
-        }
     }
 
     /**
@@ -515,13 +507,13 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
     /**
      * Sets the sprite's blend mode. An `add` sprite is drawn with the normal blend in its
-     * neighbours' batch (`AdditiveBatcher`) where that is the same picture: over the room's opaque
-     * background (the batched sprite leaves the destination's alpha as it was, `add` raises it),
-     * not through a filter pass (which composites the sprite's own output alpha), and not rounded
-     * by Pixi (whose round-pixels flag the additive mark sits beside).
+     * neighbours' batch (`AdditiveBatcher`), but not through a filter pass (which composites the
+     * sprite's own output alpha) nor rounded by Pixi (whose round-pixels flag the additive mark sits
+     * beside). A canvas without its background needs it too: at zoom 0 it is drawn to a transparent
+     * texture first, where `add` raises the alpha and a light's black shows as a box.
      */
     private applyBlendMode(extendedSprite: ExtendedSprite, blendMode: ExtendedSprite['blendMode'], filters: readonly unknown[] | undefined): void {
-        const batchAdditive = (blendMode === 'add') && this._backgroundVisible && !filters?.length && !extendedSprite.roundPixels;
+        const batchAdditive = (blendMode === 'add') && !filters?.length && !extendedSprite.roundPixels;
         const mode = batchAdditive ? 'normal' : blendMode;
 
         if (extendedSprite.blendMode !== mode) extendedSprite.blendMode = mode;
