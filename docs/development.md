@@ -17,10 +17,11 @@ data.
 Two TypeScripts are installed, as Microsoft recommends while tools catch up with 7. `tsc` - the
 `typecheck` scripts, CI and the gates in AGENTS.md - is TypeScript 7, the native compiler
 (`@typescript/native`, an alias of `typescript@7`). The package named `typescript` is
-`@typescript/typescript6`: TypeScript 7.0 ships no JavaScript API, and typescript-eslint and the
-editor (`.vscode/settings.json`'s tsdk) need one. Its compiler is `tsc6`. Drop it once
-typescript-eslint supports TypeScript 7 (its issue #10940, built on 7.1's API). The `tools/` tests
-need neither: they load sources through `tools/load-source.mjs`, with esbuild.
+`@typescript/typescript6`, for typescript-eslint and the editor (`.vscode/settings.json`'s tsdk),
+which need TypeScript 6's JavaScript API: 7.0 shipped none, and typescript-eslint uses 7.1's only
+through an experimental backend its peer range does not cover yet. Its compiler is `tsc6`. Drop it
+once typescript-eslint supports TypeScript 7 outright (its issue #10940). The `tools/` tests need
+neither: they load sources through `tools/load-source.mjs`, with esbuild.
 
 ## Habbo reference code
 
@@ -38,7 +39,9 @@ git-ignored: the folders are reference material, never imported, copied into sha
 explains how the JavaScript was reconstructed. In `scripts/habbo-js`, names the reconstruction could
 not recover read `unk_<hex>`, `Unknown<Base>_<hex>` or `paramN`/`localN`, and `obf_P1n` stands for
 the AS3's `§_-P1n§`. To find a class, search for a string that survives in both (a layout name, a
-localization key, a configuration key or an asset name).
+localization key, a configuration key or an asset name). Earlier builds are kept as
+`scripts/prev-<build>/`, to diff a new one against and to look up a class name a docblock cites from
+its build.
 
 The folders need not be the same build: `scripts/habbo-js-resources` currently comes from a newer
 release than the `scripts/habbo-as3` decompile. Where an asset differs between them the AS3 wins;

@@ -25,7 +25,8 @@ The committed file holds the stock ids, the same as Turbo's
 `Turbo.Protocol/default-manifest.json`; `node tools/server-gaps.mjs <turbo checkout>` fails when
 the two differ. It can be edited by hand for a server with other ids: change an id, and change the
 `revision` to what that server expects in the hello. To add a packet, add its name and id on
-both sides.
+both sides. One that only Habbo's newer clients have takes a free id from 7700-7799, the block the
+two repositories share: Habbo's own ids for it change with every build.
 
 ### Building for a hotel that rotated its ids
 
@@ -186,6 +187,12 @@ feature: write its layouts behind its name, add the name to `PORTED` in the same
 `tools/client-capabilities.test.mjs` both layouts, and record the difference from the tool in
 `WIRE_DIFFERENCES`. Turbo's side is its client features (`docs/client-features.md` there): a
 feature serializer per changed composer, chosen for a session that announced the feature.
+
+Announcing a feature is a promise about the running server. One that is announced to a Turbo without
+its layout gets the plain packet, which misparses: with `avatar_collectibles` the own avatar never
+appears in a room. Restart Turbo with the matching change before loading the client. The hosted
+configuration names build 116's five features; `trax_playlist_machine_id` is ported but not named
+there yet (checked 2026-12-26).
 
 A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it
 parses short, is registered all the same, and goes unnoticed until something consumes it (fifteen

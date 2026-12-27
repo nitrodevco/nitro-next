@@ -6,9 +6,12 @@ turbo-admin converts each library's Flash layouts into the library's template bu
 (`LayoutTemplateMapper` in turbo-cloud, which mirrors nitro-theme's `layoutToTemplate`), and
 `TemplateView` / `useTemplate` / `TemplateWindow` render them (see
 [Layout views](../layout-views.md)). The editor the proposal puts in nitro-studio (The tool) is the
-admin panel's Theme studio instead (see [Template patches](../template-patches.md)). Theme packs,
-runtime overrides and code plugins are not built.
-Names in the proposal below predate the implementation.
+admin panel's Theme studio instead (see [Template patches](../template-patches.md)). The rest is
+built in other forms than the ones proposed below: a theme pack is a whole library bundle served in
+place of the hotel's ([Asset bundles](../asset-bundles.md#theme-packs)), runtime overrides are
+template patches, `asset.overlays` and `frame.overrides`
+([Template patches](../template-patches.md)), and code plugins are
+[client modules](../client-modules.md). Names in the proposal below predate the implementation.
 
 ## Goal
 
@@ -82,7 +85,7 @@ name, a tint colour, a text style. Move them to JSON (now `theme-variants.json`,
 `themeRegistry` / `useThemeVariant`):
 
 - The built-in variant tables are generated JSON in the `theme` bundle. (Done: turbo-admin builds
-  it from the client release's window manager library, `Turbo.Gamedata/Habbo/Client/Theme` in
+  it from the client release's window manager library, `Turbo.Habbo/Client/Theme` in
   turbo-cloud, into that library's bundle.)
 - A pack adds or overrides entries by `(type, style id)` and ships its own art atlas. Asset
   names are already globally unique by path, so the pack gets its own prefix

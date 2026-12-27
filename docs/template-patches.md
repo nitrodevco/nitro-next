@@ -362,7 +362,7 @@ placeholders filled each time the window (or row) is drawn:
 A value that is exactly one placeholder keeps its type (`"selected": "${ctx.selected}"` is a
 boolean, a colour a number); a placeholder inside text is written into it. A **relative `asset`** is
 a file of the patch file's `base`: in the plugin's own `wwwroot/src/` (for a hotel's patch, the
-hotel's own served files - staff upload them on Plugins > Hotel theme > Images and paste the path
+hotel's own served files - staff upload them on Appearance > Images and paste the path
 shown, `styles/tab0.png`; for a module's `api.templates.patch`, its base). The file Turbo serves
 names `"base": "../"`, read against its own address: `styles/tab0.png` loads from
 `/gamedata/plugins/<plugin key>/styles/tab0.png`, the plugin's `wwwroot/src/styles/tab0.png`. A
@@ -592,7 +592,7 @@ a frame's nine-slice and shadow alike. Keep its size: a frame's slice rects are 
 (another size is used and logged). One that fails to load is logged and the library's own stays. A
 plugin names a file of its `wwwroot/src/` by path (`"frame.png"`); Turbo gives clients its address.
 Staff need no file of their own: Turbo's base theme `habbo` names the common frame and border
-sprites as image styles (turbo-cloud `docs/plugin-data.md`), so Plugins > Hotel theme uploads their
+sprites as image styles (turbo-cloud `docs/plugin-data.md`), so Appearance > Themes uploads their
 art, and a theme with `"extends": "habbo"` gets it as defaults.
 
 **An overlay re-skins every window drawing that skin**, not only the one you looked at. A sprite is

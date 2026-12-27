@@ -9,15 +9,9 @@ server answer from a client bug.
 [Feature gaps](feature-gaps.md) is the opposite list: what the client has not ported. A feature
 can be in both, the server's half here and the client's there.
 
-As of client revision `WIN63-202609091217-117204808` and Turbo revision `Revision20260909`:
-15 packets sent and 42 listened to. Checked again on 2026-12-10 against Turbo at `3d7e16e`
-(2026-12-10): the tool prints the same packets, and the hotel view and mystery box handlers
-below read as described. The recycler's three requests and three answers were closed
-in Turbo on 2026-12-11, and self donation's request and answer after them; they are taken out
-of the tables below, as is `UserPurchasableChatStyleChanged` (sent when staff give or take a
-style), and `GamePlayerValue` (Freeze sends it); the tool now prints 9 and 35. Achievement
-resolutions were closed on both sides on 2026-12-17. Update the list when a gap is closed on
-either side.
+As of client revision `WIN63-202609091217-117204808`, checked on 2026-12-26 against Turbo at
+`bd017bbc0` (2026-12-25): 9 packets sent and 35 listened to. Update the list when a gap is closed
+on either side.
 
 ## How the list is made
 
@@ -33,7 +27,7 @@ the checkout whose copies would count as Turbo's own code.
   handler (`no handler`).
 - **Listened to by the client.** Every incoming message whose class name appears in nitro-react.
   A gap is a header Turbo has no serializer registered for (`no serializer`: Turbo cannot write
-  the message at all), or a composer nothing in Turbo refers to outside the revision's
+  the message at all), or a composer nothing in Turbo refers to outside the protocol's
   registration, the message primitives and the tests (`never sent`).
 
 Both checks are by name, not by behaviour: a packet missing from this list is wired up on both
@@ -86,8 +80,6 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 Packets both sides handle where Turbo does less than the Flash client expects. Add them as they
 are found.
 
-- **A room without photos.** Turbo always says in `ConfigurationItemStates` that photos may be
-  taken. What turns them off in a room on Habbo is not known, so the camera's alert never shows.
 - **Hotel view requests.** `GetIsUserPartOfCompetition`, `ForwardToACompetitionRoom`,
   `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` are parsed
   and handled by an empty handler: Turbo has no room competitions or talent tracks, so the
@@ -105,7 +97,7 @@ are found.
   `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
   allowed. The window still opens only on Habbo's sandbox `environment.id`s.
 - **Friend bar notifications.** Turbo sends `FriendNotification`'s room event, achievement and
-  quest types, but not the game ones (3 and 4), as it has no games.
+  quest types, but not the game ones (3 to 5): nothing in Turbo raises them.
 - **Post-it pads bought before Turbo kept a sheet count.** Their stuff data is empty, which Turbo
   counts as one sheet and Flash (`int("")`) shows as a count of 0.
 - **The MOD Tools easter egg's badges.** `NewModerationTool` asks for a badge with two codes it

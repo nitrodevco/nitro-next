@@ -95,9 +95,6 @@ implementing those flows and appropriate test accounts.
 
 ## Configuration scope
 
-The contribution preserves the repository's badge host and socket configuration. Any development
-server address, ticket or badge host override belongs in the local launch URL, never in the PR.
-The sRGB renderer default is an intentional shared rendering correction, since the supplied skin
-bitmap RGB values are sRGB. It affects all windows, not only profiles; inspect existing windows as
-well when reviewing that change. `image.library.questing.url` uses the official case-sensitive
+A development server address, ticket or badge host override belongs in the local launch URL, never in
+the repository's configuration. `image.library.questing.url` uses the official case-sensitive
 `Quests/` asset path for the profile's group-list tiles.

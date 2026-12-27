@@ -17,8 +17,8 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   diagnostics need matching UI instrumentation, which may not be in your branch.
 - **A Flash `TextFieldManager` hint is real text**, in the field's normal colour, cleared on focus -
   not a grey `placeholder`. See `NavigatorRoomCreateView`'s name and description fields.
-- **Config booleans go through `useConfigValue<boolean>(key) === true`**, and the key must be in
-  `nitro-config.json` under Flash's name - see the config section of
+- **Config booleans go through `useConfigBoolean(key)`** (`configBoolean` outside React), and the key
+  must be in `nitro-config.json` under Flash's name - see the config section of
   [Client conventions](client-conventions.md).
 - **A table lifted out of a Flash method** lives in `context/<feature>/store/`, not in the view
   file (fast refresh lint warns, and the gates allow no new warnings), and gets a

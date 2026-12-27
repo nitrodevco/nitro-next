@@ -14,9 +14,11 @@ node scripts/build-asset-bundles.ts nitro-layouts fonts        # or just these
 |---|---|---|
 | `nitro-layouts` | loose | the client's own art no Flash library has: the floor plan editor's tiles under `assets/window-manager`, `assets/avatar-editor` |
 | `fonts` | loose | the captured `*.air51.json` AIR bundles |
+| `fonts-extended` | loose | the rest of the same captures (Cyrillic, Greek, Latin Extended-B and beyond), loaded the first time a text has a glyph `fonts` lacks |
 | `font-faces` | loose | the `.ttf` faces the browser falls back to |
 | `loading-screen` | loose | `assets/loading-screen` - the loading screen's frame and photos, loaded by name before anything else and unloaded (`unloadAssetBundle`) once the client replaces the screen |
 | `sounds` | loose | the `.mp3` sounds under `assets/sounds`, loaded by name the first time one plays |
+| `onboarding` | loose | `assets/onboarding` - the new user flow's art, loaded by name when the flow opens |
 
 The window templates are built in turbo-admin from a client release and served from
 images.nitrodev.co, one bundle per Flash library, named after it and loaded from
@@ -34,6 +36,12 @@ loads the first time one of its bitmaps is asked for (`lazyBundleForAsset`: a Fl
 no `-`, so the library is the name up to its last one). A few seconds after login the inventory's,
 catalogue's, quests' and games' are loaded in the background (`loadBackgroundLibraries`), one at a
 time, so their windows are not waiting for a download when first opened.
+
+Each `templates.json` names the client release it was built from in `version`
+(`GetAssetManager().getBundleFile('<library>', 'templates').version` in the page). Cloudflare keeps a
+bundle for four hours, and keeps a separate copy for requests with an `Origin` header, as the
+client's have: after a release goes up, the client can draw the previous one's templates while `curl`
+already gets the new ones. A query string on the url (`?v=147`) reaches the new copy.
 
 The chat styles are a library's bundle too, as the Habbo client reads them from its
 `habbo-free-flow-chat-com` library: `bundled/templates/habbo-free-flow-chat-com.nitro`, loaded as

@@ -70,8 +70,8 @@ text naming it passes the face through as `fontFamily` and draws in browser text
   `antiAliasType`, Volter's normal layout adds it after every glyph as the advanced one does
   (`layoutNormalText`).
 - A theme's own font files are the config's `text.fonts`: `{ "<family>": "<url>" }` (Turbo gives a
-  plugin's `wwwroot/src/` file its address, and a font staff upload on the panel's Theme tab is the
-  hotel's entry). `loadTextFonts` (`theme/textFonts.ts`) adds each to `document.fonts` as that
+  plugin's `wwwroot/src/` file its address, and a font staff upload on the panel's
+  Appearance > Images is the hotel's entry). `loadTextFonts` (`theme/textFonts.ts`) adds each to `document.fonts` as that
   family before the first text - awaited at boot beside `preloadFlashFonts`, at most 5 s - so a
   style override's `fontFamily` or a layout's `font_face` can name it. The exact renderer has none
   of its glyphs, so those texts are browser text in the theme's face. A file that fails to load is
@@ -130,10 +130,10 @@ the first `=`, `\n` is a line break):
    texts exist only here.
 2. `gamedata.urls.externalTexts` - the hotel's texts, which override the first.
 
-Both come from Nitro Studio (`packages/nitro-studio`): the hotel's texts from its Habbo import, the
-default localizations from the client release (Workspace > Habbo, client data), each
-`DefaultLocalizations_<lang>.json` built into the library's bundle (`localization-bundle.ts`); a
-text that is wrong or cut off is fixed there, never patched in the client. Use Flash's keys and
-parameter names (`t('infostand.text.badges_rank', '', { rank: '#3' })` fills `%rank%`). A key that
-neither file has and no Flash class or layout names is one the port made up and only ever shows as
-the bare key; `localization_keys.py` lists them.
+Both are served, not carried: the default localizations are the client release's, and the hotel's
+texts are the development page's (`https://nitrodev.co/gamedata/external_flash_texts/0`) unless the
+config names another host. A text that is wrong or cut off is fixed where it is served from, never
+patched in the client. Use Flash's keys and parameter names
+(`t('infostand.text.badges_rank', '', { rank: '#3' })` fills `%rank%`). A key that neither file has
+and no Flash class or layout names is one the port made up and only ever shows as the bare key;
+`localization_keys.py` lists them.

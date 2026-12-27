@@ -1,6 +1,6 @@
 # Feature gaps
 
-What the port does not do yet, as of client revision `WIN63-202610201032-107964540` and Habbo's
+What the port does not do yet, as of client revision `WIN63-202609091217-117204808` and Habbo's
 JavaScript client build 147: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
@@ -8,9 +8,10 @@ that was never built.
 Checked against the Flash client package by package on 2026-10-25: every text key and layout a
 Flash package uses that the port never names was looked at by hand. Checked again on 2026-12-10
 against the packet coverage, the client's own notes, the code behind each row and Turbo at
-`3d7e16e` (2026-12-10) for what the server answers; the AS3 was not at hand for that pass. A gap
-with no packet, text or layout of its own can still be missing from the list. Update it when a gap
-is closed or found.
+`3d7e16e` (2026-12-10) for what the server answers; the AS3 was not at hand for that pass. The
+packet counts and the live hotel's variables were checked again on 2026-12-26. A gap with no
+packet, text or layout of its own can still be missing from the list. Update it when a gap is
+closed or found.
 
 ## How the list is made
 
@@ -18,7 +19,7 @@ Check each source again after a revision bump or a feature port:
 
 - **Packet coverage.** `node tools/packet-coverage.mjs` lists, by feature area, the incoming
   messages nothing in the client listens to and the outgoing composers nothing sends: on
-  2026-12-17, 73 of 630 incoming and 89 of 620 outgoing. A packet counts as used when its class
+  2026-12-26, 73 of 630 incoming and 89 of 620 outgoing. A packet counts as used when its class
   name appears in the client's source, so a registered listener that does nothing still counts. One
   the manifest names and the port has no class for is not counted at all.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
@@ -48,7 +49,6 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Interstitial ads | `AdManager`'s interstitials, behind `interstitials.2016.enabled`. | `Advertisement` | On, but ads only |
 | New user experience | The tutorial script (`NewUserExperienceNotComplete`). Ported: the gift selection (`views/onboarding/NuxGiftSelectionView`) and the new user flow - look, name and starter room (`OnBoardingHcFlow`, `views/onboarding`); the room types, their pictures (`new.user.flow.room.image.url`) and the dice's looks (`new.user.flow.figures.male` / `.female`) are configuration - see Turbo's `docs/onboarding.md`. | `Nux` | On |
 | Room competitions | The room competition window (`RoomCompetitionController`) and voting. The hotel view's competition elements ask whether the user has entered, submit a room and forward to competition rooms, and its prizes and hall of fame widgets are drawn. | `Competition`, `Navigator` | No competition running: the server never answers `RoomCompetitionInit` |
-| Name change | The avatar editor's `avatar_name_change` (`AvatarEditorNameChangeView`, behind `premium.name.change.enabled`). Its layouts (`avatar_editor_name_change`, `avatar_editor_name_change_item`) are only in the AS3's embedded assets: Habbo's JavaScript client dropped them, so the `habbo-avatar-editor-com` template bundle built from its library has neither. In Flash the window only checks a name - `select_name_button` has no handler. Ported: the own avatar menu's name change window (`NameChangeView`, `commands/user/nameChangeCommands.ts`). Since build 116 the button also shows once the server offers a paid name change, and opens that window (`PaidNameChangeView`, `paidNameChangeCommands.ts`); without an offer it shows only with `premium.name.change.enabled`, and opens nothing. | `Avatar` | Off (`premium.name.change.enabled` is not set) |
 
 ## Gaps inside ported features
 
@@ -58,7 +58,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
 | Notifications | The treasure hunt bubbles (`TreasureHuntUpdateMessage`, `TreasureHuntFailMessage`, `TreasureHuntFirstWinnerMessage`; texts `treasure_hunt.*`), and the failed emerald conversion's (`NftEmeraldConvertResultMessage`; `notification.nft.emerald_convert_failed` and `.not_in_collector`). The port has no class for any of the four, and Turbo sends none of them. | `registerNotificationHandlers` |
-| Account | Email change and status, off on the live hotel (`progress.emailchange.enabled=false`). | `Users` |
+| Account | Email change and status, off on the live hotel (`talent.progress.emailchange.enabled=false`). | `Users` |
 
 ## Hotel view: Turbo and the admin panel
 
@@ -89,67 +89,27 @@ Details a ported view leaves out, with no packet or row of their own.
 | Area | Left out | Where |
 |---|---|---|
 | Quests | The seasonal calendar's part in the quest details - closing it and forwarding to the quest's room on accept - which waits on the seasonal quest calendar above. | `QuestDetailsView` |
+| Requests while disconnected | The port's `send` reports nothing, so a request the socket could not send is taken as sent: alerts such as `catalog.marketplace.private.send_failed` never show. | `catalogMarketplaceCommands`, `inventoryFurniByRoomCommands`, `paidNameChangeCommands` |
+| Paid name change | The rules tip's pointer stays where its layout puts it (`BubbleController.pointerOffset`), and the preview's bubble does not take a chat style picked in the chat input and not sent yet. | `PaidNameChangeRulesTip`, `PaidNameChangeView` |
+| Inventory by room | A room description longer than two lines draws over the owner line: an auto-sized text is not cut at its `height_max`. | nitro-theme's templates |
+| Entering the room the user is in | The chat and the store's other room state start empty, where Flash's room desktop keeps its widgets. | `registerRoomDirectoryHandlers` |
+| Wired menus | A second answer to one click on a user can still open the menu, and a furni menu's answer that comes after another furni was selected is not shown. | `RoomObjectMenuWidget` |
+| Wired setup | An invalid number in a collapsed section is dropped, and the darkness box's variable popups stay open when its shape changes. | `views/wired-setup` |
 
-## Client build 116
+## Builds 116 to 147 of Habbo's JavaScript client
 
-What Habbo's JavaScript client added in build 116 that the port does not follow yet. Where the
-whole port of that build stands - what is done, with its shortfalls, the classes and packets of
-each feature left, and how one is ported - is in [client build 116](client-build-116.md).
+The AS3 has none of what these builds added. The port follows it, and its docblocks name the build
+and the class each part comes from. What is left out:
 
-| Feature | What the build adds | Layouts |
-|---|---|---|
-| Emerald marketplace | Offers priced in emeralds (type 5, read but not shown beyond the price line): selling an `nft_` item, buying by product code, emerald item stats and balance. The private marketplace and the offer source filter are ported. | `make_nft_marketplace_offer` |
-| Account connections | The me menu's list of linked sign-in providers. | `me_menu_account_connections` |
-| Third-party licences | A link in the help window and the window it opens. A page has its own licences, so this may never apply. | `topics_flow_help`, `third_party_licenses` |
+| Feature | Build | What is missing | Why it can wait |
+|---|---|---|---|
+| Emerald marketplace | 116 | Selling an `nft_` item (`MarketplaceModel.unk_f4fb4d`, window `make_nft_marketplace_offer`), buying by product code (`UnknownClass_3034bc`), an item's emerald stats (`UnknownClass_fff556`), and the name and icon of an emerald offer (type 5): such a row shows its price alone, and buying it would take the credit route. The emerald balance and the private marketplace are ported. | Turbo has no NFT offers, so no type 5 row arrives |
+| Account connections | 116 | The me menu's list of linked sign-in providers, Google and Facebook, and unlinking one (`_unmatched/UnknownClass_04e09b`, layout `me_menu_account_connections`) | A hotel that signs nobody in with either has nothing to list |
+| Third-party licences | 116 | The window (`third_party_licenses`) behind the help window's link, which is drawn and does nothing | A page has its own licences, so this may never apply |
+| Window focus | 136 | Telling the server that the window lost or got back the focus, and telling it again after a reconnect (`SessionDataManager.unk_0a8bec`) | Neither side has packet ids for it |
+| Ctrl and a left press on a Mac | 137 | It is a right click in a text field only, not in the room or on a window | |
 
-## Client build 128
-
-Build 128's changes over build 116 that apply to a page are followed: the rebuilt paid name change,
-the private marketplace's search, sort and recall all, the make offer friend search, the pets'
-location filter and holidays, the worn collectible cards, the furni area menu's units, the habbicon
-price rows, the link guards and the renderer's fixes. What each changed, where the port has it and
-what was left out is in [client build 128](client-build-128.md).
-
-## Client build 135
-
-Build 135's changes that apply to a page are followed: the chooser rows' highlight of their object
-in the room and the user infostand's collectible footer. The Canvas 2D renderer fallback is not; see
-[client build 135](client-build-135.md).
-
-## Client build 136
-
-Build 136's changes that apply to a page are followed: furni names and texts in the language `:lang`
-activates, searches that match a name's original and its Turkish case, and the build's small fixes,
-song disks named by their song among them. Two are not: the old navigator's friends-only door mode,
-as the old navigator is not ported, and sending the window's blur state again after a reconnect,
-whose composers Turbo has no header ids for. See [client build 136](client-build-136.md).
-
-## Client build 137
-
-Build 137's changes that apply to a page are followed: a jukebox and sound machines playing beside
-each other, the right-click menu of text fields, and the build's small fixes. Its changes to the
-marketplace's emerald offers and the old navigator are not, as neither is ported. See
-[client build 137](client-build-137.md).
-
-## Client build 140
-
-Build 140's changes are followed: the groups window and invitations, the windows, context menu
-options, camera and sounds of wired, and its new boxes. What it has compiled out or never sends is
-not. See [client build 140](client-build-140.md).
-
-## Client build 145
-
-Build 145's changes are followed: claiming a product from a new-feature notification, the options of
-`:screenshot`, and its fixes to typing, the chat style menu, `:roomid` and entering the same room
-again. Its GPU darkness for wired's camera is not, as the port's darkness is already a filter. See
-[client build 145](client-build-145.md).
-
-## Client build 147
-
-Build 147's changes are followed: the setting that skips the warning before a room's own windows,
-with its question and UI flag 4, the warning held back for a minute after leaving a room with it
-up, and screenshots coloured by the room's dimmer and cropped by the canvas. See
-[client build 147](client-build-147.md).
+Class names are build 116's under `scripts/prev-116/habbo-js`, and build 136's for the window focus.
 
 ## Views not yet drawn from their Flash template
 
@@ -201,6 +161,14 @@ Many unused packets are protocol the port does not need:
   WIN63-202610121624 sends it). `UpdateWiredComposer` is the base class the wired update composers
   extend, never sent itself. The WIRED Link window and its `WiredLinkOperationResultMessage` are
   ported (`views/wired-link`, `registerWiredLinkHandlers`).
+- **The avatar editor's name change** (`avatar_name_change`, `AvatarEditorNameChangeView`). Habbo's
+  JavaScript client hides the link since build 128 and has dropped the window's layouts. A name is
+  changed from the own avatar menu (`NameChangeView`) or the own profile (`PaidNameChangeView`).
+- **What the JavaScript builds have for themselves.** The Canvas 2D fallback and its settings texts
+  (`memenu.settings.graphics.*`), the launcher's content security policy and host globals, the old
+  navigator's friends-only door mode, the `tile_fxprovider_nfs` variables that can be edited in
+  Habbo's own test environments, and `SelfDonationTool`'s state picker (`wired_donation_view`), which
+  is compiled out.
 - **Discord rich presence.** `HabboDiscordManager` and its settings (`SetDiscordPreferencesComposer`)
   drive the AIR shell's native `DiscordRichPresence`, which a page does not have.
 - **The notification feed** (`notifications/feed`). `HabboNotifications` declares its

@@ -66,13 +66,12 @@ Directions are named from each repository's perspective:
 
 | Flow | Nitro | Turbo |
 | --- | --- | --- |
-| Client request | `nitro-react/src/commands/` → `nitro-packets/src/outgoing/` and `GetOutgoingPackets.ts` | `Turbo.Revisions/Revision<id>/Parsers/` → `Turbo.PacketHandlers/` → owning domain/grain |
-| Server response | `nitro-packets/src/incoming/` and `GetIncomingPackets.ts` → React handler → store → view | Domain/grain → composer in `Turbo.Primitives/Messages/Outgoing/` → revision `Serializers/` |
-| Header registration | Packet header maps and `Get*Packets.ts` registries | Revision `Headers.cs` and `Revision<id>.cs` mappings |
+| Client request | `nitro-react/src/commands/` → `nitro-packets/src/outgoing/` and `GetOutgoingPackets.ts` | `Turbo.Protocol/Parsers/` → `Turbo.PacketHandlers/` → owning domain/grain |
+| Server response | `nitro-packets/src/incoming/` and `GetIncomingPackets.ts` → React handler → store → view | Domain/grain → composer in `Turbo.Primitives/Messages/Outgoing/` → `Turbo.Protocol/Serializers/` |
+| Header registration | Packet header maps and `Get*Packets.ts` registries | `Turbo.Protocol/Headers.cs` (the names) and `PacketTables.cs` (a parser or serializer for each); the ids come from the hotel's packet manifest |
 
-In this checkout, `Turbo.Main` references `Turbo.Revisions` directly, and protocol
-parser/serializer code belongs there. Older revision documentation may refer to an external
-plugin; decide ownership by the compiled project references and the current Turbo coding contract.
+Turbo speaks one protocol, the `Turbo.Protocol` project, and parser and serializer code belongs
+there. Its `README.md` is the contract: how names get their headers, and what adding a packet takes.
 
 For each changed exchange, record the header, ordered field types, array counts, optional tails,
 units, trigger and expected state transition. Compare both sides against AS3 before changing a

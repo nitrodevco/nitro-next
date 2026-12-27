@@ -70,28 +70,6 @@ glyph; Sulake's JS build refused it (`native letterSpacing is not implemented ye
 those captions to browser text. At 0 no step changes; the letter-spacing path was not
 hash-checked against the original renderer.
 
-Still open: the caption's `max_lines="2"` is not enforced; the promo-article and community-goal
-widgets draw their data but not their layouts (carousel, links, meter, voting); the new-identity
-override, moving background objects and alternate configured layouts are not ported; the bonus
-rare's credits button has no hotel web page to open.
-
-## PR #37 merge reconciliation
-
-The merge with `pixi-render` keeps one reception lifecycle in `registerHotelViewHandlers` and
-one state slice in `systemStore`. The mount component only controls visibility, so activation
-requests are not sent twice. The feature branch's stateful background handling is kept, matching
-AS3 `WidgetContainerLayout.setBackgroundGraphics` (above). The base branch's newer campaign
-schedules replace the duplicated older keys.
-
-The base branch's bonus rare geometry and slot separators are kept, with the feature branch's
-timer and campaign dispatch. `GenericWidget.configureLayout` and Habbo's JavaScript port place a
-bitmap beside the content column; the merged view measures both, plus floating timers, so their
-size contributes to the slot. Normal text keeps the base branch's `normalPenLayout`, advanced
-text the caption letter spacing.
-
-Verification: the React TypeScript check, changed-file ESLint, barrel check and six reception
-regressions passed. Jev screens were reviewed against AS3 and Habbo's JavaScript port; its
-per-file omission flags include behavior delegated to the handler and child components and are
-not treated as behavioral authority. The browser reached the loading screen; authenticated
-reception rendering is unverified because this checkout lacks the local emulator bridge and
-socket override of the development checkout. No screenshot baseline was changed.
+Still open: the caption's `max_lines="2"` is not enforced, and the new-identity override
+(`landing.view.new_identity_override_enabled`) and a layout named by `landing.view.layoutxml` are not
+ported. What the widgets' buttons cannot open yet is in [feature gaps](../docs/feature-gaps.md).
