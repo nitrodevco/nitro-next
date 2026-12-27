@@ -33,7 +33,9 @@ const EXPORT = /^export (?:const|function|class|abstract class) ([A-Za-z_]\w*)/g
  * Exports nothing else uses that stay exported on purpose: name -> why. Each entry is a decision; the
  * check reports one that no module exports any more, or that something now uses.
  */
-const EXPORTS_UNUSED = new Map();
+const EXPORTS_UNUSED = new Map([
+    [ 'showOfferRewards', 'opens the offer centre window, which is kept although nothing opens it, as in Flash' ],
+]);
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const occurrences = (name, text) => text.match(new RegExp(`\\b${escape(name)}\\b`, 'g'))?.length ?? 0;

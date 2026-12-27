@@ -50,7 +50,7 @@ export const registerRoomSettingsHandlers = ({ subscribe }: WebSocketConnection)
             setRoomSettingsForm(data);
         }),
 
-        // Flash also reloads the room list here. The window stays open.
+        // Flash's `reloadRoomList` here redraws nothing: the navigator skips results it already shows.
         on(RoomSettingsSavedEventMessage, () => {
             setRoomSettingsFormSaving(false);
         }),
