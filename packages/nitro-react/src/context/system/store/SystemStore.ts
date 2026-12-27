@@ -2,6 +2,7 @@ import { FurnitureTypeEnum, IFurnitureData, IFurnitureType, IProductData } from 
 import { createStore } from 'zustand';
 
 import { fillLocalizationParameters, FurnitureNames, isTurkishName, withFurnitureName } from '#base/utils';
+import { configReader } from '#base/utils/configReader';
 
 import { createHotelViewSlice, HotelViewSlice } from './HotelViewSlice';
 import { createSystemDialogsSlice, SystemDialogsSlice } from './SystemDialogsSlice';
@@ -150,12 +151,18 @@ const initialState: State = {
 };
 
 /**
+ * Whether the furni and product descriptions are kept: without the flag, which Habbo leaves unset,
+ * they are empty wherever they show (the catalogue, the inventory, the marketplace).
+ */
+const hasFurnitureDescriptions = (config: Record<string, unknown>) => configReader(config).configBoolean('furni.descriptions.enabled');
+
+/**
  * One furnidata entry as the client keeps it. A floor item's class name may carry its colour index
  * (`name*3`), and its part colours are hex with or without a leading `#`. A wall item has no
  * colours, size, custom params, room-use flags or height. The name is the `:lang` language's where
  * that names the class.
  */
-const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum): IFurnitureData => {
+const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum, descriptions: boolean): IFurnitureData => {
     const floor = (type === FurnitureTypeEnum.Floor);
     const classSplit = floor ? furniture.classname.split('*') : [ furniture.classname ];
     const className = classSplit[0];
@@ -169,7 +176,7 @@ const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum): IF
         category: furniture.category ?? '',
         localizedName: furniture.name ?? '',
         originalName: furniture.name ?? '',
-        description: furniture.description ?? '',
+        description: descriptions ? (furniture.description ?? '') : '',
         revision: furniture.revision,
         tileSizeX: floor ? furniture.xdim : 0,
         tileSizeY: floor ? furniture.ydim : 0,
@@ -202,11 +209,12 @@ const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum): IF
     };
 };
 
-const toFurnitureTable = (data: IFurnitureType[], type: FurnitureTypeEnum, names: ReadonlyMap<string, string> | undefined, language: string | undefined): Record<number, IFurnitureData> => {
+const toFurnitureTable = (data: IFurnitureType[], type: FurnitureTypeEnum, config: Record<string, unknown>, names: ReadonlyMap<string, string> | undefined, language: string | undefined): Record<number, IFurnitureData> => {
     const table: Record<number, IFurnitureData> = {};
+    const descriptions = hasFurnitureDescriptions(config);
 
     for (const furniture of data) {
-        if (furniture) table[furniture.id] = withFurnitureName(toFurnitureData(furniture, type), names, language);
+        if (furniture) table[furniture.id] = withFurnitureName(toFurnitureData(furniture, type, descriptions), names, language);
     }
 
     return table;
@@ -350,10 +358,14 @@ export const createSystemStore = () => createStore<SystemStore>()((set, get, sto
             return { localizations };
         });
     },
-    parseFloorItems: (data: IFurnitureType[]) => set(state => ({ floorItems: toFurnitureTable(data, FurnitureTypeEnum.Floor, state.furnitureNames?.floor, state.furnitureNamesLanguage) })),
+    parseFloorItems: (data: IFurnitureType[]) => set(state => ({ floorItems: toFurnitureTable(data, FurnitureTypeEnum.Floor, state.config, state.furnitureNames?.floor, state.furnitureNamesLanguage) })),
     // A reload replaces the table, so a wall item a publish dropped goes.
-    parseWallItems: (data: IFurnitureType[]) => set(state => ({ wallItems: toFurnitureTable(data, FurnitureTypeEnum.Wall, state.furnitureNames?.wall, state.furnitureNamesLanguage) })),
-    parseProductData: (data: IProductData[]) => set({ productData: Object.fromEntries(data.map(x => [ x.code, x ])) }),
+    parseWallItems: (data: IFurnitureType[]) => set(state => ({ wallItems: toFurnitureTable(data, FurnitureTypeEnum.Wall, state.config, state.furnitureNames?.wall, state.furnitureNamesLanguage) })),
+    parseProductData: (data: IProductData[]) => set((state) => {
+        const descriptions = hasFurnitureDescriptions(state.config);
+
+        return { productData: Object.fromEntries(data.map(x => [ x.code, descriptions ? x : { ...x, description: '' } ])) };
+    }),
     toggleWindow: <T extends WindowName>(name: T, params?: WindowRegistry[T]) => set((x) => {
         const current = x.visibleWindows[name];
         const visibleWindows = { ...x.visibleWindows };
