@@ -1,8 +1,4 @@
-/**
- * `UserFriendsSlice`'s actions: friend limits, categories, friends and requests, the friend list
- * tabs, the search tab's results and the friend bar's notifications. Read off the store once: a
- * component using these re-renders for nothing.
- */
+/** `UserFriendsSlice`'s actions. Read off the store once, so using these causes no re-renders. */
 import { userStore } from '../store/UserStore';
 
 const state = userStore.getState();

@@ -1,4 +1,4 @@
-// Body filled by hand from the 2026 client's own composer - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket, RoomChatFloodSensitivityType, RoomDoorModeEnum, RoomModerationType, RoomThicknessType, RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 
 export type SaveRoomSettingsComposerType = {
@@ -35,7 +35,7 @@ export class SaveRoomSettingsComposer implements IOutgoingPacket<SaveRoomSetting
     public constructor(private params: SaveRoomSettingsComposerType) { }
 
     public compose(): (number | string | boolean)[] {
-        // `SaveRoomSettingsMessageComposer` drops blank tags rather than sending them.
+        // Blank tags are dropped rather than sent.
         const tags = this.params.tags.filter(tag => !!tag && (tag !== ''));
 
         return [

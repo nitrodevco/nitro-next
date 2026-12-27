@@ -1,36 +1,29 @@
 /**
- * The arithmetic of `com.sulake.habbo.roomevents.common.PagedTableView`, free of React so it can
- * be read against the Flash class line by line: the last page of a result set, the clamping of a
- * typed page number, the split of the paging text around `%page%`, and the request rate limiter.
+ * The arithmetic of `PagedTableView`, free of React: the last page, the clamping of a typed page
+ * number, the split of the paging text around `%page%`, and the request rate limiter.
  *
- * Time never comes from here - every function that needs "now" takes it as an argument, the way
- * Flash reads `getTimer()` at the top of `requestPage` / `canRequestNewPage`. The caller reads the
- * clock inside an event handler (see `useWiredPageRequests`).
+ * Time is never read here; every function that needs "now" takes it as an argument.
  */
 
-/** `PagedTableView.requestPageRatelimit()`: the default gap between two page requests, in ms. */
+/** The default gap between two page requests, in ms. */
 export const REQUEST_PAGE_RATELIMIT = 200;
 
-/** `PagedTableView.REQUEST_SAME_PAGE_TIMEOUT`: how long the page that is already in flight stays blocked, in ms. */
+/** How long the page already in flight stays blocked, in ms. */
 export const REQUEST_SAME_PAGE_TIMEOUT = 2000;
 
-/** What `currentPage()` / `calculateLastPage()` / `totalEntries()` answer while no page has arrived yet. */
+/** The current page, last page and total entries while no page has arrived. */
 export const NO_PAGE = -1;
 
-/**
- * The subclasses' `calculateLastPage()`: `Math.max(totalEntries - 1, 0) / PAGE_SIZE + 1` handed
- * back as an `int`, so an empty result still has a page 1.
- */
+/** Truncated to an integer; an empty result still has a page 1. */
 export const calculateLastPage = (totalEntries: number, pageSize: number): number => {
     if (totalEntries < 0 || pageSize <= 0) return NO_PAGE;
 
     return Math.trunc((Math.max(totalEntries - 1, 0) / pageSize) + 1);
 };
 
-/** The `pageNumberInput.restrict = "0-9"` of the constructor. */
 export const restrictPageInput = (text: string): string => text.replace(/[^0-9]/g, '');
 
-/** The `int(pageNumberInput.text)` of `PagedTableView.navigateToInputPage`: an empty field is 0. */
+/** An empty field is 0. */
 export const parseInputPage = (text: string): number => {
     const typed = Number.parseInt(text, 10);
 
@@ -38,9 +31,8 @@ export const parseInputPage = (text: string): number => {
 };
 
 /**
- * The clamping half of `PagedTableView.navigateToInputPage`: below 1 becomes 1, above the last
- * page becomes the last page. Flash writes the number back into the field only when it had to
- * clamp it, so the caller compares the result with what it passed in.
+ * Below 1 becomes 1, above the last page becomes the last page. Flash writes the number back into
+ * the field only when it had to clamp it, so the caller compares the result with what it passed in.
  */
 export const clampInputPage = (page: number, lastPage: number): number => {
     if (page < 1) return 1;
@@ -57,10 +49,9 @@ export interface WiredPagingText {
 }
 
 /**
- * The text half of `PagedTableView.onPageLoaded`: the localization is split on `%page%` (the
- * input field stands where the token was) and only used when that leaves exactly two halves.
- * `entriesToken` is `%entries_count%` there; `WiredTransactionLogsView`, which carries its own
- * copy of this code, spells it `%transaction_count%`.
+ * The text is split on `%page%`, where the input field stands, and only used when that leaves
+ * exactly two halves. `entriesToken` is `%entries_count%`; `WiredTransactionLogsView` spells it
+ * `%transaction_count%`.
  */
 export const splitPagingText = (text: string, totalEntries: number, lastPage: number, entriesToken: string = '%entries_count%'): WiredPagingText | null => {
     const halves = text.split('%page%');
@@ -73,7 +64,7 @@ export const splitPagingText = (text: string, totalEntries: number, lastPage: nu
     };
 };
 
-/** The two private fields `requestPage` keeps: the page asked for last and when it was asked. */
+/** The page asked for last and when it was asked. */
 export interface WiredPageRequestState {
     requestedPage: number;
     lastRequestTime: number;
@@ -82,8 +73,7 @@ export interface WiredPageRequestState {
 export const createPageRequestState = (): WiredPageRequestState => ({ requestedPage: NO_PAGE, lastRequestTime: 0 });
 
 /**
- * `PagedTableView.canRequestNewPage`: nothing within `ratelimit` ms of the last request, and -
- * when the constructor's fourth argument left the same-page timeout on - not the page that is
+ * Nothing within `ratelimit` ms of the last request and, with the same-page timeout on, not the page
  * already in flight within `REQUEST_SAME_PAGE_TIMEOUT`.
  */
 export const canRequestNewPage = (state: WiredPageRequestState, samePage: boolean, now: number, ratelimit: number, samePageTimeout: boolean): boolean => {
@@ -93,7 +83,7 @@ export const canRequestNewPage = (state: WiredPageRequestState, samePage: boolea
     return true;
 };
 
-/** `PagedTableView.requestPage`: the gate, then the bookkeeping. `true` when the request may be sent. */
+/** Checks the limiter and records the request. `true` when the request may be sent. */
 export const tryRequestPage = (state: WiredPageRequestState, page: number, now: number, ratelimit: number, samePageTimeout: boolean): boolean => {
     if (!canRequestNewPage(state, page === state.requestedPage, now, ratelimit, samePageTimeout)) return false;
 
@@ -103,7 +93,7 @@ export const tryRequestPage = (state: WiredPageRequestState, page: number, now: 
     return true;
 };
 
-/** The bookkeeping half of `PagedTableView.onPageLoaded`: the page in flight has arrived. */
+/** The page in flight has arrived. */
 export const markPageLoaded = (state: WiredPageRequestState, currentPage: number): void => {
     if (currentPage === state.requestedPage) state.requestedPage = NO_PAGE;
 };

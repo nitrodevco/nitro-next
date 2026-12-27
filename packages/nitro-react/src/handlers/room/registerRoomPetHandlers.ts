@@ -9,10 +9,8 @@ import { systemStore } from '#base/context/system';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The text of `PetPlacingError`, by error code: `RoomUsersHandler.onPetPlacingError` turns the
- * code into a `RSEME_*` event and `RoomUI.roomSessionDialogEventHandler` into this key, shown
- * under `error.title`. A code outside the table shows nothing, as in Flash.
- * Checked against Flash by `scripts/drift/constants.py`.
+ * The text key for a `PetPlacingError`, by error code, shown under `error.title`. A code outside the
+ * table shows nothing, as in Flash. Checked against Flash by `scripts/drift/constants.py`.
  */
 const PET_PLACING_ERRORS: Record<number, string> = {
     0: 'room.error.pets.forbidden_in_hotel',
@@ -23,7 +21,7 @@ const PET_PLACING_ERRORS: Record<number, string> = {
     5: 'room.error.max_own_pets',
 };
 
-/** `PetBreedingMessage.state` - what the other plant's owner did, or what we are being asked. */
+/** What the other plant's owner did, or what we are being asked. */
 const PLANT_BREEDING_ASK = 0;
 const PLANT_BREEDING_CANCELLED = 1;
 const PLANT_BREEDING_ACCEPTED = 2;
@@ -42,11 +40,9 @@ const NEST_FAILURE_TOO_TIRED = 6;
 const petFigureString = (data: IPetFigureData) => [ data.typeId, data.paletteId, data.color, data.customParts.length / 3, ...data.customParts ].join(' ');
 
 /**
- * What the server says about the pets in the room - `RoomUsersHandler`'s pet half, and the
- * breeding events `AvatarInfoWidgetHandler` and the inventory turned into dialogs. The full
- * picture of a pet only arrives when it is asked about; everything after that is a patch on it,
- * so a pet nobody has looked at is left alone. The answer to a rename is the infostand's rename
- * dialog's own listener in Habbo's build 116 (`UnknownClass_1e4f20`).
+ * What the server says about the pets in the room, and the breeding events that become dialogs. A
+ * pet's full picture only arrives when it is asked about; everything after that is a patch on it, so
+ * a pet nobody has looked at is left alone. A rename's answer is heard by the rename dialog itself.
  */
 export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { setPetInfo, updatePetInfo, setPetCommands, updateUserPartial, setPlantBreeding, closePlantBreeding, setNestBreeding, setNestBreedingNameRejected, setBreedingResult, setNestBreedingSuccess } = roomStore.getState();
@@ -57,7 +53,6 @@ export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection
         showAlert(getLocalizationValue(titleKey), getLocalizationValue(messageKey));
     };
 
-    /** `AvatarInfoWidget`'s `RWPPBE_CONFIRM_PET_BREEDING_RESULT`: a `simpleAlert` under `breedpets.confirmation.alert.title`. */
     const nestBreedingAlert = (subtitleKey: string, messageKey: string) => {
         const { showSimpleAlert, getLocalizationValue } = systemStore.getState();
 
@@ -97,7 +92,7 @@ export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection
             updateUserPartial(data.roomIndex, { petLevel: data.level });
         }),
 
-        // `RoomMessageHandler.onPetFigureUpdate`: the pet is redrawn, and the room's copy of it follows.
+        // The pet is redrawn, and the room's copy of it follows.
         on(PetFigureUpdateMessage, (data) => {
             const figure = petFigureString(data.figureData);
 
@@ -107,9 +102,8 @@ export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection
         }),
 
         /*
-         * Experience is a gain rather than a total, and the client floats it over the pet rather
-         * than putting it on the info panel - `PetLogic` reads it off the model and the pet's
-         * visualization draws the number.
+         * Experience is a gain rather than a total, and floats over the pet rather than going on the
+         * info panel: the pet's visualization draws the number.
          */
         on(PetExperienceMessage, (data) => {
             getRoom()?.updateRoomObjectUserAction(data.petRoomIndex, RoomObjectVariableEnum.FigureGainedExperience, data.gainedExperience);
@@ -121,7 +115,6 @@ export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection
             if (messageKey) alert('error.title', messageKey);
         }),
 
-        // `AvatarInfoWidget`'s `RWPPBE_PET_BREEDING_` cases.
         on(PetBreedingEventMessage, (data) => {
             const own = petObjectId(data.ownPetId);
             const other = petObjectId(data.otherPetId);
@@ -175,9 +168,8 @@ export const registerRoomPetHandlers = ({ send, subscribe }: WebSocketConnection
         }),
 
         /*
-         * The inventory's `IncomingMessages.onGoToBreedingNestFailure`: a `simpleAlert` whose link
-         * opens the catalogue on the page for nests (`getNest`), or for food when the pet is too
-         * tired (`getFood`) - the page the `gotobreedingnestfailure.catalogpage.*` property names.
+         * A `simpleAlert` whose link opens the catalogue on the page for nests, or for food when the
+         * pet is too tired. The `gotobreedingnestfailure.catalogpage.*` property names the page.
          */
         on(GoToBreedingNestFailureEventMessage, (data) => {
             const { showSimpleAlert, getLocalizationValue } = systemStore.getState();

@@ -1,8 +1,7 @@
 /**
- * The choices a wired puts to the user over the room - build 140's `UnknownClass_bf5e59`, drawn by
- * `UnknownClass_3f4bcb` with its choices (`UnknownClass_220b04`) from `wired_ui_cutscene_xml`: a title over
- * its choices at the bottom of the screen, as high as they need, with pages past five. It is no frame and
- * has no close button; a choice the room takes closes it.
+ * The choices a wired puts to the user over the room (`wired_ui_cutscene_xml`): a title over its
+ * choices at the bottom of the screen, as high as they need, with pages past five. It is no frame
+ * and has no close button; a choice the room takes closes it.
  */
 import { useState } from 'react';
 
@@ -23,7 +22,7 @@ const SCROLLBAR_SPACE = 12;
 
 export interface WiredUiCutsceneViewProps {
     window: WiredUiWindow;
-    /** A cinematic's bars are over the room: the window keeps clear of the lower one. */
+    /** A cinematic's bars are over the room, so the window keeps clear of the lower one. */
     cinematicBars: boolean;
 }
 
@@ -69,7 +68,7 @@ export const WiredUiCutsceneView = ({ window: { ui, pendingRequestId }, cinemati
             label?.setY(Math.floor((choice.height - label.height) / 2) + (isPressed(key) ? 1 : 0));
         };
 
-        /** `unk_a99155`: the choices at this width, and the height they take together. */
+        /** The choices at this width, and the height they take together. */
         const renderOptions = (width: number) => {
             const heights = list.listItems.map((item, index) => {
                 const label = item.children.find(child => child.element?.name === 'label');

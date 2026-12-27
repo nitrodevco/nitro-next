@@ -1,6 +1,5 @@
 import { IAssetAnimationDirection, IDirectionDataContainer } from '@nitrodevco/nitro-api';
 
-/** Port of Flash `DirectionDataContainer`. */
 export class DirectionDataContainer implements IDirectionDataContainer {
     private _offset: number;
 

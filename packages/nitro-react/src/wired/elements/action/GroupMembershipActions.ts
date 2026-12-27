@@ -1,6 +1,6 @@
 /**
- * Build 140's `UnknownDefaultActionType_614c90` - invites the selected users to a group the editing
- * user owns, or removes them from it. One class with two codes there, two definitions here.
+ * Invites the selected users to a group the editing user owns, or removes them from it. One class
+ * with two codes in Flash, two definitions here.
  *
  * Int params: `[ group id ]`, and for the removal `[ group id, cancel an open invitation ]`. The
  * groups on offer come with the box (`wiredContext.groups`); a saved group that is not among them

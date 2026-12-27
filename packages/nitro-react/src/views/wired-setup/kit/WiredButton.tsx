@@ -1,10 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.ButtonPreset` - the style's `button` template with a caption.
- *
- * `kind` is the constructor's mode: `WIRED_BUTTON_SCALE` (`MODE_SCALE`, the default) makes the
- * button as wide as the room it is given - in a `WiredButtonRow` the buttons share the row -
- * and `WIRED_BUTTON_STRETCH` (`MODE_STRETCH`) keeps it as wide as its caption needs, which is a
- * static width.
+ * The style's `button` with a caption. `WIRED_BUTTON_SCALE` (the default) is as wide as the room it
+ * is given, and shares a `WiredButtonRow`; `WIRED_BUTTON_STRETCH` is as wide as its caption needs.
  */
 import { Box, Button } from '#base/theme';
 
@@ -15,11 +11,11 @@ import { WIRED_BUTTON_SCALE, WIRED_BUTTON_STRETCH } from './wiredButtonModes';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredButtonProps {
-    /** `buttonText` - a literal or Flash's `${localization.key}` form. */
+    /** A literal or `${key}`. */
     label: string;
     onPress: () => void;
     disabled?: boolean;
-    /** `ButtonPreset.MODE_SCALE` (0, the default) or `MODE_STRETCH` (1) - see `wiredButtonModes`. */
+    /** `WIRED_BUTTON_SCALE` (the default) or `WIRED_BUTTON_STRETCH`; see `wiredButtonModes`. */
     kind?: number;
     /** A literal or `${key}`. */
     tooltip?: string;

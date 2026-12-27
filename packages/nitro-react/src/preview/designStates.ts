@@ -1,10 +1,7 @@
 /**
- * The windows the preview host's design window draws with the game's own view and sample content, by
- * window (the window map's id), each in named states: the catalogue on a page of each layout with its
- * parts in it (the badge display page's `badgeGridItem` per badge), the inventory on a tab with things
- * in it, where the bare template would be
- * an empty frame. Said in the host's `ready` (`states`); a `design` message picks one by `state`. Not a
- * Flash feature.
+ * The windows the design window draws with the game's own view and sample content, by window map id,
+ * each in named states. The bare template would be an empty frame. Sent in the host's `ready`
+ * (`states`); a `design` message picks one by `state`. Not a Flash feature.
  */
 
 /** One state: its id, the name a panel shows, and what the view is fed. */
@@ -66,7 +63,7 @@ const INFOSTAND_FURNI_STATES: DesignState[] = [
     { id: 'visitor', name: 'Visitor', tab: 'visitor' },
 ];
 
-/** The room screen's states: the room as a visitor sees it with a furni picked, a user picked, with the Me menu open, with the room info open. */
+/** A visitor's room with a furni picked, a user picked, the Me menu open or the room info open. */
 const HUD_STATES: DesignState[] = [
     { id: 'room', name: 'In a room', tab: 'room' },
     { id: 'user', name: 'A user picked', tab: 'user' },
@@ -93,5 +90,5 @@ export const designState = (window: string, id: string | undefined): DesignState
     return states?.find(state => state.id === id) ?? states?.[0];
 };
 
-/** The states as the host says them (`ready`): by window, each state's id and name. */
+/** By window, each state's id and name, as sent in `ready`. */
 export const designStateList = () => Object.fromEntries(Object.entries(DESIGN_STATES).map(([ window, states ]) => [ window, states.map(({ id, name }) => ({ id, name })) ]));

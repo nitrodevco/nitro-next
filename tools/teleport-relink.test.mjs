@@ -1,10 +1,8 @@
 /**
- * The teleport relink of Habbo's build 116 (`UnknownClass_0f9d2a`, `InfoStandWidget.unk_c24306`):
- * which furni it takes and how the dialog lists them (`utils/teleportRelink.ts`), and the dialog's
- * life over the real slice and commands - one at a time, a pick only while it is not waiting, the
- * check again before sending, the wait, and the alert it ends on.
- *
- * Runs the real modules with the room, the dialogs and the packet stubbed.
+ * The teleport relink: which furni it takes and how the dialog lists them
+ * (`utils/teleportRelink.ts`), and the dialog's life over the real slice and commands: one at a
+ * time, a pick only while it is not waiting, the check again before sending, the wait, and the alert
+ * it ends on. The room, dialogs and packet are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

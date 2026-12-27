@@ -13,11 +13,7 @@ export type VariableLeaderboardChunkUpdateMessageType = {
     rows: IVariableLeaderboardRow[];
 };
 
-/**
- * One chunk of up to 50 leaderboard rows (Flash `AchievementResolutionProgressMessageParser`, the
- * obfuscator's name for it): overlay, revision, variable, chunk index, total, rows. Invalid with a
- * negative total or more than 50 rows.
- */
+/** One chunk of up to 50 leaderboard rows. Invalid with a negative total or more than 50 rows. */
 export class VariableLeaderboardChunkUpdateMessage implements IIncomingPacket<VariableLeaderboardChunkUpdateMessageType> {
     public parse(wrapper: IMessageDataWrapper): VariableLeaderboardChunkUpdateMessageType {
         const overlayInstanceId = wrapper.readInt();

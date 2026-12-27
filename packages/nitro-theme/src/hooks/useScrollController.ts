@@ -119,8 +119,8 @@ export const useScrollController = ({
         wasAtEndRef.current = atEnd;
     }, [ viewportNode, contentNode, trackNode, sizeAxis, minThumbSize, reachThreshold ]);
 
-    // Re-measure when any of the three boxes gets a new layout, or the offset moves (its clamp
-    // and the thumb position depend on it) - not every frame.
+    // Re-measure on a new layout of any of the three boxes, or when the offset moves (its clamp and
+    // the thumb depend on it).
     useLayoutEvent(viewportNode, measure);
     useLayoutEvent(contentNode, measure);
     useLayoutEvent(trackNode, measure);
@@ -129,10 +129,8 @@ export const useScrollController = ({
         measure();
     }, [ measure, scrollOffset ]);
 
-    // The range as the boxes are laid out now: a layout can settle after the last `layout` event
-    // `measure` heard (a template list's content box resized in the same pass as its items), so a
-    // scroll clamps to the live sizes rather than to the last measured range - which would leave
-    // the end of the content out of reach.
+    // The range from the live sizes: a layout can settle after the last `layout` event `measure`
+    // heard, and clamping to the old range would leave the end out of reach.
     const liveScrollMax = useCallback(() => {
         const clientSize = computedSize(viewportNode, sizeAxis);
         const scrollSize = computedSize(contentNode, sizeAxis);
@@ -156,9 +154,8 @@ export const useScrollController = ({
     const onThumbPointerDown = (event: FederatedPointerEvent) => {
         event.stopPropagation();
 
-        // A lift inside a scaled window (the room-zoomed `ScaledWindow`, WIN63-202610131318
-        // `beginScrollbarDrag`) follows the pointer in its own pixels: screen pixels over its world
-        // scale. 1 everywhere else.
+        // A drag inside a scaled window (`ScaledWindow`) moves in the window's own pixels: screen
+        // pixels over its world scale.
         const world = trackNode?.worldTransform;
         const worldScale = world ? (isVertical ? Math.hypot(world.c, world.d) : Math.hypot(world.a, world.b)) : 1;
 
@@ -203,8 +200,7 @@ export const useScrollController = ({
     const scrollTo = useCallback((offset: number) => {
         const next = clamp(offset, 0, liveScrollMax());
 
-        // Written through to the ref as well so a wheel/step in the same frame builds on the new
-        // position rather than the one the effect hasn't synced yet.
+        // Also written to the ref, so a wheel or step in the same frame builds on the new position.
         scrollOffsetRef.current = next;
         setScrollOffset(next);
     }, [ liveScrollMax ]);

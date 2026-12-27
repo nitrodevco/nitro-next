@@ -17,9 +17,9 @@ export type TurboClientModulesMessageType = {
 };
 
 /**
- * Not Habbo's: Turbo's `client.modules` extension, sent only after the client asked for it - right
- * after the capability answer, and again whenever a plugin adds, removes or reloads a module.
- * See Turbo's `docs/client-modules.md`.
+ * Not Habbo's: Turbo's `client.modules` extension, sent only after the client asked for it: right
+ * after the capability answer, and again whenever a plugin adds, removes or reloads a module. See
+ * Turbo's `docs/client-modules.md`.
  */
 export class TurboClientModulesMessage implements IIncomingPacket<TurboClientModulesMessageType> {
     public parse(wrapper: IMessageDataWrapper): TurboClientModulesMessageType {

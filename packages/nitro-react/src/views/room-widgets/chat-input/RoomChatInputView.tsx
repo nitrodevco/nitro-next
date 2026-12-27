@@ -21,30 +21,26 @@ import { useChatInputCompletion } from './useChatInputCompletion';
 import { useChatInputPlacement } from './useChatInputPlacement';
 import { useChatNuxReminder } from './useChatNuxReminder';
 
-/** `createWindow`'s `chatinput_window_new`; `bubblecont` is the bar it places. */
+/** The bar is this template's `bubblecont`. */
 const CHAT_INPUT_TEMPLATE = 'habbo-room-ui-com/chatinput_window_new';
-/** The Flash `chat_input` field: Ubuntu 17, 100 characters. */
 const MAX_CHARS = 100;
-/** `_typingTimer` / `_idleTimer` - typing is announced after a second of it, withdrawn after ten idle. */
+/** Typing is announced after a second of it, withdrawn after ten idle. */
 const TYPING_DELAY_MS = 1000;
 const IDLE_DELAY_MS = 10000;
-/** No style picked in this session yet - send whatever the account preference says (`ChatStyleSelector._Str_22824`). */
+/** No style picked in this session yet: send the account preference. */
 const NO_STYLE_SELECTED = -1;
-/** `startHelpButtonHideTimer`: the help button goes this long after the pointer leaves the field and the button. */
+/** The help button goes this long after the pointer leaves the field and the button. */
 const HELP_BUTTON_HIDE_DELAY_MS = 400;
-/** `CHAT_HELP_INTERNAL_CLIENT_LINK`. */
 const CHAT_HELP_LINK = 'habbopages/chat/commands';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
 /**
- * What the bar is placed by, read off its layout: `bubblecont`'s width, `chat_input_container`'s y in
- * it, `input_border` in that row (the command list stands on it, as wide), `chat_input` in the
- * border, and the `styles` and `chat_extra_button` buttons in the row - and `chat_input`'s face, size and
- * format vars (Ubuntu 17, advanced anti-aliasing), as a theme's face override leaves them (`templateTextFormat`).
+ * What the bar is placed by, read off its layout, and `chat_input`'s text format as a theme's face
+ * override leaves it.
  *
  * `chat_input` reaches 5 past the left edge of `helpbutton`, which lies over the field's end while
- * it shows; Flash's 2 px text gutter hides less under it than this field would, so the field stops
+ * it shows. Flash's 2 px text gutter hides less under it than this field would, so the field stops
  * where the button starts (`inputWidth`).
  */
 const readLayout = (template: Template, targetWidth?: number) => {
@@ -92,8 +88,8 @@ const readLayout = (template: Template, targetWidth?: number) => {
 };
 
 /**
- * `resolveHabbiconButtonSetIconCollectionId`: with the shop data in, the set of the last habbicon
- * used - its shop item's, or the set it is the reward of - else the shop's first set; 0 for none.
+ * With the shop data in, the set of the last habbicon used (its shop item's, or the set it is the
+ * reward of), else the shop's first set; 0 for none.
  */
 const resolveHabbiconButtonSetIconCollectionId = (state: HabbiconsStore): number => {
     if (!state.hasLoadedShopData) return 0;
@@ -114,34 +110,22 @@ const resolveHabbiconButtonSetIconCollectionId = (state: HabbiconsStore): number
 };
 
 /**
- * The Flash `RoomChatInputWidget` + `RoomChatInputView` (`chatinput_window_new`): the bar above
- * the toolbar with the style picker on the left and the text field. Typing anywhere focuses it;
- * Enter speaks, Shift+Enter shouts; a leading `:whisper name`, `:shout` or `:speak` picks the
- * mode (Space after `:whisper` fills in the selected avatar's name); typing status is sent
- * after a second and cancelled after ten idle; a flood-control block swaps the field for the
- * countdown; the avatar menu's "whisper" pre-fills the field through the room store.
+ * The chat input above the toolbar (`RoomChatInputWidget`, `chatinput_window_new`). Enter speaks,
+ * Shift+Enter shouts, and a leading `:whisper name`, `:shout` or `:speak` picks the mode. With a
+ * Turbo server's `chat.commands.v2`, which Flash does not have, a `:command` being typed is
+ * completed (`useChatInputCompletion`).
  *
- * Not Flash's: with a Turbo server's `chat.commands.v2`, a `:command` being typed is completed from
- * the commands the user may use (`ChatCommandSuggestionsView`), with the keys of Habbo's gift
- * window's friend suggestions (`PurchaseConfirmationDialog.onNameInputKeyUp`): Up and Down move
- * the highlight round the list, Enter takes it - when it would change the line; a line already
- * whole is still sent - and Tab always does. Escape puts the list away until the line changes.
+ * A new user (`isNoob`) not yet reminded this session who types nothing in a room for
+ * `nux.noob.chat.reminder.delay` seconds is reminded in the field, with a hint arrow and a bobbing
+ * bar. Ten bobs, or a key or a press in the field, end the reminder.
  *
- * A new user (`isNoob`) who has not been reminded this session (`nux.chat.reminder.shown`) and types
- * nothing in a room for `nux.noob.chat.reminder.delay` seconds is reminded (`onNuxIdleTimerComplete` ->
- * `highlightChatInput`): the field's text becomes `widgets.chatinput.mode.remind.noobie`, the field is
- * the `nux_chat_reminder` hint target with the arrow at it, and the bar bobs a pixel every 500 ms. After
- * ten bobs, or a key or a press in the field, the reminder is over (`chatBarReminderShown`): the arrow
- * goes and `nux.chat.reminder.shown` is set.
- *
- * A cinematic sequence that does not let the user chat takes the bar away (build 140's
- * `RoomDesktop.unk_ea2bb5`): its menus shut, the typing called off, and nothing is sent or put into
- * the field until it is over.
+ * A cinematic sequence that does not let the user chat takes the bar away: its menus shut, the
+ * typing is called off, and nothing is sent or put into the field until it is over.
  */
 export const RoomChatInputView = () => {
     const t = useTranslation();
     const room = useRoom();
-    // `RoomUI` creates `RWE_CHAT_INPUT_WIDGET` only for a session that is not spectating.
+    // A spectator gets no chat input.
     const isSpectating = useRoomIsSpectating();
     const { send } = useWebSocketContext();
     const allStyles = useChatStyles();
@@ -156,7 +140,6 @@ export const RoomChatInputView = () => {
     const selectedAvatarName = useRoomStore(x => x.usersByRoomObjectId[selectedAvatarId]?.name ?? '');
     const customStylesEnabled = useConfigBoolean('custom.chat.styles.enabled');
     const habbiconsEnabled = useConfigBoolean('habbicons.enabled');
-    // `updateHabbiconUnseenCounter`: the controller's own unseen set since build 128.
     const unseenHabbicons = useHabbiconsStore(x => x.unseenHabbiconIds.length);
     const setIconCollectionId = useHabbiconsStore(resolveHabbiconButtonSetIconCollectionId);
     const hasSetIcon = useHabbiconsStore(x => !!x.outlinedCollectionIcons[setIconCollectionId]);
@@ -182,11 +165,14 @@ export const RoomChatInputView = () => {
     const typingTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const idleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const lastContentRef = useRef('');
-    /** The style menu closes on any outside pointerdown - including the one that starts a tap on its own button, which must not reopen it. */
+    /**
+     * The style menu closes on any outside pointerdown, including the one that starts a tap on its
+     * own button, which must not reopen it.
+     */
     const stylesGuard = useReopenGuard();
     const [ habbiconsAnchor, setHabbiconsAnchor ] = useState<GlobalRect | null>(null);
     const habbiconsGuard = useReopenGuard();
-    // `helpbutton`: shown while the pointer is over the field's row or the button.
+    // Shown while the pointer is over the field's row or the button.
     const [ helpButtonVisible, setHelpButtonVisible ] = useState(false);
     const overHelpButtonRef = useRef(false);
     const helpButtonHideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -215,11 +201,10 @@ export const RoomChatInputView = () => {
     const isFloodBlocked = floodRemaining > 0;
 
     /**
-     * The styles this user may pick - `RoomChatInputView.createOrUpdateChatStylesView`. System
-     * styles never; NFT styles (1000-9999) when the account holds one; the client's own styles
-     * (under 1000, not purchasable) for staff when staff-overrideable, for ambassadors and staff
-     * when ambassador-only, else unless the config disables them, HC ones only with club; and
-     * anything else the account has bought.
+     * The styles this user may pick. System styles never; NFT styles (1000-9999) when the account
+     * holds one; the client's own styles (under 1000, not purchasable) for staff when
+     * staff-overrideable, for ambassadors and staff when ambassador-only, else unless the config
+     * disables them, HC ones only with club; and anything else the account has bought.
      */
     const pickableStyles = useMemo<IChatStyle[]>(() => {
         if (!customStylesEnabled) return [];
@@ -277,7 +262,7 @@ export const RoomChatInputView = () => {
         idleTimerRef.current = undefined;
     };
 
-    /** Build 145's typing timer (`unk_334ab7`): whether a start was sent follows the typing state, a stop included. */
+    /** Whether a start was sent follows the typing state, a stop included. */
     const onTypingTimer = () => {
         typingStartedSentRef.current = isTypingRef.current;
 
@@ -292,10 +277,7 @@ export const RoomChatInputView = () => {
         sendTypingStatus();
     };
 
-    /**
-     * Build 145's `_isTyping2`: the timers go, and the room is told the user stopped when it was told
-     * they type.
-     */
+    /** The room is told the user stopped only when it was told they type. */
     const stopTyping = () => {
         clearTimers();
         isTypingRef.current = false;
@@ -305,10 +287,7 @@ export const RoomChatInputView = () => {
         typingStartedSentRef.current = false;
     };
 
-    /**
-     * `onInputChanged` - the field changed. Build 145: text starting with `:` is a command, not
-     * chat, so it stops the typing rather than starting it.
-     */
+    /** Text starting with `:` is a command, not chat, so it stops the typing rather than starting it. */
     const onChange = (next: string) => {
         if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
 
@@ -332,7 +311,7 @@ export const RoomChatInputView = () => {
             idleTimerRef.current = setTimeout(onIdleTimer, IDLE_DELAY_MS);
         }
 
-        // `onInputChanged`: typing stops the nux timer.
+        // Typing stops the nux timer.
         if (next.length) onTyped();
 
         lastContentRef.current = next;
@@ -343,7 +322,6 @@ export const RoomChatInputView = () => {
         setValue(next);
     };
 
-    /** `ChatStyleSelector.windowProc`: a click on `styles` opens or shuts the menu, aligned to the button. */
     const toggleStyles = (button: GlobalRect) => {
         if (!pickableStyles.length) return;
 
@@ -357,7 +335,7 @@ export const RoomChatInputView = () => {
         setStylesAnchor(null);
     };
 
-    /** `HabbiconSelector.hide(resetUnseen)`: every hide but a pick marks the habbicons seen. */
+    /** Every hide but a pick marks the habbicons seen. */
     const closeHabbicons = (resetUnseen: boolean) => {
         habbiconsGuard.markClosed();
         setHabbiconsAnchor(null);
@@ -365,10 +343,7 @@ export const RoomChatInputView = () => {
         if (resetUnseen) resetUnseenHabbicons();
     };
 
-    /**
-     * `onHabbiconButtonMouseEvent`: the chat style menu goes and the habbicon menu opens or shuts.
-     * A press that just closed the menu from outside does not open it again.
-     */
+    /** A press that just closed the menu from outside does not open it again. */
     const toggleHabbicons = (button: GlobalRect) => {
         if (habbiconsGuard.justClosed()) return;
 
@@ -383,7 +358,6 @@ export const RoomChatInputView = () => {
         setHabbiconsAnchor(button);
     };
 
-    /** `_Str_21815` - Enter. */
     const sendChat = (shout: boolean) => {
         const text = valueRef.current;
 
@@ -418,7 +392,7 @@ export const RoomChatInputView = () => {
         let styleId = preferredChatStyle;
 
         if (customStylesEnabled && (selectedStyleId !== NO_STYLE_SELECTED)) {
-            // `ChatInputWidgetHandler`: `freeFlowChat.preferedChatStyle = styleId`, which sends the font size mode with it.
+            // Setting the preferred style sends the font size mode with it.
             if (selectedStyleId !== preferredChatStyle) setPreferredChatStyle(send, selectedStyleId);
 
             styleId = selectedStyleId;
@@ -426,7 +400,8 @@ export const RoomChatInputView = () => {
 
         clearTimers();
 
-        // `ChatInputWidgetHandler`: a chat command is run, not said; then a client module's (not Flash's), before the line goes to the server.
+        // A chat command is run, not said; then a client module's (not Flash's), before the line
+        // goes to the server.
         const isCommand = (mode !== 'whisper') && (runWiredChatCommand(send, message) || runRoomChatCommand(send, message) || runClientModuleChatCommand(message));
 
         if (message.length && !isCommand) {
@@ -462,9 +437,8 @@ export const RoomChatInputView = () => {
     // older one and kept every room the session had entered.
     const sendChatRef = useLatest(sendChat);
 
-    /** `_Str_10572` - Space autocompletes the whisper target, Backspace clears a bare `:whisper name `. */
+    /** Space autocompletes the whisper target, Backspace clears a bare `:whisper name `. */
     const onKeyDown = (event: KeyboardEvent): boolean | void => {
-        // `windowKeyEventProcessor` -> `setInputFieldFocus`.
         endNuxReminder();
 
         if (onSuggestionKey(event)) return true;
@@ -492,7 +466,8 @@ export const RoomChatInputView = () => {
         return undefined;
     };
 
-    // The avatar menu asked us to whisper or shout to someone (`onChatInputUpdate`), or the wired keyboard for the focus.
+    // The avatar menu asked to whisper or shout to someone, or the wired keyboard asked for the
+    // focus.
     useChatInputContentRequest((content) => {
         if (blocked) return;
 
@@ -510,7 +485,7 @@ export const RoomChatInputView = () => {
         lastContentRef.current = next;
         setFocused(true);
 
-        // Build 145's `displaySpecialChatMessage`: a mode that reads as a command stops the typing.
+        // A mode that reads as a command stops the typing.
         if (next.startsWith(':')) stopTyping();
     });
 
@@ -526,7 +501,6 @@ export const RoomChatInputView = () => {
         if (blocked) stopTypingRef.current();
     }, [ blocked, stopTypingRef ]);
 
-    /** `stopHelpButtonHideTimer`. */
     const stopHelpButtonHideTimer = () => {
         clearTimeout(helpButtonHideTimerRef.current);
         helpButtonHideTimerRef.current = undefined;
@@ -534,13 +508,12 @@ export const RoomChatInputView = () => {
 
     useEffect(() => () => clearTimeout(helpButtonHideTimerRef.current), []);
 
-    /** `onInputHoverRegionMouseEvent` / `onHelpButtonMouseEvent`'s `WME_OVER`. */
     const showHelpButton = () => {
         setHelpButtonVisible(true);
         stopHelpButtonHideTimer();
     };
 
-    /** `startHelpButtonHideTimer` -> `onHelpButtonHideTimer`: hidden unless the pointer is on the button by then. */
+    /** Hidden unless the pointer is on the button by then. */
     const startHelpButtonHideTimer = () => {
         stopHelpButtonHideTimer();
         helpButtonHideTimerRef.current = setTimeout(() => {
@@ -552,14 +525,12 @@ export const RoomChatInputView = () => {
 
     if (!room || isSpectating || blocked || !template || !layout) return null;
 
-    // The `styles` button on screen, which its menu is aligned to (`alignToSelector`).
     const stylesRect: GlobalRect = { x: left + layout.styles.x, y: top + layout.row.y + layout.styles.y, width: layout.styles.width, height: layout.styles.height };
     const extraRect: GlobalRect = { x: left + layout.extra.x, y: top + layout.row.y + layout.extra.y, width: layout.extra.width, height: layout.extra.height };
 
     /*
-     * The field, in `chat_input`'s place in `input_border`: the client's own text input rather than
-     * the template's, for what the port adds to it - the command completion's cursor and selection,
-     * and the red of an argument the server would refuse.
+     * The client's own text input in `chat_input`'s place, not the template's, for the completion's
+     * cursor and selection and the red of an argument the server would refuse.
      */
     const field = (
         <TextInput
@@ -576,17 +547,17 @@ export const RoomChatInputView = () => {
             marks={invalidArguments}
             focused={focused}
             onFocusChange={setFocused}
-            // `chat_input`'s `focus_capturer`: it has the keyboard whenever nothing else does.
+            // As `chat_input`'s `focus_capturer`: it has the keyboard whenever nothing else does.
             focusCapturer
-            // `highlightChatInput` sets the field's text to the reminder, which stays there.
+            // The reminder stays in the field.
             placeholder={nuxReminded ? t('widgets.chatinput.mode.remind.noobie') : t('widgets.chatinput.default')}
             placeholderColor="#777777"
             maxLength={MAX_CHARS}
             fontFamily={layout.font.fontFamily}
             fontSize={layout.font.fontSize}
-            // `chat_input`'s own `antialias_type` var among them. Without it the field falls back
-            // to `regular`'s `normal`, which the exact renderer has only for the
-            // Volter faces - so Ubuntu 17 dropped to the browser's canvas text.
+            // `chat_input`'s `antialias_type` var among them. Without it the field falls back to
+            // `regular`'s `normal`, which the exact renderer has only for the Volter faces, so
+            // Ubuntu 17 drops to the browser's canvas text.
             flashFormat={layout.font.flash}
             textColor="#000000"
             flashPlacement
@@ -598,13 +569,14 @@ export const RoomChatInputView = () => {
     );
 
     return (
-        // `onChatReminderTimer` lifts the bar a pixel on every other tick.
+        // The reminder lifts the bar a pixel on every other tick.
         <Box layout={{ position: 'absolute', left, top: top - (((nuxReminderTicks ?? 0) % 2 === 1) ? 1 : 0) }}>
             <TemplateWindow
                 id={CHAT_INPUT_TEMPLATE}
                 part="bubblecont"
-                // `block_text` lies 10 into `input_border`, under the `styles` button that covers the
-                // border's first 46: the countdown's start was hidden. It goes where `chat_input` is.
+                // `block_text` lies 10 into `input_border`, under the `styles` button that covers
+                // the border's first 46, which hides the countdown's start. So it goes where
+                // `chat_input` is.
                 arrange={({ root, find }) => {
                     root()?.setWidth(layout.width);
                     find('chat_input_container')?.setWidth(layout.row.width);
@@ -618,15 +590,15 @@ export const RoomChatInputView = () => {
                     blockText?.setRectangle(layout.input.x, blockText.y, layout.input.width, blockText.height);
                 }}
                 bindings={{
-                    // `hideFloodBlocking` / `showFloodBlocking`: the field or the countdown, never both.
+                    // The field or the countdown, never both.
                     block_text: { visible: isFloodBlocked, caption: t('chat.input.alert.flood', 'You are talking too fast. Wait %time% seconds.', { time: String(floodRemaining) }) },
                     chat_input: { visible: false },
-                    // `helpbutton_show_hover_region` (the whole border) and `chat_input` show the help button.
+                    // The whole border and `chat_input` show the help button.
                     input_border: {
                         children: (
                             <>
                                 {!isFloodBlocked && field}
-                                {/* `chat_input`, the `nux_chat_reminder` hint target. */}
+                                {/* The `nux_chat_reminder` hint target. */}
                                 <Box
                                     ref={nuxHintTarget}
                                     pointerTransparent
@@ -634,7 +606,6 @@ export const RoomChatInputView = () => {
                                 />
                             </>
                         ),
-                        // `windowMouseEventProcessor`'s `WME_DOWN` on the field -> `setInputFieldFocus`.
                         onPointerDown: endNuxReminder,
                         onPointerOver: showHelpButton,
                         onPointerOut: () => {
@@ -642,8 +613,7 @@ export const RoomChatInputView = () => {
                         },
                     },
                     styles: { onPointerTap: () => toggleStyles(stylesRect) },
-                    // `chat_extra_button` under `habbicons.enabled`, with the unseen count while the menu is
-                    // shut (`updateHabbiconUnseenCounter`), 2 in from its top right.
+                    // With the unseen count while the menu is shut, 2 in from its top right.
                     chat_extra_button: {
                         visible: habbiconsEnabled,
                         onPointerTap: () => toggleHabbicons(extraRect),
@@ -653,9 +623,8 @@ export const RoomChatInputView = () => {
                             </Box>
                         ),
                     },
-                    // `updateHabbiconButtonSetIcon`: the set of the last habbicon used, else the shop's first set, outlined.
                     chat_extra_set_icon: { visible: habbiconsEnabled && !!setIconAsset, asset: setIconAsset },
-                    // `onHelpButtonMouseEvent`: the chat commands page on a click; the button stays while the pointer is on it.
+                    // The button stays while the pointer is on it.
                     helpbutton: {
                         visible: helpButtonVisible,
                         onPointerTap: () => openClientLink(send, CHAT_HELP_LINK),
@@ -675,8 +644,7 @@ export const RoomChatInputView = () => {
                     anchor={stylesAnchor}
                     styles={pickableStyles}
                     selectedStyleId={selectedStyleId}
-                    // `gridItemWindowProc` only selects: the menu stays open until a click lands
-                    // outside it (`hideIfClickAway`).
+                    // A pick only selects: the menu stays open until a click lands outside it.
                     onSelect={styleId => setSelectedStyleId(styleId)}
                     fontSizeMode={chatSizePreference}
                     onSelectFontSize={mode => setChatFontSizeMode(send, mode)}
@@ -691,7 +659,6 @@ export const RoomChatInputView = () => {
 
                         if (!keepOpen) closeHabbicons(false);
                     }}
-                    // `onOpenHubClicked`: `openHabbiconHub`, then `hide()`.
                     onOpenHub={() => {
                         openHabbiconHub();
                         closeHabbicons(true);

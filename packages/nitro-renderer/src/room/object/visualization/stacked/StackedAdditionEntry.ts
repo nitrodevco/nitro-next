@@ -2,7 +2,6 @@ import { AnimatedScalar } from '../variablefx/animation/AnimatedScalar';
 import { IStackedAddition } from './IStackedAddition';
 import { StackedAdditionSprite } from './StackedAdditionSprite';
 
-/** Port of Flash `StackedAdditionEntry`. */
 export class StackedAdditionEntry {
     public addition: IStackedAddition | undefined;
     public sprite: StackedAdditionSprite | undefined = new StackedAdditionSprite();
@@ -10,7 +9,7 @@ export class StackedAdditionEntry {
     public y: AnimatedScalar = new AnimatedScalar(0.003, 0.35, 0.01, 0.004);
     public layer: number;
     public createdAt: number;
-    /** WIN63-202610121624: a Variable FX config's `stackOrder`; higher sorts first within a layer. */
+    /** A Variable FX config's `stackOrder`; higher sorts first within a layer. */
     public stackOrder: number;
     public configId: number;
     public variableId: string;

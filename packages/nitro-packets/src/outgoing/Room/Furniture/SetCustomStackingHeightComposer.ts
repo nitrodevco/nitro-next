@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type SetCustomStackingHeightComposerType = {
@@ -6,8 +6,8 @@ export type SetCustomStackingHeightComposerType = {
     /** Hundredths of a tile (a height of 1.5 tiles is 150), or -100 to hand the tile back to normal stacking. */
     height: number;
     /**
-     * Whether everything on the helper shares one walkable level. Flash only appends this when
-     * the checkbox is on screen, so it stays off the wire otherwise.
+     * Whether everything on the helper shares one walkable level. Only sent when the checkbox is on
+     * screen, as in Flash.
      */
     multiWalkMode?: boolean;
 };

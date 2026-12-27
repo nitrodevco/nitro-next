@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type BreedPetsComposerType = {
@@ -7,7 +7,7 @@ export type BreedPetsComposerType = {
     otherPetId: number;
 };
 
-/** Two monsterplants breeding - `BreedPetsMessageComposer`: state 0 asks, 1 cancels, 2 accepts the other owner's request. */
+/** Two monsterplants breeding: state 0 asks, 1 cancels, 2 accepts the other owner's request. */
 export class BreedPetsComposer implements IOutgoingPacket<BreedPetsComposerType> {
     public constructor(private params: BreedPetsComposerType) { }
 

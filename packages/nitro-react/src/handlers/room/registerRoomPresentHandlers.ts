@@ -8,15 +8,9 @@ import { PRESENT_OPENED_WIDGET, PresentOpenedData } from '#base/utils';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * What was inside the gift - `PresentHandler.onPresentOpened` -> `FurniturePresentWidgetHandler`'s
- * `RSPE_PRESENT_OPENED` -> `PresentFurniWidget.onObjectUpdate`'s `RWPDUE_CONTENTS*`. The widget
- * only takes the contents while it is waiting for them (`if(!§_-B28§) return`): the open button
- * put the empty opened card up, and merging into a widget that is not open does nothing, so an
- * answer nobody is waiting for is dropped as Flash dropped it.
- *
- * A recycler prize box opens with the same packet and gets the same answer:
- * `FurnitureEcotronBoxWidgetHandler` takes `RSPE_PRESENT_OPENED` too, and
- * `EcotronBoxFurniWidget`'s `RWEBDUE_CONTENTS` keeps it only while its own open waits.
+ * What was inside the gift. The widget takes the contents only while it waits for them (the open
+ * button put the empty opened card up), so an answer nobody is waiting for is dropped, as in Flash.
+ * A recycler prize box opens with the same packet.
  */
 export const registerRoomPresentHandlers = ({ subscribe }: WebSocketConnection) => {
     const { mergeRoomWidgetData } = roomStore.getState();

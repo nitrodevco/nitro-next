@@ -1,6 +1,5 @@
 /**
- * `variables/§_-H1e§` (`wf_var_context`, code `CONTEXT_VARIABLE`) - creates a variable that lives
- * only while one wired execution runs (target `WiredVariableTarget.Context`).
+ * Creates a variable that lives only while one wired execution runs (`wf_var_context`).
  *
  * String param: the variable name. Int params: `[ hasValue ]`.
  */

@@ -1,9 +1,9 @@
 /**
  * A multiline `TextInput` keeps its value in a hidden `<textarea>`, which holds line breaks as `\n`,
- * and measures its caret and selection with the Flash text layout (`layoutFlashTextBlock`). The
- * floor plan editor's map text uses Flash's `\r`; unnormalised it never equalled the native value,
- * so the caret and the selection landed away from the glyphs Pixi drew on separate lines. The
- * layout itself breaks a line at `\r`, `\r\n` and `\n` alike, as a Flash `TextField` does.
+ * and measures its caret and selection with `layoutFlashTextBlock`. The floor plan editor's map text
+ * uses Flash's `\r`: unnormalised it never equals the native value, so the caret and selection land
+ * away from the glyphs Pixi draws. The layout itself breaks a line at `\r`, `\r\n` and `\n` alike,
+ * as a Flash `TextField` does.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

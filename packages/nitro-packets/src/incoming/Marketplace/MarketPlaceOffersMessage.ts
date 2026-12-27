@@ -1,12 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { GetObjectDataForFlags, GetObjectDataFromWrapper, IIncomingPacket, IMessageDataWrapper, IObjectData } from '@nitrodevco/nitro-api';
 
 import { IMarketPlaceOffersOffer } from './Data/IMarketPlaceOffersOffer';
 
 /**
- * Flash `MarketPlaceOffersEvent`: a search's offers, then the hits. Build 116's
- * `MarketPlaceOffersParser` adds offer type 5, an emerald (NFT) offer: its product code, the furni
- * type id and its kind (1 floor, 2 wall), and no stuff data. A type it does not know reads no body.
+ * A search's offers, then the hits. Offer type 5 is an emerald (NFT) offer: its product code, the
+ * furni type id and its kind (1 floor, 2 wall), and no stuff data. A type it does not know reads no
+ * body.
  */
 export type MarketPlaceOffersMessageType = {
     offers: IMarketPlaceOffersOffer[];

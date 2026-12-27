@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type GroupDetailsChangedMessageType = {
@@ -6,8 +6,8 @@ export type GroupDetailsChangedMessageType = {
 };
 
 /**
- * A group the client is showing changed on the server - `HabboGroupsManager.onGroupDetailsChanged`
- * answers it with `GetHabboGroupDetailsComposer(groupId, false)` when a window displays that group.
+ * A group the client is showing changed on the server. A window that displays it asks again with
+ * `GetHabboGroupDetailsComposer(groupId, false)`.
  */
 export class GroupDetailsChangedMessage implements IIncomingPacket<GroupDetailsChangedMessageType> {
     public parse(wrapper: IMessageDataWrapper): GroupDetailsChangedMessageType {

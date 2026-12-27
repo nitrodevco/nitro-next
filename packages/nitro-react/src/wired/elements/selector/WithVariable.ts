@@ -1,20 +1,21 @@
 /**
- * `selectors/§_-U1w§` - the base of `§_-QE§` (FURNI_WITH_VARIABLE) and `§_-Tt§`
- * (USERS_WITH_VARIABLE): selects the furni or users that have the chosen variable, optionally only
- * those whose value compares as chosen to a reference - a typed number or another variable.
+ * The base of `FURNI_WITH_VARIABLE` and `USERS_WITH_VARIABLE`: selects the furni or users that have
+ * the chosen variable, optionally only those whose value compares as chosen to a reference, a typed
+ * number or another variable.
  *
- * Variable ids: `[ variable, reference variable ]` - the first of the subclass's target
- * (`variableSource`: furni or users), the second from the value-or-variable section.
- * Int params: `[ comparison, reference, value (as a long: high, low), reference target ]` -
- * `reference` is 0 while "select by value" is unchecked, otherwise the section's option + 1
- * (1 a typed value, 2 a variable); the comparison ids are those of the `WIRED_COMPARISON_OPERATORS`
- * radio. The reference target is merged source 0, whose type picker the section draws itself
- * (`hasCustomTypePicker`); it offers the global and context sources besides furni and users.
+ * Variable ids: `[ variable, reference variable ]`, the first of the subclass's target
+ * (`variableSource`: furni or users), the second from the value-or-variable section. Int params: `[
+ * comparison, reference, value (as a long: high, low), reference target, same holder ]`. Same
+ * holder is 1 when the reference is read on each holder itself. `reference` is 0 while
+ * "select by value" is unchecked, otherwise the section's option + 1 (1 a typed value, 2 a
+ * variable); the comparison ids are those of `WIRED_COMPARISON_OPERATORS`. The reference target is
+ * merged source 0, whose type picker the section draws itself; it offers the global and context
+ * sources besides furni and users.
  *
- * `onEditStart` drops the reference when the box has none, when the variable is gone or has no
+ * On opening, the reference is dropped when the box has none, or when the variable is gone or has no
  * value: the value becomes 0 and the reference variable none. For a box without a reference Flash
- * sets the section's radio to -1 (no option); the radio here starts on the typed value, the option
- * a fresh radio group selects.
+ * selects no radio option; the radio here starts on the typed value, the option a fresh radio group
+ * selects.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -25,40 +26,37 @@ import { WIRED_SOURCE_FURNI, WIRED_SOURCE_MERGED, WIRED_SOURCE_USER, WiredElemen
 import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { WIRED_VARIABLE_ID_NONE } from '../action/ActionVariableReference';
 
-/** `createValueOrVariableSection(0, ..., -2147483648, 2147483647)`. */
 export const WITH_VARIABLE_VALUE_MIN = -2147483648;
 export const WITH_VARIABLE_VALUE_MAX = 2147483647;
 
-/** The merged selection the reference target belongs to. */
 const REFERENCE_MERGED_ID = 0;
 
 export interface WithVariableSelectorForm {
-    /** `_picker`. */
     picker: WiredVariablePickerState;
-    /** `_picker.selected.hasValue` as `onVariableSelected` last saw it - `_section2` is disabled without it. */
+    /**
+     * Whether the selected variable had a value when last picked; the reference section is disabled
+     * without it.
+     */
     variableHasValue: boolean;
-    /** `§_-x1z§` - "select by value". */
+    /** "Select by value". */
     selectByValue: boolean;
-    /** `§_-Pq§`. */
     comparison: number;
-    /** `_section4`. */
     reference: WiredValueOrVariableState;
 }
 
-/** `getCustomSourcesForMergedType`. */
 const CUSTOM_SOURCES = [ Number(VariableExtraSourceTypes.GLOBAL_SOURCE), Number(VariableExtraSourceTypes.CONTEXT_SOURCE) ];
 
-/** `mergedSourceOptions(0)` for a box whose reference target is `target` - `getMergedSourceOptions` with this element's custom sources. */
+/** The merged source options for a box whose reference target is `target`. */
 export const withVariableReferenceSourceOptions = (target: number, ctx: WiredElementContext): number[] => [
     WIRED_SOURCE_FURNI,
     WIRED_SOURCE_USER,
     ...CUSTOM_SOURCES.filter(source => ctx.configBoolean('wired.variables.context_visible') || (source !== Number(VariableExtraSourceTypes.CONTEXT_SOURCE)) || (target === source)),
 ];
 
-/** `setValueSelectionVisibility`'s argument: the comparison and the reference are enabled. */
+/** Whether the comparison and the reference are enabled. */
 export const isWithVariableValueSelectionEnabled = (form: WithVariableSelectorForm): boolean => form.variableHasValue && form.selectByValue;
 
-/** A `§_-U1w§` subclass: the code and `variableSource` differ. */
+/** Subclasses differ in the code and `variableSource`. */
 export const createWithVariableSelector = (code: number, variableSource: number): WiredElementDefinition<WithVariableSelectorForm> => ({
     holder: 'selector',
     code,
@@ -99,7 +97,7 @@ export const createWithVariableSelector = (code: number, variableSource: number)
         form.selectByValue ? (form.reference.option + 1) : 0,
         ...intAsLong(form.reference.value),
         form.reference.picker.target,
-        // WIN63-202610121624: "same holder" - the reference read on each holder itself.
+        // "Same holder": the reference is read on each holder itself.
         (form.selectByValue && isValueOrVariableOnSameHolder(form.reference, variableSource)) ? 1 : 0,
     ],
     readVariableIds: (form, ctx) => [ finalizePickerSelection(ctx.roomVariables, form.picker), finalizePickerSelection(ctx.roomVariables, form.reference.picker) ],

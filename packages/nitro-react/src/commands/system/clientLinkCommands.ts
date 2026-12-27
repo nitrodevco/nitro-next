@@ -1,7 +1,6 @@
 /**
- * The in-client link router: `navigator/goto/<room>`, `catalog/open/<page>`, `wiredmenu/open`, ...
- * mapped onto the window or command each one opens - what every Flash component did for the links
- * under its own `linkPattern` in `ILinkEventTracker.linkReceived`.
+ * The in-client link router: links like `navigator/goto/<room>`, `catalog/open/<page>` or
+ * `wiredmenu/open`, mapped onto the window or command each one opens.
  */
 import { NitroLogger, RoomZoomEvent } from '@nitrodevco/nitro-api';
 import { ForwardToSomeRoomComposer, GetExtendedProfileByNameComposer, GetHabboGroupDetailsComposer, RateFlatComposer } from '@nitrodevco/nitro-packets';
@@ -42,12 +41,11 @@ import { setRoomCameraFollowDisabled, setRoomInvitesIgnored } from '../user/user
 import { openWiredRewardView, openWiredSelfDonation } from '../wired-trading/wiredTradingCommands';
 import { openHabboPage } from './habboPagesCommands';
 
-/** `HabboNewNavigator.getSearchCodeForTabLink`. */
 const TAB_LINK_SEARCH_CODES: Record<string, string> = { me: 'myworld_view' };
 
 /**
- * `Base64.decode`: the text the bytes spell as UTF-8 (`readUTFBytes`). Decoding stops at the first
- * character outside the alphabet - padding included - instead of failing.
+ * The bytes read as UTF-8. Decoding stops at the first character outside the alphabet (padding
+ * included) instead of failing.
  */
 const decodeBase64Text = (value: string): string => {
     const encoded = /^[A-Za-z0-9+/]*/.exec(value)?.[0] ?? '';
@@ -59,7 +57,6 @@ const decodeBase64Text = (value: string): string => {
 
 const INVENTORY_TABS: WindowParams<'inventory'>['tab'][] = [ 'furni', 'furni_by_room', 'pets', 'bots', 'badges' ];
 
-/** `RoomToolsWidget`'s one-click zoom, carried through `useRoomZoom`'s room engine event flow. */
 const toggleRoomZoomLink = () => {
     if (!configBoolean('zoom.enabled')) return;
 
@@ -71,7 +68,7 @@ const toggleRoomZoomLink = () => {
     room.eventDispatcher.dispatchEvent(new RoomZoomEvent(room.roomId, (room.canvas?.scale === 1) ? 0 : 1));
 };
 
-/** `RoomToolsWidget.likeRoom`: rate only the room that is currently active, then retire its permission. */
+/** Rates only the room that is currently active, then retires its permission. */
 const likeCurrentRoomLink = (send: Send) => {
     const room = getRoom();
     const { currentRoomId, canRateCurrentRoom, setRoomRating } = navigatorStore.getState();
@@ -82,13 +79,12 @@ const likeCurrentRoomLink = (send: Send) => {
     setRoomRating(0, false);
 };
 
-/** `BottomBarLeft.linkReceived`'s `highlight` targets: the hint key (`getIconName`) of each. */
+/** The hint key of each `highlight` target. */
 const TOOLBAR_HIGHLIGHT_ICONS: Record<string, string> = { catalog: 'CATALOGUE', navigator: 'NAVIGATOR', memenu: 'MEMENU' };
 
 /**
- * `WiredMenuController.linkReceived` - `wiredmenu/open[/<tab>[/...]]` and `wiredmenu/logs`, turned
- * into the `wired_menu` window's params. Outside a room with wired the user may read, the link
- * gets Flash's "invalid room" alert instead.
+ * `wiredmenu/open[/<tab>[/...]]` and `wiredmenu/logs`, turned into the `wired_menu` window's params.
+ * Outside a room with wired the user may read, the link gets an "invalid room" alert instead.
  */
 const openWiredMenuLink = (parts: string[]): boolean => {
     const { showWindow, showAlert, interpolate, visibleWindows } = systemStore.getState();
@@ -105,10 +101,10 @@ const openWiredMenuLink = (parts: string[]): boolean => {
 
             if (parts.length >= 3) params.tab = parts[2];
 
-            // `routeInspectionLink`: wiredmenu/open/inspection/<sourceType>/<id>.
+            // `wiredmenu/open/inspection/<sourceType>/<id>`.
             if ((parts[2] === WIRED_MENU_TAB_INSPECTION) && (parts.length >= 5)) params.inspect = { sourceType: parseInt(parts[3], 10), id: parseInt(parts[4], 10) };
 
-            // `routeOverviewLink`: wiredmenu/open/variable_overview/<name>.
+            // `wiredmenu/open/variable_overview/<name>`.
             if ((parts[2] === WIRED_MENU_TAB_OVERVIEW) && (parts.length >= 4)) params.variableName = parts[3];
 
             showWindow('wired_menu', params);
@@ -127,14 +123,12 @@ const openWiredMenuLink = (parts: string[]): boolean => {
 };
 
 /**
- * `ILinkEventTracker.linkReceived`: the in-client links a menu, a habbopage or a bot's link skill
- * can carry. Flash gave every component its own `linkPattern` and let it act on the links under
- * it; here a window is opened by name with its parameters instead, and the window's own hook
- * (`useCatalogPageRequest`, `useNavigatorSearchCodeRequest`, ...) acts on what it was passed.
+ * Runs an in-client link, as a menu, a habbopage or a bot's link skill can carry. A window is opened
+ * by name with its parameters, and the window's own hook (`useCatalogPageRequest`,
+ * `useNavigatorSearchCodeRequest`, ...) acts on what it was passed.
  *
  * Only the links whose destination exists in this client are routed, and then those a client module
- * handles (`links.handle`); the rest are logged rather than dropped silently, the way each Flash
- * component logged its own unknown link type.
+ * handles (`links.handle`); the rest are logged rather than dropped silently.
  */
 export const openClientLink = (send: Send, link: string) => {
     const parts = link.split('/');
@@ -152,7 +146,7 @@ export const openClientLink = (send: Send, link: string) => {
                 const values = parts.slice(3).map(Number);
 
                 if (parts.slice(3).every(value => value.length > 0) && values.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
-                    // The wired volume (build 140) is the optional fourth.
+                    // The wired volume is the optional fourth.
                     previewSoundVolumes(values[0], values[1], values[2], values[3]);
                 }
 
@@ -173,7 +167,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // Not Flash's: a plugin's window defined as data, `window/<plugin key>/<name>` (`dataWindowCommands`).
+        // Not Flash's: a plugin's window defined as data, `window/<plugin key>/<name>`.
         case 'window': {
             if ((parts.length === 3) && openDataWindow(`${parts[1]}/${parts[2]}`)) return;
 
@@ -189,7 +183,6 @@ export const openClientLink = (send: Send, link: string) => {
 
             return;
         }
-        // `HabboNewNavigator.linkReceived`.
         case 'navigator': {
             switch (parts[1]) {
                 case 'goto': {
@@ -219,19 +212,18 @@ export const openClientLink = (send: Send, link: string) => {
 
                     return;
                 }
-                // `HabboNewNavigator.linkReceived` -> `RaidProtectionSettingsController.openFromLink`.
                 case 'raidprotection': {
                     openRaidProtectionFromLink(send, (parts.length === 3) ? parts[2] : undefined);
 
                     return;
                 }
-                // `LegacyNavigator.reportRoomFromWeb(globalId, Base64.decode(name))`.
+                // The name is Base64.
                 case 'report': {
                     if (parts.length > 3) reportRoomFromWeb(send, parts[2], decodeBase64Text(parts[3]));
 
                     return;
                 }
-                // `int(<roomId>)`: anything but a number asks about room 0.
+                // Anything but a number asks about room 0.
                 case 'ask_forward': {
                     if (parts.length > 2) askForwardToRoom(send, parseInt(parts[2], 10) || 0);
 
@@ -241,7 +233,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `HabboCatalog.linkReceived`: `open` with no page opens the catalog where it was left.
+        // `open` with no page opens the catalog where it was left.
         case 'catalog': {
             switch (parts[1]) {
                 case 'open': {
@@ -253,8 +245,7 @@ export const openClientLink = (send: Send, link: string) => {
 
                     return;
                 }
-                // `warehouse`: the Builders Club catalogue - `openCatalogPage(page, "BUILDERS_CLUB")`, or
-                // `toggleCatalog("BUILDERS_CLUB", true)`, which shows it whatever is open.
+                // The Builders Club catalogue, shown whatever is open.
                 case 'warehouse': {
                     hideWindow('catalog');
 
@@ -263,7 +254,6 @@ export const openClientLink = (send: Send, link: string) => {
 
                     return;
                 }
-                // `createLinkEvent("habbicons/open")`, with `habbicons.enabled` on.
                 case 'habbicons': {
                     if (habbiconsEnabled()) openClientLink(send, 'habbicons/open');
 
@@ -273,16 +263,15 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `HabbiconController.linkReceived`: `habbicons/open`, with `habbicons.enabled` on.
+        // `habbicons/open`, with `habbicons.enabled` on.
         case 'habbicons': {
             if (parts[1] === 'open') openHabbiconHub();
 
             return;
         }
-        // `HabboInventory.linkReceived`: `open` alone means the furni tab.
+        // `open` alone means the furni tab.
         case 'questengine': {
             if (parts[1] === 'achievements') openAchievements(send, parts[2]);
-            // `questController.onToolbarClick()`.
             else if (parts[1] === 'quests') toggleQuests(send);
 
             return;
@@ -291,7 +280,7 @@ export const openClientLink = (send: Send, link: string) => {
             if (parts[1] === 'open') {
                 const tab = INVENTORY_TABS.find(x => x === parts[2]);
 
-                // Build 116's `InventoryMainView.toggleCategoryView`: no By Room tab, and nothing opens, without `enable_furni_by_room_fetching`.
+                // No By Room tab, and nothing opens, without `enable_furni_by_room_fetching`.
                 if ((tab === 'furni_by_room') && !configBoolean('enable_furni_by_room_fetching')) return;
 
                 showWindow('inventory', { tab: tab ?? 'furni' });
@@ -301,7 +290,6 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `HabboAvatarEditorManager.linkReceived`.
         case 'avatareditor': {
             if (parts[1] === 'open') {
                 showWindow('avatar_editor');
@@ -309,7 +297,8 @@ export const openClientLink = (send: Send, link: string) => {
                 return;
             }
 
-            // `namechange`, which the own profile's `change_own_name` sends: build 128's paid name change (`open`), with or without an offer.
+            // `namechange`, which the own profile's `change_own_name` sends: the paid name change
+            // (`open`), with or without an offer.
             if (parts[1] === 'namechange') {
                 openPaidNameChange();
 
@@ -323,7 +312,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `RewardNotificationController.linkReceived`: wiredrewards/open/<internalId>.
+        // `wiredrewards/open/<internalId>`.
         case 'wiredrewards': {
             if ((parts[1] === 'open') && (parts.length >= 3)) {
                 openWiredRewardView(parseInt(parts[2], 10));
@@ -333,7 +322,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `EarningsController.linkReceived`: habboUI/open/vault - what `HabboCatalog.openVault` sends.
+        // `habboUI/open/vault`.
         case 'habboUI': {
             if ((parts.length >= 3) && (parts[1] === 'open') && (parts[2] === 'vault')) {
                 showEarnings(send);
@@ -341,8 +330,7 @@ export const openClientLink = (send: Send, link: string) => {
                 return;
             }
 
-            // `HabboClubCenter.linkReceived`: habboUI/open/hccenter - `openClubCenter` / `verifyClubLevel`.
-            // The club centre (`CatalogClubCenterView`) runs `showClubCenter` for each link, up already or not.
+            // `habboUI/open/hccenter`. The club centre runs for each link, up already or not.
             if ((parts.length >= 3) && (parts[1] === 'open') && (parts[2] === 'hccenter')) {
                 showWindow('club_center', { openedAt: performance.now() });
 
@@ -351,7 +339,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `CursedDragonAdoptionController.linkReceived`: cursed_dragon_adoption/open.
+        // `cursed_dragon_adoption/open`.
         case 'cursed_dragon_adoption': {
             if ((parts.length >= 2) && (parts[1] === 'open')) {
                 openCursedDragonAdoption(send);
@@ -361,7 +349,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `SpecialItemsController.linkReceived`: special_items_display/<key>.
+        // `special_items_display/<key>`.
         case 'special_items_display': {
             if (parts.length >= 2) {
                 openSpecialItemsDisplay(send, parts[1]);
@@ -371,7 +359,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `SelfDonationTool.linkReceived`: selfdonation/open, sandbox hotels only.
+        // `selfdonation/open`, sandbox hotels only.
         case 'selfdonation': {
             if (parts[1] === 'open') {
                 openWiredSelfDonation();
@@ -382,9 +370,9 @@ export const openClientLink = (send: Send, link: string) => {
             break;
         }
         /*
-         * `HabboGroupsManager.linkReceived`: group/<id> opens that group's details window. Sent
-         * here rather than through `openGroupInfo` so the link router keeps importing commands one
-         * way only - `groupCommands` raises links, it does not answer them.
+         * `group/<id>` opens that group's details window. Sent here rather than through
+         * `openGroupInfo` so that commands import one way only: `groupCommands` raises links, it
+         * does not answer them.
          */
         case 'group': {
             const groupId = parseInt(parts[1] ?? '', 10);
@@ -393,37 +381,38 @@ export const openClientLink = (send: Send, link: string) => {
 
             return;
         }
-        // Build 140's `UnknownComponent_d092c5.linkReceived`: groups/open, groups/invites, groups/invite-room/<user>, groups/invite-friends/<group>.
+        // `groups/open`, `groups/invites`, `groups/invite-room/<user>`,
+        // `groups/invite-friends/<group>`.
         case 'groups': {
             openGroupsLink(send, parts);
 
             return;
         }
-        // `GroupForumController.linkReceived`: groupforum/list/<active|popular|my>, groupforum/<group>[/<thread>[/<index>]].
+        // `groupforum/list/<active|popular|my>`, `groupforum/<group>[/<thread>[/<index>]]`.
         case 'groupforum': {
             openGroupForumLink(send, parts);
 
             return;
         }
-        // `DailyTasksController.linkReceived`: dailytasks/open, with `dailytasks.enabled` on.
+        // `dailytasks/open`, with `dailytasks.enabled` on.
         case 'dailytasks': {
             openDailyTasksLink(parts);
 
             return;
         }
-        // `HabboCampaigns.linkReceived`: openView/calendar.
+        // `openView/calendar`.
         case 'openView': {
             openCampaignCalendarLink(parts);
 
             return;
         }
-        // `RewardTrackController.linkReceived`: reward_track/open/<track id>.
+        // `reward_track/open/<track id>`.
         case 'reward_track': {
             openRewardTrackLink(parts);
 
             return;
         }
-        // `HabboNuxDialogs.linkReceived`: nux/lobbyoffer/show, any other nux/lobbyoffer hides it.
+        // `nux/lobbyoffer/show`; any other `nux/lobbyoffer` hides it.
         case 'nux': {
             if (parts[1] !== 'lobbyoffer') break;
 
@@ -432,25 +421,25 @@ export const openClientLink = (send: Send, link: string) => {
 
             return;
         }
-        // `RoomThumbnailCameraWidget.linkReceived`: roomThumbnailCamera/open.
+        // `roomThumbnailCamera/open`.
         case 'roomThumbnailCamera': {
             openRoomThumbnailCameraLink(parts);
 
             return;
         }
-        // `BadgeLeaderboardController.linkReceived`: badge_leaderboard/<type>/<rarity>/<page>.
+        // `badge_leaderboard/<type>/<rarity>/<page>`.
         case 'badge_leaderboard': {
             openBadgeLeaderboardLink(send, parts);
 
             return;
         }
-        // `CollectiblesController.linkReceived`: `collectibles/open`; anything else under it does nothing.
+        // `collectibles/open`; anything else under it does nothing.
         case 'collectibles': {
             if ((parts.length >= 2) && (parts[1] === 'open')) showWindow('collectibles');
 
             return;
         }
-        // `HabboFriendList.linkReceived`: `open`, and `openchat/<a>:<b>` - a conversation with whichever id is not the user's own.
+        // `open`, and `openchat/<a>:<b>`: a conversation with whichever id is not the user's own.
         case 'friendlist': {
             if (parts[1] === 'open') {
                 showWindow('friendlist');
@@ -475,28 +464,28 @@ export const openClientLink = (send: Send, link: string) => {
 
             break;
         }
-        // `HabboFriendBarView.linkReceived`: `friendbar/findfriends` asks the server for a room with
-        // people to meet (`findNewFriends`); `friendbar/user/<name>` shows that user's profile (`showProfileByName`).
+        // `friendbar/findfriends` asks the server for a room with people to meet;
+        // `friendbar/user/<name>` shows that user's profile.
         case 'friendbar': {
             if (parts[1] === 'findfriends') findNewFriends(send);
             else if ((parts[1] === 'user') && (parts.length > 2)) send(new GetExtendedProfileByNameComposer({ userName: parts[2] }));
 
             return;
         }
-        // `CameraWidgetHandler.linkReceived`: `camera/open` is the toolbar's camera icon, for whoever has the `CAMERA` perk (`openCamera`).
+        // `camera/open` is the toolbar's camera icon, for whoever has the `CAMERA` perk.
         case 'camera': {
             if ((parts[1] === 'open') && (userStore.getState().perks.get(PerkCodes.Camera)?.isAllowed === true)) startTakingPhoto();
 
             return;
         }
-        // `HabboPagesViewer.linkReceived`: `habbopages/<page>`, the page being everything after the first `/`.
+        // `habbopages/<page>`, the page being everything after the first `/`.
         case 'habbopages': {
             if (parts.length >= 2) openHabboPage(parts.slice(1).join('/'));
 
             return;
         }
-        // `BottomBarLeft.linkReceived`: `toolbar/memenu` toggles the me menu (`memenu.toggleVisibility()`);
-        // `toolbar/highlight/<catalog|navigator|memenu>` points the hint arrow at that icon.
+        // `toolbar/memenu` toggles the me menu; `toolbar/highlight/<catalog|navigator|memenu>`
+        // points the hint arrow at that icon.
         case 'toolbar': {
             if (parts[1] === 'memenu') {
                 systemStore.getState().toggleToolbarMenu('me');
@@ -512,7 +501,7 @@ export const openClientLink = (send: Send, link: string) => {
 
             return;
         }
-        // `HabboMessenger.linkReceived`: `messenger/<id>` opens a conversation.
+        // `messenger/<id>` opens a conversation.
         case 'messenger': {
             if (parts.length >= 2) openMessengerConversation(send, Number(parts[1]) | 0);
 

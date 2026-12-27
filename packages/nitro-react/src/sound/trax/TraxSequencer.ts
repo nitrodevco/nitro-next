@@ -3,17 +3,16 @@ import { getSoundContext, SOUND_SAMPLE_RATE } from '../soundContext';
 import { TraxData } from './TraxData';
 import { TraxChannelSample, TraxSample } from './TraxSample';
 
-/** `SAMPLES_PER_SECOND`. */
 const SAMPLES_PER_SECOND = SOUND_SAMPLE_RATE;
-/** `BUFFER_LENGTH`: frames mixed per pass. */
+/** Frames mixed per pass. */
 const BUFFER_LENGTH = 8192;
-/** `SAMPLES_BAR_LENGTH`: where a bar starts, in frames. */
+/** Where a bar starts, in frames. */
 const SAMPLES_BAR_LENGTH = 88000;
-/** `SAMPLES_PER_BAR`: how long a bar is, for measuring a sample in bars. */
+/** How long a bar is, for measuring a sample in bars. */
 const SAMPLES_PER_BAR = 88200;
-/** `ROUND_UP_THRESHOLD_BIAS`: a sample 1/8 of a bar short of a whole bar still counts as one. */
+/** A sample 1/8 of a bar short of a whole bar still counts as one. */
 const ROUND_UP_THRESHOLD_BIAS = 0.875;
-/** `1 / 32768`: a mixed 16-bit frame back to -1..1. */
+/** Turns a mixed 16-bit frame back into -1..1. */
 const FRAME_SCALE = 1 / 32768;
 
 /** One channel's score: bar-start frames against the sample that starts there. */
@@ -23,27 +22,21 @@ interface ChannelSequence {
 }
 
 /**
- * Plays one trax song - Flash's `TraxSequencer`, written the way Sulake's JavaScript build does
- * it (`habbo-js`): `prepare` lays each channel's samples out along the song in frames, and `play`
- * mixes everything from the play head to the end (or `length` seconds of it) into one buffer, with
- * the fade-in and fade-out applied, and plays that. The AS3 fed the same mix to a `SampleDataEvent`
- * 8192 frames at a time; the frames that come out are the same.
+ * Plays one trax song (`TraxSequencer`), as Habbo's JavaScript client does: `play` mixes from the
+ * play head to the end (or `length` seconds) into one buffer with the fades applied. The frames are
+ * the same as the AS3's.
  *
- * The mix is Flash's frame for frame: channels are summed from the last down, the last writing and
- * the others adding, each sample cut where the next one on its channel starts. A "cut mode" song
- * of the old editor (`meta` with `c,1`) is laid out by `prepareLegacySequence`, which rounds a
- * sample's bars instead of biasing them up and lets a sample that overruns its item be cut by the
- * next.
+ * The mix is Flash's: channels are summed from the last down, the last writing and the others
+ * adding, and each sample is cut where the next on its channel starts. A "cut mode" song of the old
+ * editor (`meta` `c,1`) rounds a sample's bars instead of biasing them up, and lets an overrunning
+ * sample be cut by the next.
  *
- * `stop` fades out over `fadeOutSeconds` (a 50 ms timer lowering the channel's volume in Flash, a
- * gain ramp here) and then reports the song complete, as a song that plays to its end does -
- * `onComplete` stands for the `SoundCompleteEvent.TRAX_SONG_COMPLETE` Flash dispatched on the sound
- * manager's events.
+ * `stop` fades out over `fadeOutSeconds`, then reports the song complete through `onComplete`, as a
+ * song played to its end does.
  *
- * Unlike a one-shot sound, a song is started even while the page has not been interacted with yet:
- * the context holds it until the first press and it starts then, from where the song was asked to.
- * A sample shorter than an eighth of a bar measures 0 bars, which Flash divided by; such an item
- * is laid out as nothing here rather than looping forever.
+ * Unlike a one-shot sound, a song is started even before the page has been interacted with: the
+ * context holds it until the first press. A sample under an eighth of a bar measures 0 bars, which
+ * Flash divided by; here such an item is laid out as nothing rather than looping forever.
  */
 export class TraxSequencer implements IHabboSound {
     private static readonly MIXING_BUFFER = new Float64Array(BUFFER_LENGTH);
@@ -58,7 +51,7 @@ export class TraxSequencer implements IHabboSound {
     private _lengthSamples = 0;
     /** The play head, in frames. */
     private _playHead = 0;
-    /** How many frames `play` was asked for; 0 for all. */
+    /** Frames `play` was asked for; 0 for all. */
     private _playLength = 0;
     private _fadeInSamples = 0;
     private _fadeOutSamples = 0;
@@ -117,7 +110,7 @@ export class TraxSequencer implements IHabboSound {
         if (this._gain && audio && !this._fadeOutTimer) this._gain.gain.setValueAtTime(volume, audio.currentTime);
     }
 
-    /** Seconds; where the next `play` starts, or how far the one playing has got. */
+    /** In seconds: where the next `play` starts, or how far the playing one has got. */
     public get position(): number {
         const audio = getSoundContext();
 
@@ -130,7 +123,7 @@ export class TraxSequencer implements IHabboSound {
         this._playHead = Math.max(0, Math.floor(seconds * SAMPLES_PER_SECOND));
     }
 
-    /** Seconds; known once the song is prepared. */
+    /** In seconds; known once the song is prepared. */
     public get length(): number {
         return this._lengthSamples / SAMPLES_PER_SECOND;
     }
@@ -249,7 +242,7 @@ export class TraxSequencer implements IHabboSound {
         return true;
     }
 
-    /** `play(length)`: from the play head, for `length` seconds (0 to the end). */
+    /** Plays from the play head for `length` seconds (0 to the end). */
     public play(length: number = 0): boolean {
         if (!this.prepare()) return false;
 
@@ -274,7 +267,8 @@ export class TraxSequencer implements IHabboSound {
             return true;
         }
 
-        // No Web Audio at all: the song counts as playing and never ends, as a muted Flash channel would not.
+        // With no Web Audio the song counts as playing and never ends, as a muted Flash channel
+        // would not.
         if (!audio) return true;
 
         const buffer = audio.createBuffer(1, frames.length, SAMPLES_PER_SECOND);
@@ -321,7 +315,7 @@ export class TraxSequencer implements IHabboSound {
         this._gain = null;
     }
 
-    /** `stopWithFadeout` / `onFadeOutComplete`: down from the channel's volume to nothing, then complete. */
+    /** Fades from the channel's volume to nothing, then completes. */
     private stopWithFadeOut(): void {
         if (this._fadeOutTimer) return;
 
@@ -364,7 +358,6 @@ export class TraxSequencer implements IHabboSound {
         if (!this._disposed) this._onComplete(this._songId);
     }
 
-    /** `getSampleBars`: a sample's length in bars. */
     private getSampleBars(frames: number): number {
         const bars = frames / SAMPLES_PER_BAR;
 
@@ -382,7 +375,6 @@ export class TraxSequencer implements IHabboSound {
         });
     }
 
-    /** `mixChannelsIntoBuffer`: the next `BUFFER_LENGTH` frames from the play head. */
     private mixChannelsIntoBuffer(): void {
         const buffer = TraxSequencer.MIXING_BUFFER;
         const offsets = this.getChannelSequenceOffsets();
@@ -439,7 +431,6 @@ export class TraxSequencer implements IHabboSound {
         }
     }
 
-    /** The mix from the play head to the end of what was asked for, faded in and out. */
     private render(): Float32Array<ArrayBuffer> {
         const start = this._playHead;
         const end = (this._playLength > 0) ? Math.min(this._lengthSamples, start + this._playLength) : this._lengthSamples;

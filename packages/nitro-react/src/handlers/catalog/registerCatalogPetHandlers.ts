@@ -1,13 +1,10 @@
 /**
- * The pet packets `HabboCatalog` listens to for the pet pages - `onApproveNameResult` and
- * `onSellablePalettes`.
+ * The pet pages' packets.
  *
  * - `ApproveNameMessage` goes to the open page as `CatalogWidgetApproveNameResultEvent`; the pet
- *   widget that asked (`PetsCatalogWidget` / `NewPetsCatalogWidget`, waiting on its approval)
- *   alerts or opens the purchase confirmation.
- * - `SellablePetPalettesMessage` replaces the product code's row of `_sellablePetPalettes`
- *   (`CatalogPetSlice`) and, with a page on show, goes to it as
- *   `CatalogWidgetSellablePetPalettesEvent`.
+ *   widget that asked alerts or opens the purchase confirmation.
+ * - `SellablePetPalettesMessage` replaces the product code's palettes (`CatalogPetSlice`) and, with
+ *   a page on show, goes to it as `CatalogWidgetSellablePetPalettesEvent`.
  */
 import { ApproveNameMessage, SellablePetPalettesMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';

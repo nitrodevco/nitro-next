@@ -1,8 +1,3 @@
-/**
- * `addons/§_-e2X§.buildInputs` - the mode drop-down (`choose_type`, the modes `onEditStart`
- * offers), the calendar sub-variables (expanded) and the advanced ones under their info text
- * (collapsed).
- */
 import { TIME_UTIL_ADVANCED_SUB_VARIABLES, TIME_UTIL_SUB_VARIABLES, timeUtilModeOptions, VariableTimeUtilAddonForm, WiredElementView } from '#base/wired';
 
 import { WiredDropdown } from '../../kit/WiredDropdown';

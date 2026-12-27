@@ -1,18 +1,7 @@
 /**
- * `actiontypes/PlaceFurni.buildInputs`, top to bottom:
- * - the usage info;
- * - `place_furni.target_location` (expanded, foldable): the snapshot's position (with its `.0.info`
- *   note under it in the soft text colour) or the custom reference;
- * - `place_furni.target_altitude` (expanded, foldable): on top, the snapshot's, the custom
- *   reference's;
- * - `place_furni.offsets` (folded): x, y and altitude checkboxes, each continued by its input;
- * - `place_furni.spawn_with_variable` (folded): the checkbox, with the furni variable picker
- *   (`filterSpawnVariable`) and the spawn value's value-or-variable section under it. That section
- *   is disabled until a variable with a value is picked (`updateSpawnValueState`); its source type
- *   selector is merged section 1.
- *
- * The custom reference's furni / users switch is merged section 0, drawn by the dialog; the
- * definition's `isInputSourceDisabled` greys it while neither radio asks for it.
+ * The custom reference's furni / users switch is merged section 0, drawn by the dialog;
+ * `isInputSourceDisabled` greys it while neither radio asks for it. The spawn value section is
+ * disabled until a variable with a value is picked.
  */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredRoomVariables, isPlaceFurniSpawnValueDisabled, PLACE_FURNI_ALTITUDE_OFFSET_MAX, PLACE_FURNI_ALTITUDE_OFFSET_MIN, PLACE_FURNI_MERGED_VALUE, PLACE_FURNI_OFFSET_MAX, PLACE_FURNI_OFFSET_MIN, PLACE_FURNI_SPAWN_VALUE_MAX, PLACE_FURNI_SPAWN_VALUE_MIN, PlaceFurniActionForm, placeFurniSpawnVariableFilter, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
@@ -31,7 +20,7 @@ import { WiredValueOrVariableSection } from '../../kit/WiredValueOrVariableSecti
 
 const ALTITUDE_OPTIONS = [ 0, 1, 2 ].map(id => ({ id, label: `\${wiredfurni.params.place_furni.target_altitude.${id}}` }));
 
-/** The offset checkboxes, in int param order: caption key and input range. */
+/** The offset checkboxes, in int param order. */
 const OFFSETS = [
     { key: 'x', min: PLACE_FURNI_OFFSET_MIN, max: PLACE_FURNI_OFFSET_MAX },
     { key: 'y', min: PLACE_FURNI_OFFSET_MIN, max: PLACE_FURNI_OFFSET_MAX },

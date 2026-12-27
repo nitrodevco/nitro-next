@@ -1,44 +1,16 @@
 /**
- * The Flash client's generic table, `com.sulake.habbo.window.utils.tableview.TableView`, with
- * everything it is built from: `TableColumn`, `TableCell`, `CellTemplate`, `TableCellView`,
- * `TableRowModel`, `TableRowView` and `ITableObject`. Geometry and colours are those of
- * `table_view_xml` (layout `wired_menu_table_view`) and the constants of the `.as` files.
+ * The Flash client's generic table (`TableView`, layout `wired_menu_table_view`). It is a controlled
+ * component: the rows are data (`rows`, `getRowId`, `getCell`), the caller may own the selection
+ * (`selectedId`), and Flash's four callbacks are props.
  *
- * It is a controlled component: the rows are data (`rows` + `getRowId` + `getCell` stand in
- * for `setObjects` and `ITableObject.identifier` / `getTableCell`), the selection may be owned
- * by the caller (`selectedId`), and the four Flash callbacks are props.
- *
- * What maps onto what:
- * - `TableView.initialize(columns, showHeader, canSelect)` -> `columns`, `showHeader`, `canSelect`.
- * - `TableView.getCellWidth` / `rowWidth` / `resizeHorizontally` -> widths are `int(rowWidth * widthFactor)`
- *   of the measured contents box, less `SCROLLBAR_OFFSET` while the list scrolls.
- * - `TableView.trySelect`, `onHover`, `onEnterNewCellValue` -> `onRowClicked`, `onRowSelected`,
- *   `onRowHovered`, `onCellEdit`. As in `setObjects` / `clear`, a selected or hovered row that
- *   leaves the data reports `null`. Build 135's `TableRowView` hovers a row on `WME_MOVE` too and
- *   lets it go only for a window outside it (`windowIsChild`), and its table lets the hovered row go
- *   as the list scrolls (`onScrolled`), as the row moves to another index (`setObjects`) and as its
- *   view is recycled (`manageRowViews`). `hoveredId` lets a caller take the hover off a row
- *   (`UsersView._disposed3` -> `onHover(null)`).
- * - `TableView.scrollToTop` / `resetScrollingNextUpdate` -> `scrollResetKey`.
- * - `TableView.getGlobalRowRectangle` -> the second argument of `onRowHovered`.
- * - `TableRowView.updateColor` -> zebra rows, grey when selected, blue when selected and the
- *   last press was on a row (`hasFocus`, dropped again by `onClickAway`).
- * - `TableCellView` -> text and link cells, the extra button, the tooltip (the full text when it
- *   was shortened), double click to inspect/edit (`onDoubleClick`, `onInputEdit`,
- *   `onInputFocusOut`) and the highlight flash (`highlight`, `easeInOutCubic`).
- * - A `custom` cell is this port's addition: the subclass windows put buttons into cells, and a
- *   render prop is how a React caller does that.
- *
- * Flash has no sorting in `TableView`; the windows ask the server for a sort order instead.
- *
- * Every text is style 3 with no `text_style` var, which the Ubuntu theme reads as `u_regular`;
- * `column_name` adds `bold` and `element_link` `underline` over it.
- *
- * `manageRowViews`: only the rows in view are mounted, the window widened by `SCROLL_BUFFER_MINIMAL`
- * and rounded out to `LAZY_CHUNKING` rows (`visibleRangeFirstIndex` / `visibleRangeLastIndex`), with
- * a spacer above and below standing in for the rest, as Flash's first and last list items do. The
- * contract element picker lists every furni type (18,000 rows), which mounted at once froze the
- * client. Not carried over: the row pool and the `DeBouncer`; React reuses the cells by key.
+ * - Widths are `int(rowWidth * widthFactor)` of the measured contents box, less `SCROLLBAR_OFFSET`
+ *   while the list scrolls.
+ * - A selected or hovered row that leaves the data is reported as `null`. The hovered row is also
+ *   let go as the list scrolls, as the row moves to another index and as its view is recycled.
+ * - There is no sorting, as in Flash: the windows ask the server for a sort order instead.
+ * - A `custom` cell is the port's addition, for the buttons Flash's subclass windows put into cells.
+ * - Only the rows in view are mounted, with spacers standing in for the rest: the contract element
+ *   picker lists every furni type (18,000 rows), which froze the client when mounted at once.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -48,49 +20,44 @@ import { Border, Box, BoxLayout, getGlobalRect, GlobalRect, isDoubleClick, Regio
 
 import { fitTableText, measureTableText } from './tableText';
 
-/** `element_text` / `element_link` / `element_input` / `column_name`: style 3 without a `text_style` var. */
+/** Style 3 with no `text_style` var, which the Ubuntu theme reads as `u_regular`. */
 const CELL_TEXT_STYLE = 'u_regular';
-/** `table_element`'s `tool_tip_delay`. */
 const CELL_TOOLTIP_DELAY = 0;
 
-/** `TableView.TABLE_MARGIN`: `table_contents` sits 5px inside `table_border` on every side. */
+/** `table_contents` sits this far inside `table_border` on every side. */
 const TABLE_MARGIN = 5;
-/** `TableView.SCROLLBAR_OFFSET`: what a visible scrollbar takes off the row width. */
+/** What a visible scrollbar takes off the row width. */
 const SCROLLBAR_OFFSET = 21;
 /** The theme scrollbar's own width; the rest of `SCROLLBAR_OFFSET` is the gap beside it. */
 const SCROLLBAR_WIDTH = 17;
-/** `table_titlerow`. */
 const TITLE_ROW_HEIGHT = 23;
-/** `splitter`: 1px of `0x50000000`. */
 const SPLITTER_HEIGHT = 1;
 const SPLITTER_ALPHA = 0x50 / 0xFF;
-/** `table_row` / `table_element`. */
 const ROW_HEIGHT = 20;
-/** `element_text`, `column_name`, `link_container`, `highlight_border`. */
 const TEXT_HEIGHT = 17;
-/** `margin_left` / `margin_right` of `column_name` and `element_text`. */
+/** The margins of `column_name` and `element_text`. */
 const TEXT_MARGIN = 4;
-/** The 2px `TextField` gutter on each side of a rendered text. */
+/** The `TextField` gutter on each side of a rendered text. */
 const TEXT_GUTTER = 2;
 
-/** `TableRowView`'s four colours: selected with focus, selected, even row, odd row. */
+/** Selected with focus, selected, even row, odd row. */
 const ROW_COLOR_SELECTED_FOCUS = '#b8e2fc';
 const ROW_COLOR_SELECTED = '#d1d1d1';
 const ROW_COLOR_EVEN = '#eaeaea';
 const ROW_COLOR_ODD = '#f9f9f9';
 
-/** `TableCellView.highlight`: 500 ms in 16 ms steps, up to a blend of 0.35. */
+/** The highlight flash runs 500 ms in steps of this many milliseconds, up to a blend of 0.35. */
 const HIGHLIGHT_STEP_MS = 16;
 const HIGHLIGHT_STEPS = Math.trunc(500 / HIGHLIGHT_STEP_MS);
 const HIGHLIGHT_MAX_BLEND = 0.35;
 const HIGHLIGHT_COLOR = '#4fbce3';
 
-/** `TableView.LAZY_CHUNKING`: the mounted range starts and ends on a multiple of this many rows. */
+/** The mounted range starts and ends on a multiple of this many rows. */
 const LAZY_CHUNKING = 30;
-/** `TableView.scrollBuffer` outside the minimal resources mode (`SCROLL_BUFFER_MINIMAL`): extra rows before the first in view. */
+/** Extra rows before the first in view. */
 const SCROLL_BUFFER = 2;
 
-/** `TableView.visibleRangeFirstIndex` / `visibleRangeLastIndex`: the rows to mount, both ends included. */
+/** The rows to mount, both ends included. */
 const getWiredTableVisibleRange = (rowCount: number, scrollTop: number, viewportHeight: number): [ number, number ] => {
     const firstInView = Math.trunc(scrollTop / ROW_HEIGHT);
     let first = Math.trunc(Math.min(firstInView - 1, rowCount - (viewportHeight / ROW_HEIGHT)));
@@ -106,21 +73,20 @@ const getWiredTableVisibleRange = (rowCount: number, scrollTop: number, viewport
 const LINK_COLOR = '#0000ee';
 const EMPTY_TEXT_COLOR = '#333333';
 
-/** `TableColumn`'s fourth argument. Flash stores `"left"` as `autoSize = "none"`. */
+/** Flash stores `"left"` as `autoSize = "none"`. */
 export type TableAlignment = 'left' | 'center' | 'right';
 
-/** `TableColumn`. */
 export interface TableColumn {
     id: string;
-    /** `columnName`, already translated. */
+    /** Already translated. */
     title: string;
-    /** `widthFactor`: the share of the row width, 0-1. The factors of a table add up to 1. */
+    /** The share of the row width, 0-1. The factors of a table add up to 1. */
     widthFactor: number;
     /** `"center"` when omitted, as in Flash. */
     alignment?: TableAlignment;
 }
 
-/** `TableCell.setExtraBtn(assetUri, callback)`: the 20x20 bitmap at the cell's right edge. */
+/** A 20x20 button at the cell's right edge. */
 export interface TableExtraButton {
     /** The image, e.g. `LayoutImage('habbo-window-manager-com/icons_info_grey.png')`. */
     src: string;
@@ -128,25 +94,24 @@ export interface TableExtraButton {
     onClick?: () => void;
 }
 
-/** `TableCell` of type 0 (text) or 1 (link). */
+/** A text or link cell. */
 export interface TableTextCell {
     /** `'text'` when omitted. */
     type?: 'text' | 'link';
-    /** `contents`. */
     text: string;
-    /** `textColor`, text cells only; black when omitted. */
+    /** Text cells only; black when omitted. */
     textColor?: string;
-    /** `isEditable`: double click opens an input, Enter reports the value through `onCellEdit`. */
+    /** Double click opens an input, and Enter reports the value through `onCellEdit`. */
     editable?: boolean;
-    /** `isInspectable`: double click opens the input read-only, to select and copy from. */
+    /** Double click opens the input read-only, to select and copy from. */
     inspectable?: boolean;
-    /** `textFieldValue`: what the input opens with; `text` when omitted. */
+    /** What the input opens with; `text` when omitted. */
     textFieldValue?: string;
-    /** `linkClickCallback`, link cells only. */
+    /** Link cells only. */
     onLinkClick?: () => void;
-    /** `highlightOnChange`: flash the cell when `text` changes while the row stays. */
+    /** Flash the cell when `text` changes while the row stays. */
     highlightOnChange?: boolean;
-    /** `tooltipText`. Without one a shortened text cell shows its full text. */
+    /** Without one a shortened text cell shows its full text. */
     tooltip?: string;
     extraButton?: TableExtraButton;
 }
@@ -170,40 +135,40 @@ export type TableCell = TableTextCell | TableCustomCell;
 export interface TableViewProps<T extends object> {
     columns: readonly TableColumn[];
     rows: readonly T[];
-    /** `ITableObject.identifier`. */
     getRowId: (row: T) => string;
-    /** `ITableObject.getTableCell(columnId)`. */
     getCell: (row: T, columnId: string) => TableCell;
-    /** `initialize`'s second argument: the title row and its splitter. On by default. */
+    /** The title row and its splitter. On by default. */
     showHeader?: boolean;
-    /** `initialize`'s third argument: whether a press selects the row. On by default. */
+    /** Whether a press selects the row. On by default. */
     canSelect?: boolean;
     /** Pass to own the selection (`null` for none); leave out to let the table keep it. */
     selectedId?: string | null;
-    /** `nothing_to_display_text`; `wiredmenu.table.empty` when omitted. */
+    /** `wiredmenu.table.empty` when omitted. */
     emptyText?: string;
-    /** `scrollToTop` / `resetScrollingNextUpdate`: the list returns to the top whenever this changes. */
+    /** The list returns to the top whenever this changes. */
     scrollResetKey?: unknown;
     /** The scrollbar skin; follows the enclosing `Frame` when omitted. */
     scrollVariant?: string;
-    /** `onRowClickedCallback`: every press on a row, selected already or not. */
+    /** Every press on a row, selected already or not. */
     onRowClicked?: (row: T) => void;
-    /** `onRowSelectedCallback`: the selection changed; `null` when the selected row left the data. */
+    /** The selection changed; `null` when the selected row left the data. */
     onRowSelected?: (row: T | null) => void;
-    /** `onRowHoveredCallback`, with the row's on-screen box (`getGlobalRowRectangle`). */
+    /** The hovered row, with its on-screen box. */
     onRowHovered?: (row: T | null, rect: GlobalRect | null) => void;
     /**
-     * Pass to follow a hover the caller keeps (`null` for none): a row it is not, the table takes
-     * the hover off without reporting it, and the pointer moving over the row hovers it again.
+     * Pass to follow a hover the caller keeps (`null` for none): the table takes its hover off a row
+     * that is not it, without reporting that, and the pointer moving over the row hovers it again.
      */
     hoveredId?: string | null;
-    /** `onCellEditCallback`. */
     onCellEdit?: (row: T, columnId: string, value: string) => void;
     /** The `table_container` box. Fills its flex parent when omitted; pass `{ width, height }` for a fixed table. */
     layout?: BoxLayout;
 }
 
-/** `TableCellView.easeInOutCubic` as `highlight` calls it (start 0, change 0.35). Despite the name it is a parabola that peaks at 40%. */
+/**
+ * The blend at a step of the flash. Flash calls the curve `easeInOutCubic`, but it is a parabola
+ * that peaks at 40%.
+ */
 const highlightBlend = (step: number): number => {
     const t = ((step / HIGHLIGHT_STEPS) * 1.75) - 0.7;
 
@@ -222,11 +187,10 @@ interface TitleCellProps {
     width: number;
 }
 
-/** One `column_name` clone of `TableView.initializeColumns`: `u_regular` made bold, margins of 4, aligned like its column. */
 const TitleCell = ({ column, width }: TitleCellProps) => {
     const alignment = column.alignment ?? 'center';
     const textWidth = Math.max(0, width - (TEXT_MARGIN * 2));
-    // `u_bold` is `u_regular` with `bold` on - the format `column_name` draws in.
+    // `u_bold` is `u_regular` with `bold` on, the format `column_name` draws in.
     const clips = (measureTableText(column.title, 'u_bold') + (TEXT_GUTTER * 2)) > textWidth;
 
     return (
@@ -250,7 +214,6 @@ interface CellProps {
     onEdit: (value: string) => void;
 }
 
-/** `TableCellView` for a text or link `TableCell`. */
 const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
     const { type = 'text', text, textColor, editable = false, inspectable = false, textFieldValue, onLinkClick, highlightOnChange = false, tooltip, extraButton } = cell;
     const [ inputValue, setInputValue ] = useState<string | null>(null);
@@ -258,7 +221,7 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
     const [ highlight, setHighlight ] = useState<number | null>(null);
     const [ highlightRun, setHighlightRun ] = useState(0);
 
-    // TableCellView.update: a changed cell of a row that stays flashes, unless a flash is still running.
+    // A changed cell of a row that stays flashes, unless a flash is still running.
     if (shownText !== text) {
         setShownText(text);
 
@@ -269,7 +232,7 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
         }
     }
 
-    // TableCellView.highlight: the timer behind the flash.
+    // The timer behind the flash.
     useEffect(() => {
         if (!highlightRun) return;
 
@@ -293,13 +256,12 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
 
     const isLink = (type === 'link');
     const textWidth = Math.max(0, width - (TEXT_MARGIN * 2));
-    // TextController only replaces an overflow for autoSize "none" (a "left" column) and "right".
+    // Flash replaces an overflow only for `autoSize` `"none"` (a `"left"` column) and `"right"`.
     const fitted = useMemo(() => ((isLink || alignment === 'center') ? { text, overflown: false } : fitTableText(text, CELL_TEXT_STYLE, textWidth)), [ isLink, alignment, text, textWidth ]);
     const naturalWidth = useMemo(() => measureTableText(text, CELL_TEXT_STYLE) + (TEXT_GUTTER * 2), [ text ]);
     const clips = isLink ? (naturalWidth > width) : ((alignment === 'center') && (naturalWidth > textWidth));
     const isInspecting = (inputValue !== null);
 
-    // TableCellView.onDoubleClick
     const openInput = () => {
         if (!isDoubleClick()) return;
 
@@ -332,7 +294,7 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
                 />
             )}
             {!isInspecting && isLink && (
-                // CellTemplate.fixAlignmentsAndAdd: centred, or from the left edge when wider than the cell.
+                // Centred, or from the left edge when wider than the cell.
                 <Box layout={{ position: 'absolute', left: 0, right: 0, top: 1, height: TEXT_HEIGHT, flexDirection: 'row', justifyContent: clips ? 'flex-start' : 'center' }}>
                     <Region
                         cursor="pointer"
@@ -365,7 +327,8 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
                         onChange={(value) => {
                             if (editable) setInputValue(value);
                         }}
-                        // TableCellView.onInputEdit: Enter hands an editable cell's value over and the cell shows its text again; it does nothing in a read-only one.
+                        // Enter hands an editable cell's value over and the cell shows its text
+                        // again; it does nothing in a read-only one.
                         onEnter={() => {
                             if (!editable) return;
 
@@ -374,13 +337,13 @@ const TextCell = ({ cell, alignment, width, onEdit }: CellProps) => {
                         }}
                         onKeyDown={event => !editable && !isReadOnlyKey(event)}
                         focused={true}
-                        // TableCellView.onInputEdit's Escape (it blurs the input) and onInputFocusOut.
+                        // Escape (which blurs the input) and losing focus.
                         onFocusChange={(focused) => {
                             if (!focused) setInputValue(null);
                         }}
                         textStyle={CELL_TEXT_STYLE}
                         flashPlacement
-                        // `background="true"` with no colour: Flash fills nothing behind `element_input`.
+                        // Flash fills nothing behind `element_input`.
                         backgroundColor={null}
                         focusedBackgroundColor={null}
                         layout={{ width: '100%', height: '100%' }}
@@ -420,7 +383,8 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
     const listRef = useRef<PixiContainer | null>(null);
     const rowsRef = useRef<PixiContainer | null>(null);
     const hoveredId = useRef<string | null>(null);
-    // The hovered row's index as it was hovered (`TableRowModel.i`), and a `WME_OUT` waiting to learn where the pointer went.
+    // The hovered row's index as it was hovered, and a pointer-out waiting to learn where the
+    // pointer went.
     const hoveredIndex = useRef(-1);
     const pendingOut = useRef<string | null>(null);
     const lastScrollTop = useRef<number | undefined>(undefined);
@@ -435,7 +399,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
     const rowIds = useMemo(() => new Set(rows.map(getRowId)), [ rows, getRowId ]);
     const selectionLost = (selectedId !== null) && !rowIds.has(selectedId);
 
-    // TableView.setObjects / clear: the selected row is no longer among the objects.
+    // The selected row is no longer among the objects.
     if (selectionLost && (lostSelectedId !== selectedId)) {
         setLostSelectedId(selectedId);
         setSelectionLosses(count => count + 1);
@@ -449,7 +413,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         if (selectionLosses) onRowSelectedRef.current?.(null);
     }, [ selectionLosses ]);
 
-    // TableView.onHover: the row the pointer is over, reported as it changes.
+    // The row the pointer is over, reported as it changes.
     const setHovered = useCallback((row: T | null, index: number, target: PixiContainer | null) => {
         const id = row ? getRowIdRef.current(row) : null;
 
@@ -460,7 +424,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         onRowHoveredRef.current?.(row, (row && target) ? getGlobalRect(target) : null);
     }, [ getRowIdRef, onRowHoveredRef ]);
 
-    // TableView.setObjects / clear: the hovered row is no longer among the objects, or (build 135) at another index.
+    // The hovered row is no longer among the objects, or is at another index.
     useEffect(() => {
         if (hoveredId.current === null) return;
 
@@ -477,7 +441,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         hoveredIndex.current = (controlledHoveredId === null) ? -1 : rows.findIndex(row => getRowId(row) === controlledHoveredId);
     }, [ controlledHoveredId ]);
 
-    // Build 135's `onScrolled`: the list moving lets the hovered row go. The scroll area reports its offset on mount too.
+    // The list moving lets the hovered row go. The scroll area reports its offset on mount too.
     const handleScrollChange = useCallback((offset: number) => {
         setScrollTop(offset);
 
@@ -486,11 +450,10 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         lastScrollTop.current = offset;
     }, [ setHovered ]);
 
-    // TableRowView.onClickAway: a press anywhere but on a row takes the focus colour off the selection.
+    // A press anywhere but on a row takes the focus colour off the selection.
     useOutsideClick(listRef, () => setRowHasFocus(false), rowHasFocus);
     useOutsideClick(rowsRef, () => setRowHasFocus(false), rowHasFocus);
 
-    // TableRowView.onDown -> TableView.trySelect(object, true)
     const handleRowDown = (row: T) => {
         setRowHasFocus(true);
         onRowClicked?.(row);
@@ -506,17 +469,15 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         onRowSelected?.(row);
     };
 
-    // TableRowView.onHoverOver (`WME_OVER`, and since build 135 `WME_MOVE`) -> TableView.onHover
     const handleRowOver = (row: T, index: number, event: FederatedPointerEvent) => {
         pendingOut.current = null;
         setHovered(row, index, event.currentTarget);
     };
 
     /*
-     * TableRowView.onHoverOut: build 135 lets the row go only when the pointer went to a window outside
-     * it (`windowIsChild(container, event.related)`). Pixi sends the `pointerout` before the
-     * `pointerover` of where the pointer went, which reaches the row as it bubbles from a child of
-     * its own; so the out waits until the pointer's move is over.
+     * The row is let go only when the pointer went to a window outside it. Pixi sends the
+     * `pointerout` before the `pointerover` of where the pointer went, which reaches the row as it
+     * bubbles from a child of its own, so the out waits until the pointer's move is over.
      */
     const handleRowOut = (row: T) => {
         const id = getRowId(row);
@@ -534,18 +495,16 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
         });
     };
 
-    // TableView.updateTableItemsHeight / onScrollBarVisibilityMayHaveChanged / rowWidth / getCellWidth
     const headerHeight = showHeader ? (TITLE_ROW_HEIGHT + SPLITTER_HEIGHT) : 0;
     const listHeight = Math.max(0, contents.height - headerHeight);
     const isScrollBarVisible = (contents.height > 0) && ((rows.length * ROW_HEIGHT) > listHeight);
     const rowWidth = Math.max(0, Math.trunc(contents.width) - (isScrollBarVisible ? SCROLLBAR_OFFSET : 0));
     const cellWidths = columns.map(column => Math.trunc(rowWidth * column.widthFactor));
-    // TableView.manageRowViews: the rows in view and the spacers standing in for the rest.
     const [ firstRow, lastRow ] = getWiredTableVisibleRange(rows.length, scrollTop, listHeight);
     const topSpace = firstRow * ROW_HEIGHT;
     const bottomSpace = Math.max(0, rows.length - 1 - lastRow) * ROW_HEIGHT;
 
-    // Build 135's `manageRowViews`: the hovered row's view recycled, out of the mounted range.
+    // The hovered row's view was recycled, out of the mounted range.
     useEffect(() => {
         if ((hoveredId.current !== null) && ((hoveredIndex.current < firstRow) || (hoveredIndex.current > lastRow))) setHovered(null, -1, null);
     }, [ firstRow, lastRow, setHovered ]);
@@ -595,7 +554,6 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
                                 const index = firstRow + offset;
                                 const id = getRowId(row);
                                 const isSelected = canSelect && (id === selectedId);
-                                // TableRowView.updateColor
                                 const color = isSelected
                                     ? (rowHasFocus ? ROW_COLOR_SELECTED_FOCUS : ROW_COLOR_SELECTED)
                                     : ((index % 2 === 0) ? ROW_COLOR_EVEN : ROW_COLOR_ODD);
@@ -648,7 +606,7 @@ export const TableView = <T extends object>({ columns, rows, getRowId, getCell, 
                 )}
             </Box>
             {!rows.length && (
-                // TableView.updateEmptyText: `empty_container` starts under the title row and ends with `table_contents`.
+                // `empty_container` starts under the title row and ends with `table_contents`.
                 <Box layout={{ position: 'absolute', left: 0, right: 0, top: headerHeight, bottom: TABLE_MARGIN * 2, alignItems: 'center', justifyContent: 'center' }}>
                     <ThemeText
                         text={emptyText ?? t('wiredmenu.table.empty')}

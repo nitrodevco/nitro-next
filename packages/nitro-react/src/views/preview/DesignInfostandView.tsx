@@ -1,8 +1,7 @@
 /**
- * The furni infostand in the preview host's design window, drawn by the game's own `InfostandFurniView`
- * with a sample furni of the hotel's furni data - its name, description, owner and the room owner's
- * buttons, or a visitor's none, by the state - as `InfostandFurni` gives it for a selected furni. A
- * button sends nothing. Not a Flash feature.
+ * The furni infostand in the preview host's design window: the game's own `InfostandFurniView` with
+ * a sample furni from the hotel's furni data, with the room owner's buttons or a visitor's none, by
+ * the state. A button sends nothing. Not a Flash feature.
  */
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 

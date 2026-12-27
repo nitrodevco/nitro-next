@@ -86,8 +86,8 @@ void test('the map lists the windows and elements drawing each skin, a composite
     assert.equal(map.skins['contentArea:3'], undefined);
 });
 
-// Stranger test S3 (3.2 #3): an opaque copy of the frame as its -plain twin hid the window's colour
-// (the plain pieces are drawn over the tinted layer), and nothing said so.
+// An opaque copy of the frame as its `-plain` twin hid the window's colour (plain pieces draw over
+// the tinted layer), and nothing said so.
 void test('a plain twin opaque over the tinted art covers it; one transparent there covers none of it', () => {
     const alpha = (rows: string[]) => ({ width: rows[0].length, height: rows.length, data: rows.join('').split('').map(c => (c === '#' ? 255 : c === '+' ? 128 : 0)) });
     const layer = alpha([ '####', '####', '....', '....' ]);

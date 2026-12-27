@@ -8,12 +8,11 @@ import { LandscapePlane } from './LandscapePlane';
 import { IPlaneAnimationLayerItem } from './PlaneVisualizationAnimationLayer';
 
 /**
- * Draws the landscape seen through a room's windows: the sky, hills and trees of `landscapeData`, and
- * the clouds of its animation layers drifting across all of the room's landscape planes as one.
- * Ports Flash `LandscapeRasterizer`.
+ * Draws the landscape seen through a room's windows: the sky, hills and trees of `landscapeData`,
+ * and the clouds of its animation layers drifting across all of the room's landscape planes as one.
  *
  * An animated landscape's texture is stamped to expire at the next `UPDATE_INTERVAL`, which is what
- * makes `RoomPlane` draw it again - the clouds move in half-second steps, as in the client.
+ * makes `RoomPlane` draw it again: the clouds move in half-second steps, as in Flash.
  */
 export class LandscapeRasterizer extends PlaneRasterizer {
     private static UPDATE_INTERVAL: number = 500;

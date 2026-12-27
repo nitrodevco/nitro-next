@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseInts } from '@nitrodevco/nitro-api';
 
-/** Flash `MarketplaceCancelAllOffersResultEvent` (parser `§_-a1o§`): the offers taken back, then whether it worked. */
+/** The offers taken back, then whether it worked. */
 export type MarketplaceCancelAllOffersResultMessageType = {
     offerIds: number[];
     success: boolean;

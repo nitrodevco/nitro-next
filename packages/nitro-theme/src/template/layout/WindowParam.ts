@@ -23,12 +23,12 @@ export const WindowParam = {
 } as const;
 
 /**
- * `use_parent_graphic_context`: the window draws into its parent's graphic context - under the
- * parent's clip - rather than a display object of its own.
+ * `use_parent_graphic_context`: the window draws into its parent's graphic context, under the
+ * parent's clip.
  */
 export const templateUsesParentGraphics = (element: TemplateElement): boolean => !!element.params?.parentGraphics;
 
-/** An element's layout params as the `uint` `WindowParser` read, rebuilt from its decoded `params`. */
+/** An element's layout params as the `uint` `WindowParser` read, rebuilt from `params`. */
 export const templateParamBits = (element: TemplateElement): number => {
     const params = element.params;
 

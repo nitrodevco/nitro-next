@@ -1,6 +1,6 @@
 /**
- * `UnknownDefaultActionType_614c90.buildInputs` (build 140) - the group to invite to or remove from,
- * and for the removal "cancel group invitation", which stands under the section, not in it.
+ * Invite to or remove from a group. "Cancel group invitation", for the removal, stands under the
+ * section, not in it.
  */
 import { type GroupMembershipActionForm, groupMembershipActionOptions, type WiredElementView, type WiredElementViewProps } from '#base/wired';
 

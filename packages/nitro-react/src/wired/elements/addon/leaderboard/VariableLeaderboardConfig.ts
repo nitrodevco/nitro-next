@@ -1,27 +1,24 @@
 /**
- * A Leaderboard add-on's settings and how its box stores them - Flash
- * `wired_setup/addons/leaderboard/VariableLeaderboardConfig` and `VariableLeaderboardConfigCodec`
- * (WIN63-202610131318), the column record `variableleaderboard/§_-g1H§` and
- * `VariableLeaderboardDisplayNameFormatter`.
+ * A Leaderboard add-on's settings and how its box stores them (`VariableLeaderboardConfigCodec`).
  *
  * 19 int params: [0] sort mode, [1] column count, [2..5] column types (-1 unused), [6] filter on,
  * [7] comparison on, [8] operand kind, [9] display name count, [10..13] tile x, tile y, x offset,
- * altitude, [14..17] column widths, [18] page size option. 12 variable ids: [0] filter variable,
- * [1] global operand, [2..11] the variables with a display name. One string of 17 tab-separated
- * fields: title, description, 4 column names, the literal, 10 display names. An empty string is a
- * box that was never saved (`decodeUnpublished`).
+ * altitude, [14..17] column widths, [18] page size option. 12 variable ids: [0] filter variable, [1]
+ * global operand, [2..11] the variables with a display name. One string of 17 tab-separated fields:
+ * title, description, 4 column names, the literal, 10 display names. An empty string is a box that
+ * was never saved.
  *
  * The official client saves a new two-column leaderboard on tile 10, 4 as int params
- * `[0,2,0,1,-1,-1,0,0,0,0,10,4,0,0,3,0,0,0,0]`, twelve `"0"` variable ids and
- * `"HP\tTest Descript\tUsername\tValue"` + 13 empty fields (official client capture, WIN63-202610131318).
+ * `[0,2,0,1,-1,-1,0,0,0,0,10,4,0,0,3,0,0,0,0]`, twelve `"0"` variable ids and `"HP\tTest
+ * Descript\tUsername\tValue"` + 13 empty fields (official client capture).
  *
- * Flash throws an `ArgumentError` for a config it cannot read or write; here the codec returns null.
+ * Flash throws for a config it cannot read or write; here the codec returns `null`.
  */
 import { VARIABLE_LEADERBOARD_PAGE_SIZES } from '@nitrodevco/nitro-packets';
 
 import { fitsWiredParamStorage, utf8Length } from '../../../common/wiredStorageLength';
 
-/** `location` (`variableleaderboard/location`): where a leaderboard stands in the room. */
+/** Where a leaderboard stands in the room. */
 export interface VariableLeaderboardLocation {
     tileX: number;
     tileY: number;
@@ -31,7 +28,7 @@ export interface VariableLeaderboardLocation {
     altitude: number;
 }
 
-/** `§_-g1H§`: one column - type, header name and width option. */
+/** One column: type, header name and width option. */
 export interface VariableLeaderboardConfigColumn {
     type: number;
     label: string;
@@ -50,7 +47,7 @@ export interface VariableLeaderboardConfig {
     operandKind: number;
     globalOperandVariableId: string;
     literal: string;
-    /** Display names by variable id (`_displayOverrides`). */
+    /** Display names by variable id. */
     displayOverrides: Readonly<Record<string, string>>;
     location: VariableLeaderboardLocation;
 }
@@ -62,11 +59,9 @@ export const VARIABLE_LEADERBOARD_COLUMN_CREATION = 3;
 export const VARIABLE_LEADERBOARD_COLUMN_LEVEL = 4;
 export const VARIABLE_LEADERBOARD_COLUMN_TEXT = 5;
 
-/** `VariableLeaderboardConfig.OPERAND_LITERAL` / `§_-02P§`. */
 export const VARIABLE_LEADERBOARD_OPERAND_LITERAL = 0;
 export const VARIABLE_LEADERBOARD_OPERAND_GLOBAL = 1;
 
-/** `VariableLeaderboardConfigCodec`'s limits. */
 export const VARIABLE_LEADERBOARD_MAX_COLUMNS = 4;
 export const VARIABLE_LEADERBOARD_MAX_DISPLAY_OVERRIDES = 10;
 export const VARIABLE_LEADERBOARD_MAX_TITLE_LENGTH = 50;
@@ -85,16 +80,14 @@ const MAX_STRING_PARAM_UTF8_LENGTH = 1000;
 const MAX_SIGNED_LONG = '9223372036854775807';
 const MIN_SIGNED_LONG_MAGNITUDE = '9223372036854775808';
 
-/** `NULL_VARIABLE_ID`. */
 export const VARIABLE_LEADERBOARD_NULL_VARIABLE_ID = '0';
 
-/** `isNullVariableId`: `"0"`, `WiredVariable.§_-I2U§` (`"n"`), or nothing. */
+/** `"0"`, `"n"` or nothing. */
 export const isLeaderboardNullVariableId = (id: string | null | undefined): boolean => (!id || (id === '0') || (id === 'n'));
 
-/** `canonicalizeNullVariableId`. */
 export const canonicalLeaderboardVariableId = (id: string | null | undefined): string => (isLeaderboardNullVariableId(id) ? VARIABLE_LEADERBOARD_NULL_VARIABLE_ID : id!);
 
-/** `§_-g1H§.defaultWidth`: Username XL, the times medium, Text large, the rest small. */
+/** Username XL, the times medium, Text large, the rest small. */
 export const leaderboardColumnDefaultWidth = (type: number): number => {
     switch (type) {
         case VARIABLE_LEADERBOARD_COLUMN_USERNAME: return 3;
@@ -105,10 +98,8 @@ export const leaderboardColumnDefaultWidth = (type: number): number => {
     }
 };
 
-/** `§_-g1H§.isValidWidth`. */
 const isValidColumnWidth = (width: number): boolean => ((width === 0) || (width === 1) || (width === 2) || (width === 3));
 
-/** `VariableLeaderboardColumnsPreset.defaultColumnLabel`. */
 export const leaderboardDefaultColumnLabel = (type: number): string => {
     switch (type) {
         case VARIABLE_LEADERBOARD_COLUMN_USERNAME: return 'Username';
@@ -124,7 +115,7 @@ export const leaderboardDefaultColumnLabel = (type: number): string => {
 /** A column of `type` with its default name and width. */
 export const createLeaderboardColumn = (type: number): VariableLeaderboardConfigColumn => ({ type, label: leaderboardDefaultColumnLabel(type), width: leaderboardColumnDefaultWidth(type) });
 
-/** `VariableLeaderboardDisplayNameFormatter.suggest`: `"best_score-2"` is `"Best Score 2"`. */
+/** `"best_score-2"` becomes `"Best Score 2"`. */
 export const suggestLeaderboardDisplayName = (technicalName: string | null | undefined): string => {
     if (!technicalName) return 'Variable';
 
@@ -137,7 +128,6 @@ export const suggestLeaderboardDisplayName = (technicalName: string | null | und
     return words.length ? words.join(' ') : 'Variable';
 };
 
-/** `decodeUnpublished` / the add-on's `fallbackConfig`. */
 export const createUnpublishedLeaderboardConfig = (): VariableLeaderboardConfig => ({
     title: '',
     description: '',
@@ -181,24 +171,23 @@ export const sameLeaderboardConfig = (a: VariableLeaderboardConfig, b: VariableL
     && sameLeaderboardLocation(a.location, b.location)
 );
 
-/** `displayOverrideIds`: sorted as strings (`compareSerializedIds`). */
+/** Sorted as strings. */
 export const leaderboardDisplayOverrideIds = (config: VariableLeaderboardConfig): string[] => Object.keys(config.displayOverrides).sort((a, b) => ((a < b) ? -1 : ((a > b) ? 1 : 0)));
 
 const hasLength = (value: string | null | undefined, min: number, max: number): boolean => ((value !== null) && (value !== undefined) && (value.length >= min) && (value.length <= max));
 
 const isValidSortMode = (sortMode: number): boolean => (Number.isInteger(sortMode) && (sortMode >= 0) && (sortMode <= 5));
 
-/** `validateColumnType`: -1 (unused) to 5. */
+/** -1 (unused) to 5. */
 const isValidColumnType = (type: number): boolean => (Number.isInteger(type) && (type >= -1) && (type <= 5));
 
 const isValidOperandKind = (kind: number): boolean => ((kind === VARIABLE_LEADERBOARD_OPERAND_LITERAL) || (kind === VARIABLE_LEADERBOARD_OPERAND_GLOBAL));
 
 const isPopulatedVariableId = (id: string): boolean => ((id !== null) && (id.length > 0) && !isLeaderboardNullVariableId(id));
 
-/** `isCanonicalUnsignedDecimal`. */
 const isCanonicalUnsignedDecimal = (value: string): boolean => ((value.length > 0) && !((value.length > 1) && (value.charAt(0) === '0')) && /^[0-9]+$/.test(value));
 
-/** `isCanonicalSignedLong`: a decimal without leading zeros, `-0` or a sign alone, within a signed 64-bit long. */
+/** A decimal without leading zeros, `-0` or a sign alone, within a signed 64-bit long. */
 export const isCanonicalSignedLong = (value: string): boolean => {
     if (!value) return false;
 
@@ -214,7 +203,7 @@ export const isCanonicalSignedLong = (value: string): boolean => {
     return (digits <= limit);
 };
 
-/** `validateConditionalFields`: a disabled filter or comparison carries nothing. */
+/** A disabled filter or comparison carries nothing. */
 const hasCanonicalConditionalFields = (config: VariableLeaderboardConfig): boolean => {
     if (!config.filterEnabled) return isLeaderboardNullVariableId(config.filterVariableId) && isLeaderboardNullVariableId(config.globalOperandVariableId) && !config.comparisonEnabled && (config.operandKind === VARIABLE_LEADERBOARD_OPERAND_LITERAL) && (config.literal.length === 0);
 
@@ -227,7 +216,7 @@ const hasCanonicalConditionalFields = (config: VariableLeaderboardConfig): boole
     return isPopulatedVariableId(config.globalOperandVariableId) && (config.literal.length === 0);
 };
 
-/** `VariableLeaderboardConfigCodec.validate`: whether `encode` accepts the config. */
+/** Whether `encode` accepts the config. */
 export const isValidLeaderboardConfig = (config: VariableLeaderboardConfig): boolean => {
     if (!hasLength(config.title, 1, VARIABLE_LEADERBOARD_MAX_TITLE_LENGTH)) return false;
     if (!hasLength(config.description, 0, VARIABLE_LEADERBOARD_MAX_DESCRIPTION_LENGTH)) return false;
@@ -264,7 +253,6 @@ export const isValidLeaderboardConfig = (config: VariableLeaderboardConfig): boo
     return (config.location.offsetX >= VARIABLE_LEADERBOARD_MIN_OFFSET_X) && (config.location.offsetX <= VARIABLE_LEADERBOARD_MAX_OFFSET_X);
 };
 
-/** `validateStorageLengths`. */
 const fitsStorage = (intParams: readonly number[], variableIds: readonly string[], stringParam: string): boolean =>
     fitsWiredParamStorage(intParams, variableIds) && (utf8Length(stringParam) <= MAX_STRING_PARAM_UTF8_LENGTH);
 
@@ -274,7 +262,7 @@ export interface EncodedVariableLeaderboardConfig {
     stringParam: string;
 }
 
-/** `VariableLeaderboardConfigCodec.encode`; null for a config `validate` or the storage limits refuse. */
+/** `null` for a config that validation or the storage limits refuse. */
 export const encodeLeaderboardConfig = (config: VariableLeaderboardConfig): EncodedVariableLeaderboardConfig | null => {
     if (!isValidLeaderboardConfig(config)) return null;
 
@@ -310,7 +298,7 @@ export const encodeLeaderboardConfig = (config: VariableLeaderboardConfig): Enco
     return { intParams, variableIds, stringParam };
 };
 
-/** `VariableLeaderboardConfigCodec.decodeParams`; null for params Flash refuses (the add-on's invalid configuration). */
+/** `null` for params Flash refuses (the add-on's invalid configuration). */
 export const decodeLeaderboardConfig = (intParams: readonly number[], variableIds: readonly string[], stringParam: string): VariableLeaderboardConfig | null => {
     if (intParams.some(value => !Number.isInteger(value))) return null;
     if (variableIds.some(id => (typeof id !== 'string') || (id.length === 0))) return null;

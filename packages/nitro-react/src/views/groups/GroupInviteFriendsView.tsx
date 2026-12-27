@@ -1,9 +1,4 @@
-/**
- * The friends to invite to a group - build 140's `UnknownClass_cc4d70`, `group_invite_friends`, a
- * `friend_row` (`UnknownClass_9856db`) each: the face, which opens the profile, the name, and the
- * invite button, which says how far inviting is. Sorted by name, fifty a page, those whose name holds
- * what is searched for. The rows take the scrollbar's place while there is none.
- */
+/** The friends to invite to a group (`group_invite_friends`), sorted by name, searchable, fifty a page. */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { IMessengerFriend } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -29,7 +24,7 @@ const TEMPLATE = 'habbo-groups-com/group_invite_friends';
 const PAGE_SIZE = 50;
 /** How much wider a row is without a scrollbar. */
 const ROW_WIDTH_WITHOUT_SCROLLBAR = 10;
-/** `HabboFaceFocuser.focusUserFace(image, HEAD, 2, 1)`. */
+/** The direction of the face. */
 const FACE_DIRECTION = 2;
 
 const INVITE_CAPTIONS: Record<number, string> = {
@@ -105,7 +100,7 @@ export const GroupInviteFriendsView = ({ groupId, groupName, friends, inviteStat
                         setWantedPage(0);
                     },
                 },
-                // Every fill takes the list back to its top: another page, or other friends on it.
+                // A new page, search or set of friends takes the list back to its top.
                 friends_list: { items: rows, scrollResetKey: `${page}:${search}:${shown.map(friend => friend.playerId).join()}` },
                 empty: { visible: shown.length === 0 },
                 previous: { disableSection: page === 0, onPointerTap: () => setWantedPage(Math.max(0, page - 1)) },

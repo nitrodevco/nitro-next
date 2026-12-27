@@ -1,7 +1,7 @@
-// Body filled by hand from the AS3 parser (`groupforums/ThreadData.readFromMessage`).
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `ThreadData`. `state`: 0 and 1 shown, 10 hidden by the group's admin, 20 hidden by staff. */
+/** `state`: 0 and 1 shown, 10 hidden by the group's admin, 20 hidden by staff. */
 export interface IThreadData {
     threadId: number;
     threadAuthorId: number;

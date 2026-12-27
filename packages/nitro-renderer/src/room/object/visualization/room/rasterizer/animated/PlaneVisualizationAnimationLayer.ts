@@ -14,10 +14,9 @@ export interface IPlaneAnimationLayerItem {
 }
 
 /**
- * The animation layer of a landscape: its items drift across the whole landscape and each plane
- * draws the part that falls inside it, wrapping at the landscape's right and bottom edges. Ports
- * Flash `PlaneVisualizationAnimationLayer`, which is handed the canvas it draws on - the plane
- * visualization's - so it keeps none of its own.
+ * The animation layer of a landscape: its items drift across the whole landscape, and each plane
+ * draws the part that falls inside it, wrapping at the landscape's right and bottom edges. It draws
+ * on the plane visualization's canvas and keeps none of its own.
  */
 export class PlaneVisualizationAnimationLayer {
     private _items: AnimationItem[] = [];

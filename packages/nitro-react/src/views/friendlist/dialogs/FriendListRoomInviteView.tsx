@@ -8,20 +8,18 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
 import { friendListAlertPosition } from './friendListAlertPosition';
 
-/** The alert's frame (`room_invite_confirm`'s 211x175). */
+/** The alert frame's width. */
 const ALERT_WIDTH = 211;
 const ALERT_HEIGHT = 175;
 
 const TEMPLATE = 'habbo-friend-list-com/room_invite_confirm_xml';
 
-/** `RoomInviteView.onMessageInput`: the message is cut at 120 characters. */
+/** The message is cut at this many characters. */
 const MESSAGE_MAX_LENGTH = 120;
 
 /**
- * `RoomInviteView` - the `room_invite_confirm` alert (`AlertView`): `invite_summary` counts the
- * selected friends (registered as `count`), `message_input` takes the message and Enter sends it
- * (`onMessageInput`'s char 13). `ok` sends it and drops the alert whether or not it went - an empty
- * message only answers with its alert - and `cancel` or the close button drops it unsent.
+ * The alert that invites the selected friends to the room (`RoomInviteView`). `ok` drops it whether
+ * or not the message went: an empty message only answers with its alert.
  */
 const FriendListRoomInvite = () => {
     const { toggleWindow } = useWindowActions();
@@ -33,7 +31,6 @@ const FriendListRoomInvite = () => {
     const windowRect = useFriendsStore(x => x.windowRect);
     const frame = useTemplateFrame({ id: 'friendlist-room-invite', defaultPosition: friendListAlertPosition(windowRect, ALERT_WIDTH, ALERT_HEIGHT), rememberPosition: false, onClose: close });
 
-    /** `sendMsg`: the view is disposed once it is sent. */
     const sendMessage = () => {
         if (sendRoomInvite(send, selectedFriendIds, message)) close();
     };
@@ -51,7 +48,6 @@ const FriendListRoomInvite = () => {
                     onEnter: sendMessage,
                 },
                 cancel: { onPointerTap: close },
-                // `onInvite`: `sendMsg`, then `dispose` either way.
                 ok: {
                     onPointerTap: () => {
                         sendRoomInvite(send, selectedFriendIds, message);

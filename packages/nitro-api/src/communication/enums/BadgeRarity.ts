@@ -1,11 +1,8 @@
 /**
- * A badge's rarity tier, as `BadgesMessage` sends it - mirrors Flash's
- * `com.sulake.habbo.communication.enum.BadgeRarity`, whose two obfuscated members are the
- * uncommon and unique tiers its localization keys name.
+ * A badge's rarity tier, as `BadgesMessage` sends it (`BadgeRarity`).
  *
- * The uncommon tier only stands on its own where the hotel has it switched on
- * (`BadgesModel.isUncommonBadgeRarityEnabled`); otherwise it is shown as common, which is what
- * `getBadgeRarityLabelKey` decides.
+ * The uncommon tier only stands on its own where the hotel has it switched on; otherwise it is shown
+ * as common, which is what `getBadgeRarityLabelKey` decides.
  */
 export enum BadgeRarity {
     Common = 0,
@@ -17,13 +14,12 @@ export enum BadgeRarity {
     Unique = 6,
 }
 
-/** `BadgeRarity.isRareOrHigher`. */
 export const isBadgeRarityRareOrHigher = (rarity: number): boolean => rarity >= Number(BadgeRarity.Rare);
 
-/** `BadgeRarity.isStandaloneTier`: a tier that gets its own tag rather than being folded into common. */
+/** A tier that gets its own tag rather than being folded into common. */
 export const isBadgeRarityStandaloneTier = (rarity: number, uncommonEnabled: boolean = false): boolean => isBadgeRarityRareOrHigher(rarity) || (uncommonEnabled && (Number(rarity) === Number(BadgeRarity.Uncommon)));
 
-/** `BadgeRarity.getLocalizationKey`: empty for a tier with no text of its own. */
+/** Empty for a tier with no text of its own. */
 export const getBadgeRarityLocalizationKey = (rarity: number, uncommonEnabled: boolean = false): string => {
     switch (rarity) {
         case Number(BadgeRarity.Uncommon):
@@ -43,10 +39,10 @@ export const getBadgeRarityLocalizationKey = (rarity: number, uncommonEnabled: b
     }
 };
 
-/** `BadgeRarity.getLabelLocalizationKey`: every tier gets a text, the folded ones being common. */
+/** Every tier gets a text, the folded ones being common. */
 export const getBadgeRarityLabelKey = (rarity: number, uncommonEnabled: boolean = false): string => (isBadgeRarityStandaloneTier(rarity, uncommonEnabled) ? getBadgeRarityLocalizationKey(rarity, uncommonEnabled) : 'badge.rarity.common');
 
-/** `BadgeRarity.getDisplayColor`: the tier's colour, 0 for one that has none. */
+/** The tier's colour, 0 for one that has none. */
 export const getBadgeRarityDisplayColor = (rarity: number, uncommonEnabled: boolean = false): number => {
     switch (rarity) {
         case Number(BadgeRarity.Uncommon):
@@ -66,10 +62,9 @@ export const getBadgeRarityDisplayColor = (rarity: number, uncommonEnabled: bool
     }
 };
 
-/** `BadgeRarity.getGlowColor`: the uncommon tier glows its own colour, every other one its display colour. */
+/** The uncommon tier glows its own colour, every other one its display colour. */
 export const getBadgeRarityGlowColor = (rarity: number, uncommonEnabled: boolean = false): number => ((uncommonEnabled && (Number(rarity) === Number(BadgeRarity.Uncommon))) ? 0xb36e07 : getBadgeRarityDisplayColor(rarity, uncommonEnabled));
 
-/** `darkenColor`: each channel scaled towards black. */
 const darkenColor = (color: number, amount: number): number => {
     const scale = 1 - amount;
     const red = Math.trunc(((color >> 16) & 0xFF) * scale);
@@ -79,7 +74,7 @@ const darkenColor = (color: number, amount: number): number => {
     return (red << 16) | (green << 8) | blue;
 };
 
-/** `BadgeRarity.getWhiteBackgroundTagColor`: the tag's colour where it is drawn on white, darkened to stay readable. */
+/** The tag's colour where it is drawn on white, darkened to stay readable. */
 export const getBadgeRarityWhiteBackgroundTagColor = (rarity: number, uncommonEnabled: boolean = false): number => {
     switch (rarity) {
         case Number(BadgeRarity.Common):

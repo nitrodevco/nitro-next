@@ -1,28 +1,27 @@
 /**
- * `selectors/§_-l1M§` (USERS_WITH_HANDITEM) - selects the users carrying the chosen hand item.
+ * Selects the users carrying the chosen hand item (`USERS_WITH_HANDITEM`).
  *
- * Int params: `[ hand item ]` - 0 when nothing is chosen. The dropdown lists
+ * Int params: `[ hand item ]`, 0 when nothing is chosen. The dropdown lists
  * `USERS_WITH_HANDITEM_DEFAULT_CODES`, captioned `${handitem<id>}`; a box saved with another item,
- * or an item captured from the user's own hand ("capture"), is added to the list
- * (`ensureOptionExists`). Flash keeps the grown list on the element for the rest of the session:
- * it is the element's memory (`rememberOnEdit`, read back through `ctx.elementMemory`).
+ * or an item captured from the user's own hand ("capture"), is added to the list. The grown list is
+ * the element's memory (`rememberOnEdit`, read back through `ctx.elementMemory`), kept for the rest
+ * of the session as in Flash.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { rememberedHandItems } from '../condition/ActorHasHandItem';
 import { SelectorCodes } from './selectorCodes';
 
-/** `DEFAULT_CODES`. */
 export const USERS_WITH_HANDITEM_DEFAULT_CODES = [ 0, 2, 5, 7, 8, 9, 10, 27 ];
 
 export interface UsersWithHanditemSelectorForm {
-    /** `_handItemDropdown.selectedId`, -1 none. */
+    /** -1 is none. */
     handItem: number;
     /** The item ids the dropdown lists. */
     handItems: number[];
 }
 
-/** `setSelectedHandItemByCode` - `ensureOptionExists`, then select it. */
+/** `handItem` listed and selected. */
 export const selectUsersWithHanditem = (form: UsersWithHanditemSelectorForm, handItem: number): UsersWithHanditemSelectorForm => ({
     handItem,
     handItems: ((handItem < 0) || form.handItems.includes(handItem)) ? form.handItems : [ ...form.handItems, handItem ],

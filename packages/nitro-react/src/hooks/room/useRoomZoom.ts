@@ -13,18 +13,14 @@ const DEFAULT_SCALE = 1;
 const toLevel = (scale: number) => Math.log(scale) / Math.LN2;
 
 /**
- * The room tools' side of the room's zoom (`roomZoomCommands`, Flash's `RoomDesktop`): the step
- * the buttons act on and show, and the buttons themselves.
+ * The room tools' zoom: the step the buttons act on and show, and the buttons themselves.
  *
- * The step is `getCurrentRoomCanvasZoomScale` - a running zoom's target, else where the canvas
- * rests - read again on every `REE_ROOM_ZOOMED`, so a zoom started elsewhere (the wheel, the
- * room's Ctrl+Alt click, the client link) is the one the buttons go on from.
+ * The step is read again on every `REE_ROOM_ZOOMED`, so the buttons go on from a zoom started
+ * elsewhere (the wheel, Ctrl+Alt click, the client link).
  *
- * A `RoomZoomEvent` (Flash's `RoomEngineZoomEvent`, `REE_ROOM_ZOOM`) is answered as
- * `RoomUI.roomEngineEventHandler` answered it: its level becomes a scale that is zoomed to, which
- * needs `zoom.enabled` as `RoomEngine.setRoomCanvasScale` does. One that forces a flip (the upside
- * down special room effect) is `useRoomCamera`'s, which turns the canvas and re-syncs the camera
- * to it; answering it here as well would turn the canvas straight back.
+ * A `RoomZoomEvent` is zoomed to, which needs `zoom.enabled`. One that forces a flip (the upside
+ * down room effect) is left to `useRoomCamera`: answering it here too would turn the canvas straight
+ * back.
  */
 export const useRoomZoom = () => {
     const enabled = useConfigBoolean('zoom.enabled');
@@ -64,7 +60,7 @@ export const useRoomZoom = () => {
         canZoomOut,
         zoomIn: () => canZoomIn && zoomTo(ROOM_ZOOM_SCALES[index + 1]),
         zoomOut: () => canZoomOut && zoomTo(ROOM_ZOOM_SCALES[index - 1]),
-        /** `RoomDesktop.toggleZoom` - the old one-click zoom, between full size and half. */
+        /** The old one-click zoom, between full size and half. */
         toggleZoom: () => zoomTo((scale === DEFAULT_SCALE) ? ROOM_ZOOM_SCALES[0] : DEFAULT_SCALE),
     };
 };

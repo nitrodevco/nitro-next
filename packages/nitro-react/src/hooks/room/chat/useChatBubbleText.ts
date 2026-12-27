@@ -5,11 +5,10 @@ import { FlashTextRenderer, readAtGlyphRevision, useMissingGlyphRefresh } from '
 import { destroyOwnedTexture } from '#base/utils';
 
 /**
- * Rasterises a bubble's markup through the Flash text renderer and owns the resulting texture -
- * destroyed when the markup changes or the bubble unmounts. `undefined` for empty markup.
- * `tableTabs` lays `[a]` columns out (`ChatTabLayout`) at the chat font's `fontSizeScale`. A
- * message with a glyph still loading is drawn in browser text, then again in the client's own once
- * it lands (`useMissingGlyphRefresh`).
+ * Rasterises a bubble's markup into a texture it owns, destroyed when the markup changes or the
+ * bubble unmounts. `undefined` for empty markup. `tableTabs` lays `[a]` columns out at the chat
+ * font's `fontSizeScale`. A message with a glyph still loading is drawn in browser text, then again
+ * in the client's own once it lands.
  */
 export const useChatBubbleText = (markup: string, fontFace: string, fontSize: number, color: number, wrapWidth: number, tableTabs: boolean = false, fontSizeScale: number = 1): ChatBubbleTextRender | undefined => {
     const [ glyphRevision, setGlyphRevision ] = useState(() => FlashTextRenderer.revision);

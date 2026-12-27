@@ -1,8 +1,7 @@
 /**
- * `conditions/§_-ze§` (USER_DIRECTION, `wf_cnd_actor_dir`) - the user faces one of the chosen
- * directions.
+ * The user faces one of the chosen directions (`wf_cnd_actor_dir`).
  *
- * Int params: `[ direction mask ]` - bit n set for the `move_<n>` arrow, 0 (north) to 7.
+ * Int params: `[ direction mask ]`, bit n set for the `move_<n>` arrow, 0 (north) to 7.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

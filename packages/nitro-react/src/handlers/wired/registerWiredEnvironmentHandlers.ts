@@ -1,12 +1,12 @@
 /**
- * What the room's wired tells every client in it - `WiredEnvironment`: whether clicks on users
- * are reported (`WiredEnvironment`), the answer to such a report (`WiredClickUserResponse`), and
- * the click settings of a `wf_act_click_conf` box with the notification that announces them.
+ * What the room's wired tells every client in it: whether clicks on users are reported, the answer
+ * to such a report, and the click settings of a `wf_act_click_conf` box with the notification that
+ * announces them.
  *
- * The notification is where Flash is particular. Someone who may edit the room's wired gets one
- * that stays up with a stop / resume toggle; while they have it stopped, a change of the settings
- * is only announced, not applied. When the settings go back to default the toggle notification
- * is taken down three seconds later, unless new settings arrived in the meantime.
+ * Someone who may edit the room's wired gets a notification that stays up with a stop / resume
+ * toggle; while they have it stopped, a change of the settings is only announced, not applied. When
+ * the settings go back to default it is taken down three seconds later, unless new settings arrived
+ * in the meantime.
  */
 import { WiredClickSettingsMessage, WiredClickUserResponseMessage, WiredEnvironmentMessage, WiredFurniContextMenuMessage } from '@nitrodevco/nitro-packets';
 
@@ -19,7 +19,6 @@ import { getWiredHasWritePermission, WIRED_CLICK_FURNI_DEFAULT, WIRED_CLICK_USER
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `WiredEnvironment.CLICK_SETTINGS_NOTIFICATION_TOGGLE_ID`. */
 const CLICK_SETTINGS_NOTIFICATION_ID = 'wired_click_settings_toggle';
 
 /** How long the toggle notification outlives the click settings it belongs to. */
@@ -44,7 +43,7 @@ export const registerWiredEnvironmentHandlers = ({ subscribe }: WebSocketConnect
         removeNotificationById(CLICK_SETTINGS_NOTIFICATION_ID);
     };
 
-    /** `WiredEnvironment.leaveRoom` (`RSE_ENDED`). The room the settings were applied to is gone; only the state is put back. */
+    /** The room the settings were applied to is gone; only the state is put back. */
     const leaveRoom = () => {
         removeNotificationById(CLICK_SETTINGS_NOTIFICATION_ID);
         setClickSettingsIgnored(false);
@@ -63,7 +62,7 @@ export const registerWiredEnvironmentHandlers = ({ subscribe }: WebSocketConnect
 
         on(WiredClickUserResponseMessage, data => setUserClickHandled(data.index, data.openMenu, data.menu)),
 
-        // `FurnitureContextMenuWidget.unk_02dc97`: an empty one changes nothing.
+        // An empty one changes nothing.
         on(WiredFurniContextMenuMessage, (data) => {
             if (data.menu.length) setFurniContextMenu(data);
         }),

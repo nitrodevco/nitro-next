@@ -1,11 +1,9 @@
 /**
- * How `MainView` lays a conversation's entries out as list items: consecutive messages from the
- * same side within ten minutes share one `illumina_chat_bubble` (`shouldCombineWithPreviousEntry`,
- * applied by `addToConversationAndCombine`); every notice is an item of its own.
+ * How a conversation's entries are laid out as list items: consecutive messages from the same side
+ * within ten minutes share one `illumina_chat_bubble`; every notice is an item of its own.
  */
 import { MESSENGER_COMBINE_THRESHOLD_MS, MESSENGER_ENTRY_OTHER, MESSENGER_ENTRY_OWN, MessengerChatEntry } from './MessengerStore';
 
-/** `MainView.shouldCombineWithPreviousEntry`. */
 export const shouldCombineMessengerEntries = (chatId: number, entry: MessengerChatEntry, previous: MessengerChatEntry | null | undefined): boolean => {
     if (!previous) return false;
 

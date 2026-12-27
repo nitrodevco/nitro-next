@@ -1,7 +1,6 @@
 /**
- * `InventoryBotsSlice`'s view-side actions - picking a bot. The list is asked for and a bot is
- * placed through `inventoryBotsCommands`. Read off the store once: a component using these
- * re-renders for nothing.
+ * The view-side bot actions (picking a bot). Asking for the list and placing a bot go through
+ * `inventoryBotsCommands`. Read off the store once: a component using these re-renders for nothing.
  */
 import { inventoryStore } from '../store/InventoryStore';
 

@@ -7,13 +7,9 @@ import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOver
 import { CatalogMarketplaceOfferImageView } from './CatalogMarketplaceOfferImageView';
 
 /**
- * The 40x40 `image_container` every marketplace offer row and the purchase confirmation carry, as
- * `MarketPlaceCatalogWidget.addListItem`, `MarketPlaceOwnItemsCatalogWidget.updateList` and
- * `MarketplaceConfirmationDialog.showConfirmation` set it: the icon in `item_image`; for a limited
- * item `unique_item_background_bitmap` and the `unique_item_overlay_widget`
- * (`limited_item_overlay_grid`, animated, with the stuff data's serial number) shown; for an item
- * whose stuff data has a rarity level (`rarityLevel >= 0`) the `rarity_item_overlay_widget`
- * (`rarity_item_overlay_grid`) shown. The overlays are window-manager widgets, injected.
+ * The 40x40 `image_container` of every marketplace offer row and of the purchase confirmation: the
+ * icon, the limited item overlay, and the rarity overlay when the stuff data has a rarity level
+ * (`rarityLevel >= 0`).
  */
 export const marketplaceOfferImageBindings = (offer: MarketplaceOfferData, withExtraData: boolean): TemplateBindings => {
     const isLimited = isMarketplaceUniqueLimitedItem(offer) && !!offer.stuffData;

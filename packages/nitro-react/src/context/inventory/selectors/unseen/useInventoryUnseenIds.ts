@@ -1,6 +1,6 @@
 /**
- * `UnseenItemTracker.getIds(category)`, for a grid that marks its thumbs with `isUnseen` - the
- * pets', bots' and badges' `THUMB_COLOR_UNSEEN` background. An empty list when none are unseen.
+ * The unseen ids of a category, for the pet, bot and badge grids that mark their thumbs as unseen.
+ * An empty list when none are.
  */
 import { useInventoryStore } from '../../useInventoryStore';
 

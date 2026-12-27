@@ -13,7 +13,6 @@ import { AvatarImageBodyPartCache } from './AvatarImageBodyPartCache';
 import { AvatarImageDirectionCache } from './AvatarImageDirectionCache';
 import { ImageData } from './ImageData';
 
-/** Port of Flash `AvatarImageCache`. */
 export class AvatarImageCache {
     private static DEFAULT_MAX_CACHE_STORAGE_TIME_MS: number = 60000;
     private static BASE_ACTION: string = 'std';
@@ -37,9 +36,9 @@ export class AvatarImageCache {
     private _unionImages: ImageData[] = [];
     private _matrix: Matrix = new Matrix();
     private _disposed: boolean = false;
-    /** Flash `§_-Xb§`: the parts collected for the camera's server render, until `getServerRenderData` takes them. */
+    /** The parts collected for the camera's server render, until `getServerRenderData` takes them. */
     private _serverRenderData: RoomObjectSpriteData[] = [];
-    /** Flash `_cachedPartName`: the name `tryResolveAsset` found its asset under. */
+    /** The name `tryResolveAsset` found its asset under. */
     private _cachedPartName: string = '';
 
     constructor(structure: AvatarStructure, avatar: IAvatarImage, assets: AssetAliasCollection, scale: AvatarScaleType, largeScaledSmall: boolean = false) {
@@ -127,10 +126,9 @@ export class AvatarImageCache {
     }
 
     /**
-     * `forServerRender` is Flash's third argument (`AvatarImage.getAvatarPartsForCamera`): the body
-     * part's parts go to the server render data, offset by the body part's own offset, and nothing
-     * is returned. Flash renders them past its caches; here they are read from a fresh part list and
-     * no image is built, so the caches and the drawn avatar stay as they were.
+     * With `forServerRender`, the body part's parts go to the server render data, offset by the body
+     * part's own offset, and nothing is returned. They are read from a fresh part list and no image
+     * is built, so the caches and the drawn avatar stay as they were.
      */
     public getImageContainer(setType: AvatarBodyPartType, frameNumber: number, forServerRender: boolean = false): AvatarImageBodyPartContainer | undefined {
         const cache = this.getBodyPartCache(setType);
@@ -170,7 +168,7 @@ export class AvatarImageCache {
                         point.y = (layer.dy / 2);
                     }
 
-                    // Build 128: a `frameSource="counter"` layer keeps the counter's frame
+                    // A `frameSource="counter"` layer keeps the counter's frame.
                     if (!(layer instanceof AvatarAnimationLayerData) || !layer.frameFromCounter) frame = layer.animationFrame;
 
                     if (layer.action) action = layer.action;
@@ -329,7 +327,7 @@ export class AvatarImageCache {
 
         if (!image) return undefined;
 
-        // Flash resampled the large render to half size here
+        // Half size, where Flash resampled the large render.
         if (this._largeScaledSmall) image.scale.set(0.5);
 
         return new AvatarImageBodyPartContainer(image, offset, isCacheable, faceOffset);
@@ -375,7 +373,7 @@ export class AvatarImageCache {
         return { asset, partType, flipH, assetPartDefinition };
     }
 
-    /** Flash `getServerRenderData`: the parts collected since the last call, handed over and forgotten. */
+    /** The parts collected since the last call, handed over and forgotten. */
     public getServerRenderData(): RoomObjectSpriteData[] {
         const data = this._serverRenderData;
 
@@ -385,9 +383,9 @@ export class AvatarImageCache {
     }
 
     /**
-     * `renderBodyPart` with its server render data on (Flash's fifth argument): each part the
-     * body part draws, as the sprite the camera's server render draws it with - its asset's name
-     * (aliases resolved), where it lies against the avatar's foot, mirrored or not, and its colour.
+     * Each part the body part draws, as the sprite the camera's server render draws it with: its
+     * asset's name (aliases resolved), where it lies against the avatar's foot, mirrored or not, and
+     * its colour.
      */
     private collectServerRenderData(direction: number, containers: AvatarImagePartContainer[], frameCount: number, action: IActiveActionData): void {
         if (!containers || !containers.length || !action?.definition) return;

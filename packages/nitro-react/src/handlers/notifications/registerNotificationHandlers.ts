@@ -1,25 +1,11 @@
 /**
- * The bubbles and alerts the server raises on its own - Flash's
- * `com/sulake/habbo/notifications/IncomingMessages`, whose listeners each end in
- * `SingularNotificationController.addItem` (a bubble of one of the styles in
- * `NotificationConfig`) or in an alert dialog.
+ * The bubbles and alerts the server raises on its own (`notifications/IncomingMessages`). Only
+ * listeners whose packet the port parses and whose destination exists are here.
  *
- * Only the part of that class whose packet the port parses and whose destination exists is here:
- * `onBadgeReceived`, `onPetLevelNotification`, `onPetReceived`, `onRoomMessagesNotification`,
- * `onInfoFeedEnable`, `onBroadcastMessageEvent`, `onPetRespectFailed`, `onClaimProductResult`, `onClubGiftSelected`,
- * `onRoomEnter` (the moderation disclaimer, `showModerationDisclaimer`) and
- * `onNotificationDialogMessageEvent` (`showNotification`, in `commands/notifications/notificationCommands`,
- * with `showCallCreatedNotification` for `cfh.created`). The MOTD, club gift and safety lock
- * windows and the `HabboAlertDialogManager` alerts are `registerSingularNotificationHandlers` and
- * `registerAlertDialogHandlers`. The feed items the class adds behind `notification.feed.enabled`
- * are not made: no Flash path creates the feed (`HabboNotifications.feedController` is never set).
- * The listeners the port already had - the respect chat bubbles, the wired transaction bubbles -
- * stay where they are.
- *
- * Flash draws a bitmap it has to hand (a badge it downloaded, a rendered pet); here the bubble
- * takes an image URL, so a badge is built from `badge.asset.url` the way `InfostandBadgeView`
- * does, and a pet - levelled up or received - is drawn by the bubble from the figure its packet
- * carries (`NotificationOptions.pet`), as `PetImageUtility.getPetImage` renders it outside any room.
+ * Flash draws a bitmap it has to hand; here a bubble takes an image URL, so a badge is built from
+ * its asset URL and a pet is drawn by the bubble from the figure its packet carries
+ * (`NotificationOptions.pet`). The `notification.feed.enabled` feed items are not made: no Flash
+ * path creates the feed.
  */
 import { BadgeReceivedEventMessage, ClaimProductResultMessage, ClubGiftSelectedEventMessage, HabboBroadcastMessage, InfoFeedEnableMessage, IPetFigureData, NotificationDialogMessage, OpenConnectionMessage, PetLevelNotificationEventMessage, PetReceivedMessage, PetRespectFailedMessage, RoomEntryInfoMessage, RoomMessageNotificationMessage } from '@nitrodevco/nitro-packets';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
@@ -33,22 +19,17 @@ import { getBadgeName } from '#base/utils';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `illumina_alert_illustrations_frank_neutral_png` - `LayoutImage('habbo-window-manager-com/illumina_alert_illustrations_frank_neutral.png')`. */
 const FRANK_NEUTRAL = 'habbo-window-manager-com-illumina_alert_illustrations_frank_neutral';
 
-/** `HabboLocalizationManager.getBadgeName`. */
 const badgeName = (code: string) => getBadgeName(systemStore.getState().getLocalizationValue, code);
 
-/** The badge image `SessionDataManager.requestBadgeImage` fetched, as a URL the bubble can show. */
 const badgeImage = (code: string) => badgeImageUrl(code) || undefined;
 
-/** `PetImageUtility.getPetImage`'s figure: type, palette and the colour its hex string names (`parseInt(color, 16)`). */
 const petImage = ({ typeId, paletteId, color }: IPetFigureData) => ({ typeId, paletteId, color: parseInt(color, 16) || 0 });
 
 /**
- * `ProductImageUtility.getProductImage`: a floor item's icon, a wall item's - but the wallpaper (3001),
- * floor (3002) and landscape (4057) by their own pictures (`tempCategoryMapping`), which this revision's
- * window manager publishes as `inventory_furni_icon_*` - or an effect's `fx_icon_<id>`. Nothing for
+ * A floor item's icon, a wall item's, or an effect's `fx_icon_<id>`. Wallpaper (3001), floor (3002)
+ * and landscape (4057) have their own pictures, published as `inventory_furni_icon_*`. Nothing for
  * any other type.
  */
 const productImage = (productType: string, classId: number, extraParam: string): string | undefined => {
@@ -70,8 +51,8 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
     const { addNotification, setNotificationsDisabled } = notificationStore.getState();
 
     /**
-     * `getLocalizationRaw`, which answers null for a key the hotel has no text for. The listeners
-     * that use it raise no bubble at all then, rather than one reading its own key.
+     * Null for a key the hotel has no text for. The listeners that use it raise no bubble then,
+     * rather than one reading its own key.
      */
     const localizeRaw = (key: string, replacements?: Record<string, string>) => {
         const state = systemStore.getState();
@@ -93,14 +74,12 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
         }),
 
         on(PetReceivedMessage, (data) => {
-            // `onPetReceived`: a bought gift or a received pet, drawn as `PetImageUtility.getPetImage` draws it.
             const text = localizeRaw(data.boughtAsGift ? 'notifications.text.petbought' : 'notifications.text.petreceived');
 
             if (text) addNotification(text, 'petlevel', undefined, undefined, { pet: petImage(data.pet.figureData) });
         }),
 
         on(ClubGiftSelectedEventMessage, (data) => {
-            // `onClubGiftSelected`: the gift's first product, as an `info` bubble.
             const [ product ] = data.products;
 
             if (!product) return;
@@ -108,7 +87,7 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
             addNotification(t('notifications.text.club_gift.received', 'notifications.text.club_gift.received'), 'info', productImage(product.productType, product.spriteId, product.extraParam));
         }),
 
-        // `onRoomEnter`: every room entry, and a room's own connection, asks for the moderation disclaimer.
+        // Every room entry, and a room's own connection, asks for the moderation disclaimer.
         on(RoomEntryInfoMessage, () => showModerationDisclaimer()),
         on(OpenConnectionMessage, () => showModerationDisclaimer()),
 
@@ -119,14 +98,13 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
         }),
 
         on(ClaimProductResultMessage, (data) => {
-            // `onClaimProductResult`: the answer to a special items display's free claim (`ClaimProductComposer`).
+            // The answer to a special items display's free claim (`ClaimProductComposer`).
             const { getLocalizationValue } = systemStore.getState();
             const claimName = getLocalizationValue(`claim_product.name.${data.claimId}`, data.claimId);
 
             addNotification(getLocalizationValue(`claim_product.result.${data.result}`, '', { claim_name: claimName }), 'info');
         }),
 
-        // `onPetRespectFailed`: an `alert` under `${error.title}` with the age the account needs and the age it has.
         on(PetRespectFailedMessage, (data) => {
             systemStore.getState().showAlert(t('error.title', 'error.title'), t('room.error.pets.respectfailed', 'room.error.pets.respectfailed', {
                 required_age: String(data.requiredDays),
@@ -134,11 +112,10 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
             }));
         }),
 
-        // `onInfoFeedEnable`: the server turning the bubbles off. `addNotification` drops them while it is set.
+        // The server turning the bubbles off; `addNotification` drops them while it is set.
         on(InfoFeedEnableMessage, data => setNotificationsDisabled(!data.enabled)),
 
         on(HabboBroadcastMessage, (data) => {
-            // `onBroadcastMessageEvent`: a `simpleAlert` with Frank beside it, the literal `\r` the server sends made a line break.
             systemStore.getState().showSimpleAlert({
                 caption: t('notifications.broadcast.title', 'notifications.broadcast.title'),
                 message: data.messageText.replace(/\\r/g, '\n'),
@@ -153,7 +130,6 @@ export const registerNotificationHandlers = ({ subscribe }: WebSocketConnection)
                 return;
             }
 
-            // `showCallCreatedNotification`: the call for help's receipt is a `simpleAlert` with Frank, and the FAQ link only when the server sent one.
             const linkUrl = data.parameters['linkUrl'];
 
             systemStore.getState().showSimpleAlert({

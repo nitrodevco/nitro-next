@@ -1,12 +1,10 @@
 /**
- * The FreeFlow's time. Flash's update receivers were given the whole `getTimer()` time since the
- * frame before (`CoreComponentContext.onEnterFrame`); Pixi's `deltaMS` stops at 100 ms however long
- * the frame took, and a hidden page runs no frames at all, so the flow keeps its own time and is
- * advanced by the real time that passed. `ChatFlowStage.update` runs at most one scroll-up cycle and
- * one clean-up sweep a call, so a gap longer than a frame is stepped through: every cycle and sweep
- * the time away held still happens, and the flow is where it would have been had the page stayed in
- * view. Once no bubble is left the rest of the gap passes in one step; a line-by-line spacer column
- * looks the same after every cycle.
+ * The free flow's time. Pixi's `deltaMS` stops at 100 ms however long the frame took, and a hidden
+ * page runs no frames at all, so the flow keeps its own time and is advanced by the real time that
+ * passed, as Flash's update receivers were. `ChatFlowStage.update` runs at most one scroll-up cycle
+ * and one clean-up sweep a call, so a gap longer than a frame is stepped through, and the flow is
+ * where it would have been had the page stayed in view. Once no bubble is left the rest of the gap
+ * passes in one step; a line-by-line spacer column looks the same after every cycle.
  */
 export class ChatFlowClock {
     /** The longest step: the longest frame the shared ticker reports (`deltaMS` at `Ticker.minFPS` 10). */

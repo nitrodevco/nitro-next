@@ -1,7 +1,4 @@
-/**
- * The `PerkAllowances` codes the client reads - `SessionDataManager.isPerkAllowed(code)`. A code
- * the server never sent is not allowed.
- */
+/** The `PerkAllowances` codes the client reads. A code the server never sent is not allowed. */
 export const PerkCodes = {
     /** The camera, and the `:camera` command. */
     Camera: 'CAMERA',
@@ -9,9 +6,9 @@ export const PerkCodes = {
     BuilderAtWork: 'BUILDER_AT_WORK',
     /** Room thumbnails, and thumbnail view modes in the navigator. */
     NavigatorRoomThumbnailCamera: 'NAVIGATOR_ROOM_THUMBNAIL_CAMERA',
-    /** The guide tool, and the me menu's guide button (`MeMenuNewController.toggleVisibility`). */
+    /** The guide tool, and the me menu's guide button. */
     UseGuideTool: 'USE_GUIDE_TOOL',
-    /** Citizenship passed: the talent track offered is the helper one (`SessionDataManager.currentTalentTrack`). */
+    /** Citizenship passed: the talent track offered is the helper one. */
     Citizen: 'CITIZEN',
 } as const;
 

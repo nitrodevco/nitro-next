@@ -1,8 +1,8 @@
 /**
- * `actiontypes/JoinTeam` (`wf_act_join_team`) - puts the selected users in a game team.
+ * Puts the selected users in a game team (`wf_act_join_team`).
  *
- * Int params: `[ team, team type ]` - the team 1 to 4 (`wiredfurni.params.team.<n>`) and the kind
- * of team (`wiredfurni.params.team_type.0` to `.2`).
+ * Int params: `[ team, team type ]`. The team is 1 to 4 (`wiredfurni.params.team.<n>`), then the
+ * kind of team (`wiredfurni.params.team_type.0` to `.2`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

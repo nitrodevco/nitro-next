@@ -1,7 +1,7 @@
 /**
  * Not Flash's: asks a Turbo server what to offer for one parameter of a chat command
- * (`chat.commands.v2`). The answer lands in the user store through `registerChatCommandHandlers`;
- * an answer to an older request is dropped there.
+ * (`chat.commands.v2`). The answer lands in the user store through `registerChatCommandHandlers`; an
+ * answer to an older request is dropped there.
  */
 import { TurboCommandSuggestComposer } from '@nitrodevco/nitro-packets';
 

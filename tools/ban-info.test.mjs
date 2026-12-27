@@ -1,9 +1,7 @@
 /**
- * A ban told to the player (`BanInfoMessageParser`, `HabboAlertDialogManager.handleBanInfoMessage`)
- * and the connection that ends right after it: the notice is the client's own words or the server's,
- * its end on the player's own clock, and it is still there under the logout alert.
- *
- * Runs the real modules with the packets' data, the store and the clock stubbed.
+ * A ban told to the player and the connection that ends right after it: the notice is the client's
+ * own words or the server's, its end is on the player's own clock, and it is still there under the
+ * logout alert. The packets' data, the store and the clock are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

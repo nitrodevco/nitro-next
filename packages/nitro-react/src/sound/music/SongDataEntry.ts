@@ -1,15 +1,15 @@
 import { TraxSequencer } from '../trax/TraxSequencer';
 
 /**
- * A song the music controller knows - Flash's `SongDataEntry` over `PlayListEntry`: what
- * `TraxSongInfoMessage` or a playlist said about it, the score (`songData`) once the info is in,
- * and the sequencer that plays it once its samples are asked for.
+ * A song the music controller knows (`SongDataEntry`): what `TraxSongInfoMessage` or a playlist said
+ * about it, the score (`songData`) once the info is in, and its sequencer once its samples are asked
+ * for.
  */
 export class SongDataEntry {
     public soundObject: TraxSequencer | null;
     public songData = '';
     public diskId = -1;
-    /** `PlayListEntry.startPlayHeadPos`: seconds into the song a sound machine's list resumes it at. */
+    /** Seconds into the song at which a sound machine's list resumes it. */
     public startPlayHeadPos = 0;
 
     constructor(

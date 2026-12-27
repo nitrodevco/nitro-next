@@ -42,8 +42,6 @@ const TiledNineSlice = ({ texture, leftWidth, topHeight, rightWidth, bottomHeigh
         };
     }, [ texture, width, height, leftWidth, topHeight, rightWidth, bottomHeight, repeat ]);
 
-    // The start/fill/end row (or column) IS the layer's own box - the flex direction lives on
-    // the same container the caller's layout sizes, not a nested one.
     if (repeat === 'y') {
         return (
             <pixiContainer
@@ -103,19 +101,13 @@ const TiledNineSlice = ({ texture, leftWidth, topHeight, rightWidth, bottomHeigh
     );
 };
 
-/**
- * A skin drawn as a nine-slice stretched over its parent's box - or, with `repeat`, its centre
- * tiled along an axis, for a skin whose centre entities are `tiled`.
- */
+/** A skin as a nine-slice over its parent's box, or, with `repeat`, its centre tiled along an axis. */
 export const NineSliceLayer = ({ textureKey, leftWidth, topHeight, rightWidth, bottomHeight, tintColor: layerTint, tintMode, layout, repeat, ref, alpha, visible }: NineSliceLayerProps) => {
-    // A repeating middle piece goes through `TilingSprite`, which needs a texture that is its
-    // own source (see `getStandaloneThemeTexture`); the plain `NineSliceSprite` is happy with
-    // the atlas-backed region.
+    // `TilingSprite` needs a texture that is its own source (`getStandaloneThemeTexture`).
     const loaded = usePixiTexture(textureKey, { standalone: !!repeat });
 
     if (!loaded) return null;
 
-    // A `subtract` tint is the skin's pixels tinted once per colour (a canvas of its own), drawn untinted.
     const { texture, tint: tintColor } = tintedLayerTexture(loaded, layerTint, tintMode);
 
     if (repeat) {
@@ -136,9 +128,8 @@ export const NineSliceLayer = ({ textureKey, leftWidth, topHeight, rightWidth, b
         );
     }
 
-    // Never `undefined`: a prop that goes from a value to `undefined` makes @pixi/react build a bare
-    // `new NineSliceSprite()` to read the default from (`applyProps`' `__defaultremove`), and that
-    // constructor throws without its options - taking the whole stage down with it.
+    // Never `undefined`: a prop going from a value to `undefined` makes @pixi/react build a bare
+    // `new NineSliceSprite()` for the default, which throws and takes down the stage.
     return (
         <pixiNineSliceSprite
             ref={ref as Ref<never>}

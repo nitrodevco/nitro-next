@@ -1,14 +1,12 @@
 /**
- * Every texture the theme draws, resolved without a component ever building one of its own:
- *
- * - the theme's sprites (`usePixiTexture`): cut out of the window manager bundle's sheet at boot
- *   (`preloadThemeAssets`), each sharing its one source, so a lookup is a synchronous `Map` read;
- * - textures derived from them or from any loaded texture (a standalone copy for tiling, a shadow,
- *   a silhouette, a greyscale, a rotation, a mirror, a crop), each built once and kept in the
- *   shared `AssetManager` under a namespaced key - skipping Pixi's global `Cache`
- *   (`Texture.from(canvas, true)`), which would hold a second reference to every canvas;
+ * Every texture the theme draws, so no component builds one of its own:
+ * - theme sprites (`usePixiTexture`), cut from the window manager sheet at boot and read
+ *   synchronously;
+ * - derived textures (tiling copy, shadow, silhouette, greyscale, rotation, mirror, crop), built
+ *   once and kept in the `AssetManager`, outside Pixi's global `Cache`, which would hold a second
+ *   reference to every canvas;
  * - a url or bundle asset name (`useTextureFromUrl`, `loadTexture`), loaded through the
- *   `AssetManager` - pulling in a lazily loaded bundle by its asset's name - and retried.
+ *   `AssetManager` and retried.
  */
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { Assets, groupD8, Rectangle, Texture } from 'pixi.js';
@@ -41,9 +39,8 @@ const subscribeThemeArt = (listener: () => void) => {
 const getThemeArt = () => themeArt;
 
 /**
- * Says the art drawn changed in place - the theme's sprites registered again, or a bitmap of the
- * asset manager swapped (nitro-react live reload, `client-modules/theme/themeLive.ts`): every component reading a
- * texture through these hooks draws again, reading the new one, with nothing mounted again.
+ * Says the art drawn changed in place (theme sprites registered again, or an asset manager bitmap
+ * swapped by live reload): every component reading through these hooks redraws without remounting.
  */
 export const notifyThemeArtChanged = (): void => {
     themeArt++;
@@ -55,10 +52,7 @@ export const registerThemeTexture = (key: string, texture: Texture): void => {
     themeTextures.set(key, texture);
 };
 
-/**
- * Forgets the theme's textures - its keys' and every one derived from them - for art loaded again
- * (`resetThemeArtCaches`): the next request for a key finds the new art, not the old.
- */
+/** Forgets the theme's textures and all derived ones, so the next request finds reloaded art. */
 export const resetThemeTextures = (): void => {
     themeTextures.clear();
     croppedTextures.clear();
@@ -104,21 +98,17 @@ export const getOrBuildTexture = (key: string, build: () => HTMLCanvasElement | 
 };
 
 /**
- * A theme sprite as its own texture (its own source, `frame` = its full size) rather than a
- * region of the atlas. Only `TilingSprite` needs this: it can't repeat a sub-rect of a larger
- * source (`TilingSpritePipe` treats any texture whose frame is smaller than its source as
- * "not simple" and samples it flat instead of wrapping). Cut out of the decoded atlas image
- * once per key and kept.
+ * A theme sprite as its own texture rather than an atlas region, which `TilingSprite` needs: it
+ * cannot repeat a sub-rect of a larger source.
  */
 export const getStandaloneThemeTexture = (key: string | undefined): Texture | undefined => (key
     ? getOrBuildTexture(`theme:standalone:${key}`, () => getThemeSliceCanvas(key))
     : undefined);
 
 /**
- * A theme sprite with a `ThemeSliceEffect` applied (a silhouette, a drop shadow) as its own
- * texture, cut out of the decoded atlas once per key + effect and kept. Several keys are the
- * one shape their sheets are drawn over one another as - a skin's colorizing art and its
- * untintable pieces, which `ShadowLayer` shadows together.
+ * A theme sprite with a `ThemeSliceEffect` (silhouette, drop shadow) as its own texture, once per
+ * key and effect. Several keys are sheets drawn over one another as one shape (a skin's colorizing
+ * art and its untintable pieces).
  */
 const getThemeEffectTexture = (key: string | readonly string[] | undefined, effect: ThemeSliceEffect): Texture | undefined => {
     const keys = (typeof key === 'string') ? [ key ] : key;
@@ -167,10 +157,9 @@ export interface TextureAlpha {
 const alphaChannels = new WeakMap<Texture, TextureAlpha | null>();
 
 /**
- * The alpha channel of a loaded texture's frame - for an atlas sprite only its own sub-rect of
- * the shared sheet - read once per texture and kept as long as the texture is. The frame is read
- * as stored: a groupD8 `rotate` (a mirrored copy, see `getMirroredTexture`) is not applied, so
- * pass the unmirrored texture and mirror the coordinates. `undefined` when the pixels can't be read.
+ * The alpha channel of a texture's frame, read once and kept as long as the texture. A groupD8
+ * `rotate` (`getMirroredTexture`) is not applied, so pass the unmirrored texture and mirror the
+ * coordinates. `undefined` when the pixels cannot be read.
  */
 export const getTextureAlpha = (texture: Texture): TextureAlpha | undefined => {
     const cached = alphaChannels.get(texture);
@@ -200,8 +189,8 @@ export const getTextureAlpha = (texture: Texture): TextureAlpha | undefined => {
 };
 
 /**
- * The alpha (0-255) of the texel under `(x, y)` in `alpha`'s frame, or 0 off it - Flash's
- * `BitmapData.getPixel32(x, y) >>> 24`, the value `BitmapData.hitTest` holds to its threshold.
+ * The alpha (0-255) under `(x, y)` in `alpha`'s frame, or 0 off it (`BitmapData.getPixel32(x, y) >>>
+ * 24`).
  */
 export const alphaAt = (alpha: TextureAlpha, x: number, y: number): number => {
     const u = Math.floor(x);
@@ -216,10 +205,9 @@ export const alphaAt = (alpha: TextureAlpha, x: number, y: number): number => {
 const transientDerived = new WeakMap<Texture, Map<string, Texture>>();
 
 /**
- * One derived texture per source texture + variant, built by `derive` on first use. A source
- * the `AssetManager` holds (a layout bitmap, an atlas sprite, a crop of one) gets its derivation
- * registered there under `derived:<source>|<variant>`; any other source keeps its derivations
- * in a `WeakMap`, so they go when it does.
+ * One derived texture per source and variant. A source the `AssetManager` holds gets it registered
+ * there as `derived:<source>|<variant>`; any other keeps it in a `WeakMap`, so it goes with the
+ * source.
  */
 const getDerivedTexture = (texture: Texture, variant: string, derive: (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => void): Texture | undefined => {
     const build = () => {
@@ -257,9 +245,8 @@ const getDerivedTexture = (texture: Texture, variant: string, derive: (ctx: Canv
 };
 
 /**
- * A solid-colour silhouette of any loaded texture (a layout bitmap, an icon-sheet frame) - the
- * copy a dynamic style's etching draws under a bitmap, or the white the `+77` brightening adds
- * over it. One per texture + colour.
+ * A solid-colour silhouette, one per texture and colour: a dynamic style's etching under a bitmap,
+ * or the white the `+77` brightening adds over it.
  */
 export const getTextureSilhouette = (texture: Texture, color: string): Texture | undefined => getDerivedTexture(texture, `silhouette:${color}`, (ctx, canvas) => {
     ctx.globalCompositeOperation = 'source-in';
@@ -294,10 +281,9 @@ export const tintedLayerTexture = (texture: Texture, tintColor: string | undefin
 export const greyscaleLuminance = (r: number, g: number, b: number): number => Math.round((r * 0.212671) + (g * 0.71516) + (b * 0.072169));
 
 /**
- * A loaded texture reduced to luminance - a bitmap's `greyscale` variable. The client's
- * `ColorMatrixFilter` rows are the window colour's multipliers times these weights, so the
- * grey copy still takes the sprite's ordinary multiply `tint` to match it exactly. Alpha is
- * kept as is.
+ * A texture reduced to luminance (a bitmap's `greyscale` variable), alpha kept. Flash's
+ * `ColorMatrixFilter` rows are the window colour times these weights, so the grey copy still takes
+ * the ordinary multiply `tint`.
  */
 export const getTextureGreyscale = (texture: Texture): Texture | undefined => getDerivedTexture(texture, 'greyscale', (ctx, canvas) => {
     const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -315,9 +301,8 @@ export const getTextureGreyscale = (texture: Texture): Texture | undefined => ge
 });
 
 /**
- * A bitmap's `rotation` variable (`BitmapDataRenderer.draw`): the source turned about its own
- * centre into a transparent bitmap of the *same* size, so whatever the turn carries past that
- * rect is cut off, and drawn without smoothing. Done before any scaling, as the client does.
+ * A bitmap's `rotation` variable: turned about its centre within the same size (the overhang is cut
+ * off), unsmoothed, and before any scaling, as in Flash.
  */
 export const getTextureRotated = (texture: Texture, degrees: number): Texture | undefined => getDerivedTexture(texture, `rotate:${degrees}`, (ctx, canvas) => {
     const copy = document.createElement('canvas');
@@ -337,10 +322,8 @@ export const getTextureRotated = (texture: Texture, degrees: number): Texture | 
 const mirroredTextures = new WeakMap<Texture, Map<number, Texture>>();
 
 /**
- * A texture drawn mirrored - horizontally, vertically or both - sharing its source. The flip is
- * the texture's groupD8 `rotate`, so the sprite keeps an ordinary positive scale and `@pixi/layout`
- * places it in its box as usual (a negative sprite scale would flip it about its corner, out of
- * the box). One per source texture + axes, kept only as long as the source is.
+ * A texture mirrored on either or both axes, sharing its source. The flip is the groupD8 `rotate`
+ * because a negative sprite scale would flip it about its corner, out of its box.
  */
 export const getMirroredTexture = (texture: Texture, flipX: boolean, flipY: boolean): Texture => {
     if (!flipX && !flipY) return texture;
@@ -371,11 +354,8 @@ export const getMirroredTexture = (texture: Texture, flipX: boolean, flipY: bool
 };
 
 /**
- * A sub-frame of a texture (an icon out of the icon sheet, a slice of a nine-slice for tiling),
- * sharing its source. Cached per source + rect so repeated mounts of the same icon reuse one
- * `Texture` object instead of allocating a new one each time, and registered with the
- * `AssetManager` under the source's name plus the rect so a derivation of the crop has a
- * stable key too.
+ * A sub-frame of a texture, sharing its source and cached per source and rect. Registered in the
+ * `AssetManager`, so a derivation of the crop has a stable key too.
  */
 export const getCroppedTexture = (base: Texture, frame: SpriteFrame): Texture => {
     const x = base.frame.x + frame.x;
@@ -399,12 +379,9 @@ const textureCache = new Map<string, Promise<Texture | undefined>>();
 const RETRY_DELAYS_MS = [ 500, 1500, 4000 ];
 
 /**
- * Resolves a url to a texture through the shared asset manager, once per url - the room's badge
- * loader wants the same thing `useTextureFromUrl` does, without being a component.
- *
- * `AssetManager.downloadAsset` swallows its own fetch/decode errors (it resolves `false`) rather
- * than rejecting, so a failed url resolves `undefined` here too - and is evicted, so the next call
- * for it retries instead of reusing the cached `undefined` forever.
+ * Resolves a url through the shared asset manager. `AssetManager.downloadAsset` resolves `false`
+ * rather than rejecting, so a failed url resolves `undefined` and is evicted so the next call
+ * retries.
  */
 export const loadTexture = (url: string): Promise<Texture | undefined> => {
     const cached = textureCache.get(url);
@@ -414,10 +391,9 @@ export const loadTexture = (url: string): Promise<Texture | undefined> => {
     const promise = (async () => {
         let texture = GetAssetManager().getTexture(url);
 
-        // A bundle asset name, not a url. Everything the preload covers is already in the asset
-        // manager; a name belonging to a bundle that is loaded on demand pulls that bundle in
-        // once and is found on the way out. A name in neither is a typo or a missing build, and
-        // the `undefined` stays cached so the retry loop below doesn't chase it.
+        // A bundle asset name, not a url; an on-demand bundle is loaded first. A name in neither is
+        // a typo or a missing build, and its `undefined` stays cached so the retry loop does not
+        // chase it.
         if (!texture && isAssetName(url)) {
             const bundle = themeHost().lazyBundleForAsset(url);
 
@@ -460,9 +436,9 @@ export const loadTexture = (url: string): Promise<Texture | undefined> => {
 };
 
 /**
- * Forgets what a url loaded - Flash's `resourceManager.removeAsset(url)` - so the next one shown
- * downloads it again: a picture the server replaced at the same address (a room's thumbnail taken
- * again). Not destroyed: a sprite may still draw it until its component reads the url again.
+ * Forgets what a url loaded (`removeAsset`), for a picture replaced at the same address (a retaken
+ * room thumbnail). Not destroyed: a sprite may still draw it until its component reads the url
+ * again.
  */
 export const forgetTextureUrl = (url: string): void => {
     textureCache.delete(url);
@@ -470,10 +446,9 @@ export const forgetTextureUrl = (url: string): void => {
 };
 
 /**
- * `forgetTextureUrl` once the server has replaced the picture, with the browser's own copy fetched
- * again first: a proxy in front of the server (Cloudflare's browser cache TTL) can make the browser
- * keep the old answer - a 404 before the room's first thumbnail - for hours, which a plain download
- * would get back. A failed refetch still forgets, as before.
+ * `forgetTextureUrl` once the server has replaced the picture, refetching first: a proxy
+ * (Cloudflare's browser cache TTL) can make the browser keep the old answer, even a 404, for hours.
+ * A failed refetch still forgets.
  */
 export const reloadTextureUrl = async (url: string): Promise<void> => {
     try {
@@ -486,16 +461,12 @@ export const reloadTextureUrl = async (url: string): Promise<void> => {
 };
 
 /**
- * Resolves an arbitrary asset URL to a Pixi Texture, downloading it through the shared
- * GetAssetManager() if it isn't already cached. Since the UI and the room share one
- * renderer/context (see `PixiApplicationRoot`), a texture used by both is fetched,
- * decoded, and GPU-uploaded exactly once. Retries a few times (with backoff) on failure rather
- * than leaving an already-mounted component stuck blank forever.
+ * A url's texture through the shared asset manager; UI and room share one renderer, so it is
+ * uploaded once. Retries with backoff so a mounted component is not left blank.
  */
 export const useTextureFromUrl = (url: string | undefined): Texture | undefined => {
-    // The asset manager is the source of truth: whatever it holds for the url is what is shown,
-    // so an already-cached texture is there on the very first render with nothing to copy into
-    // state, and a change of url can never show the previous url's texture.
+    // Read straight from the asset manager, so a cached texture shows on the first render and a url
+    // change never shows the previous one.
     const getSnapshot = () => (url ? GetAssetManager().getTexture(url) : undefined);
 
     // Subscribing is what starts the download; a finished load is the change to re-read.
@@ -541,22 +512,21 @@ export interface PixiTextureOptions {
 let drawWatcher: ((themeKey: string) => void) | undefined;
 
 /**
- * Development builds only: `watcher` is told every theme key a component draws, on each of its
- * renders (the overlay check, nitro-react `utils/assetOverlayCheck.ts`); `undefined` stops it. A
- * production build never calls it - the call in `usePixiTexture` is compiled out.
+ * Development builds only (compiled out in production): `watcher` is told every theme key a
+ * component draws, on each render, for the overlay check (`utils/assetOverlayCheck.ts`). `undefined`
+ * stops it.
  */
 export const watchThemeDraws = (watcher: ((themeKey: string) => void) | undefined): void => {
     drawWatcher = watcher;
 };
 
 /**
- * Resolves a theme asset key (`'border-9-default-src'`) to its Pixi Texture - the one the
- * theme's sheet was cut into at boot, read synchronously with no state. `undefined` until the
- * theme has loaded, and for a key the sheet does not carry.
+ * A theme asset key's (`'border-9-default-src'`) texture, read synchronously. `undefined` until the
+ * theme has loaded, and for a key the sheet lacks.
  */
 export const usePixiTexture = (themeKey: string | undefined, options?: PixiTextureOptions): Texture | undefined => {
-    // Read again on every render: the compiler would keep the texture of a key, and art changed in
-    // place (`notifyThemeArtChanged`) is another texture under the same key.
+    // Read on every render: the compiler would cache a key's texture, but art changed in place is
+    // another texture under the same key.
     'use no memo';
 
     if (import.meta.env.DEV && themeKey) drawWatcher?.(themeKey);

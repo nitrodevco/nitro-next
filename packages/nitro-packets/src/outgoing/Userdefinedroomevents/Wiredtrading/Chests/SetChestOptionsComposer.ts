@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The options on the chest window itself; each mirrors a key of the chest furni's data map. */
@@ -8,11 +8,10 @@ export type SetChestOptionsComposerType = {
     isLocked: boolean;
     /** `auto_lock` */
     autoLock: boolean;
-    /** `capacity`: how many items the chest takes (the total in "space used"), typed into the capacity input. */
+    /** `capacity`: how many items the chest takes. */
     capacity: number;
 };
 
-/** Flash `SetChestOptionsMessageComposer`, sent by `WiredChestWrapperView`. */
 export class SetChestOptionsComposer implements IOutgoingPacket<SetChestOptionsComposerType> {
     public constructor(private params: SetChestOptionsComposerType) { }
 

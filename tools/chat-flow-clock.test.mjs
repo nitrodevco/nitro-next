@@ -1,8 +1,7 @@
 /**
- * `ChatFlowClock` - the FreeFlow chat advanced by the real time that passed. The case that needed it:
- * the tab was hidden, so no frame ran, and on the way back the bubbles had not moved - the flow was
- * given Pixi's `deltaMS`, which stops at 100 ms, and one update takes at most one scroll-up cycle.
- * The flow is compared with the same flow run a frame at a time, as if the page had stayed in view.
+ * `ChatFlowClock` advances the free flow chat by the real time that passed. Pixi's `deltaMS` stops
+ * at 100 ms and one update takes at most one scroll-up cycle, so after a hidden tab the bubbles had
+ * not moved. The flow is compared with one run a frame at a time, as if the page had stayed in view.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

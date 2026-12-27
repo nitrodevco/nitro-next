@@ -1,7 +1,4 @@
-/**
- * `addons/NoMoveAnimation` (`wf_xtra_mov_no_animation`) - the stack's movements jump instead of
- * sliding. No inputs, no params.
- */
+/** The stack's movements jump instead of sliding (`wf_xtra_mov_no_animation`). No inputs, no params. */
 import { noInputElement } from '../../WiredElement';
 import { AddonCodes } from './addonCodes';
 

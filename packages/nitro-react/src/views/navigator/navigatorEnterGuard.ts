@@ -2,11 +2,11 @@
 export const DOUBLE_ENTER_WINDOW_MS = 1000;
 
 /**
- * Says whether a room ask repeats the one just made. Flash closes the navigator inside the click,
- * so the second tap of a double-click never reaches the row; here the window goes on the next
- * render, so a fast double-click asked twice, the server answered twice, and the second answer
- * replaced the room session while it was still loading - the room came up blank, or with its zoom
- * dead. `now` is a parameter so the window can be tested without waiting.
+ * Says whether a room ask repeats the one just made. Flash closes the navigator inside the click, so
+ * the second tap of a double-click never reaches the row. Here the window goes on the next render,
+ * so a fast double-click asked twice, and the second answer replaced the room session while it was
+ * still loading: the room came up blank, or with its zoom dead. `now` is a parameter so the window
+ * can be tested without waiting.
  */
 export const createRepeatedEnterGuard = (windowMs: number = DOUBLE_ENTER_WINDOW_MS) => {
     let last = { roomId: 0, at: Number.NEGATIVE_INFINITY };

@@ -1,8 +1,8 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-// Body filled by hand from the 2026 client's own parser (EpicPopupMessageParser.as:15) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 export type EpicPopupMessageType = {
-    /** The picture the popup shows (`HabboEpicPopupView.showPopup`: `content_static_bitmap.assetUri`). */
+    /** The picture the popup shows. */
     imageUri: string;
 };
 

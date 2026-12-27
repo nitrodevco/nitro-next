@@ -1,24 +1,10 @@
 /**
- * The purchase confirmation of a mint token pack or a collectibles shop offer -
- * `PurchaseConfirmationDialog.showConfirmationDialog` on `purchase_confirmation` for a
- * `MintTokenPurchaseOffer` (product type `MINT_TOKEN`) or an `NftStorePurchaseOffer` (`n`), the
- * layout `CatalogPurchaseConfirmationView` draws for a catalogue offer, with what differs for
- * these two:
+ * The purchase confirmation of a mint token pack or a collectibles shop offer, in the layout
+ * `CatalogPurchaseConfirmationView` draws for a catalogue offer. Packs are priced in silver and shop
+ * offers in emeralds. Buying disables both buttons until the answer takes the dialog down.
  *
- * - the frame is `#2a2a2a` (`_window.color`) rather than the catalogue's blue;
- * - a shop offer's product is shown in the `nft_image` `product_image` widget and the dialog is
- *   done there; a pack hides the widget and centres `getMintTokenProductIcon` (`minting_token_large`)
- *   in `product_image` (`setImage`);
- * - the price (`showPriceInContainer`) is the pack's silver (unit 1000) or the offer's emeralds
- *   (unit 1001);
- * - buying sends `PurchaseMintTokenMessageComposer(offerId, wallet)` or
- *   `NftStorePurchaseMessageComposer(productCode, wallet)` (`purchaseMintTokens` /
- *   `purchaseNftOffer`) and disables both buttons until the answer takes the dialog down.
- *
- * The product name is the product data's name for the offer's product code (`getProductData`);
- * `quantity` and `freeQuantity` are not shown for a single, undiscounted purchase, and the raffle
- * is hidden. `disclaimer` is disposed unless `disclaimer.credit_spending.enabled`, when its
- * checkbox enables the buy button (`setDisclaimerAccepted`, unticked on show).
+ * With `disclaimer.credit_spending.enabled`, the disclaimer's checkbox must be ticked before the buy
+ * button is enabled.
  */
 import { useState } from 'react';
 
@@ -30,9 +16,9 @@ import { LayoutImage, TemplateWindow, ThemeImage, useTemplate, useTemplateFrame 
 import { priceDisplayBindings } from '#base/views/catalog/page/widgets/catalogPrice';
 import { CollectiblesPreviewSlots, CollectiblesProductPreview } from '#base/views/shared/CollectiblesProductPreview';
 
-/** `_window.color` for a `MintTokenPurchaseOffer` or `NftStorePurchaseOffer`. */
+/** The frame's colour here, in place of the catalogue's blue. */
 const COLLECTIBLES_PURCHASE_COLOR = 2763306;
-/** `HabboCatalogUtils.getPriceArray`'s units for silver and emeralds. */
+/** The price units of silver and emeralds. */
 const PRICE_UNIT_SILVER = 1000;
 const PRICE_UNIT_EMERALD = 1001;
 /** The effect previewer's temporary room for `nft_image`. */
@@ -58,10 +44,9 @@ export const CollectiblesPurchaseConfirmationView = () => {
     const productName = useSystemStore(x => x.productData[productCode]?.name);
     const config = useConfigData();
     const disclaimerEnabled = (useConfigBoolean('disclaimer.credit_spending.enabled'));
-    // `setDisclaimerAccepted`: accepted for the offer on show only - a new offer starts unticked.
+    // Accepted for the offer on show only; a new offer starts unticked.
     const [ acceptedFor, setAcceptedFor ] = useState<unknown>(undefined);
     const priceDisplay = useTemplate('habbo-catalog-com/price_display');
-    // `header_button_close` and `cancel_button` both `onClose`.
     const frame = useTemplateFrame({ id: 'collectibles-purchase-confirmation', centered: true, rememberPosition: false, onClose: closeCollectiblesPurchase });
 
     if (!purchaseOffer || !priceDisplay) return null;
@@ -100,7 +85,7 @@ export const CollectiblesPurchaseConfirmationView = () => {
                 product_name: { caption: productName ?? '' },
                 quantity: { visible: false },
                 freeQuantity: { visible: false },
-                // `getPriceArray`: a price of nothing is 0 credits.
+                // A price of nothing is 0 credits.
                 purchase_cost_box: { items: [ { key: 'price_display', from: priceDisplay, bindings: priceDisplayBindings([ (price.amount > 0) ? price : { amount: 0, unit: -1 } ], config) } ] },
                 disclaimer: { visible: disclaimerEnabled },
                 spending_disclaimer: {

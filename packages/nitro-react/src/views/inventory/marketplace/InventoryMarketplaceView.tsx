@@ -4,13 +4,11 @@ import { InventoryBuyMarketplaceTokensView } from './InventoryBuyMarketplaceToke
 import { InventoryMakeMarketplaceOfferView } from './InventoryMakeMarketplaceOfferView';
 
 /**
- * Flash's `inventory/marketplace/MarketplaceView`: the one window it holds at a time - the offer
- * dialog or the token offer - whichever `MarketplaceModel` last opened. It is its own window, not
- * part of the inventory's, so it stays up when the inventory closes. Each is its layout's template
- * (`make_marketplace_offer_xml`, `buy_marketplace_tokens_xml`) built as a window of its own.
+ * The marketplace's one dialog, the offer or the token purchase, whichever was opened last
+ * (`MarketplaceView`). It is its own window, so it stays up when the inventory closes.
  *
- * `showNoCredits` (`marketplace_no_credits_xml`) is not ported: nothing in this revision calls it -
- * a token purchase the user cannot pay ends in `onNotEnoughCredits`, which only releases the items.
+ * Not ported: `showNoCredits` (`marketplace_no_credits_xml`), which nothing in this revision calls;
+ * a token purchase the user cannot pay only releases the items.
  */
 export const InventoryMarketplaceView = () => {
     const view = useInventoryStore(x => x.marketplaceView);

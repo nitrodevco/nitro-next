@@ -1,15 +1,14 @@
 /**
- * `conditions/LevelMatches` (USER_LEVEL) - the user's level compares to a number.
+ * The user's level compares to a number (`USER_LEVEL`).
  *
- * Int params: `[ level, comparison ]` - the level 1 to 30 (`level_selection`) and the comparison
- * 0 less than, 1 equal, 2 greater than.
+ * Int params: `[ level, comparison ]`. The level is 1 to 30, the comparison 0 less than, 1 equal, 2
+ * greater than.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createSliderSection("wiredfurni.params.level_selection", "level", new §_-L3§(), 1, 30, 1)`. */
 export const LEVEL_MATCHES_MIN = 1;
 export const LEVEL_MATCHES_MAX = 30;
 

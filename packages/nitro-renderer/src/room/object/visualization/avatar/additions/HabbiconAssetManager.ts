@@ -11,17 +11,17 @@ export interface HabbiconRuntimeFrameDefinition {
     height: number;
 }
 
-/** A step of `buildRuntimeAnimationSteps`: which frame shows, and for how long (already over `playbackSpeed`). */
+/** Which frame shows, and for how long (already over `playbackSpeed`). */
 export interface HabbiconAnimationStep {
     sourceFrame: number;
     durationMs: number;
 }
 
-/** `HabbiconDefinition`: what `habbicons.json` says about one habbicon, as `buildDefinition` reads it. */
+/** What `habbicons.json` says about one habbicon. */
 export interface HabbiconDefinition {
     previewWidth: number;
     previewHeight: number;
-    /** `normalizeDirection(dir)`: -1, 0 or 1. */
+    /** -1, 0 or 1. */
     direction: number;
     /** `frameCount > 1` with frame data and steps. */
     animated: boolean;
@@ -36,7 +36,6 @@ export interface HabbiconRuntimeFrame {
     smallBitmap: VariableFxBitmap;
 }
 
-/** `getRuntimeAsset`'s object, as `buildAnimatedRuntimeAsset` / `buildFallbackRuntimeAsset` make it. */
 export interface HabbiconRuntimeAsset {
     animated: boolean;
     loop: boolean;
@@ -48,7 +47,6 @@ export interface HabbiconRuntimeAsset {
     playbackDurationMs: number;
 }
 
-/** `resampleBitmapData(bitmap, 0.5)`: a halving with smoothing. */
 const resampleHalf = (source: VariableFxBitmap): VariableFxBitmap => {
     const bitmap = createTransparentBitmap(Math.max(1, Math.round(source.width / 2)), Math.max(1, Math.round(source.height / 2)));
     const context = getBitmapContext(bitmap);
@@ -59,7 +57,7 @@ const resampleHalf = (source: VariableFxBitmap): VariableFxBitmap => {
     return bitmap;
 };
 
-/** `createValidRectForSheet`: `y` counted from the sheet's bottom edge first, then as given. */
+/** `y` is tried as counted from the sheet's bottom edge first, then as given. */
 const cutFrame = (sheet: CanvasImageSource & { width: number; height: number }, frame: HabbiconRuntimeFrameDefinition): VariableFxBitmap | undefined => {
     const fits = (x: number, y: number) => (x >= 0) && (y >= 0) && ((x + frame.width) <= sheet.width) && ((y + frame.height) <= sheet.height);
     const flippedY = sheet.height - frame.y - frame.height;
@@ -75,12 +73,11 @@ const cutFrame = (sheet: CanvasImageSource & { width: number; height: number }, 
 };
 
 /**
- * The room's half of Flash's `habbicons/assets/HabbiconAssetManager`: the preview of each habbicon
- * at full and half size (`getPreviewBitmap`), its facing (`getDirection`) and its runtime asset
- * (`getRuntimeAsset`) for `HabbiconBubble`. The client loads `habbicons.json` and the preview sheet
- * and hands them over with `configure`; an animated habbicon's own sheet (`animation/<id>.png`) is
- * fetched here the first time its bubble asks, and until it is in the bubble shows the preview
- * (`buildFallbackRuntimeAsset`).
+ * The preview of each habbicon at full and half size, its facing and its runtime asset for
+ * `HabbiconBubble` (the room's half of `HabbiconAssetManager`). The client loads `habbicons.json`
+ * and the preview sheet and hands them over with `configure`. An animated habbicon's own sheet
+ * (`animation/<id>.png`) is fetched here the first time its bubble asks, and until it is in the
+ * bubble shows the preview.
  */
 export class HabbiconAssetManager {
     private static _assetRoot: string = '';
@@ -102,7 +99,7 @@ export class HabbiconAssetManager {
         HabbiconAssetManager._loading = new Set();
     }
 
-    /** `resolvePreviewBitmap`: the small one is resampled once and kept. */
+    /** The small one is resampled once and kept. */
     public static getPreviewBitmap(habbiconId: number, small: boolean): VariableFxBitmap | undefined {
         const preview = HabbiconAssetManager._previews.get(habbiconId);
 
@@ -122,7 +119,7 @@ export class HabbiconAssetManager {
         return HabbiconAssetManager._definitions.get(habbiconId)?.direction ?? 0;
     }
 
-    /** `resolveRuntimeAsset`: the animated asset once loaded, else the preview standing in for it. */
+    /** The animated asset once loaded, else the preview standing in for it. */
     public static getRuntimeAsset(habbiconId: number): HabbiconRuntimeAsset | undefined {
         const loaded = HabbiconAssetManager._runtimeAssets.get(habbiconId);
 
@@ -162,7 +159,7 @@ export class HabbiconAssetManager {
         };
     }
 
-    /** `loadRuntimeAsset` / `onRuntimeSheetLoaded`: the sheet once per habbicon; a failure is only logged. */
+    /** The sheet is loaded once per habbicon; a failure is only logged. */
     private static loadRuntimeAsset(habbiconId: number, definition: HabbiconDefinition): void {
         const root = HabbiconAssetManager._assetRoot;
 

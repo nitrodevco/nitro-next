@@ -1,19 +1,14 @@
 /**
- * The pictures flying into a toolbar icon - `BottomBarLeft.animateToIcon` (`IHabboToolbar.createTransitionToIcon`),
- * which `HabboCatalog.onPurchaseOK` and `RoomEngine.disposeObjectFurniture` / `disposeObjectWallItem`
- * start - and the icons they fly into.
+ * The pictures flying into a toolbar icon (`animateToIcon`, started by purchases and by disposing
+ * furniture and wall items) and the icons they fly into.
  *
- * `toolbarIconNodes` are the toolbar's `getIconName` windows (`icons_toolbar_inventory`, `MEMENU`)
- * as the toolbar mounts them: `animateToIcon` reads the target's global rectangle when it starts,
- * and drops the picture when the toolbar does not show the icon. `toolbarTransitions` are the
- * `ToolBarTransition` windows on desktop 2, each a picture, where it starts and how far and long it
- * jumps. `toolbarIconBounces` are the `ToolBarBouncing[ <icon> ]` motions: the wait before the icon's
- * `DropBounce`, by icon - one per icon at a time, as `Motions.getMotionByTag` allows.
+ * A transition reads its target's global rectangle as it starts, and the picture is dropped when the
+ * toolbar does not show the icon. `toolbarIconBounces` has one wait per icon at a time.
  */
 import { Container as PixiContainer, Texture } from 'pixi.js';
 import { StateCreator } from 'zustand';
 
-/** The `HabboToolbarIconEnum` values a transition is aimed at in this client. */
+/** The icons a transition is aimed at in this client. */
 export type ToolbarTransitionIcon = 'HTIE_ICON_INVENTORY' | 'HTIE_ICON_MEMENU';
 
 export interface ToolbarTransition {
@@ -24,7 +19,7 @@ export interface ToolbarTransition {
     /** The picture's top-left on the screen as it starts. */
     readonly x: number;
     readonly y: number;
-    /** `JumpBy`'s delta: to the icon's top-left, 20 to the right of it. */
+    /** The jump's delta: to the icon's top-left, 20 to the right of it. */
     readonly deltaX: number;
     readonly deltaY: number;
     readonly durationMs: number;

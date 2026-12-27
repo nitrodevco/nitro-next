@@ -1,23 +1,20 @@
-/** `FADEOUT_LENGTH`: frames at a sample's end faded to nothing, so a cut does not click. */
+/** Frames at a sample's end faded to nothing, so a cut does not click. */
 const FADEOUT_LENGTH = 32;
-/** `OFFSET_16BIT`: a stored frame's zero. */
+/** A stored frame's zero. */
 const OFFSET_16BIT = 32767;
-/** How many frames Flash packed into one stored int at 16 bits - reads and writes move in pairs. */
+/** Frames Flash packed into one stored int at 16 bits, so reads and writes move in pairs. */
 const FRAMES_PER_UNIT = 2;
-/** The 16-bit scale: `(value + 1) / (1 / 32768)`, clamped to 0..65535. */
+/** The 16-bit scale `(value + 1) / (1 / 32768)`, clamped to 0..65535. */
 const SCALE = 65536;
 
 /**
- * One sound machine sample, ready to be mixed - Flash's `TraxSample`. The decoded file's left
- * channel is quantised to 16 bits with its last 32 frames faded out; `setSample` copies it into a
- * mixing buffer and `addSample` adds it in, each from an offset into the sample, returning the
- * offset reached.
+ * One sound machine sample ready to be mixed (`TraxSample`): the file's left channel quantised to 16
+ * bits, its end faded out. `setSample` copies it into a mixing buffer and `addSample` adds it in,
+ * each from an offset into the sample, returning the offset reached.
  *
- * Flash packs two 16-bit frames into each stored int and so reads and writes whole pairs: an offset
- * or a count is rounded down to an even number of frames. The port stores the frames unpacked but
- * keeps that pairing, so the mix comes out frame for frame as Flash's. `TraxSampleManager` only
- * ever builds 44.1 kHz, 16-bit samples, so the 22/11 kHz and 8-bit variants of the class are not
- * carried.
+ * Flash reads and writes two frames at a time, so an offset or count is rounded down to an even
+ * number. The port stores frames unpacked but keeps the pairing, so the mix matches Flash's frame
+ * for frame. Only 44.1 kHz 16-bit samples are built.
  */
 export class TraxSample {
     private _frames: Int32Array | null;
@@ -141,7 +138,7 @@ export class TraxSample {
     }
 }
 
-/** `TraxChannelSample`: a sample playing on one channel, and how far into it the mix has got. */
+/** A sample playing on one channel, and how far into it the mix has got. */
 export class TraxChannelSample {
     constructor(private readonly _sample: TraxSample, private _offset: number) {}
 

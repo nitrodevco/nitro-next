@@ -8,10 +8,8 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The badge an offer comes with - Flash's `AddOnBadgeViewCatalogWidget`, which attaches
- * `addOnBadgeViewWidget` and gives its `badge` window widget (`BadgeImageWidget`) the selected
- * offer's badge code. An offer without a badge leaves the last one showing, as Flash only ever sets
- * the badge id (`onSelectProduct`). The badge is `badge.asset.url`'s image.
+ * The badge the selected offer comes with (`AddOnBadgeViewCatalogWidget`). As in Flash, an offer
+ * without a badge leaves the last one showing.
  */
 export const CatalogAddOnBadgeViewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ badgeCode, setBadgeCode ] = useState('');

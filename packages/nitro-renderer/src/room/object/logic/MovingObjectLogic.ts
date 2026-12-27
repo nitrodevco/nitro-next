@@ -133,8 +133,8 @@ export class MovingObjectLogic extends ObjectLogicBase implements IRoomObjectEve
 
         const moveMessage = message instanceof ObjectMoveUpdateMessage ? message : undefined;
 
-        // Build 140: an update that keeps the position turns the object and nothing else. Run through
-        // the base first, it set the object onto its tile for a frame in the middle of the move.
+        // An update that keeps the position turns the object and nothing else. Run through the base
+        // first, it set the object onto its tile for a frame in the middle of the move.
         if (moveMessage?.skipPositionUpdate) {
             if (message.direction) this.object?.setDirection(message.direction);
 
@@ -167,7 +167,7 @@ export class MovingObjectLogic extends ObjectLogicBase implements IRoomObjectEve
         }
     }
 
-    /** `MovingObjectLogic.transferStateFrom`: a replacing logic takes over the Variable FX state of the one it replaces. */
+    /** A replacing logic takes over the Variable FX state of the one it replaces. */
     public transferStateFrom(handler: IRoomObjectEventHandler): void {
         if (!(handler instanceof MovingObjectLogic) || handler === this) return;
 
@@ -208,8 +208,8 @@ export class MovingObjectLogic extends ObjectLogicBase implements IRoomObjectEve
     }
 
     /**
-     * Handles a WIRED Set Visibility / Set Highlight for this object (Flash `FurnitureLogic`, `AvatarLogic` and
-     * `PetLogic.processUpdateMessage`, WIN63-202610201032); returns true when `message` was one of them.
+     * Handles a WIRED Set Visibility or Set Highlight for this object; returns true when `message`
+     * was one of them.
      */
     protected processWiredEffectMessage(message: IRoomObjectUpdateMessage): boolean {
         const model = this.object?.model;

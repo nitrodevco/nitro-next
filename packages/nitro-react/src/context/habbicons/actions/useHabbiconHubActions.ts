@@ -1,6 +1,6 @@
 /**
- * The hub window's own actions - its tab and its set. Read off the store once: a component using
- * these re-renders for nothing.
+ * The hub window's own actions, its tab and its set. Actions never change, so they are read off the
+ * store once: subscribing would re-render for nothing.
  */
 import { habbiconsStore } from '../store/HabbiconsStore';
 

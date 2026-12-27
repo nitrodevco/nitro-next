@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `SecondsUntilMessageParser`: the answer to `GetSecondsUntilMessageComposer`, keyed by the time string asked about. */
+/** The answer to `GetSecondsUntilMessageComposer`, keyed by the time string asked about. */
 export type SecondsUntilMessageType = {
     timeStr: string;
     secondsUntil: number;

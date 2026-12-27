@@ -1,7 +1,7 @@
 /**
- * The recycler's setters. What the recycler does goes through `commands/catalog/catalogRecyclerCommands`
- * (`RecyclerLogic`'s methods); the widgets set only what the animator draws. Read off the store
- * once: a component using these re-renders for nothing.
+ * The recycler's setters. What the recycler does goes through
+ * `commands/catalog/catalogRecyclerCommands`; the widgets set only what the animator draws. Read off
+ * the store once: a component using these re-renders for nothing.
  */
 import { recyclerStore } from '../store/RecyclerStore';
 

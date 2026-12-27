@@ -1,10 +1,7 @@
 /**
- * The window's size in stage pixels, for layout that depends on it - what Flash read off
- * `desktop.width` and `desktop.height` (`GetDesktopSize`). Reading it during render is impure: the
- * React Compiler caches a `GetDesktopSize()` call in a render body as it would any call whose
- * arguments do not change, so the component keeps the size it first rendered at. This is the same
- * value behind a subscription, so a component re-renders when the stage is resized and nowhere
- * else. The stage, not the window: it follows the window a moment later, in screen pixels.
+ * The stage's size in pixels (Flash's `desktop.width` / `height`), behind a subscription. Calling
+ * `GetDesktopSize()` in render is impure: the React Compiler would cache it and keep the first size.
+ * The stage follows the window a moment later.
  */
 import { GetRenderer } from '@nitrodevco/nitro-renderer';
 import { useSyncExternalStore } from 'react';

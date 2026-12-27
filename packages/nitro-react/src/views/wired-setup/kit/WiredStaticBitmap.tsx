@@ -1,18 +1,15 @@
 /**
- * `wired_setup.uibuilder.presets.StaticBitmapAssetWrapperPreset`
- * (`PresetManager.createBitmapWrapperPreset`) - one of the client's bitmap assets at its own
- * size (`static_bitmap_view`, `fit_size_to_contents`). Static width: the bitmap's.
+ * One of the client's bitmap assets at its own size, which is also its static width
+ * (`StaticBitmapAssetWrapperPreset`).
  *
- * `asset` is the bitmap's `<component>/<name>` under `public/assets`, without the extension -
- * for a wired asset that is `wired/` + what `resolveWiredAssetName(style, name)` returns, which is
- * how the option rows call it for their icons.
+ * `asset` is the bitmap's `<component>/<name>` under `public/assets`, without the extension. For a
+ * wired asset that is `wired/` plus what `resolveWiredAssetName(style, name)` returns.
  */
 import { BoxLayout, LayoutImage, ThemeImage } from '#base/theme';
 
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 
 export interface WiredStaticBitmapProps {
-    /** `assetUri`. */
     asset: string;
     layout?: BoxLayout;
 }

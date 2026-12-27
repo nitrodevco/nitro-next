@@ -7,15 +7,13 @@ import { flashBool } from '../templateValues';
 import { TemplateViewContext } from '../templateViewContext';
 
 /**
- * `SeparatorWidget.refresh`: `illumina_light_separator_horizontal` (a habbo-window-manager-com
- * bitmap, named with its library as every template bitmap is) tiled along the widget at
- * `height / 2 - 1` - or `_vertical` down it at `width / 2 - 1` (`separator:vertical`) - and then every
- * visible child's rectangle cleared from it, so the line breaks where a label sits on it (`messenger`'s
- * `separator_label`). Each child's rect is read as it is laid out, so the gap follows its caption.
+ * The separator image tiled along the widget (down it for `separator:vertical`), with every visible
+ * child's rectangle cleared from it, so the line breaks where a label sits on it
+ * (`SeparatorWidget`). Child rects are read as laid out, so the gap follows a caption.
  */
 export const SeparatorFace = ({ element, rect, context }: { element: TemplateElement; rect: TemplateRect; context: TemplateViewContext }) => {
     const vertical = flashBool(element.vars['separator:vertical']);
-    // The children's spans along the line, as `start:end` pairs - a string, so the snapshot is stable.
+    // As a string, so the snapshot is stable.
     const spans = useSyncExternalStore(context.store.subscribe, () => element.children
         .map((child) => {
             const state = context.store.get(child);

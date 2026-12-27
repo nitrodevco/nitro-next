@@ -1,8 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/**
- * The first three constants on the Flash contract contents parser (`_-42y._-02m`), named after the
- * window `WiredContractController` opens for each: `PaymentContract`, `TradeContract`, `RewardContract`.
- */
+// Body filled by hand: the packet sync must not replace it.
+/** The constants of `_-42y._-02m`, named after the window each opens. */
 export enum WiredContractType {
     /** `_-2P` */
     Payment = 0,

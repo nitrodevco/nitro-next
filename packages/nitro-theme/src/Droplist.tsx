@@ -21,8 +21,8 @@ export interface DroplistProps extends ThemeProps<DroplistVariant> {
 }
 
 /**
- * Flash's `DropListController` (`droplist`): the skin with its caption, and the skin's `arrow` at
- * its distance from the top right corner.
+ * The skin with its caption, and the skin's `arrow` at its distance from the top right corner
+ * (`DropListController`).
  */
 export const Droplist: ForwardRefExoticComponent<DroplistProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, DroplistProps>(
     ({ variant, defaultVariant, tooltip, tooltipDelay, layout, tintColor, textStyle, textColor, visible, children }, ref) => {

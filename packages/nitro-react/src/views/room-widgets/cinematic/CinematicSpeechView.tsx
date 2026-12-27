@@ -1,8 +1,7 @@
 /**
- * A speech's card - build 140's `UnknownClass_b4aa8d`, from its `cinematic_speech` template: the
- * speaker's name on a plate, their head (or the pet or furni) and the line beside it in a card whose
- * pointer is on the speaker's side, and "Next" once the line may be clicked on. `CinematicSpeech`
- * says what shows and places the card every frame.
+ * A speech's card (`cinematic_speech` template): the speaker's name, their head (or the pet or
+ * furni) and the line, and "Next" once the line may be clicked on. `CinematicSpeech` says what shows
+ * and places the card every frame.
  */
 import { RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
 import { PetFigureData, renderPetFigureTexture } from '@nitrodevco/nitro-renderer';
@@ -20,13 +19,13 @@ import { destroyOwnedTexture } from '#base/utils';
 import { AvatarImageWidgetHead } from '#base/views/shared/AvatarImageWidgetHead';
 
 const LIGHT = 0xFFF8E8;
-/** `AvatarImageWidget.direction`: `southeast` beside the line, `southwest` with the portrait on the right. */
+/** Southeast beside the line, southwest with the portrait on the right. */
 const HEAD_DIRECTION = 2;
 const HEAD_DIRECTION_RIGHT = 4;
 /** `pet_image:scale` 32: only the 64 graphics exist, so they are drawn at half their size. */
 const PET_SCALE = 0.5;
 
-/** `unk_2224a2`: a rect with its corners stepped off. */
+/** A rect with its corners stepped off. */
 const drawRounded = (graphics: Graphics, x: number, y: number, width: number, height: number, color: number, alpha: number = 1) => {
     graphics
         .rect(x + 4, y, width - 8, 2)
@@ -37,7 +36,7 @@ const drawRounded = (graphics: Graphics, x: number, y: number, width: number, he
         .fill({ color, alpha });
 };
 
-/** `unk_5cdc06`: the pointer, a row narrower at a time. */
+/** The pointer, a row narrower at a time. */
 const drawPointer = (graphics: Graphics, x: number, y: number, size: number, onTop: boolean, color: number) => {
     for (let row = 0; row < size; row++) graphics.rect(x - size + row, y + (onTop ? (-row - 1) : row), (size - row) * 2, 1);
 
@@ -89,7 +88,7 @@ const Portrait = ({ texture, scale }: { texture: Texture | undefined; scale: num
     />
 );
 
-/** `pet_image`, shrunk by half when it is larger than its window (`shrink_on_overflow`). */
+/** Shrunk by half when larger than its window (`shrink_on_overflow`). */
 const PetPortrait = ({ figure }: { figure: string }) => {
     const texture = useRoomEngineTexture(figure, listener => renderPetFigureTexture(new PetFigureData(figure), { direction: COLLECTIBLE_PET_DIRECTION_DEFAULT, scale: RoomGeometryScaleType.ZoomedIn, posture: 'std', listener }));
     const overflows = !!texture && ((texture.width * PET_SCALE) > CINEMATIC_SPEECH_PORTRAIT_SIZE || (texture.height * PET_SCALE) > CINEMATIC_SPEECH_PORTRAIT_SIZE);
@@ -102,7 +101,7 @@ const PetPortrait = ({ figure }: { figure: string }) => {
     );
 };
 
-/** `unk_9ef303`: the furni as `getRoomObjectImage` draws it at scale 1, its icon. */
+/** The furni's icon (`getRoomObjectImage` at scale 1). */
 const FurniPortrait = ({ objectId, category }: { objectId: number; category: number }) => {
     const room = useRoom();
     const texture = useRoomEngineTexture(room && `${room.roomId}|${category}|${objectId}`, async listener => room?.getRoomObjectTexture(objectId, category, new Vector3d(), RoomGeometryScaleType.Icon, listener));

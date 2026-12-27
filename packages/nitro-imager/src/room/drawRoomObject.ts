@@ -44,16 +44,15 @@ export interface RoomObjectFrames {
 
 /**
  * A room object of `type` drawn as `RoomEngine.getGenericRoomObjectTexture` draws the client's pet
- * and furniture images: made in the engine's temporary room - its library must be loaded already -
- * turned, given its values by `setUp`, and updated at the room's full scale with the geometry that
- * method uses. Each frame is the visualization's visible sprites, back to front, placed as
- * `RoomObjectSpriteVisualization.buildImageContainer` places them.
+ * and furniture images: made in the engine's temporary room (its library must be loaded already),
+ * turned, given its values by `setUp`, and updated at the room's full scale with that method's
+ * geometry. Each frame is the visualization's visible sprites, back to front, placed as
+ * `buildImageContainer` places them.
  *
- * An animated image steps the object a room update at a time and keeps the shortest loop its
- * frames repeat in (`loopLength`). The frames are drawn (`drawFrames`) before the object is
- * removed: its library lets go of the palette textures a pet was drawn with once nothing
- * references it. Nothing here waits, so no other request's object comes between the object's
- * making and its removal.
+ * An animated image steps the object a room update at a time and keeps the shortest loop its frames
+ * repeat in (`loopLength`). The frames are drawn before the object is removed, as its library lets
+ * go of a pet's palette textures once nothing references it. Nothing here waits, so no other
+ * request's object comes between this one's making and its removal.
  */
 export const drawRoomObject = (type: string, setUp: (object: IRoomObjectController) => void, frames: RoomObjectFrames): Canvas[] => {
     const room = GetRoomEngine().getTemporaryRoom();

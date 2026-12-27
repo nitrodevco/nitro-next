@@ -1,13 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ITradeRequirementRule } from '../../Data/ITradeRequirementRule';
 
-/** Flash `WiredTransactionSuccessContents._-F2o`: the success type that carries a reward. */
+/** The success type that carries a reward. */
 export const WIRED_TRANSACTION_SUCCESS_REWARD = 2;
 
 /**
- * Flash `WiredTransactionSuccessContents`. Flash also stamps each one with an `internalId` from a
- * counter in the parser, to tell two notifications apart; that is the client's bookkeeping, not
- * part of the packet, and is left to whoever lists them.
+ * Flash also stamps each one with an `internalId` to tell two notifications apart. That is not part
+ * of the packet, and is left to whoever lists them.
  */
 export interface IWiredTransactionSuccessContents {
     /** Shown as `wired_transactions.notification.success.<id>`. */

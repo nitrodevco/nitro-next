@@ -1,12 +1,11 @@
 /**
- * `conditions/§_-X1P§` (HAS_VARIABLE, `wf_cnd_has_var`) - the selected furni or users (or the
- * context) have a variable; inverted (`NOT_HAS_VARIABLE`, `wf_cnd_neg_has_var`), do not.
+ * The selected furni or users (or the context) have a variable (`wf_cnd_has_var`); inverted
+ * (`NOT_HAS_VARIABLE`, `wf_cnd_neg_has_var`), do not.
  *
- * Int params: `[ target ]` - the variable's target, which is also the merged input source's type
+ * Int params: `[ target ]`, the variable's target, which is also the merged input source's type
  * (furni, users, or `CONTEXT_SOURCE`). Variable ids: `[ variable ]`. Only variables that are not
- * always available can be picked. The element draws the merged type picker itself, in its
- * variable section's header; the advanced settings are always shown and the "pick furni" hint
- * never is.
+ * always available can be picked. The element draws the merged type picker itself, in its variable
+ * section's header; the advanced settings are always shown and the "pick furni" hint never is.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -16,11 +15,10 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
 export interface HasVariableConditionForm {
-    /** `target` is `§_-nd§`, the merged type. */
+    /** `target` is the merged type. */
     picker: WiredVariablePickerState;
 }
 
-/** `§_-X1P§.variableSelectionFilter`. */
 export const hasVariableConditionFilter: WiredVariableFilter = variable => !variable.alwaysAvailable;
 
 export const hasVariableCondition: WiredElementDefinition<HasVariableConditionForm> = {

@@ -8,8 +8,8 @@ import { FurniturePlaylistEditorView, PlaylistEditorSong } from '#base/views/roo
 
 /**
  * The jukebox playlist editor. Everything on screen comes from `registerRoomJukeboxHandlers`, which
- * the request handler sets going as the furni is used; adding and removing a disk are the only
- * two things the editor itself sends.
+ * the request handler sets going as the furni is used; adding and removing a disk are the only two
+ * things the editor itself sends.
  */
 export const FurniturePlaylistEditorWidget = () => {
     const request = useRoomWidget<JukeboxData>(RoomObjectWidgetRequestEvent.JUKEBOX_PLAYLIST_EDITOR);
@@ -32,9 +32,8 @@ export const FurniturePlaylistEditorWidget = () => {
     });
 
     /*
-     * A disk in your inventory names a song; the song is what has a title. Until the song's info
-     * has arrived the title is blank - `MusicInventoryGridView` builds the item with a null name and
-     * `MusicInventoryGridItem` leaves `song_title_text` empty, with no placeholder text.
+     * A disk in your inventory names a song; the song is what has a title. Until the song's info has
+     * arrived the title is blank, with no placeholder text.
      */
     const inventory = Object.entries(data.songDisks ?? {}).map(([ diskId, songId ]) => toSong(parseInt(diskId, 10), songId));
 

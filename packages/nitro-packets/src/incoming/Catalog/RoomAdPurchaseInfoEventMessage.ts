@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** Flash `RoomEntryData`: a room the user may advertise. */
+/** A room the user may advertise. */
 export interface IRoomEntryData {
     roomId: number;
     roomName: string;
@@ -9,12 +9,12 @@ export interface IRoomEntryData {
 }
 
 export type RoomAdPurchaseInfoEventMessageType = {
-    /** Whether the user is VIP - `RoomAdsCatalogWidget.selectedOffer` picks the VIP offer then. */
+    /** A VIP user gets the VIP offer. */
     isVip: boolean;
     rooms: IRoomEntryData[];
 };
 
-/** Flash `RoomAdPurchaseInfoEventParser`: the VIP flag, then a count and each room's id, name and controllers flag. */
+/** The VIP flag, then a count and each room's id, name and controllers flag. */
 export class RoomAdPurchaseInfoEventMessage implements IIncomingPacket<RoomAdPurchaseInfoEventMessageType> {
     public parse(wrapper: IMessageDataWrapper): RoomAdPurchaseInfoEventMessageType {
         const isVip = wrapper.readBoolean();

@@ -1,15 +1,9 @@
 /**
- * The catalogue's side of the user's groups - Flash's `GuildMembershipsController`, which
- * `HabboCatalog` creates once and hands to the guild widgets.
- *
- * The one guild selector on show registers itself (`registerGuildSelectorWidget` in
- * `commands/catalog/catalogGuildCommands`, which also asks for the memberships), and
- * `GuildMembershipsMessage` is handed to it (`onGuildMembershipsMessageEvent`, in
- * `handlers/catalog/registerCatalogGuildHandlers`): it fills its list and selects the favourite
- * group, then the page's first offer. A widget that unmounts unregisters, and an answer with no
- * widget registered goes nowhere, as in Flash. `refreshGuildSelector` (the group
- * management window saved a group's look) asks again while a widget is registered
- * (`commands/catalog/catalogGuildCommands`).
+ * The catalogue's side of the user's groups (`GuildMembershipsController`). The one guild selector
+ * on show registers itself (`commands/catalog/catalogGuildCommands`, which also asks for the
+ * memberships) and `GuildMembershipsMessage` is handed to it; with none registered the answer goes
+ * nowhere, as in Flash. When the group management window saves a group's look, the memberships are
+ * asked for again while a widget is registered.
  */
 import type { IHabboGroupEntryData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
@@ -26,7 +20,7 @@ type State = {
 
 type Actions = {
     setGuildSelectorWidget: (guildSelectorWidget: CatalogGuildSelector) => void;
-    /** `unregisterGuildSelectorWidget`: only the widget that is registered can unregister. */
+    /** Only the registered widget can unregister. */
     unregisterGuildSelectorWidget: (guildSelectorWidget: CatalogGuildSelector) => void;
 };
 

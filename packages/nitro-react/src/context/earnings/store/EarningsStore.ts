@@ -1,8 +1,6 @@
 /**
- * The earnings (vault) store - Flash's `catalog/earnings/EarningsController`, a session-lifetime
- * component `HabboCatalog` attaches, and the `EarningsView` window it builds. An app-wide
- * singleton: the income reward packets arrive whether the window is up or not, and the purse
- * reads the indicator from here.
+ * The earnings (vault) store (`EarningsController`). An app-wide singleton: the income reward
+ * packets arrive whether the window is up or not, and the purse reads the indicator from here.
  */
 import { createStore } from 'zustand';
 

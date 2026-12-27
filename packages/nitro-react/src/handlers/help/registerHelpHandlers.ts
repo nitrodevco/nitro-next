@@ -1,20 +1,16 @@
 /**
  * `HabboHelp`'s listeners:
- * - the help window's status links: `onMySanctionStatusMessageEvent` (`SanctionInfo.openWindow`) and
- *   `onMyCfhReportStatusMessageEvent` (`MyReportStatus.openWindow`), each answer opening its window
- *   anew (`openWindow` disposes the one already up first);
- * - `onCfhTopics`: the report reasons and topics;
- * - a report's answers (`CallForHelpManager`): `onCallForHelpResult` - "${help.cfh.sent.title}" with the
- *   server's text, or `help.cfh.sent.text` when it sends none - and `onCallForHelpReply`, a moderator's
- *   reply under "${help.cfh.reply.title}", both `windowManager.alert`; and `onCallForHelpDisabledNotify`
- *   (`HabboHelp`), the global mute's `simpleAlert` with its info link;
- * - the user registry: `onUsers` registers every other user (`userType` 1) a room shows, in the
- *   room `onRoomReady` (its id, no name yet) and `onGuestRoomResult` (its id and name) registered;
- * - the chat registry: `ChatEventHandler.onRoomChat` keeps each line a user says, shouts or
- *   whispers in a room the navigator has entered, unless the speaker is blocked or the line's style
- *   is a notification's;
- * - the instant message registry (`InstantMessageEventHandler`): each new message by its
- *   conversation, a history's messages from the other side, and room invites by their sender.
+ *
+ * - Sanction and CFH report status: each answer opens its window anew.
+ * - The report topics.
+ * - A report's answer (`help.cfh.sent.text` when the server sends no text) and a moderator's reply
+ *   as alerts, and the global mute's `simpleAlert`.
+ * - The user registry: every other user (`userType` 1) a room shows, under the room registered by
+ *   `onRoomReady` (its id, no name yet) and `onGuestRoomResult` (its id and name).
+ * - The chat registry: each line a user says, shouts or whispers in a room the navigator has
+ *   entered, unless the speaker is blocked or the line's style is a notification's.
+ * - The instant message registry: each new message by its conversation, a history's messages from
+ *   the other side, and room invites by their sender.
  */
 import { RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { CallForHelpDisabledNotifyMessage, CallForHelpReplyMessage, CallForHelpResultMessage, CfhTopicsInitMessage, ChatMessage, ConsoleMessageHistoryMessage, GetGuestRoomResultMessage, MyCfhReportStatusMessage, NewConsoleMessageMessage, RoomInviteMessage, RoomReadyMessage, SanctionStatusEventMessage, ShoutMessage, UsersMessage, WhisperMessage } from '@nitrodevco/nitro-packets';
@@ -29,7 +25,6 @@ import { userStore } from '#base/context/user';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `ChatEventHandler.onRoomChat`. */
 const onRoomChat = (objectId: number, text: string, styleId: number) => {
     const room = getRoom();
     const userData = roomStore.getState().getUserByRoomObjectId(objectId);
@@ -77,7 +72,7 @@ export const registerHelpHandlers = ({ subscribe }: WebSocketConnection) => subs
     on(ChatMessage, data => onRoomChat(data.objectId, data.text, data.styleId)),
     on(ShoutMessage, data => onRoomChat(data.objectId, data.text, data.styleId)),
     on(WhisperMessage, data => onRoomChat(data.objectId, data.text, data.styleId)),
-    // `onConsoleHistory`: only the other side's messages.
+    // Only the other side's messages.
     on(ConsoleMessageHistoryMessage, (data) => {
         for (const message of data.messages) {
             if (message.senderId === data.chatId) helpStore.getState().addImItem(data.chatId, message.senderName, message.message);

@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UpdateForumSettingsComposerType = {
@@ -9,7 +9,6 @@ export type UpdateForumSettingsComposerType = {
     moderatePermissions: number;
 };
 
-/** `UpdateForumSettingsMessageComposer`. */
 export class UpdateForumSettingsComposer implements IOutgoingPacket<UpdateForumSettingsComposerType> {
     public constructor(private params: UpdateForumSettingsComposerType) { }
 

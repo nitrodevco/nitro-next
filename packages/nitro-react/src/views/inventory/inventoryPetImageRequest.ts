@@ -1,16 +1,12 @@
-/**
- * `PetsView.getPetImage`'s request for an inventory pet picture (`InventoryPetImage`, and the pets
- * page's preview, which lays itself out by the picture's height).
- */
+/** The image request for an inventory pet picture (`PetsView.getPetImage`). */
 import { IPetCustomPart } from '@nitrodevco/nitro-api';
 
 import { InventoryPet } from '#base/context/inventory';
 import { getMonsterPlantPosture } from '#base/utils';
 
-/** `getPetImage`'s `new Vector3d(direction * 45)`. */
 const DEGREES_PER_DIRECTION = 45;
 
-/** `PetsView.getPetImage`'s figure: the flat triples the packet carries, as the image request wants them. */
+/** Builds the request, with the packet's flat triples turned into the figure the image request wants. */
 export const getInventoryPetImageRequest = (pet: InventoryPet, direction: number, headOnly: boolean) => {
     const customParts: IPetCustomPart[] = [];
 

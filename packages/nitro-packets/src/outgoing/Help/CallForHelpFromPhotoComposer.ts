@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `CallForHelpFromPhotoMessageComposer(extraDataId, roomId, reportedUserId, topicId, roomObjectId, name, email)`. */
 export type CallForHelpFromPhotoComposerType = {
     extraDataId: string;
     roomId: number;

@@ -1,12 +1,12 @@
 /**
- * Renders one run of text in one font: lays the characters out with the SWF font's advances
- * and kerning, rasterizes every glyph at its own 1/8 px phase and composites the run - either
- * straight onto an opaque background or, the way Habbo's windows do it, into a retained
- * premultiplied bitmap with underline and etching.
+ * Renders one run of text in one font: lays the characters out with the SWF font's advances and
+ * kerning, rasterizes every glyph at its own 1/8 px phase and composites the run, either straight
+ * onto an opaque background or, as Habbo's windows do, into a retained premultiplied bitmap with
+ * underline and etching.
  *
- * Ported from Sulake's own JavaScript build of the Habbo client, where this code reproduces
- * Adobe AIR 51's text rasterizer bit for bit. Every float goes through `Math.fround` exactly
- * where AIR used a 32-bit float - reordering or "simplifying" the arithmetic changes pixels.
+ * Ported from Habbo's JavaScript client, where this code reproduces Adobe AIR 51's text rasterizer
+ * bit for bit. Every float goes through `Math.fround` where AIR used a 32-bit float: reordering or
+ * "simplifying" the arithmetic changes pixels.
  */
 
 import { air32ColorType, float32Bits, rasterizeAir32GrayscaleAdfDistances } from './adfRasterizer';
@@ -192,9 +192,9 @@ function renderNormalRun(font: NativeFont, layout: TextRunLayout, lineMetrics: L
 }
 
 /**
- * `letterSpacing` (px) is a port extension: added to the pen after every glyph, where AIR's
- * `TextFormat.letterSpacing` goes. At 0 - every text Sulake's build renders - neither layout
- * takes a different step.
+ * `letterSpacing` (px) is our extension: added to the pen after every glyph, where AIR's
+ * `TextFormat.letterSpacing` goes. At 0, which is every text Habbo's JavaScript client renders,
+ * neither layout takes a different step.
  */
 export function layoutNativeText(font: NativeFont, text: string, size: number, useKerning: boolean = true, letterSpacing: number = 0): TextRunLayout {
     if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('the exact native layout currently requires integer size');
@@ -387,8 +387,8 @@ const zonedAdvanceCaches = new WeakMap();
 
 /**
  * `letterSpacing` (px) is added to the pen after every glyph, as in `layoutNativeText`: Flash's
- * `TextFormat.letterSpacing` applies whatever the anti-aliasing (`TextController.setSpacing` sets
- * it on the field without looking at `antiAliasType`). The `twips` pen takes it in whole twips.
+ * `TextFormat.letterSpacing` applies whatever the anti-aliasing. The `twips` pen takes it in whole
+ * twips.
  */
 export function layoutNormalText(font: NativeFont, text: string, size: number, useKerning: boolean = true, penLayout: NormalPenLayout = 'twips', letterSpacing: number = 0): TextRunLayout {
     if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('the exact native layout currently requires integer size');
@@ -497,8 +497,8 @@ function resolveOptions(options: NativeRenderOptions): ResolvedRenderOptions {
 
     const letterSpacing = options.letterSpacing ?? 0;
 
-    // Port extension: Sulake's build refuses any letter spacing here. Both layouts add it to the pen
-    // after each glyph (`layoutNativeText`, `layoutNormalText`), so a 0 leaves every existing render unchanged.
+    // Our extension: Habbo's JavaScript client refuses any letter spacing here. Both layouts add it
+    // to the pen after each glyph, so 0 leaves every existing render unchanged.
     if (!Number.isFinite(letterSpacing)) throw new RangeError('native letterSpacing must be finite');
 
     const size = options.size;

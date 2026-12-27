@@ -2,8 +2,8 @@ import { ISelectedRoomObjectData, RoomObjectCategoryEnum, RoomObjectPlacementSou
 import { StateCreator } from 'zustand';
 
 /**
- * The furni the infostand's place more button keeps placing - `InfoStandWidget`'s `furniData` as
- * `requestItemToMover` reads it: its builders club offer, room category, type and extra param.
+ * The furni the infostand's place more button keeps placing: its builders club offer, room category,
+ * type and extra param.
  */
 export interface InfostandPlaceMoreFurni {
     bcOfferId: number;
@@ -20,7 +20,7 @@ type State = {
     placedObject: ISelectedRoomObjectData | undefined;
     objectPlacementSource: RoomObjectPlacementSource;
     infostandPlaceMoreFurni: InfostandPlaceMoreFurni | undefined;
-    /** Counts the toolbar's `dispatchOwnAvatarInfo`s: the own name bubble asked for. */
+    /** Counts the toolbar's requests for the own name bubble. */
     ownAvatarInfoRequests: number;
 };
 

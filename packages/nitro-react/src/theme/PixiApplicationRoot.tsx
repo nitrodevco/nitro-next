@@ -11,10 +11,9 @@ type LayoutWalker = {
 
 /**
  * Keeps `@pixi/layout` out of the room stage. Before every render it walks the whole stage twice,
- * into every room sprite - thousands in a busy room - though nothing under the room stage has a
- * layout (the room canvases, the backdrop and the colorizer are plain Pixi), so the walk there only
- * recursed. The walks call themselves through the instance, so wrapping them stops at the room stage.
- * Anything given a `layout` must not be put under the room stage.
+ * into every room sprite (thousands in a busy room), though nothing under the room stage has a
+ * layout. The walks call themselves through the instance, so wrapping them stops at the room stage.
+ * Anything given a `layout` must not be put under it.
  */
 const skipLayoutWalk = (app: PixiApplication, skipped: Container) => {
     const layout = (app.renderer as unknown as { layout?: LayoutWalker }).layout;
@@ -46,9 +45,8 @@ const blockContextMenu = (app: PixiApplication) => {
 };
 
 /**
- * `main.js`'s canvas `wheel` listener (`shouldSuppressBrowserCtrlWheelDefault`): Ctrl+wheel over the
- * client, alone, does not zoom the page, as it may zoom the room (`RoomCanvas`). Pixi's own wheel
- * listener is passive and cannot hold it back.
+ * Ctrl+wheel over the client, alone, does not zoom the page, as it may zoom the room (`RoomCanvas`).
+ * Pixi's own wheel listener is passive and cannot hold it back.
  */
 const blockCtrlWheelZoom = (app: PixiApplication) => {
     app.canvas.addEventListener('wheel', (event) => {

@@ -1,13 +1,6 @@
 /**
- * `main_layout/FooterPreset`, the footer of the wired setup dialog and of the ubuntu wired trading
- * windows (`AbstractUbuntuWiredUI.createFooterPreset`): a splitter over "ready" (`onSaveClicked`)
- * and "cancel" (`onCloseClicked`), the row indented by `sectionLeftRightMargin`, `sectionSpacing`
- * under the line - in the style of the enclosing `WiredStyleProvider`.
- *
- * Its setters: `splitterVisible` (`InnerBorderFramePreset` hides the splitter),
- * `saveButtonDisabled` (the setup dialog's `onEditStartUpdateCommonUI` for someone without write
- * permission, and the contracts likewise) and `saveButtonCaption` (the self donation tool's
- * "Donate").
+ * The footer of the wired setup dialog and of the ubuntu wired trading windows (`FooterPreset`): a
+ * splitter over "ready" and "cancel", in the style of the enclosing `WiredStyleProvider`.
  */
 import { WiredButton } from './WiredButton';
 import { WiredButtonRow } from './WiredButtonRow';
@@ -19,7 +12,7 @@ export interface WiredFooterProps {
     onSave: () => void;
     onCancel: () => void;
     saveDisabled?: boolean;
-    /** `saveButtonCaption`; `${wiredfurni.ready}` by default. */
+    /** `${wiredfurni.ready}` by default. */
     saveCaption?: string;
     splitterVisible?: boolean;
 }

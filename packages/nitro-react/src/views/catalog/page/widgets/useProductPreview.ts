@@ -15,20 +15,22 @@ import { getOfferProduct, PRODUCT_IMAGES } from '#base/utils';
 import { ProductPreviewAvatarPose } from './useProductPreviewAvatarPose';
 import { useProductQuantityWidgets } from './useProductQuantityWidgets';
 
-/** `ProductViewCatalogWidget`'s preview modes. */
 export const PREVIEW_MODE_NONE = 0;
 export const PREVIEW_MODE_AVATAR = 1;
 export const PREVIEW_MODE_FLOOR_FURNITURE = 2;
 export const PREVIEW_MODE_WALL_ITEM = 3;
 
-/** `ProductDisplayWrapper.isSupported`: the product types the `product_image_widget` draws - of those, only a chat style reaches it (a bot has its own case). */
+/**
+ * The product types the `product_image_widget` draws that reach it: only a chat style (a bot has its
+ * own case).
+ */
 const productDisplayWrapper = (product: IProduct): CollectibleProductInfo | null => ((product.productType === FurnitureTypeEnum.ChatStyle)
     ? { productTypeId: COLLECTIBLE_PRODUCT_TYPE_CHAT_STYLE, itemTypeId: product.extraParam, petFigureString: '', figureSetIds: [], extraData: '', amount: 0 }
     : null);
 
 export const isBundle = (offer: IPurchasableOffer) => (Number(offer.pricingModel) === Number(CatalogPricingModelEnum.Bundle));
 
-/** What the `ctlg_teaserimg_1` bitmap shows once an offer is selected (`setPreviewImage`). */
+/** What the `ctlg_teaserimg_1` bitmap shows once an offer is selected. */
 export type PreviewImage =
     | { kind: 'none' }
     | { kind: 'url'; url: string }
@@ -37,17 +39,14 @@ export type PreviewImage =
     | { kind: 'habbicon'; habbiconId: number };
 
 /**
- * `ProductViewCatalogWidget.onPreviewProduct` and `setPreviewMode`: the selected offer, what the
- * picture, the `product_image_widget` and the room previewer show for it, its price box and the
- * preview mode. A selection is shown again on `CWE_ROOM_CHANGED`, on `CWE_SET_PREVIEWER_STUFFDATA`
- * (with that stuff data on the floor item) and through `showLastSelection` once the previewer's
- * room is there.
+ * The selected offer and what the preview shows for it. A selection is shown again on
+ * `CWE_ROOM_CHANGED`, on `CWE_SET_PREVIEWER_STUFFDATA` and once the previewer's room is there.
  */
 export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean, previewerRef: RefObject<RoomPreviewerHandle | null>, avatarPose: ProductPreviewAvatarPose) => {
     const [ offer, setOffer ] = useState<IPurchasableOffer | undefined>(undefined);
     const [ canvasVisible, setCanvasVisible ] = useState(false);
     const [ previewImage, setPreviewImage ] = useState<PreviewImage | undefined>(undefined);
-    // `§_-M1b§` / `§_-i5§`: the `product_image_widget`'s preview, and the widget's own easter egg memory.
+    // The `product_image_widget`'s preview, and the widget's easter egg memory.
     const [ productImagePreview, setProductImagePreview ] = useState<CollectiblePreview | undefined>(undefined);
     const productImageEasterEgg = useRef<CollectiblePreviewEasterEgg>(COLLECTIBLE_PREVIEW_EASTER_EGG_INITIAL);
     const [ priceBox, setPriceBox ] = useState<{ seasonal: boolean } | undefined>(undefined);
@@ -60,8 +59,8 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
     const ownGender = useOwnUserGender();
 
     /**
-     * `setPreviewMode`: no room preview on show means no mode; leaving the avatar resets its pose
-     * and zoom at once, entering it zooms in at once.
+     * No room preview on show means no mode. Leaving the avatar resets its pose and zoom at once,
+     * and entering it zooms in at once.
      */
     const setPreviewMode = (mode: number, visible: boolean) => {
         const next = (!roomCanvasEnabled || !visible) ? PREVIEW_MODE_NONE : mode;
@@ -73,7 +72,6 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
         setPreviewModeState(next);
     };
 
-    /** `onPreviewProduct`. */
     const onPreviewProduct = (event: SelectProductEvent) => {
         const selected = event.offer;
         const selectedProduct = getOfferProduct(selected);
@@ -83,7 +81,6 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
 
         setOffer(selected);
 
-        // `setSpinnerToBundleRuleset` and `setBundleInfoWidgetToOffer`, or both hidden.
         const bulk = applyQuantityWidgets(selected);
 
         setPriceBox((bulk || page.isBuilderPage) ? undefined : { seasonal: page.acceptSeasonCurrencyAsCredits });
@@ -163,7 +160,7 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
                         if (typeId > -1) previewer.addWallItem(typeId, new Vector3d(90), '');
                     }
                 } else {
-                    // `canRotatePreviewWallItem`: the wall item is there once it is added.
+                    // The wall item can be rotated once it is added.
                     mode = (previewer.addWallItem(selectedProduct.classId, new Vector3d(90), selectedProduct.extraParam) > -1) ? PREVIEW_MODE_WALL_ITEM : PREVIEW_MODE_NONE;
                 }
                 break;
@@ -176,7 +173,6 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
                 break;
         }
 
-        // The default case: a `ProductDisplayWrapper` product in the `product_image_widget`.
         const displayInfo = productDisplayWrapper(selectedProduct);
 
         if (displayInfo) {
@@ -219,7 +215,7 @@ export const useProductPreview = (page: CatalogPage, roomCanvasEnabled: boolean,
     });
 
     useCatalogWidgetEvent(page, CatalogWidgetSpinnerEvent.VALUE_CHANGED, () => {
-        // `onSpinnerEvent`: a price box on show is drawn again with `showPriceInContainer`'s defaults.
+        // A price box on show is drawn again with the default options.
         if (priceBox) setPriceBox({ seasonal: false });
     });
 

@@ -1,7 +1,4 @@
-/**
- * One item's furniture data, selected from the system store - `getFurnitureData` (Flash's
- * `SessionDataManager.getWallItemData` / `getFloorItemData`) for a component that shows one item.
- */
+/** One item's furniture data, for a component that shows one item. */
 import { getFurnitureData } from '#base/utils';
 
 import { useSystemStore } from '../useSystemStore';

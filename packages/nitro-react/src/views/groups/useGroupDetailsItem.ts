@@ -1,21 +1,6 @@
 /**
- * `GroupDetailsCtrl`: a group's details, `group`, as the clone the extended profile
- * (`ExtendedProfileWindowCtrl`) adds to its `group_cont` (`attachWindow`); the details window has its
- * own since build 140 (`GroupInfoView`). `onGroupDetails`:
- *
- * - the name after the decorate icon when members may decorate, in its place when not; the type's
- *   icon (`grouptype_region_<type>`, of which there are three: a type 3 or 4 shows none);
- * - the description, its text grown to its lines plus 5, the scrollbar shown when that is taller
- *   than its list; the creation line, the member count, the base room link where there is a room;
- * - the badge, twice its size;
- * - join, request membership and leave as the group allows - join disabled from its click until the
- *   next answer; the pending text; "you are a member" for a non-guild group;
- * - the pending members link when there are any, and under it - each 16 lower when the one above
- *   shows - manage for the owner of a guild and delete (`group.deletion.enabled`, and the owner or a
- *   moderator on anyone's group);
- * - inviting friends for a guild's owner and admins; the forum link for a group with a forum, under
- *   it or in its place;
- * - the owner, admin or member icon of a guild.
+ * A group's details (`GroupDetailsCtrl`), the clone the extended profile adds to its `group_cont`.
+ * The details window has its own (`GroupInfoView`).
  */
 import { GUILD_MEMBER_SEARCH_MEMBERS, GUILD_MEMBER_SEARCH_PENDING, IHabboGroupDetails, isGuildJoiningAllowed, isGuildLeaveAllowed, isGuildMembershipRequestAllowed } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -26,10 +11,10 @@ import { useGroupStore } from '#base/context/groups';
 import { useConfigBoolean, useGroupBadgeImageUrl, useTranslation } from '#base/context/system';
 import { findTemplateChild, measureTemplateText, TemplateElement, TemplateItem, templateTextMargins, TemplateWindows, useTemplate } from '#base/theme';
 
-/** `GroupDetailsCtrl`'s step down the link column, from `pending_members_region`. */
+/** The step down the link column. */
 const LINK_ROW_HEIGHT = 16;
 
-/** Where the forum link stands under the link to invite friends, and without it. */
+/** The forum link's place under the link to invite friends, and without it. */
 const FORUM_LINK_Y = 155;
 const FORUM_LINK_Y_WITHOUT_INVITE = 137;
 
@@ -37,10 +22,7 @@ const FORUM_LINK_Y_WITHOUT_INVITE = 137;
 const STATUS_MEMBER = 1;
 const STATUS_PENDING = 2;
 
-/**
- * `group_description.textHeight`, as the window model measures it: wrapped at the text's width less
- * its margins.
- */
+/** The text's height, wrapped at its width less its margins. */
 const descriptionTextHeight = (element: TemplateElement, text: string) => {
     const margins = templateTextMargins(element);
     const size = text ? measureTemplateText(element, text, element.width - margins.left - margins.right) : undefined;
@@ -48,7 +30,7 @@ const descriptionTextHeight = (element: TemplateElement, text: string) => {
     return size ? (size.textHeight ?? Math.max(0, size.height - 4)) : 0;
 };
 
-/** The type icons the layout has: `grouptype_region_0` .. `_2`. */
+/** The type icons the layout has; a type 3 or 4 shows none. */
 const GROUP_TYPE_REGIONS = [ 0, 1, 2 ] as const;
 
 export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined => {
@@ -58,7 +40,7 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
     const template = useTemplate('habbo-groups-com/group');
     const groupBadgeUrl = useGroupBadgeImageUrl();
     const t = useTranslation();
-    // `onJoin` disables the button and every `onGroupDetails` enables it, so the next answer brings it back.
+    // The join button is disabled once clicked, until the next answer.
     const [ joinSentFor, setJoinSentFor ] = useState<IHabboGroupDetails | undefined>(undefined);
 
     if (joinSentFor && (joinSentFor !== details)) setJoinSentFor(undefined);
@@ -69,14 +51,13 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
     const showPending = details.pendingMemberCount > 0;
     const showInvite = details.isGuild && (details.isOwner || details.isAdmin);
     const showManage = details.isOwner && details.isGuild;
-    // `onDeleteGuild`'s gate: `group.deletion.enabled`, and the owner or a moderator on anyone's group.
+    // Needs `group.deletion.enabled`; the owner may delete, and a moderator anyone's group.
     const showDelete = details.isGuild && groupDeletionEnabled && (details.isOwner || canDeleteAnyGroup());
-    // `group_description_scrollbar.visible`: the text, grown to its lines plus 5 (an `int` height), is taller than its list.
+    // The scrollbar shows when the text, grown to its lines plus 5, is taller than its list.
     const descriptionElement = findTemplateChild(template.elements, 'group_description');
     const descriptionList = findTemplateChild(template.elements, 'group_description_item_list');
     const scrolls = !!descriptionElement && !!descriptionList && (Math.trunc(descriptionTextHeight(descriptionElement, details.description) + 5) > descriptionList.height);
 
-    /** The name after the decorate icon, the description sized to its text, the link column stepped down. */
     const arrange = ({ find }: TemplateWindows) => {
         const decorate = find('group_decorate_icon_region');
         const name = find('group_name');

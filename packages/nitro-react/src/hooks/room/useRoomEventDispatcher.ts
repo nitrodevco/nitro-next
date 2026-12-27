@@ -24,10 +24,9 @@ export const useRoomEventDispatcher = <T extends NitroEvent>(
         if (!room || !enabled) return;
 
         /*
-         * One stable listener that calls whatever handler the latest render passed. Registering
-         * the handler itself would pin the one from the render the effect ran in, so a listener
-         * would keep reading that render's props and state - a bubble would go on following the
-         * object it was first given.
+         * One stable listener that calls the latest handler. Registering the handler itself would
+         * pin the one from the render the effect ran in, which would keep reading that render's
+         * props and state.
          */
         const listener = (event: T) => handlerRef.current(event);
         const types = typeKey.split('|');

@@ -1,36 +1,26 @@
 /**
- * The me menu and progression menu over the bottom bar - `toolbar/abstractsubmenu/AbstractSubMenuController`,
- * drawn from the `me_menu_new_view` / `prog_menu_view` templates: a row of regions, each with its
- * `<name>_icon_color` and `<name>_icon_grey` bitmaps and its `field_text`. `windowProcedure` shows the
- * colour icon and turns the caption `0x21cff4` while the pointer is over a region, and puts the grey
- * icon and white back when it leaves; a click hides the menu and runs the region's item
- * (`onSubMenuItemClick`), whatever the item does. A region's unseen count is the window manager's
- * counter, 5 in from the region's right and top (`getUnseenItemCounter`).
+ * The me menu and progression menu over the bottom bar (`AbstractSubMenuController`, templates
+ * `me_menu_new_view` and `prog_menu_view`): a row of regions, each coloured under the pointer. A
+ * click hides the menu and runs the region's item. It covers the chat input where they meet.
  *
- * A region the code adds (`ProgMenuController.onRewardTracks`: one per reward track) is a clone of a
- * layout's region with its own name and caption, put in the menu's list before its last window
- * (`menu_items.addChildAt(clone, numChildren - 1)`, the spacer); the window grows with the list.
- *
- * The window sits at x 3 with its bottom on the bottom bar's top (`reposition`). It is built in window
- * context 2 (`buildFromXML(xml, 2)`), whose desktop is over context 1's windows - the chat input
- * among them, which the menu covers where they meet.
+ * The regions the code adds (one per reward track) are clones of a layout's region, put before the
+ * list's last window, the spacer.
  */
 import { useState } from 'react';
 
 import { Box, findTemplateChild, TemplateBinding, TemplateBindings, TemplateElement, TemplateItem, TemplateWindow, useTemplate } from '#base/theme';
 import { UnseenItemCounterView } from '#base/views/shared/UnseenItemCounterView';
 
-/** `BottomBarLeft`'s window height: the menu's bottom sits on its top. */
+/** The bottom bar's height: the menu's bottom sits on its top. */
 const BAR_HEIGHT = 46;
 
-/** `windowProcedure`'s caption colours. */
 const TEXT_COLOR_HOVER = 0x21cff4;
 const TEXT_COLOR = 0xffffff;
 
-/** Context 2: over every frame (from 100), under the floating popups (90000) and the modal layer (95000). */
+/** Over every frame (from 100), under the floating popups (90000) and the modal layer (95000). */
 const SUB_MENU_Z_INDEX = 80000;
 
-/** `getUnseenItemCounter`: the counter's right and top inset in its region. */
+/** The unseen counter's inset from its region's right and top. */
 const COUNTER_INSET = 5;
 
 /** The list by name, or by an `@N/@N` path from the root for an unnamed one (the me menu's). */
@@ -47,7 +37,10 @@ export interface ToolbarExtendedMenuItem {
     visible: boolean;
     action?: () => void;
     unseenCount?: number;
-    /** A clone the code adds: the layout's region it is cloned from, whose `<from>_icon_*` bitmaps it keeps. */
+    /**
+     * A clone the code adds: the layout's region it is cloned from, whose `<from>_icon_*` bitmaps it
+     * keeps.
+     */
     from?: string;
     /** The clone's `field_text`. */
     caption?: string;
@@ -58,7 +51,7 @@ interface ToolbarExtendedMenuProps {
     items: ToolbarExtendedMenuItem[];
     /** The list the clones are added to (`menu_items`, or `@N/@N` for an unnamed one). */
     listName?: string;
-    /** The window's height as its code sets it (`setGuideToolVisibility`). */
+    /** The window's height, where its code sets it. */
     height?: number;
     onClose: () => void;
 }
@@ -100,7 +93,7 @@ export const ToolbarExtendedMenu = ({ templateId, items, listName, height, onClo
     const bindings: TemplateBindings = {};
 
     if (list && clones.length) {
-        // The list's windows as clones, in its order, the code's before its last one.
+        // The code's clones go before the list's last window.
         const own = items.filter(item => item.from === undefined);
         const item = (element: TemplateElement, index: number): TemplateItem => {
             const region = own.find(item => item.name === element.name);
@@ -132,7 +125,7 @@ export const ToolbarExtendedMenu = ({ templateId, items, listName, height, onClo
             <TemplateWindow
                 id={templateId}
                 bindings={bindings}
-                // `window.height = ...` sets the height alone; the window keeps the width its items give it.
+                // Sets the height alone; the window keeps the width its items give it.
                 arrange={(height !== undefined) ? ({ root }) => root()?.setHeight(height) : undefined}
             />
         </Box>

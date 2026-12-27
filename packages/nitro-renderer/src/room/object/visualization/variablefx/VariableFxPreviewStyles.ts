@@ -72,7 +72,7 @@ const initialize = (): VariableFxPreviewStyleDefinition[] => {
         definition(levellingColors(), [ 'level_with_bar_and_numerical_progress' ], sToXlWidths(), 'levelling_progress', 2, 'DYNAMIC_LEVELLING', 'level_with_bar_and_numerical_progress', 'medium', 'LEVEL_DETAILS', 1, extra('sub_renderer', '1'), levelStatusExtra()),
         definition([ 'RED' ], [ 'boss_health_bar' ], lToXxlWidths(), 'boss_bar', 4, 'RED', 'boss_health_bar', 'extra_large', 'BOSS_HEALTH_AND_SKULL', 0, extra('icon', 'misc_skull', 'icon_alignment', 'double')),
         definition(allAndRedToGreenColors(), [ 'boss_health_bar' ], lToXxlWidths(), 'boss_bar', 4, 'RED', 'boss_health_bar', 'extra_large', 'BOSS_HEALTH', 1),
-        // Build 116's Christmas styles: this one and the last two.
+        // The Christmas styles are this one and the two `STATUS_XMAS26_*` ones.
         definition([ 'NOT_APPLICABLE' ], [ 'boss_health_bar' ], lToXxlWidths(), 'boss_bar', 4, 'NOT_APPLICABLE', 'boss_health_bar', 'extra_large', 'BOSS_XMAS26_SNOWMAN', 2, extra('icon', 'xmas26.snowman', 'icon_alignment', 'double', 'color', '#3C5B92', 'metallic', 'true')),
         definition(numberTeamColors(), [ 'number_baked_colors' ], [ 'not_applicable' ], 'number_display', 5, 'GREEN', 'number_baked_colors', 'not_applicable', 'NUMBER_FREEZE', 0, extra('design', 'freeze_style')),
         definition(allAndTeamColors(), [ 'number_recolorable' ], [ 'not_applicable' ], 'number_display', 5, 'GREEN', 'number_recolorable', 'not_applicable', 'NUMBER_SHALIMAR', 1, extra('design', 'shalimar')),

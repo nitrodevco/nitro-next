@@ -1,7 +1,6 @@
 import { AvatarImageBodyPartContainer } from '../AvatarImageBodyPartContainer';
 import { AvatarImagePartContainer } from '../AvatarImagePartContainer';
 
-/** Port of Flash `AvatarImageDirectionCache`. */
 export class AvatarImageDirectionCache {
     private static KEY_SEPARATOR: string = '/';
     private static NO_FRAMES_KEY: string = '-';
@@ -17,9 +16,9 @@ export class AvatarImageDirectionCache {
     /**
      * Not Flash's: every part's key repeats with its frame count (`getCacheableKey` reads only
      * `frame % frames.length`), so the whole key repeats every least common multiple of them. Flash
-     * keys `_keyCache` by the frame itself, and the frame is the avatar's ever-growing frame counter
-     * for an action that is not an animation (standing, talking, carrying, a turned head): a new key
-     * on every redraw, kept as long as the cache. Keyed by the frame within the cycle, the same keys
+     * keys `_keyCache` by the frame itself, which for an action that is not an animation (standing,
+     * talking, carrying, a turned head) is the avatar's ever-growing frame counter: a new key on
+     * every redraw, kept as long as the cache. Keyed by the frame within the cycle, the same keys
      * come out from a bounded cache. 0 when the cycle is longer than `MAX_FRAME_PERIOD`.
      */
     private _framePeriod: number;

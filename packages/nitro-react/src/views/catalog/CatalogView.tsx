@@ -1,25 +1,12 @@
 /**
- * The catalogue window - `HabboCatalog.createMainWindow` over the `habbo-catalog-com` window templates:
- * `catalog_ubuntu_with_tabs`, or `catalog_ubuntu` - no tabs - for the Builders Club catalogue
- * (`useNonTabbedCatalog`), which `createWindowState` makes 15px taller.
- *
- * - `refreshCatalogWindowChrome`: the frame's colour and caption, the header's fills and which
- *   mode header shows (`catalog.mode.header` / `builder.mode.header`).
- * - `TopViewSelector`: a clone of `tab_button` per visible top-level category, `alignTabs` sharing the
- *   tab strip's width between them; a tab shows its category in the navigation list.
- * - `CatalogNavigator` / `CatalogNodeRenderable`: the navigation list holds the selected category's
- *   children, each a clone of `<mode>_topitem_template` or `<mode>_subitem_template` (by depth,
- *   `getItemTemplate`), an open branch followed by a clone of `<mode>_list_template` holding its
- *   children - or, while searching, the matching pages.
- * - The header: `LocalizationCatalogWidget` fills `catalog.header.*` from the page; the Builders Club
- *   header is `refreshBuilderStatus`'s.
- * - `CatalogViewer.showCatalogPage`: the page goes into `layoutContainer`, which takes the page
- *   window's width and stays right-aligned (`x = parent.width - width - 8`); a page that leaves less
- *   than 130px to its left (`frontpage_featured`) hides the search and the navigation.
- *
- * - `setCatalogBusy`: while a page is on its way (`loadCatalogPage` until `onCatalogPage`) the title
- *   reads `${generic.loading}` and `search_waiting_for_results_mask` covers the window. The search
- *   itself is local and never waits.
+ * The catalogue window (`HabboCatalog`): `catalog_ubuntu_with_tabs`, or `catalog_ubuntu` with no
+ * tabs for the Builders Club catalogue.
+ * - The navigation list holds the selected category's children, an open branch followed by its child
+ *   list; while searching, the matching pages.
+ * - While a page is on its way the title reads `${generic.loading}` and a mask covers the window.
+ *   The search itself is local and never waits.
+ * - A page that leaves less than 130px to its left (`frontpage_featured`) hides the search and the
+ *   navigation.
  */
 import { CatalogTypeEnum, ICatalogNode } from '@nitrodevco/nitro-api';
 import { Container as PixiContainer } from 'pixi.js';
@@ -36,31 +23,31 @@ import { useCatalogSearch } from './navigation/useCatalogSearch';
 import { CatalogPageView } from './page/CatalogPageView';
 import { CATALOG_LIBRARY, catalogTemplateId, resolveCatalogPageTemplate } from './page/catalogTemplates';
 
-/** `createWindowState`: the Builders Club window is this much taller (`mainContainer.height += 15`). */
+/** The Builders Club window is this much taller. */
 const BUILDERS_CLUB_EXTRA_HEIGHT = 15;
 
-/** `CatalogViewer.showCatalogPage`: the gap right of `layoutContainer`, and the room the left pane needs. */
+/** The gap right of `layoutContainer`, and the room the left pane needs. */
 const LAYOUT_CONTAINER_RIGHT_GAP = 8;
 const LEFT_PANE_MIN_X = 130;
 
-/** `refreshCatalogWindowChrome`: the frame's and the header's colours, per mode. */
+/** The frame's and the header's colours, per mode. */
 const BUILDER_FRAME_COLOR = 16758076;
 const NORMAL_FRAME_COLOR = 4296112;
-// The header's two windows are `background` fills, which take the colour's alpha byte (`4283320388`, `4281149220`):
-// without it they are drawn fully transparent.
+// The header's two windows are `background` fills, which take the colour's alpha byte: without it
+// they are drawn fully transparent.
 const BUILDER_HEADER_BORDER = 0xff4e4844;
 const BUILDER_HEADER_BODY = 0xff2d2724;
 
-/** `HabboCatalog.update` runs every frame; the builder status refreshes at most every 500 ms of it. */
+/** The builder status refreshes at most this often, in milliseconds. */
 const BUILDER_STATUS_UPDATE_INTERVAL = 500;
 
-/** `refreshBuilderStatus` sets every status value as `<font color="#ff8d00"><b>value</b></font>`. */
+/** Status values are shown bold and orange. */
 const builderStatusValue = (value: string) => `<font color="#ff8d00"><b>${value}</b></font>`;
 
 /**
- * `layoutContainer`'s laid-out height, which the page takes (`window.height = container.height`):
- * the window layout's from the start, so the page is not laid out and drawn a second time at its
- * template's height first, then the drawn box's.
+ * `layoutContainer`'s laid-out height, which the page takes: the window layout's from the start, so
+ * the page is not laid out and drawn a second time at its template's height first, then the drawn
+ * box's.
  */
 const CatalogLayoutContainer = () => {
     const [ node, setNode ] = useState<PixiContainer | null>(null);
@@ -116,8 +103,7 @@ export const CatalogView = () => {
         return () => clearInterval(interval);
     }, [ isBuilder, store ]);
 
-    // `toggleCatalog`: the main window shows at once and `refreshCatalogIndex` fills it in when the
-    // index comes (HabboCatalog.as `showMainWindow` right after the request) - not once it is in.
+    // As in Flash, the window shows at once and is filled in when the index comes.
     if (!templates) return null;
 
     const mode = isBuilder ? 'builders_club' : 'normal';
@@ -125,10 +111,8 @@ export const CatalogView = () => {
     const windowTemplate = templates[windowTemplateId];
     const pageTemplateId = activePage ? resolveCatalogPageTemplate(templates, activePage.layoutCode) : undefined;
     const pageWidth = pageTemplateId ? templates[pageTemplateId].width : undefined;
-    // `setLeftPaneVisibility(container.x >= 130)`, the container right-aligned in the window's width.
     const leftPaneVisible = (pageWidth === undefined) || ((windowTemplate.width - pageWidth - LAYOUT_CONTAINER_RIGHT_GAP) >= LEFT_PANE_MIN_X);
 
-    // The header (`LocalizationCatalogWidget.initLocalizables`, `refreshBuilderStatus`).
     const activeNode = activeNodes.find(x => x.pageId === activePage?.pageId);
     const headerImage = getCatalogPageImage(activePage, CATALOG_HEADER_IMAGE) ?? 'catalog_header_roombuilder';
     // The icon is set only for a page of the index: the search page leaves the one of the page before it.
@@ -137,28 +121,27 @@ export const CatalogView = () => {
     const builderStatus = t(`builder.header.status.${builderIsMember ? 'member' : (builderIsInGrace ? 'grace' : 'trial')}`);
     const builderDuration = (builderIsMember || builderIsInGrace) ? GetFriendlyTime(t, builderStatusSecondsLeft) : builderStatus;
 
-    /** `CatalogNavigator.getItemTemplate`: a top item at depth 1 (to 2 with the deep hierarchy), a sub item below. */
+    /** A top item at depth 1 (to 2 with the deep hierarchy), a sub item below. */
     const isTopItem = (depth: number) => (isDeepHierarchy ? (depth <= 2) : (depth === 1));
 
     /**
-     * `performSearch`'s `deactivateCurrentNode`: no row of the search is active until a node is
-     * activated again, and `activateNode` gives the active look to its target only.
+     * A search leaves no row active until a node is activated again, and only that node gets the
+     * active look.
      */
     const searchActiveNode = (searchResult && (activeNodes !== searchResult.deactivatedNodes)) ? activeNodes[activeNodes.length - 1] : undefined;
 
-    /** A row's height: its template's (21 in Habbo's layouts), so a theme's taller rows (a patch's `height`) are not cut. */
+    /** A row's height is its template's, so a theme's taller rows (a patch's `height`) are not cut. */
     const topRowHeight = findTemplateChild(windowTemplate.elements, `${mode}_topitem_template`)?.height ?? 0;
     const subRowHeight = findTemplateChild(windowTemplate.elements, `${mode}_subitem_template`)?.height ?? 0;
 
-    /** An open branch's child list: as tall as its rows and their own open lists (`updateChildListHeight` adds up each item's height). */
+    /** An open branch's child list is as tall as its rows and their own open lists. */
     const childListHeight = (node: ICatalogNode): number => node.children.reduce((height, child) => (child.visible
         ? height + (isTopItem(child.depth) ? topRowHeight : subRowHeight) + ((openNodes.includes(child) && child.children.length) ? childListHeight(child) : 0)
         : height), 0);
 
     /**
-     * `CatalogNodeRenderable.createWindow` and its looks: a row of the navigation list at `depth` -
-     * the node's own, or in the search its list's (`addSearchResultToList`) - and an open branch's
-     * list after it.
+     * A navigation list row at `depth` (the node's own, or in a search its list's), followed by an
+     * open branch's list.
      */
     const nodeItems = (node: ICatalogNode, depth: number, key: string, inSearch: boolean): TemplateItem[] => {
         const top = isTopItem(depth);
@@ -174,7 +157,8 @@ export const CatalogView = () => {
                     onPointerOut: () => setHoveredNode(current => (current === node ? undefined : current)),
                 },
                 '#SELECTION_HILIGHT': { visible: look },
-                // `setActiveLook`: white with the template's etching; `setInactiveLook`: its own colour, no etching.
+                // The active look is white with the template's etching; the inactive one has the
+                // row's own colour and no etching.
                 '#ITEM_TITLE': { caption: node.localization, ...(look ? { color: 0xffffff } : { etchingColor: 0 }) },
                 icon: { visible: !(isDeepHierarchy && depth === 1), asset: catalogIconUrl.replace('%name%', node.icon.toString()) },
                 '#DOWNBTN': { visible: node.children.length > 0, style: open ? '7' : '5' },
@@ -207,7 +191,7 @@ export const CatalogView = () => {
 
     const childItems = (node: ICatalogNode, key: string) => node.children.flatMap((child, index) => (child.visible ? nodeItems(child, child.depth, `${key}/${index}:${child.pageName}`, false) : []));
 
-    // `CatalogNavigator.showNodeContent` for the selected tab (the first category without tabs), or `addSearchNodesToList`.
+    // The selected tab's category (the first one without tabs), or the search's matches.
     const navigationItems = searchResult
         ? searchResult.nodes.flatMap(({ node, depth }, index) => nodeItems(node, depth, `search/${index}:${node.pageName}`, true))
         : (activeNodes[0] ? childItems(activeNodes[0], 'nodes') : []);
@@ -234,7 +218,6 @@ export const CatalogView = () => {
         'builder.header.status.membership': { caption: t('builder.header.status.membership', 'builder.header.status.membership', { duration: builderStatusValue(builderDuration) }) },
         'builder.header.status.limit': { caption: t('builder.header.status.limit', 'builder.header.status.limit', { count: builderStatusValue(builderFurniCount.toString()), limit: builderStatusValue(builderFurniLimit.toString()) }) },
 
-        // `onSearchInputEvent`: the helper shows while the field is empty, the clear button empties it.
         'search.helper': { visible: !searchValue.length },
         'search.input': { caption: searchValue, onChange: setSearchValue },
         clear_search_button: { onPointerTap: () => searchValue.length && setSearchValue('') },
@@ -259,7 +242,7 @@ export const CatalogView = () => {
                             onPointerTap: () => activateNode(node),
                         },
                     },
-                    // `alignTabs`: every tab the strip's width over their count, as the window's `int` width.
+                    // Every tab gets the strip's width over their count, as an integer.
                     arrange: ({ root }: TemplateWindows) => {
                         const tab = root();
                         const strip = tab?.parent;
@@ -274,9 +257,9 @@ export const CatalogView = () => {
     };
 
     /**
-     * `CatalogViewer.showCatalogPage`: the container as wide as the page, right-aligned; the left pane
-     * only with room for it. Not Flash's: in a pane a theme wrapped it in (`templateWrapperOf`) the
-     * theme placed the pane, so the page starts at the pane's origin.
+     * The container is as wide as the page and right-aligned; the left pane shows only with room for
+     * it. Not Flash's: in a pane a theme wrapped it in (`templateWrapperOf`), the theme placed the
+     * pane, so the page starts at the pane's origin.
      */
     const arrange = ({ find }: TemplateWindows) => {
         const container = find('layoutContainer');

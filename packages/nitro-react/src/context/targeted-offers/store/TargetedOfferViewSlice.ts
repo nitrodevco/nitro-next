@@ -1,20 +1,15 @@
 /**
- * Which of `OfferController`'s views is up. It holds at most one of `_offerDialog`
- * (`TargetedOfferDialogView`), the mall dialog (`MallOfferDialogView`), the minimized view
- * (`TargetedOfferMinimizedView` or `MallOfferMinimizedView`, a toolbar extension either way) and the
- * purchase confirmation (`TargetedOfferPurchaseConfirmationView`), since every `show*` starts with
- * `destroyView()` - plus the layout the dialog was built from and its quantity.
+ * Which targeted offer view is up, at most one of the dialog, the mall dialog, a minimized view (a
+ * toolbar extension) and the purchase confirmation, plus the dialog's layout and quantity.
  *
- * `quantity` is the dialog's `§_-X1q§` (1 in a new dialog, then what `quantity_input` holds - `NaN`
- * while the field is empty, as Flash's `parseInt` leaves it) and, while the confirmation is up, the
- * quantity it was opened with.
+ * `quantity` is 1 in a new dialog, then what `quantity_input` holds (`NaN` while the field is empty,
+ * as in Flash). While the confirmation is up, it is the quantity the confirmation was opened with.
  */
 import { StateCreator } from 'zustand';
 
-/** The views `OfferController.destroyView` disposes. */
 export type TargetedOfferViewName = 'dialog' | 'minimized' | 'confirmation' | 'mallDialog' | 'mallMinimized';
 
-/** `maximizeOffer`'s default layout asset. */
+/** The default dialog layout. */
 export const TARGETED_OFFER_DIALOG_LAYOUT = 'targeted_offer_dialog_xml';
 
 /** The one other dialog layout the catalogue carries, which `targeted.offer.override.layout.<id>` names. */
@@ -23,10 +18,9 @@ export const TARGETED_OFFER_DIALOG_VARIATION_LAYOUT = 'targeted_offer_dialog_var
 export type TargetedOfferDialogLayout = typeof TARGETED_OFFER_DIALOG_LAYOUT | typeof TARGETED_OFFER_DIALOG_VARIATION_LAYOUT;
 
 /**
- * The tracking states (`communication/enum` `§_-w3§`): what `OfferController` sends with
- * `SetTargetedOfferStateComposer` and `ShopTargetedOfferViewedComposer`, and reads off an offer -
- * `onTargetedOffer` minimizes one in state 4, `onHabboMallOffer` drops a rejected one and opens one
- * in 0, 5 or 6.
+ * Tracking states, sent with `SetTargetedOfferStateComposer` and `ShopTargetedOfferViewedComposer`
+ * and read off an offer. An offer in state 4 is minimized. A rejected mall offer is dropped, and one
+ * in state 0, 5 or 6 is opened.
  */
 export const TARGETED_OFFER_STATE_MAXIMIZED = 1;
 export const TARGETED_OFFER_STATE_REJECTED = 2;
@@ -41,14 +35,13 @@ type State = {
 };
 
 type Actions = {
-    /** `new TargetedOfferDialogView(...).buildWindow(layout)`: a new dialog starts at quantity 1. */
+    /** A new dialog starts at quantity 1. */
     showDialogView: (dialogLayout: TargetedOfferDialogLayout) => void;
     showMinimizedView: () => void;
     showConfirmationView: (quantity: number) => void;
     showMallDialogView: () => void;
     showMallMinimizedView: () => void;
     setQuantity: (quantity: number) => void;
-    /** `destroyView`. */
     hideView: () => void;
 };
 

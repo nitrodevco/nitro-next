@@ -1,4 +1,4 @@
-// Body filled by hand from the Flash parser (`_-Q2t._-e18`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** `typeCode` of a floor item; anything else is a wall item. */

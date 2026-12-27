@@ -1,12 +1,9 @@
 /**
- * The "you give" rules of a payment or trade contract - Flash
- * `wired_setup/uibuilder/presets/contracts/TradeRuleListEditorPreset`: the rules stacked
- * `genericVerticalSpacing` apart, each titled `wiredcontracts.payment_rule` with its number
- * (`fixNames`), over a button adding an empty rule, disabled from `MAX_RULES` (3). The first rule
- * cannot be removed (`createRuleEditorPreset(..., null)` for it); the others can.
+ * The "you give" rules of a payment or trade contract (`TradeRuleListEditorPreset`): the rules
+ * stacked, each titled with its number, over a button adding an empty rule, disabled from
+ * `MAX_RULES`. The first rule cannot be removed; the others can.
  *
- * Controlled like `WiredTradeRuleEditor`: the rules are the caller's (`WiredContractSlice`'s
- * `contractGiveRules`), each with a key that survives a removal above it.
+ * Controlled: the rules are the caller's, each with a key that survives a removal above it.
  */
 import { useTranslation } from '#base/context/system';
 import { WIRED_TRADE_RULE_LIST_MAX_RULES, WiredTradeRuleEdit } from '#base/context/wired-trading';

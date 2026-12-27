@@ -1,41 +1,16 @@
 /**
- * `com.sulake.habbo.roomevents.common.PagedTableView`, the base of the wired menu's paged
- * windows (`WiredRoomLogListView`, `VariableManagementOverviewView`; `WiredTransactionLogsView`
- * carries a copy of the same code): a `TableView` over a pagination footer.
+ * The paged table and footer of the wired menu's windows (`PagedTableView`). The window renders the
+ * frame, header and filters.
  *
- * This renders what those windows' layouts (`logs_overview_xml`,
- * `variables_management_overview_xml`, `transaction_overview_xml`) hold in `table_view` and in
- * `footer`; the frame, the header and the filters are the window's. The three layouts agree on
- * every number used here: `table_view` is inset 14px from the frame on both sides, the footer is
- * 60 high and ends 2px above the content box's bottom, with the 30 high `pagination` row 16 down, the 50x30 first/previous buttons start 17
- * from the left with 13 between them, next/last end 17 from the right with 10 between them, and
- * the "N found. Showing page [ ] of M" row is centred, 4 down, 2 between its three parts. Its
- * texts are style 3 without a `text_style` var (`u_regular`), and `pagina_number_input` is a
- * `border="true"` field whose `background="true"` fills it in `TextField.backgroundColor`'s own
- * white, the layout giving it no colour of its own.
+ * It is controlled: `onRequestPage` is called when the user asks for another page and the rate
+ * limiter agrees.
  *
- * It is controlled: the caller says which page is shown and how many there are, and gets
- * `onRequestPage` when the user asks for another one and the rate limiter agrees
- * (`useWiredPageRequests`). What is ported from the Flash class:
- * - `onPageLoaded`: the four buttons go through `Util.disableSection` at the first and the last
- *   page - a `container_button` is disabled (no input, the skin's disabled face) and the icons
- *   in it drop to half their blend; the paging text is split on `%page%`; the input shows the
- *   current page.
- * - `onPageInputDown` / `onPageInputClickAway` / `navigateToInputPage`: digits only, Enter or
- *   leaving the field clamps what was typed into 1..last and asks for that page.
- * - `onFirstPageClick` ... `onLastPageClick`, `requestPage`, `canRequestNewPage`.
+ * The refresh button and loading icon sit in each window's header, so the window renders them. To
+ * share the limiter it calls `useWiredPageRequests` itself and passes the result as `requests`. Only
+ * the transaction log ever shows the loading icon, as in Flash.
  *
- * The refresh button (`refresh_btn`, a 62x30 `Button variant="3"`) and the loading icon
- * (`searching_icon`, see `WiredLoadingIcon`) are not in the footer in any of the layouts but at
- * window-specific places in the header, so the window renders them. For the button to share
- * this table's limiter the window calls `useWiredPageRequests` itself, passes the result as
- * `requests` and wires the button to `requests.refresh`. Note that `onPageRequested`, the only
- * thing in `PagedTableView` that shows the loading icon, is never called by either subclass;
- * only `WiredTransactionLogsView` shows it, from its own `requestPage`.
- *
- * Until the first page arrives (`currentPage` of -1) Flash shows the layout's placeholder
- * captions; this shows no paging text, a "1" in the field and all four buttons enabled, which
- * is the state the layout starts in.
+ * Before the first page, no paging text shows, the field holds "1" and all four buttons are enabled.
+ * Flash shows the layout's placeholder captions.
  */
 
 import { Box, BoxLayout, ContainerButton, Icon, TextInput, ThemeText } from '#base/theme';
@@ -45,13 +20,11 @@ import { usePagedTableState } from './useWiredPagedTableState';
 import { WiredPageRequests } from './useWiredPageRequests';
 import { restrictPageInput } from './wiredPaging';
 
-/** `footer` and the `pagination` row in it. */
 const FOOTER_HEIGHT = 60;
 /** The content box (`margin_bottom` 0) runs 2px past the footer's bottom edge. */
 const FOOTER_BOTTOM = 2;
 const PAGINATION_TOP = 16;
 const PAGINATION_HEIGHT = 30;
-/** `footer_buttons_left` / `footer_buttons_right`. */
 const BUTTONS_SIDE_INSET = 17;
 const BUTTONS_LEFT_SPACING = 13;
 const BUTTONS_RIGHT_SPACING = 10;
@@ -79,7 +52,7 @@ interface PageButtonProps {
     onClick: () => void;
 }
 
-/** One of `first_page_btn`, `prev_page_btn`, `next_page_btn`, `last_page_btn`, in the state `Util.disableSection` leaves it in. */
+/** One paging button, in the state `Util.disableSection` leaves it in. */
 const PageButton = ({ arrow, arrowLefts, disabled, onClick }: PageButtonProps) => (
     <ContainerButton
         variant="3"
@@ -100,23 +73,29 @@ const PageButton = ({ arrow, arrowLefts, disabled, onClick }: PageButtonProps) =
 );
 
 export interface WiredPagedTableProps<T extends object> extends Omit<TableViewProps<T>, 'layout'> {
-    /** `currentPage()`: 1-based, `-1` while no page has arrived. */
+    /** 1-based, and `-1` while no page has arrived. */
     currentPage: number;
-    /** `totalEntries()`, for the paging text and - with `pageSize` - the last page. */
+    /** For the paging text and, with `pageSize`, the last page. */
     totalEntries: number;
-    /** The window's `PAGE_SIZE` (50 for the room logs and the variable holders, 25 for the transactions). */
+    /** The window's page size: 50 for the room logs and the variable holders, 25 for the transactions. */
     pageSize?: number;
-    /** `calculateLastPage()`, when the caller would rather say it than have it worked out from `totalEntries` and `pageSize`. */
+    /** Given by a caller instead of working it out from `totalEntries` and `pageSize`. */
     lastPage?: number;
-    /** `pagingTextKey()`: a localization with `%page%` where the input goes, plus the entries token and `%page_count%`. */
+    /**
+     * A localization key whose text has `%page%` where the input goes, plus the entries token and
+     * `%page_count%`.
+     */
     pagingTextKey: string;
-    /** `%entries_count%` unless said otherwise; the transactions text uses `%transaction_count%`. */
+    /** Defaults to `%entries_count%`; the transactions text uses `%transaction_count%`. */
     entriesToken?: string;
-    /** Identifies the page data being shown (the store's page object): a new one is a `displayNewPage`. */
+    /**
+     * Identifies the page data being shown (the store's page object): a new one means a new page is
+     * displayed.
+     */
     pageKey?: unknown;
-    /** `requestPageRatelimit()`, 200 ms by default. Ignored when `requests` is given. */
+    /** 200 ms by default. Ignored when `requests` is given. */
     requestPageRatelimit?: number;
-    /** The constructor's fourth argument, on by default. Ignored when `requests` is given. */
+    /** Blocks the page already in flight; on by default. Ignored when `requests` is given. */
     samePageTimeout?: boolean;
     /** See `WiredPageRequestsOptions.pageLoadedOnRequest`. Ignored when `requests` is given. */
     pageLoadedOnRequest?: boolean;

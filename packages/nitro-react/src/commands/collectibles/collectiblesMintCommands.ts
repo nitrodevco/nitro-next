@@ -1,7 +1,4 @@
-/**
- * The collectibles hub's minting tab - Flash `tabs/MintInventoryListTab`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The collectibles hub's minting tab (`MintInventoryListTab`). */
 import { GetCollectibleMintableItemTypesComposer, GetCollectibleMintingEnabledComposer, GetCollectibleMintTokensComposer, GetMintTokenOffersComposer, ICollectiblesProductItem, IMintTokenOffer, MintItemComposer } from '@nitrodevco/nitro-packets';
 
 import { COLLECTIBLE_MINT_RESULT_SUCCESS, COLLECTIBLE_PREVIEW_NONE, CollectiblesMintItem, collectiblesStore, wrapMintableItem } from '#base/context/collectibles';
@@ -15,7 +12,7 @@ import { checkFurniInventoryInitialization } from '../inventory/inventoryCommand
 import { controllerPreviewImage, getCollectibleProductName, notifyCollectibles } from './collectiblesCommands';
 import { showCollectiblesPurchaseConfirmation } from './collectiblesPurchaseCommands';
 
-/** `getIdsInInventory`: the non-rented items of the first inventory group of the type (`getNonRentedInventoryIds`); none for clothing. */
+/** The non-rented items of the first inventory group of the type; none for clothing. */
 const getIdsInInventory = (item: ICollectiblesProductItem): number[] => {
     let isWallItem = false;
 
@@ -25,10 +22,6 @@ const getIdsInInventory = (item: ICollectiblesProductItem): number[] => {
     return getNonRentedInventoryIds(inventoryStore.getState().furniGroups, item.itemTypeId, isWallItem) ?? [];
 };
 
-/**
- * `initializeData`: the mintable types, whether minting is open, the furni inventory (unless it is
- * current), the wallet and the token packs.
- */
 export const initializeMintData = (send: Send) => {
     const { patchCollectiblesMint, walletAddresses, activeWallet } = collectiblesStore.getState();
 
@@ -51,8 +44,8 @@ export const initializeMintData = (send: Send) => {
 };
 
 /**
- * `updateReadyState`: ready once nothing is waited for. The first time, the grid is filled; after
- * that `reload` redraws the preview.
+ * Ready once nothing is waited for. The first time the grid is filled; after that `reload` redraws
+ * the preview.
  */
 const updateMintReadyState = (send: Send, reload: boolean) => {
     const state = collectiblesStore.getState();
@@ -66,19 +59,17 @@ const updateMintReadyState = (send: Send, reload: boolean) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintReady: ready });
 };
 
-/** `onCollectibleMintTokensMessage`. */
 export const onCollectibleMintTokenCount = (send: Send, totalTokens: number) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintTokensPending: false, mintTokenBalance: totalTokens });
     updateMintReadyState(send, true);
 };
 
-/** `onCollectibleMintingEnabledMessage`. */
 export const onCollectibleMintingEnabled = (send: Send, enabled: boolean) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintEnabledPending: false, mintingEnabled: enabled });
     updateMintReadyState(send, true);
 };
 
-/** The minting tab's `activeWallet` setter: the wallet's token balance is asked for, and the footer shows the pack shop or the "no wallet" box. */
+/** Asks for the wallet's token balance; the footer shows the pack shop or the "no wallet" box. */
 export const setMintActiveWallet = (send: Send, wallet: string | null) => {
     const { patchCollectiblesMint } = collectiblesStore.getState();
 
@@ -92,20 +83,19 @@ export const setMintActiveWallet = (send: Send, wallet: string | null) => {
     updateMintReadyState(send, true);
 };
 
-/** `onCollectableMintableItemTypesMessage`. */
 export const onCollectableMintableItemTypes = (send: Send, items: ICollectiblesProductItem[]) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintItemTypesPending: false, mintProductItems: items });
     updateMintReadyState(send, true);
 };
 
-/** `onMintTokenOffersMessage`: the pack menu lists the token amounts; the first is picked. */
+/** The first pack is picked. */
 export const onCollectibleMintTokenOffers = (offers: IMintTokenOffer[]) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintTokenOffers: offers });
 
     if (offers.length > 0) selectMintTokenOffer(0);
 };
 
-/** `onSelectTokenOffer`: the pack's silver price, and the buy button while the purse can pay it. */
+/** The buy button is enabled while the purse can pay. */
 export const selectMintTokenOffer = (index: number) => {
     const { mintTokenOffers, patchCollectiblesMint } = collectiblesStore.getState();
     const offer = mintTokenOffers[index];
@@ -117,7 +107,7 @@ export const selectMintTokenOffer = (index: number) => {
     patchCollectiblesMint({ mintSilverCost: String(offer.silverPrice), mintBuyEnabled: offer.silverPrice <= userStore.getState().silver });
 };
 
-/** `onBuyStampsClicked`: the pack goes to the purchase confirmation, for the active wallet. */
+/** The pack goes to the purchase confirmation, for the active wallet. */
 export const buyMintTokens = () => {
     const { mintTokenOffers, mintSelectedOfferIndex, activeWallet } = collectiblesStore.getState();
     const offer = mintTokenOffers[mintSelectedOfferIndex];
@@ -127,7 +117,7 @@ export const buyMintTokens = () => {
     showCollectiblesPurchaseConfirmation({ kind: 'mint_token', offer }, activeWallet);
 };
 
-/** `onInventoryInitialize`: the furni inventory has arrived. */
+/** The furni inventory has arrived. */
 export const onCollectiblesInventoryInitialized = (send: Send) => {
     const { hubCreated, mintInventoryPending, patchCollectiblesMint } = collectiblesStore.getState();
 
@@ -138,8 +128,8 @@ export const onCollectiblesInventoryInitialized = (send: Send) => {
 };
 
 /**
- * `amountChangedForItem`, for every item whose count the inventory changed: the grid's amount,
- * and the preview when it is the item selected. Flash only counts once the grid is up.
+ * Updates the grid's amounts, and the preview when the selected item changed. Flash only counts once
+ * the grid is up.
  */
 export const onCollectiblesInventoryChanged = (send: Send) => {
     const { mintReady, mintItems, mintSelectedIndex, patchCollectiblesMint } = collectiblesStore.getState();
@@ -168,7 +158,7 @@ export const onCollectiblesInventoryChanged = (send: Send) => {
     if (selectedChanged) initMintItemPreview(send);
 };
 
-/** `populateItems`: one grid item per mintable type, the first selected. */
+/** The first item is selected. */
 const populateMintItems = (send: Send, productItems: ICollectiblesProductItem[]) => {
     const items: CollectiblesMintItem[] = productItems.map(item => ({ item, amount: getIdsInInventory(item).length }));
 
@@ -177,20 +167,17 @@ const populateMintItems = (send: Send, productItems: ICollectiblesProductItem[])
     if (items.length > 0) initMintItemPreview(send);
 };
 
-/** `selectItem`. */
 export const selectMintItem = (send: Send, index: number) => {
     collectiblesStore.getState().patchCollectiblesMint({ mintSelectedIndex: index });
 
     if (index >= 0) initMintItemPreview(send);
 };
 
-/** `isMintPeriodExpired`. */
 export const isMintPeriodExpired = (item: ICollectiblesProductItem | undefined, now: number) => (!item || ((item.endTime * 1000) < now));
 
 /**
- * `initMintItemPreview`: the item's preview, name and price, the "no furni" warning, the region
- * lock, and the collect button - disabled without a wallet, without the furni, without the tokens,
- * after the minting period, while minting is closed or while a mint is on its way.
+ * The collect button is disabled without a wallet, the furni or the tokens, after the minting
+ * period, while minting is closed or while a mint is on its way.
  */
 const initMintItemPreview = (send: Send) => {
     const { mintItems, mintSelectedIndex, activeWallet, mintTokenBalance, mintingEnabled, minting, patchCollectiblesMint } = collectiblesStore.getState();
@@ -212,14 +199,14 @@ const initMintItemPreview = (send: Send) => {
     });
 };
 
-/** `onCollectClicked`: the button is disabled and the mint confirmed first. */
+/** Disables the button and confirms first. */
 export const collectMintItem = (send: Send) => {
     const { showConfirm, interpolate } = systemStore.getState();
 
     collectiblesStore.getState().patchCollectiblesMint({ mintCollectEnabled: false });
 
     showConfirm(interpolate('${shop.minting.confirm.title}'), interpolate('${shop.minting.confirm.description}'), () => {
-        // `onCollectConfirmDialogConfirm` on `WE_OK`: the first non-rented item of the type is minted into the active wallet.
+        // The first non-rented item of the type is minted into the active wallet.
         const { activeWallet, mintItems, mintSelectedIndex, patchCollectiblesMint } = collectiblesStore.getState();
         const mintItem = mintItems[mintSelectedIndex];
 
@@ -235,7 +222,7 @@ export const collectMintItem = (send: Send) => {
     }, { onCancel: () => initMintItemPreview(send) });
 };
 
-/** `onMintItemResult`: the success or failure bubble (`COLLECTIBLES_MINT_*`, which `HabboNotifications` shows), and the preview is redrawn. */
+/** Shows the success or failure bubble and redraws the preview. */
 export const onCollectibleMintableItemResult = (send: Send, mintResult: number) => {
     notifyCollectibles(t((mintResult === COLLECTIBLE_MINT_RESULT_SUCCESS) ? 'shop.minting.success' : 'shop.minting.failed'));
 
@@ -243,8 +230,6 @@ export const onCollectibleMintableItemResult = (send: Send, mintResult: number) 
     initMintItemPreview(send);
 };
 
-/** `onClickCreateWallet`. */
 export const openCreateWalletPage = () => openWebPage(configString('nft.wallet.create.url'));
 
-/** `onClickMoreInfo`. */
 export const openWalletSettingsPage = () => openWebPage(configString('web.settings.wallet.relativeUrl'));

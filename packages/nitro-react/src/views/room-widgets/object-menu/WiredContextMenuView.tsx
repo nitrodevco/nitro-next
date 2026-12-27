@@ -1,10 +1,8 @@
 /**
- * The menu the room's wired put over a user or a furni - build 140's `UnknownClass_706519` with its rows
- * (`UnknownClass_0efbc4`) on `wired_context_menu`, which `UnknownAvatarContextInfoButtonView_ef509d` and
- * `UnknownFurnitureContextInfoView_e81833` both show: the name of what was clicked over the options, as
- * wide as its texts need, scrolling past 360 high. An option whose conditions do not hold is grey and
- * cannot be chosen. Over a user it can end in a row back to the user's own menu. It has no minimize arrow
- * and does not fade.
+ * The menu the room's wired puts over a user or a furni (layout `wired_context_menu`): the name of
+ * what was clicked over the options, scrolling past 360 high. An option whose conditions do not hold
+ * is grey and cannot be chosen. Over a user it can end in a row back to the user's own menu. It has
+ * no minimize arrow and does not fade.
  */
 import type { IWiredContextMenuOption } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';

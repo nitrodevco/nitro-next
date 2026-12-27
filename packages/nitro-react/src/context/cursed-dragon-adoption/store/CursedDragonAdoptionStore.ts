@@ -1,14 +1,10 @@
 /**
- * The cursed dragon adoption - `catalog/cursed_dragon_adoption/CursedDragonAdoptionController`'s
- * claim: the hotel's `cursed_dragon_adoption.claim_id` (`cursed_dragon_adoption` when unset) and
- * its `CLAIM_STATE_*`, which `open` moves to fetching (`HasClaimedProduct`) unless a fetch or claim
- * is under way or the claim is already taken, the answer to available or claimed, `makeClaim` to
- * claiming and the claim's result (`onClaimProductResult`) on: 0 and 1 claimed, 2 and 3
- * unavailable, anything else available again. An answer for another claim, or one that comes in
- * any other state, is ignored as Flash ignores it.
+ * The cursed dragon adoption claim (`CursedDragonAdoptionController`), for the claim id in
+ * `cursed_dragon_adoption.claim_id` (`cursed_dragon_adoption` when unset). A claim's result of 0 or
+ * 1 is claimed, 2 or 3 unavailable, anything else available again. An answer for another claim, or
+ * one that comes in the wrong state, is ignored as in Flash.
  *
- * An app-wide singleton, as the Flash component is: the window is built once and hidden, so the
- * state outlives a close.
+ * An app-wide singleton: the window is built once and hidden, so the state outlives a close.
  */
 import { createStore } from 'zustand';
 
@@ -19,7 +15,6 @@ export const CURSED_DRAGON_CLAIM_STATE_CLAIMING = 3;
 export const CURSED_DRAGON_CLAIM_STATE_CLAIMED = 4;
 export const CURSED_DRAGON_CLAIM_STATE_UNAVAILABLE = 5;
 
-/** `CursedDragonAdoptionView.onBlueAdopt` / `onPurpleAdopt`: the choice each button claims. */
 export const CURSED_DRAGON_CHOICE_BLUE = 0;
 export const CURSED_DRAGON_CHOICE_PURPLE = 1;
 
@@ -29,13 +24,11 @@ type State = {
 };
 
 type Actions = {
-    /** `open`: asks again unless fetching, claiming or claimed; answers whether it asked. */
+    /** Asks again unless fetching, claiming or claimed; returns whether it asked. */
     startFetching: (claimId: string) => boolean;
-    /** `onHasClaimedProductResponse`. */
     setClaimResponse: (claimId: string, hasClaimed: boolean) => void;
-    /** `makeClaim`: only from available, and only for a known choice; answers whether to send. */
+    /** Only from available, and only for a known choice; returns whether to send. */
     startClaiming: (choice: number) => boolean;
-    /** `onClaimProductResult`. */
     setClaimResult: (claimId: string, result: number) => void;
 };
 

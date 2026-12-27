@@ -1,13 +1,11 @@
 /**
- * `addons/variablefx/model/VariableFxEditorMetadata` - what the Variable FX editor offers per
- * category and style, built once from the renderer's own tables: the server id <-> name tables
- * (`VariableFxServerTables`, Flash `§_-s1§`) give every colour, width and renderer an option with
- * the key `wiredfurni.params.variablefx.<color|width|renderer>.<id>`, and the preview style table
- * (`VariableFxPreviewStyles`, Flash `§_-M9§`) gives each category its styles, keyed
- * `wiredfurni.params.variablefx.style.<category>.<style id>`.
+ * What the Variable FX editor offers per category and style, built once from the renderer's own
+ * tables: `VariableFxServerTables` gives every colour, width and renderer an option keyed
+ * `wiredfurni.params.variablefx.<color|width|renderer>.<id>`, and `VariableFxPreviewStyles` gives
+ * each category its styles, keyed `wiredfurni.params.variablefx.style.<category>.<style id>`.
  *
- * Unknown ids fall back the way Flash's lookups do: a category to category 1, a colour to
- * `NOT_APPLICABLE`, a width to `not_applicable`, a renderer to renderer 0.
+ * Unknown ids fall back as in Flash: a category to category 1, a colour to `NOT_APPLICABLE`, a width
+ * to `not_applicable`, a renderer to renderer 0.
  */
 import { VariableFxPreviewStyleDefinition, VariableFxPreviewStyles, VariableFxServerTables } from '@nitrodevco/nitro-renderer';
 
@@ -17,14 +15,14 @@ import { getVariableFxCategoryStyle } from './VariableFxCategoryDefinition';
 import { createVariableFxOption, VariableFxOption } from './VariableFxOption';
 import { styleHasColorOptions, styleHasRendererOptions, styleHasWidthOptions, VariableFxStyleDefinition } from './VariableFxStyleDefinition';
 
-/** `VariableFxEditorMetadata.categoryUsesValueRange` - the categories without one (levelling progress 2, number display 5). */
+/** The categories without a value range are levelling progress (2) and number display (5). */
 const CATEGORY_LEVELLING_PROGRESS = 2;
 const CATEGORY_NUMBER_DISPLAY = 5;
 
-/** `rendererSupportsSegments` - block (2), arrow (4) and thermometer (13) bars. */
+/** Block (2), arrow (4) and thermometer (13) bars. */
 const SEGMENT_RENDERERS = [ 2, 4, 13 ];
 
-/** `getSubRendererOptions`: a style whose default renderer is 20 (`level_with_progress`) draws its bar with renderer 2, 3 or 4. */
+/** A style whose default renderer is 20 (`level_with_progress`) draws its bar with renderer 2, 3 or 4. */
 const LEVEL_WITH_PROGRESS_RENDERER = 20;
 const LEVEL_WITH_PROGRESS_SUB_RENDERERS = [ 2, 3, 4 ];
 
@@ -69,7 +67,6 @@ const rendererByRuntimeValue = (data: VariableFxEditorTables, value: string): Va
 const optionsByRuntimeValue = (values: string[], resolve: (value: string) => VariableFxOption | null): VariableFxOption[] =>
     values.map(resolve).filter((option): option is VariableFxOption => option !== null);
 
-/** `styleFromPreviewDefinition`. */
 const styleFromPreviewDefinition = (data: VariableFxEditorTables, definition: VariableFxPreviewStyleDefinition): VariableFxStyleDefinition => ({
     id: definition.styleId,
     localizationKey: 'wiredfurni.params.variablefx.style.' + definition.category + '.' + definition.styleId,
@@ -85,7 +82,7 @@ const styleFromPreviewDefinition = (data: VariableFxEditorTables, definition: Va
     supportsIcon: definition.categoryId === CATEGORY_NUMBER_DISPLAY,
 });
 
-/** `initialize` - colours, widths and renderers first, the categories (which refer to them) last. */
+/** Colours, widths and renderers are built first; the categories refer to them. */
 const getTables = (): VariableFxEditorTables => {
     if (tables) return tables;
 
@@ -110,7 +107,7 @@ const getTables = (): VariableFxEditorTables => {
     return data;
 };
 
-/** `getCategory(id)` - category 1 for an unknown id. */
+/** Category 1 for an unknown id. */
 export const getVariableFxCategory = (categoryId: number): VariableFxCategoryDefinition => {
     const data = getTables();
 
@@ -120,30 +117,22 @@ export const getVariableFxCategory = (categoryId: number): VariableFxCategoryDef
 const categoryHasStyleMatching = (categoryId: number, matches: (style: VariableFxStyleDefinition) => boolean): boolean =>
     getVariableFxCategory(categoryId).styles.some(matches);
 
-/** `categoryUsesValueRange`. */
 export const variableFxCategoryUsesValueRange = (categoryId: number): boolean =>
     (categoryId !== CATEGORY_LEVELLING_PROGRESS) && (categoryId !== CATEGORY_NUMBER_DISPLAY);
 
-/** `rendererSupportsSegments`. */
 export const variableFxRendererSupportsSegments = (rendererId: number): boolean => SEGMENT_RENDERERS.includes(rendererId);
 
-/** `categoryUsesColorSelector`. */
 export const variableFxCategoryUsesColorSelector = (categoryId: number): boolean => categoryHasStyleMatching(categoryId, styleHasColorOptions);
 
-/** `categoryUsesWidthSelector`. */
 export const variableFxCategoryUsesWidthSelector = (categoryId: number): boolean => categoryHasStyleMatching(categoryId, styleHasWidthOptions);
 
-/** `categoryUsesRendererSelector`. */
 export const variableFxCategoryUsesRendererSelector = (categoryId: number): boolean => categoryHasStyleMatching(categoryId, styleHasRendererOptions);
 
-/** `categoryUsesSubRendererSelector`. */
 export const variableFxCategoryUsesSubRendererSelector = (categoryId: number): boolean =>
     categoryHasStyleMatching(categoryId, style => style.extra.has(SUB_RENDERER_EXTRA));
 
-/** `categoryUsesIconSelector`. */
 export const variableFxCategoryUsesIconSelector = (categoryId: number): boolean => categoryHasStyleMatching(categoryId, style => style.supportsIcon);
 
-/** `categoryUsesSegmentsSelector`. */
 export const variableFxCategoryUsesSegmentsSelector = (categoryId: number): boolean => categoryHasStyleMatching(categoryId, (style) => {
     if (style.extra.has(SUB_RENDERER_EXTRA)) return true;
 
@@ -152,10 +141,9 @@ export const variableFxCategoryUsesSegmentsSelector = (categoryId: number): bool
     return variableFxRendererSupportsSegments(style.defaultRenderer.id);
 });
 
-/** `getRenderer(id)`. */
 export const getVariableFxRenderer = (id: number): VariableFxOption => rendererOptionById(getTables(), id);
 
-/** `getSubRendererOptions(style)` - the renderers a levelling style can draw its bar with. */
+/** The renderers a levelling style can draw its bar with. */
 export const getVariableFxSubRendererOptions = (style: VariableFxStyleDefinition): VariableFxOption[] => {
     const subRenderer = style.extra.get(SUB_RENDERER_EXTRA);
 
@@ -166,10 +154,8 @@ export const getVariableFxSubRendererOptions = (style: VariableFxStyleDefinition
     return [ getVariableFxRenderer(getIntFromString(subRenderer, 0)) ];
 };
 
-/** `optionIn(options, id, fallback)`. */
 export const variableFxOptionIn = (options: readonly VariableFxOption[], id: number, fallback: VariableFxOption): VariableFxOption =>
     options.find(option => option.id === id) ?? fallback;
 
-/** `VariableFxCategoryDefinition.getStyle` on `getCategory(categoryId)`. */
 export const getVariableFxStyle = (categoryId: number, styleId: number): VariableFxStyleDefinition =>
     getVariableFxCategoryStyle(getVariableFxCategory(categoryId), styleId);

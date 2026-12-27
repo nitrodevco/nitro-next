@@ -42,35 +42,30 @@ import {
 import { MovingObjectLogic } from './MovingObjectLogic';
 
 /**
- * Ports `com.sulake.habbo.room.object.logic.AvatarLogic`: everything an avatar's model carries
- * besides its position - posture, chat, gestures, expressions, effects, the carried item, the
- * habbicon - and the timers in `updateActions` that clear each of them again.
+ * Everything an avatar's model carries besides its position (posture, chat, gestures, expressions,
+ * effects, the carried item, the habbicon) and the timers in `updateActions` that clear each of them
+ * again (`AvatarLogic`).
  *
  * Where the port differs from Flash, on purpose:
- *
- * - `AvatarLogicRoomData` is not ported. That class holds one field, the room's avatar Variable FX
- *   config table, which `AvatarLogic.variableFxLogicManager` reads back; the port's `Room` sets
- *   `variableFxLogicManager` on the logic itself, so the `roomData` accessors and the getter
- *   override have nothing left to do.
- * - Flash's private `targetIsWarping` - and the `1.5` tile distance it compares a target against -
- *   is called from nowhere in the client. It is not ported; `scripts/drift/constants.py` says so
- *   where it skips the constant.
+ * - `AvatarLogicRoomData` is not ported. It only holds the room's avatar Variable FX config table;
+ *   here `Room` sets `variableFxLogicManager` on the logic itself.
+ * - Flash's private `targetIsWarping`, and the `1.5` tile distance it compares a target against, is
+ *   called from nowhere in the client and is not ported; `scripts/drift/constants.py` says so where
+ *   it skips the constant.
  * - `RoomObjectMouseEvent.DOUBLE_CLICK` is the port's own (`REOE_DOUBLE_CLICK` in
  *   `scripts/drift/known.py`); Flash's avatar has no double click.
- * - `RoomObjectAvatarFlatControlUpdateMessage` carries the controller level as the raw string and
- *   Flash parses it here; the port parses it in `Room.updateRoomObjectUserFlatControl`, so the
- *   message carries a number and the `NaN` / 0..5 gating Flash does after its `parseInt` is done
- *   on that number.
+ * - The controller level of `RoomObjectAvatarFlatControlUpdateMessage` is parsed in
+ *   `Room.updateRoomObjectUserFlatControl`, so the message carries a number and the `NaN` / 0..5
+ *   gating is done on that number.
  *
- * The habbicon half writes what Flash writes - `figure_habbicon`,
- * `figure_habbicon_trigger_sequence`, `figure_habbicon_spin_offset` - which `AvatarVisualization`
- * draws as a `HabbiconBubble`. Whether a habbicon is the spinning duck is the client's name table,
+ * `figure_habbicon` and its trigger sequence and spin offset are drawn by `AvatarVisualization` as a
+ * `HabbiconBubble`. Whether a habbicon is the spinning duck comes from the client's name table,
  * which plugs in at `habbiconNameResolver` below.
  */
 export class AvatarLogic extends MovingObjectLogic {
     private static EFFECT_TYPE_SPLASH: number = 28;
     private static EFFECT_TYPE_SWIM: number = 29;
-    /** Flash's names for 184 and 185 are obfuscated: the dark water splash and swim. */
+    /** The dark water splash and swim. */
     private static EFFECT_TYPE_SPLASH_DARK: number = 184;
     private static EFFECT_TYPE_SWIM_DARK: number = 185;
     private static EFFECT_SPLASH_LENGTH: number = 500;
@@ -87,9 +82,8 @@ export class AvatarLogic extends MovingObjectLogic {
     private static HABBICON_SPIN_STEP_DEGREES: number = -45;
 
     /**
-     * `HabbiconAssetManager.getHabbiconNameKey(id)`: a habbicon's name, which says whether it is the
-     * one habbicon that spins. The client sets it once with its habbicon definitions, the way
-     * Flash's manager is a singleton; until then no habbicon spins.
+     * A habbicon's name by id, which says whether it is the one habbicon that spins. The client sets
+     * it once with its habbicon definitions; until then no habbicon spins.
      */
     public static habbiconNameResolver: ((habbiconId: number) => string | undefined) | undefined = undefined;
 
@@ -359,7 +353,6 @@ export class AvatarLogic extends MovingObjectLogic {
     }
 
     public override mouseEvent(event: IRoomSpriteMouseEvent, _geometry: IRoomGeometry | undefined): void {
-        // Flash tests `object == null || param1 == null`; the geometry is not used.
         if (!event || !this.object) return;
 
         let eventType: string | undefined = undefined;
@@ -424,7 +417,6 @@ export class AvatarLogic extends MovingObjectLogic {
         );
     }
 
-    /** Flash `updateActions`. */
     private updateModel(time: number, model: IRoomObjectModel): void {
         if (this._talkingEndTimestamp > 0) {
             if (time > this._talkingEndTimestamp) {

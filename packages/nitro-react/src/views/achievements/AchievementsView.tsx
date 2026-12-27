@@ -1,11 +1,4 @@
-/**
- * The achievement browser: AS3 `AchievementController` over the `habbo-quest-engine-com/Achievements`
- * window template. `prepareWindow` opens it centred at `y = 20`; each `refresh*` is a set of bindings
- * - the category grid's `AchievementCategory` tiles and the list's `Achievement` slots added to their
- * containers, the two `ProgressBar`s to theirs - and `refresh`'s geometry is the `arrange`: the
- * containers sized to what was added, stacked by `moveAllChildrenToColumn(content, 0, 4)`, and the
- * frame `getLowestPoint(content) + 45` high.
- */
+/** The achievement browser (`AchievementController`). */
 import { useState } from 'react';
 
 import { pickAchievement, pickAchievementCategory } from '#base/commands';
@@ -34,7 +27,6 @@ import { QuestProgressBar } from '#base/views/shared/QuestProgressBar';
 import { AchievementCategoryEntry, CATEGORY_HEIGHT, CATEGORY_WIDTH } from './AchievementCategoryEntry';
 import { ACHIEVEMENT_HEIGHT, ACHIEVEMENT_WIDTH, AchievementEntry } from './AchievementEntry';
 
-// `AchievementController` constants.
 const CATEGORIES_COLUMN_COUNT = 3;
 const CATEGORY_SPACING_X = 8;
 const CATEGORY_SPACING_Y = 5;
@@ -48,16 +40,16 @@ const IN_LEVEL_PROGRESS_BAR_WIDTH = 180;
 const TOTAL_PROGRESS_BAR_WIDTH = 246;
 const IN_LEVEL_PROGRESS_BAR_LOC = { x: 115, y: 93 };
 const TOTAL_PROGRESS_BAR_LOC = { x: 72, y: 1 };
-/** `refresh`: the frame is this much taller than its content's lowest point. */
+/** The frame is this much taller than its content's lowest point. */
 const WINDOW_BOTTOM_SPACING = 45;
-/** `moveAllChildrenToColumn(_window.content, 0, 4)`. */
+/** The gap between the content's stacked containers. */
 const CONTENT_SPACING = 4;
-/** The `Achievements` layout's width, which `_window.center()` centres. */
+/** The `Achievements` layout's width, for centring the window. */
 const WINDOW_WIDTH = 389;
-/** `refreshMouseOver(-999)`: no tile hovered. */
+/** No tile hovered. */
 const NO_HOVER = -999;
 
-/** `AchievementController.moveAllChildrenToColumn`: each visible child with a height under the last, `spacing` apart. */
+/** Each visible child with a height goes under the last, `spacing` apart. */
 const moveAllChildrenToColumn = (window: LayoutWindow, y: number, spacing: number) => {
     for (const child of window.children) {
         if (!child.visible || child.height <= 0) continue;
@@ -68,8 +60,8 @@ const moveAllChildrenToColumn = (window: LayoutWindow, y: number, spacing: numbe
 };
 
 /**
- * `refreshCategoryList`: a tile per category the list shows, at its index in the whole list (a hidden
- * category leaves its place empty), then empty tiles until a fourth row would start.
+ * A tile per category the list shows, at its index in the whole list (a hidden category leaves its
+ * place empty), then empty tiles until a fourth row would start.
  */
 const categoryTiles = (categories: AchievementCategory[]) => {
     const tiles: { index: number; category?: AchievementCategory }[] = [];
@@ -102,20 +94,19 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
     const { send } = useWebSocketContext();
     const viewport = useViewportSize();
     const [ hover, setHover ] = useState(NO_HOVER);
-    // `prepareWindow`: `_window.center(); _window.y = 20`, once.
+    // Opens centred at `y = 20`.
     const frame = useTemplateFrame({ id: 'achievements', defaultPosition: { x: Math.round((viewport.width - WINDOW_WIDTH) / 2), y: 20 }, onClose });
     const badgeUrl = useBadgeImageUrl();
 
-    // `onAchievements` opens the window once the list is in.
+    // The window opens once the list is in.
     if (!categories) return null;
 
     const category = categories.find(entry => entry.code === categoryCode);
 
-    // `refreshCategoryList`, and `getLowestPoint(categories_cont)`.
     const tiles = category ? [] : categoryTiles(categories);
     const categoriesHeight = tiles.reduce((lowest, tile) => Math.max(lowest, categoryTilePosition(tile.index).y + CATEGORY_HEIGHT), 0);
 
-    // `refreshAchievementList`: the achievements the category shows, then empty slots to fill two rows.
+    // The achievements the category shows, then empty slots to fill two rows.
     const scrolling = !!category && category.achievements.length > ACHIEVEMENT_ROWS_MAX * ACHIEVEMENT_COLUMNS;
     const columns = scrolling ? ACHIEVEMENT_COLUMNS - 1 : ACHIEVEMENT_COLUMNS;
     const shownAchievements = category ? category.achievements.filter(entry => achievementVisibleInCategory(category.code, entry, roomCodes)) : [];
@@ -129,7 +120,6 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
     const total = totalProgress(categories);
     const levels = selected && achievementProgress(selected);
     const achievedCode = selected && achievedBadgeCode(selected);
-    // `HabboQuestEngine.refreshReward(!finalLevel, ...)`.
     const rewardShown = !!selected && !selected.finalLevel && selected.levelRewardPointType >= 0 && selected.levelRewardPoints >= 1;
 
     const arrange = ({ find }: TemplateWindows) => {
@@ -140,7 +130,7 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
 
         find('categories_cont')?.setHeight(categoriesHeight);
 
-        // `refreshAchievementList`: the list as tall as its slots (to its limit), the scroll area and bar with it.
+        // The list is as tall as its slots (to its limit), and the scroll area and bar follow it.
         const list = find('achievements_list');
 
         find('achievements_cont')?.setHeight(achievementsHeight);
@@ -167,7 +157,6 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
             bindings={{
                 back_button: { onPointerTap: back },
 
-                // `refreshCategoryList`.
                 categories_cont: {
                     visible: !category,
                     children: tiles.map(({ index, category: entry }) => (
@@ -183,7 +172,6 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
                     )),
                 },
 
-                // `refreshCategoryListFooter`.
                 categories_footer_cont: {
                     visible: !category,
                     children: !category && (
@@ -200,17 +188,14 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
                 },
                 achievement_score_txt: { caption: t('achievements.categories.score', undefined, { score: String(score) }) },
 
-                // `refreshAchievementsHeader`.
                 achievements_header_cont: { visible: !!category },
                 category_name_txt: { caption: category && t(`quests.${category.code}.name`, `quests.${category.code}.name`) },
                 category_progress_txt: category
                     ? { caption: t('achievements.details.categoryprogress', undefined, { progress: String(categoryProgress(category).progress), limit: String(categoryProgress(category).max) }) }
                     : {},
-                // `HabboQuestEngine.setupAchievementCategoryImage(window, category, false)`.
                 'achievements_header_cont/category_pic_bitmap': { asset: category && `\${image.library.questing.url}achicon_${category.code}.png` },
 
-                // `refreshAchievementList`: the slots added to `achievements_cont`, which the list's
-                // own `achievements_scrollbar` scrolls once there are more than four rows.
+                // `achievements_scrollbar` scrolls the slots once there are more than four rows.
                 achievements_list: { visible: !!category },
                 achievements_cont: {
                     children: Array.from({ length: slotCount }, (_, index) => {
@@ -231,7 +216,6 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
                 },
                 achievements_scrollbar: { visible: scrolling },
 
-                // `refreshAchievementDetails`.
                 achievement_cont: {
                     visible: !!selected,
                     children: selected && levels && (
@@ -257,7 +241,7 @@ export const AchievementsView = ({ onClose }: { onClose: () => void }) => {
                     : {},
                 reward_caption_txt: { visible: rewardShown },
                 reward_amount_txt: { visible: rewardShown, caption: selected ? String(selected.levelRewardPoints) : undefined },
-                // `HabboQuestEngine.setupRewardImage`: the big icon of the reward's currency.
+                // The big icon of the reward's currency.
                 currency_icon: { visible: rewardShown, style: selected ? String(getCurrencyIconStyle(selected.levelRewardPointType, config, true)) : undefined },
             }}
         />

@@ -1,7 +1,3 @@
-/**
- * `conditions/FurnisHaveAvatars.buildInputs` - the `requireall` section: any picked furni
- * (`requireall.2`, 0) or all of them (`requireall.3`, 1).
- */
 import { FurnisHaveAvatarsConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

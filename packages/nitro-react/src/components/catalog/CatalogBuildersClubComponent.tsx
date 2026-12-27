@@ -10,21 +10,16 @@ import { useCatalogPageRequest, useCatalogPurchaseFlow, useRegisterHandlers, use
 import { CatalogView } from '#base/views/catalog/CatalogView';
 
 /**
- * The Builders Club catalogue's mount - Flash's `BUILDERS_CLUB` `CatalogWindowState`, inside the
- * provider of its own store (`CatalogWrapper`). It registers the catalogue's own packets
- * (`registerCatalogHandlers`, which keep to this store's catalogue type), the Builders Club
- * membership and furni count, and the room-changed bridge; the listeners of the normal
- * catalogue's pages (club, pets, guilds, media, room ads, bundles, limited editions) stay with that
- * window, as none of its layouts is a Builders Club page. Until its index is in, it asks for it
- * (`refreshCatalogIndex("BUILDERS_CLUB")`) and, the first time, for the furni count (`init`'s
- * `BuildersClubQueryFurniCount`): when the window opens (`toggleCatalog`), and when anything in the
- * room is selected while `builders.club.enabled` is on (`onObjectSelected`), so the infostand
- * knows the membership before the catalogue was ever opened. Then it shows the window -
- * `catalog_ubuntu`, which `CatalogView` draws for this catalogue type.
+ * The Builders Club catalogue's mount, inside the provider of its own store (`CatalogWrapper`). It
+ * registers the catalogue's own packets, the Builders Club membership and furni count, and the
+ * room-changed bridge; the listeners of the normal catalogue's pages stay with that window, as no
+ * Builders Club layout is one of them.
  *
- * Build 136 (`toggleCatalog`'s `"manual"`): once that first count is asked for, every later opening
- * of the window asks again - but not its reopening after a placement (`reopenedByPlacement`), and
- * not a toggle that hides it, as build 135 did on any toggle.
+ * Until its index is in, it asks for it when the window opens, and when anything in the room is
+ * selected while `builders.club.enabled` is on, so the infostand knows the membership before the
+ * catalogue was ever opened. The first such time also asks for the furni count; once that is asked
+ * for, every later opening of the window asks for it again, but not a reopening after a placement
+ * and not a toggle that hides it.
  */
 export const CatalogBuildersClubComponent = () => {
     const isVisible = useIsWindowVisible('builders_catalog');

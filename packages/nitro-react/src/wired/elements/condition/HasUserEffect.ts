@@ -1,6 +1,6 @@
 /**
- * Build 140's `UnknownDefaultConditionType_e4c7cb` - the user wears the picked effect, or the one of a
- * picked effect furniture; inverted, does not. Params as `userEffects.ts` has them.
+ * The user wears the picked effect, or the one of a picked effect furniture; inverted, does not.
+ * Params as `userEffects.ts` has them.
  */
 import { USER_EFFECT_ELEMENT, type UserEffectForm } from '../../common/userEffects';
 import type { WiredElementDefinition } from '../../WiredElement';

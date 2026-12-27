@@ -1,7 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** Flash `GetMarketplaceItemStatsComposer`: the stats category (1 floor, 2 wall, 3 limited), the furni type and, for a poster, its poster id - sent only when there is one. */
+/**
+ * The stats category (1 floor, 2 wall, 3 limited), the furni type and, for a poster, its poster id,
+ * which is sent only when there is one.
+ */
 export type GetMarketplaceItemStatsComposerType = {
     category: number;
     furniTypeId: number;

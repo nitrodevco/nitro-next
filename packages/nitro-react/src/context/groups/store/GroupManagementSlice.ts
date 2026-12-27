@@ -4,38 +4,34 @@ import { StateCreator } from 'zustand';
 
 import { BadgeLayerOptions, badgeLayersFromSettings, badgePrimaryColorIndex, badgeSecondaryColorIndex } from './badgeLayerOptions';
 
-/** `GuildManagementWindowCtrl.VIEW_*` - the wizard's steps, and the edit window's tabs. */
+/** The wizard's steps, and the edit window's tabs. */
 export const GROUP_MANAGEMENT_VIEW_IDENTITY = 1;
 export const GROUP_MANAGEMENT_VIEW_BADGE = 2;
 export const GROUP_MANAGEMENT_VIEW_COLORS = 3;
 export const GROUP_MANAGEMENT_VIEW_CONFIRM = 4;
 export const GROUP_MANAGEMENT_VIEW_SETTINGS = 5;
 
-/** `GuildManagementWindowCtrl.MAX_NAME_LENGTH` / `MAX_DESCRIPTION_LENGTH`. */
 export const GROUP_MAX_NAME_LENGTH = 30;
 export const GROUP_MAX_DESCRIPTION_LENGTH = 255;
 
-/** `GuildSettingsData.RIGHTS_MEMBERS`, and the level Flash falls back to when no box is ticked. */
+/** The rights level for members, which is also the fallback when no box is ticked. */
 export const GUILD_RIGHTS_MEMBERS = 0;
 export const GUILD_RIGHTS_ADMINS = 1;
 
 /**
- * The management window's session - `GuildManagementWindowCtrl`'s data object together with the
- * form it edits. Flash keeps the form in the windows themselves and reads it back on every step
- * change; here the form is the state and the views are its inputs, which is the same thing said
- * once.
+ * The management window's session: the group's data and the form it edits. Flash reads the form back
+ * from its windows on every step change; here the form is the state.
  *
- * `exists` is `GuildCreationData.exists` / `GuildEditData.exists`: false is the four-step creation
- * wizard, true the four-tab editor of a group that is already there.
+ * `exists` false is the four-step creation wizard, true the four-tab editor of an existing group.
  */
 export interface GroupManagementSession {
     exists: boolean;
     isOwner: boolean;
     groupId: number;
     ownedRooms: IRoomEntryData[];
-    /** Creation only - `GuildCreationData.costInCredits`, named in the buy panel. */
+    /** Creation only: named in the buy panel. */
     costInCredits: number;
-    /** Editing only - the badge the group wears, and how many members it has. */
+    /** Editing only: the badge the group wears, and how many members it has. */
     badgeCode: string;
     membershipCount: number;
     /** The badge the server sent, which the badge step's reset link goes back to. */
@@ -52,51 +48,40 @@ export interface GroupManagementSession {
     guildType: number;
     rightsLevel: number;
     /**
-     * The base room the user has already been warned carries room controllers - `validateView`
-     * keeps it so warning about the same room twice does not stop them leaving step one.
+     * The base room the user has already been warned carries room controllers, so warning about it
+     * again does not stop them leaving step one.
      */
     warnedControllersRoomId: number;
-    /** Whether the colour step has been seeded from the badge yet - Flash's `ColorGridCtrl.isInitialized`. */
+    /** Whether the colour step has been seeded from the badge yet. */
     colorsSeeded: boolean;
 }
 
 type State = {
     session: GroupManagementSession | undefined;
-    /** The step or tab being shown - one of the `GROUP_MANAGEMENT_VIEW_*` values. */
+    /** The step or tab being shown, one of the `GROUP_MANAGEMENT_VIEW_*` values. */
     step: number;
-    /**
-     * The badge layer whose symbol is being picked, which replaces the layer list while it is set
-     * (`BadgeEditorCtrl.onShowSelectPart` swaps `part_edit` for `part_select`).
-     */
+    /** The badge layer whose symbol is being picked; the picker replaces the layer list while it is set. */
     pickingLayerIndex: number | undefined;
-    /** `HabboGroupsManager.guildEditorData` - the badge parts and palettes, asked for once a session. */
+    /** Asked for once a session. */
     editorData: IGuildEditorData | undefined;
-    /** The group just created, which the welcome window names; 0 when that window is closed. */
+    /** 0 when the welcome window is closed. */
     createdGroupId: number;
-    /**
-     * Which club-required window to show: Flash's `HcRequiredWindowCtrl.show`, whose flag picks
-     * between the join and the manage wording.
-     */
+    /** Picks between the join and the manage wording of the club-required window. */
     hcRequiredFor: 'join' | 'manage' | undefined;
 };
 
 type Actions = {
-    /** `onGuildCreationInfo`. */
     openGroupCreation: (data: IGuildCreationData) => void;
-    /** `onGuildEditInfo`. */
     openGroupEdit: (data: IGuildEditData) => void;
-    /** `GuildManagementWindowCtrl.close`. */
     closeGroupManagement: () => void;
     setGroupManagementStep: (step: number) => void;
     setGroupManagementName: (name: string) => void;
     setGroupManagementDescription: (description: string) => void;
     setGroupManagementBaseRoom: (baseRoomId: number) => void;
-    /** `onFlatCreated`: a room made from the wizard's link goes to the top of the list and is selected. */
+    /** A room made from the wizard's link goes to the top of the list and is selected. */
     addGroupManagementRoom: (roomId: number, roomName: string) => void;
     setGroupBadgeLayer: (layerIndex: number, layer: BadgeLayerOptions) => void;
-    /** `onBadgeReset`. */
     resetGroupBadge: () => void;
-    /** `onColorReset`. */
     resetGroupColors: () => void;
     setGroupPrimaryColor: (primaryColorId: number) => void;
     setGroupSecondaryColor: (secondaryColorId: number) => void;
@@ -104,19 +89,15 @@ type Actions = {
     setGroupRightsLevel: (rightsLevel: number) => void;
     setGroupWarnedControllersRoom: (roomId: number) => void;
     /**
-     * `refresh`'s colour step: a new group's guild colours start as the badge's own, matched into
-     * the guild palettes. Does nothing once the step has been seeded, or while editing.
+     * A new group's guild colours start as the badge's own, matched into the guild palettes. Does
+     * nothing once seeded, or while editing.
      */
     seedGroupColorsFromBadge: () => void;
-    /** `BadgeEditorCtrl.onShowSelectPart`. */
     openBadgePartPicker: (layerIndex: number) => void;
-    /** `onPartSelected`, and `onViewChange` when the step is left with the picker open. */
+    /** Also when the step is left with the picker open. */
     closeBadgePartPicker: () => void;
-    /** `onGuildEditorData`. */
     setGuildEditorData: (editorData: IGuildEditorData) => void;
-    /** `GroupCreatedWindowCtrl.show` / `close`. */
     setCreatedGroupId: (createdGroupId: number) => void;
-    /** `HcRequiredWindowCtrl.show` / `close`. */
     setHcRequiredFor: (hcRequiredFor: 'join' | 'manage' | undefined) => void;
 };
 
@@ -131,11 +112,11 @@ export const GroupManagementSliceInitialState: State = {
 
 export type GroupManagementSlice = State & Actions;
 
-/** `GuildManagementWindowCtrl.limitStep` - the wizard runs from identity to confirm, settings being a tab only. */
+/** The wizard runs from identity to confirm; settings is a tab only. */
 export const limitGroupManagementStep = (step: number): number =>
     Math.max(GROUP_MANAGEMENT_VIEW_IDENTITY, Math.min(step, GROUP_MANAGEMENT_VIEW_CONFIRM));
 
-/** `GuildEditorData.findClosestColor`: the palette entry nearest a badge colour in CIE Lab space. */
+/** The palette entry nearest a badge colour in CIE Lab space. */
 const findClosestColorId = (color: IGuildColorData, palette: IGuildColorData[]): number => {
     const target = ColorConverter.rgb2CieLab(color.color);
 
@@ -155,7 +136,6 @@ const findClosestColorId = (color: IGuildColorData, palette: IGuildColorData[]):
     return palette[best]?.id ?? 0;
 };
 
-/** `GuildEditorData.findMatchingPrimaryColorId` / `findMatchingSecondaryColorId`. */
 const matchGuildColorId = (badgeColorIndex: number, editorData: IGuildEditorData, palette: IGuildColorData[]): number => {
     if ((badgeColorIndex < 0) || !editorData.badgeColors.length || (badgeColorIndex >= editorData.badgeColors.length) || !palette.length) return 0;
 

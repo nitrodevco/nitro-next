@@ -1,13 +1,9 @@
 /**
- * `HabboFreeFlowChat.createChatMessagePreviewBitmap` (WIN63-202610121624), drawn where
- * `MessageEditorPreviewPreset.setBitmap` puts it: a `PooledChatBubble` of the chat style for a
- * chat item that follows no avatar, centred in the preview area and scaled down (never up) to fit
- * its width, the area growing for a taller bubble.
+ * The message editor's chat preview: a bubble of the chat style, centred in the preview area and
+ * scaled down (never up) to fit its width; the area grows for a taller bubble.
  *
- * The item is made for user id -1, and `ChatItem` hides the name of any item whose user id is
- * below 0, so the preview never shows a name, whatever the box passes as its preview username.
- * Built from the same pieces as the room's bubbles (`buildChatBubbleMarkup`, `useChatBubbleText`,
- * `computeChatBubbleLayout`), with no face (the style's own icon only) and a white bubble.
+ * It never shows a name, as Flash hides the name of any item whose user id is below 0 and the
+ * preview's is -1. The bubble is white, with no face, only the style's own icon.
  */
 import { Box } from '#base/theme';
 
@@ -25,7 +21,7 @@ export const WiredChatMessagePreview = ({ preview, areaWidth }: { preview: Wired
     const width = Math.max(1, Math.trunc(bubble.bubbleWidth * fit.scale));
     const height = Math.max(1, Math.trunc(bubble.bubbleHeight * fit.scale));
 
-    // `positionBitmap`: centred, whole pixels.
+    // Centred on whole pixels.
     const x = Math.trunc((areaWidth - width) / 2);
     const y = Math.trunc((fit.areaHeight - height) / 2);
 

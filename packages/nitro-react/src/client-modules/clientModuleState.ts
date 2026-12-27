@@ -1,8 +1,7 @@
 /**
- * Not Flash's: the read-only client state a module reads (`api.state`) - the own user, their club and
- * purse, and the room they are in - kept as one frozen snapshot over the user, room and navigator
- * stores. A part keeps its identity until a field in it changes, so a module's component that selects
- * one draws again only then, and a module never depends on how the client's own stores are laid out.
+ * Not in Flash. The client state a module reads (`api.state`), kept as one frozen snapshot. A part
+ * keeps its identity until a field in it changes, so a component that selects one draws again only
+ * then, and modules never depend on the client's own store layout.
  */
 import { createStore, useStore } from 'zustand';
 
@@ -52,7 +51,7 @@ const read = (previous: ClientModuleState | undefined): ClientModuleState => {
     return Object.freeze(next);
 };
 
-/** The snapshot, rebuilt as the stores under it change, from the first module that reads it on. */
+/** Built from the first module that reads it, then rebuilt as the stores under it change. */
 const stateStore = createStore<ClientModuleState>(() => read(undefined));
 let started = false;
 

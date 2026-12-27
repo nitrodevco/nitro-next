@@ -1,12 +1,9 @@
 /**
- * `MovingBackgroundObjects` in `moving_objects_container`: the reception's moving bitmaps
- * (`movingBackgroundObjects`), over the horizon and under the widgets, the hotel top and the left
- * backdrop - each one above the ones before it.
+ * The reception's moving bitmaps (`MovingBackgroundObjects`), over the horizon and under the hotel
+ * top, the left backdrop and the widgets.
  *
- * `WidgetContainerLayout.onTimingCode` makes them once the background schedule's code is known,
- * and once only: a later code does not remake them. They are the layout's, which outlives a room
- * visit, so they are kept here past the reception closing, frozen where they were - `update` only
- * runs while the reception is shown.
+ * The first schedule code makes them, once. They outlive the reception closing, frozen where they
+ * were.
  */
 import { GetTicker } from '@nitrodevco/nitro-renderer';
 import { Container as PixiContainer, Sprite, Texture, Ticker } from 'pixi.js';
@@ -17,7 +14,6 @@ import { Box, loadTexture, useLatest } from '#base/theme';
 
 import { createMovingBackgroundObjects, MovingBackgroundObject, updateMovingBackgroundObjects } from './movingBackgroundObjects';
 
-/** The layout's objects, made once. */
 let movingObjects: MovingBackgroundObject[] | undefined;
 
 export interface HotelViewMovingObjectsProps {
@@ -40,7 +36,7 @@ export const HotelViewMovingObjects = ({ width, height }: HotelViewMovingObjects
 
         if (!objects.length) return;
 
-        // Each image once: `null` while it loads, or when it could not be.
+        // `null` while an image loads, or when it could not be.
         const textures = new Map<string, Texture | null>();
         const textureOf = (url: string): Texture | undefined => {
             const texture = textures.get(url);

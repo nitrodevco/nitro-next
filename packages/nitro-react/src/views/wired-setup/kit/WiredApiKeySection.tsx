@@ -1,16 +1,10 @@
 /**
- * `uibuilder/presets/sections/applications/ApiKeySection` - one key of the variables web api
- * addon (`VariablesWebApiAddon`), titled `web_api.read.title` or `web_api.write.title`: a row of
- * three buttons - generate (regenerate once there is a key), clear, copy - above the key in a
- * read-only, word-wrapping 30px text area. Clear and copy are disabled while there is no key.
+ * One key of the variables web API add-on (`ApiKeySection`): generate, clear and copy over a
+ * read-only text.
  *
- * Controlled: `value` is the key in the form and `onChange` receives every change the section
- * makes itself (clear) - Flash's `param6` listener, which the addon uses to disable its bulk
- * delete permission without a write key. A new key comes from the server (the addon's
- * `WiredWebApiKeyResultEvent`), so `onGenerate` only sends the request.
- *
- * Copy puts the key on the clipboard (Flash's `Clipboard.generalClipboard`, here the browser's)
- * and shows the `notification.wired.copied_api_key` bubble.
+ * `onChange` receives the changes the section makes itself (clear), which the add-on uses to disable
+ * its bulk delete permission without a write key. A new key comes from the server, so `onGenerate`
+ * only sends the request.
  */
 import { useNotificationActions } from '#base/context/notifications';
 
@@ -20,15 +14,13 @@ import { WiredSection } from './WiredSection';
 import { WiredSimpleList } from './WiredSimpleList';
 import { WiredTextArea } from './WiredTextArea';
 
-/** `TextAreaParam(30, -1, -1, -1, -1, "", null, null, false, true)`. */
 const KEY_AREA_HEIGHT = 30;
 
 export interface WiredApiKeySectionProps {
-    /** `param4` - the write key's section (`true`) or the read key's. */
+    /** The write key's section (`true`) or the read key's. */
     write: boolean;
     value: string;
     onChange: (key: string) => void;
-    /** `param5` - the generate / regenerate button. */
     onGenerate: () => void;
 }
 

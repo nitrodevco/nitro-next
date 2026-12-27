@@ -23,7 +23,6 @@ import { chooseFurnitureDownloadConcurrency, readDeviceHints } from './furniture
 import { GetRoomEngine } from './GetRoomEngine';
 import { PetColorResult } from './PetColorResult';
 
-/** Port of Flash `RoomContentLoader`. */
 export class RoomContentLoader implements IRoomContentLoader {
     public static ROOM_CONTENT: string = 'room' as const;
     public static TILE_CURSOR: string = 'tile_cursor' as const;
@@ -41,15 +40,8 @@ export class RoomContentLoader implements IRoomContentLoader {
         RoomContentLoader.PLACE_HOLDER_PET,
     ];
 
-    /** Flash `purge`: how long a collection nothing references is kept before it is released. */
+    /** How long a collection nothing references is kept before it is released. */
     public static PURGE_IDLE_MS: number = 20000;
-    /**
-     * How many furniture downloads run at once is `maxConcurrentDownloads`; the rest wait their
-     * turn. A large room asks for hundreds of types together, and decoding them all at once - each
-     * sheet's bitmap and GPU upload at the same moment - is what runs a phone's tab out of memory.
-     * A slot is held until the sheet is decoded and built, so the number is also how many sheets
-     * are in memory at once.
-     */
     /**
      * Furniture that changes how the room itself looks - the dimmers and the background toners -
      * skips the queue: its logic, and so the room's colour, only applies once its asset is in.
@@ -66,7 +58,7 @@ export class RoomContentLoader implements IRoomContentLoader {
     private _maxConcurrentDownloads: number | undefined = undefined;
     /** The types a `downloadAssetAsync` caller waits on: never dropped from the queue. */
     private _awaitedTypes: Set<string> = new Set();
-    /** The types this loader downloaded - the collections `purge` may release (Flash's own collection map). */
+    /** The types this loader downloaded: the collections `purge` may release. */
     private _downloadedTypes: Set<string> = new Set();
 
     private _activeObjects: { [index: string]: number } = {};
@@ -79,7 +71,7 @@ export class RoomContentLoader implements IRoomContentLoader {
     private _furniRevisions: Map<string, number> = new Map();
     private _pets: { [index: string]: number } = {};
     private _petColors: Map<number, Map<number, IPetColorResult>> = new Map();
-    /** Flash's `_petLayers`: per pet type, per visualization size, each tagged layer's id. */
+    /** Per pet type, per visualization size, each tagged layer's id. */
     private _petLayers: Map<number, Map<number, Map<string, number>>> = new Map();
     private _objectAliases: Map<string, string> = new Map();
     private _objectOriginalNames: Map<string, string> = new Map();
@@ -153,8 +145,8 @@ export class RoomContentLoader implements IRoomContentLoader {
     public getFurnitureWallNameForTypeId(typeId: number, extra?: string): string {
         let type = this._wallItemTypes.get(typeId);
 
-        // `RoomContentLoader.getWallItemType`: the poster id is appended as it is - `poster5`, the asset each
-        // poster is. `poster 5` is its productdata code, a different thing.
+        // The poster id is appended as it is: `poster5` is the asset each poster is. `poster 5` is
+        // its productdata code, a different thing.
         if (type === 'poster' && extra) type = `${type}${extra}`;
 
         return this.removeColorIndex(type ?? '');
@@ -165,9 +157,9 @@ export class RoomContentLoader implements IRoomContentLoader {
     }
 
     /**
-     * What Flash's `FurniIconImageManager` read from the furni data to name and fetch an icon: the
-     * class name, and the colour index when the furni has an indexed colour (`undefined` when it
-     * has not). `undefined` for a type id the furni data does not know.
+     * What names and fetches a furni's icon: the class name, and the colour index when the furni has
+     * an indexed colour (`undefined` when it has not). `undefined` for a type id the furni data does
+     * not know.
      */
     public getFurnitureIconData(wallItem: boolean, typeId: number): { className: string; colorIndex: number | undefined } | undefined {
         const type = wallItem ? this._wallItemTypes.get(typeId) : this._activeObjectTypes.get(typeId);
@@ -222,12 +214,12 @@ export class RoomContentLoader implements IRoomContentLoader {
         return results;
     }
 
-    /** Flash `RoomContentLoader.getPetLayerIdForTag`: the id of the layer tagged `tagName` in the pet's visualization of `size`, -1 for none. */
+    /** The id of the layer tagged `tagName` in the pet's visualization of `size`, -1 for none. */
     public getPetLayerIdForTag(petIndex: number, tagName: string, size: number = 64): number {
         return this._petLayers.get(petIndex)?.get(size)?.get(tagName) ?? -1;
     }
 
-    /** Flash `RoomContentLoader.getPetDefaultPalette`: the master palette whose layer tags include `tagName`. */
+    /** The master palette whose layer tags include `tagName`. */
     public getPetDefaultPalette(petIndex: number, tagName: string): IPetColorResult | undefined {
         const colorResults = this._petColors.get(petIndex);
 
@@ -434,6 +426,11 @@ export class RoomContentLoader implements IRoomContentLoader {
      * How many furniture downloads run at once: the hotel's `furniture.download.concurrency` if it
      * sets one, else 32 on a desktop and 4 where memory is short (`furnitureDownloadConcurrency`).
      * Chosen once, when the first download is queued, since a device does not change under a page.
+     *
+     * A large room asks for hundreds of types together, and decoding them all at once (each sheet's
+     * bitmap and GPU upload at the same moment) is what runs a phone's tab out of memory. A slot is
+     * held until the sheet is decoded and built, so the number is also how many sheets are in memory
+     * at once.
      */
     public get maxConcurrentDownloads(): number {
         if (this._maxConcurrentDownloads === undefined) {
@@ -551,11 +548,10 @@ export class RoomContentLoader implements IRoomContentLoader {
     }
 
     /**
-     * Flash `RoomContentLoader.purge`: every collection this loader downloaded that nothing has
-     * referenced for `PURGE_IDLE_MS` - no room object draws with it, and none has let go of it
-     * recently - is removed with its textures, and the next object of the type downloads it again
-     * (`downloadAsset` finds no collection). Flash spares the placeholders; the port spares every
-     * mandatory library it loads at `init`, which it never asks for again.
+     * Removes, with its textures, every collection this loader downloaded that nothing has
+     * referenced for `PURGE_IDLE_MS`; the next object of the type downloads it again
+     * (`downloadAsset` finds no collection). The mandatory libraries loaded at `init` are spared:
+     * they are never asked for again.
      */
     public purge(): void {
         const now = GetTickerTime();

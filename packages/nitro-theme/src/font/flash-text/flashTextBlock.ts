@@ -1,8 +1,6 @@
 /**
- * A multi-line text block on top of `FlashTextRenderer`: greedy word wrap on the exact advance
- * widths, one rendered run per same-format stretch of a line, stacked at the font's own line
- * height into one premultiplied RGBA bitmap - with the 2px gutter a Flash `TextField` has on
- * every side.
+ * A multi-line text block on `FlashTextRenderer`: greedy word wrap on the exact advance widths,
+ * rendered into one premultiplied RGBA bitmap with a Flash `TextField`'s 2px gutter.
  */
 import { roundTiesEven } from './air32/mathColor';
 import { NativeRenderResult } from './air32/types';
@@ -20,7 +18,6 @@ const nextLineBreak = (text: string, from: number): number => {
     return Math.min(lineFeed, carriageReturn);
 };
 
-/** A stretch of text in one format; a block of rich text is several of them. */
 export interface FlashTextRun {
     text: string;
     format: FlashTextFormat;
@@ -47,8 +44,8 @@ export interface FlashTextLayoutOptions {
     /** Breaks a word wider than `wrapWidth` between characters instead of letting it overflow. */
     breakWords?: boolean;
     /**
-     * `TextFormat.tabStops`: a tab advances to the first of these x positions (px from the line's
-     * left edge) past the text before it. A tab with no stop left takes no width.
+     * `TextFormat.tabStops`, in px from the line's left edge. A tab advances to the first one past
+     * the text before it; with none left it takes no width.
      */
     tabStops?: readonly number[];
 }
@@ -74,23 +71,22 @@ export interface FlashTextBlock {
     baseline: number;
     textWidth: number;
     /**
-     * `TextField.textHeight`: the lines at their exact heights with the leading between them, no gutters
-     * (`flashTextHeight`) - a fraction of a pixel off `lineHeight` times the lines, which whole-pixel lines make.
+     * `TextField.textHeight` (see `flashTextHeight`), a fraction of a pixel off `lineHeight` times
+     * the line count.
      */
     textHeight: number;
     gutter: number;
-    /** The laid-out lines, and how far each one is shifted right inside the gutters by `align` - what a hit test reads. */
+    /** The laid-out lines and their `align` shifts inside the gutters, for hit tests. */
     lineLayout: FlashTextLine[];
     lineOffsets: number[];
     /**
-     * Where each line starts below the top gutter, when the lines are not all `lineHeight` apart: a line
-     * whose runs have other metrics than the first run's (`<font size>`, a style sheet's `<h1>`) is as tall
-     * as its own runs make it. Absent when every line is `lineHeight` tall.
+     * Where each line starts below the top gutter, when a line has other metrics than the first
+     * run's (`<font size>`, a style sheet's `<h1>`). Absent when every line is `lineHeight` tall.
      */
     lineTops?: number[];
     /**
-     * `TextField.height` with `autoSize` on: the lines' exact heights and the gutters, a fraction of a pixel
-     * more than `height` or less. `TextController` floors it into the window - see `flashTextFieldHeight`.
+     * `TextField.height` with `autoSize` on, a fraction of a pixel above or below `height`. See
+     * `flashTextFieldHeight`.
      */
     fieldHeight: number;
 }
@@ -102,8 +98,8 @@ export type FlashTextMeasure = (text: string, format: FlashTextFormat) => number
 export const FLASH_TEXT_GUTTER = 2;
 
 /**
- * Breaks `runs` into lines. Generic over `measure` so the exact renderer and a canvas fallback
- * wrap the same way; returns `null` as soon as a stretch cannot be measured.
+ * Breaks `runs` into lines. Takes `measure` so the exact renderer and the canvas fallback wrap
+ * alike; `null` as soon as a stretch cannot be measured.
  */
 export const layoutFlashTextLines = (runs: readonly FlashTextRun[], options: FlashTextLayoutOptions, measure: FlashTextMeasure): FlashTextLine[] | null => {
     const text = runs.map(run => run.text).join('');
@@ -311,9 +307,8 @@ const lineMetricsOf = (line: FlashTextLine, block: FlashTextMetrics): { ascent: 
 };
 
 /**
- * `TextField`'s lines, each as tall as its own runs (ascent + descent + leading), when one has other
- * metrics than the block's first run: where each starts. `undefined` when every line has the first run's
- * metrics, which lays the lines `lineHeight` apart as before.
+ * Where each line starts when some line's metrics differ from the first run's; each is then as tall
+ * as its own runs. `undefined` when none differ, and lines sit `lineHeight` apart.
  */
 const mixedLineTops = (lines: FlashTextLine[], block: FlashTextMetrics, leading: number): number[] | undefined => {
     const all = lines.map(line => lineMetricsOf(line, block));
@@ -337,10 +332,10 @@ const mixedLineTops = (lines: FlashTextLine[], block: FlashTextMetrics, leading:
 const toTwips = (value: number): number => Math.round(value * 20);
 
 /**
- * Where each line of one height starts below the first, drawn. `TextField` stacks its lines by their
- * exact heights, in twips, and puts every baseline on a whole pixel as it does the first line's
- * (`FlashTextRenderer.metrics`): Ubuntu 12's 13.4 px lines are 14, 13, 13, 14 and 13 px apart, not 13 each.
- * Advanced anti-aliasing only - the rounding read from the official client; normal keeps whole-pixel advances.
+ * Where lines of one height start, as drawn. `TextField` stacks lines by their exact heights in
+ * twips and puts every baseline on a whole pixel, so Ubuntu 12's 13.4 px lines are 14, 13, 13, 14
+ * and 13 px apart. Advanced anti-aliasing only (the rounding was read from the official client);
+ * normal keeps whole-pixel advances.
  */
 const uniformLineTops = (count: number, metrics: FlashTextMetrics, leading: number, format: FlashTextFormat, lineHeight: number): number[] => {
     if (format.antiAliasType !== 'advanced') return Array.from({ length: count }, (_, index) => index * lineHeight);
@@ -361,9 +356,8 @@ export const flashTextLineTops = (count: number, format: FlashTextFormat): numbe
 };
 
 /**
- * `TextField.textHeight`: the lines' exact heights in twips - ascent and descent, with the leading
- * between them - and no gutters. Ubuntu 11's lines are 12.3 px, so seven are 86.1 px where seven
- * whole-pixel lines (12 each) were 84; Ubuntu 13's are 14.55, so seven are 101.85 where 15 each made 105.
+ * `TextField.textHeight`: the lines' exact heights in twips with the leading between them, and no
+ * gutters. Seven of Ubuntu 11's 12.3 px lines are 86.1 px, not the 84 of whole-pixel lines.
  */
 export const flashTextHeight = (lines: readonly { ascent: number; descent: number }[], leading: number): number => {
     const twips = lines.reduce((total, line) => total + toTwips(line.ascent + line.descent), 0) + (Math.max(0, lines.length - 1) * toTwips(leading));
@@ -372,13 +366,13 @@ export const flashTextHeight = (lines: readonly { ascent: number; descent: numbe
 };
 
 /**
- * `TextField.height` under `autoSize`: `textHeight` (`flashTextHeight`) and the gutter above and below.
- * `TextController` floors it into the window, so one 13.4 px Ubuntu 12 line makes a 17 px window and
- * two make 30, the heights the layouts were saved with; the bitmap, sized for whole-pixel lines, is 18 and 31 tall.
+ * `TextField.height` under `autoSize`: `textHeight` plus both gutters. `TextController` floors it
+ * into the window, giving the heights the layouts were saved with: 17 px for one Ubuntu 12 line and
+ * 30 for two, where the bitmap is 18 and 31.
  */
 const flashTextFieldHeight = (lines: readonly { ascent: number; descent: number }[], leading: number): number => flashTextHeight(lines, leading) + (FLASH_TEXT_GUTTER * 2);
 
-/** `renderTextBlock` for lines of different heights (`mixedLineTops`): every run of a line on the line's baseline. */
+/** `renderTextBlock` for lines of different heights: every run of a line sits on the line's baseline. */
 const renderMixedLines = (lines: FlashTextLine[], renderedLines: RenderedLine[], lineTops: number[], { width, metrics, leading, align, lineHeight, textWidth, gutter }: { width: number; metrics: FlashTextMetrics; leading: number; align: 'left' | 'center' | 'right'; lineHeight: number; textWidth: number; gutter: number }): FlashTextBlock => {
     const all = lines.map(line => lineMetricsOf(line, metrics));
     const last = all.length - 1;
@@ -402,11 +396,10 @@ const renderMixedLines = (lines: FlashTextLine[], renderedLines: RenderedLine[],
 };
 
 /**
- * Renders plain text, or rich text as runs, into one bitmap. The first run's format (or
- * `format` for plain text) decides the block's line height and baseline; a line whose runs have other
- * metrics is as tall as they make it (`mixedLineTops`). Returns `null` when
- * the exact renderer cannot take the text - an uncaptured glyph, a fractional size, letter
- * spacing - and the caller falls back to the browser's own text.
+ * Renders plain or rich text into one bitmap. The first run's format (or `format` for plain text)
+ * sets line height and baseline, unless a line's runs have other metrics (`mixedLineTops`). `null`
+ * when the exact renderer cannot take the text (an uncaptured glyph, a fractional size, letter
+ * spacing), and the caller falls back to browser text.
  */
 export const renderTextBlock = (content: string | readonly FlashTextRun[], format: Partial<FlashTextFormat> | null | undefined, options: FlashTextBlockOptions = {}): FlashTextBlock | null => {
     const blockFormat = normalizeFlashTextFormat(format);

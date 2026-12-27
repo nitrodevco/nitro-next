@@ -19,7 +19,7 @@ const run = async (root, knownBrokenParser) => {
         if (!condition) throw new Error(message);
     };
     const profileBytes = (id, open = true, hidden = false, group = false) => {
-        // `_SafeStr_2218`: deliberately distinct tail values expose field misalignment.
+        // Deliberately distinct tail values expose field misalignment.
         const w = new api.BinaryWriter();
 
         w.writeInt(id).writeString(`Fixture ${id}`).writeString('').writeString('motto').writeString('01-01-2020');

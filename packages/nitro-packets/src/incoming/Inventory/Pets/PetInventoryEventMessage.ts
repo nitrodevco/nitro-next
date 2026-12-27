@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IPetData, PetDataParser } from '../../Data/PetDataParser';
@@ -10,7 +10,7 @@ export type PetInventoryEventMessageType = {
     fragment: Map<number, IPetData>;
 };
 
-/** Flash's pet inventory parser: the pet list, sent in fragments the model joins before it replaces what it holds. */
+/** The pet list, sent in fragments the model joins before it replaces what it holds. */
 export class PetInventoryEventMessage implements IIncomingPacket<PetInventoryEventMessageType> {
     public parse(wrapper: IMessageDataWrapper): PetInventoryEventMessageType {
         const packet: PetInventoryEventMessageType = {

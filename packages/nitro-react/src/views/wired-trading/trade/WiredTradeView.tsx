@@ -1,36 +1,23 @@
 /**
- * A wired box trading with the user - Flash `inventory/wired_trading/WiredTradingView` over
- * `inventory_trading_wired_xml`: what the user offers in `offers_0`, what the box gives in
- * `offers_1` (or, for a payment, `offers_1_payment_placeholder`), the lock between them, the info
- * line above and accept / cancel below.
+ * A wired box trading with the user (`WiredTradingView`, on `inventory_trading_wired_xml`): the
+ * user's offer, what the box gives (for a payment, a picture instead), the lock between them, and
+ * accept / cancel.
  *
- * It is the inventory's "wired_trading" sub page, docked in the `subContentArea` under the tabs
- * (`InventoryMainView.setSubViewToCategory`, `InventoryTradingDock`) as the user trade is: the
- * trade opens the inventory on its furni page (`toggleInventorySubPage("wired_trading")`), and
- * closing the inventory cancels it (`closingInventoryView`). Items are offered from the inventory's
- * furni page (`useInventoryFurniPage`) and the offer changes through the server's `WiredTradeItemsUpdate`.
+ * It is the inventory's "wired_trading" sub page, docked under the tabs as the user trade is: the
+ * trade opens the inventory on its furni page, and closing the inventory cancels it. Items are
+ * offered from the inventory's furni page.
  *
- * - `updateUI`: accept needs `canAccept`; a payment swaps the split icon for the arrow and
- *   `offers_1` for the payment picture of the requirement's layout type.
- * - `updateStateUI`: while adding items the lock is open and the info line asks for items;
- *   accept starts a 3 second countdown (`inventory.trading.countdown`, the button disabled),
- *   after which it confirms; once confirmed it stays disabled.
- * - `updateSecondsLeftUI`: under two minutes left of the trade's timeout, "m:ss left" in red.
- * - `updateItemList` (`TradingView.updateItemsGrid`): each side's nine cells, a filled one holding
- *   its group's thumb (`inventory_thumb_xml`; the box's credits first, as `CreditTradingItem`'s
- *   `inventory_thumb_credits_xml`), grouped as `IncomingMessages.populateItemGroups` groups them.
- * - `updateOfferInfoUI`: item and credit counts under both sides.
- * - `ownThumbEventProc` / `othersThumbEventProc` (`TradingView.thumbEventProc`): a click on an own
- *   cell takes that group back out (`requestRemoveItemFromTrading`, its `peek()`'s id); hovering a
- *   filled cell on either side opens the item popup (`ItemPopupCtrl` on `item_popup_xml`, see
- *   `InventoryTradingItemPopup`) - the credits' with `${purse_coins}` and their icon.
- * - The "i" toggles the requirements bubble (`WiredTradeRequirementsView`).
+ * - Accept starts a 3 second countdown with the button disabled, after which it confirms; once
+ *   confirmed it stays disabled.
+ * - Under two minutes left of the trade's timeout, "m:ss left" shows in red.
+ * - A click on an own cell takes that group back out; hovering a filled cell on either side opens
+ *   the item popup.
  *
- * `trade_requirements_bubble` is a child of `trade_container` in Flash, put beside the "i" by
- * `recenter` and reaching out of the window; here it floats over the window layer at that place.
+ * Flash keeps `trade_requirements_bubble` inside `trade_container`, reaching out of the window; here
+ * it floats over the window layer at that place.
  *
- * Its popup names a song disk by the furni alone: Flash gives this view no music controller to ask
- * for the song (`thumbEventProc`'s `param11` is null).
+ * The popup names a song disk by the furni alone, as Flash gives this view no music controller to
+ * ask for the song.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -53,34 +40,32 @@ import { getWiredTradingBubbleAnchor, WiredTradingBubbleAnchor } from '#base/vie
 import { WiredTradeRequirementsView } from './WiredTradeRequirementsView';
 
 const TEMPLATE = inventoryTemplateId('inventory_trading_wired_xml');
-/** `GroupItem.THUMB_WINDOW_LAYOUT` and `CreditTradingItem.THUMB_WINDOW_LAYOUT`. */
+/** The same template as the user trade's thumbs, and the credits' own. */
 const THUMB_TEMPLATE = inventoryTemplateId('inventory_thumb_xml');
 const CREDITS_THUMB_TEMPLATE = inventoryTemplateId('inventory_thumb_credits_xml');
 
-/** `startConfirmCountdown`: three ticks of a second. */
+/** One tick a second. */
 const COUNTDOWN_SECONDS = 3;
-/** `updateSecondsLeftUI`: the line shows under this. */
+/** The seconds left line shows under this. */
 const SECONDS_LEFT_LIMIT = 120;
-/** `recenter`: the bubble this far right of the "i". */
+/** The bubble sits this far right of the "i". */
 const BUBBLE_GAP = 4;
 
-/** `updateStateUI`'s lock icons, `updateUI`'s trade type icons. */
+/** The lock icons and the trade type icons. */
 const LOCKED_ICON = LayoutImage('habbo-window-manager-com/inventory_trading_trading_locked_icon.png');
 const UNLOCKED_ICON = LayoutImage('habbo-window-manager-com/inventory_trading_trading_unlocked_icon.png');
 const ARROW_ICON = LayoutImage('habbo-window-manager-com/inventory_trading_trading_arrow_icon.png');
 const SPLIT_ICON = LayoutImage('habbo-window-manager-com/inventory_trading_trading_split_icon.png');
-/** `CreditTradingItem.getItemIcon`. */
 const CREDITS_ICON = LayoutImage('habbo-window-manager-com/inventory_furni_icon_credits.png');
 
-/** What a cell holds: a group of furni, or the box's credits (`CreditTradingItem`). */
+/** What a cell holds: a group of furni, or the box's credits. */
 type WiredTradeSlotContent =
     | { kind: 'furni'; group: InventoryFurniGroup }
     | { kind: 'credits'; credits: number };
 
 /**
- * A cell's thumb: a furni group's `inventory_thumb_xml` as the user trade shows it, or the
- * credits' `inventory_thumb_credits_xml` - the credits icon and the value, shown from 1 up
- * (`CreditTradingItem.getMinimumItemsToShowCounter`).
+ * A cell's thumb: a furni group's as the user trade shows it, or the credits icon and value, shown
+ * from 1 up.
  */
 const slotThumb = (content: WiredTradeSlotContent, thumbTemplate: Template, creditsTemplate: Template): TemplateItem => ((content.kind === 'furni')
     ? { key: `group-${content.group.id}`, from: thumbTemplate, bindings: inventoryFurniThumbBindings(content.group, { selected: false, unseen: false, showRecyclable: false }), arrange: fixTradeItemWindow }
@@ -121,9 +106,9 @@ export const WiredTradeView = () => {
     // The bubble's window is placed in its wrapper, which has no size of its own: its height is the window's.
     const bubbleHeight = useChildBounds(bubbleNode)?.bottom ?? 0;
 
-    // `onWiredTradeItemsUpdate`'s `populateItemGroups`, and the box's credits as one group before its furni.
+    // The box's credits are one group before its furni.
     const [ ownSlots, wiredSlots ] = useMemo(() => {
-        // `isFurniExternalImage`: such an item never stacks with another.
+        // Such an item never stacks with another.
         const isExternalImage = (typeId: number) => wallItems[typeId]?.isExternalImage === true;
         const toSlots = (list: Parameters<typeof groupTradingItems>[0]) => groupTradingItems(list, isExternalImage).map((group): WiredTradeSlotContent => ({ kind: 'furni', group }));
         const wired = toSlots(items?.secondUserItemArray ?? []);
@@ -133,7 +118,7 @@ export const WiredTradeView = () => {
         return [ toSlots(items?.firstUserItemArray ?? []), wired ];
     }, [ items, wallItems ]);
 
-    // `recenter` for a bubble the server shows before any click: the "i"'s place in the laid-out window.
+    // For a bubble the server shows before any click: the "i"'s place in the laid-out window.
     const template = templates?.[TEMPLATE];
     const tradeContainer = template && findTemplateChild(template.elements, 'trade_container');
     const requirementsButton = tradeContainer && findTemplateChild(tradeContainer.children, 'requirements_button');
@@ -156,7 +141,7 @@ export const WiredTradeView = () => {
         return () => cancelAnimationFrame(frame);
     });
 
-    // `timerEventHandler`: the countdown ticks down, and at 0 the trade may be confirmed.
+    // The countdown ticks down, and at 0 the trade may be confirmed.
     useEffect(() => {
         if (tradeState !== WIRED_TRADE_STATE_COUNTDOWN) return;
 
@@ -174,12 +159,10 @@ export const WiredTradeView = () => {
 
     if (!thumbTemplate || !creditsTemplate) return null;
 
-    // `isPayment` / `tradeTypeLocalization`.
     const isPayment = isWiredTradePaymentOnly(requirement);
     const tradeTypeName = t(isPayment ? 'inventory.wired_trading.payment' : 'inventory.wired_trading.trade');
     const typeLower = tradeTypeName.toLowerCase();
 
-    /** `updateUI`'s `disableButton`, then `updateStateUI`'s caption and enabling. */
     let infoText = '';
     let acceptCaption = t('inventory.trading.accept');
     let acceptDisabled = !canAccept;
@@ -198,21 +181,20 @@ export const WiredTradeView = () => {
 
     const locked = !((tradeState === WIRED_TRADE_STATE_ADDING_ITEMS) || (tradeState === WIRED_TRADE_STATE_READY));
 
-    // `secondsLeft`.
     const elapsed = Math.trunc((now - startTime) / 1000);
     const secondsLeft = ((timeoutSeconds <= 0) || (startTime <= 0)) ? -1 : Math.max(0, timeoutSeconds - elapsed);
     const minutes = Math.trunc(secondsLeft / 60);
     const seconds = secondsLeft - (minutes * 60);
     const showSecondsLeft = (secondsLeft >= 0) && (secondsLeft < SECONDS_LEFT_LIMIT);
 
-    /** `thumbEventProc`'s popup name: `${purse_coins}` for the credits, else the furni's name (a poster's by its id). */
+    /** `${purse_coins}` for the credits, else the furni's name (a poster's by its id). */
     const getSlotName = (content: WiredTradeSlotContent): string => {
         if (content.kind === 'credits') return t('purse_coins');
 
         return getItemName(content.group);
     };
 
-    /** `thumbEventProc`'s `updateContent`: the credits' icon, or the furni's picture and limited edition. */
+    /** The credits' icon, or the furni's picture and limited edition. */
     const getSlotPopupContent = (content: WiredTradeSlotContent): InventoryTradingItemPopupContent => {
         if (content.kind === 'credits') return { kind: 'furni', imageUrl: CREDITS_ICON, uniqueSerialNumber: 0, uniqueSeriesSize: 0 };
 
@@ -221,7 +203,7 @@ export const WiredTradeView = () => {
         return { kind: 'furni', imageUrl: getInventoryFurniIconUrl(content.group), uniqueSerialNumber: stuffData.uniqueNumber, uniqueSeriesSize: stuffData.uniqueSeries };
     };
 
-    /** `updateItemsGrid`: the grid's nine cells, each filled one holding its thumb; `thumbEventProc` on each. */
+    /** The grid's nine cells, each filled one holding its thumb. */
     const gridItems = (slots: WiredTradeSlotContent[], own: boolean): TemplateItem[] => Array.from({ length: INVENTORY_TRADING_MAX_ITEMS }, (unused, index): TemplateItem => {
         const content = slots[index];
 
@@ -231,7 +213,7 @@ export const WiredTradeView = () => {
             bindings: {
                 '': {
                     added: content ? [ slotThumb(content, thumbTemplate, creditsTemplate) ] : undefined,
-                    // `WME_CLICK` on the own side: `requestRemoveItemFromTrading` by the group's `peek()`.
+                    // Takes the group back out, by one of its items.
                     onPointerTap: (own && (content?.kind === 'furni'))
                         ? () => {
                                 const item = peekInventoryFurni(content.group);
@@ -246,7 +228,6 @@ export const WiredTradeView = () => {
         };
     });
 
-    /** `onAcceptClick`. */
     const onAccept = () => {
         if (tradeState === WIRED_TRADE_STATE_ADDING_ITEMS) {
             if (acceptWiredTrade(send)) setCountdown(COUNTDOWN_SECONDS);
@@ -292,7 +273,6 @@ export const WiredTradeView = () => {
                     bindings={bindings}
                 />
             </Box>
-            {/* `recenter`: the bubble 4px right of the "i", centred on it. */}
             {requirementsVisible && requirement && anchor && (
                 <FloatingPopup
                     x={Math.round(anchor.x + anchor.width + BUBBLE_GAP)}

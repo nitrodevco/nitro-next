@@ -1,23 +1,12 @@
 /**
- * The catalogue's marketplace calls - the public methods of Flash's
- * `catalog/marketplace/MarketPlaceLogic` and the `HabboCatalog` senders they go through
- * (`getPublicMarketPlaceOffers`, `getOwnMarketPlaceOffers`, `buyMarketPlaceOffer`,
- * `redeemExpiredMarketPlaceOffer`, `cancelAllMarketPlaceOffers`, `clearOwnMarketPlaceHistory`,
- * `getMarketplaceItemStats`). Each takes the window's catalogue store, which holds the logic's
- * state (`CatalogMarketplaceSlice`); the answers come back through
- * `handlers/catalog/registerCatalogMarketplaceHandlers`.
+ * The catalogue's marketplace calls (`MarketPlaceLogic`) and the private offer list. Each takes the
+ * window's catalogue store, which holds the state (`CatalogMarketplaceSlice`).
  *
- * `HabboCatalog.redeemSoldMarketPlaceOffers` (`RedeemMarketplaceOfferCreditsMessageComposer`) is
- * not here: nothing in this revision of the client calls it - the own items page has no redeem
- * button, and a sold offer's credits are paid out by the server.
+ * Redeeming sold offers is left out: nothing in the client calls it, and the server pays out a sold
+ * offer's credits.
  *
- * The private offer list (`UnknownClass_7924a9`, which `MarketPlaceLogic` makes for the first private
- * page) is here too, from `openPrivateMarketplaceOffers` on, as build 128 has it: its requests, its
- * 15-second timers (`unk_a0046d`: the list's, and each pending request's), the search and price order
- * it renders by, the recall of every sent offer, and the answers `registerCatalogMarketplaceHandlers`
- * hands it. The port's `send` reports nothing, so a request is taken as sent: the "could not send"
- * alert (`catalog.marketplace.private.send_failed`) and a load failure at once never show, and a list
- * that does not come fails at its timeout.
+ * `send` does not say whether it succeeded, so a request counts as sent: the `send_failed` alert
+ * never shows, and a list that does not come fails at its timeout.
  */
 import { BuyMarketplaceOfferComposer, BuyPrivateMarketplaceOfferComposer, CancelAllMarketplaceOffersComposer, CancelMarketplaceOfferComposer, CancelPrivateMarketplaceOfferComposer, ClearMarketplaceOwnHistoryComposer, GetMarketplaceItemStatsComposer, GetMarketplaceOffersComposer, GetMarketplaceOwnOffersComposer, GetPrivateMarketplaceOffersReceivedComposer, GetPrivateMarketplaceOffersSentComposer, IPrivateMarketplaceOffer, RecallAllPrivateMarketplaceOffersComposer } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';
@@ -31,9 +20,8 @@ import { isMarketplaceOwnCategoryClearable, isMarketplacePosterItem, MARKETPLACE
 type CatalogStoreApi = StoreApi<CatalogStore>;
 
 /**
- * `MarketPlaceLogic.requestOffers`: the search is kept for `refreshOffers`, then sent - build 116's
- * with the offer source, every offer unless the search names one. Returns the offer list's serial as
- * it stood when the search went out, so a view can wait for a newer list.
+ * The search is kept for `refreshOffers`, then sent with the offer source (every offer unless
+ * named). Returns the offer list's serial at that moment, so a view can wait for a newer list.
  */
 export const requestMarketplaceOffers = (send: Send, store: CatalogStoreApi, minPrice: number, maxPrice: number, searchString: string, sortType: number, combineUniques: boolean = true, offerSource: number = MARKETPLACE_OFFER_SOURCE_ALL) => {
     const { marketplaceOffersSerial, setMarketplaceSearch } = store.getState();
@@ -45,17 +33,14 @@ export const requestMarketplaceOffers = (send: Send, store: CatalogStoreApi, min
     return marketplaceOffersSerial;
 };
 
-/** `MarketPlaceLogic.refreshOffers`: the last search again, its offer source too. */
+/** The last search again, its offer source too. */
 export const refreshMarketplaceOffers = (send: Send, store: CatalogStoreApi) => {
     const { minPrice, maxPrice, searchString, sortType, combineUniques, offerSource } = store.getState().marketplaceSearch;
 
     requestMarketplaceOffers(send, store, minPrice, maxPrice, searchString, sortType, combineUniques, offerSource);
 };
 
-/**
- * `MarketPlaceLogic.requestOwnItems`: the own offers of one category. Returns the own list's serial
- * as it stood when the request went out, so a view can wait for a newer list.
- */
+/** Returns the own list's serial at that moment, so a view can wait for a newer list. */
 export const requestMarketplaceOwnItems = (send: Send, store: CatalogStoreApi, category: number = MARKETPLACE_OWN_CATEGORY_OPEN) => {
     const { marketplaceOwnOffersSerial, setMarketplaceOwnOffersCategory } = store.getState();
 
@@ -66,7 +51,7 @@ export const requestMarketplaceOwnItems = (send: Send, store: CatalogStoreApi, c
     return marketplaceOwnOffersSerial;
 };
 
-/** `MarketPlaceLogic.requestItemStats`: which furni the answer is for is kept, and a poster sends its poster id. */
+/** Keeps which furni the answer is for; a poster sends its poster id. */
 export const requestMarketplaceItemStats = (send: Send, store: CatalogStoreApi, offer: MarketplaceOfferData) => {
     const category = resolveMarketplaceStatsCategory(offer);
     const extraData = isMarketplacePosterItem(offer, systemStore.getState().wallItems) ? offer.extraData : undefined;
@@ -77,9 +62,8 @@ export const requestMarketplaceItemStats = (send: Send, store: CatalogStoreApi, 
 };
 
 /**
- * `HabboCatalog.showNotEnoughCreditsAlert`. Flash asks whether to open the web shop; this client
- * has no shop to open, so it is the alert with the same texts - as `registerCatalogHandlers`
- * answers `NotEnoughBalanceMessage`.
+ * Flash asks whether to open the web shop. This client has no shop to open, so it is an alert with
+ * the same texts.
  */
 export const showMarketplaceNotEnoughCreditsAlert = () => {
     const { getLocalizationValue, showAlert } = systemStore.getState();
@@ -87,7 +71,7 @@ export const showMarketplaceNotEnoughCreditsAlert = () => {
     showAlert(getLocalizationValue('catalog.alert.notenough.title'), getLocalizationValue('catalog.alert.notenough.credits.description'));
 };
 
-/** `MarketPlaceLogic.buyOffer`: a held offer the purse can pay for opens the purchase confirmation. */
+/** A held offer the purse can pay for opens the purchase confirmation. */
 export const buyMarketplaceOffer = (store: CatalogStoreApi, offerId: number) => {
     const { marketplaceOffers, setMarketplaceConfirmation } = store.getState();
 
@@ -106,16 +90,15 @@ export const buyMarketplaceOffer = (store: CatalogStoreApi, offerId: number) => 
     setMarketplaceConfirmation({ type: MARKETPLACE_PURCHASE_CONFIRM_TYPE_NORMAL, offer });
 };
 
-/** `HabboCatalog.buyMarketPlaceOffer` - the purchase confirmation's buy button. */
+/** The purchase confirmation's buy button. */
 export const confirmMarketplacePurchase = (send: Send, offerId: number) => send(new BuyMarketplaceOfferComposer({ offerId }));
 
-/** `MarketPlaceLogic.redeemExpiredOffer`: an own offer is taken back (`CancelMarketplaceOfferMessageComposer`). */
+/** Takes back an own offer. */
 export const redeemExpiredMarketplaceOffer = (send: Send, offerId: number) => send(new CancelMarketplaceOfferComposer({ offerId }));
 
-/** `MarketPlaceLogic.recallAllOffers`. */
 export const recallAllMarketplaceOffers = (send: Send) => send(new CancelAllMarketplaceOffersComposer({}));
 
-/** `MarketPlaceLogic.clearOwnHistory`: only a sold or expired category; the answer clears the list if it is still that one. */
+/** Only a sold or expired category; the answer clears the list if it is still that one. */
 export const clearMarketplaceOwnHistory = (send: Send, store: CatalogStoreApi, category: number) => {
     if (!isMarketplaceOwnCategoryClearable(category)) return;
 
@@ -124,18 +107,17 @@ export const clearMarketplaceOwnHistory = (send: Send, store: CatalogStoreApi, c
     send(new ClearMarketplaceOwnHistoryComposer({ category }));
 };
 
-/** `UnknownClass_7924a9.unk_a0046d`: how long the private list, and each of its requests, is waited for. */
+/** How long the private list, and each of its requests, is waited for. */
 const PRIVATE_MARKETPLACE_TIMEOUT_MS = 15000;
 
-/** `onBuyResult`'s results: bought, and the one the not-enough-credits alert answers; anything else was not bought. */
+/** Bought, and the result the not-enough-credits alert answers; anything else was not bought. */
 const PRIVATE_BUY_RESULT_OK = 1;
 const PRIVATE_BUY_RESULT_NOT_ENOUGH_CREDITS = 4;
 
 /**
- * The private list's timers of one catalogue store - the list's load (`unk_3d709c`) and each pending
- * request's (`obf_Y2o`'s `timeout`) - and how many times its window was opened (`windows`): a recall
- * confirmed from a window that has closed since does nothing, as Flash checks the button it was asked
- * from, which closing the window disposes.
+ * Per catalogue store: the list's load timer, one per pending request, and how many times the window
+ * was opened (`windows`), so that a recall confirmed from a window closed since does nothing, as in
+ * Flash.
  */
 interface PrivateMarketplaceTimers {
     load: ReturnType<typeof setTimeout> | undefined;
@@ -163,30 +145,30 @@ const clearPrivateMarketplaceLoad = (store: CatalogStoreApi) => {
     timers.load = undefined;
 };
 
-/** `obf_Y2o.has(key)`: whether a request is waiting for its answer under that key - an offer's id, or `'all'`. */
+/** The key is an offer's id, or `'all'`. */
 export const isPrivateMarketplaceRequestPending = (pending: readonly PrivateMarketplacePending[], key: PrivateMarketplacePendingKey) => pending.some(entry => entry.key === key);
 
 /**
- * Build 128's `unk_da1fe4`, whether `recall_all_button` is enabled: in the sent list, with an open offer
- * in it, and no request of the sent list - a take back, or the recall itself - waiting for its answer.
+ * Whether `recall_all_button` is enabled: in the sent list, with an open offer and no request of
+ * that list waiting for its answer.
  */
 export const canRecallAllPrivateMarketplaceOffers = (direction: PrivateMarketplaceDirection, offers: readonly IPrivateMarketplaceOffer[] | undefined, pending: readonly PrivateMarketplacePending[]) => (direction === 'sent')
     && !!offers?.some(offer => offer.status === MARKETPLACE_OFFER_STATUS_ONGOING)
     && !pending.some(entry => entry.direction === 'sent');
 
-/** Build 128's `text`: the hotel's text, its English when the hotel has none or answers the key itself. */
+/** The fallback is used when the hotel has no text or answers the key itself. */
 const privateMarketplaceText = (key: string, fallback: string) => {
     const text = systemStore.getState().getLocalizationValue(key, fallback);
 
     return (text && (text !== key)) ? text : fallback;
 };
 
-/** `alert`: under `catalog.marketplace.operation_failed.topic`. */
+/** Titled `catalog.marketplace.operation_failed.topic`. */
 const showPrivateMarketplaceAlert = (key: string, fallback: string) => systemStore.getState().showAlert(privateMarketplaceText('catalog.marketplace.operation_failed.topic', 'Marketplace'), privateMarketplaceText(key, fallback));
 
 /**
- * `request`: the list of a direction asked for, the one shown dropped - "Loading…" - and waited for
- * 15 seconds, after which the page says it could not load it (`catalog.marketplace.private.load_failed`).
+ * Drops the list shown ("Loading…") and waits for the new one; on timeout the page says it could not
+ * load it.
  */
 export const requestPrivateMarketplaceOffers = (send: Send, store: CatalogStoreApi, direction: PrivateMarketplaceDirection) => {
     const timers = getPrivateMarketplaceTimers(store);
@@ -203,7 +185,7 @@ export const requestPrivateMarketplaceOffers = (send: Send, store: CatalogStoreA
     store.getState().setMarketplacePrivateList({ marketplacePrivateDirection: direction, marketplacePrivateOffers: undefined, marketplacePrivateLoadFailed: false });
 };
 
-/** `open` (`MarketPlaceLogic.unk_acc644`, from `UnknownCatalogWidget_38c375.init`): the list's window is up in a private page, and its list is asked for. */
+/** Marks the list's window as up and asks for its list. */
 export const openPrivateMarketplaceOffers = (send: Send, store: CatalogStoreApi, direction: PrivateMarketplaceDirection) => {
     getPrivateMarketplaceTimers(store).windows++;
 
@@ -213,9 +195,8 @@ export const openPrivateMarketplaceOffers = (send: Send, store: CatalogStoreApi,
 };
 
 /**
- * `close` (`MarketPlaceLogic.unk_51ba33`, the widget disposed with its page): the window and its list
- * go, with build 128's search (`_query = ""`) and the price order its window's `price_sort` held, and the
- * list is no longer waited for. A request that is out stays pending until it is answered or times out.
+ * Drops the window, its list, the search and the price order, and stops waiting for the list. A
+ * request that is out stays pending until it is answered or times out.
  */
 export const closePrivateMarketplaceOffers = (store: CatalogStoreApi) => {
     clearPrivateMarketplaceLoad(store);
@@ -223,17 +204,12 @@ export const closePrivateMarketplaceOffers = (store: CatalogStoreApi) => {
     store.getState().setMarketplacePrivateList({ marketplacePrivateOpen: false, marketplacePrivateOffers: undefined, marketplacePrivateQuery: '', marketplacePrivateSort: 0 });
 };
 
-/**
- * Build 128's search (`unk_deb31b`'s `local4`, from `search_button`, Enter in `search_input`,
- * `clear_search`, or the field emptied while a search is on): `_query` is the field's text trimmed and
- * in lower case, and the list renders again filtered by it.
- */
+/** The text trimmed and in lower case; the list renders again filtered by it. */
 export const searchPrivateMarketplaceOffers = (store: CatalogStoreApi, text: string) => store.getState().setMarketplacePrivateList({ marketplacePrivateQuery: text.trim().toLowerCase() });
 
-/** Build 128's `price_sort` `WE_SELECTED`: the list renders again in the order of that entry. */
 export const sortPrivateMarketplaceOffers = (store: CatalogStoreApi, selection: number) => store.getState().setMarketplacePrivateList({ marketplacePrivateSort: selection });
 
-/** `unk_6bd937` (`MarketPlaceLogic.unk_043f33`): a list is shown only while the window is up and asks for that direction. */
+/** A list is shown only while the window is up and asks for that direction. */
 export const onPrivateMarketplaceOffers = (store: CatalogStoreApi, direction: PrivateMarketplaceDirection, offers: readonly IPrivateMarketplaceOffer[]) => {
     const { marketplacePrivateOpen, marketplacePrivateDirection, setMarketplacePrivateList } = store.getState();
 
@@ -244,7 +220,6 @@ export const onPrivateMarketplaceOffers = (store: CatalogStoreApi, direction: Pr
     setMarketplacePrivateList({ marketplacePrivateOffers: offers, marketplacePrivateLoadFailed: false });
 };
 
-/** `unk_6a2701`: a request is no longer waited for. */
 const releasePrivateMarketplaceRequest = (store: CatalogStoreApi, key: PrivateMarketplacePendingKey) => {
     const timers = getPrivateMarketplaceTimers(store);
     const { marketplacePrivatePending, setMarketplacePrivatePending } = store.getState();
@@ -256,10 +231,9 @@ const releasePrivateMarketplaceRequest = (store: CatalogStoreApi, key: PrivateMa
 };
 
 /**
- * `unk_14eafc`: a request sent, and waited for - 15 seconds, after which it is let go and, while the
- * window still shows its direction, that list asked for again. Its button is disabled while it waits;
- * a take back disables `recall_all_button` too, and the recall of every offer renders the list, whose
- * sent rows' buttons it disables.
+ * Sends a request and waits for it; after the timeout it is let go and, while the window still shows
+ * its direction, that list is asked for again. Its button is disabled while it waits; a take back
+ * disables `recall_all_button` too.
  */
 const sendPrivateMarketplaceRequest = (send: Send, store: CatalogStoreApi, direction: PrivateMarketplaceDirection, key: PrivateMarketplacePendingKey, packet: BuyPrivateMarketplaceOfferComposer | CancelPrivateMarketplaceOfferComposer | RecallAllPrivateMarketplaceOffersComposer) => {
     const timers = getPrivateMarketplaceTimers(store);
@@ -282,9 +256,8 @@ const sendPrivateMarketplaceRequest = (send: Send, store: CatalogStoreApi, direc
 };
 
 /**
- * `unk_4991f1`: a received open offer's buy - nothing while it is pending, the safety lock's alert
- * (`shop.marketplace.safety.lock`), the not-enough-credits alert, or the purchase confirmation
- * (`MarketPlaceLogic.unk_06c5d6`), which buys it through `confirmPrivateMarketplacePurchase`.
+ * Buys a received open offer: nothing while it is pending, else the safety lock alert, the
+ * not-enough-credits alert or the purchase confirmation.
  */
 export const buyPrivateMarketplaceOffer = (store: CatalogStoreApi, offer: MarketplaceOfferData) => {
     const { marketplacePrivatePending, marketplacePrivateRenderSerial, setMarketplaceConfirmation } = store.getState();
@@ -309,9 +282,8 @@ export const buyPrivateMarketplaceOffer = (store: CatalogStoreApi, offer: Market
 };
 
 /**
- * The purchase confirmation's buy of a private offer - the callback `unk_4991f1` hands it: sent
- * only while the received list is up with the row the confirmation was opened from (`serial`; the
- * list rebuilt since disposed that row's button) and the offer is not pending.
+ * Sent only while the received list is up with the row the confirmation was opened from (`serial`; a
+ * rebuilt list disposed that row's button) and the offer is not pending.
  */
 export const confirmPrivateMarketplacePurchase = (send: Send, store: CatalogStoreApi, offerId: number, serial: number) => {
     const { marketplacePrivateOpen, marketplacePrivateDirection, marketplacePrivatePending, marketplacePrivateRenderSerial } = store.getState();
@@ -322,9 +294,8 @@ export const confirmPrivateMarketplacePurchase = (send: Send, store: CatalogStor
 };
 
 /**
- * `unk_494a9e` for one offer: a sent open offer taken back once confirmed (`shop.marketplace.my.private.offers`,
- * build 128's `shop.marketplace.recall.item`) - only while the sent list still shows the row it was
- * asked from, and neither the offer nor the recall of every offer is pending.
+ * Takes back a sent open offer once confirmed, only while the sent list still shows the row it was
+ * asked from and neither the offer nor the recall of every offer is pending.
  */
 export const takeBackPrivateMarketplaceOffer = (send: Send, store: CatalogStoreApi, offerId: number) => {
     const { marketplacePrivatePending, marketplacePrivateRenderSerial: serial } = store.getState();
@@ -341,10 +312,9 @@ export const takeBackPrivateMarketplaceOffer = (send: Send, store: CatalogStoreA
 };
 
 /**
- * Build 128's `unk_494a9e("all")`, `recall_all_button`: every open sent offer taken back once confirmed
- * (`shop.marketplace.recall.all.items`, which says it reaches offers the search hides) - only while the
- * button is enabled (`canRecallAllPrivateMarketplaceOffers`) in the window it was asked from, and the
- * recall is not already pending. The answer is the take back's (`onPrivateMarketplaceCancelResult`).
+ * Takes back every open sent offer once confirmed (the confirmation says it reaches offers the
+ * search hides), only while the button is enabled in the window it was asked from and no recall is
+ * pending.
  */
 export const recallAllPrivateMarketplaceOffers = (send: Send, store: CatalogStoreApi) => {
     const timers = getPrivateMarketplaceTimers(store);
@@ -363,9 +333,8 @@ export const recallAllPrivateMarketplaceOffers = (send: Send, store: CatalogStor
 };
 
 /**
- * `onBuyResult` (`PrivateMarketplaceBuyResultMessage`): the offer let go, the not-enough-credits
- * alert for 4 and build 128's `catalog.alert.purchaseerror.description` for anything but success,
- * then the received list asked for again while it is up.
+ * Lets the offer go, alerts not enough credits for 4 and a purchase error for any other failure,
+ * then asks for the received list again while it is up.
  */
 export const onPrivateMarketplaceBuyResult = (send: Send, store: CatalogStoreApi, result: number, offerId: number) => {
     releasePrivateMarketplaceRequest(store, offerId);
@@ -379,9 +348,8 @@ export const onPrivateMarketplaceBuyResult = (send: Send, store: CatalogStoreApi
 };
 
 /**
- * `onCancelResult` (`PrivateMarketplaceCancelResultMessage`, the answer to a take back and to build
- * 128's recall of every offer): the recall and each offer let go, `catalog.marketplace.cancel_failed`
- * when they were not taken back, then the sent list asked for again while it is up.
+ * Answers both a take back and the recall of every offer: lets them go, alerts when they were not
+ * taken back, then asks for the sent list again while it is up.
  */
 export const onPrivateMarketplaceCancelResult = (send: Send, store: CatalogStoreApi, success: boolean, offerIds: readonly number[]) => {
     releasePrivateMarketplaceRequest(store, 'all');

@@ -2,19 +2,13 @@ import { RoomObjectEvent, RoomObjectPlaySoundIdEvent, RoomObjectSamplePlaybackEv
 
 import { GetSoundManager } from './HabboSoundManager';
 
-/** The two event classes `handleRoomObjectSoundEvent` takes. A play sound event is a furniture action event too, so test this first. */
+/** A play sound event is a furniture action event too, so test this first. */
 export const isRoomObjectSoundEvent = (event: RoomObjectEvent): event is RoomObjectSamplePlaybackEvent | RoomObjectPlaySoundIdEvent =>
     (event instanceof RoomObjectSamplePlaybackEvent) || (event instanceof RoomObjectPlaySoundIdEvent);
 
 /**
- * A furniture logic asking for a sound - Flash's `RoomObjectEventHandler.handleRoomObjectSamplePlaybackEvent`
- * and `handleRoomObjectPlaySoundEvent`, which re-raised these as `RoomEngineObjectSamplePlaybackEvent`
- * / `RoomEngineObjectPlaySoundEvent` on the room engine's events for the sound manager to hear
- * (`FurniSamplePlaybackManager`'s four listeners, `HabboSoundManagerFlash10.onRoomEngineObjectPlaySound`).
- * The room's event handler hands them straight to the sound manager here; nothing else listened.
- *
- * The sound blocks (`FurnitureSoundBlockLogic`) send the sample events; the cuckoo clock
- * (`FurnitureCuckooClockLogic`) plays `FURNITURE_cuckoo_clock` at a pitch its height gives.
+ * Hands a furniture logic's sound request to the sound manager. Sound blocks send sample events; the
+ * cuckoo clock plays `FURNITURE_cuckoo_clock` at a pitch its height gives.
  */
 export const handleRoomObjectSoundEvent = (event: RoomObjectSamplePlaybackEvent | RoomObjectPlaySoundIdEvent): void => {
     const soundManager = GetSoundManager();

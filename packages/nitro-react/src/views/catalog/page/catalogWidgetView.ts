@@ -1,15 +1,9 @@
 /**
- * How a catalogue widget draws: Flash's `CatalogWidget` owns a container of the page's window
- * (`_window`) - the element `CatalogPage.createWidget` found by name - and either builds its own view
- * into it (`attachWidgetView(widgetId)`: `buildFromXML(getAssetByName(widgetId))` added as the
- * container's child) or, when the container is tagged `EMBEDDED`, binds the page layout's own
- * elements inside it.
- *
- * A widget component here renders nothing. It says what it does to its container - a
- * `CatalogWidgetView` - with `useCatalogWidgetView`, and `CatalogPageView` draws the page's template
- * with every widget's view applied in its container. `template` is the asset `attachWidgetView`
- * loads; its bindings and `arrange` then resolve inside it. Without one, or in an `EMBEDDED`
- * container, they resolve inside the container.
+ * How a catalogue widget draws. A widget component renders nothing: it hands `useCatalogWidgetView`
+ * a `CatalogWidgetView`, saying what it does to its container, and `CatalogPageView` draws the
+ * page's template with every widget's view applied. `template` is the widget's own asset, added in
+ * the container, and `bindings` and `arrange` resolve inside it. Without one, or in a container
+ * tagged `EMBEDDED`, they resolve inside the container.
  */
 import { TemplateBindings, TemplateContext, TemplateWindows } from '@nitrodevco/nitro-theme';
 import { createContext, useContext, useLayoutEffect } from 'react';
@@ -22,8 +16,8 @@ export interface CatalogWidgetView {
     /** What the widget sizes and moves once its view is laid out, found the same way. */
     arrange?: (windows: TemplateWindows) => void;
     /**
-     * What the widget sets outside its container, found from the page's window
-     * (`window.parent.findChildByName`) - another widget's container it hides.
+     * What the widget sets outside its container, found from the page's window: another widget's
+     * container it hides.
      */
     page?: TemplateBindings;
     /**
@@ -32,15 +26,15 @@ export interface CatalogWidgetView {
      */
     context?: TemplateContext;
     /**
-     * `init()` failed: `CatalogPage.removeWidgets` takes the container off the page with the widgets
-     * inside it, which are disposed and hear nothing more.
+     * `init()` failed: the container is taken off the page with the widgets inside it, which are
+     * disposed and hear nothing more.
      */
     removed?: boolean;
 }
 
 /**
- * The views of one page's widgets, by container path - what `CatalogPageView` draws the page with.
- * Each change makes a new map, so a render reading the snapshot sees it change.
+ * The views of one page's widgets, by container path. Each change makes a new map, so a render
+ * reading the snapshot sees it change.
  */
 export class CatalogWidgetViewStore {
     private _views: ReadonlyMap<string, CatalogWidgetView> = new Map();
@@ -56,7 +50,10 @@ export class CatalogWidgetViewStore {
 
     public readonly getSnapshot = (): ReadonlyMap<string, CatalogWidgetView> => this._views;
 
-    /** The containers whose widget was removed, as one string: unchanged while the set is, however often views change. */
+    /**
+     * The containers whose widget was removed, as one string: unchanged while the set is, however
+     * often views change.
+     */
     public readonly getRemoved = (): string => this._removed;
 
     private _removed = '';
@@ -85,10 +82,10 @@ export interface CatalogWidgetSlotContext {
 export const CatalogWidgetSlotContext = createContext<CatalogWidgetSlotContext | undefined>(undefined);
 
 /**
- * What the calling widget does to its container, for the page to draw. Published on every render of
- * the widget - a widget is no child of the page's template, so the template redrawing does not
- * render the widget again - and withdrawn when the widget unmounts (`init()` failed, or the page
- * closed), which leaves the container as the layout has it.
+ * Publishes what the calling widget does to its container, on every render of the widget: a widget
+ * is no child of the page's template, so the template redrawing does not render it again. Withdrawn
+ * when the widget unmounts (`init()` failed, or the page closed), which leaves the container as the
+ * layout has it.
  */
 export const useCatalogWidgetView = (view: CatalogWidgetView | undefined) => {
     const slot = useContext(CatalogWidgetSlotContext);
@@ -100,10 +97,7 @@ export const useCatalogWidgetView = (view: CatalogWidgetView | undefined) => {
     useLayoutEffect(() => () => slot?.store.set(slot.container, undefined), [ slot ]);
 };
 
-/**
- * `ItemGridCatalogWidget` / `ProductViewCatalogWidget`: the attached view sized to its container
- * (`getChildAt(0).width/height = window.width/height`), unless the container is tagged `FIXED`.
- */
+/** The attached view takes its container's size, unless the container is tagged `FIXED`. */
 export const fitWidgetView = ({ root }: TemplateWindows) => {
     const view = root();
     const container = view?.parent;

@@ -1,6 +1,6 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `NameChangeController.changeName`: the name chosen from the own avatar menu (`ChangeUserNameInRoom`, one string). */
+/** The name chosen from the own avatar menu. */
 export type ChangeUserNameInRoomComposerType = {
     name: string;
 };

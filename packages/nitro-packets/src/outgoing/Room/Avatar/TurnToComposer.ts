@@ -1,11 +1,10 @@
-// Body filled by hand from build 116's composer - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 116's `UnknownLookToMessageComposer_d60056`, `LookToMessageComposer`'s body under a header of
- * its own: the own avatar turned on purpose by a drag (`RoomDesktop.unk_5d91aa`), to face the tile
- * next to it in the direction it was turned to. `LookToComposer` stays the look at a clicked tile.
- * The header is the port's own (7750), which only a server that has it answers.
+ * The own avatar turned on purpose by a drag, to face the tile next to it in the direction it was
+ * turned to. `LookToComposer` stays the look at a clicked tile; this has the same body under a
+ * header of its own. The header is the port's own (7750), which only a server that has it answers.
  */
 export type TurnToComposerType = {
     x: number;

@@ -1,10 +1,9 @@
 /**
- * What takes the user's own keyboard for wired's on-screen one - the focus and key events of build 140's
- * `UnknownClass_3ae1e1`, whose `keyboard_focus` field holds the keyboard whenever no other field does.
+ * What takes the user's own keyboard for wired's on-screen one.
  *
- * Here that field is an unseen element of its own: it takes the DOM focus the room chat's field holds while
- * nobody types in it, and while it has it every key is the keyboard's. T hands the focus to the chat field,
- * which gives it back once the line is sent.
+ * It is an unseen element of its own: it takes the DOM focus the room chat's field holds while
+ * nobody types in it, and while it has it every key is the keyboard's. T hands the focus to the chat
+ * field, which gives it back once the line is sent.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 
@@ -92,7 +91,7 @@ export class WiredKeyboardInput {
         };
     }
 
-    /** `unk_fb8ed4`: the keyboard is this window's again, and whenever another field leaves it. */
+    /** Gives this window the keyboard, now and whenever another field leaves it. */
     public takeFocus(): void {
         const index = open.indexOf(this);
 
@@ -103,7 +102,7 @@ export class WiredKeyboardInput {
         this._element?.focus({ preventScroll: true });
     }
 
-    /** `unk_cd62ed`: the account's keyboard layout was changed. */
+    /** The account's keyboard layout was changed. */
     public setKeyboardLayout(keyboardLayout: number): void {
         if (keyboardLayout === this._keyboardLayout) return;
 

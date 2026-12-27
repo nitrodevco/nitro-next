@@ -7,7 +7,6 @@ import { AvatarDataContainer } from './AvatarDataContainer';
 import { DirectionDataContainer } from './DirectionDataContainer';
 import { SpriteDataContainer } from './SpriteDataContainer';
 
-/** Port of Flash `Animation`. */
 export class Animation implements IAnimation {
     /** The sprite that stands for the avatar itself in an effect's animation. */
     private static readonly AVATAR_SPRITE_ID: string = 'avatar';
@@ -114,7 +113,7 @@ export class Animation implements IAnimation {
         return undefined;
     }
 
-    /** Build 140's `unk_e767e2`: an effect's frames move the head, its `avatar` sprite the whole avatar. */
+    /** An effect's frames move the head, its `avatar` sprite the whole avatar. */
     public getAverageOffsetY(headAction: IActiveActionData | undefined, direction: number, includeAvatarSprite: boolean): number {
         const avatarSprite = this._spriteData?.find(sprite => sprite.id === Animation.AVATAR_SPRITE_ID);
 
@@ -133,7 +132,7 @@ export class Animation implements IAnimation {
         return offsetY;
     }
 
-    /** `unk_5c4009`: the mean over the frames of one layer's `dy`, 0 for a frame without it. */
+    /** The mean over the frames of one layer's `dy`, 0 for a frame without it. */
     private static averageOffsetY(frames: AvatarAnimationLayerData[][], type: string, id: string): number {
         if (!frames.length) return 0;
 

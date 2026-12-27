@@ -14,9 +14,9 @@ const BUTTON_CASCADE_KEYS: Readonly<Record<string, string>> = {
 };
 
 /**
- * A button's window layout as the theme's variant of it carries it: the layout's size its minimum, its
- * `_BTN_TEXT` label's `margins` its padding and the label's style its text style - unless the button sets
- * its own `text_style`, which `ButtonController` hands to its label, or its code sets the label's (`codeStyle`).
+ * A button's window layout as the theme's variant carries it: the layout size is the minimum, the
+ * `_BTN_TEXT` label's `margins` the padding and its style the text style. The button's own
+ * `text_style` (`ButtonController` hands it to the label) or the code's `codeStyle` wins.
  */
 export const buttonLabelOf = (element: TemplateElement, codeStyle?: TextStyleKey): TemplateButtonLabel | undefined => {
     const variant = themeVariantOf<ButtonVariant>(BUTTON_CASCADE_KEYS[element.tag] ?? 'button', element.style ?? '0');
@@ -27,7 +27,7 @@ export const buttonLabelOf = (element: TemplateElement, codeStyle?: TextStyleKey
     const size = (value: unknown) => (typeof value === 'number' ? value : 0);
     const textStyle = codeStyle ?? ((element.tag !== 'tab_button') ? knownTemplateTextStyle(element.vars.text_style) : undefined) ?? variant.textStyle;
     const margins = { left: size(layout.paddingLeft), top: size(layout.paddingTop), right: size(layout.paddingRight), bottom: size(layout.paddingBottom) };
-    // The label `ButtonWindow.setCaption` measures its caption as, with no caption yet.
+    // As `ButtonWindow.setCaption` measures its caption, empty here.
     const field = measureEmptyTemplateText({ tag: 'label', x: 0, y: 0, width: 0, height: 0, vars: { text_style: textStyle }, children: [], style: element.style });
 
     return {

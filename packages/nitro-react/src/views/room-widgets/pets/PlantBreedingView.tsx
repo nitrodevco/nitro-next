@@ -26,11 +26,7 @@ export interface PlantBreedingViewProps {
 const PREVIEW_WIDTH = 122;
 const PREVIEW_HEIGHT = 130;
 
-/**
- * `updatePreviewImage`: a fresh bitmap of the `preview_image`'s size, `breed_pets_preview_bg`
- * copied in at 0,0 (opaque and exactly 122x130, so it covers it) and the plant's 64-scale image
- * merged over it, centred - never scaled.
- */
+/** `breed_pets_preview_bg` with the plant's 64-scale image over it, centred and never scaled. */
 const previewImage = (plant: BreedingPlant): TemplateBinding => ({
     asset: BREED_PREVIEW_BACKGROUND,
     children: (
@@ -44,16 +40,8 @@ const previewImage = (plant: BreedingPlant): TemplateBinding => ({
 });
 
 /**
- * Two monsterplants about to breed - `BreedMonsterPlantsConfirmationView` on the
- * `habbo-room-ui-com/breed_pets_confirmation_xml` layout: both plants side by side with their
- * rarity and owner, the note that a plant breeds only once, and either "Breed" or "Accept" beside
- * "Cancel".
- *
- * `updateWindow` registers the title's, the plants' and the request's parameters, then hides
- * `description`, `request`, `save_button` and `accept_button` and shows `description` and
- * `save_button` when asking, `request` and `accept_button` when answering. `arrangeListItems`
- * closes the item lists up over what is hidden and ends in `resizeToFitContent` (the frame's
- * `width_min`/`width_max` of 274 bound its width). The header close and `cancel_button` cancel.
+ * Two monsterplants about to breed (`BreedMonsterPlantsConfirmationView`, layout
+ * `breed_pets_confirmation_xml`), with "Breed" when asking or "Accept" when answering.
  */
 export const PlantBreedingView = ({ mode, plant1, plant2, onBreed, onAccept, onCancel }: PlantBreedingViewProps) => {
     const ask = (mode === 'ask');

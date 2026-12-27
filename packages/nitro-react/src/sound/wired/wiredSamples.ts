@@ -1,7 +1,7 @@
 /**
- * The samples a wired box may play (build 140) - the trax editor's: 72 sets of nine, numbered one
- * after another, and two later sets with numbers of their own. The files are the ones the trax songs
- * and the sound blocks download (`getSoundSampleUrl`).
+ * The samples a wired box may play, the trax editor's: 72 sets of nine numbered one after another,
+ * and two later sets with numbers of their own. The files are the ones trax songs and sound blocks
+ * download (`getSoundSampleUrl`).
  */
 
 /** Samples in a set. */
@@ -13,7 +13,7 @@ const CONSECUTIVE_SETS = 72;
 /** The other sets, by the number of their first sample. */
 const OTHER_SETS: Record<number, number> = { 80: 737, 81: 746 };
 
-/** The sets on offer, the two later ones first, as the build lists them. */
+/** The two later sets come first. */
 export const WIRED_SAMPLE_SETS: readonly number[] = [
     ...Object.keys(OTHER_SETS).map(Number).sort((a, b) => a - b),
     ...Array.from({ length: CONSECUTIVE_SETS }, (_, index) => index + 1),

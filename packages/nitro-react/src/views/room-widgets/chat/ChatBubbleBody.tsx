@@ -1,8 +1,7 @@
 /**
- * What a chat bubble draws, in the order `PooledChatBubble` added it: background, emblem,
- * pointer, face, text and the speech visibility mark. Shared by the live bubble (`ChatBubble`) and the chat history's
- * copy of it (`ChatHistoryEntryView`, Flash's `ChatBubbleFactory.getHistoryLineEntry`), which
- * each wrap it in their own container.
+ * What a chat bubble draws, in `PooledChatBubble`'s order. Shared by the live bubble (`ChatBubble`)
+ * and the chat history's copy of it (`ChatHistoryEntryView`), which each wrap it in their own
+ * container.
  */
 import { Graphics, Sprite, Texture } from 'pixi.js';
 import { Ref, useState } from 'react';
@@ -19,11 +18,11 @@ interface ChatBubbleBodyProps {
     render: ChatBubbleVisual['render'];
     /** The speech visibility mark: its light tinted, its shine added over it. */
     mark?: ChatBubbleVisual['mark'];
-    /** The text's alpha - a live bubble's markup can fade it; the history draws it opaque. */
+    /** A live bubble's markup can fade the text; the history draws it opaque. */
     textAlpha?: number;
     /**
-     * A live bubble's pointer moves every frame (`ChatBubbleMotion.updatePointerPosition`), so it
-     * is placed by this ref; without one the pointer sits where the layout puts it.
+     * A live bubble's pointer moves every frame, so it is placed by this ref; without one it sits
+     * where the layout puts it.
      */
     pointerRef?: Ref<Sprite | null>;
 }
@@ -63,7 +62,8 @@ export const ChatBubbleBody = ({ style, layout, backgroundTexture, shownFaceText
                         />
                     )
                 : (
-                        // `ChatBubble`: the pointer's x is `max(getPointerLeftMargin(28), min(15, ...))`, so always the left margin.
+                        // In Flash the pointer's x is `max(getPointerLeftMargin(28), min(15, ...))`,
+                        // so always the left margin.
                         <pixiSprite
                             texture={style.pointerTexture}
                             x={layout.pointerMarginLeft}

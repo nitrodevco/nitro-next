@@ -1,12 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IMintTokenOffer, MintTokenOfferParser } from '../Data/MintTokenOfferParser';
 
-/**
- * Flash `CollectibleMintTokenOffersMessageEvent`: the mint token packs the user may buy with silver
- * (`MintInventoryListTab.onMintTokenOffersMessage`).
- */
+/** The mint token packs the user may buy with silver. */
 export type CollectibleMintTokenOffersMessageType = {
     tokenOffers: IMintTokenOffer[];
 };

@@ -1,18 +1,16 @@
 /**
  * Not Flash's: rooms a client module draws beside the room on screen (`api.room.createSecondary`,
  * `api.room.keepWhenLeft`, docs/client-modules.md). Each is a room of the room engine like the one
- * on screen - its objects, its content loading, its frame - fed through the client's own room content
- * handlers (`getRoomContentHandlers`) with the room store pointed at a store of its own
- * (`runInRoomStoreScope`), so nothing of the room on screen or its windows hears it. Its canvas is drawn
- * in the active canvas's room layer, over that canvas's black backing and under its display, placed so
- * that its tile (0, 0, 0) sits on the active room's tile `offset`, and follows the camera, a drag and
- * the zoom every frame; it takes no pointer events (`secondaryRoomTileAt` tells `RoomCanvas` its floor).
+ * on screen, fed through the client's own room content handlers with the room store pointed at a
+ * store of its own (`runInRoomStoreScope`), so nothing of the room on screen or its windows hears
+ * it. Its canvas is drawn in the active canvas's room layer, over that canvas's black backing and
+ * under its display, with its tile (0, 0, 0) on the active room's tile `offset`. It follows the
+ * camera, a drag and the zoom every frame and takes no pointer events.
  *
  * When the session enters a room a module draws, the client takes that room as it is
- * (`adoptSecondaryRoom`): the same objects and canvas, its store's state, and the camera starting
- * from where it was drawn. A room a module asked to keep is not disposed when the session goes to
- * another room (`keepRoomBeingLeft`) but drawn on as one of these. With no module using any of it,
- * none of this runs.
+ * (`adoptSecondaryRoom`): the same objects, canvas and state, with the camera starting from where it
+ * was drawn. A room a module asked to keep is not disposed when the session goes to another room but
+ * drawn on as one of these.
  */
 import { IncomingPacketConstructor, IRoom, RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import {
@@ -109,7 +107,10 @@ const ROOM_CONTENT_PACKETS: ReadonlySet<IncomingPacketConstructor<object>> = new
     GamePlayerValueMessage,
 ]);
 
-/** After Pixi's NORMAL-priority ticks - the camera and a drag move the active canvas there - and before its LOW-priority render. */
+/**
+ * After Pixi's NORMAL-priority ticks, where the camera and a drag move the active canvas, and before
+ * its LOW-priority render.
+ */
 const PLACE_PRIORITY = -10;
 
 interface Entry {
@@ -125,14 +126,14 @@ interface Entry {
 }
 
 const drawn: Entry[] = [];
-/** The rooms modules keep when the session leaves them, by room id (`keepRoomWhenLeft`). */
+/** The rooms modules keep when the session leaves them, by room id. */
 const waiting = new Map<number, Entry>();
-/** The floor model each room was last given (`noteRoomFloorModel`), for the floor tile under the pointer. */
+/** For the floor tile under the pointer. */
 const floorModels = new WeakMap<IRoom, string>();
 const floorTiles = new WeakMap<IRoom, { model: string; tiles: RoomFloorTiles }>();
-/** The rooms the session entered while a module drew them (`wasDrawnBeforeEntry`). */
+/** The rooms the session entered while a module drew them. */
 const adopted = new WeakSet<IRoom>();
-/** Where an adopted room's camera starts: its screen offset as it was drawn (`takeRoomCameraStart`). */
+/** Where an adopted room's camera starts: its screen offset as it was drawn. */
 const cameraStarts = new WeakMap<IRoom, { x: number; y: number }>();
 
 let ticking = false;
@@ -160,9 +161,10 @@ const applyStyle = (entry: Entry) => {
     master.tint = tint;
 
     if (greyscale > 0) {
-        // Not clipped to the viewport: at zoom 0 it runs inside the active canvas's half-size pass, whose
-        // texture has twice the resolution, and Pixi clips a pass nested in it to the viewport divided by
-        // that resolution - the top left quarter of the screen. The canvas's filter area clips it instead.
+        // Not clipped to the viewport: at zoom 0 it runs inside the active canvas's half-size pass,
+        // whose texture has twice the resolution, and Pixi clips a pass nested in it to the viewport
+        // divided by that resolution, the top left quarter of the screen. The canvas's filter area
+        // clips it instead.
         entry.filter ??= new ColorMatrixFilter({ clipToViewport: false });
         entry.filter.saturate(-greyscale, false);
 
@@ -176,7 +178,10 @@ const applyStyle = (entry: Entry) => {
     entry.styled = true;
 };
 
-/** Puts the canvas back as a room on screen draws it: on the stage, taking the pointer, its own backing and colours. */
+/**
+ * Puts the canvas back as a room on screen draws it: on the stage, taking the pointer, its own
+ * backing and colours.
+ */
 const unstyle = (entry: Entry) => {
     const canvas = entry.room?.canvas;
     const master = canvas?.master;
@@ -195,7 +200,7 @@ const unstyle = (entry: Entry) => {
     canvas?.setCompositedByParent(false);
 };
 
-/** Each frame: every drawn room placed against the active canvas, at its size, scale and flip. */
+/** Each frame, places every drawn room against the active canvas, at its size, scale and flip. */
 const place = () => {
     const active = activeRoom()?.canvas;
     const display = active?.display;
@@ -336,7 +341,7 @@ const handleOf = (entry: Entry): ClientModuleSecondaryRoom => ({
 
 const isTaken = (roomId: number) => drawn.some(entry => entry.roomId === roomId) || waiting.has(roomId);
 
-/** A room drawn beside the room on screen; `undefined`, and `warn` told why, for the room the session is in or one drawn already. */
+/** Returns `undefined`, and tells `warn` why, for the room the session is in or one drawn already. */
 export const createSecondaryRoom = (owner: string, roomId: number, options: ClientModuleSecondaryRoomOptions, warn: (message: string) => void): ClientModuleSecondaryRoom | undefined => {
     if (!Number.isInteger(roomId) || (roomId <= 0)) {
         warn(`createSecondary: ${roomId} is not a room id.`);
@@ -387,8 +392,8 @@ export const keepRoomWhenLeft = (owner: string, options: ClientModuleSecondaryRo
 };
 
 /**
- * The session leaves `room` for `nextRoomId`: whether a module keeps it. A kept room takes the room
- * store's state with it and is drawn on as a secondary room. Leaving for the hotel view keeps nothing.
+ * Returns whether a module keeps `room`. A kept room takes the room store's state with it and is
+ * drawn on as a secondary room. Leaving for the hotel view keeps nothing.
  */
 export const keepRoomBeingLeft = (room: IRoom | undefined, nextRoomId: number | undefined): boolean => {
     if (!room) return false;
@@ -411,9 +416,9 @@ export const keepRoomBeingLeft = (room: IRoom | undefined, nextRoomId: number | 
     store.setState(roomStateOf(roomStore));
     room.setStackingHeightMap({ getTileHeight: (x, y) => store.getState().getTileHeight(x, y) });
 
-    // The session's own avatar leaves with it. The room's UserRemove for it goes to the players still
-    // in the room, never to the one leaving, so without this it would stand on in the kept room (and
-    // again, beside the new one, when the session comes back and the room is adopted).
+    // The session's own avatar leaves with it. The room's `UserRemove` for it goes to the players
+    // still in the room, never to the one leaving, so without this it would stand on in the kept
+    // room (and again, beside the new one, when the session comes back and the room is adopted).
     const own = store.getState().ownRoomIndex;
 
     if (own >= 0) {
@@ -433,8 +438,9 @@ export const keepRoomBeingLeft = (room: IRoom | undefined, nextRoomId: number | 
 };
 
 /**
- * The session enters `roomId`: the room a module draws there, taken as it is - its state for the room
- * store, its canvas back on the stage, the camera to start where it was drawn - or `undefined`.
+ * The session enters `roomId`: the room a module draws there is taken as it is, with its state for
+ * the room store, its canvas back on the stage and the camera to start where it was drawn.
+ * `undefined` when none is drawn.
  */
 export const adoptSecondaryRoom = (roomId: number): { room: IRoom; state: RoomState } | undefined => {
     const entry = drawn.find(x => x.roomId === roomId);
@@ -449,7 +455,7 @@ export const adoptSecondaryRoom = (roomId: number): { room: IRoom; state: RoomSt
     const canvas = room.canvas;
 
     if (canvas?.master) {
-        // On the stage as `RoomCanvas` puts a room's canvas there, over the others.
+        // As `RoomCanvas` puts a room's canvas on the stage, over the others.
         GetRoomStage().addChild(canvas.master);
 
         cameraStarts.set(room, { x: canvas.screenOffsetX, y: canvas.screenOffsetY });
@@ -464,10 +470,10 @@ export const adoptSecondaryRoom = (roomId: number): { room: IRoom; state: RoomSt
     return { room, state: roomStateOf(store) };
 };
 
-/** Whether the session entered `room` while a module drew it: the room's content packets the server sends again then find it built. */
+/** The room's content packets the server sends again then find it built. */
 export const wasDrawnBeforeEntry = (room: IRoom) => adopted.has(room);
 
-/** Where an adopted room's camera starts, once: its screen offset as it was drawn. */
+/** Given once. */
 export const takeRoomCameraStart = (room: IRoom) => {
     const start = cameraStarts.get(room);
 
@@ -476,13 +482,11 @@ export const takeRoomCameraStart = (room: IRoom) => {
     return start;
 };
 
-/** The floor model a room was given (`registerRoomMappingHandlers`), for `secondaryRoomTileAt`. */
 export const noteRoomFloorModel = (room: IRoom, model: string) => floorModels.set(room, model);
 
-/** Whether any secondary room is drawn. */
 export const hasSecondaryRooms = () => drawn.length > 0;
 
-/** The floor tile of a secondary room under a stage point, the room drawn last first. */
+/** The room drawn last is tried first. */
 export const secondaryRoomTileAt = (x: number, y: number): (RoomTileLocation & { roomId: number }) | undefined => {
     for (let index = drawn.length - 1; index >= 0; index--) {
         const room = drawn[index].room;

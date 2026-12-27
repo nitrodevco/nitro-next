@@ -1,14 +1,9 @@
 /**
- * The wired menu's variable overview tab - `WiredMenuOverviewTab` on `variable_overview_container`
- * of `wired_menu_view_xml` (the 2026 layout, with the red "delete all" button beside "highlight" and
- * "manage"): the type picker, the list of the room's variables of that target
- * (`VariableTableObject`), the selected variable's properties (`PropertyTableObject`) and the texts
- * its values connect to (`TextTableObject`).
+ * The wired menu's variable overview tab (`WiredMenuOverviewTab`): the type picker, the room's
+ * variables of that target, the selected variable's properties and the texts its values connect to.
  *
- * The three `TableView`s are built into the layout's `variable_list_container`,
- * `variable_properties_table_container` and `variable_texts_table_container`. `updateButtonsUI`
- * `Util.disableSection`s each button the selected variable does not allow; `updateTextTableUI` does
- * the texts table's container while the variable has no text connector.
+ * Buttons the selected variable does not allow are disabled, as is the texts table while the
+ * variable has no text connector.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -21,7 +16,7 @@ import { TableCell, TableColumn, TableView } from '#base/views/shared/table/Tabl
 
 import { wiredMenuTypePickerBindings } from './wiredMenuTypePicker';
 
-/** `MAX_TEXT_CONNECTIONS` - a variable with more texts than this shows none. */
+/** A variable with more texts than this shows none. */
 const MAX_TEXT_CONNECTIONS = 400;
 
 /** A table built into its `*_table_container`, filling it. */
@@ -55,7 +50,6 @@ export const WiredMenuOverviewTab = () => {
     const listed = (variables ?? []).filter(variable => !variable.isInvisible && (Number(variable.variableTarget) === type));
     const selected: IWiredVariable | undefined = listed.find(variable => variable.variableId === selectedId);
 
-    // `getTargetString`.
     const targetString = (variable: IWiredVariable): string => {
         switch (Number(variable.variableTarget)) {
             case 0: return loc('wiredfurni.params.sourcetype.furni');
@@ -66,7 +60,6 @@ export const WiredMenuOverviewTab = () => {
         }
     };
 
-    // `updatePropertiesTableUI`.
     const properties: PropertyRow[] = selected
         ? [
                 { key: 'name', value: selected.variableName, inspectable: true },
@@ -84,13 +77,12 @@ export const WiredMenuOverviewTab = () => {
             ]
         : [];
 
-    // `updateTextTableUI`.
     const connector = selected?.textConnector;
     const hasTexts = !!connector;
     const textKeys = connector ? [ ...connector.keys() ].sort((a, b) => a - b) : [];
     const texts: TextRow[] = (connector && (textKeys.length <= MAX_TEXT_CONNECTIONS)) ? textKeys.map(value => ({ value, text: connector.get(value) ?? '' })) : [];
 
-    // WIN63-202610121624: the fallback goes last, under the key `_`.
+    // The fallback goes last, under the key `_`.
     if (connector && (selected?.textConnectorFallback !== undefined)) texts.push({ value: '_', text: selected.textConnectorFallback });
 
     const listColumns: TableColumn[] = [ { id: 'variable', title: '', widthFactor: 1, alignment: 'left' } ];
@@ -135,7 +127,6 @@ export const WiredMenuOverviewTab = () => {
                         />
                     ),
                 },
-                // `updateButtonsUI`; `startHighlight` / `stopHighlight` set the caption.
                 highlight_holders_button: {
                     caption: loc(highlightEnabled ? 'wiredmenu.variable_overview.unhighlight_holders' : 'wiredmenu.variable_overview.highlight_holders'),
                     disableSection: !canHighlight,
@@ -156,8 +147,7 @@ export const WiredMenuOverviewTab = () => {
                 },
                 variable_texts_table_container: {
                     disableSection: !hasTexts,
-                    // `disableSection` walks into the windows the table built in the container too:
-                    // every one of them faded and taking no input.
+                    // The windows the table built in the container are faded and take no input too.
                     children: (
                         <Box
                             alpha={hasTexts ? 1 : 0.5}

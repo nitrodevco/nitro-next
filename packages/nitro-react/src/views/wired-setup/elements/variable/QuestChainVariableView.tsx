@@ -1,7 +1,3 @@
-/**
- * `variables/§_-m1q§.buildInputs` - the variable name and the quest chain name
- * (`TextInputParam("", 500)`).
- */
 import { WiredSection } from '#base/views/wired-setup/kit/WiredSection';
 import { WiredTextInput } from '#base/views/wired-setup/kit/WiredTextInput';
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';

@@ -1,4 +1,3 @@
-/** `RewardTrackController`'s four packets. */
 import { RewardTrackClaimResultMessage, RewardTrackPremiumPurchaseResultMessage, RewardTrackProgressMessage, RewardTracksMessage } from '@nitrodevco/nitro-packets';
 
 import { onRewardTrackClaimResult, onRewardTrackPremiumPurchaseResult, onRewardTrackProgress, onRewardTracks } from '#base/commands';

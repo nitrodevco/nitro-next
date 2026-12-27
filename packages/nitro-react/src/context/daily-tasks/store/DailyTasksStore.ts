@@ -1,7 +1,6 @@
 /**
- * The daily tasks store - Flash `quest/dailytasks/DailyTasksController`'s tasks (`§_-L1l§`) and its
- * two windows: `DailyTasksView` (`shown`) and the `UnclaimedTasksView` it opens (`unclaimedShown`).
- * A task is kept as the packet gave it; its status and repeats follow `DailyTasksTaskUpdate`.
+ * The daily tasks (`DailyTasksController`) and its two windows: the tasks view (`shown`) and the
+ * unclaimed tasks view it opens (`unclaimedShown`). A task is kept as the packet gave it.
  */
 import { DAILY_TASK_STATUS_COMPLETED, IDailyTaskInfo } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
@@ -10,19 +9,15 @@ type State = {
     tasks: IDailyTaskInfo[];
     shown: boolean;
     unclaimedShown: boolean;
-    /**
-     * `DailyTaskView.§_-a1p§`: tasks completed while their progress bar showed, still drawn active
-     * while the bar fills to the end (`updateStatusAndRepeatsUI` then `update`).
-     */
+    /** Tasks completed while their progress bar showed, still drawn active while the bar fills to the end. */
     completingTaskIds: number[];
 };
 
 type Actions = {
-    /** `clearTasks` then `addTask` for each: the regular tasks first, the bonus ones after. */
+    /** The regular tasks first, the bonus ones after. */
     setTasks: (tasks: IDailyTaskInfo[]) => void;
-    /** `addTask`: a task whose id is held already is left as it is. */
+    /** A task whose id is held already is left as it is. */
     addTasks: (tasks: IDailyTaskInfo[]) => void;
-    /** `onTaskUpdated`: its repeats and status. */
     updateTask: (taskId: number, repeats: number, status: number) => void;
     setShown: (shown: boolean) => void;
     setUnclaimedShown: (unclaimedShown: boolean) => void;
@@ -47,5 +42,5 @@ export const createDailyTasksStore = () => createStore<DailyTasksStore>()(set =>
 
 export const dailyTasksStore = createDailyTasksStore();
 
-/** `updateUnseenTasks`: the tasks done and not claimed - the progression menu's count. */
+/** The tasks done and not claimed: the progression menu's count. */
 export const getUnseenDailyTasksCount = (list: readonly IDailyTaskInfo[]) => list.filter(task => task.status === DAILY_TASK_STATUS_COMPLETED).length;

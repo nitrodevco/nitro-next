@@ -1,8 +1,4 @@
-/**
- * `actiontypes/AdjustClock.buildInputs` - the operator radio (`operator.0` to `.2`) in the
- * `choose_type` section, then the minutes slider (0 to 99) and the seconds slider (half seconds,
- * 0 to 119), both carrying their value in the title instead of an input.
- */
+/** The seconds slider counts half seconds. */
 import { ADJUST_CLOCK_MAX_HALF_SECONDS, ADJUST_CLOCK_MAX_MINUTES, AdjustClockActionForm, SLIDER_CONVERTER_ECHO, SLIDER_CONVERTER_PULSES, WIRED_OPERATOR_OPTIONS, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

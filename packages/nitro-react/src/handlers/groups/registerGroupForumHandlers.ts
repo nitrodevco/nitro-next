@@ -1,8 +1,7 @@
 /**
- * `GroupForumController.initComponent`: its packets, and the unread count asked for at once and again
- * every `groupforum.poll.period` seconds (300 when unset - `startPollingForUnreadForumsCount`) - with
- * the "my forums" list while the forums window is open, the count alone otherwise
- * (`onUnreadForumsCountUpdateTimerEvent`). What each answer does is in `groupForumCommands`.
+ * The group forum packets. The unread count is asked for at once and again every
+ * `groupforum.poll.period` seconds (300 when unset), with the "my forums" list while the forums
+ * window is open, the count alone otherwise. What each answer does is in `groupForumCommands`.
  */
 import { ForumDataMessage, ForumsListMessage, ForumThreadsMessage, PostMessage, PostThreadMessage, ThreadMessagesMessage, UnreadForumsCountMessage, UpdateMessage, UpdateThreadMessage } from '@nitrodevco/nitro-packets';
 
@@ -12,7 +11,6 @@ import { configInteger } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `getInteger("groupforum.poll.period", 300)`. */
 const DEFAULT_POLL_PERIOD = 300;
 
 export const registerGroupForumHandlers = ({ send, subscribe }: WebSocketConnection) => {

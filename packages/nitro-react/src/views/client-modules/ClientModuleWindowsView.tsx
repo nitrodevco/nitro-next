@@ -1,14 +1,11 @@
 /**
- * Not Flash's: the open windows of the client modules (`windows.register` / `open`), each drawn by
- * its module's component in a boundary of its own, so a module that throws while drawing loses its
- * window and nothing else. The component draws its own frame - the theme's `Frame` or a
- * `TemplateWindow` - and is handed its params and its `close`. A plugin's window defined as data has no
- * component: `DataWindowView` draws it from its template.
+ * Not Flash's: the open windows of the client modules (`windows.register` / `open`). Each has its
+ * own error boundary, so a module that throws while drawing loses only its window. A window defined
+ * as data has no component and is drawn by `DataWindowView`.
  *
- * A window registered `onTop` is drawn in a layer of its own over every other window - the
- * windows in it still raise over each other as they are pressed - and under the toolbar's sub
- * menus, the floating popups and the modal dialogs. One registered `aboveOnTop` is drawn in a layer
- * over that one (a settings window over a HUD purse), still under the menus, popups and dialogs.
+ * An `onTop` window is drawn over every other window and under the toolbar's sub menus, the floating
+ * popups and the modal dialogs. An `aboveOnTop` one (a settings window over a HUD purse) is over
+ * that layer, still under those three.
  */
 import { ReactNode } from 'react';
 
@@ -26,7 +23,7 @@ type Layer = 'window' | 'onTop' | 'aboveOnTop';
 
 const layerOf = (window: ClientModuleWindow): Layer => (window.aboveOnTop === true ? 'aboveOnTop' : window.onTop === true ? 'onTop' : 'window');
 
-/** A layer over the window desktop: its windows raise over each other as they are pressed. */
+/** A layer over the window desktop whose windows raise over each other as they are pressed. */
 const OverLayer = ({ zIndex, children }: { zIndex: number; children: ReactNode[] }) => ((children.length > 0)
     ? (
             <Box

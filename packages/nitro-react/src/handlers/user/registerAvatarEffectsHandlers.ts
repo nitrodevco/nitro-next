@@ -8,18 +8,13 @@ import { wearAgain } from '#base/context/user/store/avatarEffectsModel';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/**
- * The avatar's effects wardrobe - `AvatarEffectsHandler` feeding `EffectsModel`. The list arrives
- * whole on login and is patched from there: one added, one used up, one switched on, one worn.
- */
+/** The avatar's effects wardrobe. The list arrives whole on login and is patched from there. */
 export const registerAvatarEffectsHandlers = ({ subscribe, send }: WebSocketConnection) => {
     const { setAvatarEffects, addAvatarEffect, expireAvatarEffect, activateAvatarEffect, selectAvatarEffect } = userStore.getState();
 
     /*
-     * `HabboInventory.notifyChangedEffects` -> `EffectsWidgetHandler.onEffectsChanged` ->
-     * `EffectsWidget.open`: the list, an added effect, one switched on and one used up each show the
-     * window. The handler is only listening once a room has its UI, so the list sent at login, before
-     * any room, shows nothing.
+     * The list, an added effect, one switched on and one used up each show the window. Flash only
+     * listens once a room has its UI, so the list sent at login shows nothing.
      */
     const showEffectsWindow = () => {
         if (!getRoom()) return;
@@ -34,8 +29,8 @@ export const registerAvatarEffectsHandlers = ({ subscribe, send }: WebSocketConn
         }),
 
         on(AvatarEffectAddedMessage, (data) => {
-            // One copy: a new effect starts with the one, an owned one gains it. The store works the
-            // rest out, because what a copy is worth depends on what is already held.
+            // A new effect starts with one copy and an owned one gains one. The store works the rest
+            // out, because what a copy is worth depends on what is already held.
             addAvatarEffect({
                 type: data.type,
                 subType: data.subType,
@@ -61,9 +56,9 @@ export const registerAvatarEffectsHandlers = ({ subscribe, send }: WebSocketConn
             selectAvatarEffect(data.type);
         }),
 
-        // `HabboInventory`: on entering a room, `effects.reactivate.on.room.entry` puts the effect
-        // the player last chose back on - activating it first if it is not running - because the
-        // server keeps nothing of what an avatar wore in the room it left.
+        // With `effects.reactivate.on.room.entry`, the last chosen effect goes back on (activated
+        // first if it is not running), because the server keeps nothing of what an avatar wore in
+        // the room it left.
         on(RoomEntryInfoMessage, () => {
             if (!configBoolean('effects.reactivate.on.room.entry')) return;
 

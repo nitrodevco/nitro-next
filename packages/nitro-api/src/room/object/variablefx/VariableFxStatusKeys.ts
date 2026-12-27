@@ -1,4 +1,4 @@
-/** Splits a status key (`configId|variableId`) the way the Flash client's `VariableFxStatusUpdateData` does. */
+/** Splits a status key (`configId|variableId`). */
 export const ParseVariableFxStatusKey = (statusKey: string): { configId: number; variableId: string } => {
     const separator = statusKey.indexOf('|');
 
@@ -8,7 +8,7 @@ export const ParseVariableFxStatusKey = (statusKey: string): { configId: number;
     };
 };
 
-/** Splits a removal key (`configId|variableId|u-or-f|entityId`) the way the Flash client's `VariableFxStatusRemoveData` does. */
+/** Splits a removal key (`configId|variableId|u-or-f|entityId`). */
 export const ParseVariableFxStatusRemoveKey = (fullKey: string): { configId: number; variableId: string; isUserEntity: boolean; entityId: number } => {
     const first = fullKey.indexOf('|');
     const last = fullKey.lastIndexOf('|');

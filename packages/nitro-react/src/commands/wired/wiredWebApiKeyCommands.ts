@@ -1,8 +1,7 @@
 /**
- * The variables web api addon's key requests - `VariablesWebApiAddon.onClickGeneratedReadKey` /
- * `onClickGeneratedWriteKey`: the server generates the key for the box being edited
- * (`getCurrentWiredId`) and answers with `WiredWebApiKeyResultMessage`, which
- * `registerWiredWebApiKeyHandlers` writes into the box's form.
+ * The variables web API add-on's key requests: the server generates the key for the box being edited
+ * and answers with `WiredWebApiKeyResultMessage`, which `registerWiredWebApiKeyHandlers` writes into
+ * the box's form.
  */
 import { WiredGenerateWebApiKeyComposer } from '@nitrodevco/nitro-packets';
 

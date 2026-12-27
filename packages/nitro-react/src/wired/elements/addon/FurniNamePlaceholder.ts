@@ -1,10 +1,9 @@
 /**
- * `addons/§_-I1D§` (FURNI_NAME_PLACEHOLDER, `wf_xtra_text_output_furni_name`) - a `$(name)`
- * placeholder the stack's texts can use, replaced by the selected furni's names: one of them, or
- * all of them joined by a delimiter.
+ * A `$(name)` placeholder the stack's texts can use, replaced by the selected furni's names: one of
+ * them, or all of them joined by a delimiter (`wf_xtra_text_output_furni_name`).
  *
- * String param: the name, then `\t` and the delimiter when it shows them all. Int params:
- * `[ show all ]`. The pick instructions are hidden and the advanced settings always open.
+ * String param: the name, then `\t` and the delimiter when it shows them all. Int params: `[ show
+ * all ]`. The pick instructions are hidden and the advanced settings always open.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { AddonCodes } from './addonCodes';

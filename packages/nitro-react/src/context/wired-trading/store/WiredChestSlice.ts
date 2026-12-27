@@ -1,13 +1,10 @@
 /**
- * The wired chest - Flash `wired_trading/chests/WiredChestController` with the state of its two
- * sub controllers (`FurniChestSubController`'s storages, `CoinChestSubController`'s balance) and
- * of the windows `WiredChestWrapperView` opens over the chest (settings, notification settings,
- * capacity upgrade).
+ * The wired chest (`WiredChestController`): its contents (furni storages, coin balance) and the
+ * windows opened over it.
  *
- * The chest's own options (name, description, lock, capacity, access, ...) are not packet data:
- * Flash reads them from the chest furni's map stuff data every time it draws. `chestFurni` is
- * that read, taken when the window opens and again on each of Flash's `REOE_UPDATED` for the
- * viewed chest (a data update of that furni), so the window draws from the store.
+ * The chest's own options (name, lock, capacity, access, ...) are not packet data: Flash reads them
+ * from the chest furni's map stuff data every time it draws. `chestFurni` is that read, taken when
+ * the window opens and again on each data update of that furni.
  *
  * Flash's behaviour is the specification; Turbo implements the chest packets against it.
  */
@@ -16,16 +13,15 @@ import { StateCreator } from 'zustand';
 
 import { EMPTY_WIRED_CHEST_ITEM_GROUPS, initializeWiredChestItemGroups, updateWiredChestItemGroups, WiredChestItemGroups } from '#base/utils';
 
-/** Flash `wired_trading/chests/§_-He§`: which sub controller shows a chest. */
+/** Which sub controller shows a chest. */
 export const WIRED_CHEST_TYPE_FURNI = 0;
 export const WIRED_CHEST_TYPE_COIN = 1;
 
-/** `WiredChestController.STATUS_*`. */
 export const WIRED_CHEST_STATUS_CLOSED = 0;
 export const WIRED_CHEST_STATUS_OPENING = 1;
 export const WIRED_CHEST_STATUS_OPEN = 2;
 
-/** The keys of the chest furni's map stuff data - `WiredChestWrapperView`'s constants plus the notification ones `ChestNotificationSettingsUI` reads. */
+/** The keys of the chest furni's map stuff data. */
 export const WIRED_CHEST_KEY_LOCKED = 'locked';
 export const WIRED_CHEST_KEY_AUTO_LOCK = 'auto_lock';
 export const WIRED_CHEST_KEY_CAPACITY = 'capacity';
@@ -46,39 +42,37 @@ export const WIRED_CHEST_KEY_NOTIFICATION_WITHDRAWS = 'notification_someone_with
 export const WIRED_CHEST_KEY_NOTIFICATION_CHEST_EMPTY = 'notification_chest_empty';
 export const WIRED_CHEST_KEY_NOTIFICATION_WIRED_TRANSACTION = 'notification_wired_transaction';
 
-/** What `WiredChestWrapperView.show` is given: the chest, its sub controller and who is looking. */
+/** The chest, its sub controller and who is looking. */
 export interface WiredChestView {
     chestId: number;
     chestType: number;
-    /** `§_-y1G§`: the viewer owns the chest furni. */
+    /** The viewer owns the chest furni. */
     isOwner: boolean;
-    /** `§_-I2M§`: the viewer owns the room. */
     isRoomOwner: boolean;
 }
 
-/** What `WiredChestWrapperView` reads off the chest furni: its map stuff data, type and owner. */
+/** What the chest window reads off the chest furni. */
 export interface WiredChestFurniData {
     data: Record<string, string>;
     furniTypeId: number;
     ownerId: number;
 }
 
-/** `ChestSettingsUI.onEdit`'s arguments that are not read from the furni again. */
+/** What the settings window is opened with, besides what it reads from the furni. */
 export interface WiredChestSettingsRequest {
     chestId: number;
     chestType: number;
-    /** The chest furni's type id - the wired upgrade confirmation renders it. */
+    /** The chest furni's type id, which the wired upgrade confirmation renders. */
     furniTypeId: number;
     isStarterChest: boolean;
 }
 
-/** `ChestNotificationSettingsUI.onEdit`'s arguments that are not read from the furni again. */
+/** What the notification settings window is opened with, besides what it reads from the furni. */
 export interface WiredChestNotificationSettingsRequest {
     chestId: number;
     chestType: number;
 }
 
-/** `WiredChestUpgradeConfirmationView.initialize`. */
 export interface WiredChestUpgradeRequest {
     chestId: number;
     chestType: number;
@@ -89,18 +83,17 @@ export interface WiredChestUpgradeRequest {
 
 type State = {
     chestStatus: number;
-    /** `§_-r1r§`: the chest asked for with `OpenChestAndGetContents`, 0 once it opened. */
+    /** The chest asked for with `OpenChestAndGetContents`, 0 once it opened. */
     chestRequestedId: number;
-    /** `§_-d1n§`: the chest the server has open for us - the one `CloseChest` is sent for. */
+    /** The chest the server has open for us, the one `CloseChest` is sent for. */
     chestActiveId: number;
     /** The chest window, while it is up. */
     chestView: WiredChestView | undefined;
-    /** `FurniChestSubController._storages` while the chunks come in, before they are grouped. */
+    /** The storages while the chunks come in, before they are grouped. */
     chestLoadingStorages: IChestStorage[];
-    /** `FurniChestSubController._storages`, grouped as `FurniChestView` shows them. */
+    /** The storages, grouped as the furni chest view shows them. */
     chestItems: IChestStorage[];
     chestItemGroups: WiredChestItemGroups;
-    /** `CoinChestSubController.§_-XS§`. */
     chestCoins: number;
     /** The viewed chest furni's data, as last read. */
     chestFurni: WiredChestFurniData | undefined;
@@ -110,22 +103,20 @@ type State = {
 };
 
 type Actions = {
-    /** `open`: remember which chest was asked for. */
     setChestRequested: (chestId: number) => void;
     setChestOpening: (chestId: number) => void;
-    /** `setOpenStatus` - the window itself is shown with `showChestView`. */
+    /** The window itself is shown with `showChestView`. */
     setChestOpen: (chestId: number) => void;
     setChestClosed: () => void;
-    /** `WiredChestWrapperView.show`: a different sub controller than before is cleared, and the chest's other windows close. */
+    /** A different sub controller than before is cleared, and the chest's other windows close. */
     showChestView: (view: WiredChestView) => void;
-    /** `WiredChestWrapperView.hide` minus the `CloseChest` packet, which the command sends. */
+    /** The command sends the `CloseChest` packet. */
     hideChestView: () => void;
-    /** `onItemsChunk` fragment 0. */
+    /** On items fragment 0. */
     startChestItems: () => void;
     appendChestItems: (storages: IChestStorage[]) => void;
-    /** The last fragment: `itemsInitialize`. */
+    /** On the last fragment. */
     initializeChestItems: () => void;
-    /** `onItemsUpdated`. */
     updateChestItems: (removedIds: number[], added: IChestStorage[]) => void;
     setChestCoins: (coins: number) => void;
     setChestFurni: (furni: WiredChestFurniData | undefined) => void;
@@ -151,7 +142,7 @@ export const WiredChestSliceInitialState: State = {
 
 export type WiredChestSlice = State & Actions;
 
-/** `AbstractChestSubController.clear` for both sub controllers. */
+/** Clears the contents of both sub controllers. */
 const clearedContents: Pick<State, 'chestItems' | 'chestItemGroups' | 'chestCoins'> = {
     chestItems: [],
     chestItemGroups: EMPTY_WIRED_CHEST_ITEM_GROUPS,

@@ -1,12 +1,12 @@
 /**
- * How build 140's sample picker (`UnknownAbstractSectionPreset_9ff764`) shows a trax pack: the colour
- * of its sample buttons, and its furni, the "sound set" item it was sold as, for its name and icon.
+ * How the sample picker shows a trax pack: the colour of its sample buttons, and its furni (the
+ * "sound set" item it was sold as) for its name and icon.
  */
 import type { IFurnitureData, IProductData } from '@nitrodevco/nitro-api';
 
 import { lightenColor } from './WiredUtil';
 
-/** `unk_82764d`: a colour per pack, in the order the picker lists them (`WIRED_SAMPLE_SETS`). */
+/** A colour per pack, in the order the picker lists them (`WIRED_SAMPLE_SETS`). */
 const PACK_COLORS = [
     6802640,
     6802640,
@@ -101,7 +101,6 @@ export const traxSampleColor = (packIndex: number, selected: boolean): number =>
 
 const packItemName = (pack: number): string => `sound_set_${pack}`;
 
-/** `getFloorItemDataByName("sound_set_<pack>")`. */
 export const findTraxPackFurni = (floorItems: Readonly<Record<number, IFurnitureData>>, pack: number): IFurnitureData | undefined => Object.values(floorItems).find(item => item.className === packItemName(pack));
 
 const isName = (name: string | undefined): name is string => !!name && (name !== '?');

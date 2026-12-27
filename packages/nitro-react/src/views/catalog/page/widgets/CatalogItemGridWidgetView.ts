@@ -20,27 +20,27 @@ const COLOUR_BACKGROUND_ASSET = 'ctlg_clr_27x22_1';
 const COLOUR_ASSET = 'ctlg_clr_27x22_2';
 const COLOUR_CHOSEN_ASSET = 'ctlg_clr_27x22_3';
 
-/** `0xFFFFFF`, the colour `populateItemGrid` starts from and skips, and the `bc_` placeholder it prefers. */
+/** White: skipped as a family's colour, and the `bc_` placeholder preferred. */
 const COLOUR_WHITE = 0xFFFFFF;
 const COLOUR_BC_WHITE = 0xFFFFFE;
 
-/** `Product.isColorable`: the furni's full name has a `*<colour>` part. */
+/** The furni's full name has a `*<colour>` part. */
 const isColorable = (offer: IPurchasableOffer) => ((getOfferProduct(offer)?.furnitureData?.fullName ?? '').indexOf('*') !== -1);
 
-/** The furni name before `*` - the family a colourable offer groups under. */
+/** The furni name before `*`: the family a colourable offer groups under. */
 const colourFamily = (offer: IPurchasableOffer) => (getOfferProduct(offer)?.furnitureData?.fullName ?? '').split('*')[0];
 
-/** What `populateItemGrid` works out: the offers the grid shows, and each colour family's colours by their `*<n>` number. */
+/** The offers the grid shows, and each colour family's colours by their `*<n>` number. */
 interface ItemGridContent {
     gridOffers: IPurchasableOffer[];
     itemColors: Record<string, Record<number, number>>;
 }
 
 /**
- * `populateItemGrid`. Every offer gets an item, except on a `default_3x3_color_grouping` page: there
- * a colourable offer's family shows one item - its first offer, or for a `bc_` family the offer in
- * white - and the family's colours (each offer's last colour that is not white, by the number
- * after `*`) go to the colour grid when it is selected.
+ * Every offer gets an item, except on a `default_3x3_color_grouping` page. There a colourable family
+ * shows one item (its first offer, or for a `bc_` family the offer in white), and the family's
+ * colours (each offer's last colour that is not white, by the number after `*`) go to the colour
+ * grid when it is selected.
  */
 const populateItemGrid = (page: CatalogPage): ItemGridContent => {
     const itemColors: Record<string, Record<number, number>> = {};
@@ -83,7 +83,7 @@ const populateItemGrid = (page: CatalogPage): ItemGridContent => {
     return { gridOffers: page.offers.filter(offer => shown.includes(offer)), itemColors };
 };
 
-/** `getCurrentItemColors`: the selected offer's family colours in `*<n>` order, none for an offer that is not colourable. */
+/** The selected offer's family colours in `*<n>` order, none for an offer that is not colourable. */
 const getCurrentItemColors = (offer: IPurchasableOffer | undefined, itemColors: Record<string, Record<number, number>>): number[] => {
     if (!offer || !isColorable(offer)) return [];
 
@@ -92,7 +92,7 @@ const getCurrentItemColors = (offer: IPurchasableOffer | undefined, itemColors: 
     return Object.keys(colours).map(Number).sort((a, b) => (a - b)).map(key => colours[key]);
 };
 
-/** `getCurrentItemColourIndex`: the selected offer's colour index less one. */
+/** The selected offer's colour index less one. */
 const getCurrentItemColourIndex = (offer: IPurchasableOffer | undefined): number => {
     if (!offer || !isColorable(offer)) return 0;
 
@@ -100,28 +100,13 @@ const getCurrentItemColourIndex = (offer: IPurchasableOffer | undefined): number
 };
 
 /**
- * The page's offer grid - Flash's `ItemGridCatalogWidget`: its `itemGridWidget` view fitted to the
- * container (unless `FIXED`), a grid item per offer in `itemGrid` (`populateItemGrid`,
- * `createGridItem` - `catalogGridItem`), with `verticalSpacing` 0.
+ * The page's offer grid (`ItemGridCatalogWidget`). The page reaches `select` too
+ * (`CatalogPage.selectOffer`). A search hit is a lazy item: selecting it asks the server for its
+ * offer, which `HabboCatalog.onProductOffer` answers.
  *
- * `select` is the widget's heart, and the page reaches it too (`CatalogPage.selectOffer`, which
- * the grid registers for): the old item deactivates, the new one shows its highlight, and a lazy
- * item - a search hit - asks the server for its offer (`FurniProductContainer.activate`), whose
- * answer `HabboCatalog.onProductOffer` dispatches. Any other item dispatches `SelectProductEvent`,
- * a wall item's `SetExtraPurchaseParameterEvent`, and - when asked - the item's colours
- * (`CatalogWidgetColoursEvent` with the `ctlg_clr_27x22_*` art and the colour index).
- *
- * The rest of the class:
- * - `populateItemGrid`: the colour grouping of `default_3x3_color_grouping` (see above), and the
- *   bundle offers numbered in page order (`setBundleCounter`).
- * - `onColourIndex`: the colour grid's pick moves the selected item to the offer of that colour
- *   (`<family>*<index + 1>`) and selects it without telling the colour grid again.
- * - `onGuildSelected`: every item is rebuilt with the guild's `StringArrayStuffData` for its icon
- *   (`loadGraphics`), so the guild furni show the guild's colours.
- *
- * `startDragAndDrop` / `onDragAndDropDone`: a press that leaves an item hands its offer to the
- * catalogue's object mover (`requestSelectedItemToMover`) when the user's club level allows the
- * offer, and a drop in the room buys it (`CatalogWidgetInitPurchaseEvent`).
+ * A pick in the colour grid moves the selected item to the offer of that colour without telling the
+ * colour grid again, and a picked group rebuilds the icons in its colours. A press that leaves an
+ * item drags its offer into the room.
  */
 export const CatalogItemGridWidgetView = ({ page, tags }: CatalogWidgetProps) => {
     const [ content, setContent ] = useState<ItemGridContent>(() => populateItemGrid(page));
@@ -132,12 +117,12 @@ export const CatalogItemGridWidgetView = ({ page, tags }: CatalogWidgetProps) =>
     const { send } = useWebSocketContext();
     const templates = useTemplateLibrary(CATALOG_LIBRARY);
     const config = useConfigData();
-    // `ProductGridItem.eventProc`'s pressed item, kept from the press until it is released or left.
+    // The pressed item, kept from the press until it is released or left.
     const [ pressed, setPressed ] = useState<IPurchasableOffer | undefined>(undefined);
 
     /**
-     * `startDragAndDrop`: an offer the user's club level allows goes to the object mover with the
-     * grid as its receiver, and a drop in the room starts its purchase (`onDragAndDropDone`).
+     * An offer the user's club level allows goes to the object mover with the grid as its receiver,
+     * and a drop in the room starts its purchase.
      */
     const startDragAndDrop = (offer: IPurchasableOffer) => {
         if (Number(clubLevel) < offer.clubLevel) return;
@@ -201,7 +186,7 @@ export const CatalogItemGridWidgetView = ({ page, tags }: CatalogWidgetProps) =>
         template: 'itemGridWidget',
         bindings: {
             itemGrid: {
-                // `init`: `_itemGrid.verticalSpacing = 0` - the rows touch, the columns keep the layout's spacing.
+                // The rows touch; the columns keep the layout's spacing.
                 verticalSpacing: 0,
                 items: content.gridOffers.map(offer => catalogGridItem(offer, String(offer.offerId), {
                     templates,

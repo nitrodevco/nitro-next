@@ -10,10 +10,10 @@ const STALE_AFTER_MS = 60000;
 /** Chunks kept; over it, the one farthest from the page shown goes. */
 const MAX_CHUNKS = 3;
 
-/** `Math.max(1, ceil(total / 20))`: an empty list still has its one page. */
+/** An empty list still has its one page. */
 export const groupsOverviewPageCount = (totalEntries: number) => Math.max(1, Math.ceil(totalEntries / GROUPS_OVERVIEW_PAGE_SIZE));
 
-/** Who a page is for: its entries, the page they are (the last one when the list got shorter) and how many there are in all. */
+/** The page's entries, which page they are (the last one when the list got shorter) and the total. */
 export interface GroupsOverviewPageListener {
     onData: (entries: IGroupOverviewEntry[], pageIndex: number, totalEntries: number) => void;
     onError: (resultCode: number) => void;
@@ -25,9 +25,9 @@ interface Chunk {
 }
 
 /**
- * Build 140's `UnknownClass_b27045`, the pages behind the groups window: asked for a hundred groups
- * at a time, kept while the category and the search stay the same, the next hundred asked for a page
- * before it is needed. A page it holds is handed over at once - and asked for again when it is old.
+ * The pages behind the groups window: asked for a hundred groups at a time, kept while the category
+ * and the search stay the same, the next hundred asked for a page before it is needed. A page it
+ * holds is handed over at once, and asked for again when it is old.
  */
 export class GroupsOverviewPages {
     private _listener: GroupsOverviewPageListener | undefined;

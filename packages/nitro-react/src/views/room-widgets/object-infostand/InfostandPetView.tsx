@@ -11,35 +11,12 @@ import { PET_BAR_HEIGHT, PET_BAR_WIDTH, PetPercentageBar } from '#base/views/sha
 import { arrangeInfostandButtons } from './infostandButtons';
 
 /**
- * The pet panel - `InfoStandPetView` drawn from its Flash template (`habbo-room-ui-com/pet_view`):
- * the pet's name and breed, its picture and level, the three bars it lives by, its respect, age
- * and owner, and the command buttons under the panel. Everything drawn that the code does not set
- * - the border, the close button, the icons, the texts' formats and places - is the layout's.
+ * The pet panel (`InfoStandPetView`, layout `pet_view`): name, breed, picture, level, status bars,
+ * respect, age, owner and the command buttons.
  *
- * `update` is the bindings: the texts' captions with their parameters, `showStatusContainer`
- * swapping `status_item_list_default` for `status_item_list_monsterplant` (its wellbeing as
- * `formatSeconds` of what is left, and the `countdown` widget of the time left to grow, both
- * hidden once grown - `updateStateWidget`), `setLevelText` / `updatePetRespect` hiding the level
- * and respect for a monsterplant, `setSpecialSkillLevel` showing the skill text and
- * `pet_skill_level_<getSkillLevelIndex>` only for pet type 15 under `pet.enhancements.enabled`,
- * `setRarityLevel` the rarity line for types 16 and 26, and `showButton` each command's region -
- * build 116's `rename` among them, for the pet's owner unless it is a monsterplant that can be
- * revived, its button captioned `infostand.pet.rename.title` in code.
- * The bars (`createPercentageBar`), the picture (`set image`), the countdown (`CountdownWidget`,
- * never `countdown:running` in this layout, so it shows the seconds it was given) and the rarity
- * plaque (`RarityItemPreviewOverlayWidget`'s `rarity_item_overlay_preview_xml`) go into their
- * elements as children.
- *
- * `arrange` is what the code measures and moves: `updatePetRespect` puts the respect icon 2 past
- * its text, `updateStateElement` sizes each bar's bitmap to the bar, `onButtonResized` gives each
- * region its button's width, `arrangeButtons` fills `button_list` right to left within
- * `BUTTONS_MAX_WIDTH`, wrapping onto a new row, and `updateWindow` fits the element list to its
- * items, the border to the list plus 20 and the window to both, the narrower right-aligned.
- *
- * Until the info arrives the panel is the name and picture alone, with no buttons.
- *
- * What is not done, and why:
- * - `btn_buy_food`'s `trackGoogle` has no tracking receiver here.
+ * A monsterplant shows its wellbeing and time to grow in place of the three bars, and no level or
+ * respect. Until the info arrives the panel is the name and picture alone, with no buttons. The
+ * countdown is never `countdown:running` in this layout, so it shows the seconds it was given.
  */
 export interface InfostandPetViewProps {
     objectData: ISimpleRoomObjectData;
@@ -52,58 +29,54 @@ export interface InfostandPetViewProps {
     name: string;
     /** How many pet respects the viewer has left today. */
     respectLeft: number;
-    /** `InfoStandPetData.isOwnPet`: the pet's owner is the viewer. */
+    /** The viewer owns the pet. */
     isOwnPet: boolean;
-    /** `InfoStandPetData.canRemovePet`, as `InfoStandWidgetHandler` works it out. */
     canRemovePet: boolean;
-    /** `InfoStandPetView.update`'s gate on `move` and `rotate`, less its monsterplant test. */
+    /** Whether the viewer may move and rotate it, before the monsterplant test. */
     canMoveAndRotate: boolean;
     onRespect: () => void;
-    /** `btn_pick` and `btn_kick` - both `RWUAM_PICKUP_PET`. */
+    /** Both the pick up and the kick button. */
     onPickUp: () => void;
-    /** `btn_buy_food`: `openCatalogPage("pet_accessories")`. */
+    /** Opens the `pet_accessories` catalogue page. */
     onBuyFood: () => void;
-    /** `btn_train`: `openTrainView` - the training window (`PetCommandTool`) on this pet. */
+    /** Opens the training window on this pet. */
     onTrain: () => void;
-    /** `btn_pettreat`: `RWUAM_TREAT_PET`. */
     onTreat: () => void;
-    /** `btn_move` / `btn_rotate`: `RWFAM_MOVE` / `RWFUAM_ROTATE` on the pet's room object. */
     onMove: () => void;
     onRotate: () => void;
-    /** `btn_rename` (build 116): `InfoStandWidget.unk_75caf8` - the rename dialog on this pet. */
     onRename: () => void;
     onClose: () => void;
 }
 
-/** `setRarityLevel`: the pet types whose rarity line shows. */
+/** The pet types whose rarity line shows. */
 const RARITY_PET_TYPES = [ 16, 26 ];
 
-/** `setSpecialSkillLevel`: only this pet type has a special skill. */
+/** Only this pet type has a special skill. */
 const SKILL_PET_TYPE = 15;
 
-/** `updateWindow`: the border is the element list's height plus this. */
+/** The border is this much taller than the element list. */
 const BORDER_PADDING = 20;
 
-/** `pet_view`'s `avatar_image` (80x83): `set image` copies the picture into a bitmap of its size. */
+/** `avatar_image` is 80x83; the picture is copied into a bitmap of its size. */
 const AVATAR_IMAGE_WIDTH = 80;
 const AVATAR_IMAGE_HEIGHT = 83;
 
-/** `button_list`'s `CMD_BUTTON_REGION`s in child order - `arrangeButtons`' order - each holding `btn_<name>`. */
+/** In the layout's child order, which is the order they are arranged in; each region holds `btn_<name>`. */
 const BUTTON_REGIONS = [ 'pick', 'train', 'buy_food', 'petrespect', 'pettreat', 'kick', 'rotate', 'move', 'rename' ] as const;
 
 type ButtonRegion = typeof BUTTON_REGIONS[number];
 
-/** The bars `update` fills: the default list's three, or the monsterplant's wellbeing. */
+/** The bars: the default list's three, or the monsterplant's wellbeing. */
 const DEFAULT_STATES = [ 'happiness', 'experience', 'energy' ] as const;
 const MONSTERPLANT_STATES = [ 'wellbeing' ] as const;
 
 /**
- * `InfoStandPetView.getSkillLevelIndex`: how many of the pet's positive skill thresholds its
- * level has reached - the `n` of `pet_skill_level_<n>`, 0 to 4.
+ * How many of the pet's positive skill thresholds its level has reached, 0 to 4: the `n` of
+ * `pet_skill_level_<n>`.
  */
 const getSkillLevelIndex = (level: number, thresholds: number[]) => thresholds.filter(threshold => (threshold > 0) && (level >= threshold)).length;
 
-/** `formatSeconds` (`InfoStandPetView`'s helper): `h:mm:ss`. */
+/** `h:mm:ss`. */
 const formatSeconds = (value: number) => {
     const total = Math.max(0, Math.floor(value));
     const hours = Math.floor(total / 3600);
@@ -116,20 +89,17 @@ const formatSeconds = (value: number) => {
 export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isOwnPet, canRemovePet, canMoveAndRotate, onRespect, onPickUp, onBuyFood, onTrain, onTreat, onMove, onRotate, onRename, onClose }: InfostandPetViewProps) => {
     const t = useTranslation();
     const { texture: petTexture } = useChatPetFace(figure, posture, { scale: RoomGeometryScaleType.ZoomedIn, direction: 2 });
-    // `InfoStandPetView.setSpecialSkillLevel`: `getBoolean("pet.enhancements.enabled")`.
     const petEnhancementsEnabled = useConfigBoolean('pet.enhancements.enabled');
-    // `InfoStandPetView.update`: `type == 16`, the type from the pet's figure (`getPetType`) - not its breed.
+    // The type comes from the pet's figure, not its breed.
     const petType = petTypeFromFigure(figure);
     const isMonsterplant = !!info && (petType === PetType.MONSTERPLANT);
     const showsSkill = !!info && petEnhancementsEnabled && (petType === SKILL_PET_TYPE);
     const showsRarity = RARITY_PET_TYPES.includes(petType);
     const growing = !!info && (info.remainingGrowingSeconds > 0);
 
-    // `InfoStandPetView.update`'s `showButton` calls, `updateRespectButton` last for the respect.
     const shownButtons: Record<ButtonRegion, boolean> = info
         ? {
                 pick: isMonsterplant ? canRemovePet : isOwnPet,
-                // `showButton("train", isOwnPet)` outside the monsterplant mode.
                 train: !isMonsterplant && isOwnPet,
                 buy_food: !isMonsterplant,
                 petrespect: !isMonsterplant && (respectLeft > 0),
@@ -137,7 +107,6 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
                 kick: !isMonsterplant && canRemovePet,
                 rotate: isMonsterplant && canMoveAndRotate,
                 move: isMonsterplant && canMoveAndRotate,
-                // Build 116: `showButton("rename", isOwnPet && (type != 16 || !canRevive))`.
                 rename: isOwnPet && (!isMonsterplant || !info.canRevive),
             }
         : { pick: false, train: false, buy_food: false, petrespect: false, pettreat: false, kick: false, rotate: false, move: false, rename: false };
@@ -145,7 +114,7 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
     const bindings: TemplateBindings = {
         '#close': { onPointerTap: onClose },
         name_text: { caption: info?.name.length ? info.name : name },
-        // `set image`: the picture copied centred into `avatar_image`'s bitmap, cut at its edges.
+        // The picture is centred in `avatar_image` and cut at its edges.
         avatar_image: {
             children: petTexture && (
                 <Box layout={{ position: 'absolute', left: 0, top: 0, width: AVATAR_IMAGE_WIDTH, height: AVATAR_IMAGE_HEIGHT, overflow: 'hidden' }}>
@@ -159,7 +128,6 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
             ),
         },
         level_container: { visible: !!info },
-        // The buttons are `showButton`'s; each click is `onButtonClicked`'s by the button's name.
         btn_pick: { onPointerTap: onPickUp },
         btn_kick: { onPointerTap: onPickUp },
         btn_buy_food: { onPointerTap: onBuyFood },
@@ -168,7 +136,7 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
         btn_pettreat: { onPointerTap: onTreat },
         btn_move: { onPointerTap: onMove },
         btn_rotate: { onPointerTap: onRotate },
-        // Build 116's `createWindow`: the caption is set in code, the layout's button has none.
+        // The layout's button has no caption, so the code sets it.
         btn_rename: { onPointerTap: onRename, caption: t('infostand.pet.rename.title', 'Rename pet') },
     };
 
@@ -178,7 +146,6 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
 
     if (info) {
         const rarityText = t('infostand.pet.text.raritylevel', '', { level: t(`infostand.pet.raritylevel.${info.rarityLevel}`) });
-        // `updateStateElement`: the value over the bar, and the bar.
         const state = (key: string, value: number, max: number, colors: PetBarColors, valueText?: string) => {
             bindings[`status_${key}_value_text`] = { caption: valueText ?? `${value}/${max}` };
             bindings[`status_${key}_bitmap`] = {
@@ -211,7 +178,7 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
                     />
                 ),
             },
-            // `showRarityItem`: the plaque's level, set only for a level of 0 or more.
+            // The plaque's level, set only for 0 or more.
             rarity_item_overlay_widget: {
                 children: (
                     <Box layout={{ position: 'absolute', left: 0, top: 0 }}>
@@ -238,12 +205,12 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
     }
 
     const arrange = ({ find, root }: TemplateWindows) => {
-        // `updatePetRespect`: `petrespect_icon.x = petrespect_text.x + petrespect_text.width + 2`.
+        // The respect icon sits 2 past its text.
         const respectText = find('petrespect_container/petrespect_text');
 
         if (respectText) find('petrespect_container/petrespect_icon')?.setX(respectText.x + respectText.width + 2);
 
-        // `updateStateElement`: the bitmap takes the bar's size.
+        // The bar's bitmap takes the bar's size.
         if (info) {
             for (const key of (isMonsterplant ? MONSTERPLANT_STATES : DEFAULT_STATES)) {
                 const bar = find(`status_${key}_bitmap`);
@@ -256,11 +223,9 @@ export const InfostandPetView = ({ info, figure, posture, name, respectLeft, isO
         const buttons = find('button_list');
 
         if (buttons) {
-            // `createWindow` / `onButtonResized` and `arrangeButtons`, in child order.
             arrangeInfostandButtons(buttons, find, BUTTON_REGIONS, name => `btn_${name}`);
         }
 
-        // `updateWindow`: the list to its items, the border to the list, the window to them both.
         const list = find('infostand_element_list');
         const border = find('info_border');
         const window = root();

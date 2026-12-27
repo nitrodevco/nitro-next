@@ -4,11 +4,8 @@ import { Texture } from 'pixi.js';
 import { PlaneTextureBitmap } from './PlaneTextureBitmap';
 
 /**
- * A texture of the plane visualization data: its bitmaps, each for a range of plane normals. Ports
- * Flash `PlaneTexture`; `MIN_NORMAL_COORDINATE_VALUE` is its obfuscated `§_-r1m§`.
- *
- * Flash clones every bitmap it is given (`PlaneRasterizer.parseTextures`), so the texture owns them.
- * Here only the horizontally flipped copies are made for it, and those are the ones it destroys.
+ * A texture of the plane visualization data: its bitmaps, each for a range of plane normals. Only
+ * the horizontally flipped copies are made for it, and those are the ones it destroys.
  */
 export class PlaneTexture {
     public static MIN_NORMAL_COORDINATE_VALUE: number = -1;
@@ -46,7 +43,7 @@ export class PlaneTexture {
         return this.getPlaneTextureBitmap(normal)?.bitmap;
     }
 
-    /** Flash `getAssetName`: the asset the bitmap for `normal` was made from. */
+    /** The asset the bitmap for `normal` was made from. */
     public getAssetName(normal: IVector3D): string | undefined {
         return this.getPlaneTextureBitmap(normal)?.assetName;
     }

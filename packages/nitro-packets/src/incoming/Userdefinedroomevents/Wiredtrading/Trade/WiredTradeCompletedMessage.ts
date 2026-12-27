@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredTradeCompletedMessageType = object;
 
-/** The wired trade went through. Flash parser `wiredtrading.trade._-V1P` reads nothing. */
+/** The wired trade went through. The message carries nothing. */
 export class WiredTradeCompletedMessage implements IIncomingPacket<WiredTradeCompletedMessageType> {
     public parse(): WiredTradeCompletedMessageType {
         return {};

@@ -6,30 +6,26 @@ import { effectsAfterActivated, effectsAfterAdded, effectsAfterExpired, effectsA
 export type { UserAvatarEffect } from './avatarEffectsModel';
 
 /**
- * Asks Turbo for Habbo's `AvatarEffectSelected`, the effect the player now wears, which marks it in
- * use here. Turbo sends it only to a client that asks, because Flash's avatar editor throws on it:
- * see Turbo's `docs/client-capabilities.md`.
+ * Asks Turbo for `AvatarEffectSelected`, the effect the player now wears, which marks it in use
+ * here. Turbo sends it only to a client that asks, because Flash's avatar editor throws on it: see
+ * Turbo's `docs/client-capabilities.md`.
  */
 export const TURBO_EFFECT_SELECTED_CAPABILITY = 'effects.selected';
 
-/**
- * The avatar effects the user owns and the one last worn - what the inventory's `EffectsModel`
- * keeps; the list logic is in `avatarEffectsModel`.
- */
+/** The avatar effects the user owns and the one last worn; the list logic is in `avatarEffectsModel`. */
 type State = {
     avatarEffects: UserAvatarEffect[];
     /**
      * The effect the player last chose to wear, so it can be put on again in the next room
      * (`effects.reactivate.on.room.entry`). Cleared when the player takes it off, and whenever any
-     * effect expires, as `EffectsModel.setEffectExpired` does.
+     * effect expires.
      */
     lastWornEffect: number;
 };
 
 type Actions = {
-    /** The whole wardrobe, as `AvatarEffectsMessage` sends it. */
     setAvatarEffects: (effects: IAvatarEffect[]) => void;
-    /** One more copy of an effect - a new one if it was not there at all. */
+    /** Adds a copy of an effect, or the effect itself if it was not there. */
     addAvatarEffect: (effect: IAvatarEffect) => void;
     /** A copy ran out: the next waits, or the effect is gone with its last one. */
     expireAvatarEffect: (type: number) => void;

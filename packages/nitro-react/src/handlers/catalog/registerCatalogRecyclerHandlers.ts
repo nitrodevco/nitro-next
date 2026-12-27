@@ -1,8 +1,6 @@
 /**
- * The recycler packets `HabboCatalog` hands to its `RecyclerLogic` - `onRecyclerStatus`
- * (`setSystemStatus`), `onRecyclerFinished` (`setFinished`) and `onRecyclerPrizes`
- * (`storePrizeTable`). The logic's store is an app-wide singleton (`recyclerStore`), so these are
- * registered once per connection (`registerHandlers`), not by the catalogue window.
+ * The recycler packets. The recycler's store is an app-wide singleton (`recyclerStore`), so these
+ * are registered once per connection (`registerHandlers`), not by the catalogue window.
  */
 import { RecyclerFinishedMessage, RecyclerPrizesMessage, RecyclerStatusMessage } from '@nitrodevco/nitro-packets';
 

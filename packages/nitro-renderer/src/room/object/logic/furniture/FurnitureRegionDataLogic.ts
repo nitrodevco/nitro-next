@@ -4,10 +4,9 @@ import { ObjectFurnitureRegionUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
 /**
- * Port of Flash `FurnitureRegionDataLogic` (WIN63-202610121624), the logic for
- * `furniture_region`: a region update becomes the furni's `furniture_region_data` (the decompile
- * lost the store of the built data; the region it builds is what `applyFurnitureLabelOrRegion`
- * compares against).
+ * The logic for `furniture_region`: a region update becomes the furni's `furniture_region_data`. The
+ * decompiled AS3 lost the store of the built data; the region it builds is what
+ * `applyFurnitureLabelOrRegion` compares against.
  */
 export class FurnitureRegionDataLogic extends FurnitureLogic {
     public override processUpdateMessage(message: IRoomObjectUpdateMessage): void {

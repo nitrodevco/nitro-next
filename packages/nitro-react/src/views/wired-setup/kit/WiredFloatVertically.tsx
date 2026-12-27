@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.FloatVerticallyPreset` (`WiredUIPreset.floatVertically()`) - a
- * child that takes its width in the list but only one pixel of its height, so what follows is
- * laid out underneath it as if it were not there and the child floats over it.
+ * A child that takes its width in the list but only one pixel of its height, so what follows is laid
+ * out underneath it and the child floats over it (`floatVertically()`).
  */
 import { ReactNode } from 'react';
 

@@ -6,16 +6,12 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useRoomEventDispatcher } from '../room/useRoomEventDispatcher';
 
 /**
- * What the room tells the wired system about - the three calls Flash makes into
- * `IHabboUserDefinedRoomEvents` from outside it:
+ * Tells the wired system what happens in the room: a selected furni (a wall item as its negative id)
+ * or unit (by room index), and an added object, so a picked furni that is placed again gets its
+ * highlight back.
  *
- * - `InfoStandWidgetHandler`, on the object info request every selection raises: `stuffSelected`
- *   for a furni (a wall item as its negative id) and `userSelected` for a unit, by room index;
- * - `HabboUserDefinedRoomEvents.roomObjectAddedHandler` (`REOE_ADDED`): `stuffAdded`, so a picked
- *   furni that is placed again gets its highlight back.
- *
- * Mounted once with the setup dialog's component, whether or not a dialog is open: a click on a
- * user has to reach the server when the room has a "user clicks user" trigger.
+ * Mounted once with the setup dialog's component, dialog open or not: a click on a user has to reach
+ * the server when the room has a "user clicks user" trigger.
  */
 export const useWiredRoomSelectionHandler = () => {
     const { send } = useWebSocketContext();

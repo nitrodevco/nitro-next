@@ -98,8 +98,8 @@ Details a ported view leaves out, with no packet or row of their own.
 
 ## Builds 116 to 147 of Habbo's JavaScript client
 
-The AS3 has none of what these builds added. The port follows it, and its docblocks name the build
-and the class each part comes from. What is left out:
+The AS3 has none of what these builds added, so the port follows the JavaScript client there. What is
+left out:
 
 | Feature | Build | What is missing | Why it can wait |
 |---|---|---|---|

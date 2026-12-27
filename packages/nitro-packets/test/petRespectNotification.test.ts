@@ -1,7 +1,6 @@
 /**
- * Build 128's `PetRespectNotificationParser` reads its `PetData` with `includesRoom: false`: the
- * respect notification has no room for the pet, whatever the session announced, while the inventory's
- * pet packets still carry one for `pet_inventory_locations`.
+ * The respect notification has no room for the pet, whatever the session announced, while the
+ * inventory's pet packets still carry one for `pet_inventory_locations`.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

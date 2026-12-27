@@ -14,7 +14,7 @@ import { compose, DynamicStyleRole, expandSides, PointerHandler, ThemeProps, The
 export type RegionVariant = ThemeVariant;
 
 export interface RegionProps extends ThemeProps<RegionVariant> {
-    /** The Flash `background="true"` + `color` pair: a flat fill behind the children. */
+    /** A flat fill behind the children (`background="true"` with `color`). */
     backgroundColor?: string;
     /** The alpha byte of that colour, when it isn't `ff` - the fill is the whole ARGB value. */
     backgroundAlpha?: number;
@@ -22,20 +22,16 @@ export interface RegionProps extends ThemeProps<RegionVariant> {
     /** The Flash `BLEND_<mode>` tag (`BLEND_ADD` on glow bitmaps, ...). */
     blendMode?: BLEND_MODES;
     /**
-     * The Flash window `blend` of a container/text with its own graphic context: the opacity
-     * of the whole subtree (a container drawing into its parent's context ignores `blend`
-     * entirely - `WindowRendererItem` only applies it to a skin or an own-context fill).
+     * The `blend` of a container or text with its own graphic context: the opacity of the whole
+     * subtree. One drawing into its parent's context ignores `blend`.
      */
     alpha?: number;
     /** Greys the region out through its `dynamicStyle`'s disabled rule and stops its pointer events. */
     disabled?: boolean;
     /**
-     * The `input_event_processor` flag (1): this region is a mouse target in its own right, with
-     * no handler of its own. Pixi only treats a container as a target where the `eventMode`
-     * inherited down the hit-test walk is already `static`/`dynamic` (`EventBoundary._isInteractive`),
-     * so a `passive` region under nothing interactive is *skipped* and the press carries on to the
-     * next sibling - which, for a window drawn over the room, is the room canvas, and the press
-     * becomes a room drag. A window whose Flash layout carries the flag says so here instead.
+     * The `input_event_processor` flag: this region is a mouse target with no handler of its own.
+     * Pixi skips a `passive` region under nothing interactive and the press carries on to the next
+     * sibling, which for a window over the room is the canvas, so the press becomes a room drag.
      */
     interactive?: boolean;
     /**
@@ -46,20 +42,17 @@ export interface RegionProps extends ThemeProps<RegionVariant> {
     /** A `#icon` / `#bg` tag under a `dynamicStyle` host: that host's child rule moves and tints this region. */
     dynamicRole?: DynamicStyleRole;
     /**
-     * The `mouse_dragging_target` flag (32768): this region is the window a drag moves. It stays
-     * where its layout puts it until a `dragTrigger` inside it (or itself) is pressed, and then
-     * follows the pointer - see `useDragTarget` (`WindowMouseDragger`).
+     * The `mouse_dragging_target` flag: this region is what a drag moves. It stays where its layout
+     * puts it until a `dragTrigger` in it (or itself) is pressed, then follows the pointer
+     * (`useDragTarget`).
      */
     dragTarget?: boolean;
     /**
-     * The `mouse_dragging_trigger` flag (257): pressing this region drags the nearest
-     * `dragTarget` - itself, when it is one, else the closest enclosing one.
+     * The `mouse_dragging_trigger` flag: pressing this region drags the nearest `dragTarget`, itself
+     * or the closest enclosing one.
      */
     dragTrigger?: boolean;
-    /**
-     * The `bound_to_parent_rect` flag (32), read here for a `dragTarget`: a drag never takes it
-     * past its parent's box (`WindowController.setRectangle`).
-     */
+    /** The `bound_to_parent_rect` flag, for a `dragTarget`: a drag never takes it past its parent's box. */
     boundToParentRect?: boolean;
     /** A `dragTarget` whose move goes at the release, its code laying it out where it belongs (`useDragTarget`). */
     dropToLayout?: boolean;
@@ -69,29 +62,22 @@ export interface RegionProps extends ThemeProps<RegionVariant> {
     moved?: DragPoint;
     onMoved?: (moved: DragPoint) => void;
     /**
-     * `WME_MOVE`: the pointer moving over the region or one of its children. It does not make the
-     * region a mouse target: pair it with another handler or `interactive`.
+     * The pointer moving over the region or one of its children. It does not make the region a mouse
+     * target: pair it with another handler or `interactive`.
      */
     onPointerMove?: PointerHandler;
     children?: ReactNode;
 }
 
 /**
- * The themed counterpart of the Flash `container`/`region`/`background` elements: a plain
- * positioning `Box` that, unlike `Box` itself, accepts the full `ThemeProps` surface (variant
- * cascade, text style inheritance for bare string children, the layout metadata in
- * `ThemeLayoutMeta`, and the pointer handlers a `region` uses as a hit area). Ported layouts
- * reach for this wherever the XML had a structural node; hand-written views keep using `Box`.
- * Its `dropShadow` is cast by its box (a `Border` and a `Frame` cast their skin's own silhouette).
+ * A positioning `Box` that also takes the full `ThemeProps` surface (variant cascade, text style
+ * inheritance, layout metadata and the pointer handlers). Ported layouts use it where the XML had a
+ * structural node (`container`, `region`, `background`); hand-written views keep using `Box`. Its
+ * `dropShadow` is cast by its box, where a `Border` or `Frame` casts its skin's silhouette.
  *
- * A region is also the usual `dynamicStyle` host (the toolbar's `lifted_hover` tiles, the room
- * tools' `brightness_and_shadow_under` buttons): it tracks hover/press itself, applies the
- * style's host rule to its own box (the nudge, the pressed colour transform) and hands its
- * state down so its `dynamicRole` children can apply theirs - see utils/dynamicStyles.ts.
- *
- * And it carries the generic window drag (`WindowController.update`'s `WME_DOWN` case with
- * `services/WindowMouseDragger.as`): `dragTarget` is the window that moves, `dragTrigger` the one
- * that starts it - see theme/drag.
+ * As a `dynamicStyle` host it tracks hover and press, applies the style's rule to its own box and
+ * hands its state to its `dynamicRole` children (utils/dynamicStyles.ts). `dragTarget` and
+ * `dragTrigger` give the window drag (theme/drag).
  */
 export const Region: ForwardRefExoticComponent<RegionProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, RegionProps>(
     ({

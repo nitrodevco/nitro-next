@@ -1,19 +1,16 @@
 /**
- * The marketplace packets the inventory's `IncomingMessages` hands to its `MarketplaceModel`:
+ * The marketplace packets on the inventory's side.
  *
- * - `MarketplaceConfigurationMessage`: the configuration onto the model, and the marketplace
- *   category counts as initialised (`onMarketplaceConfiguration`).
- * - `MarketplaceCanMakeOfferResultMessage`: `proceedOfferMaking` - the offer dialog, an alert or
- *   the token offer.
- * - `MarketplaceMakeOfferResultMessage`: `endOfferMaking` - the result alert; build 116's
- *   `PrivateMarketplaceMakeOfferResultMessage`, the private offer's, ends it the same way.
- * - `MarketplaceItemStatsMessage`: `setItemStats`, for the offer dialog's price lines.
- * - `NotEnoughBalanceMessage`: `onNotEnoughCredits` - a token purchase that failed gives up.
- * - `UserRightsMessage`: with the configuration already held, it is asked for again
- *   (`onUserRights` -> `requestInitialization`), as rights change what the marketplace allows.
+ * - Configuration: stored, and the marketplace category counts as initialised.
+ * - Can make offer result: the offer dialog, an alert or the token offer.
+ * - Make offer result, public or private: the result alert.
+ * - Item stats: the offer dialog's price lines.
+ * - `NotEnoughBalanceMessage`: a token purchase that failed gives up.
+ * - `UserRightsMessage`: with the configuration already held, it is asked for again, as rights
+ *   change what the marketplace allows.
  *
- * The catalogue answers `MarketplaceConfigurationMessage`, `MarketplaceMakeOfferResultMessage`
- * and `MarketplaceItemStatsMessage` too, for its own side (`registerCatalogMarketplaceHandlers`).
+ * The catalogue answers the configuration, make offer result and item stats too, for its own side
+ * (`registerCatalogMarketplaceHandlers`).
  */
 import { MarketplaceCanMakeOfferResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, NotEnoughBalanceMessage, PrivateMarketplaceMakeOfferResultMessage, UserRightsMessage } from '@nitrodevco/nitro-packets';
 

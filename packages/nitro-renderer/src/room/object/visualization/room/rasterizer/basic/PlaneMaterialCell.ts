@@ -8,7 +8,7 @@ import { PlaneTexture } from './PlaneTexture';
 /**
  * One cell of a material column: a texture, shifted by the plane's texture offset, with up to
  * `extraItemCount` extra items (the trees and houses of a landscape) scattered over it at offsets
- * the `Randomizer` picks. Ports Flash `PlaneMaterialCell`.
+ * the `Randomizer` picks.
  *
  * A cell with extra items is not static: it draws into its own canvas on every render and hands that
  * canvas back, so the column copies it before asking for the next cell.
@@ -63,7 +63,7 @@ export class PlaneMaterialCell {
         this._cachedBitmapData = undefined;
     }
 
-    /** Flash `getAssetName`: the texture's asset for `normal`. */
+    /** The texture's asset for `normal`. */
     public getAssetName(normal: IVector3D): string | undefined {
         return this._texture?.getAssetName(normal);
     }
@@ -88,7 +88,8 @@ export class PlaneMaterialCell {
         const container = new Container();
 
         if (shifted) {
-            // Flash tiles the bitmap 2x2 and copies the window at the offset back out: a wrap-around shift.
+            // A wrap-around shift: Flash tiles the bitmap 2x2 and copies the window at the offset
+            // back out.
             while (textureOffsetX < 0) textureOffsetX += bitmap.width;
             while (textureOffsetY < 0) textureOffsetY += bitmap.height;
 
@@ -121,8 +122,8 @@ export class PlaneMaterialCell {
 
             if (!offset || !asset || !texture) continue;
 
-            // Flash's `GraphicAsset.offsetX` / `offsetY`, which for a flipped asset is `-(width + offset)`.
-            // The port's `GraphicAsset` keeps Flash's `_offsetX` in `x` but answers `offsetX` differently.
+            // Flash's `offsetX` / `offsetY`, which for a flipped asset is `-(width + offset)`. Our
+            // `GraphicAsset` keeps Flash's `_offsetX` in `x` but answers `offsetX` differently.
             const offsetX = asset.flipH ? -(texture.width + asset.x) : asset.x;
             const offsetY = asset.flipV ? -(texture.height + asset.y) : asset.y;
 

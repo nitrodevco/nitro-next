@@ -1,6 +1,4 @@
-/**
- * `selectors/§_-6q§` (FURNI_IN_NEIGHBORHOOD) - `InNeighborhood` under the furni code.
- */
+/** `InNeighborhood` under the furni code. */
 import { createInNeighborhoodSelector } from './InNeighborhood';
 import { SelectorCodes } from './selectorCodes';
 

@@ -10,14 +10,13 @@ import { TextureUtils } from '../../../utils';
 import { SortableSprite } from '../../utils';
 import { RoomObjectCacheItem } from './RoomObjectCacheItem';
 
-/** Port of Flash `RoomObjectCache`. */
 export class RoomObjectCache {
     private static MAX_SIZE_FOR_AVG_COLOR: number = 200;
 
     private _data: Map<number, RoomObjectCacheItem> = new Map();
     private _accurateZVariable: RoomObjectVariableEnum | undefined;
 
-    /** `RoomObjectCache(roomObjectVariableAccurateZ)`: the model variable each item's location reads. */
+    /** The model variable each item's location reads. */
     constructor(accurateZVariable?: RoomObjectVariableEnum) {
         this._accurateZVariable = accurateZVariable;
     }
@@ -71,7 +70,7 @@ export class RoomObjectCache {
             for (const sprite of sprites) {
                 if (!sprite) continue;
 
-                // `RoomObjectCache.getSortableSpriteList`: the sprites with a library asset name, by it.
+                // The sprites with a library asset name, by it.
                 if (sprite.sprite.spriteType !== RoomObjectSpriteTypeEnum.RoomPlane && !!sprite.sprite.libraryAssetName) {
                     const data = new RoomObjectSpriteData();
 

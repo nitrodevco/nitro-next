@@ -6,8 +6,8 @@ export type IsOfferGiftableMessageType = {
 };
 
 /**
- * `IsOfferGiftableMessageEvent` (`IsOfferGiftableMessageParser`): the answer to `GetIsOfferGiftableComposer`.
- * Flash registers it and listens to it nowhere, as nothing calls `HabboCatalog.checkGiftable`.
+ * The answer to `GetIsOfferGiftableComposer`. Flash registers it and listens to it nowhere, as
+ * nothing calls `checkGiftable`.
  */
 export class IsOfferGiftableMessage implements IIncomingPacket<IsOfferGiftableMessageType> {
     public parse(wrapper: IMessageDataWrapper): IsOfferGiftableMessageType {

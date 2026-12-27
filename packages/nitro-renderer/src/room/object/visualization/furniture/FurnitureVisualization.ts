@@ -13,10 +13,7 @@ import { FurnitureHighlightComposite } from './FurnitureHighlightComposite';
 import { FurnitureHighlightFilters } from './FurnitureHighlightFilters';
 import { FurnitureVisualizationData } from './FurnitureVisualizationData';
 
-/**
- * Port of Flash `FurnitureVisualization`, the visualization `RoomObjectVisualizationFactory`
- * builds for `furniture_static`.
- */
+/** The visualization for `furniture_static`. */
 export class FurnitureVisualization extends RoomObjectSpriteVisualization implements IVariableFxVisualizationHost {
     protected static DEPTH_MULTIPLIER: number = Math.sqrt(0.5);
 
@@ -36,11 +33,14 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     protected _selectedColor: number = 0;
     protected _furnitureLift: number = 0;
     protected _alphaMultiplier: number = 1;
-    /** WIRED Set Visibility: 1 - `furniture_wired_transparency` / 100, multiplied into every layer's alpha (Flash `§_-S1H§`). */
+    /**
+     * WIRED Set Visibility: 1 - `furniture_wired_transparency` / 100, multiplied into every layer's
+     * alpha.
+     */
     protected _wiredAlpha: number = 1;
     /** WIRED Set Visibility's "allow clicks to pass through" (`furniture_wired_click_through`). */
     protected _skipMouseHandling: boolean = false;
-    /** The room hides layers tagged `invisible` (Flash `furniture_invisible_layer`). */
+    /** The room hides layers tagged `invisible` (`furniture_invisible_layer`). */
     protected _invisibleLayer: boolean = false;
     protected _alphaChanged: boolean = false;
     protected _clickUrl: string | undefined = undefined;
@@ -64,15 +64,15 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     protected _spriteZOffsets: number[] = [];
 
     /**
-     * Flash `_filters`: filters put on the whole furni from outside (the wired UI's looks, through
+     * Filters put on the whole furni from outside (the wired UI's looks, through
      * `RoomObjectHighLighter`). They belong to the object rather than to a direction or scale, so
-     * unlike the per-layer caches above they outlive `resetSpriteData`.
+     * they outlive `resetSpriteData`.
      */
     private _filters: Filter[] = FurnitureVisualization.NO_FILTERS;
     private _needsFilterUpdate: boolean = false;
 
     /**
-     * Layers drawn as nothing (`setHiddenLayers`), `-1` for the shadow - Nitro's own, for the asset
+     * Layers drawn as nothing (`setHiddenLayers`), `-1` for the shadow. Nitro's own, for the asset
      * manager's Paint preview, where a layer hidden on the canvas is hidden in the room too.
      */
     private _hiddenLayers: ReadonlySet<number> = new Set();
@@ -82,7 +82,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     private _animationNumber: number = 0;
     private _lookThrough: boolean = false;
     private _needsLookThroughUpdate: boolean = false;
-    /** Flash `_lastUpdateTime`: the time the sprites were last brought up to date (the furni chest times its floating icons by it). */
+    /** When the sprites were last brought up to date; the furni chest times its floating icons by it. */
     protected _lastUpdateTime: number = -1000;
 
     private _variableFxRoomData: IVariableFxVisualizationRoomData | undefined = undefined;
@@ -93,7 +93,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     private _variableFxAnchorY: number = 0;
     private _variableFxAnchorX: number = 0;
 
-    /** WIRED Set Highlight (Flash `updateWiredHighlight`): the type, quantized strength and colour drawn, and their filters. */
+    /** The WIRED Set Highlight drawn: type, quantized strength, colour and their filters. */
     private _wiredHighlightType: number = 0;
     private _wiredHighlightStrength: number = 0;
     private _wiredHighlightColor: number = 0xFFFFFF;
@@ -294,7 +294,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
 
             const invisibleLayer = model.getValue<number>(RoomObjectVariableEnum.FurnitureInvisibleLayer) > 0;
 
-            // Flash raises the same flag as an alpha change, which redraws every layer.
+            // As in Flash, the same flag as an alpha change, which redraws every layer.
             if (this._invisibleLayer !== invisibleLayer) {
                 this._invisibleLayer = invisibleLayer;
 
@@ -311,9 +311,8 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     }
 
     /**
-     * WIRED Set Visibility (FurnitureVisualization.as:802-814, WIN63-202610201032): the transparency
-     * fades every layer, the shadow and the highlight, and "allow clicks to pass through" lets the
-     * mouse reach whatever is under the furni.
+     * WIRED Set Visibility: the transparency fades every layer, the shadow and the highlight, and
+     * "allow clicks to pass through" lets the mouse reach whatever is under the furni.
      */
     protected updateWiredVisibility(model: IRoomObjectModel): void {
         let wiredTransparency = model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredTransparency);
@@ -425,11 +424,9 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     }
 
     /**
-     * Flash `updateSpriteFilters`: every layer carries the furni's filters followed by its own
-     * (`getSpriteFilters` - the glow round a furni chest's floating icons), except the additive
-     * ones (lights, glows), which are never filtered. `RoomObjectSprite.filters` counts every write
-     * as a change, so it is only written when the list really differs - `concatListWillEqual`
-     * for the combined list.
+     * Every layer carries the furni's filters followed by its own (`getLayerFilters`), except the
+     * additive ones (lights, glows), which are never filtered. `RoomObjectSprite.filters` counts
+     * every write as a change, so it is only written when the list really differs.
      */
     private updateSpriteFilters(scale: RoomGeometryScaleType, sprite: IRoomObjectSprite, layerId: number): void {
         if (sprite.blendMode === 'add') {
@@ -472,9 +469,8 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     }
 
     /**
-     * Flash `updateWiredHighlight`: reads the WIRED Set Highlight the logic published (`furniture_wired_highlight_type`,
-     * `_strength`, `_color`); the strength is quantized so a pulse or an easing only builds a few filter lists, cached
-     * per strength until the type or colour changes.
+     * Reads the WIRED Set Highlight the logic published. The strength is quantized so a pulse or an
+     * easing only builds a few filter lists, cached per strength until the type or colour changes.
      */
     private updateWiredHighlight(model: IRoomObjectModel): void {
         const typeValue = model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredHighlightType);
@@ -501,7 +497,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
         return this._wiredHighlightFilterCache.get(this._wiredHighlightStrength);
     }
 
-    /** Flash `updateWiredHighlightComposite`: the glow round the visible layers (not the shadow or the Variable FX stack). */
+    /** The glow round the visible layers (not the shadow or the Variable FX stack). */
     private updateWiredHighlightComposite(animated: boolean): void {
         const composite = this._wiredHighlightComposite;
 
@@ -534,7 +530,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
         composite.update(this._wiredHighlightSprite, sources, this._wiredHighlightFilters, Math.round(255 * Math.max(0, Math.min(1, alpha))), this._type ?? '', this._direction, false, animated);
     }
 
-    /** Flash `additionalSpriteCount` / `getAdditionalSprite`: the highlight composite, drawn after the layers. */
+    /** The highlight composite, drawn after the layers. */
     public override get additionalSpriteCount(): number {
         return this._wiredHighlightSprite ? 1 : 0;
     }
@@ -543,7 +539,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
         return (index === 0) ? this._wiredHighlightSprite : undefined;
     }
 
-    /** Flash `concatListWillEqual`: whether `first` followed by `second` is already `current`, item for item. */
+    /** Whether `first` followed by `second` is already `current`, item for item. */
     private static concatListWillEqual(first: Filter[], second: Filter[], current: Filter[] | undefined): boolean {
         if (!current || (first.length + second.length) !== current.length) return false;
 
@@ -558,12 +554,12 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
         return true;
     }
 
-    /** Flash `getSpriteFilters`: filters of this layer's own, drawn after the furni's. */
+    /** Filters of this layer's own, drawn after the furni's. */
     protected getLayerFilters(_scale: RoomGeometryScaleType, _direction: number, _layerId: number): Filter[] | undefined {
         return undefined;
     }
 
-    /** Flash `getSpriteFlipH`: whether this layer is drawn mirrored against its asset. */
+    /** Whether this layer is drawn mirrored against its asset. */
     protected getLayerFlipH(_scale: RoomGeometryScaleType, _direction: number, _layerId: number): boolean {
         return false;
     }
@@ -944,8 +940,8 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization implem
     }
 
     /**
-     * Flash `filters`: the list is replaced, never edited in place - the sprites hold the array
-     * that was set, and a new array is what tells them it changed.
+     * The list is replaced, never edited in place: the sprites hold the array that was set, and a
+     * new array is what tells them it changed.
      */
     public get filters(): Filter[] {
         return this._filters;

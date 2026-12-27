@@ -1,9 +1,8 @@
 /**
- * `wired_setup.uibuilder.presets.HorizontalSectionListPreset` - sections side by side with no
- * gap, a vertical ruler (the style's `ruler_view_vertical`, 1px of `templates.rulerVertical`)
- * between two of them. Static-width children keep their width and the rest share what is left
- * in equal parts, the last of them taking the remainder. The row is as high as its tallest
- * child, and each ruler reaches `sectionSpacing` further down than the row.
+ * Sections side by side with no gap, a 1px vertical ruler between two of them
+ * (`HorizontalSectionListPreset`). Static-width children keep their width and the rest share what is
+ * left in equal parts, the last taking the remainder. The row is as high as its tallest child, and
+ * each ruler reaches `sectionSpacing` further down than the row.
  *
  * Pass the sections (usually `WiredSection`s, whose splitters then run under each column) as
  * children; `null` children are skipped.

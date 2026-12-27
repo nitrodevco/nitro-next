@@ -1,11 +1,9 @@
 /**
- * A Flash `StyleSheet` (`flash.text.StyleSheet.parseCSS`) as the markup parser reads it: the format
- * each selector gives the text it covers - a tag's (`h1`, `p`, `a`) or a class's (`.bullet-item`, put
- * on a tag with `class="..."`). What `HabboPagesViewer` sets on its `content` field from its embedded
- * `habbopedia_css`.
+ * A Flash `StyleSheet` as the markup parser reads it: the format each tag (`h1`) or class
+ * (`.bullet-item`) selector gives its text. `HabboPagesViewer` sets one from `habbopedia_css`.
  *
- * Read, per selector: `color`, `font-size`, `font-weight`, `font-style` and `text-decoration`. The
- * paragraph properties (`leading`, `margin-left`, `text-indent`) are not carried: the text block has
+ * Read per selector: `color`, `font-size`, `font-weight`, `font-style` and `text-decoration`.
+ * Paragraph properties (`leading`, `margin-left`, `text-indent`) are not carried: the text block has
  * one leading and no indents.
  */
 import { FlashTextFormat } from './flashTextFormat';

@@ -6,9 +6,8 @@ import { getValidRoomObjectDirection, setObjectAlphaMultiplier } from '#base/uti
 import { useRoomObjectValidation } from './useRoomObjectValidation';
 
 /**
- * Dragging a floor or wall item to a new spot while it is being moved -
- * `RoomObjectEventHandler.handleObjectMove`: the object follows the tile or wall location under
- * the mouse, greyed out where it cannot go.
+ * Dragging a floor or wall item that is being moved: it follows the tile or wall location under the
+ * mouse, greyed out where it cannot go.
  */
 export const useRoomObjectMove = () => {
     const room = useRoom();

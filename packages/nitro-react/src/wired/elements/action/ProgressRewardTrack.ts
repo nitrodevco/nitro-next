@@ -1,12 +1,11 @@
 /**
- * `actiontypes/ProgressRewardTrack` (`PROGRESS_REWARD_TRACK`) - progresses a task of a reward track
- * for the selected users, by a number or by a variable's value.
+ * Progresses a task of a reward track for the selected users, by a number or by a variable's value
+ * (`PROGRESS_REWARD_TRACK`).
  *
- * String param: `<track id>\t<task id>` (each at most 100 of `a-zA-Z0-9_`). Int params:
- * `[ add to existing score, option, value, target ]` - the flag, then the value-or-variable
- * section: 0 uses `value` (1 or more), 1 a variable of the merged source `target`. Variable ids:
- * `[ that variable ]`. A box saved with a value opens with no variable (Flash passes
- * `WiredVariable.§_-i8§`, an id no variable has, to the picker). Its input sources are always shown.
+ * String param: `<track id>\t<task id>` (each at most 100 of `a-zA-Z0-9_`). Int params: `[ add to
+ * existing score, option, value, target ]`. The flag, then the value-or-variable section: option 0
+ * uses `value` (1 or more), 1 a variable of the merged source `target`. Variable ids: `[ that
+ * variable ]`. A box saved with a value opens with no variable. Its input sources are always shown.
  */
 import { finalizePickerSelection, setPickerTarget } from '../../common/WiredVariablePickerModel';
 import { createValueOrVariableState, VALUE_OR_VARIABLE_OPTION_VALUE, type WiredValueOrVariableState } from '../../common/WiredVariableSections';
@@ -15,10 +14,9 @@ import { getWiredBoolean, getWiredInt, getWiredRoomVariables, getWiredString } f
 import { ActionTypeCodes } from './actionCodes';
 import { VARIABLE_REFERENCE_CUSTOM_SOURCES, WIRED_VARIABLE_ID_NONE } from './ActionVariableReference';
 
-/** `TextInputParam("", 100, null, -1, "a-zA-Z0-9_")` - the track and task id fields. */
+/** The track and task id fields. */
 export const REWARD_TRACK_ID_MAX_LENGTH = 100;
 export const REWARD_TRACK_ID_RESTRICT = 'a-zA-Z0-9_';
-/** `createValueOrVariableSection(0, ..., 1, 2147483647)`. */
 export const PROGRESS_REWARD_TRACK_SCORE_MIN = 1;
 export const PROGRESS_REWARD_TRACK_SCORE_MAX = 2147483647;
 

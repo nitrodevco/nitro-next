@@ -1,14 +1,13 @@
 /**
- * `addons/chests/§_-72L§` (CUSTOM_CONTRACT) - adds a custom payment and / or reward to the
- * stack's contract: each one enabled by its checkbox, of an element type (`element_type_selection`
- * 0 or `TradeRequirementNode.TYPE_FURNI` 1 - the furni come from furni source 0 for the payment
- * and 1 for the reward) and an amount, typed (1 to 100000) or a variable (merged input sources 0
- * and 1).
+ * Adds a custom payment and / or reward to the stack's contract (`CUSTOM_CONTRACT`): each one
+ * enabled by its checkbox, of an element type (`element_type_selection` 0 or furni 1, the furni
+ * coming from furni source 0 for the payment and 1 for the reward) and an amount, typed (1 to
+ * 100000) or a variable (merged input sources 0 and 1).
  *
- * Int params: `[ payment on, payment type, payment option, payment value, payment target,
- * reward on, reward type, reward option, reward value, reward target ]`. Variable ids:
- * `[ payment variable, reward variable ]`. A part that is off, or given as a typed value, opens
- * on no variable; one that is off, or given as a variable, on the value 1.
+ * Int params: `[ payment on, payment type, payment option, payment value, payment target, reward on,
+ * reward type, reward option, reward value, reward target ]`. Variable ids: `[ payment variable,
+ * reward variable ]`. A part that is off, or given as a typed value, opens on no variable; one that
+ * is off, or given as a variable, on the value 1.
  */
 import { finalizePickerSelection, setPickerTarget } from '../../../common/WiredVariablePickerModel';
 import { createValueOrVariableState, VALUE_OR_VARIABLE_OPTION_VALUE, type WiredValueOrVariableState } from '../../../common/WiredVariableSections';
@@ -17,13 +16,12 @@ import { getWiredBoolean, getWiredInt, getWiredRoomVariables, type WiredTriggera
 import { VARIABLE_REFERENCE_CUSTOM_SOURCES, WIRED_VARIABLE_ID_NONE } from '../../action/ActionVariableReference';
 import { AddonCodes } from '../addonCodes';
 
-/** `TradeRequirementNode.TYPE_FURNI` - the element type whose items are picked as furni. */
+/** The element type whose items are picked as furni. */
 export const CUSTOM_CONTRACT_TYPE_FURNI = 1;
-/** `createValueOrVariableSection(n, ..., 1, 100000)`'s range. */
 export const CUSTOM_CONTRACT_AMOUNT_MIN = 1;
 export const CUSTOM_CONTRACT_AMOUNT_MAX = 100000;
 
-/** One side of the contract: `§_-Z27§` / `§_-K29§` / `§_-t1h§` for the payment, `§_-mA§` / `§_-rP§` / `§_-us§` for the reward. */
+/** One side of the contract: the payment or the reward. */
 export interface CustomContractPart {
     enabled: boolean;
     /** The element type radio. */
@@ -36,7 +34,7 @@ export interface CustomContractAddonForm {
     reward: CustomContractPart;
 }
 
-/** `onEditStart` for the part whose params start at `offset` and whose variable is `variableIds[variableIndex]`. */
+/** For the part whose params start at `offset` and whose variable is `variableIds[variableIndex]`. */
 const readPart = (triggerable: WiredTriggerable, ctx: WiredElementContext, offset: number, variableIndex: number): CustomContractPart => {
     const enabled = getWiredBoolean(triggerable, offset);
     const option = getWiredInt(triggerable, offset + 2);
@@ -93,6 +91,5 @@ export const customContractAddon: WiredElementDefinition<CustomContractAddonForm
     forceHidePickFurniInstructions: true,
     getCustomSourcesForMergedType: () => VARIABLE_REFERENCE_CUSTOM_SOURCES,
     hasCustomTypePicker: () => true,
-    // WIN63-202610121624 `_-s7.allowScrolling`.
     allowScrolling: true,
 };

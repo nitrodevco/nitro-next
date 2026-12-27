@@ -1,9 +1,8 @@
 /**
- * A full-screen rectangle on the room stage faded to a colour - what `RoomDesktop`'s
- * `background_wrapper` (the background toner, behind the room) and `colorizer_wrapper` (a dimmer,
- * a `multiply` over it) both are. It is made when a colour is first set, follows the screen's size,
- * moves on its fade every frame (`RoomDesktop.updateColor`, over 1.5 s by `ColorTransitioner`) and
- * stays at its end of the stage, and goes with the room.
+ * A full-screen rectangle on the room stage faded to a colour, for the background toner behind the
+ * room and a dimmer's `multiply` over it. It is made when a colour is first set, follows the
+ * screen's size, moves on its fade every frame (over 1.5 s) and stays at its end of the stage, and
+ * goes with the room.
  */
 import { ColorTransitioner, GetRenderer, GetRoomStage, GetTicker, GetTickerTime } from '@nitrodevco/nitro-renderer';
 import { BLEND_MODES, Graphics } from 'pixi.js';

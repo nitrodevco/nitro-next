@@ -1,11 +1,4 @@
-/**
- * `actiontypes/BotGiveHandItem.buildInputs` - the `bot.usage` checkbox over the bot name field
- * (shown only while ticked) in the `bot.name` section, then the hand item dropdown over the
- * "capture" button in the `handitem` section.
- *
- * `captureHanditem` reads what the editing user carries (`figure_carry_object` of their own
- * avatar's room object) and selects it, adding it to the list when it is not there.
- */
+/** "Capture" selects the hand item the editing user carries, adding it to the list when it is not there. */
 import { RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 
 import { useOwnRoomObjectId, useRoom } from '#base/context/room';

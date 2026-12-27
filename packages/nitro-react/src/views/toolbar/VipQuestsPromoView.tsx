@@ -3,19 +3,14 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useQuestsStore } from '#base/context/quests';
 import { Box, TemplateWindow, TemplateWindows } from '#base/theme';
 
-/** `assignState`: the window's height folded (`content_itemlist` and `promo_img` hidden). */
+/** The window's height while folded. */
 const FOLDED_HEIGHT = 33;
 
 /**
- * Flash's `toolbar/extensions/CitizenshipVipQuestsPromoExtension` over `habbo-toolbar-com/vip_quests_promo_xml`:
- * the "Welcome!" box `HabboToolbar` creates while `citizenship.vip.quest.promotion.enabled`, docked as
- * `vip_quests` at priority 10 when the server sends `CitizenshipVipOfferPromoEnabled` - in place of
- * `club_promo`, which that detaches (`onCitizenshipQuestPromoEnabled`).
- *
- * `quests_button` starts the campaign `citizenship.vip.tutorial.quest.campaign.name` names and undocks
- * the box (`onButtonClicked`). `minimize_region` and `maximize_region` share a rectangle and both flip
- * `_expanded` (`onMinMax`); folded, `assignState` hides `content_itemlist` and `promo_img` and the
- * window is 33 high, unfolded it is the layout's 216 (`_expandedHeight`, the window's own height).
+ * The "Welcome!" box of the citizenship VIP quest campaign (`CitizenshipVipQuestsPromoExtension`).
+ * It exists while `citizenship.vip.quest.promotion.enabled` and docks when the server sends
+ * `CitizenshipVipOfferPromoEnabled`, in place of `club_promo`. `quests_button` starts the campaign
+ * `citizenship.vip.tutorial.quest.campaign.name` names and undocks the box.
  */
 export const VipQuestsPromoView = () => {
     const attached = useQuestsStore(x => x.vipQuestsPromoAttached);

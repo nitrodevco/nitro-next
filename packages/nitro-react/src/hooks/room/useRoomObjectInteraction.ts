@@ -8,10 +8,9 @@ import { useRoom, useRoomPlayTestMode, useRoomStore } from '#base/context/room';
 import { useRoomObjectValidation } from './useRoomObjectValidation';
 
 /**
- * Using furniture: walking to a clicked furni before using it
- * (`RoomObjectEventHandler.handleMoveTargetFurni`) and the state change a click on usable
- * furniture sends (`changeRoomObjectState`) - which, in wired play test mode, only furni everybody
- * may use gets, unless the room frees all furni.
+ * Using furniture: walking to a clicked furni before using it, and the state change a click on
+ * usable furniture sends. In wired play test mode only furni everybody may use gets that change,
+ * unless the room frees all furni.
  */
 export const useRoomObjectInteraction = () => {
     const room = useRoom();
@@ -57,7 +56,6 @@ export const useRoomObjectInteraction = () => {
             }
         }
 
-        // `changeRoomObjectState`: the first furni use of the client session.
         trackEventLogOncePerSession(send, 'Achievements', 'interaction', 'furniture.use');
 
         return true;

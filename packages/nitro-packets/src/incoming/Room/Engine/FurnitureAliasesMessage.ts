@@ -1,7 +1,7 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type FurnitureAliasesMessageType = {
-    /** `FurnitureAliasesMessageParser`: each furni type name and the asset name it is drawn from. */
+    /** Each furni type name and the asset name it is drawn from. */
     aliases: { name: string; alias: string }[];
 };
 

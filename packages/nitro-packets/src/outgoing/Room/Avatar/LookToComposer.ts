@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `LookToMessageComposer` - turns the own avatar towards a tile (`RoomObjectEventHandler.setSelectedAvatar`: the selected avatar's location, truncated). */
+/** Turns the own avatar towards a tile: the selected avatar's location, truncated. */
 export type LookToComposerType = {
     x: number;
     y: number;

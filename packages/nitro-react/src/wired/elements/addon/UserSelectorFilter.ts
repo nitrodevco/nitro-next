@@ -1,6 +1,6 @@
 /**
- * `addons/§_-Fk§` (USER_SELECTOR_FILTER, `wf_xtra_filter_users`) - `SelectorFilter` for the users
- * the stack's selectors pick; see `SelectorFilter` for the params.
+ * `SelectorFilter` for the users the stack's selectors pick; see it for the params
+ * (`wf_xtra_filter_users`).
  */
 import { AddonCodes } from './addonCodes';
 import { createSelectorFilterAddon } from './SelectorFilter';

@@ -1,7 +1,4 @@
-/**
- * `conditions/ActorIsGroupMember.buildInputs` and the identical `selectors/UsersInGroup.buildInputs` -
- * the `groupselection` section alone (`GroupSelectionSection`).
- */
+/** Also the users in group selector. */
 import { ACTOR_IS_GROUP_MEMBER_REQUEST_TIMEOUT, actorIsGroupMemberCondition, type ActorIsGroupMemberConditionForm, USERS_IN_GROUP_REQUEST_TIMEOUT, usersInGroupSelector, type WiredElementView } from '#base/wired';
 
 import { GroupSelectionSection } from '../shared/GroupSelectionSection';

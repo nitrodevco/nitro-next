@@ -1,28 +1,11 @@
 /**
- * `WidgetContainerLayout`: the reception, `landing_view_default_dynamic_layout` (pinned in
- * tools/references/hotel-view.json) at the size of the desktop (`resizeDynamicLayout`), its
- * children following by their own relative scale. The toolbar supplies navigation.
+ * The reception (`WidgetContainerLayout`): `landing_view_default_dynamic_layout` at the desktop's size.
  *
- * - `setBackgroundGraphics`: each background bitmap shown or hidden, and its art, as the background
- *   schedule's timing code picked them (`hotelViewBackgrounds`); before the first code, the layout's
- *   own (`background_hotel_top`'s, the others empty).
- * - `moving_objects_container` holds the moving background objects (`HotelViewMovingObjects`), and
- *   after them what client modules draw in the reception (`ClientModuleHotelViewLayersView`, not Flash's).
- *   While a module's layer replaces the backdrop, the background bitmaps are hidden (not Flash's either).
- * - `DynamicLayoutManager` builds `dynamic_widget_grid` in `placeholder_dynamic_widget_slots`'
- *   place (`addChildAt` at its index, then `removeChild`): the widget slots (`HotelViewWidgetGrid`).
- * - `WidgetContainer.refresh` puts each fixed widget's window where its `widget_placeholder_<type>`
- *   was and removes the placeholder: `AvatarImageWidget`'s `avatar_image` (moving with the bottom
- *   edge, as its own params say), and the bottom slot's widget (`setupBottomSlotWidgetName`). The
- *   bottom slot takes `landing.view.dynamic.slot.6.widget` when that names a widget the port draws
- *   there (`BOTTOM_SLOT_LANDING_VIEW_WIDGETS`); its windows have no relative scale, so it stays where
- *   the placeholder was in the 822-high layout whatever the desktop's height. Any other bottom slot
- *   type leaves the slot empty. Not Flash's: a client module's widget for slot 6 (`hotelView.addWidget`)
- *   is drawn there instead, whatever the configured type.
- * - `hideWarningIfPresent`: the layout editor's `warning` is hidden.
+ * The bottom slot has no relative scale, so it stays where the 822-high layout puts it. A client
+ * module can take it over (`hotelView.addWidget`), or replace the backdrop, which hides the
+ * background bitmaps.
  *
- * Only the default layout is drawn: a hotel naming another in `landing.view.layoutxml` (the custom
- * receptions `resizeCustomLayout` centres) still gets this one.
+ * Not ported: the custom layouts of `landing.view.layoutxml`; such a hotel gets the default one.
  */
 import { useMemo } from 'react';
 
@@ -44,10 +27,7 @@ const GRID_PLACEHOLDER = 'placeholder_dynamic_widget_slots';
 const AVATAR_PLACEHOLDER = 'widget_placeholder_avatarimage';
 const BOTTOM_SLOT_PLACEHOLDER = 'widget_placeholder_bottom_slot';
 
-/**
- * The bottom slot's widget window, where the placeholder was: a plain window with no relative
- * scale, as each bottom slot widget's own root is, holding the widget the port draws there.
- */
+/** A plain window with no relative scale, as the bottom slot widgets' own roots are. */
 const bottomSlotHolder = (placeholder: TemplateElement): TemplateElement => ({
     tag: 'container',
     name: BOTTOM_SLOT_PLACEHOLDER,
@@ -87,7 +67,7 @@ export const HotelView = () => {
         return state && { visible: state.visible, ...(state.uri ? { asset: state.uri } : {}) };
     };
 
-    /** `WidgetContainer.refresh`: the widget's window at the placeholder's place, the placeholder gone. */
+    /** The widget's window in the placeholder's place. */
     const placed = (placeholder: TemplateElement, from: Template | TemplateElement, binding: TemplateBinding): TemplateItem => ({
         key: placeholder.name ?? '',
         from,
@@ -98,7 +78,7 @@ export const HotelView = () => {
         },
     });
 
-    /** `setupBottomSlotWidgetName`: the bottom slot's widget in the placeholder's place, else the placeholder hidden. */
+    /** The bottom slot's widget in the placeholder's place, else the placeholder hidden. */
     const bottomSlot = (placeholder: TemplateElement): TemplateItem => {
         if (!bottomHolder || (!bottomModuleWidget && !BOTTOM_SLOT_LANDING_VIEW_WIDGETS.has(bottomWidget))) return { key: BOTTOM_SLOT_PLACEHOLDER, from: placeholder, bindings: { '': { visible: false } } };
 

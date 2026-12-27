@@ -12,11 +12,10 @@ import { useRoomEngineTexture } from './useRoomEngineTexture';
 const readImageKey = (roomObject: IRoomObject, _version: string) => getFurnitureImageKey(roomObject);
 
 /**
- * A furni in the room as `RoomEngine.getRoomObjectImage(room, id, category, Vector3d(180), 64)`
- * draws it: the object itself, with its colour, extras and stuff data - a recolorable in its colour
- * and state, a guild furni in its guild's colours, a present in its wrapping.
- * `useFurnitureImageTexture` draws a furni type, which has none of those. With `maxSize`, a furni
- * whose picture is larger is drawn as its icon (`pickFurnitureImage`).
+ * A furni in the room drawn as the object itself, with its colour, extras and stuff data: a
+ * recolorable in its colour and state, a guild furni in its guild's colours, a present in its
+ * wrapping. `useFurnitureImageTexture` draws a furni type, which has none of those. With `maxSize`,
+ * a furni whose picture is larger is drawn as its icon.
  *
  * Not Flash's: Flash draws it once, when the furni is picked; here it is drawn again when what it is
  * drawn from changes, so a recolor shows while the infostand is open.

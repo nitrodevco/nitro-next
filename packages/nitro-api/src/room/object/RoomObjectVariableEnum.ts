@@ -1,21 +1,17 @@
 /**
  * The keys a room object's model is read and written with. One enum for what Flash spreads over
- * several places:
+ * `RoomObjectVariableEnum` (values verbatim, typos included), the room-level keys of
+ * `RoomVariableEnum` (`RoomMinX` to `CameraInitZ`) and keys it only writes as string literals
+ * (`FurnitureCrackable*`, `InfostandExtraParam`).
  *
- * - `RoomObjectVariableEnum.as` - every constant of it, values verbatim (typos included);
- * - `RoomVariableEnum.as` - the room-level keys, from `RoomMinX` to `CameraInitZ`;
- * - keys Flash only ever writes as string literals (`FurnitureCrackable*`, `InfostandExtraParam`).
+ * Flash's `room_plane_xml` / `room_plane_mask_xml` carry XML; on purpose, the port hands the same
+ * data over as objects under `RoomMapData` / `RoomPlaneMaskData`. `VariableFxStatuses` and the
+ * `FurnitureFurniChest*` / `FurnitureChest*` keys are the port's own.
  *
- * Two Flash keys are deliberately replaced: `room_plane_xml` / `room_plane_mask_xml` carry XML in
- * Flash, and the port hands the same data over as objects under `RoomMapData` /
- * `RoomPlaneMaskData`. `VariableFxStatuses` and the `FurnitureFurniChest*` / `FurnitureChest*`
- * keys are likewise the port's own.
+ * Some keys are not yet in use, listed so that the feature's port finds the name here instead of
+ * inventing a literal. Flash itself only uses `RoomAdImageAsset` of the `RoomAd*` keys.
  *
- * Keys that are listed but not yet in use, so that the feature's port finds the name here instead
- * of inventing a literal:
- *
- * - `RoomAd*` - the room billboard of Flash's ad manager, which is not ported. Flash itself only
- *   uses `RoomAdImageAsset`; the other five are constants nothing in the client reads.
+ * Not ported: the room billboard of Flash's ad manager (`RoomAd*`).
  */
 export enum RoomObjectVariableEnum {
     ObjectRoomId = 'object_room_id',

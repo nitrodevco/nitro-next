@@ -1,20 +1,18 @@
 /**
- * Not Flash's: the HTML of module content (a news article's body, an editor's output) read into blocks
- * a `RichText` label draws - never shown or run as HTML. Only a subset is kept:
+ * Reads the HTML of module content (a news article's body, an editor's output) into blocks a
+ * `RichText` label draws; never shown or run as HTML. Not in Flash. Only a subset is kept:
  *
- * - blocks: `p` (and `div`), `h1`-`h6`, `ul` / `ol` with their `li`, `br`, `img`;
- * - inside a block: `b` / `strong`, `i` / `em`, `u`, `a href`, and a colour from `font color` or
- *   `style="color: ..."` (`#rgb`, `#rrggbb`, `rgb(r, g, b)`), as Flash `htmlText` markup
- *   (`<b>`, `<i>`, `<u>`, `<font color>`, `<a href>`) for `ThemeText markup`;
- * - an alignment from `style="text-align: ..."` or an editor's `ql-align-center` / `ql-align-right` class.
+ * - blocks: `p` / `div`, `h1`-`h6`, `ul` / `ol` with `li`, `br`, `img`;
+ * - inline: `b` / `strong`, `i` / `em`, `u`, `a href` and a colour from `font color` or
+ *   `style="color: ..."`, as Flash `htmlText` markup;
+ * - alignment from `style="text-align: ..."` or `ql-align-center` / `ql-align-right`.
  *
- * Every other tag is dropped and its text kept; `script`, `style`, `iframe`, `object`, `embed`,
- * `template`, `svg`, `math` and `noscript` are dropped with their text. A link is kept only when it is
- * `http(s)` or an in-client link (`event:...`); an image only when its address is on this page's
- * origin or one of `imageHosts` (an origin `https://cdn.example.com` or a host `cdn.example.com`).
- * Entities are read (`&amp;`, `&#39;`, `&#x27;`, `&nbsp;`, ...) and the text escaped again for the markup.
+ * Other tags are dropped and their text kept; `script`, `style`, `iframe`, `object`, `embed`,
+ * `template`, `svg`, `math` and `noscript` are dropped with their text. Links must be `http(s)` or
+ * `event:`; images must be on this page's origin or in `imageHosts`. Entities are decoded and the
+ * text escaped again.
  *
- * Kept free of runtime imports, so a test can run it under Node.
+ * No runtime imports, so a test can run it under Node.
  */
 
 export type RichTextBlockRole = 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'li';
@@ -25,10 +23,10 @@ export type RichTextBlock =
     | {
         kind: 'text';
         role: RichTextBlockRole;
-        /** Flash `htmlText` markup: `<b>`, `<i>`, `<u>`, `<font color>`, `<a href>`, text escaped. */
+        /** Text is escaped. */
         markup: string;
         align: RichTextAlign;
-        /** How deep in lists it is: 0 outside one. */
+        /** 0 outside a list. */
         depth: number;
         /** A list item's marker: `•`, or `1.` in an ordered list. */
         bullet?: string;
@@ -38,9 +36,8 @@ export type RichTextBlock =
     | { kind: 'image'; src: string; alt: string; width?: number; height?: number; align: RichTextAlign };
 
 export interface RichTextOptions {
-    /** Image origins (`https://cdn.example.com`) or hosts (`cdn.example.com`) besides `baseUrl`'s own. */
+    /** Allowed besides `baseUrl`'s own. */
     imageHosts?: readonly string[];
-    /** What relative addresses resolve against, and the origin images may always come from. */
     baseUrl?: string;
 }
 
@@ -51,7 +48,7 @@ const VOID_TAGS = new Set([ 'br', 'img', 'hr', 'input', 'meta', 'link', 'source'
 
 const NAMED_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ', copy: '©', reg: '®', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', bull: '•', euro: '€', pound: '£' };
 
-/** `&...;` entities as their characters; an unknown one stays as written. */
+/** Unknown ones stay as written. */
 export const decodeHtmlEntities = (text: string): string => text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, entity: string) => {
     if (entity[0] === '#') {
         const code = (entity[1] === 'x' || entity[1] === 'X') ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
@@ -89,7 +86,7 @@ const styleValue = (style: string | undefined, property: string): string | undef
     return undefined;
 };
 
-/** `#rgb`, `#rrggbb` or `rgb(r, g, b)` as `#rrggbb`; anything else (a named colour, `url(...)`) is ignored. */
+/** Anything else (a named colour, `url(...)`) is ignored. */
 export const richTextColor = (value: string | undefined): string | undefined => {
     if (!value) return undefined;
 
@@ -108,7 +105,10 @@ export const richTextColor = (value: string | undefined): string | undefined => 
     return `#${rgb.slice(1, 4).map(part => Math.min(255, Number(part)).toString(16).padStart(2, '0')).join('')}`;
 };
 
-/** A link that may be followed: `http(s)` (resolved against `baseUrl`) or an in-client `event:` link. Anything else - `javascript:`, `data:` - is `undefined`. */
+/**
+ * `http(s)` (resolved against `baseUrl`) or `event:`. Anything else, such as `javascript:` or
+ * `data:`, is `undefined`.
+ */
 export const safeRichTextLink = (href: string | undefined, baseUrl?: string): string | undefined => {
     const link = href?.trim();
 
@@ -125,7 +125,7 @@ export const safeRichTextLink = (href: string | undefined, baseUrl?: string): st
     }
 };
 
-/** An image address on `baseUrl`'s origin or one of `hosts`, `http(s)` only. */
+/** `http(s)` only, on `baseUrl`'s origin or one of `hosts`. */
 export const safeRichTextImage = (src: string | undefined, { imageHosts = [], baseUrl }: RichTextOptions): string | undefined => {
     if (!src?.trim()) return undefined;
 
@@ -164,13 +164,12 @@ interface ListState {
     count: number;
 }
 
-/** `html` as the blocks a `RichText` draws - see the module comment for what is kept. */
 export const parseRichText = (html: string, options: RichTextOptions = {}): RichTextBlock[] => {
     const blocks: RichTextBlock[] = [];
     const lists: ListState[] = [];
-    // The open inline tags, innermost last: what closes when their end tag comes.
+    // Innermost last.
     const inline: { tag: string; open: string; close: string }[] = [];
-    // The open block tags, innermost last.
+    // Innermost last.
     const blockStack: { tag: string; align?: RichTextAlign }[] = [];
     let markup = '';
     let pending: { role: RichTextBlockRole; align?: RichTextAlign; bullet?: string } | undefined;
@@ -178,16 +177,16 @@ export const parseRichText = (html: string, options: RichTextOptions = {}): Rich
 
     const currentAlign = () => [ ...blockStack ].reverse().find(block => block.align)?.align ?? 'left';
 
-    /** Ends the block being written, if it has any text - or, with none, a line break: a blank line per break. */
+    /** A block without text becomes a blank line per line break. */
     const flush = () => {
-        // Inline tags still open run on into the next block: close them here and open them there.
+        // Open inline tags run on into the next block: close them here, reopen there.
         const open = inline.map(entry => entry.close).reverse().join('');
         const text = markup + open;
         const breaks = markup.match(/<br>/g)?.length ?? 0;
         const block = { role: pending?.role ?? 'p', align: pending?.align ?? currentAlign(), depth: lists.length, ...(pending?.bullet && { bullet: pending.bullet }) };
 
         if (markup.replace(/<[^>]*>/g, '').trim().length) blocks.push({ kind: 'text', ...block, markup: text.trim() });
-        // A browser gives an empty block's break a line (`<p><br></p>`, an editor's blank line): a space per line.
+        // A browser gives an empty block's break a line (`<p><br></p>`).
         else if (breaks) blocks.push({ kind: 'text', ...block, markup: Array<string>(breaks).fill(' ').join('<br>'), blank: true });
 
         markup = inline.map(entry => entry.open).join('');
@@ -309,7 +308,7 @@ export const parseRichText = (html: string, options: RichTextOptions = {}): Rich
             continue;
         }
 
-        // Inline: the kept ones as Flash markup, anything else dropped with its text kept.
+        // Kept inline tags become Flash markup; others are dropped, text kept.
         let open: string | undefined;
         let close: string | undefined;
 
@@ -337,7 +336,7 @@ export const parseRichText = (html: string, options: RichTextOptions = {}): Rich
 
             if (at < 0) continue;
 
-            // Close it and whatever opened inside it, as a browser does with misnested tags.
+            // As a browser does with misnested tags.
             for (const entry of inline.splice(at).reverse()) markup += entry.close;
         } else {
             inline.push({ tag, open, close: close ?? '' });

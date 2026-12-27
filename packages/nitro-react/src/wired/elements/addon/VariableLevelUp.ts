@@ -1,16 +1,12 @@
 /**
- * `addons/§_-3p§` (VARIABLE_LEVEL_UP, `wf_xtra_var_lvlup_system`) - turns a variable into xp on a
- * level-up curve and creates sub-variables from it (current level, xp, progress, ...). The curve
- * is linear (a step size and a maximum level), exponential (the first level's xp, an increase
- * factor in percent and a maximum level) or manual (typed `level=xp` lines, interpolated between).
+ * Turns a variable into xp on a level-up curve and creates sub-variables from it (current level, xp,
+ * progress, ...) (`wf_xtra_var_lvlup_system`). The curve is linear (a step size and a maximum
+ * level), exponential (the first level's xp, an increase factor in percent and a maximum level) or
+ * manual (typed `level=xp` lines, interpolated between).
  *
- * Int params: `[ sub-variable mask, mode ]`, then `[ step size, max level ]` for linear or
- * `[ first level xp, increase factor, max level ]` for exponential. String param: the manual
- * lines, empty for the other modes.
- *
- * Flash registers the element for frame updates while it is edited and re-previews the xp of
- * levels 1, 2, 3, 5, 10 and 20 whenever the params change (`update`); here the preview is a pure
- * function of the form (`variableLevelUpPreviewXps`), recomputed with it.
+ * Int params: `[ sub-variable mask, mode ]`, then `[ step size, max level ]` for linear or `[ first
+ * level xp, increase factor, max level ]` for exponential. String param: the manual lines, empty for
+ * the other modes.
  */
 import type { WiredSubVariableParam } from '../../common/SubVariableParam';
 import { getIntFromString } from '../../common/WiredUtil';
@@ -22,26 +18,23 @@ import { ExponentialLevelUpper } from './levelupper/ExponentialLevelUpper';
 import { InterpolateLevelUpper } from './levelupper/InterpolateLevelUpper';
 import { LinearLevelUpper } from './levelupper/LinearLevelUpper';
 
-/** `§_-3p§.MODE_MANUAL` / `MODE_LINEAR` / `MODE_EXPONENTIAL`. */
 export const LEVEL_UP_MODE_MANUAL = 0;
 export const LEVEL_UP_MODE_LINEAR = 1;
 export const LEVEL_UP_MODE_EXPONENTIAL = 2;
 
-/** `createLevelXpPreview([ 1, 2, 3, 5, 10, 20 ])`. */
 export const LEVEL_UP_PREVIEW_LEVELS = [ 1, 2, 3, 5, 10, 20 ];
 
-/** The number inputs' `NumberInputParam(initial, min, max, width)`, which `reset()` puts back. */
+/** The number inputs' initial values and ranges. */
 export const LEVEL_UP_STEP_SIZE = { initial: 100, min: 1, max: 100000, width: 35 };
 export const LEVEL_UP_MAX_LEVEL = { initial: 50, min: 2, max: 100000, width: 20 };
 export const LEVEL_UP_FIRST_LEVEL_XP = { initial: 100, min: 1, max: 100000, width: 35 };
 export const LEVEL_UP_INCREASE_FACTOR = { initial: 20, min: 1, max: 100000, width: 35 };
 
-/** The manual lines' `TextAreaParam(60, -1, -1, 30, 1000, "", placeholder, "0123456789=\r")`. */
+/** The manual lines' field height. */
 export const LEVEL_UP_MANUAL_HEIGHT = 60;
 export const LEVEL_UP_MANUAL_MAX_LENGTH = 1000;
 export const LEVEL_UP_MANUAL_RESTRICT = '0123456789=\r';
 
-/** `createSubVariableCreator("wiredfurni.params.levelup.subvariable.", ...)`'s variables. */
 export const LEVEL_UP_SUB_VARIABLES: WiredSubVariableParam[] = [
     { id: 0, name: 'current_level' },
     { id: 1, name: 'current_xp' },
@@ -58,18 +51,17 @@ export interface VariableLevelUpAddonForm {
     mode: number;
     manualText: string;
     stepSize: number;
-    /** `_maxLevel1` - the linear curve's. */
+    /** The linear curve's. */
     linearMaxLevel: number;
     firstLevelXp: number;
     increaseFactor: number;
-    /** `_maxLevel2` - the exponential curve's. */
+    /** The exponential curve's. */
     exponentialMaxLevel: number;
 }
 
 /**
- * `parseLevelToXpMap` - the manual lines as level -> xp, `null` when a level or its xp is not
- * above the line before (the first level must be above 1 and its xp above 0). Lines without `=`
- * are skipped.
+ * The manual lines as a level to xp map, `null` when a level or its xp is not above the line before
+ * (the first level must be above 1 and its xp above 0). Lines without `=` are skipped.
  */
 export const parseLevelUpManualText = (text: string): Map<number, number> | null => {
     const points = new Map<number, number>();
@@ -81,7 +73,7 @@ export const parseLevelUpManualText = (text: string): Map<number, number> | null
 
         if (parts.length < 2) continue;
 
-        // Flash's `int(text)`: 0 when empty or not a number, truncated.
+        // 0 when empty or not a number, truncated.
         const level = getIntFromString(parts[0], 0);
         const xp = getIntFromString(parts[1], 0);
 
@@ -95,7 +87,7 @@ export const parseLevelUpManualText = (text: string): Map<number, number> | null
     return points;
 };
 
-/** `simulateLevelUpper` - the curve the form describes, `null` for unusable manual lines. */
+/** The curve the form describes, `null` for unusable manual lines. */
 export const simulateVariableLevelUpper = (form: VariableLevelUpAddonForm): AbstractLevelUpConfig | null => {
     switch (form.mode) {
         case LEVEL_UP_MODE_MANUAL: {
@@ -112,7 +104,7 @@ export const simulateVariableLevelUpper = (form: VariableLevelUpAddonForm): Abst
     }
 };
 
-/** `update`'s preview - the xp of each preview level up to the curve's maximum; a level past it has none. */
+/** The xp of each preview level up to the curve's maximum; a level past it has none. */
 export const variableLevelUpPreviewXps = (form: VariableLevelUpAddonForm): number[] => {
     const config = simulateVariableLevelUpper(form);
     const xps: number[] = [];

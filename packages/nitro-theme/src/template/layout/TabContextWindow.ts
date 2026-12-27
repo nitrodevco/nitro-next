@@ -4,9 +4,8 @@ import type { CreateLayoutWindow, SkinTemplate, TemplateLayoutInput, TemplateRec
 import { templateParamBits, WindowParam as P } from './WindowParam';
 
 /**
- * `TabContextController`: built from its window layout (`skin`) - a `_SELECTOR` the buttons go in and
- * a `_CONTENT` under it, made at the layout's size and then resized to its own rect, which stretches
- * them by their params. Its XML children go onto the selector (`iterator` is `selector.iterator`),
+ * `TabContextController`: a `_SELECTOR` for the buttons and a `_CONTENT` under it, built at the
+ * window layout's (`skin`) size, then resized to its own rect. XML children go onto the selector,
  * which packs them from its own inset, not the context's edge.
  */
 export class TabContextWindow extends LayoutWindow {

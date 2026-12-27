@@ -1,7 +1,7 @@
 /**
- * Not Flash's: the libraries a client module shares with the client instead of bundling its own -
- * one React (a second copy could not draw into the client's tree), the theme (`#base/theme`: the
- * window skins, `Frame`, `TemplateWindow`, `ThemeText`, ...), Zustand's `useStore` and the client's
+ * Not Flash's: the libraries a client module shares with the client instead of bundling its own: one
+ * React (a second copy could not draw into the client's tree), the theme (`#base/theme`: the window
+ * skins, `Frame`, `TemplateWindow`, `ThemeText`, ...), Zustand's `useStore` and the client's
  * app-wide stores.
  *
  * A module reaches them two ways: `api.libs`, once it is activated, and the global

@@ -1,10 +1,9 @@
 /**
  * Not Flash's: where a client module's context menu buttons and chat commands go. A button is a row
- * of the menu's own template, added as the module's template patch - a copy of one of the menu's
- * plain rows (its look, its button and label), with a bitmap for the module's picture where the menu
- * has room for one (as `replenish_respect`'s ducket icon) - which the menu shows and binds
- * (`useClientModuleMenuButtons`). The row is hidden in the layout, as a row Flash's code shows: a list
- * built longer than its layout grew before the windows after it (the menu's `minimize`) were built, so
+ * of the menu's own template, added as the module's template patch: a copy of one of the menu's
+ * plain rows, with a bitmap for the module's picture where the menu has room for one, which the menu
+ * shows and binds (`useClientModuleMenuButtons`). The row is hidden in the layout: a list built
+ * longer than its layout grew before the windows after it (the menu's `minimize`) were built, so
  * they would not move down with it; shown later, the list grows and they follow. A command is run by
  * the chat input after the client's own.
  */

@@ -1,11 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ITradeRequirement } from './ITradeRequirement';
 import { TradeRequirementRulesParser } from './TradeRequirementRulesParser';
 import { TradeRequirementType } from './TradeRequirementType';
 
-/** Flash `TradeRequirement`. */
 export const TradeRequirementParser = (wrapper: IMessageDataWrapper): ITradeRequirement => {
     const type: TradeRequirementType = wrapper.readInt();
     const youGetText = wrapper.readString();

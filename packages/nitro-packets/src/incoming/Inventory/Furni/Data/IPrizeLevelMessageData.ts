@@ -1,6 +1,6 @@
 import { IPrizeMessageData } from './IPrizeMessageData';
 
-/** Flash `PrizeLevelMessageData`: one level of the prize table and its odds (1 in `probabilityDenominator`). */
+/** One level of the prize table and its odds (1 in `probabilityDenominator`). */
 export interface IPrizeLevelMessageData {
     prizeLevelId: number;
     probabilityDenominator: number;

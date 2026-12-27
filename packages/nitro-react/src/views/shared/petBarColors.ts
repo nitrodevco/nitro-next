@@ -1,7 +1,4 @@
-/**
- * The colours of the pet infostand's status bars (`PetPercentageBar`): the content and highlight colours
- * `InfoStandPetView.update` hands `updateStateElement` for each bar.
- */
+/** The content and highlight colours of one of the pet infostand's status bars. */
 export interface PetBarColors {
     content: string;
     highlight: string;

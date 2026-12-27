@@ -1,8 +1,3 @@
-/**
- * `conditions/TimeMatches.buildInputs` - one `ChronoRangeFilterPreset` section each for the hour
- * (0 to 23), minute and second (0 to 59) - skip (`time.skip`), exactly (`time.exact`) or between
- * (`time.range`), 25 wide inputs - then the time zone section.
- */
 import { TIME_MATCHES_INPUT_WIDTH, TIME_MATCHES_MAX_HOUR, TIME_MATCHES_MAX_MINUTE, TIME_MATCHES_MAX_SECOND, TimeMatchesConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredChronoRangeFilter } from '../../kit/WiredChronoRangeFilter';

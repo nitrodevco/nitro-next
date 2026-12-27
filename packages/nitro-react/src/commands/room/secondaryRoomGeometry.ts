@@ -1,6 +1,6 @@
 /**
  * Not Flash's: where a client module's secondary room is drawn against the room on screen, and which
- * tile of a room's floor is under a point of the stage (`secondaryRooms.ts`, `RoomCanvas`).
+ * tile of a room's floor is under a point of the stage.
  */
 import { IRoomRenderingCanvas, Vector3d } from '@nitrodevco/nitro-api';
 import { Point } from 'pixi.js';
@@ -12,7 +12,10 @@ export interface RoomTileLocation {
     z: number;
 }
 
-/** A room's floor from its `FloorHeightMap` model: each tile's height (`undefined` off the floor), and the heights there are, highest first. */
+/**
+ * A room's floor from its `FloorHeightMap` model: each tile's height (`undefined` off the floor),
+ * and the heights there are, highest first.
+ */
 export interface RoomFloorTiles {
     rows: (number | undefined)[][];
     heights: number[];
@@ -20,10 +23,10 @@ export interface RoomFloorTiles {
 
 type Canvas = Pick<IRoomRenderingCanvas, 'geometry' | 'screenOffsetX' | 'screenOffsetY' | 'scale' | 'isFlipped' | 'width' | 'height'>;
 
-/** The scale the canvas draws its display at: negative while it is flipped (`RoomSpriteCanvas.displayScale`). */
+/** Negative while the canvas is flipped. */
 const displayScale = (canvas: Canvas) => (canvas.isFlipped ? -canvas.scale : canvas.scale);
 
-/** `RoomMessageHandler`'s model: rows split at `\r`, a tile's height one base-36 digit, `x` no tile. */
+/** The model's rows split at `\r`; a tile's height is one base-36 digit, `x` is no tile. */
 export const parseRoomFloorTiles = (modelData: string): RoomFloorTiles => {
     const heights = new Set<number>();
     const rows = modelData.split('\r').map(row => [ ...row ].map((char) => {
@@ -66,7 +69,7 @@ export const roomPlaneTileAt = (canvas: Canvas, x: number, y: number, z: number 
     const point = new Point(((x - canvas.screenOffsetX) / scale) - (canvas.width / 2), ((y - canvas.screenOffsetY) / scale) - (canvas.height / 2));
     const plane = canvas.geometry.getPlanePosition(point, new Vector3d(0, 0, z), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
 
-    // `RoomObjectTileMouseEvent.tileXAsInt`: a tile's own coordinate is its centre.
+    // A tile's own coordinate is its centre.
     return (plane && Number.isFinite(plane.x) && Number.isFinite(plane.y)) ? { x: Math.floor(plane.x + 0.5), y: Math.floor(plane.y + 0.5) } : undefined;
 };
 

@@ -1,22 +1,8 @@
 /**
- * `CommunityGoalPrizesWidget`: the community goal competition's prizes and the user's rank, from
- * `achievement_competition_prizes`, over the community goal's progress (`CommunityGoalData`).
+ * The community goal competition's prizes and the user's rank (`CommunityGoalPrizesWidget`).
  *
- * The widget asks for nothing itself: it draws the progress another widget or element asked for
- * (`registerHotelViewHandlers`), and stays hidden until one has arrived. `refreshContent`:
- *
- * - The texts are the goal's own (`landing.view.competition.prizes.<goal>.caption`, `.info`,
- *   `.rewardname`, `.rewardinfo`, `.rank1` .. `.rank3`), the reward's picture
- *   `reception/<goal>Reward.png`.
- * - Each prize's ranks (`setPrizeRankLimits`): `rank` or `ranks` with its first and last rank.
- * - The user's rank, from the progress: their final rank once the goal has expired, else their
- *   rank or that they are not ranked yet, each with its info text (`yourrankinfo` with their points,
- *   or `youarenotrankedinfo`), hidden once expired. An expired goal the user has no rank in shows no
- *   rank at all.
- * - The user's head (`avatar_image`) is their own figure, as `UserObjectEvent` and their own
- *   `UserChangeMessageEvent` give it.
- *
- * `WidgetContainerLayout.applyCommonWidgetSettings` colours the `COLORABLE` texts.
+ * It asks for nothing itself: it draws the progress another widget asked for, and is hidden until
+ * one arrives. An expired goal shows the user's final rank, or none if they had none.
  */
 import { competitionPrizeRanks, hotelViewColorableBindings, HotelViewCommonSettings, hotelViewProperty, useConfigData, useSystemStore, useTranslation } from '#base/context/system';
 import { useOwnUserFigure } from '#base/context/user';
@@ -25,7 +11,7 @@ import { AvatarImageWidgetHead } from '#base/views/shared/AvatarImageWidgetHead'
 
 import { hotelViewTemplateId } from './hotelViewTemplate';
 
-/** The texts the layout tags `COLORABLE`. */
+/** The texts the hotel's widget settings colour. */
 const COLORABLE = [
     'caption_txt',
     'info_txt',
@@ -41,7 +27,6 @@ const COLORABLE = [
     'user_rank_info_txt',
 ] as const;
 
-/** `getKey`. */
 const prizesKey = (name: string) => `landing.view.competition.prizes.${name}`;
 
 export interface HotelViewCompetitionPrizesWidgetProps {
@@ -61,7 +46,6 @@ export const HotelViewCompetitionPrizesWidget = ({ settings }: HotelViewCompetit
         />
     );
 
-    /** `getCompetitionSpecificKey`. */
     const goalKey = (name: string) => prizesKey(`${goal.goalCode}.${name}`);
     const goalText = (name: string) => `\${${goalKey(name)}}`;
     const ranked = goal.personalContributionRank > 0;
@@ -92,7 +76,6 @@ export const HotelViewCompetitionPrizesWidget = ({ settings }: HotelViewCompetit
         const { start, end } = competitionPrizeRanks(goal.rewardUserLimits, prize);
 
         bindings[`rank_${prize}_txt`] = { caption: goalText(`rank${prize}`) };
-        // `getLocalizationWithParams(key, "", "start", start, "end", end)`: the text itself, filled.
         bindings[`rank_${prize}_info_txt`] = { caption: t(prizesKey((start === end) ? 'rank' : 'ranks'), '', { start: String(start), end: String(end) }) };
     }
 

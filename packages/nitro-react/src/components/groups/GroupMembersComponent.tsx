@@ -1,7 +1,6 @@
 /**
- * Mounts the members window - Flash's `GuildMembersWindowCtrl`. The window is on screen exactly
- * while a page of members is loaded, which is how the controller works: `onMembersClick` asks and
- * `onGuildMembers` shows.
+ * Mounts the members window (`GuildMembersWindowCtrl`). It is on screen exactly while a page of
+ * members is loaded, as in Flash.
  */
 import { applyGroupMemberAction, blockGroupMember, filterGroupMembers, openProfile, removeGroupMember, searchGroupMembers, stepGroupMemberPage } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

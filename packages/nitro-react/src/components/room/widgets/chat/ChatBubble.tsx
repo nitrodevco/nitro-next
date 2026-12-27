@@ -1,21 +1,15 @@
 /**
- * One chat bubble - the visual half of the Flash `PooledChatBubble`, composed from hooks: the
- * style's bitmaps (`useChatStyle`), the speaker's head or the pet's face, the rasterised
- * text (`useChatBubbleText`) and the size arithmetic (`computeChatBubbleLayout`). The children
- * stack as Flash added them: background, emblem, pointer, face, text. The chat font size setting
- * (`HabboFreeFlowChat.chatFontSizeScale`) scales the text size and the height cap the way
- * `recreate` applied it - once, when the bubble is built, so a bubble already on screen keeps its
- * size when the setting changes; only `displayedHeight`, which reads the scale each time, follows
- * the new one. Its width is settled then too: the one the line was sent with (a wired message's), else
- * the viewer's setting as it was (`chatBubbleWidthFor`). Once laid out it registers a `ChatBubbleMotion` with the flow provider, which then
- * drives the container's position and pointer by ref every frame - the one part of a bubble that
- * can't be declarative.
+ * One chat bubble (`PooledChatBubble`), composed from hooks. The children stack as background,
+ * emblem, pointer, face, text. The chat font size setting scales the text size and the height cap
+ * once, when the bubble is built, so a bubble already on screen keeps its size when the setting
+ * changes; only `displayedHeight`, which reads the scale each time, follows the new one. Its width
+ * is settled then too: the one the line was sent with (a wired message's), else the viewer's setting
+ * as it was (`chatBubbleWidthFor`). Once laid out it registers a `ChatBubbleMotion` with the flow
+ * provider, which then drives the container's position and pointer by ref every frame.
  *
- * A click on a link's glyphs is the text field's `TextEvent.LINK` (`onTextLinkEvent`), which Flash
- * raises for an `event:` link only: `highlight/<key>` points the hint arrow at the element registered
- * under `<KEY>`, flying in from where the click was; any other is an in-client link. The click selects
- * the speaker as well, as Flash's bubble takes it too. A link to a web address, which Flash's text
- * field opens in the browser, is not followed.
+ * A click on an `event:` link selects the speaker as well as following it: `highlight/<key>` points
+ * the hint arrow at the element registered under `<KEY>`, flying in from where the click was; any
+ * other is an in-client link. A link to a web address is not followed.
  */
 import { RoomChatBubbleWidthType } from '@nitrodevco/nitro-api';
 import { chatBubbleWidthFor, NO_CHAT_BUBBLE_WIDTH_OVERRIDE } from '@nitrodevco/nitro-theme/chat';
@@ -30,7 +24,7 @@ import { useRoomChatActions } from '#base/context/room';
 import { useChatBubbleVisual, useChatFlow } from '#base/hooks';
 import { ChatBubbleBody } from '#base/views/room-widgets/chat/ChatBubbleBody';
 
-/** A `TextField` raises `TextEvent.LINK` only for an `event:` link, with the text after it. */
+/** `TextEvent.LINK` is raised only for an `event:` link, with the text after it. */
 const EVENT_LINK_PREFIX = 'event:';
 const HIGHLIGHT_LINK = 'highlight/';
 
@@ -84,7 +78,6 @@ export const ChatBubble = ({ data }: ChatBubbleProps) => {
 
     if (!style || !layout || !backgroundTexture) return null;
 
-    /** `onTextLinkEvent`. */
     const followLink = (event: FederatedPointerEvent) => {
         const container = containerRef.current;
 

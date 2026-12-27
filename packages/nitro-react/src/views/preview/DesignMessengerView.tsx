@@ -1,8 +1,7 @@
 /**
- * The messenger in the preview host's design window, drawn by the game's own `MessengerView` with two
- * sample conversations - the open one with lines both ways and an info line - as `NewConsoleMessage`
- * would fill it, so its chat entries are drawn inside it and a press names them (`DesignPreviewView`).
- * Nothing is sent. Not a Flash feature.
+ * The messenger in the preview host's design window: the game's own `MessengerView` with two sample
+ * conversations, so a press names its chat entries (`DesignPreviewView`). Nothing is sent. Not a
+ * Flash feature.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 

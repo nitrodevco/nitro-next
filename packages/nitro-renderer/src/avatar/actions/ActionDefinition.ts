@@ -2,7 +2,6 @@ import { AvatarActionStateType, AvatarActionType, AvatarGeometryType, AvatarPart
 
 import { ActionType } from './ActionType';
 
-/** Port of Flash `ActionDefinition`. */
 export class ActionDefinition implements IActionDefinition {
     private _id: AvatarActionType;
     private _state: AvatarActionStateType;
@@ -142,7 +141,7 @@ export class ActionDefinition implements IActionDefinition {
         this._assetPartDefinition = definition;
     }
 
-    /** A shallow copy sharing types, params and offsets - what `AvatarActionManager.getDefaultLayAction` starts from. */
+    /** A shallow copy sharing types, params and offsets, which the default lay action starts from. */
     public copy(): ActionDefinition {
         const definition = new ActionDefinition();
 

@@ -19,16 +19,9 @@ import { configInteger } from '#base/context/system';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * Feeds the avatar editor from the server - Flash's `AvatarEditorMessageHandler`: the sellable
- * figure sets the user owns (gates `isSellable` parts), the wardrobe page and the NFT outfits
- * (`NftAvatarsModel.onUserNftWardrobeMessage`) with the one worn (`HabboAvatarEditor.onUserNftWardrobeMessage`). They land in the
- * one app-wide editor store, so they are fetched once and are still there the next time the
- * window opens.
- *
- * The effect the preview wears (`figureData.avatarEffectType`) follows the server's effect messages
- * as the handler's `onAvatarEffectActivated`, `onAvatarEffectExpired` (only for the effect worn),
- * `onRoomAvatarEffects` (only for the user's own avatar in the room) and `onAvatarEffectSelected`
- * set it; the preview redraws from the store (`figureData.updateView`).
+ * Feeds the avatar editor from the server. All of it lands in the one app-wide editor store, so it
+ * is fetched once and is still there the next time the window opens. The effect the preview wears
+ * follows the server's effect messages.
  */
 export const registerAvatarEditorHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setFigureSetIds, setWardrobe, setNftOutfits, setHotLooks, setAvatarEffectType } = avatarEditorStore.getState();
@@ -67,11 +60,10 @@ export const registerAvatarEditorHandlers = ({ subscribe }: WebSocketConnection)
 
         on(AvatarEffectSelectedMessage, data => setAvatarEffectType(data.type)),
 
-        // `HotLooksModel.onHotLooksMessage`: each look filed under its gender.
         on(HotLooksMessage, data => setHotLooks(data.hotLooks.map(look => ({ figure: look.figureString, gender: normalizeGender(look.gender) })))),
 
-        // `HabboAvatarEditor.onUserNftWardrobeMessage`: with an NFT outfit worn, the editor shows the
-        // fallback look on every tab but the NFT one (`loadFallbackFigure`, only for a look that is not empty).
+        // With an NFT outfit worn, the editor shows the fallback look on every tab but the NFT one.
+        // An empty look is not loaded.
         on(UserNftWardrobeSelectionMessage, (data) => {
             const { setNftSelection, activeCategory, loadFigure } = avatarEditorStore.getState();
 

@@ -8,11 +8,10 @@ import { isFurnitureOwnedBy } from '#base/utils';
 import { FurnitureRentableSpaceView } from '#base/views/room-widgets/furniture/FurnitureRentableSpaceView';
 
 /**
- * A rentable space. Everything it shows belongs to the server rather than to the furni - who
- * holds it, for how long and at what price - so the request handler asks as the widget opens
- * and nothing is drawn until that answer arrives. `RentableSpaceDisplayWidget.populateRentInfo`
- * offers the cancel button to the space's owner or `hasSecurity(5)`
- * (`ClientGates.RentCancelAny`) - not to the renter.
+ * A rentable space. Everything it shows belongs to the server rather than to the furni (who holds
+ * it, for how long and at what price), so the request handler asks as the widget opens and nothing
+ * is drawn until that answer arrives. The cancel button is offered to the space's owner or
+ * `hasSecurity(5)`, not to the renter.
  */
 export const FurnitureRentableSpaceWidget = () => {
     const request = useRoomWidget<RentableSpaceStatusMessageType>(RoomWidgetEnum.RENTABLESPACE);

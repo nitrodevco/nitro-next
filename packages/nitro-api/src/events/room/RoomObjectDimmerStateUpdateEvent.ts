@@ -50,7 +50,7 @@ export class RoomObjectDimmerStateUpdateEvent extends RoomObjectEvent {
         return this._brightness;
     }
 
-    /** Build 116: the dimmer colours the room without its lights. */
+    /** The dimmer colours the room without its lights. */
     public get keepLights(): boolean {
         return this._keepLights;
     }

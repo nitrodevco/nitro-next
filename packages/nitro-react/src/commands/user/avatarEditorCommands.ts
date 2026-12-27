@@ -1,20 +1,12 @@
 /**
- * What the avatar editor does about the parts and colours the user may not wear - Flash
- * `HabboAvatarEditor.hasInvalidClubItems` / `hasInvalidSellableItems` / `stripClubItems` /
- * `stripInvalidSellableItems` over its category models (`CategoryBaseModel`, `CategoryData`), on
- * the editing figure in `avatarEditorStore`.
+ * What the avatar editor does about parts and colours the user may not wear (`HabboAvatarEditor`),
+ * its closing effect step and its requests. Only the set types of the editor's part categories are
+ * checked.
  *
- * The categories are the editor's: generic, head, torso and legs, and misc with
- * `clothing.misc.tab.enabled` - their set types are the ones checked.
- *
- * `CategoryData.stripClubItemsOverLevel` selects the grid's first item, and the one after it when
- * that is the remove item - with `avatareditor.show.clubitems.first` that can be another club item,
- * which leaves the figure as invalid as it was. The port takes the first item of the grid the user
- * may wear instead, and removes the part when there is none and the set type is not mandatory.
- *
- * Also `HabboAvatarEditorManager.close`'s effect step (`closeAvatarEditorEffect`), and the editor's
- * requests: what it asks for as it opens, the wardrobe slots, and the save of a look, a clothing
- * booth's outfit, an NFT outfit or an effect.
+ * Stripping club items differs from Flash, which selects the grid's first item, or the one after the
+ * remove item. With `avatareditor.show.clubitems.first` that can be another club item, leaving the
+ * figure invalid. Here the first item the user may wear is taken, and the part is removed when there
+ * is none and the set type is not mandatory.
  */
 import { AvatarEditorCategory, AvatarFigurePartType, AvatarGenderType } from '@nitrodevco/nitro-api';
 import { AvatarEffectActivatedComposer, AvatarEffectSelectedComposer, GetHotLooksComposer, GetSelectedNftWardrobeOutfitComposer, GetUserNftWardrobeComposer, GetWardrobeComposer, SaveUserNftWardrobeComposer, SaveWardrobeOutfitComposer, SetClothingChangeDataComposer, UpdateFigureDataComposer } from '@nitrodevco/nitro-packets';
@@ -26,10 +18,9 @@ import { configBoolean, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 import { firstSelectableColorId, getAvatarEditorPartSets } from '#base/utils';
 
-/** `HotLooksModel.MAXIMUM_HOT_LOOKS`. */
 const HOT_LOOKS_AMOUNT = 20;
 
-/** The set types of the editor's part categories (`getCategoryValues`). */
+/** The set types of the editor's part categories. */
 const CATEGORY_SET_TYPES: readonly string[] = [
     AvatarFigurePartType.Head,
     AvatarFigurePartType.Hair,
@@ -49,7 +40,6 @@ const MISC_SET_TYPES: readonly string[] = [ AvatarFigurePartType.Pet, AvatarFigu
 
 const editorSetTypes = () => (configBoolean('clothing.misc.tab.enabled') ? [ ...CATEGORY_SET_TYPES, ...MISC_SET_TYPES ] : CATEGORY_SET_TYPES);
 
-/** The editing figure's worn part set and colours for a set type, as the structure has them. */
 const wornOf = (setType: string) => {
     const worn = avatarEditorStore.getState().parts[setType];
     const structure = GetAvatarRenderManager().structureData;
@@ -61,7 +51,7 @@ const wornOf = (setType: string) => {
     return { worn, type, partSet: type.getPartSet(worn.setId), colors: worn.colorIds.map(colorId => palette?.getColor(colorId)) };
 };
 
-/** `hasInvalidClubItems` (`CategoryData.hasClubSelectionsOverLevel`): a worn part or colour above the club level. */
+/** A worn part or colour above the club level. */
 export const hasAvatarEditorInvalidClubItems = (clubLevel: number): boolean => editorSetTypes().some((setType) => {
     const worn = wornOf(setType);
 
@@ -70,7 +60,7 @@ export const hasAvatarEditorInvalidClubItems = (clubLevel: number): boolean => e
     return ((worn.partSet?.clubLevel ?? 0) > clubLevel) || worn.colors.some(color => !!color && (color.clubLevel > clubLevel));
 });
 
-/** `hasInvalidSellableItems`: a worn sellable part the user does not own. */
+/** A worn sellable part the user does not own. */
 export const hasAvatarEditorInvalidSellableItems = (): boolean => {
     const { figureSetIds } = avatarEditorStore.getState();
 
@@ -99,9 +89,8 @@ const replacePart = (setType: string, clubLevel: number, colorIds: number[]) => 
 };
 
 /**
- * `stripClubItems`: every worn part above the club level replaced (`stripClubItemsOverLevel`), and
- * every colour above it - or missing - the palette's first colour the user may select
- * (`stripClubColorsOverLevel`).
+ * Replaces every worn part above the club level, and every colour above it (or missing) with the
+ * palette's first colour the user may select.
  */
 export const stripAvatarEditorClubItems = (clubLevel: number): void => {
     for (const setType of editorSetTypes()) {
@@ -118,7 +107,6 @@ export const stripAvatarEditorClubItems = (clubLevel: number): void => {
     }
 };
 
-/** `stripInvalidSellableItems`: every worn sellable part the user does not own replaced. */
 export const stripAvatarEditorInvalidSellableItems = (clubLevel: number): void => {
     const { figureSetIds } = avatarEditorStore.getState();
 
@@ -130,19 +118,17 @@ export const stripAvatarEditorInvalidSellableItems = (clubLevel: number): void =
 };
 
 /**
- * `HabboAvatarEditorManager.close`: the editor's effect becomes the one last worn
- * (`inventory.getLastActivatedEffect()`), which the preview wears the next time it opens. A pick
- * not saved stays marked for the next save, as Flash leaves `§_-91a§` alone here.
+ * The editor's effect becomes the one last worn, which the preview wears the next time it opens. A
+ * pick not saved stays marked for the next save, as in Flash.
  */
 export const closeAvatarEditorEffect = (): void => {
     avatarEditorStore.getState().setAvatarEffectType(userStore.getState().lastWornEffect);
 };
 
 /**
- * The main editor taking its look back from the booth (`returnFromBooth`). When the main editor
- * existed and wore an NFT outfit, its fallback look shows and the caller loads nothing; otherwise
- * true, and the caller loads the account's own look. Read after the return, which restores the main
- * editor's NFT state.
+ * The main editor taking its look back from the booth. False when the main editor existed and wore
+ * an NFT outfit: its fallback look shows and the caller loads nothing. True, and the caller loads
+ * the account's own look. Read after the return, which restores the main editor's NFT state.
  */
 export const returnAvatarEditorFromBooth = (): boolean => {
     const { returnFromBooth, loadFigure } = avatarEditorStore.getState();
@@ -158,7 +144,7 @@ export const returnAvatarEditorFromBooth = (): boolean => {
     return true;
 };
 
-/** `HabboAvatarEditor.init` is once a session for the main editor: true the first time, which marks it. */
+/** The main editor is initialised once a session: true the first time, which marks it. */
 export const markAvatarEditorInitialised = (): boolean => {
     const { initialised, setInitialised } = avatarEditorStore.getState();
 
@@ -170,9 +156,8 @@ export const markAvatarEditorInitialised = (): boolean => {
 };
 
 /**
- * `HabboAvatarEditor.init`, in its order: `sendGetSelectedNftWardrobeOutfitMessage`, the
- * `WardrobeModel`'s `getWardrobe`, then the categories as they are made - `HotLooksModel.requestHotLooks`
- * (`MAXIMUM_HOT_LOOKS`, not for a clothing change editor) and `NftAvatarsModel.requestNftAvatars`.
+ * The requests the editor makes as it opens, in Flash's order. Hot looks are not asked for by a
+ * clothing change editor.
  */
 export const requestAvatarEditorData = (send: Send, clothingChange: boolean) => {
     send(new GetSelectedNftWardrobeOutfitComposer({}));
@@ -181,33 +166,31 @@ export const requestAvatarEditorData = (send: Send, clothingChange: boolean) => 
     send(new GetUserNftWardrobeComposer({}));
 };
 
-/** `WardrobeSlot`'s set button: the look saved into a (1-based) server slot. */
+/** `slotId` is a 1-based server slot. */
 export const saveWardrobeOutfit = (send: Send, slotId: number, figure: string, gender: AvatarGenderType) => send(new SaveWardrobeOutfitComposer({ slotId, figure, gender }));
 
-/** `HabboAvatarEditor.saveCurrentSelection` for a clothing booth: the look is the furni's, for one gender. */
+/** A clothing booth's save: the look is the furni's, for one gender. */
 export const saveClothingChangeOutfit = (send: Send, objectId: number, gender: string, figure: string) => send(new SetClothingChangeDataComposer({ objectId, gender, figure }));
 
-/** `saveCurrentSelection` with an NFT outfit picked: worn by its id, and the worn one asked for again. */
+/** An NFT outfit is worn by its id, and the worn one asked for again. */
 export const wearNftOutfit = (send: Send, id: string) => {
     send(new SaveUserNftWardrobeComposer({ id }));
     send(new GetSelectedNftWardrobeOutfitComposer({}));
 };
 
-/** `saveCurrentSelection`: the look itself (`UpdateFigureDataMessageComposer`). */
 export const saveAvatarFigure = (send: Send, figure: string, gender: AvatarGenderType) => send(new UpdateFigureDataComposer({ figure, gender }));
 
-/** `HabboInventory.setEffectSelected` (`EffectsModel.useEffect`'s select, or `deselectAllEffects`' -1). */
+/** -1 deselects. */
 export const selectAvatarEffect = (send: Send, effectType: number) => send(new AvatarEffectSelectedComposer({ effectType }));
 
-/** `EffectsModel.useEffect`: an effect not running yet is switched on first. */
+/** An effect not running yet is switched on first. */
 export const activateAvatarEffect = (send: Send, effectType: number) => send(new AvatarEffectActivatedComposer({ effectType }));
 
-/** `AvatarEffect.subType` of a costume. */
 const COSTUME_SUB_TYPE = 1;
 
 /**
- * `CustomUserNotificationWidget`'s `buy_costumes`: the avatar editor on its effects tab when the
- * user owns a costume, else the catalogue's `costumes` page.
+ * The avatar editor on its effects tab when the user owns a costume, else the catalogue's `costumes`
+ * page.
  */
 export const openCostumes = () => {
     if (userStore.getState().avatarEffects.some(effect => effect.subType === COSTUME_SUB_TYPE)) {

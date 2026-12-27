@@ -20,7 +20,6 @@ interface ChatterConfiguration {
     markov: boolean;
 }
 
-/** `BotChatterMarkovConfiguration.parseConfiguration`. */
 const parseChatter = (data: string): ChatterConfiguration => {
     const parts = data.includes(CHATTER_SEPARATOR) ? data.split(CHATTER_SEPARATOR) : data.split(';');
     const truthy = (value: string | undefined) => (value?.toLowerCase() === 'true') || (value === '1');
@@ -34,26 +33,25 @@ const parseChatter = (data: string): ChatterConfiguration => {
 };
 
 interface BotSkillBubbleProps {
-    /** The bottom centre of the bot menu that opened the window (`RoomBotSkillConfiguration.point`). */
+    /** The bottom centre of the bot menu that opened the window. */
     point: PointData;
     width: number;
     height: number;
     caption: string;
-    /** The black title bar's width, and the title label's box in it (`on_resize_align_center`). */
+    /** The black title bar's width, and the title label's box in it. */
     headerWidth: number;
     titleLeft: number;
     titleWidth: number;
-    /** `configuration_items`: the item list at (7, 25), 2px apart, clipped at its rect. */
+    /** The item list at (7, 25), 2px apart, clipped at its rect. */
     itemsWidth: number;
     itemsHeight: number;
     children?: ReactNode;
 }
 
 /**
- * The shared shell of `name_configuration` and `chatter_configuration`: a `bubble` of style 100 -
- * which Flash draws as style 0, the only other bubble row - tinted `0x6e6b67` with its pointer
- * down, `draggable_with_mouse`, the black 20px title bar at (1, 1) with the `u_bold` white title
- * centred in it, and the item list.
+ * The shared shell of `name_configuration` and `chatter_configuration`: a draggable `bubble` of
+ * style 100 (which Flash draws as style 0, the only other bubble row), tinted `0x6e6b67` with its
+ * pointer down, with the title bar and the item list.
  */
 const BotSkillBubble = ({ point, width, height, caption, headerWidth, titleLeft, titleWidth, itemsWidth, itemsHeight, children }: BotSkillBubbleProps) => {
     // Placed as it opens only: neither its bot nor the room takes it along, and the user may drag it.
@@ -94,7 +92,7 @@ const BotSkillBubble = ({ point, width, height, caption, headerWidth, titleLeft,
 };
 
 interface BotSkillButtonsProps {
-    /** The row's container: 36 high, the buttons' `itemlist_horizontal` kept 1px past its right edge (`on_resize_align_right`). */
+    /** The row's container: 36 high, the buttons' list kept 1px past its right edge. */
     width: number;
     onCancel: () => void;
     onSave: () => void;
@@ -138,7 +136,7 @@ const BotSkillRowLabel = ({ text }: { text: string }) => (
     />
 );
 
-/** One open window. It asks the server for the bot's current setting as it opens, as every `open` does. */
+/** One open window. It asks the server for the bot's current setting as it opens. */
 const BotSkillWindow = ({ botId, skillType, point, data }: RoomBotSkillConfiguration) => {
     const { closeBotSkillConfiguration } = useRoomBotsActions();
     const t = useTranslation();
@@ -209,7 +207,7 @@ const BotSkillWindow = ({ botId, skillType, point, data }: RoomBotSkillConfigura
         );
     }
 
-    // `sanitizeBotChatString`: the separator cannot appear inside the text itself.
+    // The separator cannot appear inside the text itself.
     const chatterCommand = [ chatter.text.split(CHATTER_SEPARATOR).join(' '), chatter.autoChat, parseInt(chatter.delay, 10) || 0, chatter.markov ].join(CHATTER_SEPARATOR);
 
     return (
@@ -301,15 +299,13 @@ const BotSkillWindow = ({ botId, skillType, point, data }: RoomBotSkillConfigura
 };
 
 /**
- * The two windows a rentable bot's owner configures it through - `BotChangeNameConfiguration`
- * (`name_configuration`, 209x119) and `BotChatterMarkovConfiguration` (`chatter_configuration`,
- * 278x369). Opening one asks the server for the bot's current setting; saving sends it back as
- * the skill's command.
+ * The two windows a rentable bot's owner configures it through: `name_configuration` (209x119) and
+ * `chatter_configuration` (278x369). Opening one asks the server for the bot's current setting;
+ * saving sends it back as the skill's command.
  *
- * `BotSkillConfigurationViewBase.open` places the window with its bottom centre on the bottom
- * centre of the bot menu that opened it, then `fitToScreen`s it. There is one window for each skill
- * (`AvatarInfoWidget.openBotSkillConfigurationView`), so both can be open; one opened again moves to
- * the menu it was opened from.
+ * The window opens with its bottom centre on the bottom centre of the bot menu that opened it, then
+ * is fitted to the screen. There is one window for each skill, so both can be open; one opened again
+ * moves to the menu it was opened from.
  */
 export const RoomBotSkillConfigurationWidget = () => {
     const configurations = useRoomStore(x => x.botSkillConfigurations);

@@ -1,21 +1,15 @@
 /**
- * The engine side of `addons/variablefx/presets/VariableFxPreviewPreset`: a `VariableFxVisualizer`
- * (the same one the room draws effects with) fed the editor's config
- * (`variableFxRuntimeConfig`) and a made-up status (`VariableFxPreviewStatus`), stepped every 16 ms
- * (`PREVIEW_ANIMATION_INTERVAL_MS`) and shown twice as large when that still fits 280 x 96.
+ * The engine side of the Variable FX editor's preview: a `VariableFxVisualizer` (the same one the
+ * room draws effects with) fed the editor's config and a made-up status, stepped every 16 ms and
+ * shown twice as large when that still fits 280 x 96.
  *
- * Flash takes the renderer registry and asset provider from `HabboUserDefinedRoomEvents`, which
- * builds its own registry over the room visualization's asset library
- * (`VariableFxRendererRegistry.createDefault(new AssetLibraryVariableFxAssetProvider(assets))`);
- * here the library is the renderer's shared `GetVariableFxAssetLibrary()` and the registry is made
- * the same way, once the library has loaded (before that, only the category / renderer name
- * fallback resolves).
+ * The renderer registry is built over `GetVariableFxAssetLibrary()` once it has loaded; before that,
+ * only the category / renderer name fallback resolves.
  *
- * The frame is copied into a canvas the controller owns and wrapped as a Pixi texture, which is
- * re-uploaded in place on every redraw; a new texture is made only when the frame changes size.
- * React reads `{ texture, zoom }` through `subscribe` / `getSnapshot` (`useSyncExternalStore`); a
- * texture that was replaced is destroyed by `releaseRetired`, which the view calls once it has
- * committed the new one.
+ * The frame is copied into a canvas the controller owns and wrapped as a Pixi texture, re-uploaded
+ * in place on every redraw; a new texture is made only when the frame changes size. React reads `{
+ * texture, zoom }` through `subscribe` / `getSnapshot`, and the view calls `releaseRetired` once it
+ * has committed a new texture, which destroys the replaced one.
  */
 import { GetVariableFxAssetLibrary, VariableFxRendererRegistry, VariableFxVisualizer } from '@nitrodevco/nitro-renderer';
 import { Texture } from 'pixi.js';
@@ -25,7 +19,6 @@ import { destroyOwnedTexture } from '#base/utils';
 import { VariableFxPreviewStatus } from './model/VariableFxPreviewStatus';
 import { variableFxRuntimeConfig, VariableFxState } from './model/VariableFxState';
 
-/** `VariableFxPreviewPreset.PREVIEW_WIDTH` / `PREVIEW_HEIGHT` / `PREVIEW_ANIMATION_INTERVAL_MS` / `PREVIEW_ZOOM`. */
 export const VARIABLE_FX_PREVIEW_WIDTH = 280;
 export const VARIABLE_FX_PREVIEW_HEIGHT = 96;
 const PREVIEW_ANIMATION_INTERVAL_MS = 16;
@@ -33,14 +26,14 @@ const PREVIEW_ZOOM = 2;
 
 export interface VariableFxPreviewSnapshot {
     texture: Texture | null;
-    /** `zoom` - 1 or 2. */
+    /** 1 or 2. */
     zoom: number;
 }
 
 let registry: VariableFxRendererRegistry | null = null;
 let registryComplete = false;
 
-/** `_roomEvents.variableFxRendererRegistry` - rebuilt once after the asset library has loaded its renderer table. */
+/** Rebuilt once after the asset library has loaded its renderer table. */
 const getPreviewRegistry = (): VariableFxRendererRegistry => {
     const library = GetVariableFxAssetLibrary();
 
@@ -72,7 +65,10 @@ export class VariableFxPreviewController {
 
     public getSnapshot = (): VariableFxPreviewSnapshot => this._snapshot;
 
-    /** `refresh(state)` - a new visualizer for the config as it is now; nothing while `key` (the runtime config) is the one last drawn. */
+    /**
+     * A new visualizer for the config as it is now; nothing while `key` (the runtime config) is the
+     * one last drawn.
+     */
     public refresh(state: VariableFxState, key: string): void {
         if (key === this._refreshKey) return;
 
@@ -86,7 +82,7 @@ export class VariableFxPreviewController {
         this.startAnimation();
     }
 
-    /** `randomize(state)` - the button: a new made-up value, animated to by the visualizer that is running. */
+    /** The button: a new made-up value, animated to by the visualizer that is running. */
     public randomize(state: VariableFxState): void {
         const time = performance.now();
 
@@ -110,7 +106,7 @@ export class VariableFxPreviewController {
         this._retired = [];
     }
 
-    /** `dispose` - stops the animation and lets go of the visualizer and the texture; `refresh` starts it again. */
+    /** Stops the animation and lets go of the visualizer and the texture; `refresh` starts it again. */
     public dispose(): void {
         this.stopAnimation();
         this.disposeVisualizer();
@@ -129,7 +125,7 @@ export class VariableFxPreviewController {
         try {
             return new VariableFxVisualizer(variableFxRuntimeConfig(state), this._status.toStatusData(state), time, library, getPreviewRegistry());
         } catch {
-            // No renderer for the config: Flash's constructor throws too and the preview stays empty.
+            // No renderer for the config: the preview stays empty, as in Flash.
             return null;
         }
     }
@@ -139,7 +135,6 @@ export class VariableFxPreviewController {
         this._visualizer = null;
     }
 
-    /** `renderCurrentFrame(time, updateScale)`. */
     private renderCurrentFrame(time: number, updateScale: boolean = false): void {
         if (!this._visualizer) {
             this.publish(null, 1);

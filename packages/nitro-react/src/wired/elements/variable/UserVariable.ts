@@ -1,12 +1,11 @@
 /**
- * `variables/§_-g16§` (`wf_var_user`, code `USER_VARIABLE`) - creates a variable held by users.
+ * Creates a variable held by users (`wf_var_user`).
  *
- * String param: the variable name. Int params: `[ availability, hasValue ]` - the availability is
+ * String param: the variable name. Int params: `[ availability, hasValue ]`; the availability is
  * `WiredVariableAvailability.UserActive` (0, while the user is in the room), `Persistent` (10) or
  * `Shared` (11), and `hasValue` 1 gives the variable a number value.
  *
- * Saving a box that was stored (10 or 11) as one that is not asks first
- * (`requireConfirmation`): the stored values are lost.
+ * Saving a box that was stored (10 or 11) as one that is not asks first: the stored values are lost.
  */
 import { WiredVariableTarget } from '@nitrodevco/nitro-packets';
 
@@ -18,7 +17,7 @@ import { createVariableElementForm, isWiredVariableStored, readVariableName, Wir
 export const USER_VARIABLE_AVAILABILITIES = [ 0, 10, 11 ];
 
 export interface UserVariableForm extends WiredVariableElementForm {
-    /** `§_-O28§` - the availability the box was opened with. */
+    /** The availability the box was opened with. */
     initialAvailability: number;
     availability: number;
     hasValue: boolean;

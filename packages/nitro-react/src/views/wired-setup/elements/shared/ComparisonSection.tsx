@@ -1,9 +1,6 @@
 /**
- * The `comparison_selection` section several boxes build the same way in their `buildInputs`
- * (`TeamHasScore`, `ClockTimeMatches`, `FurniHasAltitude`, `LevelMatches`, `§_-je§`, `VariableAge`,
- * `selectors/FurniWithAltitude`): a radio of `comparison.<id>` - less than, equal, greater than -
- * one per row (`RadioButtonParam(0, l("comparison.0"))` ... `(2, l("comparison.2"))`).
- * `VariableAge` offers only two of the three, in two columns, through `ids` and `columns`.
+ * The comparison radio several boxes share: less than, equal, greater than. `VariableAge` offers
+ * only two of the three, in two columns, through `ids` and `columns`.
  */
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';

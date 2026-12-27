@@ -1,26 +1,23 @@
 /**
- * The message-of-the-day windows - Flash's `notifications/singular/MOTDNotification`, which
- * `IncomingMessages.onMOTD` builds anew for every `MOTDNotificationEvent` with messages in it,
- * never reusing one that is up. Each is its own window until its `close` button or header close
- * disposes it, so the slice keeps a list.
+ * The message-of-the-day windows (`MOTDNotification`). Every `MOTDNotificationEvent` with messages
+ * builds a new one, never reusing one that is up, and each stays until closed, so the slice keeps a
+ * list.
  */
 import { StateCreator } from 'zustand';
 
-/** One `MOTDNotification`: the messages of the packet that built it. */
+/** The messages of the packet that built it. */
 export interface MotdNotification {
     id: number;
     messages: string[];
 }
 
 type State = {
-    /** Every `MOTDNotification` that is up, oldest first. */
+    /** Every one that is up, oldest first. */
     motdNotifications: MotdNotification[];
 };
 
 type Actions = {
-    /** `new MOTDNotification(messages, ...)`. */
     showMotdNotification: (messages: string[]) => void;
-    /** `MOTDNotification.dispose`: its `close` button or its header close. */
     closeMotdNotification: (id: number) => void;
 };
 

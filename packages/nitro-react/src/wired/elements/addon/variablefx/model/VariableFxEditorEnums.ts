@@ -1,8 +1,6 @@
 /**
- * The three constant classes of `addons/variablefx/model`, all obfuscated in the 2026 dump; the
- * member names that were kept are Flash's, the others come from the captions the editor gives
- * the value (`VariableFxVisibilitySettingsPreset.createAudienceOptions`,
- * `VariableFxVisualizationSettingsPreset.iconAlignmentOptions`).
+ * The Variable FX editor's constants. Readable Flash member names are kept; the others come from the
+ * captions the editor gives the value.
  */
 
 /** `§_-OT§` - where a number display's icon sits (`VariableFxState.iconAlignment`). */

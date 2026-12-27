@@ -1,8 +1,8 @@
 /**
- * Build 128's `AvatarVisualization.getSpriteList`, the avatar in the camera's render data: the
- * shadow's z is its depth relative to the avatar sprite's, and for an avatar that cannot stand up
- * the effect's sprites and the shadow are moved back by the effect's `avatar` sprite offset (its
- * direction offset and its layer's dy), which the room sprite takes and the figure's parts do not.
+ * The avatar in the camera's render data (`AvatarVisualization.getSpriteList`): the shadow's z is
+ * its depth relative to the avatar sprite's. For an avatar that cannot stand up, the effect's
+ * sprites and the shadow are moved back by the effect's `avatar` sprite offset (its direction offset
+ * and its layer's dy), which the room sprite takes and the figure's parts do not.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

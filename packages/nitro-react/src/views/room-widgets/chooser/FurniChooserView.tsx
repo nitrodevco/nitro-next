@@ -7,16 +7,15 @@ import { useViewportSize } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
 import { TableCell, TableColumn, TableView } from '#base/views/shared/table/TableView';
 
-/** `FurniView`'s columns. */
 const COLUMN_FURNI_NAME = 'name';
 const COLUMN_FURNI_OWNER = 'owner';
 const COLUMN_ID = 'id';
 
-/** `createWindow`: the window opens 10 from the desktop's right edge and 10 down. */
+/** The window opens this far from the desktop's right edge and top. */
 const WINDOW_MARGIN = 10;
 const WINDOW_WIDTH = 413;
 
-/** `ChooserItem.owner`: a Builders Club or temporary furni names where it came from instead of an owner. */
+/** A Builders Club or temporary furni names where it came from instead of an owner. */
 const chooserItemOwner = (item: ChooserItem): string | undefined => {
     if (FurniId.isBuilderClubId(item.id)) return 'Builders Club';
     if (FurniId.isTempId(item.id)) return 'Temp (Wired)';
@@ -30,21 +29,20 @@ export interface FurniChooserViewProps {
     items: readonly ChooserItem[];
     onChoose: (item: ChooserItem) => void;
     onClose: () => void;
-    /** Build 135: the row whose object the room tints, while this chooser holds the highlight. */
+    /** The row whose object the room tints, while this chooser holds the highlight. */
     highlight: ChooserHighlight | undefined;
-    /** Build 135's `onRowHoveredCallback`: the row under the pointer, `null` once none is. */
+    /** The row under the pointer, `null` once none is. */
     onHover: (item: ChooserItem | null) => void;
 }
 
 /**
- * The furni chooser - `FurniView` on `new_furni_chooser_view`: every furni of the room in a table
- * (`TableView`: name, owner, id), filtered by the search text - every word of it must be in the
- * name - and by the owner picked in `username_dropdown`; a row's click selects that furni in the
- * room (`ChooserWidgetBase.choose`). `constructOwners` fills the drop menu with "all" and each
- * owner once, and disables it at half blend when there is only one owner to pick; the pick goes
- * back to "all" when the owners change. A Builders Club or temporary furni's owner column reads
- * "-" (`FurniChooserTableObject`), though its owner still names it in the drop menu. Since build 135
- * the row under the pointer tints its furni in the room.
+ * The furni chooser (`new_furni_chooser_view`): every furni of the room in a table, filtered by the
+ * search text (every word must be in the name) and the picked owner. A row's click selects that
+ * furni in the room.
+ *
+ * The owner menu is disabled at half blend when there is only one owner, and goes back to "all" when
+ * the owners change. A Builders Club or temporary furni's owner column reads "-", though its owner
+ * still names it in the menu.
  */
 export const FurniChooserView = ({ items, onChoose, onClose, highlight, onHover }: FurniChooserViewProps) => {
     const t = useTranslation();
@@ -52,7 +50,7 @@ export const FurniChooserView = ({ items, onChoose, onClose, highlight, onHover 
     const [ search, setSearch ] = useState('');
     const [ owner, setOwner ] = useState<string | undefined>(undefined);
 
-    // `constructOwners`: "all", then each owner in the order the furni name them.
+    // "all", then each owner in the order the furni name them.
     const owners: string[] = [];
 
     for (const item of items) {
@@ -65,7 +63,6 @@ export const FurniChooserView = ({ items, onChoose, onClose, highlight, onHover 
     const selectedOwner = (owner !== undefined) && owners.includes(owner) ? owner : undefined;
     const ownerDisabled = ownerOptions.length <= 2;
 
-    // `populateWithFilters`.
     const words = search.toLowerCase().split(' ');
     const rows = items.filter(item => words.every(word => item.lowerCaseName.indexOf(word) !== -1) && ((selectedOwner === undefined) || ((chooserItemOwner(item) ?? '') === selectedOwner)));
     const hoveredRow = highlight && rows.find(item => (item.id === highlight.id) && (item.category === highlight.category));
@@ -76,7 +73,6 @@ export const FurniChooserView = ({ items, onChoose, onClose, highlight, onHover 
         { id: COLUMN_ID, title: t('new_furni_chooser.col.id', 'new_furni_chooser.col.id'), widthFactor: 0.25, alignment: 'left' },
     ];
 
-    // `FurniChooserTableObject.getTableCell`.
     const getCell = (item: ChooserItem, columnId: string): TableCell => {
         switch (columnId) {
             case COLUMN_FURNI_NAME:

@@ -1,33 +1,24 @@
 /**
  * The client's languages: the default localizations embedded in the `habbo-localization-com`
- * library, and the hotel's other languages.
+ * library, and the hotel's other languages (`HabboLocalizationManager`).
  *
- * The library carries every language's default localizations - one
- * `default_localizations_<lang>.txt` each in its bundle, written by Nitro Studio - and only one is
- * read and parsed at a time, as Flash's `HabboLocalizationManager.loadDefaultEmbedLocalizations`
- * reads its embedded assets: `localization.default.language`'s at boot (English when the bundle has
- * none for it), and another one when `:lang <code>` asks for it. The hotel's texts override every
- * language's, so a swap lays the new language's down and the hotel's texts back over it.
+ * The library's bundle carries one `default_localizations_<lang>.txt` per language, written by Nitro
+ * Studio, and only one is read and parsed at a time: `localization.default.language`'s at boot
+ * (English when the bundle has none for it), and another when `:lang <code>` asks. The hotel's texts
+ * override every language's, so a swap lays the new language's down and the hotel's texts back over
+ * it.
  *
- * The hotel's other languages are Flash `CoreLocalizationManager`'s localization definitions, which
- * `HabboLocalizationManager.configureLocalizationLocations` registers from the configuration and
- * the `:lang <name>` chat command activates (`ChatInputWidgetHandler`).
+ * The hotel's other languages are localization definitions from the configuration, activated by
+ * `:lang <name>`. A definition's url is a gamedata hashes file
+ * (`https://www.habbo.fi/gamedata/hashes` in the client's own `localization_configuration`), not a
+ * texts file: activating one reads the hashes, then loads `<external_texts url>/<hash>` and lays it
+ * over the current texts key by key, so a key the new file lacks keeps its old text.
+ * `/gamedata/hashes` is asked for as `/gamedata/hashes2` first, the url as given only when that
+ * fails. A later `:lang` leaves an earlier one's files unread, and a definition becomes active only
+ * once its texts are in; its furnidata then names the furni.
  *
- * A definition's url is a gamedata hashes file (`https://www.habbo.fi/gamedata/hashes` in the
- * client's own `localization_configuration`), not a texts file: activating one reads the hashes,
- * then loads `<external_texts url>/<hash>` and lays it over the texts there are
- * (`parseLocalizationData` updates key by key - a key the new file lacks keeps its old text).
- * Every text a layout names by `${key}` is a registered listener in Flash and shows the new
- * language straight away (`updateAllListeners`); here those are the template windows, which read
- * the store's localizations. Text a view set from code keeps the language it was set in until it
- * is set again, as in Flash.
- *
- * Build 136 (`loadLocalizationFromURL2`): a definition's `/gamedata/hashes` is asked for as
- * `/gamedata/hashes2` first, the url as given only when that fails; a later `:lang` leaves an
- * earlier one's files unread; and the definition becomes the active one only once its texts are
- * in. Those texts are then kept as the language's own (`languageTexts`, what `getRawValue` reads)
- * beside the boot's (`bootLocalizations`), and the language's furnidata names its furni
- * (`refreshLanguageFurnitureNames`, on `LANGUAGE_CHANGED`).
+ * Template windows, which read the store's localizations, show a new language at once. Text a view
+ * set from code keeps its old language until set again, as in Flash.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
@@ -40,7 +31,7 @@ import { refreshLanguageFurnitureNames } from './furnitureDataCommands';
 /** The library the default localizations are embedded in, whose bundle carries every language's (`loadTemplateBundle`). */
 const LOCALIZATION_LIBRARY = 'habbo-localization-com';
 
-/** `loadDefaultEmbedLocalizations`'s fallback language, and the one used when the config names none. */
+/** Also used when the config names no language. */
 const FALLBACK_LANGUAGE = 'en';
 
 const TEXT_DECODER = new TextDecoder();
@@ -51,21 +42,20 @@ let hotelTexts: Record<string, string> = {};
 /** The language whose default localizations are shown; empty before the first are read. */
 let activeLanguage = '';
 
-/** The language the client starts in: `localization.default.language`, else English. */
+/** `localization.default.language`, else English. */
 export const getDefaultLocalizationLanguage = (): string => {
     const value = configString('localization.default.language');
 
     return value.length ? value.toLowerCase() : FALLBACK_LANGUAGE;
 };
 
-/** The language whose default localizations are shown. */
 export const getActiveLocalizationLanguage = (): string => activeLanguage;
 
 /**
- * Every `${key}` in a text replaced by that key's text, as the loader always resolved them; a key
- * there is no text for stays as it is. An empty key is dropped. Resolves in place, in key order (a
- * reference to a later key reads it unresolved), so `data` must be a map of the caller's own. Only
- * the few values holding a `${` are touched: ~80 of ~54k.
+ * Replaces every `${key}` in a text with that key's text; a key there is no text for stays as it is,
+ * and an empty key is dropped. Resolves in place, in key order (a reference to a later key reads it
+ * unresolved), so `data` must be a map of the caller's own. Only the few values holding a `${` are
+ * touched: ~80 of ~54k.
  */
 const resolveLocalizationReferences = (data: Record<string, string>): Record<string, string> => {
     const getValue = (key: string) => data[key] ?? `\${${key}}`;
@@ -82,10 +72,10 @@ const resolveLocalizationReferences = (data: Record<string, string>): Record<str
 };
 
 /**
- * One language's entry in the library's bundle, parsed; undefined when the bundle has none for it.
- * Either Flash's text (`default_localizations_<lang>.txt`), parsed here and only for this language, or
- * the workspace's JSON map (`DefaultLocalizations_<lang>.json`), which the bundle reader parses as it
- * loads - every language's at once - and which only has Flash's value rules applied here.
+ * One language's entry in the library's bundle; undefined when there is none. It is either Flash's
+ * text (`default_localizations_<lang>.txt`), parsed here and only for this language, or the
+ * workspace's JSON map (`DefaultLocalizations_<lang>.json`), which the bundle reader parses as it
+ * loads (every language's at once) and which only has Flash's value rules applied here.
  */
 const readDefaultLocalizations = (language: string): Record<string, string> | undefined => {
     const assetManager = GetAssetManager();
@@ -99,9 +89,8 @@ const readDefaultLocalizations = (language: string): Record<string, string> | un
 };
 
 /**
- * `HabboLocalizationManager.loadDefaultEmbedLocalizations`: the language's default localizations,
- * or - with `fallback`, for a language the bundle has none for - English's. Undefined when there is
- * neither, or no bundle.
+ * The language's default localizations, or with `fallback`, for a language the bundle has none for,
+ * English's. Undefined when there is neither, or no bundle.
  */
 const loadDefaultEmbedLocalizations = (language: string, fallback: boolean): { language: string; texts: Record<string, string> } | undefined => {
     const texts = readDefaultLocalizations(language);
@@ -120,10 +109,9 @@ const loadDefaultEmbedLocalizations = (language: string, fallback: boolean): { l
 };
 
 /**
- * Not Flash's: the theme the player draws gives texts of its own (`text.overrides`, `{ key: text }`,
- * Turbo's merged variable: a theme's texts, without the keys staff changed on the hotel). They lie
- * over the hotel's texts wherever the hotel's are laid down, so a language swap or a texts reload
- * keeps them.
+ * Not Flash's: the texts of the theme the player draws (`text.overrides`, `{ key: text }`, Turbo's
+ * merged variable: a theme's texts, without the keys staff changed on the hotel). They lie over the
+ * hotel's texts wherever those are laid down, so a language swap or a texts reload keeps them.
  */
 const themeTexts = (): Record<string, string> => {
     const value: unknown = systemStore.getState().config['text.overrides'];
@@ -144,9 +132,9 @@ const themeTexts = (): Record<string, string> => {
 };
 
 /**
- * The boot's texts: the default language's default localizations from the library's bundle, with
- * the hotel's texts over them, and every `${key}` between them resolved. A hotel whose config names
- * no template bundle url, or whose bundle fails, starts with the hotel's texts alone.
+ * The boot's texts: the default language's from the library's bundle, with the hotel's over them and
+ * every `${key}` resolved. With no template bundle url, or a failed bundle, the client starts with
+ * the hotel's texts alone.
  */
 export const initializeLocalizations = async (externalTexts: Record<string, string>): Promise<void> => {
     hotelTexts = { ...externalTexts, ...themeTexts() };
@@ -164,10 +152,9 @@ export const initializeLocalizations = async (externalTexts: Record<string, stri
 };
 
 /**
- * Not Flash's: the hotel's texts read again from `url` (live reload, `client-modules/theme/themeLive.ts`), the theme's
- * own (`text.overrides`) over them, and laid over the texts shown key by key, as `parseLocalizationData`
- * updates them: only a text that changed is set,
- * its `${key}` references read from the texts shown. Resolves how many changed; 0 when the file did not load.
+ * Not Flash's: reads the hotel's texts again from `url` (live reload), with `text.overrides` over
+ * them, and lays them over the texts shown. Only a text that changed is set, its `${key}` references
+ * read from the texts shown. Resolves how many changed; 0 when the file did not load.
  */
 export const reloadHotelTexts = async (url: string): Promise<number> => {
     try {
@@ -203,9 +190,9 @@ export const reloadHotelTexts = async (url: string): Promise<number> => {
 };
 
 /**
- * The default localizations of `language` made the ones shown, the hotel's texts laid back over
- * them. False when the bundle has none for it - no fallback, so a mistyped `:lang` changes nothing.
- * A key the new language lacks keeps its old text, as Flash's `parseLocalizationData` leaves it.
+ * Shows the default localizations of `language`, with the hotel's texts over them. False when the
+ * bundle has none for it: there is no fallback, so a mistyped `:lang` changes nothing. A key the new
+ * language lacks keeps its old text, as in Flash.
  */
 export const activateDefaultLocalizations = (language: string): boolean => {
     const code = language.toLowerCase();
@@ -232,13 +219,12 @@ export interface LocalizationDefinition {
     url: string;
 }
 
-/** The game data a hashes file names, as `GameDataResources.parse` reads it. */
 interface GameDataResources {
     urls: Record<string, string>;
     hashes: Record<string, string>;
 }
 
-/** `GameDataResources.isValid`: the four resources the client cannot start without. */
+/** The resources the client cannot start without. */
 const REQUIRED_GAME_DATA = [ 'external_texts', 'external_variables', 'furnidata', 'productdata' ];
 
 const createLocalizationDefinition = (code: string, name: string, url: string): LocalizationDefinition => {
@@ -249,11 +235,9 @@ const createLocalizationDefinition = (code: string, name: string, url: string): 
 };
 
 /**
- * `HabboLocalizationManager.configureLocalizationLocations` with
- * `CoreLocalizationManager.registerLocalizationDefinition`: `localization.1`, `localization.2`, ...
- * until one is missing, each registered under the value of `localization.<n>` - the name `:lang`
- * takes - with its `.code`, `.name` and `.url`. A name already registered keeps its first
- * definition (the client's own list has `de` twice; `de` is Germany's).
+ * `localization.1`, `localization.2`, ... until one is missing, each registered under the value of
+ * `localization.<n>` (the name `:lang` takes) with its `.code`, `.name` and `.url`. A name already
+ * registered keeps its first definition (the client's own list has `de` twice; `de` is Germany's).
  */
 export const getLocalizationDefinitions = (): Map<string, LocalizationDefinition> => {
     const config = systemStore.getState().config;
@@ -274,7 +258,7 @@ export const getLocalizationDefinitions = (): Map<string, LocalizationDefinition
     return definitions;
 };
 
-/** `GameDataResources.parse`: the `hashes` array of `{ name, url, hash }`; undefined unless `isValid`. */
+/** The `hashes` array of `{ name, url, hash }`; undefined unless all required resources are there. */
 const parseGameDataResources = (body: string): GameDataResources | undefined => {
     const resources: GameDataResources = { urls: {}, hashes: {} };
     const entries = (JSON.parse(body) as { hashes?: { name?: string; url?: string; hash?: string }[] }).hashes ?? [];
@@ -289,17 +273,17 @@ const parseGameDataResources = (body: string): GameDataResources | undefined => 
     return REQUIRED_GAME_DATA.every(name => resources.urls[name] && resources.hashes[name]) ? resources : undefined;
 };
 
-/** `CoreLocalizationManager.validateLocalizationData` (never accepting an empty file). */
+/** An empty file is never accepted. */
 const isLocalizationData = (body: string) => (body.length > 0) && (body.indexOf('<!DOCTYPE html') === -1);
 
-/** `onLocalizationReady` / `onLocalizationFailed`: the texts, asked for a second time when the first ask fails. */
+/** Asked for a second time when the first ask fails. */
 const fetchExternalTexts = async (url: string): Promise<string> => {
     try {
         const response = await fetch(url);
 
         if (response.ok) return await response.text();
     } catch {
-        // Flash's onLocalizationFailed loads the same url again.
+        // Flash also asks again when the first load fails.
     }
 
     const response = await fetch(url);
@@ -309,13 +293,13 @@ const fetchExternalTexts = async (url: string): Promise<string> => {
     return await response.text();
 };
 
-/** Build 136's `unk_bfa8ff`: each definition load's number - only the latest one's files are read on. */
+/** Each definition load's number; only the latest one's files are read. */
 let localizationGeneration = 0;
 
-/** Build 136: the hashes path a definition's url is asked for as `hashes2` first. */
+/** The hashes path, which is asked for as `hashes2` first. */
 const HASHES_PATH = /\/gamedata\/hashes(?=[?#]|$)/;
 
-/** `GameDataResources.parse` of the file at `url`; undefined when it does not load, does not parse or is not `isValid`. */
+/** Undefined when the file does not load, parse or name the required resources. */
 const fetchGameDataResources = async (url: string): Promise<GameDataResources | undefined> => {
     try {
         const response = await fetch(url);
@@ -327,11 +311,10 @@ const fetchGameDataResources = async (url: string): Promise<GameDataResources | 
 };
 
 /**
- * Build 136's `CoreLocalizationManager.loadLocalizationFromURL2` for a definition: the hashes
- * (`hashes2` first, then the url as given), then the external texts they point at, laid over the
- * current texts - unless a later definition load started meanwhile. Flash's `parseLocalizationData`
- * stores no empty value, so an empty one here leaves the old text as it is. The texts in, they are
- * the active language's own and its furnidata names the furni (`SessionDataManager.unk_39afaf`).
+ * Reads the definition's hashes (`hashes2` first, then the url as given), then the external texts
+ * they point at, and lays them over the current texts, unless a later definition load started
+ * meanwhile. An empty value leaves the old text, as in Flash. The texts in, they are the active
+ * language's own and its furnidata names the furni.
  */
 const loadLocalizationFromUrl = async (definition: LocalizationDefinition): Promise<boolean> => {
     const generation = ++localizationGeneration;
@@ -386,11 +369,9 @@ const loadLocalizationFromUrl = async (definition: LocalizationDefinition): Prom
 };
 
 /**
- * `:lang <name>`: the default localizations of that language, when the library's bundle has them
- * (`activateDefaultLocalizations`), and `CoreLocalizationManager.activateLocalizationDefinition` -
- * the texts of the hotel definition of that name, when the config has one, which start loading and
- * arrive after true comes back. False when neither knows the name. Flash's `:lang` returns null
- * either way, so nothing is said in the chat.
+ * `:lang <name>`: activates that language's default localizations when the bundle has them, and the
+ * texts of the hotel definition of that name when the config has one, which arrive after true comes
+ * back. False when neither knows the name. Nothing is said in the chat either way.
  */
 export const activateLocalizationDefinition = (name: string): boolean => {
     const swapped = !!name && activateDefaultLocalizations(name);

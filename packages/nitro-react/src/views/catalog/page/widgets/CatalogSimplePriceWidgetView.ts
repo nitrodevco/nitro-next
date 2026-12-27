@@ -12,15 +12,9 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceBoxItem } from './catalogPrice';
 
 /**
- * The selected offer's price with nothing else, the `simplePriceWidget` container - Flash's
- * `SimplePriceCatalogWidget`, which attaches no view and calls
- * `HabboCatalogUtils.showPriceOnProduct(offer, window, previous, window.findChildByName("fake_productimage"), 0, true, 0)`
- * on every `SELECT_PRODUCT`: the `priceDisplayWidget` box added to the container.
- *
- * With no `room_canvas_container` in the container the box is placed by `fake_productimage`
- * (`layout_single_bundle`): its right edge on the image's right edge, its top on the image's top. A
- * layout without that element (`layout_guild_forum`) leaves the box where `priceDisplayWidget`
- * puts it. The builders club shows no price.
+ * The selected offer's price alone (`SimplePriceCatalogWidget`). Without a `room_canvas_container`
+ * the price box is placed by `fake_productimage`, right edges and tops aligned; a layout without
+ * that element leaves it where `priceDisplayWidget` puts it. The builders club shows no price.
  */
 export const CatalogSimplePriceWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ offer, setOffer ] = useState<IPurchasableOffer | undefined>(undefined);

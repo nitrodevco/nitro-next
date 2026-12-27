@@ -1,12 +1,9 @@
 import { AvatarGenderType, IUserInfo } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
 
-/**
- * Who you are - the user object at login and everything Flash's `SessionDataManager` kept about
- * the logged-in user.
- */
+/** The logged-in user: the user object at login and everything else kept about them. */
 type State = IUserInfo & {
-    /** `AvatarInfoWidget.useMinimizedOwnAvatarMenu`: the own menu opens on its name change page (`use_minimized_own_avatar_menu`). */
+    /** The own avatar menu opens on its name change page (`use_minimized_own_avatar_menu`). */
     useMinimizedOwnAvatarMenu: boolean;
 };
 

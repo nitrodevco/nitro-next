@@ -1,9 +1,7 @@
 /**
- * The special items display's one listener - `SpecialItemsController.initComponent`'s
- * `HasClaimedProductResponseMessageEvent`: the server's answer to whether the set's free claim was
- * already taken, which moves the claim from fetching to browsing (or claimed). An answer for
- * another claim, or one that arrives when nothing is being fetched, is ignored by the store as
- * Flash ignores it.
+ * The server's answer to whether the special items display's free claim was already taken. The store
+ * ignores an answer for another claim, or one that arrives when nothing is being fetched, as Flash
+ * does.
  */
 import { HasClaimedProductResponseMessage } from '@nitrodevco/nitro-packets';
 

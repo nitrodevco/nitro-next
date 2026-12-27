@@ -6,7 +6,7 @@ import { ROOM_PREVIEWER_OBJECT_ID } from '#base/hooks';
 
 import { PREVIEW_ZOOM_IN, PREVIEW_ZOOM_NORMAL, ProductPreviewZoom } from './useProductPreviewZoom';
 
-/** Its avatar actions, cycled by `toggle_preview_magic`. */
+/** The avatar actions `toggle_preview_magic` cycles. */
 const PREVIEW_ACTION_STAND = 0;
 const PREVIEW_ACTION_WALK = 1;
 const PREVIEW_ACTION_DANCE = 2;
@@ -18,7 +18,7 @@ const PREVIEW_ACTION_COUNT = 6;
 const PREVIEW_AVATAR_DEFAULT_BODY_DIRECTION = 2;
 const PREVIEW_AVATAR_DEFAULT_HEAD_DIRECTION = 3;
 
-/** `RoomPreviewer.PREVIEW_OBJECT_LOCATION` and the widget's sit and lay offsets. */
+/** The preview object's place, and the sit and lay offsets. */
 const PREVIEW_OBJECT_LOCATION = new Vector3d(2, 2, 0);
 const PREVIEW_SIT_OFFSETS = new Vector3d(2, 2, 0.55);
 const PREVIEW_LAY_OFFSETS = new Vector3d(1, 1, 0.8);
@@ -37,10 +37,8 @@ const isValidLayingDirection = (direction: number) => {
     return (value === 0) || (value === 2);
 };
 
-/** `isPreviewAvatarActionSkippedForDirection`. */
 const isPreviewAvatarActionSkippedForDirection = (action: number, direction: number) => (((action === PREVIEW_ACTION_SIT) && isDiagonalAvatarDirection(direction)) || ((action === PREVIEW_ACTION_LAY) && !isValidLayingDirection(direction)));
 
-/** `getPreviewAvatarLocation`. */
 const getPreviewAvatarLocation = (action: number) => {
     switch (action) {
         case PREVIEW_ACTION_SIT: return PREVIEW_SIT_OFFSETS;
@@ -49,7 +47,6 @@ const getPreviewAvatarLocation = (action: number) => {
     }
 };
 
-/** The avatar preview's pose - `§_-ZO§`, `§_-t1p§`, `§_-s1W§` and `§_-1q§`. */
 interface AvatarPose {
     direction: number;
     headDirection: number;
@@ -60,15 +57,13 @@ interface AvatarPose {
 const DEFAULT_POSE: AvatarPose = { direction: PREVIEW_AVATAR_DEFAULT_BODY_DIRECTION, headDirection: PREVIEW_AVATAR_DEFAULT_HEAD_DIRECTION, action: PREVIEW_ACTION_STAND, zoom: PREVIEW_ZOOM_NORMAL };
 
 /**
- * `ProductViewCatalogWidget`'s avatar preview pose: the direction and head direction the rotate
- * buttons turn (two steps into a diagonal while sitting, only 0 and 2 while laying), the action
- * `toggle_preview_magic` cycles and the zoom `toggle_preview_zoom` flips, applied to the room
- * previewer's avatar. The callers check that the preview is in its avatar mode.
+ * The avatar preview's pose: the rotate buttons turn it (two steps into a diagonal while sitting,
+ * only 0 and 2 while laying), `toggle_preview_magic` cycles the action and `toggle_preview_zoom`
+ * flips the zoom. Callers check that the preview is in avatar mode.
  */
 export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewerHandle | null>, zoom: ProductPreviewZoom) => {
     const [ pose, setPose ] = useState<AvatarPose>(DEFAULT_POSE);
 
-    /** `applyPreviewAvatarDirection`. */
     const applyPreviewAvatarDirection = (next: AvatarPose) => {
         const room = previewerRef.current?.room;
 
@@ -79,7 +74,6 @@ export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewe
         room.updateRoomObjectUser(ROOM_PREVIEWER_OBJECT_ID, location, location, false, 0, new Vector3d(next.direction * 45), next.headDirection * 45);
     };
 
-    /** `applyPreviewAvatarAction`. */
     const applyPreviewAvatarAction = (next: AvatarPose) => {
         const room = previewerRef.current?.room;
 
@@ -113,21 +107,21 @@ export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewe
         applyPreviewAvatarDirection(next);
     };
 
-    /** `setPreviewMode` leaving the avatar: its pose and zoom reset at once. */
+    /** Leaving the avatar preview resets its pose and zoom at once. */
     const leaveAvatarPreview = () => {
         setPose(DEFAULT_POSE);
         zoom.setZoom(0);
     };
 
-    /** `setPreviewMode` entering the avatar: zoomed in at once. */
+    /** Entering the avatar preview zooms in at once. */
     const enterAvatarPreview = () => {
         setPose({ ...DEFAULT_POSE, zoom: PREVIEW_ZOOM_IN });
         zoom.setZoom(1);
     };
 
     /**
-     * `addAvatarIntoRoom` then `applyPreviewAvatarDirection` / `applyPreviewAvatarAction` - with the
-     * pose the mode leaves: the current one if the preview was already the avatar's, else a fresh one.
+     * Adds the avatar with the current pose if the preview was already the avatar's, else with a
+     * fresh one.
      */
     const applyAvatarPose = (wasAvatarPreview: boolean) => {
         const nextPose = wasAvatarPreview ? pose : { ...DEFAULT_POSE, zoom: PREVIEW_ZOOM_IN };
@@ -136,7 +130,6 @@ export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewe
         applyPreviewAvatarAction(nextPose);
     };
 
-    /** `rotateCurrentPreview(delta)` for the avatar. */
     const rotatePreviewAvatar = (delta: number) => {
         let step = delta;
 
@@ -150,7 +143,6 @@ export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewe
         applyPreviewAvatarDirection(next);
     };
 
-    /** `cyclePreviewAvatarAction`. */
     const cyclePreviewAvatarAction = () => {
         let action = pose.action;
 
@@ -164,7 +156,6 @@ export const useProductPreviewAvatarPose = (previewerRef: RefObject<RoomPreviewe
         applyPreviewAvatarAction(next);
     };
 
-    /** `togglePreviewZoom`. */
     const togglePreviewZoom = () => {
         const nextZoom = (pose.zoom === PREVIEW_ZOOM_NORMAL) ? PREVIEW_ZOOM_IN : PREVIEW_ZOOM_NORMAL;
 

@@ -1,5 +1,5 @@
-// Body filled by hand from the AS3 composer (`NewUserExperienceGetGiftsMessageComposer`): the count of
-// the ints that follow - three per pick, not the number of picks - then each pick.
+// Body filled by hand: the packet sync must not replace it.
+// The body: the count of the ints that follow - three per pick, not the number of picks - then each pick.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** `NewUserExperienceGetGiftsSelection`: a step of the offer by its day and index, and the gift picked in it. */

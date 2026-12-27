@@ -1,4 +1,4 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { GroupOverviewParser, IGroupOverview } from '../Data/GroupOverviewParser';
@@ -10,9 +10,8 @@ export const GROUP_INVITATION_ACTION_CANCEL = 2;
 export const GROUP_INVITATION_ACTION_REJECT_ALL = 3;
 
 /**
- * Build 140's `UnknownMessageEvent_af99ee` (parser `UnknownClass_f92907`): what became of an
- * answer to an invitation, of taking one back or of rejecting them all. The header is the port's
- * own (7761).
+ * What became of an answer to an invitation, of taking one back or of rejecting them all. The header
+ * is the port's own (7761).
  */
 export type GroupInvitationActionResultMessageType = {
     invitationId: number;

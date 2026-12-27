@@ -4,11 +4,11 @@ import { useRoomToolsCollapsed } from '#base/context/user';
 import { useViewportSize } from '#base/hooks';
 import { roomToolsRight } from '#base/views/room-widgets/room-tools/roomToolsGeometry';
 
-/** `RoomChatInputView.updatePosition` - the gap kept from whatever sits left of the chat bar. */
+/** The gap kept from whatever sits left of the chat bar. */
 const LEFT_MARGIN = 12;
-/** The room the centred bar must leave the toolbar's icons on top of its own margin - `updatePosition`'s `+ 100`. */
+/** The room the centred bar must leave the toolbar's icons on top of its own margin. */
 const TOOLBAR_CLEARANCE = 100;
-/** `bubblecont.y`: `height - 104` in the toolbar, `height - 160` above it. */
+/** `bubblecont`'s y from the bottom, in the toolbar and above it. */
 const BUBBLECONT_FROM_BOTTOM_IN_TOOLBAR = 104;
 const BUBBLECONT_FROM_BOTTOM_ABOVE_TOOLBAR = 160;
 
@@ -27,9 +27,9 @@ export interface ChatInputPlacementOptions {
 }
 
 /**
- * `chat.input.width` opts into a centred bar width in stage pixels; `chat.input.bottom` sets the
- * gap from the bar's bottom edge to the viewport bottom in stage pixels. Both are optional;
- * without them the original toolbar-aware Flash placement is used.
+ * `chat.input.width` opts into a centred bar width, and `chat.input.bottom` sets the gap from the
+ * bar's bottom edge to the viewport's, both in stage pixels. Both are optional; without them the
+ * toolbar-aware Flash placement is used.
  */
 export const resolveChatInputPlacement = ({
     width,
@@ -61,13 +61,12 @@ export const resolveChatInputPlacement = ({
 };
 
 /**
- * `RoomChatInputView.updatePosition`: `bubblecont` (`width` wide) sits centred in the toolbar when
- * the toolbar's icons and the friend bar leave it the room - its top `height - 104` - and otherwise
- * moves up to `height - 160` and starts right of the room tools, still centred if the centre is
- * clear of them.
+ * `bubblecont` (`width` wide) sits centred in the toolbar when the toolbar's icons and the friend
+ * bar leave it the room. Otherwise it moves up above the toolbar and starts right of the room tools,
+ * still centred if the centre is clear of them.
  */
 export const useChatInputPlacement = (width: number, height: number) => {
-    // The bar starts where the room tools end, as `RoomToolsWidget.getWidgetAreaWidth` told it to.
+    // The bar starts where the room tools end.
     const roomToolsCollapsed = useRoomToolsCollapsed();
     const roomToolsHidden = useCinematicRunning();
     const { width: viewportWidth, height: viewportHeight } = useViewportSize();

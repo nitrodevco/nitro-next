@@ -1,17 +1,7 @@
 /**
- * The badge step - `BadgeEditorCtrl`: `badge_editor`, added to `step_cont_2`.
- *
- * - `guild_badge`: the badge as its layers draw it (`updatePreviewImage`).
- * - `part_edit`: a `badge_layer` per layer (`BadgeLayerCtrl.createWindow`) in `part_edit_list` - the
- *   base appended after the layout's "base" label, every symbol layer put in front, so the rows run
- *   from the top symbol down to the base. Each row: the part button with the layer's part drawn on it
- *   (`badge_part_add` for none); the 3x3 position grid, whose click picks the 14px cell under the
- *   pointer (`onPositionGridClick`), with the picker on the layer's cell - neither on the base, which
- *   always fills the badge; and the layer's colours (`ColorGridCtrl`).
- * - `part_select`, which the part button swaps in (`onShowSelectPart`): a `badge_part_item` per part
- *   of the layer's kind - a symbol layer's starting with the empty one - each drawn as the layer
- *   would draw it, the layer's own framed. Hovering one lights its background and shows it on the
- *   badge (`onPartHover`); a click picks it and goes back to the rows (`onPartSelected`).
+ * The group badge editor step (`BadgeEditorCtrl`): the badge, a row per layer from the top symbol
+ * down to the base, and the part picker that a row's part button swaps in. The base always fills the
+ * badge, so it has no position grid or picker.
  */
 import { IBadgePartData, IGuildEditorData } from '@nitrodevco/nitro-packets';
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
@@ -24,7 +14,7 @@ import { GroupBadgePartImage } from './GroupBadgePartImage';
 import { GroupBadgePreview } from './GroupBadgePreview';
 import { groupColorItems } from './groupColorItems';
 
-/** `onPartMouseEvent`: a part's background, and while the pointer is over it. */
+/** A part's background while the pointer is over it. */
 const PART_ITEM_COLOR = 0xFFE9E9E1;
 const PART_ITEM_HOVER_COLOR = 0xFFD8D6C9;
 
@@ -34,7 +24,7 @@ const BADGE_PART_PICKER = LayoutImage('habbo-groups-com/badge_part_picker.png');
 const POSITION_GRID = LayoutImage('habbo-groups-com/position_grid.png');
 const POSITION_PICKER = LayoutImage('habbo-groups-com/position_picker.png');
 
-/** `updatePositionPicker`: the picker one pixel inside its cell. */
+/** The position picker sits this far inside its cell. */
 const PICKER_INSET = 1;
 
 export interface GroupBadgeEditorHandlers {
@@ -60,7 +50,7 @@ export const useGroupBadgeEditorItem = (
     pickingLayerIndex: number | undefined,
     handlers: GroupBadgeEditorHandlers,
 ): TemplateItem | undefined => {
-    // `onPartHover`: the part last hovered in the picker, which the badge shows until another is.
+    // The part last hovered in the picker, which the badge shows until another is.
     const [ hovered, setHovered ] = useState<{ layerIndex: number; partIndex: number } | null>(null);
 
     if (hovered && (hovered.layerIndex !== pickingLayerIndex)) setHovered(null);
@@ -76,7 +66,7 @@ export const useGroupBadgeEditorItem = (
     const previewLayers = (hovered && picking) ? layers.map(layer => ((layer.layerIndex === hovered.layerIndex) ? { ...layer, partIndex: hovered.partIndex } : layer)) : layers;
     const colorOf = (options: BadgeLayerOptions) => editorData.badgeColors[options.colorIndex]?.color;
 
-    /** `BadgeLayerCtrl`: one row. */
+    /** One layer's row. */
     const layerItem = (options: BadgeLayerOptions): TemplateItem => {
         const isBase = options.layerIndex === BADGE_BASE_LAYER_INDEX;
         const part = partOf(options, editorData);
@@ -119,7 +109,7 @@ export const useGroupBadgeEditorItem = (
         };
     };
 
-    // `createWindow`: the base after the label, each symbol layer in front of what is there.
+    // The base goes after the layout's label, and each symbol layer in front of what is there.
     const partEditList = findTemplateChild(editor.elements, 'part_edit_list');
     const baseLabel = partEditList?.children[0];
     const baseLayer = layers.find(layer => layer.layerIndex === BADGE_BASE_LAYER_INDEX);
@@ -129,7 +119,7 @@ export const useGroupBadgeEditorItem = (
         ...(baseLayer ? [ layerItem(baseLayer) ] : []),
     ];
 
-    /** `BadgeSelectPartCtrl.updateGrid`: the layer's parts, drawn as it would draw them. */
+    /** The layer's parts, drawn as the layer would draw them. */
     const partItems: TemplateItem[] = picking
         ? layerParts(picking, editorData).map(({ partIndex, part }) => {
                 const options = { ...picking, partIndex };

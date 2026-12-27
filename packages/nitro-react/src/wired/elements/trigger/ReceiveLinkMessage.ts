@@ -1,9 +1,7 @@
 /**
- * `triggerconfs/ReceiveLinkMessage` (`wf_trg_receive_message`, code 29, WIN63-202610201032) - WIRED
- * Trigger: Receive Link Message: fires when a message arrives over the WIRED Link networks of the
- * picked Links; the message is the `$(trigger_text)` placeholder. No params; the picked furni are
- * the Links (`furniSelectionTitle` `wiredfurni.params.link.endpoints`), and the advanced settings
- * are always shown (`advancedAlwaysVisible`).
+ * Fires when a message arrives over the WIRED Link networks of the picked Links; the message is the
+ * `$(trigger_text)` placeholder (`ReceiveLinkMessage`, `wf_trg_receive_message`). No params; the
+ * picked furni are the Links.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { TriggerConfCodes } from './triggerCodes';

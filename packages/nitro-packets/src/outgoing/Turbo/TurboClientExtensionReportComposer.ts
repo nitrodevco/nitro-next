@@ -13,9 +13,9 @@ export interface TurboClientExtensionReport {
 }
 
 /**
- * Not Habbo's: part of Turbo's `client.modules` extension - what this client found running the
- * plugins' client halves, for the server's extension inspector (Turbo's `docs/extensions.md`,
- * roadmap step 5). Never answered.
+ * Not Habbo's: part of Turbo's `client.modules` extension. What this client found running the
+ * plugins' client halves, for the server's extension inspector (Turbo's `docs/extensions.md`). Never
+ * answered.
  */
 export class TurboClientExtensionReportComposer implements IOutgoingPacket<(string | number)[]> {
     public constructor(private reports: TurboClientExtensionReport[]) { }

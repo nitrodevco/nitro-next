@@ -7,10 +7,6 @@ import { AnimatedFurnitureVisualization, FurnitureVisualizationData } from '../f
 import { AnimatedPetVisualizationData } from './AnimatedPetVisualizationData';
 import { ExperienceData } from './ExperienceData';
 
-/**
- * Port of Flash `AnimatedPetVisualization`, the visualization `RoomObjectVisualizationFactory`
- * builds for `pet_animated`.
- */
 export class AnimatedPetVisualization extends AnimatedFurnitureVisualization {
     public static override TYPE: string = RoomObjectVisualizationType.PET_ANIMATED;
 

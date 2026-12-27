@@ -3,12 +3,8 @@ import { TemplateWindow } from '#base/theme';
 import { PetPortraitView } from './PetPortraitView';
 
 /**
- * A nest finished - `NestBreedingSuccessView` on the `habbo-room-ui-com/nestBreedingSuccess_xml`
- * layout, which `updateWindow` builds and centres: the new pet on the `icons_hilighter_yellow`
- * spotlight, its name in `pet.name`, its rarity class as
- * `${breedpets.nestbreeding.success.raritycategory.<n>}` in `pet.raritycategory`, and `button.ok`.
- * `pet_image` is filled as `updatePreviewImage` does it: the pet's 64-scale image centred in a
- * transparent bitmap of the window's size. `button.ok` and the header close both `close` it.
+ * A finished nest (`NestBreedingSuccessView`, layout `nestBreedingSuccess_xml`): the new pet, its
+ * name and rarity class, and an OK button.
  */
 export interface NestBreedingSuccessViewProps {
     petName: string;

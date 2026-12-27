@@ -1,9 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 140's `UnknownClass_25c957`: what the user did in a wired window, answered by `WiredUiInputResultMessage` with the same request id.
- * The header is the port's own (7775).
+ * What the user did in a wired window, answered by `WiredUiInputResultMessage` with the same request
+ * id. The header is the port's own (7775).
  */
 export type WiredUiInputComposerType = {
     furniId: number;

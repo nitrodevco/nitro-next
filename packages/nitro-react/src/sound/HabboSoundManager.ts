@@ -19,10 +19,10 @@ import { WiredSamplePlayer } from './wired/WiredSamplePlayer';
 
 /** The library the client's own sounds are embedded in, whose bundle carries each as `<asset>.mp3` (`loadTemplateBundle`). */
 const SOUND_LIBRARY = 'habbo-sound-manager-flash10-com';
-/** `playSound`: the same sound asked for again within this many milliseconds is not replayed. */
+/** The same sound asked for again within this many milliseconds is not replayed. */
 const REPLAY_GUARD_MS = 200;
 
-/** `getSoundBySoundId`: the embedded asset each sound id plays; an id not here is unknown. */
+/** The embedded asset each sound id plays; an id not here is unknown. */
 const SOUND_ASSETS: Record<string, string> = {
     [HabboSoundTypesEnum.SOUND_CALL_FOR_HELP]: 'sound_call_for_help',
     [HabboSoundTypesEnum.SOUND_GUIDE_INVITATION]: 'sound_guide_received_invitation',
@@ -48,27 +48,22 @@ const SOUND_ASSETS: Record<string, string> = {
 };
 
 /**
- * The client's sound - Flash's `HabboSoundManagerFlash10`, played through Web Audio
- * (`soundContext.ts`). It owns the four volumes, the client's own sounds (`playSound`, and
- * `playSoundAtPitch` for the cuckoo clock), the furni sound blocks (`FurniSamplePlaybackManager`),
- * the samples wired plays (`WiredSamplePlayer`),
- * the trax samples (`TraxSampleManager`) and the music (`HabboMusicController`), and loads one trax
- * song's samples at a time, queueing the rest (`loadTraxSong`, `loadNextSong`).
+ * The client's sound (`HabboSoundManagerFlash10`), played through Web Audio: the four volumes, the
+ * client's own sounds, the furni sound blocks, the samples wired plays, the trax samples and the
+ * music. It loads one trax song's samples at a time and queues the rest.
  *
- * Flash wired itself to the room engine's events and the connection; here the handlers do it:
  * `registerSoundManagerHandlers` hands over the socket and the sound packets, `bridgeSoundManager`
- * the volumes of `UserSoundSettingsSlice` (which `AccountPreferencesEventMessage` and the sound
- * settings window write, as Flash's `onSoundSettingsEvent` and `previewVolume` did) and the room's
- * machine, and the room hooks the furni events.
+ * the volumes of `UserSoundSettingsSlice` and the room's machine, and the room hooks the furni
+ * events.
  *
- * The client's own sounds were embedded in the SWF; here they are the sound library's bundle, served
- * with the hotel's other libraries, fetched and decoded the first time one is played - so the very
- * first sound of a session starts as late as that takes. Not ported: `mute`, which only Flash's video offers used.
+ * The client's own sounds come from the sound library's bundle, fetched and decoded when first
+ * played, so the first sound of a session starts late.
  *
- * `playSoundAtPitch` differs from Flash on purpose: Flash's `HabboSoundWithPitch` starts its channel
- * silent and relies on a frame receiver to bring the volume up, and `playSoundAtPitch` never
- * registered one, so the cuckoo clock played at volume 0. Here it gets the fade-in the class was
- * written for.
+ * `playSoundAtPitch` differs from Flash on purpose: Flash starts the channel silent and needs a
+ * frame receiver to raise the volume, which was never registered, so the cuckoo clock played at
+ * volume 0. Here it gets the fade-in.
+ *
+ * Not ported: `mute`, which only Flash's video offers used.
  */
 export class HabboSoundManager {
     private _genericVolume = 1;
@@ -129,7 +124,7 @@ export class HabboSoundManager {
         return true;
     }
 
-    /** `updateVolumeSetting`: every volume 0..1, applied to what is playing. */
+    /** Every volume 0..1, applied to what is playing. */
     public updateVolumeSetting(genericVolume: number, furniVolume: number, traxVolume: number, wiredVolume: number): void {
         this._genericVolume = genericVolume;
         this._furniVolume = furniVolume;
@@ -140,7 +135,7 @@ export class HabboSoundManager {
         this.wiredSamplePlayer.updateVolume(wiredVolume);
     }
 
-    /** `playSound`: one of the client's own sounds at the generic volume, `loops` times over. */
+    /** Plays one of the client's own sounds at the generic volume, `loops` times. */
     public playSound(soundId: string, loops: number = 0): void {
         const now = performance.now();
         const last = this._lastPlayed.get(soundId);
@@ -157,7 +152,7 @@ export class HabboSoundManager {
 
         this._lastPlayed.set(soundId, now);
 
-        // Heard only once the page has been interacted with: one asked for before is dropped, not queued.
+        // A sound asked for before the page was interacted with is dropped, not queued.
         if (!isSoundContextRunning()) return;
 
         const existing = this._genericSamples.get(soundId);
@@ -184,7 +179,7 @@ export class HabboSoundManager {
         });
     }
 
-    /** `playSoundAtPitch`: a new sound each time, at the generic volume. */
+    /** A new sound each time, at the generic volume. */
     public playSoundAtPitch(soundId: string, pitch: number): void {
         const asset = SOUND_ASSETS[soundId];
 
@@ -211,8 +206,8 @@ export class HabboSoundManager {
     }
 
     /**
-     * `loadTraxSong`: the song's sequencer, loading its samples when nothing else is loading, or
-     * queued behind the song that is (`addTraxSongForDownload`).
+     * Returns the song's sequencer. Its samples load now if nothing else is loading, else the song
+     * is queued.
      */
     public loadTraxSong(songId: number, songData: string): TraxSequencer {
         if (this._loadingSong) return this.addTraxSongForDownload(songId, songData);
@@ -227,7 +222,7 @@ export class HabboSoundManager {
         return sequencer;
     }
 
-    /** `notifyPlayedSong`: the "now playing" bubble, when the text exists. */
+    /** The "now playing" bubble, when the text exists. */
     public notifyPlayedSong(name: string, creator: string): void {
         const key = 'soundmachine.notification.playing';
         const { localizations, getLocalizationValue } = systemStore.getState();
@@ -245,7 +240,7 @@ export class HabboSoundManager {
         return sequencer;
     }
 
-    /** `createTraxInstance`: Flash starts it at the generic volume; the music controller sets the trax volume when it plays. */
+    /** Starts at the generic volume, as in Flash; the music controller sets the trax volume when it plays. */
     private createTraxInstance(songId: number, songData: string, loadSamples: boolean): TraxSequencer {
         const sequencer = new TraxSequencer(songId, new TraxData(songData), this._traxSampleManager.traxSamples, completed => this.musicController.onSongFinishedPlaying(completed));
 
@@ -269,7 +264,6 @@ export class HabboSoundManager {
         sequencer.ready = !missing;
     }
 
-    /** `onTraxLoadComplete`. */
     private onTraxLoadComplete(songId: number): void {
         if (!this._loadingSong) return;
 
@@ -289,11 +283,9 @@ export class HabboSoundManager {
     }
 
     /**
-     * `loadNextSong`, which Flash ran every frame: the next queued song once none is loading. A
-     * queued song whose samples all came in with another is announced as loaded at once. Flash
-     * dispatched `TRAX_LOAD_COMPLETE` for it too, but its `onTraxLoadComplete` ignores a completion
-     * while no song is marked loading, so a request waiting on that song was never played; the port
-     * tells the music controller.
+     * Starts the next queued song once none is loading. A queued song whose samples all came in with
+     * another is announced as loaded at once. Flash ignored a completion while no song was marked
+     * loading, so a request waiting on that song never played; here the music controller is told.
      */
     private loadNextSong(): void {
         while (!this._loadingSong && this._songsToLoad.size) {
@@ -316,7 +308,7 @@ export class HabboSoundManager {
         }
     }
 
-    /** `getSoundByAssetName`: the embedded sound, decoded once from the library's bundle. */
+    /** The embedded sound, decoded once from the library's bundle. */
     private getSoundByAssetName(asset: string): Promise<AudioBuffer | undefined> {
         let decoded = this._decodedAssets.get(asset);
 

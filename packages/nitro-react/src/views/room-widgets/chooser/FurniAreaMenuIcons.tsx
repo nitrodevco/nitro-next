@@ -1,15 +1,12 @@
 /**
- * Build 128's furni area menu icons for the room's units - `UnknownClass_2b0901.unk_79340e`, drawn
- * in a row's `furni_icon` (unstretched, its pivot the centre). Each tells the row once it has its
- * image, which hides the row's `placeholder` as `local4` does.
+ * The furni area menu's icons for the room's units. Each tells the row once it has its image, which
+ * hides the row's `placeholder`.
  *
- * - A user's or a bot's face: `createAvatarImage(figure, "h", null)` of the room object's figure,
- *   `HabboFaceFocuser.focusUserFace(image, "head", 3, 1)` - the 50x50 window at (21, 30) of the head
- *   image at direction 3 - drawn at zoom 1, so centred in the box and cut by it. Nothing while the
- *   figure's libraries are still loading (`isPlaceholder`): the avatar image is asked again when
- *   they land (`avatarImageReady`).
- * - A pet's (any other unit's) room object image: `getRoomObjectImage(room, id, 100, Vector3d(180),
- *   64)` - its type and figure - scaled down to fit the box and never up, as a furni icon is.
+ * - A user's or a bot's face: the face window of the head image, drawn at zoom 1, so centred in the
+ *   box and cut by it. Nothing while the figure's libraries are still loading; it is asked again
+ *   when they land.
+ * - A pet's (any other unit's) room object image: scaled down to fit the box and never up, as a
+ *   furni icon is.
  */
 import { RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
@@ -18,7 +15,7 @@ import { useEffect } from 'react';
 import { useRoomEngineTexture } from '#base/hooks';
 import { Box, ThemeImage, useAvatarImageTexture, useLatest } from '#base/theme';
 
-/** `focusUserFace(image, "head", 3, 1)`: the direction, and the face window's place in the head image and its size. */
+/** The head image's direction, and the face window's place and size in it. */
 const FACE_DIRECTION = 3;
 const FACE_X = 21;
 const FACE_Y = 30;
@@ -73,7 +70,6 @@ export const FurniAreaMenuObjectImage = ({ objectType, figure, width, height, on
 
     if (!texture) return null;
 
-    // `zoomX = zoomY = min(1, width / bitmap.width, height / bitmap.height)`.
     const zoom = Math.min(1, width / texture.width, height / texture.height);
 
     return (

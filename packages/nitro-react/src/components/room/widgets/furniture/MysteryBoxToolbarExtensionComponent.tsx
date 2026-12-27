@@ -5,15 +5,11 @@ import { openWebPage } from '#base/utils';
 import { MysteryBoxToolbarExtensionView } from '#base/views/room-widgets/furniture/MysteryBoxToolbarExtensionView';
 
 /**
- * Whether the mystery box tracker is docked - `FurnitureContextMenuWidgetHandler.widget`, which
- * builds its `MysteryBoxToolbarExtension` under `mysterybox.tracker.active` when the room UI makes
- * the furniture context menu widget. That widget is reused for every later room, so the extension
- * stays docked until the session ends; `ExtensionView.refreshItemWindow` leaves it out of the column
- * while the landing view shows. Here it shows while a room session is up.
+ * Whether the mystery box tracker is docked (`mysterybox.tracker.active`). It shows while a room
+ * session is up.
  *
- * Minimising writes `mystery_box_toolbar_extension_minimised` back to the configuration
- * (`setMinimised`'s `setProperty`), so it is remembered for the session; the FAQ link opens
- * `mysterybox.faq.url` (`HabboWebTools.openWebPage`).
+ * Minimising writes `mystery_box_toolbar_extension_minimised` back to the configuration, so it is
+ * remembered for the session; the FAQ link opens `mysterybox.faq.url`.
  */
 export const MysteryBoxToolbarExtensionComponent = () => {
     const active = useConfigBoolean('mysterybox.tracker.active');

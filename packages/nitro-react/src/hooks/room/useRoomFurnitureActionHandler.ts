@@ -6,13 +6,9 @@ import { RoomMusicMachineKind, useOwnControllerLevel, useRoom, useRoomMouseActio
 import { useTranslation, useWindowActions } from '#base/context/system';
 
 /**
- * What a furniture logic asks the client to do on its behalf - Flash's
- * `RoomObjectEventHandler.handleRoomObjectFurnitureActionEvent`: the dice, the wheel of fortune,
- * a one-way door and a post-it each send their packet; a sound machine or jukebox announces
- * itself so the room knows what is playing (`handleObjectSoundMachineEvent` /
- * `handleObjectJukeboxEvent`, which raised the `RoomEngineSoundMachineEvent`s the music
- * controller listened to); an NFT reward box asks before it is opened (`useObject`'s
- * `ROFCAE_NFT_REWARD_BOX`); and an avatar or usable furni claims and releases the pointer cursor.
+ * What a furniture logic asks the client to do: the dice, wheel of fortune, one-way door and post-it
+ * packets, sound machines and jukeboxes announcing themselves so the room knows what is playing, the
+ * NFT reward box's confirmation and the pointer cursor.
  */
 export const useRoomFurnitureActionHandler = () => {
     const room = useRoom();
@@ -24,7 +20,7 @@ export const useRoomFurnitureActionHandler = () => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
 
-    /** Flash ignored a machine that was only being carried across the room, not placed yet. */
+    /** As in Flash, a machine only being carried across the room, not placed yet, is ignored. */
     const isBeingPlaced = (objectId: number, category: RoomObjectCategoryEnum) =>
         !!selectedObject && (selectedObject.objectId === objectId) && (selectedObject.category === category) && (selectedObject.operation === RoomObjectOperationType.OBJECT_PLACE);
 
@@ -32,7 +28,7 @@ export const useRoomFurnitureActionHandler = () => {
         if (isBeingPlaced(event.objectId, category)) return;
 
         switch (event.type) {
-            // `HabboMusicController.onJukeboxInit` / `onSoundMachineInit`: every jukebox asks what is playing.
+            // Every jukebox asks what is playing.
             case RoomObjectFurnitureActionEvent.JUKEBOX_INIT:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_INIT:
                 addMusicMachine(event.objectId, kind);
@@ -40,8 +36,8 @@ export const useRoomFurnitureActionHandler = () => {
                 if (kind === 'jukebox') send(new GetNowPlayingComposer({}));
 
                 return;
-            // A sound machine switched on takes over the room's sound machine controller, which asks for its list
-            // itself (`SoundMachinePlayListController.onSoundMachinePlay`); a jukebox asks for nothing.
+            // A sound machine switched on takes over the room's sound machine controller, which asks
+            // for its list itself; a jukebox asks for nothing.
             case RoomObjectFurnitureActionEvent.JUKEBOX_START:
             case RoomObjectFurnitureActionEvent.SOUND_MACHINE_START:
                 setMusicMachinePlaying(event.objectId, true);
@@ -76,11 +72,12 @@ export const useRoomFurnitureActionHandler = () => {
             case RoomObjectFurnitureActionEvent.ENTER_ONEWAYDOOR:
                 send(new EnterOneWayDoorComposer({ objectId: event.objectId }));
                 return;
-            // Using a post-it opens nothing by itself: the item data that comes back is what raises the widget.
+            // Using a post-it opens nothing by itself: the item data that comes back is what raises
+            // the widget.
             case RoomObjectFurnitureActionEvent.STICKIE:
                 send(new GetItemDataComposer({ objectId: event.objectId }));
                 return;
-            // `windowManager.confirm`; the box's contents come back as `RedeemNftLootBoxStateMessage`.
+            // The box's contents come back as `RedeemNftLootBoxStateMessage`.
             case RoomObjectFurnitureActionEvent.NFT_REWARD_BOX: {
                 const objectId = event.objectId;
 

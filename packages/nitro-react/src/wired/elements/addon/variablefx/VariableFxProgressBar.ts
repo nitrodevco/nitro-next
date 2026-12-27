@@ -1,7 +1,6 @@
 /**
- * `addons/variablefx/§_-F2n§` (code `VARIABLE_FX_PROGRESS_BAR`) - the Variable FX addon of
- * category 1, progress bar (classic, block, striped, arrow or mini bar). Everything else is
- * `§_-416§`'s (`VariableFxAddon`).
+ * The Variable FX add-on for progress bars, category 1 (classic, block, striped, arrow or mini bar).
+ * Everything else is `VariableFxAddon`'s.
  */
 import { AddonCodes } from '../addonCodes';
 import { createVariableFxAddon } from './VariableFxAddon';

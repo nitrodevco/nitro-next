@@ -1,23 +1,9 @@
 /**
- * The open set of the collections tab - `tabs/subviews/CollectionView` on `collection_content` of
- * `collectible_view.xml`:
+ * The open set of the collections tab (`CollectionView`): its header, a preview of the set or the
+ * selected item, and its items. Picking an item again goes back to the set.
  *
- * - `collection_header_container`: the set's name (`collectibles.set.<id>`, its own name without
- *   one) and `collected/total` on the set's progress colour (`initHeader`);
- * - `preview_container`: the turning star, the previewer (`CollectibleProductPreviewer` with every
- *   window), and over it either the set's view - the completion box of its bonus or reward item
- *   (`bonus_or_reward_container`, with its claim button and, for a bonus with a claim period, the
- *   time bar) and its XP texts (`collection_progress_container`) - or the selected item's
- *   (`product_name_container`, whose hover shows `product_info_container`'s type / rarity / XP
- *   rows, and `product_progress_container`);
- * - `item_container`: the set's items, one `CollectibleItemRenderer` each; picking one previews
- *   it, picking it again goes back to the set.
- *
- * The time bar follows `updateBonusProgressBar`, redrawn once a second: while the claim period
- * runs it is filled by the time left, in colours with no alpha byte - so it shows empty - under
- * `collectibles.preview.time_left` and the friendly time; once it has passed, full red under
- * `collectibles.preview.bonus_claim_ended` with the snapshot's date. `completion_header_container`
- * is 60 high with the bar, 38 without.
+ * While the bonus claim period runs, the time bar is filled by the time left in colours with no
+ * alpha byte, so it shows empty. Once it has passed, it is full red.
  */
 import { claimCollectionItem, hasCollectionBonusClaimWindow, selectCollectionItem, setCollectionProductInfoVisible } from '#base/commands';
 import { CollectiblesCollectionView, COLLECTION_PREVIEW_STATUS_BONUS, COLLECTION_PREVIEW_STATUS_ITEM, formatCollectiblesDate, getCollectionProgressColor, useCollectiblesStore, wrapCollectionItem } from '#base/context/collectibles';
@@ -29,14 +15,14 @@ import { GetFriendlyTime } from '#base/utils';
 
 import { arrangeCollectiblesTimeBar, collectibleGridItem, collectiblesHubPreviewer, collectiblesPreviewerBindings, collectiblesStarBinding, CollectiblesTimeBar, collectiblesTimeBarBindings, useCollectiblesHover } from './collectiblesTemplate';
 
-/** `CollectionView.BONUS_PROGRESS_*`. */
+/** The bonus time bar's colours. */
 const BONUS_PROGRESS_ACTIVE_TOP_COLOR = 37130;
 const BONUS_PROGRESS_ACTIVE_BOTTOM_COLOR = 228352;
 const BONUS_PROGRESS_EXPIRED_TOP_COLOR = 4294913325;
 const BONUS_PROGRESS_EXPIRED_BOTTOM_COLOR = 4289724416;
 /** `progress_padded_bar`'s width in `padded_cont`. */
 const COMPLETION_BAR_WIDTH = 280;
-/** `initRewardItem` / `updateBonusProgressBar`: `completion_header_container`'s height with the bar and without. */
+/** `completion_header_container`'s height with the bar and without. */
 const COMPLETION_HEADER_HEIGHT_BAR = 60;
 const COMPLETION_HEADER_HEIGHT = 38;
 
@@ -47,7 +33,7 @@ export interface CollectiblesCollectionViewWindow {
     arrange: (windows: TemplateWindows) => void;
 }
 
-/** The set's view in the tab's container, `view` the set the tab opened (`§_-GQ§`). */
+/** The set's view in the tab's container; `view` is the set the tab opened. */
 export const useCollectiblesCollectionView = (view: CollectiblesCollectionView | null): CollectiblesCollectionViewWindow => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
@@ -65,7 +51,6 @@ export const useCollectiblesCollectionView = (view: CollectiblesCollectionView |
     const isItemPreview = view.previewStatus === COLLECTION_PREVIEW_STATUS_ITEM;
     const selectedItem = isItemPreview ? data.items[view.selectedItemIndex] : undefined;
 
-    // `updateBonusProgressBar`.
     const now = performance.timeOrigin + clock;
     const isBonus = view.previewStatus === COLLECTION_PREVIEW_STATUS_BONUS;
     const claimWindow = isBonus && hasCollectionBonusClaimWindow(data.releasedTime, data.snapshotTime);
@@ -89,23 +74,19 @@ export const useCollectiblesCollectionView = (view: CollectiblesCollectionView |
 
     return {
         bindings: {
-            // `initHeader`.
             collection_name: { caption: t(`collectibles.set.${data.collectionId}`, data.collectionName) },
             'progress_header_container/progress_color': { color: getCollectionProgressColor(collected, total) },
             'progress_header_container/progress_text': { caption: `${collected}/${total}` },
             bg_star: collectiblesStarBinding(ready),
             ...collectiblesPreviewerBindings(PREVIEWER, view.preview),
-            // `initRewardClaim` / `initRewardItem`.
             bonus_or_reward_container: { visible: !!view.completionItem },
             reward_furni_name: { caption: view.completionItemName },
             'padded_cont/progress_bar': { visible: claimWindow },
             ...(claimWindow && collectiblesTimeBarBindings(bar)),
             claim_button: { visible: view.claimVisible, disabled: !view.claimEnabled, onPointerTap: () => claimCollectionItem(send) },
-            // `initCollectionPreview`.
             collection_progress_container: { visible: !isItemPreview },
             preview_score_text: { caption: t('collectibles.preview.score', '', { progress: `<font color="#00FF12">${data.collectionScore}</font>`, goal: String(data.collectionTotalScore) }) },
             preview_reward_text: { caption: t(complete ? 'collectibles.preview.reward_collected' : 'collectibles.preview.reward', '', { amount: `<font color="#FFC800">${data.collectionBoostScore}</font>` }) },
-            // `initMintedItemPreview`.
             product_name_container: {
                 visible: isItemPreview,
                 onPointerOver: () => setCollectionProductInfoVisible(true),
@@ -122,7 +103,6 @@ export const useCollectiblesCollectionView = (view: CollectiblesCollectionView |
             },
             product_progress_container: { visible: !!selectedItem },
             ...(selectedItem && { procuct_score_text: { caption: t((selectedItem.amount > 0) ? 'collectibles.preview.product.complete' : 'collectibles.preview.product.incomplete', '', { amount: `<font color="#FFC800">${selectedItem.score}</font>` }) } }),
-            // `populateGridItems`.
             itemgrid_collection: {
                 items: data.items.map((item, index) => collectibleGridItem({
                     key: String(index),

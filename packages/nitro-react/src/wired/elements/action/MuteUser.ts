@@ -1,17 +1,14 @@
 /**
- * `actiontypes/MuteUser` (`wf_act_mute_triggerer`) - mutes the selected users for some minutes,
- * with a message.
+ * Mutes the selected users for some minutes, with a message (`wf_act_mute_triggerer`).
  *
- * String param: the message, at most `MUTE_USER_MESSAGE_MAX_LENGTH` characters (`validate`
- * refuses a longer one with `wiredfurni.chatmsgtoolong`). Int params: `[ minutes ]`, 0 to 10.
+ * String param: the message, at most `MUTE_USER_MESSAGE_MAX_LENGTH` characters (`validate` refuses a
+ * longer one with `wiredfurni.chatmsgtoolong`). Int params: `[ minutes ]`, 0 to 10.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `TextInputParam("", 100)` and `validate`'s limit. */
 export const MUTE_USER_MESSAGE_MAX_LENGTH = 100;
-/** `createSliderSection("wiredfurni.params.length.minutes", "minutes", CONVERTER_ECHO, 0, 10, 1)`. */
 export const MUTE_USER_MAX_MINUTES = 10;
 
 export interface MuteUserActionForm {

@@ -1,25 +1,17 @@
-/**
- * Which icon a price shows for its currency - the purse's `§_-u1R§.getIconStyleFor`, read from the
- * hotel's variables.
- */
+/** Which icon a price shows for its currency, from the hotel's variables. */
 import { configReader } from './configReader';
 
 /** The silver currency's type - the unit every price in silver is given in. */
 export const CURRENCY_TYPE_SILVER = 1000;
 
 /**
- * The icon-set style of a currency's icon, as the purse's
- * `§_-u1R§.getIconStyleFor(type, catalog, big, combo)` (`com/sulake/habbo/catalog/purse`), which
- * every Flash price display calls - `ProductContainer.createCurrencyIndicators` (the grid items,
- * small), `TotalPriceWidget.createCurrencyIndicators` and `HabboCatalogUtils.renderPriceItem`
- * (the purchase confirmation's `price_display`, big).
+ * The icon-set style of a currency's icon, used by every price display.
  *
  * `-1` and `7` are credits, `0` duckets, `3` and `5` the other activity points, `1000` silver and
- * `1001` emeralds; the seasonal types (101-105) take their icon from the currency the hotel names
- * in `seasonalcurrency.id.<type>`, and anything else from `currencyiconstyle.<size>.<type>`.
- * `SEASONAL_CURRENCY_ICONS` is `createSeasonalCurrencyIconMap()` - `[small, big]` per currency.
- * Snowflakes' small icon is build 128's 88 (13x13), where the AS3 and build 116 use 27 for both
- * sizes: the served theme's icon set has 88.
+ * `1001` emeralds. Seasonal types (101-105) take the icon of the currency the hotel names in
+ * `seasonalcurrency.id.<type>`, and anything else reads `currencyiconstyle.<size>.<type>`.
+ * `SEASONAL_CURRENCY_ICONS` is `[small, big]` per currency. Snowflakes' small icon is 88 (13x13), as
+ * the served theme's icon set has, where the AS3 uses 27 for both sizes.
  */
 const SEASONAL_CURRENCY_ICONS: Record<string, [ number, number ]> = {
     snowflakes: [ 88, 27 ],
@@ -45,7 +37,7 @@ const SEASONAL_CURRENCY_ICONS: Record<string, [ number, number ]> = {
     letter: [ 87, 86 ],
 };
 
-/** `§_-u1R§.getIconStyleFor`: `config` is the hotel's variables, read the way `getBoolean` / `getProperty` / `getInteger` read them. */
+/** `config` is the hotel's variables. */
 export const getCurrencyIconStyle = (type: number, config: Record<string, unknown>, big: boolean, combo: boolean = false): number => {
     const { configString, configBoolean } = configReader(config);
 

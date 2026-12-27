@@ -19,12 +19,10 @@ export interface ContainerButtonProps extends ThemeProps<ContainerButtonVariant>
 }
 
 /**
- * The Flash `container_button`: a button whose face is built from arbitrary children
- * (positioned absolutely, exactly like a `container`) rather than a centered caption. Press
- * feedback beyond the sheet's own states comes from `dynamic_style` - almost always `button`,
- * whose `#icon` rule brightens a tagged icon child on hover and sinks and darkens it when pressed
- * - applied here the way `Button` applies it: the host rule to the button itself, the child rules
- * to its tagged descendants through `DynamicStyleProvider`.
+ * A button whose face is arbitrary children, positioned absolutely as in a `container`, not a
+ * centred caption. Press feedback beyond the sheet's own states comes from `dynamic_style`, applied
+ * as `Button` applies it. It is almost always `button`, whose `#icon` rule brightens a tagged icon
+ * child on hover and sinks and darkens it when pressed.
  */
 export const ContainerButton: ForwardRefExoticComponent<ContainerButtonProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, ContainerButtonProps>(
     ({

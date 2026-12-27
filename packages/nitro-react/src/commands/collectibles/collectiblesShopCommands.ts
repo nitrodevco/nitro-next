@@ -1,7 +1,4 @@
-/**
- * The collectibles hub's shop tab - Flash `tabs/ShopTab`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The collectibles hub's shop tab (`ShopTab`). */
 import { GetNftStoreOffersComposer, INftStoreOffer } from '@nitrodevco/nitro-packets';
 
 import { COLLECTIBLE_PREVIEW_NONE, COLLECTIBLE_PRODUCT_TYPE_CLOTHING, COLLECTIBLE_PRODUCT_TYPE_FLOOR, COLLECTIBLE_PRODUCT_TYPE_PET, COLLECTIBLE_PRODUCT_TYPE_WALL, collectiblesStore, wrapBaseItem } from '#base/context/collectibles';
@@ -13,7 +10,6 @@ import { showNotEnoughActivityPointsAlert } from '../catalog/catalogClubCommands
 import { controllerPreviewImage, getCollectibleProductName } from './collectiblesCommands';
 import { showCollectiblesPurchaseConfirmation } from './collectiblesPurchaseCommands';
 
-/** `getNavigationCategory`. */
 const getShopNavigationCategory = (productTypeId: number): string => {
     switch (productTypeId) {
         case COLLECTIBLE_PRODUCT_TYPE_WALL:
@@ -24,19 +20,17 @@ const getShopNavigationCategory = (productTypeId: number): string => {
     }
 };
 
-/** `requestNftStoreOffers`. */
 export const requestNftStoreOffers = (send: Send) => {
     collectiblesStore.getState().patchCollectiblesShop({ shopReady: false, shopActiveCategory: null, shopCategories: [], shopWaiting: true });
     send(new GetNftStoreOffersComposer({}));
 };
 
-/** `onNftStoreOffers`: taken once - the offers are filed under their localized category, and the first category opened. */
+/** Taken once: offers are filed under their localized category, and the first is opened. */
 export const onNftStoreOffers = (send: Send, offers: INftStoreOffer[]) => {
     const { shopWaiting, shopCategories, shopOffersByCategory, patchCollectiblesShop } = collectiblesStore.getState();
 
     if (!shopWaiting || (shopCategories.length !== 0)) return;
 
-    // `createNavigationNodes`.
     const categories = [ ...shopCategories ];
     const byCategory: Record<string, INftStoreOffer[]> = { ...shopOffersByCategory };
 
@@ -60,7 +54,7 @@ export const onNftStoreOffers = (send: Send, offers: INftStoreOffer[]) => {
     patchCollectiblesShop({ shopReady: true });
 };
 
-/** `activateCategory` + `populateGridItems`: the category's offers, the first selected. */
+/** The first offer is selected. */
 export const activateShopCategory = (send: Send, category: string) => {
     const { shopActiveCategory, shopOffersByCategory, patchCollectiblesShop } = collectiblesStore.getState();
 
@@ -73,7 +67,7 @@ export const activateShopCategory = (send: Send, category: string) => {
     selectShopItem(send, 0);
 };
 
-/** `selectItem` + `initItemPreview`: the offer's preview, name, price and mint count; buyable while there are mints left. */
+/** Buyable while there are mints left. */
 export const selectShopItem = (send: Send, index: number) => {
     const { shopActiveCategory, shopOffersByCategory, patchCollectiblesShop } = collectiblesStore.getState();
     const offer = shopActiveCategory ? shopOffersByCategory[shopActiveCategory]?.[index] : undefined;
@@ -100,7 +94,10 @@ export const selectShopItem = (send: Send, index: number) => {
     });
 };
 
-/** `onClickBuy`: short of emeralds, the "not enough" alert for currency 1001; else the confirmation, for the active wallet. */
+/**
+ * Short of emeralds shows the "not enough" alert for currency 1001, else the confirmation for the
+ * active wallet.
+ */
 export const buySelectedShopOffer = () => {
     const { shopActiveCategory, shopOffersByCategory, shopSelectedIndex, activeWallet } = collectiblesStore.getState();
     const offer = shopActiveCategory ? shopOffersByCategory[shopActiveCategory]?.[shopSelectedIndex] : undefined;

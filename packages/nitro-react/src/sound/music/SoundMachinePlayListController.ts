@@ -6,23 +6,21 @@ import type { HabboMusicController } from './HabboMusicController';
 import { SongDataEntry } from './SongDataEntry';
 
 /**
- * A room's trax sound machines - Flash's `SoundMachinePlayListController`. The machine's list comes
- * from the server (`PlayListMessage`, one song at a time after that with `PlayListSongAddedMessage`)
- * and the client plays it round and round itself while the machine is switched on: the list's
- * `synchronizationCount` (milliseconds since the machine started) says which song the room is in
- * and how far, and each song that ends starts the next.
+ * A room's trax sound machines (`SoundMachinePlayListController`). The server sends the machine's
+ * list and the client plays it round and round while the machine is on. The list's
+ * `synchronizationCount` (milliseconds since the machine started) says which song the room is in and
+ * how far.
  *
- * One machine plays at a time, the last one switched on (`_machineId`, build 137's): switching
- * another on takes over with that machine's list, and only the playing machine's switching off stops
- * the music. A list naming another machine is not its list (`PlayListMessage.furniId`, sent to a
- * client that announced `trax_playlist_machine_id`).
+ * One machine plays at a time, the last one switched on (`_machineId`), and only its switching off
+ * stops the music. A list naming another machine is ignored (`furniId`, sent to a client that
+ * announced `trax_playlist_machine_id`).
  *
- * The song-info half (`SongInfoReceivedEvent` refreshing an entry's name for the editor) and the
- * `PlayListStatusEvent`s are left out: the port's playlist editor reads the room store.
+ * Not ported: the song-info refresh for the editor and the `PlayListStatusEvent`s (the editor reads
+ * the room store).
  */
 export class SoundMachinePlayListController {
     private _disposed = false;
-    /** The object id of the machine that plays; -1 for none. */
+    /** Object id of the machine that plays; -1 for none. */
     private _machineId = -1;
     private _isPlaying = false;
     private _nowPlayingSongId = -1;
@@ -63,9 +61,8 @@ export class SoundMachinePlayListController {
     }
 
     /**
-     * `onSoundMachinePlayEvent`, with `startPlaying` as it runs from here: the machine switched on
-     * takes over from the one that plays, and its list is asked for (`requestPlayList`) and plays
-     * once it arrives.
+     * The machine switched on takes over from the one playing. Its list is asked for and plays once
+     * it arrives.
      */
     public onSoundMachinePlay(objectId: number): void {
         if (this._machineId === objectId) return;
@@ -78,7 +75,7 @@ export class SoundMachinePlayListController {
         this._soundManager.send(new GetSoundMachinePlayListComposer({}));
     }
 
-    /** `onSoundMachineStopEvent`, for a machine switched off or gone: only the one that plays stops the music. */
+    /** For a machine switched off or gone: only the one that plays stops the music. */
     public onSoundMachineStop(objectId: number): void {
         if (this._machineId === objectId) this.stopPlaying();
     }
@@ -90,12 +87,11 @@ export class SoundMachinePlayListController {
         this._musicController.stop(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
     }
 
-    /** `onSongFinishedPlayingEvent`. */
     public onSongFinishedPlaying(songId: number): void {
         if (songId === this._nowPlayingSongId) this.playNextSong();
     }
 
-    /** `onPlayListMessage`: finds the song and position the machine is at, and plays it if switched on. */
+    /** Finds the song and position the machine is at, and plays it if switched on. */
     public onPlayList(data: PlayListMessageType): void {
         if ((data.furniId !== -1) && (data.furniId !== this._machineId)) return;
 
@@ -127,7 +123,6 @@ export class SoundMachinePlayListController {
         if (current && this._isPlaying) this.playCurrentSongAndNotify(current.id);
     }
 
-    /** `onPlayListSongAddedMessage`. */
     public onPlayListSongAdded(entry: IPlayListData): void {
         const song = this.toEntry(entry);
 
@@ -187,7 +182,6 @@ export class SoundMachinePlayListController {
         return this._entries.find(entry => entry.id === songId) ?? null;
     }
 
-    /** `convertParserPlayList`. */
     private toEntry(entry: IPlayListData): SongDataEntry {
         return new SongDataEntry(entry.id, entry.length, entry.songName, entry.creator, null);
     }

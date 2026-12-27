@@ -1,25 +1,19 @@
 /**
- * The Habbo Club offers as the catalogue shows them - the pure half of Flash's
- * `ClubBuyController.onOffers` (`new ClubBuyOfferData(...)`, `upgradeHcPeriodToVip`,
- * `orderByPrecedence`, `getPromotedMonths`) and of `HabboCatalogUtils.getPriceArray` for a
- * `ClubBuyOfferData`, which answers -1 silver and 0 emeralds and so only ever has credits and
- * activity points.
+ * The Habbo Club offers as the catalogue shows them. A club offer only ever has credits and activity
+ * point prices.
  */
 import { CatalogPricingModelEnum, CatalogPricingTypeEnum, IActivePage, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { IClubOfferData } from '@nitrodevco/nitro-packets';
 
 import type { ClubBuyOfferData } from '#base/context/catalog';
 
-/** One entry of `getPriceArray`: an amount and its currency (-1 credits, else the activity point type). */
+/** `currency` is -1 for credits, else the activity point type. */
 export interface ClubOfferPrice {
     amount: number;
     unit: number;
 }
 
-/**
- * `onOffers`: the offers as `ClubBuyOfferData`, the VIP one marked `upgradeHcPeriodToVip` when it
- * is the only VIP offer, sorted by months (`orderByPrecedence`).
- */
+/** The VIP offer is marked `upgradeHcPeriodToVip` when it is the only VIP one; sorted by months. */
 export const toClubBuyOffers = (offers: readonly IClubOfferData[]): ClubBuyOfferData[] => {
     const vipOffers = offers.filter(offer => offer.vip);
 
@@ -29,8 +23,8 @@ export const toClubBuyOffers = (offers: readonly IClubOfferData[]): ClubBuyOffer
 };
 
 /**
- * `getPromotedMonths`: `catalog.vip.gift.promo` for a gift visualisation, `catalog.vip.buy.promo`
- * otherwise - a comma list of month counts, of which the positive numbers count.
+ * From `catalog.vip.gift.promo` for a gift, else `catalog.vip.buy.promo`: a comma list of month
+ * counts, of which the positive ones count.
  */
 export const getClubPromotedMonths = (config: Record<string, unknown>, isGift: boolean): number[] => {
     const value = config[isGift ? 'catalog.vip.gift.promo' : 'catalog.vip.buy.promo'];
@@ -40,14 +34,14 @@ export const getClubPromotedMonths = (config: Record<string, unknown>, isGift: b
     return String(value).split(',').map(part => parseInt(part, 10)).filter(months => !isNaN(months) && (months > 0));
 };
 
-/** The offers `onOffers` shows a visualisation: those with months, and of those only the promoted months when any are. */
+/** Those with months, and of those only the promoted months when there are any. */
 export const getClubOffersToShow = (offers: readonly ClubBuyOfferData[], config: Record<string, unknown>, isGift: boolean): ClubBuyOfferData[] => {
     const promoted = getClubPromotedMonths(config, isGift);
 
     return offers.filter(offer => (offer.months > 0) && (!promoted.length || promoted.includes(offer.months)));
 };
 
-/** `getPriceArray` for a club offer: credits, then activity points; nothing to pay is `0` credits. */
+/** Credits, then activity points; nothing to pay is `0` credits. */
 export const getClubOfferPrices = (priceCredits: number, priceActivityPoints: number, activityPointType: number): ClubOfferPrice[] => {
     const prices: ClubOfferPrice[] = [];
 
@@ -59,9 +53,8 @@ export const getClubOfferPrices = (priceCredits: number, priceActivityPoints: nu
 };
 
 /**
- * A `ClubBuyOfferData` as the purchasable offer Flash's `PurchaseConfirmationDialog` takes it as
- * (it implements the same interface): no products, the product code as its localization id, its
- * prices, `giftable` from `isGiftable`, and no bundles, rent or club level.
+ * For the purchase confirmation: no products, the product code as localization id, and no bundles,
+ * rent or club level.
  */
 export const clubBuyOfferAsPurchasableOffer = (offer: ClubBuyOfferData, page: IActivePage | undefined): IPurchasableOffer => ({
     pricingModel: CatalogPricingModelEnum.Unknown,

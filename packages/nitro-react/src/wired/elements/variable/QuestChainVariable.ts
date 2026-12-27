@@ -1,16 +1,14 @@
 /**
- * `variables/§_-m1q§` (code `QUEST_CHAIN_VARIABLE`) - creates a user variable tied to a quest
- * chain, named in the box.
+ * Creates a user variable tied to a quest chain, named in the box (`QUEST_CHAIN_VARIABLE`).
  *
- * String param: `<variable name>\t<quest chain name>` (`STRING_PARAM_SPLITTER`); the chain name is
- * at most 500 characters (`TextInputParam("", 500)`). No int params.
+ * String param: `<variable name>\t<quest chain name>`; the chain name is at most 500 characters. No
+ * int params.
  */
 import { WiredVariableTarget } from '@nitrodevco/nitro-packets';
 
 import { VariableCodes } from './variableCodes';
 import { createVariableElementForm, readVariableName, splitVariableStringParam, VARIABLE_STRING_PARAM_SPLITTER, WiredVariableElementDefinition, WiredVariableElementForm } from './VariableElement';
 
-/** `TextInputParam("", 500)`. */
 export const QUEST_CHAIN_NAME_MAX_CHARACTERS = 500;
 
 export interface QuestChainVariableForm extends WiredVariableElementForm {

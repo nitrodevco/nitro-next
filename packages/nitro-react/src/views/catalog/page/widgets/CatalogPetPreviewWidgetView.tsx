@@ -13,7 +13,7 @@ import { CATALOG_LIBRARY } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceBoxItem } from './catalogPrice';
 
-/** `PET_TYPE_ID`, `BREED`, `COLOR`, `PALETTE_ID` and `PART_ID`: the horse `init()` draws, and the defaults a product fills in. */
+/** The horse the preview starts with, and the defaults a product fills in. */
 const PET_TYPE_ID = 15;
 const BREED = 1;
 const COLOR = 0xffffff;
@@ -24,10 +24,9 @@ const PART_ID = -1;
 const HORSE_HAIR_LAYER = 2;
 const HORSE_TAIL_LAYER = 3;
 
-/** `getPetImage(..., new Vector3d(90), 64, ...)`. */
 const PET_IMAGE_DIRECTION = 90;
 
-/** What `onPreviewProduct` draws for an offer: its pet with the product on, or nothing it can draw. */
+/** The offer's pet with the product on, or nothing when it cannot be drawn. */
 const getProductPetImage = (offer: IPurchasableOffer): PetImageRequest | undefined => {
     if ((offer.pricingModel !== CatalogPricingModelEnum.Single) && (offer.pricingModel !== CatalogPricingModelEnum.Multi)) return undefined;
 
@@ -88,22 +87,18 @@ const getProductPetImage = (offer: IPurchasableOffer): PetImageRequest | undefin
     }
 };
 
-/** The white horse `init()` draws before an offer is picked - no custom parts. */
+/** The white horse shown before an offer is picked, with no custom parts. */
 const INITIAL_PET_IMAGE: PetImageRequest = { typeId: PET_TYPE_ID, paletteId: PALETTE_ID, color: COLOR, direction: PET_IMAGE_DIRECTION };
 
 /**
- * The pet customisation page's preview, the `petPreviewWidget` container of
- * `layout_petcustomization.xml` - Flash's `PetPreviewCatalogWidget`, whose view is the container's
- * own children: `ctlg_teaserimg_1` (`§_-Zf§`: the pet, centred and unscaled at the 64 scale), the
- * offer's name in `ctlg_product_name` and its description 5px under it in `ctlg_description`
- * (`init()` empties both), and the offer's price box against the picture's top right corner
- * (`showPriceOnProduct(offer, _window, box, §_-Zf§, -6, true, 6)`).
+ * The pet customisation page's preview (`petPreviewWidget` in `layout_petcustomization`): the pet,
+ * and the offer's name, description and price. It starts on a white horse and redraws on every
+ * `SELECT_PRODUCT`.
  *
- * It starts on a white horse and redraws on every `SELECT_PRODUCT`: the product's
- * `customParams` (`<pet type> ...`) say what the pet wears - a shampoo (`PetShampoo`) is the
- * palette of the tagged colour for breed 1, and on the horse also its master mane and tail; a
- * custom part, a part shampoo or a saddle are custom parts laid over palette 2. An offer it cannot
- * draw leaves the picture empty.
+ * The product's `customParams` (`<pet type> ...`) say what the pet wears. A shampoo is the tagged
+ * colour's palette for breed 1, and on the horse also its master mane and tail. A custom part, a
+ * part shampoo or a saddle is custom parts laid over palette 2. An offer it cannot draw leaves the
+ * picture empty.
  */
 export const CatalogPetPreviewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ offer, setOffer ] = useState<IPurchasableOffer | undefined>(undefined);
@@ -141,7 +136,7 @@ export const CatalogPetPreviewWidgetView = ({ page }: CatalogWidgetProps) => {
             ctlg_product_name: { caption: name },
             ctlg_description: { caption: description },
         },
-        // `onPreviewProduct`: `ctlg_description.y = ctlg_product_name.y + ctlg_product_name.height + 5`.
+        // The description sits 5 under the name.
         arrange: offer
             ? ({ find }) => {
                     const productName = find('ctlg_product_name');

@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetCfhChatlogMessageComposer(issueId)`.
 export type GetCfhChatlogComposerType = {
     issueId: number;
 };

@@ -12,7 +12,7 @@ import { CollectiblesPreviewSlots, CollectiblesProductPreview } from '#base/view
 
 import { NOTIFICATION_SIDE_MARGIN } from './notificationStack';
 
-/** Where the stack has a bubble this frame: `_window.y`, the swipe added to `_window.x`, `_window.blend`. */
+/** Where a bubble is this frame and how faded it is. */
 export interface NotificationFrame {
     margin: number;
     swipe: number;
@@ -29,12 +29,11 @@ export interface NotificationsBubbleProps {
     onClick: () => void;
     /** The `slide_notification_away` region of the friend-online bubble. */
     onSwipe: () => void;
-    /** `onToggleButtonClicked` only listens while the bubble is fully up. */
+    /** Whether the bubble is fully up: the wired bubble's button only listens then. */
     isDisplayed: () => boolean;
     onMeasure: (height: number) => void;
 }
 
-/** Each style's layout (`customlayout`, else the notifications library's `layout_notification_xml`). */
 const TEMPLATES: Record<NotificationLayoutName, string> = {
     default: 'habbo-notifications-com/layout_notification_xml',
     wired: 'habbo-notifications-com/layout_notification_wired_xml',
@@ -44,12 +43,12 @@ const TEMPLATES: Record<NotificationLayoutName, string> = {
 };
 
 /**
- * The styles whose view config has a `height`, so `setNotificationText` grows the bubble to its
- * text. The friend-online bubble's text sits deep in its pill, which keeps the layout's 58.
+ * The styles that grow to their text (their view config has a `height`). The friend-online bubble's
+ * text sits deep in its pill, so it keeps the layout's 58.
  */
 const GROWS_WITH_TEXT: ReadonlySet<NotificationLayoutName> = new Set([ 'default', 'treasure_hunt', 'nft_opening' ]);
 
-/** The `product_icon` widget of the `nft_opening` bubble - `product_icon.xml` in its 40 x 40 box. */
+/** The `nft_opening` bubble's `product_icon` widget (`product_icon.xml`) in its 40 x 40 box. */
 const NFT_OPENING_ICON_SLOTS: CollectiblesPreviewSlots = {
     productPreview: { left: -3, top: 0, width: 46, height: 40 },
     badge: { left: 0, top: 0, width: 40, height: 40, zoom: 1 },
@@ -61,10 +60,7 @@ const NFT_OPENING_ICON_SLOTS: CollectiblesPreviewSlots = {
 /** `notification_icon`'s box in `layout_notification_xml`. */
 const ICON_SIZE = 50;
 
-/**
- * `PetImageUtility.getPetImage(type, palette, color)` with its defaults - facing direction 3, the whole
- * pet, at the 32 scale - centred in the icon, as Flash centres the bitmap it is handed.
- */
+/** The whole pet facing direction 3 at the 32 scale, centred in the icon as in Flash. */
 const NotificationPetImage = ({ pet }: { pet: NonNullable<NotificationOptions['pet']> }) => {
     const texture = usePetImageTexture({ ...pet, direction: 135, scale: RoomGeometryScaleType.ZoomedOut });
 
@@ -81,10 +77,8 @@ const NotificationPetImage = ({ pet }: { pet: NonNullable<NotificationOptions['p
 };
 
 /**
- * `setNotificationIcon`: a bitmap smaller than the icon both ways is copied into the middle of a
- * 50x50 one as it is; any other is padded to a square of its longer side, which the `notification_icon`
- * window (stretched both ways, as its layout leaves it) then scales to 50x50 - so it shrinks to fit
- * whole, never out of shape.
+ * A bitmap smaller than the icon both ways sits in its middle as it is. Any other is padded to a
+ * square of its longer side and scaled down, so it fits whole and keeps its shape.
  */
 const NotificationIconImage = ({ src }: { src: string }) => {
     const texture = useTextureFromUrl(src);
@@ -122,8 +116,8 @@ const imageSource = (image: string | undefined) => {
 };
 
 /**
- * `setNotificationText` with a view `height`: the text made `textHeight` plus what was under it in
- * the layout (`_resizeMargin`), and the bubble grown to hold it, never under its own height.
+ * Grows the text field to `textHeight` plus what the layout had under it, and the bubble to hold it,
+ * never under its own height.
  */
 const growWithText = (text: string) => ({ find, root }: TemplateWindows) => {
     const field = find('#notification_text');
@@ -135,7 +129,7 @@ const growWithText = (text: string) => ({ find, root }: TemplateWindows) => {
     const wrap = field.element.vars.word_wrap ? field.width : undefined;
     const textHeight = measureTemplateText(field.element, text, wrap)?.textHeight ?? 0;
 
-    // `height = textHeight + _resizeMargin`: the window's `int` height truncates the exact `textHeight`.
+    // As in Flash, the window's `int` height truncates the exact `textHeight`.
     field.setHeight(textHeight + resizeMargin);
     bubble.setHeight(Math.max(bubble.height, field.y + field.height));
 };
@@ -161,23 +155,8 @@ const arrangeFriendOnline = ({ find, root }: TemplateWindows) => {
 };
 
 /**
- * One notification bubble - `HabboNotificationItemView`'s window, built from the layout its style
- * names. Where it is and how faded comes from `NotificationsView`, which runs the stack; this draws
- * and forwards the pointer.
- *
- * `setNotificationText` puts the text in the `notification_text`-tagged window, and
- * `setNotificationIcon` the icon in the `notification_icon` one - centred in its 50x50, which
- * `setNotificationIcon` gets by padding the bitmap to a square. The rest is each style's own:
- *
- * - `showWiredNotification`: with a `toggleCallback`, the layout's hidden `button` shows, reading
- *   `${notification.stop}` until it is pressed and `${notification.resume}` after - only while the
- *   bubble is fully up.
- * - `showTreasureHuntNotification`: the key picture (`treasure_hunt_image`) stands in for a missing
- *   icon.
- * - `showNftOpeningNotification`: the collectible in `icon_widget` (`ProductIconWidget.productInfo`)
- *   and `rarity_text` reading `collectibles.item.rarity` and the rarity, tinted the rarity's colour.
- * - The friend-online bubble shows the friend's head in its circle, and its
- *   `slide_notification_away` arrow swipes it away instead of clicking it.
+ * One notification bubble (`HabboNotificationItemView`), built from the layout its style names.
+ * `NotificationsView` runs the stack and says where the bubble is and how faded.
  *
  * Every bubble is a direct child of the client's window layer, so that `zIndex` stacks it against
  * the frames the way Flash's single window layer did.

@@ -17,20 +17,14 @@ import { interpolationPoints } from '#base/wired';
 import { useWindowPointerDrag } from '../useWindowPointerDrag';
 
 /**
- * The floor plan editor's drawing gesture - `HeightMapEditor.editorWindowProcedure`, with the two
- * helpers it leans on: `interpolateBetweenLastPointAndDrawPoint` and the shift-drag rectangle.
+ * The floor plan editor's drawing gesture, with its line fill and shift-drag rectangle.
  *
- * A press takes a working copy of the map and every move writes into that copy, so the whole drag
- * is one continuous edit however often React re-renders underneath it. Each change is handed to
- * `onCommit`, which is what redraws the map and the preview.
+ * A press takes a working copy of the map and every move writes into it, so the whole drag is one
+ * continuous edit however often React re-renders. Moves are window-level pointer events rather than
+ * Pixi ones, so that a drag that runs off the edge of the map keeps drawing.
  *
- * The moves arrive as window-level pointer events rather than Pixi ones, the way `useFrameDrag`
- * takes them: a drag that runs off the edge of the map has to keep drawing, which is what Flash's
- * `mouse_capturer` region covering the whole scrolling view was for.
- *
- * `HeightMapEditor.colorPickMode` is left out. Only `BCFloorPlanEditor.onKeyboardEvent` turns it
- * on and nothing in the client calls that method, so the mode is unreachable in Flash too - and
- * shift therefore belongs to the rectangle select below rather than to picking a height.
+ * Flash's colour pick mode is left out: nothing calls the method that turns it on, so it is
+ * unreachable there too, and shift belongs to the rectangle select.
  */
 export interface RoomFloorPlanDrawingOptions {
     /** The map as the store has it; a press clones this once and works on the copy. */
@@ -41,11 +35,14 @@ export interface RoomFloorPlanDrawingOptions {
     zoom: number;
     /** The rows after each change, and the entry tile when `set_enter_tile` moved it. */
     onCommit: (rows: string[], entryPoint: FloorPlanTile | null) => void;
-    /** A growth the size limits refused. Flash alerted once per received map and stopped the drag; the drag stops here and the caller owns the alert. */
+    /**
+     * A growth the size limits refused. The drag stops here and the caller owns the alert; Flash
+     * alerts once per received map.
+     */
     onSizeLimitReached: () => void;
 }
 
-/** `HeightMapEditor._lastDrawAddress` / `_selectionStartPoint` start off the map entirely. */
+/** Off the map entirely. */
 const NO_TILE: FloorPlanTile = { x: -1000, y: -1000 };
 
 export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) => {
@@ -74,7 +71,7 @@ export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) =>
         if (!node) return;
 
         const draft = cloneFloorPlanModel(optionsRef.current.model);
-        /** `FloorPlanCache._floorPlanCacheBuffer` - the rows the rectangle select redraws from, only ever set for a shift-drag. */
+        /** The rows the rectangle select redraws from, only ever set for a shift-drag. */
         const buffer = event.shiftKey ? [ ...draft.rows ] : null;
 
         let selectionStart = NO_TILE;
@@ -85,8 +82,7 @@ export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) =>
 
         /*
          * The map grows while it is drawn on, which moves its own top-left corner, so the picture's
-         * position is read per event rather than captured with the press - `HeightMapEditor` went
-         * through the live bitmap window for the same reason.
+         * position is read per event rather than captured with the press.
          */
         const tileAt = (clientX: number, clientY: number): FloorPlanTile => {
             const rect = getGlobalRect(node);
@@ -108,7 +104,7 @@ export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) =>
 
             if (!draft.sizeLimitReached) return;
 
-            // `FloorPlanCache` alerted and set `heightMapEditor.drawing = false`, which ends the drag.
+            // As in Flash, a refused growth ends the drag.
             draft.sizeLimitReached = false;
 
             optionsRef.current.onSizeLimitReached();
@@ -116,10 +112,9 @@ export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) =>
         };
 
         /**
-         * The shift-drag rectangle. Flash grows the map to the rectangle's far corner, and where
-         * that does not fit pulls the corner back a tile at a time until it does; then it redraws
-         * the whole rectangle from the buffered rows, so an earlier and larger one leaves nothing
-         * behind.
+         * Grows the map to the rectangle's far corner, pulling the corner back a tile at a time
+         * where that does not fit, then redraws the whole rectangle from the buffered rows, so an
+         * earlier and larger one leaves nothing behind.
          */
         const drawRectangle = (tile: FloorPlanTile) => {
             if (!buffer) return;
@@ -167,9 +162,8 @@ export const useRoomFloorPlanDrawing = (options: RoomFloorPlanDrawingOptions) =>
                 if (moved) draw(tile.x, tile.y);
 
                 /*
-                 * `interpolateBetweenLastPointAndDrawPoint`: a fast drag skips tiles, so the line
-                 * between the last address and this one is filled in - both ends excluded, since
-                 * the moves that own them draw them.
+                 * A fast drag skips tiles, so the line from the last one to this one is filled in.
+                 * Both ends are excluded, since the moves that own them draw them.
                  */
                 for (const point of interpolationPoints(lastDraw.x, lastDraw.y, tile.x, tile.y)) {
                     if ((point.x === lastDraw.x) && (point.y === lastDraw.y)) continue;

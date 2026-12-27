@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ITradeRequirementRulesDefinition } from '../../Data/ITradeRequirementRulesDefinition';
 import { WiredContractType } from './WiredContractType';
 
 /**
- * What a wired contract holds - the fields of the Flash contents parser (`_-42y._-02m`), and
- * exactly what `AbstractContract.addContentsToComposer` sends back, so `WiredContractContentsMessage`
- * and `WiredUpdateContractComposer` share it. A trade contract has the definition alone.
+ * What a wired contract holds, and exactly what is sent back to save it, so
+ * `WiredContractContentsMessage` and `WiredUpdateContractComposer` share it. A trade contract has
+ * the definition alone.
  */
 export interface IWiredContractContents {
     contractId: number;

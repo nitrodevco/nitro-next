@@ -1,20 +1,6 @@
 /**
- * The VIP offers, the `vipBuyWidget` of `layout_vip_buy.xml` - Flash's `VipBuyCatalogWidget`,
- * which attaches no view: it works on the layout's own children. `vipGiftWidget` is the same class
- * with `isGift` (`CatalogVipGiftWidgetView`); no shipped layout has that container.
- *
- * `init` asks for the offers with source 1 (2 for the gift widget). `initClubType`: a VIP member
- * buying for themselves gets `catalog.vip.extend.title` / `.info` in `vip_title` / `vip_info`,
- * whose `days` is the purse's periods times 31 plus its days; `fixFormatting` then centres both
- * (the info with 3px leading). `showOffer` lists the VIP offers with months (only the promoted
- * ones while `catalog.vip.<buy|gift>.promo` names any) in `item_list_vip` as `VipBuyItem`s.
- *
- * `initLinks`: `hccenter_link` is `catalog.vip.buy.hccenter` with its links underlined
- * (`setLinkStyle`), and a click on a link sends its `event:` link to the client's link bus
- * (`openClientLink`). The class also wires a `vip_link` to the benefits window, which this layout
- * does not have.
- *
- * `ctlg_teaserimg_1` is the page's first image, which `LocalizationCatalogWidget` sets.
+ * The VIP offers (`VipBuyCatalogWidget`). `CatalogVipGiftWidgetView` is the same widget with
+ * `isGift`; no shipped layout has its container.
  */
 import { useEffect } from 'react';
 
@@ -31,10 +17,10 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CATALOG_LIBRARY } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `setLinkStyle`: a style sheet underlining `a:link` - every link's text, and nothing else. */
+/** Underlines every link's text, and nothing else. */
 const underlineLinks = (html: string): string => html.replace(/(<a\b[^>]*>)([\s\S]*?)(<\/a>)/gi, '$1<u>$2</u>$3');
 
-/** The first `<a href>` of a text, as `TextEvent.text` gives it (an `event:` link without the prefix). */
+/** The first `<a href>` of a text; an `event:` link comes without the prefix. */
 const firstLink = (html: string): string | undefined => {
     const href = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(html);
     const link = href ? (href[1] ?? href[2]) : undefined;

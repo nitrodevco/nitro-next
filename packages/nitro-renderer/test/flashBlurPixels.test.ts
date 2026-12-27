@@ -1,7 +1,7 @@
 /**
- * `flashBlurPixels`: Flash's `BlurFilter` on the CPU - box passes of round(blur) pixels, from
- * floor(size / 2) before each pixel to the rest after, past the edge transparent, `quality` times,
- * each pass kept to 8 bits. The figures are worked out by hand from that kernel.
+ * `flashBlurPixels`, Flash's `BlurFilter` on the CPU. Box passes of round(blur) pixels, from
+ * floor(size / 2) before each pixel to the rest after, transparent past the edge, `quality` times,
+ * each pass kept to 8 bits. The expected figures are worked out by hand from that kernel.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -60,9 +60,9 @@ void test('BlurFilter(6, 6, 2), the habbicon shadow: x then y each pass, the pea
 
     flashBlurPixels(data, 13, 13, 6, 6, 2);
 
-    // pass 1: along x 43 on x 3-8, along y round(43 / 6) = 7 on the 6x6 block x/y 3-8. Pass 2
-    // along x: each of its rows becomes Q = round(7 * n / 6), n the block pixels in x-3..x+2; along
-    // y each column x is round(Q[x] * n / 6) - Q itself on row 6 (n = 6), half of it on row 3.
+    // Pass 1: 43 on x 3-8 along x, then round(43 / 6) = 7 on the 6x6 block x/y 3-8 along y. Pass 2
+    // along x: each of its rows becomes Q = round(7 * n / 6), n being the block pixels in x-3..x+2.
+    // Along y each column x is round(Q[x] * n / 6): Q itself on row 6 (n = 6), half of it on row 3.
     const Q = [ 0, 1, 2, 4, 5, 6, 7, 6, 5, 4, 2, 1, 0 ];
 
     assert.deepEqual(alphaRow(data, 13, 6), Q);

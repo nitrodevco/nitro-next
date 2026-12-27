@@ -1,13 +1,13 @@
 /**
- * The wired clipboard - `UserDefinedRoomEventsCtrl.§_-525§`, a `ClipboardWiredEntry` per box
- * type. One entry per `<holder>-<code>` key, so a copy only pastes into a box of the type it was
- * taken from. It is kept for the whole session: Flash never clears it, not even between rooms.
+ * The wired clipboard: one entry per `<holder>-<code>` key, so a copy only pastes into a box of the
+ * type it was taken from. It is kept for the whole session: Flash never clears it, not even between
+ * rooms.
  */
 import { StateCreator } from 'zustand';
 
 import type { WiredHolderKey } from '#base/wired';
 
-/** `ClipboardWiredEntry` - everything a save would send, minus the box id. */
+/** Everything a save would send, minus the box id. */
 export interface WiredClipboardEntry {
     intParams: number[];
     stringParam: string;
@@ -25,7 +25,6 @@ export interface WiredClipboardEntry {
     isInvert: boolean;
 }
 
-/** The clipboard key of a box type: `holder.getKey() + "-" + element.code`. */
 export const wiredClipboardKey = (holder: WiredHolderKey, code: number) => `${holder}-${code}`;
 
 type State = {

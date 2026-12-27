@@ -10,11 +10,9 @@ export interface TooltipHandlers {
 }
 
 /**
- * The hover handlers that show a component's `tooltip` (its `tool_tip_caption`): pointer-over
- * begins the client's tooltip agent at the pointer, pointer-out ends it, and a caption that
- * changes while hovered updates the shown text. Empty for a component with no tooltip, so it
- * stays non-interactive. The pointer's `global` position is the stage's coordinates.
- * `delay` is the component's `tool_tip_delay` (`tooltipDelay`), `TOOLTIP_DELAY_MS` when absent.
+ * The hover handlers that show a component's `tooltip`. Empty without one, so the component stays
+ * non-interactive. The pointer's `global` position is in stage coordinates. `delay` defaults to
+ * `TOOLTIP_DELAY_MS`.
  */
 export const useTooltipHandlers = (text: string | undefined, delay?: number): TooltipHandlers => {
     const owner = useId();

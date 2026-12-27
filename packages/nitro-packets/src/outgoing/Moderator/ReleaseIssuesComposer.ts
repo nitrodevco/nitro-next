@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `ReleaseIssuesMessageComposer(issueIds)`.
 export type ReleaseIssuesComposerType = {
     issueIds: number[];
 };

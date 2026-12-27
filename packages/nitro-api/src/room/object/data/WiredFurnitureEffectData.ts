@@ -1,7 +1,6 @@
 /**
- * What a WIRED Set Visibility box last told an object (furni, user, pet or bot) -
- * `com.sulake.habbo.room.object.data.WiredFurnitureTransparencyData` (WIN63-202610201032).
- * Kept on the object's model (`furniture_wired_transparency_data`) so a re-created object gets it back.
+ * What a WIRED Set Visibility box last told an object (furni, user, pet or bot). Kept on the
+ * object's model (`furniture_wired_transparency_data`) so a re-created object gets it back.
  */
 export class WiredFurnitureTransparencyData {
     constructor(
@@ -14,8 +13,8 @@ export class WiredFurnitureTransparencyData {
 }
 
 /**
- * What a WIRED Set Highlight box last told an object - `com.sulake.habbo.room.object.data.WiredFurnitureHighlightData`
- * (WIN63-202610201032). Kept on the object's model (`furniture_wired_highlight_data`) so a re-created object gets it back.
+ * What a WIRED Set Highlight box last told an object. Kept on the object's model
+ * (`furniture_wired_highlight_data`) so a re-created object gets it back.
  */
 export class WiredFurnitureHighlightData {
     /** `wiredfurni.params.set_furni_highlight.type.0` to `.5`: Outline, Soft glow, Darken, Color tint, Brighten, Neon aura. */
@@ -40,9 +39,8 @@ export class WiredFurnitureHighlightData {
 }
 
 /**
- * One entry of `WiredFurniVisualizationState` / `WiredUserVisualizationState` (Flash `FurniTransparencyData`,
- * `FurniHighlightData`, `UserTransparencyData`, `UserHighlightData`): `id` is the furni id (negative for a wall
- * item) or the user's room index.
+ * One entry of `WiredFurniVisualizationState` / `WiredUserVisualizationState`: `id` is the furni id
+ * (negative for a wall item) or the user's room index.
  */
 export interface IWiredVisualizationStateEntry<T> {
     id: number;

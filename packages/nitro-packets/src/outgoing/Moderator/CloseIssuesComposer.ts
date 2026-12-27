@@ -1,7 +1,7 @@
-// Body filled by hand from the AS3 (`CloseIssuesMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `CloseIssuesMessageComposer(issueIds, closeReason)`: the reason goes first.
+// The reason goes first.
 export type CloseIssuesComposerType = {
     issueIds: number[];
     closeReason: number;

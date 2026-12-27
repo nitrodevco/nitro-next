@@ -28,8 +28,8 @@ const rectOf = (window: LayoutWindow) => ({ x: window.x, y: window.y, width: win
 
 const CATALOG = 'habbo-catalog-com/catalog_ubuntu_with_tabs';
 
-// The catalogue header as a theme's module laid it out (api.templates.arrange): the picture's size,
-// the page under the header - under its text but on the info layouts, flush on a page with no picture.
+// The catalogue header as a theme's module laid it out: the picture's size, and the page under the
+// header (under its text but on the info layouts, flush with no picture).
 const NO_HEADER_TEXT = [ 'pets', 'pets2', 'pets3', 'trophies' ];
 const moduleArrange = ({ find }: TemplateWindows, ctx: TemplateContext) => {
     const image = find('catalog.header.image')!;
@@ -143,8 +143,8 @@ void test('arrange ops count as applied when the patched template has every elem
     assert.deepEqual(report.conflicts, [ { template: CATALOG, element: 'layoutContainer', property: 'arrange.y', owners: [ 'a', 'b' ] } ]);
 });
 
-// Past a cap a formula is refused unread, as Turbo's patch check refuses it (TemplateArrangeFormula.cs),
-// where a formula nested thousands deep would overflow the server's recursive reader.
+// Past a cap a formula is refused unread, as Turbo's patch check does (`TemplateArrangeFormula.cs`);
+// thousands deep it would overflow the server's recursive reader.
 const capProblem = (formula: string) => templateArrangeProblems({ element: 'box', arrange: { y: formula } });
 
 void test('an arrange formula longer than 500 characters is refused', () => {

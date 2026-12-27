@@ -1,17 +1,15 @@
 /**
- * `addons/§_-L1H§` - the base of the two variable filter addons (`§_-C2d§`,
- * `FurniVariableFilter`, and `§_-e1n§`, `UserVariableFilter`), which differ in their code and in
- * the target of the variable they sort by: the stack's selectors keep at most N of what they
- * select, sorted by a furni or user variable - by its value, its creation time or its last update
- * time, each ascending or descending - N a typed number (1 to 1000) or the value of a variable
- * (`ValueOrVariableSection`, merged input source 0).
+ * The base of the two variable filter add-ons, which differ in their code and in the target of the
+ * variable they sort by. The stack's selectors keep at most N of what they select, sorted by a furni
+ * or user variable (by its value, its creation time or its last update time, each ascending or
+ * descending), N a typed number (1 to 1000) or the value of a variable (merged input source 0).
  *
- * Int params: `[ value, sort, option, reference target ]` - option 0 is the typed value, 1 the
+ * Int params: `[ value, sort, option, reference target ]`, option 0 being the typed value and 1 the
  * reference variable. Variable ids: `[ the sorting variable, the reference variable ]`.
  *
  * The sort drop-down offers only what the chosen variable can be sorted by (all six without a
- * variable) and is rebuilt whenever the variable changes, keeping its selection where it can
- * (`initSortingDropdown`); see `addonShared` for what an empty selection sends.
+ * variable) and is rebuilt whenever the variable changes, keeping its selection where it can. See
+ * `addonShared` for what an empty selection sends.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -22,15 +20,17 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { VARIABLE_REFERENCE_CUSTOM_SOURCES, WIRED_VARIABLE_ID_NONE } from '../action/ActionVariableReference';
 import { readWiredDropdownSelectedId, reinitWiredDropdownSelection } from './addonShared';
 
-/** `createValueOrVariableSection(0, mergedSourceOptions(0), l("setfilter"), 1, 1000)`'s range. */
 export const VARIABLE_FILTER_MIN = 1;
 export const VARIABLE_FILTER_MAX = 1000;
 
-/** `§_-L1H§.variableSelectionFilter` - a variable that can be sorted by something. */
+/** A variable that can be sorted by something. */
 export const variableFilterVariableFilter = (variable: IWiredVariable): boolean =>
     variable.hasValue || variable.canReadCreationTime || variable.canReadLastUpdateTime;
 
-/** `initSortingDropdown` - the sort ids (`variables.sort_by.<id>`) a variable offers: value 0/1, creation time 2/3, last update 4/5. */
+/**
+ * The sort ids (`variables.sort_by.<id>`) a variable offers: value 0/1, creation time 2/3, last
+ * update 4/5.
+ */
 export const variableFilterSortOptions = (variable: IWiredVariable | null): number[] => {
     const ids: number[] = [];
 
@@ -42,23 +42,22 @@ export const variableFilterSortOptions = (variable: IWiredVariable | null): numb
 };
 
 export interface VariableFilterAddonForm {
-    /** `§_-H1E§` - the sorting variable; its target is the subclass's `variableType`. */
+    /** The sorting variable; its target is the subclass's `variableType`. */
     picker: WiredVariablePickerState;
-    /** The sort drop-down's selection (`WIRED_DROPDOWN_NO_SELECTION` for none). */
+    /** `WIRED_DROPDOWN_NO_SELECTION` for none. */
     sort: number;
-    /** The sort drop-down's options, `variableFilterSortOptions` of the chosen variable. */
     sortOptions: number[];
     reference: WiredValueOrVariableState;
 }
 
-/** The picker's selection callback (`initSortingDropdown(variable)`): the drop-down is rebuilt for the new variable. */
+/** The drop-down is rebuilt for the new variable. */
 export const selectVariableFilterVariable = (form: VariableFilterAddonForm, picker: WiredVariablePickerState, variable: IWiredVariable | null): VariableFilterAddonForm => {
     const sortOptions = variableFilterSortOptions(variable);
 
     return { ...form, picker, sortOptions, sort: reinitWiredDropdownSelection(sortOptions, readWiredDropdownSelectedId(form.sort)) };
 };
 
-/** `§_-L1H§` for a subclass's `code` and `variableType` (`§_-32X§.FURNI` 0 / `USER` 1). */
+/** For a subclass's `code` and `variableType` (furni 0, user 1). */
 export const createVariableFilterAddon = (code: number, variableType: number): WiredElementDefinition<VariableFilterAddonForm> => ({
     holder: 'addon',
     code,

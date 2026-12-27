@@ -9,9 +9,8 @@ export type VariableLeaderboardReplaceSubscriptionComposerType = {
 };
 
 /**
- * Flash `VariableLeaderboardReplaceSubscriptionMessageComposer`: int overlay, int revision, string
- * variable, int n, n x int chunk. `VariableLeaderboardController` sends (0, 0, "0", []) when the room
- * is entered and the chunks a leaderboard's page needs after that.
+ * Int overlay, int revision, string variable, int n, n x int chunk. (0, 0, "0", []) is sent when the
+ * room is entered, and the chunks a leaderboard's page needs after that.
  */
 export class VariableLeaderboardReplaceSubscriptionComposer implements IOutgoingPacket<VariableLeaderboardReplaceSubscriptionComposerType> {
     public constructor(private params: VariableLeaderboardReplaceSubscriptionComposerType) { }

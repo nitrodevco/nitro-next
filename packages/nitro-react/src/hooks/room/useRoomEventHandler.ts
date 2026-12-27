@@ -14,17 +14,16 @@ import { useRoomObjectPlace } from './useRoomObjectPlace';
 import { useRoomObjectSelect } from './useRoomObjectSelect';
 
 /**
- * The room's mouse events, dispatched by object category and the operation in progress -
- * Flash's `RoomObjectEventHandler.handleRoomObjectMouseEvent`: clicks that walk, select, use or
- * place, moves that drag the object being placed or moved, and the double clicks that use
- * furniture.
+ * The room's mouse events, by object category and the operation in progress: clicks that walk,
+ * select, use or place, moves that drag the object being placed or moved, and the double clicks that
+ * use furniture.
  */
 export const useRoomEventHandler = () => {
     const room = useRoom();
     const placedObject = useRoomPlacedObject();
     const isSpectator = useRoomIsSpectating();
     const isDecorating = useRoomStore(x => x.isDecorating);
-    // `getActiveRoomIsPlayingGame`, which the room's wired click settings can switch on as well.
+    // The room's wired click settings can switch this on as well.
     const isPlayingGame = useRoomIsPlayingGame();
     const { getMouseEventId, setMouseEventId, setMoveMouseEventCache } = useRoomMouseActions();
     const { setPlacedObject } = useRoomSelectedObjectActions();
@@ -39,8 +38,8 @@ export const useRoomEventHandler = () => {
     const handleRoomObjectMouseEvent = (event: RoomObjectMouseEvent) => {
         if (!room) return;
 
-        // `getSelectedObjectData` for each event: a move ended by this frame's click must not be dragged on by
-        // the pointer's next move before the next render (the furni was left hidden, at alpha 0, until re-entry).
+        // Read for each event: a move ended by this frame's click must not be dragged on by the
+        // pointer's next move before the next render, which left the furni hidden until re-entry.
         const { selectedObject } = roomStore.getState();
 
         if (event instanceof RoomObjectTileMouseEvent) room.areaSelection.handleTileMouseEvent(event);
@@ -108,7 +107,7 @@ export const useRoomEventHandler = () => {
                             if (!didWalk && event instanceof RoomObjectTileMouseEvent) {
                                 if (isDecorating || isSpectator) return;
 
-                                // `handleClickOnTile`: the first walk of the client session, blocked or not.
+                                // Only the first walk of the client session, blocked or not.
                                 trackEventLogOncePerSession(send, 'Tutorial', 'interaction', 'avatar.move');
 
                                 if (!room.isMoveBlocked) send(new MoveAvatarComposer({ targetX: event.tileXAsInt, targetY: event.tileYAsInt }));
@@ -185,7 +184,7 @@ export const useRoomEventHandler = () => {
                 const operation = selectedObject?.operation ?? RoomObjectOperationType.OBJECT_UNDEFINED;
                 const category = room.getRoomObjectCategoryForType(event.objectType);
 
-                // `handleRoomObjectMouseMove`: kept for `recalibrateMovements` (`useRotateActiveObjectPreview`).
+                // Kept for `recalibrateMovements`.
                 setMoveMouseEventCache(event);
                 updateCursorForEvent(event);
 
@@ -232,14 +231,13 @@ export const useRoomEventHandler = () => {
 
         const { selectedObject } = roomStore.getState();
 
-        // The placement ghost is added to the room too, and under the very id the placement was
-        // started with (`handleObjectPlace`'s `addFurnitureFloorByTypeId`) - it is re-added every
-        // time the pointer crosses to a tile it does not fit on. Selecting on that would show the
-        // infostand for something nobody has placed yet, so a live placement is left alone: only
-        // the object the server puts in the room afterwards is selected.
+        // The placement ghost is added to the room under the very id the placement was started with,
+        // and re-added every time the pointer crosses to a tile it does not fit on. Selecting it
+        // would show the infostand for something nobody has placed yet, so a live placement is left
+        // alone: only the object the server puts in the room afterwards is selected.
         if (selectedObject?.operation === RoomObjectOperationType.OBJECT_PLACE) return;
 
-        // `RoomEngine.addObjectFurniture` / `addObjectWallItem`: a floor item was placed under its negative inventory id, a wall item is compared as is.
+        // A floor item was placed under its negative inventory id; a wall item is compared as is.
         const category = Number(event.category);
         const floor = Number(RoomObjectCategoryEnum.Floor);
         const wall = Number(RoomObjectCategoryEnum.Wall);
@@ -249,9 +247,7 @@ export const useRoomEventHandler = () => {
 
         if (!placed) return;
 
-        // One shot: the placement is over, and a later ghost that happens to reuse the id must not
-        // match it again (nothing else cleared this, so every placement after the first selected
-        // its own ghost the moment it appeared).
+        // One shot: a later ghost that reuses the id must not match it again.
         setPlacedObject(undefined);
 
         selectObject(event.objectId, event.category);

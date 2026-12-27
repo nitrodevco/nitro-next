@@ -1,9 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `GetCollectibleWalletAddressesMessageComposer`: the user's wallets.
- */
+/** The user's wallets. */
 export type GetCollectibleWalletAddressesComposerType = object;
 
 export class GetCollectibleWalletAddressesComposer implements IOutgoingPacket<GetCollectibleWalletAddressesComposerType> {

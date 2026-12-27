@@ -6,12 +6,12 @@ import { useRoom } from '#base/context/room';
 import { useViewportSize } from '#base/hooks';
 import { Box, Tooltip, useLayoutSize } from '#base/theme';
 
-/** `RoomDesktop.canvasMouseHandler`: the tool tip hangs this far under the pointer. */
+/** The tool tip hangs this far under the pointer. */
 const POINTER_OFFSET_Y = 15;
 
 /**
- * `bound_to_parent_rect` (window param 32), as `WindowController.setRectangle` applies it to a
- * move: no edge before the desktop's, then pulled back by whatever runs past its far edge.
+ * Flash's `bound_to_parent_rect`: no edge before the desktop's, then pulled back by whatever runs
+ * past its far edge.
  */
 const boundToDesktop = (position: number, size: number, desktopSize: number) => {
     const start = Math.max(0, position);
@@ -20,15 +20,12 @@ const boundToDesktop = (position: number, size: number, desktopSize: number) => 
 };
 
 /**
- * The `room_ad_tooltip` window `RoomDesktop.handleRoomAdTooltip` builds over a furni with an ad
- * on it: a tool tip (window type 8, style 0, `bound_to_parent_rect`) carrying the text, never a
- * mouse target - the room under it keeps its clicks.
+ * The tool tip over a furni with an ad on it (`room_ad_tooltip`). It is never a mouse target, so the
+ * room under it keeps its clicks.
  *
- * Flash `center()`s it on the desktop, but `canvasMouseHandler` moves it on every mouse move over
- * the room - the move that showed it among them, as the hover is raised while that move is
- * handled - to the pointer, centred under it and `POINTER_OFFSET_Y` below. Here it mounts after
- * that move, so it starts where the pointer last was (`EventSystem.pointer`) and follows the room
- * canvas's own moves from there; moves over a window above the room leave it where it is.
+ * It follows the pointer, centred, `POINTER_OFFSET_Y` below. It mounts after the move that raised
+ * it, so it starts where the pointer last was and follows the room canvas's moves from there; moves
+ * over a window above the room leave it where it is.
  */
 export interface RoomAdTooltipViewProps {
     text: string;

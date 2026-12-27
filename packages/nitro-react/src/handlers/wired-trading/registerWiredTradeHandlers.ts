@@ -1,10 +1,6 @@
 /**
- * A wired box trading with the user - the wired half of Flash `inventory/IncomingMessages`
- * (`onWiredTradeInitiate`, `onWiredTradeItemsUpdate`, `onWiredTradeCancelled`,
- * `onWiredTradeCompleted`) and what `WiredTradingModel` does with each.
- *
- * `onWiredTradeItemsUpdate` built the inventory's group items from both sides of the offer;
- * the list is kept as the server sent it and grouped where it is shown.
+ * A wired box trading with the user. The offer is kept as the server sent it and grouped where it is
+ * shown.
  *
  * This follows Flash; Turbo implements the wired trade packets against it.
  */
@@ -31,11 +27,11 @@ export const registerWiredTradeHandlers = ({ send, subscribe }: WebSocketConnect
                 return;
             }
 
-            // `close(false, false, false)`: an overridden trade goes without a cancel.
+            // An overridden trade goes without a cancel.
             if (data.overridePreviousTrade) closeWiredTrade(send, false);
 
             initiateTrade(requirement, data.showRequirementsImmediate, data.overridePreviousTrade, data.timeoutSeconds, performance.now());
-            // `toggleInventorySubPage("wired_trading")`: the inventory opens on its furni page, the trade docked under it.
+            // The inventory opens on its furni page, the trade docked under it.
             systemStore.getState().showWindow('inventory', { tab: 'furni' });
         }),
 
@@ -44,7 +40,6 @@ export const registerWiredTradeHandlers = ({ send, subscribe }: WebSocketConnect
         on(WiredTradeCancelledMessage, (data) => {
             closeWiredTrade(send, false);
 
-            // `WiredTradingView.alertTradeCancelled`.
             if (data.transactionFailureTypeId === WIRED_TRADE_CANCEL_SILENT) return;
 
             const { getLocalizationValue, showAlert } = systemStore.getState();

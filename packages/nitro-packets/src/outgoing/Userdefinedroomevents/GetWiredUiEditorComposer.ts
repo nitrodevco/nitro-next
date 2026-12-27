@@ -1,9 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 140's `UnknownClass_fc5330`: asks for a wired UI furni's contents to edit, after `WiredUiEditorOpenMessage`.
- * The header is the port's own (7771).
+ * Asks for a wired UI furni's contents to edit, after `WiredUiEditorOpenMessage`. The header is the
+ * port's own (7771).
  */
 export type GetWiredUiEditorComposerType = {
     furniId: number;

@@ -1,9 +1,9 @@
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * One call-for-help issue (`IssueInfoMessageParser.parse`, 1318 AS3 :26-48): eight ints, then
- * name, int, name, int, name, message, chat record id and the matched patterns. The read order is
- * the AS3's; the field names are inferred, its own being obfuscated.
+ * One call-for-help issue: eight ints, then name, int, name, int, name, message, chat record id and
+ * the matched patterns. The read order is the AS3's; the field names are inferred, its own being
+ * obfuscated.
  */
 export interface IIssueMessageData {
     issueId: number;

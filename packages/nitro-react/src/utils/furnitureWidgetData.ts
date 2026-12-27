@@ -1,7 +1,6 @@
 /**
- * The pieces of furniture data the Flash widgets parsed out of a room object's model by hand.
- * The formats are the server's, not ours, so they are kept here as plain functions - away from
- * the components that render them, and testable on their own.
+ * Plain, testable parsers for the furniture data the widgets read from a room object's model. The
+ * formats are the server's.
  */
 import { GetObjectDataForFlags, IRoomObject, MapDataType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { PresentOpenedMessageType } from '@nitrodevco/nitro-packets';
@@ -13,9 +12,8 @@ export interface StickieData {
 }
 
 /**
- * A post-it's `furniture_itemdata`: the colour, then a space, then the note. A note that has
- * never been written is just the colour, and anything shorter than six characters is not a
- * post-it worth opening - the same floor `FurnitureStickieWidgetHandler` applied.
+ * A post-it's `furniture_itemdata`: the colour, a space, then the note. A never written note is just
+ * the colour, and anything under six characters is not a post-it worth opening.
  */
 export const parseStickieData = (itemData: string | undefined): StickieData | undefined => {
     if (!itemData || itemData.length < 6) return undefined;
@@ -34,9 +32,8 @@ export interface TrophyData {
 }
 
 /**
- * A trophy's `furniture_data`: who won it, when, and the engraving, tab separated. The
- * engraving is whatever is left after the second tab, so its own tabs (there should be none,
- * but the field is free text) stay part of the message rather than truncating it.
+ * Who won it, when and the engraving, tab separated. The engraving is everything after the second
+ * tab, so its own tabs are not truncated.
  */
 export const parseTrophyData = (furnitureData: string | undefined): TrophyData => {
     const [ ownerName = '', date = '', ...rest ] = (furnitureData ?? '').split('\t');
@@ -45,9 +42,8 @@ export const parseTrophyData = (furnitureData: string | undefined): TrophyData =
 };
 
 /**
- * Where a link furni points. Newer furni carry it in their `furniture_data` map under
- * `internalLink`; older ones only have the link the asset itself declared, which the logic
- * copies onto the model. Both Flash link handlers looked in exactly that order.
+ * Newer furni carry it in their `furniture_data` map under `internalLink`; older ones only have the
+ * link the asset declared, which the logic copies onto the model. In that order.
  */
 export const parseFurnitureLink = (
     mappedLink: string | undefined,
@@ -83,10 +79,9 @@ export interface PhotoData {
 }
 
 /**
- * A photo furni's `furniture_data`, or the extra data service's answer for one: JSON whose keys
- * come in two spellings, a one-letter one and a written-out one, and Flash read both
- * (`ExternalImageWidget.loadPhoto`). A photo that is only an id (`readPhotoExtraDataId`) has its
- * real data on the extra data service instead.
+ * A photo's JSON, from `furniture_data` or the extra data service, with keys in one-letter or
+ * written-out spellings, both read. A photo that is only an id (`readPhotoExtraDataId`) has its data
+ * on the extra data service.
  */
 export const parsePhotoData = (furnitureData: string | undefined): PhotoData | undefined => {
     if (!furnitureData || !furnitureData.length) return undefined;
@@ -124,8 +119,8 @@ export const parsePhotoData = (furnitureData: string | undefined): PhotoData | u
 };
 
 /**
- * `ExternalImageWidget.readFurniJson`: the photo's extra data id, when its data names one (a
- * camera poster is only `{"t":<ms>,"id":"<id>"}`); '' for data that is the photo itself, or no JSON.
+ * The photo's extra data id when its data names one (a camera poster is only
+ * `{"t":<ms>,"id":"<id>"}`); '' for data that is the photo itself, or no JSON.
  */
 export const readPhotoExtraDataId = (furnitureData: string | undefined): string => {
     if (!furnitureData || !furnitureData.length) return '';
@@ -140,8 +135,8 @@ export const readPhotoExtraDataId = (furnitureData: string | undefined): string 
 };
 
 /**
- * Where the photo actually lives. A stored name is hung off the configured base - selfies sit
- * under their own folder, posters do not - and anything already absolute is left alone.
+ * A stored name is hung off the base (selfies under their own folder, posters not); an absolute URL
+ * is left alone.
  */
 export const resolvePhotoUrl = (url: string, baseUrl: string, isPoster: boolean): string => {
     if (url.indexOf('http') === 0) return url;
@@ -153,23 +148,20 @@ export const resolvePhotoUrl = (url: string, baseUrl: string, isPoster: boolean)
 };
 
 /**
- * The pet package's naming dialog is raised by the server rather than by a furni asking for it,
- * so it has no `RoomObjectWidgetRequestEvent` of its own. It is still a widget on the same map,
- * and this is the key it lives under.
+ * The server raises the pet package's naming dialog, so it has no `RoomObjectWidgetRequestEvent`;
+ * this is its widget key.
  */
 export const PET_PACKAGE_WIDGET = 'PET_PACKAGE';
 
 /**
- * `PresentFurniWidget`'s opened card (`packagecard_new_opened`) outlives the gift it came out of -
- * the box leaves the room the moment it is opened - so it is not a request of the gift's own. It
- * is opened, empty, by the open button (`sendOpen`: Flash's `§_-B28§` "opening" flag) and filled
- * by `PresentOpenedMessage` (`RWPDUE_CONTENTS*`), and this is the key it lives under.
+ * The opened gift card's widget key. The card outlives the gift, which leaves the room when opened,
+ * so it is opened empty by the open button and filled by `PresentOpenedMessage`.
  */
 export const PRESENT_OPENED_WIDGET = 'PRESENT_OPENED';
 
-/** What the opened card is handed: the sender of the gift that was opened, then what came out. */
+/** The sender of the opened gift, then what came out. */
 export interface PresentOpenedData {
-    /** `_senderName`, `§_-I2T§` and `§_-1V§`, kept from the card whose open button was pressed. */
+    /** Kept from the card whose open button was pressed. */
     senderName: string;
     senderFigure: string;
     trustedSender: boolean;
@@ -178,25 +170,20 @@ export interface PresentOpenedData {
 }
 
 /**
- * The recolor window (`FurnitureRecolorController`) is opened by the infostand's recolor button,
- * not by a furni asking for it, so it has no `RoomObjectWidgetRequestEvent` of its own; this is
- * the key it lives under.
+ * The recolor window's widget key. The infostand's button opens it, not a furni, so it has no
+ * `RoomObjectWidgetRequestEvent`.
  */
 export const FURNITURE_RECOLOR_WIDGET = 'FURNITURE_RECOLOR';
 
-/**
- * The WIRED label settings window (`FurnitureLabelSettingsView`), opened by the infostand's
- * `label_settings` button (`RWFLE_FURNITURE_LABEL_SETTINGS_OPEN`); the key it lives under.
- */
+/** The WIRED label settings window's widget key, opened by the infostand's `label_settings` button. */
 export const FURNITURE_LABEL_SETTINGS_WIDGET = 'FURNITURE_LABEL_SETTINGS';
 
-/** `FurnitureLabelSettingsView.COLORS`: the label colours, in the colour menu's order (Blue first, `FurnitureLabelData.DEFAULT_COLOR`). */
+/** In the colour menu's order, Blue (the default) first. */
 export const FURNITURE_LABEL_COLORS: readonly number[] = [ 4278912, 2651759, 4157508, 8416562, 8409402, 8404554, 6834048, 5592405 ];
 
 /**
- * What `FurnitureRecolorController` keeps between Apply and the server's answer: the colour it
- * sent (`_pendingColor`), and a count the room's `FurniRecolorUpdate` handler moves on when an
- * update confirms it, so the window reads the furni's colour and the room's colours again.
+ * Kept between Apply and the server's answer: the colour sent, and a count that `FurniRecolorUpdate`
+ * moves on when it confirms, so the window reads the colours again.
  */
 export interface FurnitureRecolorData {
     pendingColor?: number;

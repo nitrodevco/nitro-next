@@ -4,8 +4,8 @@ import { ObjectDataUpdateMessage } from '../../../messages';
 import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 
 /**
- * Port of Flash's obfuscated `§_-Y3§`, the friend furni (lovelock) logic the lovelock logics
- * extend: locked furni open the engraving dialog, unlocked ones ask both owners to confirm.
+ * The base of the lovelock logics: locked furni open the engraving dialog, unlocked ones ask both
+ * owners to confirm.
  */
 export class FurnitureFriendFurniLogic extends FurnitureMultiStateLogic {
     private static readonly STATE_UNINITIALIZED: number = -1;

@@ -1,29 +1,31 @@
 /**
- * Build 128's reserved names (`_unmatched/UnknownClass_0b1751`), the face of the paid name change
- * window that `manage_reserved` and `show_reserved` turn to: a row per reserved name - the name and
- * its `free_name` - in `reserved_names`, `reserved_count` as "n / limit", the help over the list
- * while it holds a name and `reserved_empty` in it while it holds none (`render`, `unk_94ab32`).
+ * The reserved names face of the paid name change window, turned to by `manage_reserved` and
+ * `show_reserved`: a row per reserved name (the name and its `free_name`), `reserved_count`, and the
+ * help or `reserved_empty` by whether there are names.
  */
 import type { IReservedName } from '@nitrodevco/nitro-packets';
 
 import { PaidNameChangeLocalizer } from '#base/commands';
 import { getLayoutListItems, LayoutWindow, TemplateBindings, TemplateItem, TemplateWindows } from '#base/theme';
 
-/** `obf_T1T.height`: the layout's `reservation_row`, which every row is cloned from. */
+/** The height of `reservation_row`, which every row is cloned from. */
 const ROW_HEIGHT = 38;
 
-/** `render`: the list shows at least one row and at most four before it scrolls. */
+/** The list shows at least one row and at most four before it scrolls. */
 const MIN_ROWS = 1;
 const MAX_ROWS = 4;
 
-/** `render`'s `names_background`: the row colour with no rows on it, else the layout's. */
+/** The background's colour with no rows on it, else the layout's. */
 const EMPTY_COLOR = 0xFFF5F5EE;
 const LIST_COLOR = 0xFFD2D2C8;
 
-/** `visibleRegion`'s list: a scrollable list's `_ITEMLIST`, narrowed while its scrollbar shows. */
+/** A scrollable list's `_ITEMLIST`, narrowed while its scrollbar shows. */
 const innerList = (list: LayoutWindow): LayoutWindow | undefined => (('list' in list) ? list.list as LayoutWindow | undefined : undefined);
 
-/** `render`'s rows: each reserved name's clone of `reservation_row`, its `free_name` releasing it by its id while nothing is under way (`unk_94ab32`). */
+/**
+ * A `reservation_row` per reserved name; its `free_name` releases it by its id while nothing is
+ * under way.
+ */
 export const paidNameChangeReservationItems = (reservedNames: readonly IReservedName[], releaseCaption: string, releaseEnabled: boolean, onRelease: (reservedNameId: number) => void): TemplateItem[] => reservedNames.map(reservedName => ({
     key: String(reservedName.id),
     from: 'reservation_row',
@@ -34,9 +36,8 @@ export const paidNameChangeReservationItems = (reservedNames: readonly IReserved
 }));
 
 /**
- * `render` and `unk_94ab32`'s captions and what shows: `reserved_count` as "n / limit" with a limit,
- * else empty; `reserved_help` while there are names, `reserved_empty` while there are none, and the
- * background's colour for each.
+ * `reserved_count` is "n / limit" with a limit, else empty. `reserved_help` shows while there are
+ * names, `reserved_empty` while there are none.
  */
 export const paidNameChangeReservationBindings = (count: number, limit: number, localize: PaidNameChangeLocalizer): TemplateBindings => ({
     reserved_names_label: { caption: localize('avatareditor.name.reserved_names', 'Reserved names') },
@@ -46,13 +47,7 @@ export const paidNameChangeReservationBindings = (count: number, limit: number, 
     reserved_empty: { visible: count === 0, caption: localize('profile.namechange.nopreviousnames', 'You have no reserved names.') },
 });
 
-/**
- * `render`'s layout and `unk_94ab32`'s count: the background 8 under the help (under where it would
- * be, with no names), the list in it 1 in, tall enough for one to four rows; `reserved_empty` centred
- * down the list; `back_reservations` 12 under the background and the face 5 under that; each row as
- * wide as the list's visible part; `reserved_count` against the face's right edge. The face's height,
- * which the window is 50 taller than.
- */
+/** Lays the face out for one to four rows and returns its height, which the window is 50 taller than. */
 export const arrangePaidNameChangeReservations = ({ find }: TemplateWindows, count: number): number | undefined => {
     const face = find('reservations');
     const list = find('reserved_names');

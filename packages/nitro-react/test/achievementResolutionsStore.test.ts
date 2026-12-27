@@ -1,6 +1,6 @@
 /**
- * The achievement resolution windows' state as AS3 `AchievementsResolutionController` and its views
- * keep it: what opens each window, what stays picked, and where a window opens again.
+ * The achievement resolution windows' state (`AchievementsResolutionController`): what opens each
+ * window, what stays picked, and where a window opens again.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -37,7 +37,7 @@ void test('a list opens the picker on its first achievement, and an empty one op
     assert.equal(store.getState().selectedAchievementId, 5);
 });
 
-// `_onMouseClick` hides the window for the confirmation; a Cancel only shows it again.
+// The window hides for the confirmation; a Cancel only shows it again.
 void test('a picker hidden for its confirmation is back where it was with the same achievement picked', () => {
     const store = createAchievementResolutionsStore();
 

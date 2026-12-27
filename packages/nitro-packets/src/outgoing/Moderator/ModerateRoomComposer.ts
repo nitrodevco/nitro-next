@@ -1,6 +1,6 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `ModerateRoomMessageComposer(flatId, lock, changeName, kick)`: each flag an int.
+// Each flag is sent as an int.
 export type ModerateRoomComposerType = {
     roomId: number;
     lockDoor: boolean;

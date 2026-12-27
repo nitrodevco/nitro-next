@@ -1,23 +1,20 @@
 /**
- * How the tools tests load the repository's TypeScript: transpiled with esbuild, then run in a fresh
- * context with stubs for what it imports. They used TypeScript's `transpileModule`, which TypeScript 7
- * does not have.
+ * How the tools tests load the repository's TypeScript: transpiled with esbuild (TypeScript 7 has no
+ * `transpileModule`), then run in a fresh context with stubs for what it imports.
  *
- * `transpile` turns a source into JavaScript - CommonJS by default, an ES module (`format: 'esm'`, for an
- * `import()` of a `data:` url), or a plain script (`format: 'script'`, for code with no imports or exports).
- * Its CommonJS writes its exports onto the `exports` object of the context it runs in, as TypeScript's
- * output did. Class fields keep ES2022's define semantics, as TypeScript gave them for that target.
- *
- * `loadModule` is the common case: the module run in a fresh context holding `globals`, its exports back.
- * Its imports are answered from `dependencies` - a map, where one it does not list fails the test, or a
- * function of the specifier for a test that answers them itself.
- *
- * `createLoader` loads a module and what it imports: each import `external` names is that stub, a relative
- * one the real source (`<name>.ts`, else `<name>/index.ts`) or the parsed data of a `.json`, anything else fails the test. Its modules are
- * cached by url for every load of the loader, and a module is cached before it runs, so a cycle completes.
- *
- * `classMembers` is the source of some members of a module's first class, in their order, for a test that
- * runs a few methods of a class it cannot construct (a canvas with no GPU).
+ * - `transpile`: CommonJS by default, an ES module (`format: 'esm'`, for an `import()` of a `data:`
+ *   url), or a plain script (`format: 'script'`, for code with no imports or exports). Its CommonJS
+ *   writes its exports onto the context's `exports` object. Class fields keep ES2022's define
+ *   semantics.
+ * - `loadModule`: one module run in a context holding `globals`, its exports back. Imports are
+ *   answered from `dependencies`: a map, where one it does not list fails the test, or a function of
+ *   the specifier.
+ * - `createLoader`: a module and what it imports. An import `external` names is that stub, a
+ *   relative one the real source (`<name>.ts`, else `<name>/index.ts`) or the parsed data of a
+ *   `.json`; anything else fails the test. Modules are cached by url across the loader's loads, and
+ *   before they run, so a cycle completes.
+ * - `classMembers`: the source of some members of a module's first class, in their order, for a test
+ *   of methods on a class it cannot construct (a canvas with no GPU).
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

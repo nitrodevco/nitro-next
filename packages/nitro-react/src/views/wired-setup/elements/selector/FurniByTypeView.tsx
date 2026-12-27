@@ -1,7 +1,3 @@
-/**
- * `selectors/FurniByType.buildInputs` - the `select_options` section with its one checkbox,
- * `state_match`.
- */
 import { FurniByTypeSelectorForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

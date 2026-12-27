@@ -1,7 +1,7 @@
 /**
- * The inventory in the preview host's design window, drawn by the game's own `InventoryView` with sample
- * badges and furni (`fillSampleInventory`) on the state's tab, so its grid items are drawn inside it and a
- * press names them (`DesignPreviewView`). Not a Flash feature.
+ * The inventory in the preview host's design window: the game's own `InventoryView` with sample
+ * badges and furni on the state's tab, so a press names its grid items (`DesignPreviewView`). Not a
+ * Flash feature.
  */
 import { useEffect } from 'react';
 

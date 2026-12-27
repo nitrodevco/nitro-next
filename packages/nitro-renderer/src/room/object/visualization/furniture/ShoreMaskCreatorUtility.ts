@@ -1,18 +1,16 @@
 /**
- * The shore of a water area (a pool tile), cut to fit its neighbours. Ports Flash
- * `ShoreMaskCreatorUtility`.
+ * The shore of a water area (a pool tile), cut to fit its neighbours (`ShoreMaskCreatorUtility`).
  *
- * A water furni's `shore` layer is one bitmap drawn along every edge of the tile. Each of the eight
- * edge segments (two per side of a 2x2 area, numbered clockwise from the top) is kept or dropped by
+ * The `shore` layer is one bitmap drawn along every edge of the tile. Each of the eight edge
+ * segments (two per side of a 2x2 area, numbered clockwise from the top) is kept or dropped by
  * whether water continues past it, and where a segment ends it is cut straight or round a corner
- * (`getBorderType`). Flash draws a mask for each segment and cut, once per size, flips it into the
- * other seven positions, and ORs the masks of the segments shown into one; the shore bitmap is then
- * copied through that mask into the furni's own instance mask asset.
+ * (`getBorderType`). The masks of the segments shown are ORed into one, and the shore is copied
+ * through it into the furni's own instance mask asset.
  *
- * The masks here are alpha maps (every pixel 0 or 255, as Flash's are) kept per asset collection,
- * rather than bitmaps added to it as `mask_<size>_<segment>_<type>`: nothing but this utility ever
- * reads them, and a GPU texture would have to be read back for every shore drawn. Rectangles are
- * clipped as Flash's `fillRect` clips them, including its fractional far-edge coverage.
+ * The masks are alpha maps (every pixel 0 or 255, as Flash's are) kept per asset collection, rather
+ * than bitmaps added to it: nothing but this utility reads them, and a GPU texture would have to be
+ * read back for every shore drawn. Rectangles are clipped as Flash's `fillRect` clips them,
+ * including its fractional far-edge coverage.
  */
 import { IGraphicAsset, IGraphicAssetCollection } from '@nitrodevco/nitro-api';
 import { CanvasSource, DOMAdapter, ICanvas, Rectangle, Sprite, Texture } from 'pixi.js';
@@ -29,7 +27,7 @@ export class ShoreMaskCreatorUtility {
     private static MASK_COLOR_TRANSPARENT: number = 0;
     private static MASK_COLOR_SOLID: number = 0xFFFFFFFF;
 
-    /** Collection -> `mask_<size>_<segment>_<type>` -> its alpha map; a size is done once it has an entry. */
+    /** By collection, then `mask_<size>_<segment>_<type>`; a size is done once it has an entry. */
     private static _masks: WeakMap<IGraphicAssetCollection, Map<string, AlphaMask>> = new WeakMap();
     private static _masksDone: WeakMap<IGraphicAssetCollection, Set<number>> = new WeakMap();
     /** The shore bitmap's pixels, by texture: read back once. */
@@ -49,7 +47,7 @@ export class ShoreMaskCreatorUtility {
         return start + (end * ShoreMaskCreatorUtility.CUT_TYPE_COUNT);
     }
 
-    /** Flash `getInstanceMask`: the instance's own mask asset, created empty at the shore's size and offset. */
+    /** The instance's own mask asset, created empty at the shore's size and offset. */
     public static getInstanceMask(instanceId: number, size: number, collection: IGraphicAssetCollection, shore: IGraphicAsset | undefined): IGraphicAsset | undefined {
         const name = ShoreMaskCreatorUtility.getInstanceMaskName(instanceId, size);
         let asset = collection.getAsset(name);
@@ -70,7 +68,7 @@ export class ShoreMaskCreatorUtility {
         collection.disposeAsset(ShoreMaskCreatorUtility.getInstanceMaskName(instanceId, size));
     }
 
-    /** Flash `createShoreMask2x2`: the masks of every segment shown, ORed into `target`. */
+    /** ORs the masks of every segment shown into `target`. */
     public static createShoreMask2x2(target: AlphaMask, size: number, borders: boolean[], borderTypes: number[], collection: IGraphicAssetCollection): AlphaMask {
         target.alpha.fill(0);
 
@@ -96,7 +94,7 @@ export class ShoreMaskCreatorUtility {
         return target;
     }
 
-    /** Flash `initializeShoreMasks`: every segment's mask for every cut, once per size. */
+    /** Every segment's mask for every cut, once per size. */
     public static initializeShoreMasks(size: number, collection: IGraphicAssetCollection | undefined, shore: IGraphicAsset | undefined): boolean {
         if (!collection) return false;
 
@@ -133,9 +131,9 @@ export class ShoreMaskCreatorUtility {
     }
 
     /**
-     * `instance.copyPixels(shore, shore.rect, (0, 0), mask, (0, 0), true)` onto the cleared instance
-     * mask: the shore with every pixel's alpha multiplied by the mask's. The instance texture's canvas
-     * is drawn into and its source updated, so the asset keeps the same texture.
+     * The shore with every pixel's alpha multiplied by the mask's, onto the cleared instance mask.
+     * The instance texture's canvas is drawn into and its source updated, so the asset keeps the
+     * same texture.
      */
     public static drawInstanceMask(instance: IGraphicAsset, shore: IGraphicAsset, mask: AlphaMask): boolean {
         const target = instance.texture;
@@ -147,9 +145,9 @@ export class ShoreMaskCreatorUtility {
         let pixels = ShoreMaskCreatorUtility._shorePixels.get(source);
 
         if (!pixels) {
-            // Flash copies the full BitmapData. Extracting a Texture directly reads only its
-            // atlas frame; a trimmed shore would then be indexed with the wrong row width.
-            // Drawing the sprite into its original bounds restores the transparent trim too.
+            // Extracting a Texture directly reads only its atlas frame, so a trimmed shore would be
+            // indexed with the wrong row width. Drawing the sprite into its original bounds restores
+            // the transparent trim, giving the full bitmap Flash copies.
             const sprite = new Sprite(source);
 
             try {
@@ -256,7 +254,7 @@ export class ShoreMaskCreatorUtility {
         else ShoreMaskCreatorUtility.fillBottomRightCorner(mask, x + 1, y - 1, ShoreMaskCreatorUtility.MASK_COLOR_TRANSPARENT);
     }
 
-    /** The left mask in segments 0 and 3, 4 and 7 - itself, flipped vertically, both ways, horizontally. */
+    /** The left mask in segments 0 and 3, 4 and 7: itself, flipped vertically, both ways, horizontally. */
     private static storeLeftMask(collection: IGraphicAssetCollection, mask: AlphaMask, size: number, outerCut: number, innerCut: number): void {
         const masks = ShoreMaskCreatorUtility.getMasks(collection);
 
@@ -284,7 +282,6 @@ export class ShoreMaskCreatorUtility {
         return masks;
     }
 
-    /** `BitmapDataUtil.getFlipHBitmapData` / `getFlipVBitmapData` / `getFlipHVBitmapData`. */
     private static flip(mask: AlphaMask, flipH: boolean, flipV: boolean): AlphaMask {
         const flipped = ShoreMaskCreatorUtility.createEmptyMask(mask.width, mask.height);
 
@@ -301,7 +298,7 @@ export class ShoreMaskCreatorUtility {
         return flipped;
     }
 
-    /** `setPixel32`: truncated coordinates, ignored outside the bitmap. */
+    /** Truncated coordinates, ignored outside the bitmap. */
     private static setPixel(mask: AlphaMask, x: number, y: number, color: number): void {
         x = Math.trunc(x);
         y = Math.trunc(y);

@@ -8,10 +8,8 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The page's special offer blurb, `specialInfoWidget.xml` - Flash's `SpecialInfoWidget`: the
- * page's `ctlg_special_img` and over it the `ctlg_special_txt`, both filled by the page's localization
- * (`LocalizationCatalogWidget`, which runs after the widget's `init` blanked the text). The
- * whole widget hides for good the first time an offer is selected (`onPreviewProduct`).
+ * The page's special offer blurb (`SpecialInfoWidget`): an image and a text, both from the page's
+ * localization. The whole widget hides for good the first time an offer is selected.
  */
 export const CatalogSpecialInfoWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ visible, setVisible ] = useState(true);
@@ -21,7 +19,7 @@ export const CatalogSpecialInfoWidgetView = ({ page }: CatalogWidgetProps) => {
 
     const image = getCatalogPageImage(page, 'ctlg_special_img');
 
-    // `init()` blanks the text, which `LocalizationCatalogWidget` then fills.
+    // Blanked here, then filled by the page's localization.
     useCatalogWidgetView({
         template: 'specialInfoWidget',
         bindings: {

@@ -1,10 +1,9 @@
 /**
- * The client's one connection to the server - the job of Flash's `HabboCommunicationManager`. It
- * opens the socket to `socket.url`, says hello and sends the SSO ticket from the page's `sso`
- * query, frames and parses packets by the registered header maps, and answers pings. From
- * authentication until `setReady` it holds packets both ways, so nothing is handled or sent before
- * the handlers are registered; a disconnect reason or a closed socket ends the session and shows
- * the alert.
+ * The client's one connection to the server (`HabboCommunicationManager`). It opens the socket to
+ * `socket.url`, says hello and sends the SSO ticket from the page's `sso` query, frames and parses
+ * packets and answers pings. From authentication until `setReady` it holds packets both ways, so
+ * nothing is handled or sent before the handlers are registered; a disconnect reason or a closed
+ * socket ends the session and shows the alert.
  */
 import { BinaryReader, BinaryWriter, Byte, ClientDeviceCategoryEnum, ClientPlatformEnum, EvaWireDataWrapper, IMessageDataWrapper, IncomingPacketConstructor, IOutgoingPacket, NitroLogger, Short } from '@nitrodevco/nitro-api';
 import { AuthenticationOKMessage, ClientHelloComposer, DisconnectReasonMessage, ErrorReportMessage, GetIncomingPackets, GetOutgoingPackets, PACKET_REVISION, PingMessage, PongComposer, setClientCapabilities, SSOTicketComposer } from '@nitrodevco/nitro-packets';
@@ -27,7 +26,7 @@ type ProviderProps = {
 
 type ConnectionPhase = 'idle' | 'connecting' | 'authenticating' | 'awaitingHandlers' | 'ready' | 'closed';
 
-/** `HabboCommunicationManager.port`: the port the socket went to, the scheme's own when the URL names none. */
+/** The port the socket went to, the scheme's own when the URL names none. */
 const socketPort = (url: string) => {
     try {
         const parsed = new URL(url);
@@ -60,7 +59,6 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
 
             hasConnected.current = true;
 
-            // `HabboCommunicationDemo.initGameSocket`.
             trackLoginStep('client.init.socket.init');
 
             const socket = new WebSocket(socketUrl);
@@ -74,8 +72,7 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
             socket.onopen = () => {
                 setPhase('authenticating');
 
-                // `IncomingMessages.onConnectionEstablished`; the socket has no key exchange, so the
-                // handshake is done once the hello is out (`onCompleteDiffieHandshake`).
+                // The socket has no key exchange, so the handshake is done once the hello is out.
                 trackLoginStep('client.init.socket.ok', socketPort(socketUrl));
                 trackLoginStep('client.init.handshake.start');
 
@@ -126,7 +123,7 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         }
     };
 
-    /** `IncomingMessages.onDisconnectReason` / `onConnectionDisconnected`: stop the session before showing the alert. */
+    /** Stop the session before showing the alert. */
     const closeConnection = (reason: number, reasonName = '') => {
         if (phase.current === 'closed') return;
 
@@ -252,7 +249,7 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
             const handlers = listeners.current.get(ctor);
 
             if (!handlers?.length) {
-                // still parse when packet logging is on, so the payload is visible
+                // Still parse when packet logging is on, so the payload is visible.
                 const preview = NitroLogger.LOG_PACKETS ? new ctor().parse(wrapper) : undefined;
 
                 NitroLogger.packets('UnhandledIncoming', wrapper.header, ctor.name, preview);
@@ -430,8 +427,8 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         registerManyIncoming(GetIncomingPackets());
         registerManyOutgoing(GetOutgoingPackets());
 
-        // `HabboCommunicationManager.suggestedLoginActions` is set from this packet, before any
-        // view's handlers are registered: the new user flow reads it when the hotel view comes up.
+        // Suggested login actions are set from this packet here, before any view's handlers are
+        // registered: the new user flow reads them when the hotel view comes up.
         const unsubscribeAuth = subscribe(AuthenticationOKMessage, (data) => {
             trackLoginStep('client.init.auth.ok');
             onboardingStore.getState().setLoginActions(data.suggestedLoginActions);
@@ -439,16 +436,16 @@ export const WebSocketContextProvider = ({ children }: ProviderProps) => {
         });
         const unsubscribeDisconnect = subscribe(DisconnectReasonMessage, data => closeConnection(data.reason ?? -1, getDisconnectReasonName(data.reason ?? -1)));
 
-        // `IncomingMessages.onErrorReport` -> `HabboCommunicationDemo.handleErrorMessage`: 1001-1019 close the
-        // connection (`connection.close()`, which ends as a close no reason preceded), any other code is an alert.
+        // 1001-1019 close the connection (which ends as a close no reason preceded), any other code
+        // is an alert.
         const unsubscribeErrorReport = subscribe(ErrorReportMessage, (data) => {
             if (isConnectionClosingServerError(data.errorCode)) closeConnection(DISCONNECT_REASON_SOCKET_CLOSED);
             else showServerError(data.errorCode);
         });
 
-        // IncomingMessages.onPing in the SWF replies with an empty PongMessageComposer.
-        // sendRaw bypasses the pending queue so the reply is never deferred — the
-        // server closes the connection (1000 "Bye") if it goes unanswered.
+        // Answered with an empty pong, as in Flash. `sendRaw` bypasses the pending queue so the
+        // reply is never deferred: the server closes the connection (1000 "Bye") if it goes
+        // unanswered.
         const unsubscribePing = subscribe(PingMessage, () => sendRaw(new PongComposer({})));
 
         return () => {

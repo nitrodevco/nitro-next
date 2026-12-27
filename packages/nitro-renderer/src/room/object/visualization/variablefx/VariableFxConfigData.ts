@@ -27,8 +27,8 @@ export class VariableFxConfigData {
     }
 
     /**
-     * `stackOrder` (WIN63-202610121624) - the config's "Order in FX stack", from its `stack_order`
-     * extra; 0 when absent, as AS3's `int(extra.getValue(...))` is. Higher values draw lower.
+     * The config's "Order in FX stack", from its `stack_order` extra; 0 when absent. Higher values
+     * draw lower.
      */
     public get stackOrder(): number {
         const value = parseInt(this.extra.get('stack_order') ?? '', 10);

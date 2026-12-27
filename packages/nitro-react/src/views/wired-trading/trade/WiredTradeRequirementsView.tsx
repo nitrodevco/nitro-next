@@ -1,28 +1,15 @@
 /**
- * What a wired trade asks for - Flash `inventory/wired_trading/requirements/WiredTradeRequirementsView`
- * with `offerings/OfferingRequirementsView`, `OfferingRuleView` and `OfferingNodeView`, drawn from
- * the `trade_requirements_bubble` of `inventory_trading_wired_xml`:
+ * What a wired trade asks for, drawn from the `trade_requirements_bubble` of
+ * `inventory_trading_wired_xml` (`WiredTradeRequirementsView`):
  *
- * - `requirementsUpdated`: the title with the trade type; "you give" in `you_give_container` and,
- *   for a trade or a payment with a receive text, "you get" in `you_get_container` with the
- *   `offering_containers_separator` between them - each a clone of `offering_requirements_template`.
- * - `OfferingRequirementsView.initializeUI`: for the "any" requirement types the give side shows
- *   the matching `any_*_text`; otherwise a side lists its rules in `rules_list` (clones of
- *   `rule_template`), or shows its custom text. `OfferingRuleView` puts "or" before every rule but
- *   the first and the nodes two a row (clones of `rule_node_columns_template`); `OfferingNodeView`
- *   puts "&" before every node but the first, "Nx" for more than one, and the furni's
- *   `product_icon` or the credits icon.
- * - `resizeRequirementContainers` (the `arrange`): both sides 180 wide - 122 when both
- *   `canMinimalizeWidth` (every rule a single node, or a custom text whose `textWidth` is at most
- *   100) - and as high as the taller side's active element plus 2 x 18, at least 80, plus the
- *   template's margins round `requirements_definition`; the active element centred in it
- *   (`centerActiveElement`), and a lone rule of a `Rules` requirement centred across
- *   (`OfferingRuleView.center`).
- * - `requirementsStateUpdated`: the multiplier sentence, "met" (numbered for the automatic
- *   multiplier), or "not met", with a check or cross; the automatic multiplier's hint; and for a
- *   payment with a receive text the red disclaimer. Each html is `resizeHtml`ed to 15px a line plus 2.
- * - `highlightRefresh` (an overridden trade) fades `highlight_border` in and out over 500 ms
- *   (`highlight`: a 16 ms timer, `easeInOutCubic` towards 0.35), then hides it.
+ * - "You give", and "you get" for a trade or a payment with a receive text. For the "any"
+ *   requirement types the give side shows the matching `any_*_text`; otherwise a side lists its
+ *   rules, "or" between them, or shows its custom text.
+ * - Both sides are 180 wide, or 122 when both can shrink (every rule a single node, or a custom text
+ *   at most 100 wide), and as high as the taller side needs.
+ * - Under them the multiplier sentence, "met" or "not met", the automatic multiplier's hint, and for
+ *   a payment with a receive text a red disclaimer.
+ * - An overridden trade fades a highlight border in and out once.
  */
 import type { ITradeRequirement, ITradeRequirementNode, ITradeRequirementRule } from '@nitrodevco/nitro-packets';
 import { TradeRequirementNodeType, TradeRequirementRulesType, TradeRequirementType } from '@nitrodevco/nitro-packets';
@@ -36,31 +23,29 @@ import { ChestItemIcon } from '#base/views/wired-trading/chests/WiredChestFurniC
 
 const TEMPLATE = inventoryTemplateId('inventory_trading_wired_xml');
 
-/** `WiredTradeRequirementsView.NORMAL_BORDER_WIDTH` / `MINIMALIZED_BORDER_WIDTH` / `MIN_BORDER_HEIGHT` / `BORDER_TOP_BOTTOM_OFFSET`. */
 const NORMAL_BORDER_WIDTH = 180;
 const MINIMALIZED_BORDER_WIDTH = 122;
 const MIN_BORDER_HEIGHT = 80;
 const BORDER_TOP_BOTTOM_OFFSET = 18;
-/** `OfferingRuleView.MAX_COLS`. */
 const MAX_COLS = 2;
-/** `OfferingRequirementsView.initializeUI`: a custom text this narrow lets the sides shrink. */
+/** A custom text this narrow lets the sides shrink. */
 const MINIMALIZE_TEXT_WIDTH = 100;
-/** `resizeHtml`: `numLines * 15 + 2`. */
+/** An html text is `numLines * 15 + 2` high. */
 const HTML_LINE_HEIGHT = 15;
 const HTML_EXTRA_HEIGHT = 2;
-/** `highlight`: 500 ms in 16 ms steps, blend towards 0.35. */
+/** The highlight runs 500 ms in 16 ms steps, the blend towards 0.35. */
 const HIGHLIGHT_DELAY = 16;
 const HIGHLIGHT_STEPS = Math.trunc(500 / HIGHLIGHT_DELAY);
 const HIGHLIGHT_MAX = 0.35;
 
-/** `WiredTradeRequirementsView.easeInOutCubic` - which, despite its name, overshoots below 0 at the end. */
+/** Despite its name, it overshoots below 0 at the end. */
 const easeInOutCubic = (step: number, start: number, change: number, steps: number) => {
     const t = step / steps;
 
     return start + (change * (-((t * 1.75) - 0.7) * ((t * 1.75) - 0.7) + 1));
 };
 
-/** The window `OfferingRequirementsView.initializeUI` shows - its `§_-t2§` - by name; undefined for none. */
+/** The name of the window a side shows; undefined for none. */
 const getActiveElement = (requirementType: TradeRequirementType, rules: ITradeRequirementRule[] | undefined, text: string | undefined, give: boolean): string | undefined => {
     const type = Number(requirementType);
 
@@ -78,7 +63,6 @@ const getActiveElement = (requirementType: TradeRequirementType, rules: ITradeRe
     return undefined;
 };
 
-/** `OfferingNodeView.initializeUI` on a clone of `rule_node_template`. */
 const nodeItem = (node: ITradeRequirementNode, index: number): TemplateItem => {
     const isFurni = (Number(node.type) === Number(TradeRequirementNodeType.Furni));
 
@@ -94,7 +78,7 @@ const nodeItem = (node: ITradeRequirementNode, index: number): TemplateItem => {
     };
 };
 
-/** `OfferingRuleView.initializeUI` on a clone of `rule_template`: "or" after the first, the nodes `MAX_COLS` a row. */
+/** "or" after the first rule, the nodes `MAX_COLS` a row. */
 const ruleItem = (rule: ITradeRequirementRule, index: number): TemplateItem => {
     const rows: ITradeRequirementNode[][] = [];
 
@@ -120,7 +104,6 @@ const ruleItem = (rule: ITradeRequirementRule, index: number): TemplateItem => {
     };
 };
 
-/** `OfferingRequirementsView.initialize` on a clone of `offering_requirements_template`. */
 const offeringItem = (give: boolean, active: string | undefined, rules: ITradeRequirementRule[] | undefined, text: string | undefined, title: string): TemplateItem => ({
     key: give ? 'give' : 'get',
     from: 'offering_requirements_template',
@@ -134,14 +117,13 @@ const offeringItem = (give: boolean, active: string | undefined, rules: ITradeRe
     },
 });
 
-/** `TextField.numLines`: its text's height in lines of the field's style. */
+/** The text's height in lines of the field's style. */
 const numLines = (window: LayoutWindow): number => {
     const lineHeight = window.element ? (measureTemplateText(window.element, 'X', undefined)?.textHeight ?? 0) : 0;
 
     return (lineHeight > 0) ? Math.max(1, Math.round(window.textHeight / lineHeight)) : 1;
 };
 
-/** `resizeHtml`. */
 const resizeHtml = (window: LayoutWindow | undefined) => window?.setHeight((numLines(window) * HTML_LINE_HEIGHT) + HTML_EXTRA_HEIGHT);
 
 /** One side as the arrange measures it: its container, the offering clone in it, and what its view knows. */
@@ -149,14 +131,11 @@ interface OfferingSide {
     container: string;
     active: string | undefined;
     rules: ITradeRequirementRule[] | undefined;
-    /** `OfferingRuleView.center` applies: a `Rules` requirement with one rule. */
+    /** A `Rules` requirement with one rule, which is centred across. */
     centerRule: boolean;
 }
 
-/**
- * `requirementsStateUpdated`'s `resizeHtml`s and `resizeRequirementContainers`, after each
- * `OfferingRuleView.initializeUI` (the rule as wide as its offering, as high as its rows).
- */
+/** Sizes the htmls and both sides, after each rule is as wide as its offering and as high as its rows. */
 const arrangeFor = (give: OfferingSide, get: OfferingSide | undefined) => ({ find }: TemplateWindows) => {
     resizeHtml(find('req_met_text'));
     resizeHtml(find('additional_text'));
@@ -174,7 +153,7 @@ const arrangeFor = (give: OfferingSide, get: OfferingSide | undefined) => ({ fin
         }
 
         const active = side.active ? find(`${side.container}/${side.active}`) : undefined;
-        // `canMinimalizeWidth`: every rule a single node, or the custom text narrow enough.
+        // Every rule a single node, or the custom text narrow enough.
         const canMinimalize = ((side.active === 'rules_list') && !!side.rules?.every(rule => rule.nodes.length === 1))
             || ((side.active === 'custom_text') && !!active && (active.textWidth <= MINIMALIZE_TEXT_WIDTH));
 
@@ -190,15 +169,14 @@ const arrangeFor = (give: OfferingSide, get: OfferingSide | undefined) => ({ fin
     for (const { side, container, view, border, rulesList, active } of sides) {
         if (!container || !view || !border) continue;
 
-        // `_offeringBorderMargins`: the template's height round its `requirements_definition`.
+        // What the template has in height around its `requirements_definition`.
         const margins = (view.element && border.element) ? (view.element.height - border.element.height) : 0;
 
         container.setWidth(width);
         container.setHeight(borderHeight + margins);
-        // `initializeStretchingWithParent`: the clone as large as its container.
+        // The clone as large as its container.
         view.setRectangle(0, 0, container.width, container.height);
 
-        // `centerActiveElement`.
         if (active) active.setY(Math.trunc((border.height / 2) - (active.height / 2)));
 
         if (side.centerRule && rulesList) {
@@ -230,7 +208,7 @@ export const WiredTradeRequirementsView = ({ requirement, tradeTypeName, canAcce
         setHighlighting(true);
     }
 
-    // `highlight`: the timer ticks the blend, and on completion the border hides.
+    // The timer ticks the blend, and on completion the border hides.
     useEffect(() => {
         if (!highlighting) return;
 

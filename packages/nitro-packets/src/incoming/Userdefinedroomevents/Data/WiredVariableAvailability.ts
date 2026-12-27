@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 /**
- * Flash `_-YB._-J1E` (and its twin `_-ZI`, which differs only in `NOT_APPLICABLE` being 999 instead
- * of 0): how long a wired variable's value lives - `IWiredVariable.availabilityType`. The member
- * names are obfuscated in the client. They are named here after the radio choices the variable
- * furni offer (`variables.availability.<n>`: a user variable 0, 10, 11; a furni variable 1, 10; a
- * global variable 1, 10, 11) and the Turbo server's `WiredAvailabilityType`; nothing in the client
- * says what 21 is.
+ * How long a wired variable's value lives, `IWiredVariable.availabilityType` (`_-YB._-J1E`, and its
+ * twin `_-ZI`, which differs only in `NOT_APPLICABLE` being 999 instead of 0). The member names are
+ * obfuscated in the client. They are named here after the radio choices the variable furni offer
+ * (`variables.availability.<n>`: a user variable 0, 10, 11; a furni variable 1, 10; a global
+ * variable 1, 10, 11) and the Turbo server's `WiredAvailabilityType`; nothing in the client says
+ * what 21 is.
  */
 export enum WiredVariableAvailability {
     /** `_-G19`: while the user is in the room. Also `_-J1E.NOT_APPLICABLE`. */
@@ -22,7 +22,6 @@ export enum WiredVariableAvailability {
     Unknown21 = 21,
 }
 
-/** Flash `WiredVariable.isPersisted`: 10, 11 or 20. */
 export const isWiredVariablePersisted = (availabilityType: WiredVariableAvailability): boolean =>
     (availabilityType === WiredVariableAvailability.Persistent)
     || (availabilityType === WiredVariableAvailability.Shared)

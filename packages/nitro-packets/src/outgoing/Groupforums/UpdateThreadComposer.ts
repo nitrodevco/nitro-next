@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UpdateThreadComposerType = {
@@ -8,7 +8,7 @@ export type UpdateThreadComposerType = {
     isSticky: boolean;
 };
 
-/** `UpdateThreadMessageComposer(groupId, threadId, isLocked, isSticky)`, which sends the sticky flag before the lock. */
+/** The sticky flag is sent before the lock. */
 export class UpdateThreadComposer implements IOutgoingPacket<UpdateThreadComposerType> {
     public constructor(private params: UpdateThreadComposerType) { }
 

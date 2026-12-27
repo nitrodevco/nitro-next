@@ -5,9 +5,8 @@ import { useRoomFurnitureData } from '#base/hooks';
 import { FurnitureEngravingView } from '#base/views/room-widgets/furniture/FurnitureEngravingView';
 
 /**
- * A locked friend furni - a love lock and its seasonal cousins. Once locked it holds the two
- * people in it: their names at 1 and 2, their looks at 3 and 4, and the day at 5, exactly as
- * `FriendFurniEngravingView` read them.
+ * A locked friend furni (a love lock and its seasonal cousins). Once locked it holds the two people
+ * in it: their names at 1 and 2, their looks at 3 and 4, and the day at 5.
  */
 export const FurnitureEngravingWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.FRIEND_FURNITURE_ENGRAVING);

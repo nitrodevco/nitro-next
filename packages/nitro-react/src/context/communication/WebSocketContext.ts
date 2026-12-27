@@ -1,7 +1,6 @@
 /**
- * The socket's React context: whether the session is authenticated or disconnected, and the
- * functions to connect, send, subscribe to incoming packets, release the packets held until the
- * handlers are registered and add a client module's packets. `WebSocketContextProvider` fills it.
+ * The socket's context: the session state and the functions to connect, send and subscribe.
+ * `WebSocketContextProvider` fills it.
  */
 import { IncomingPacketConstructor, IOutgoingPacket, OutgoingPacketConstructor } from '@nitrodevco/nitro-api';
 import { createContext } from 'react';
@@ -15,8 +14,8 @@ type WebSocketStore = {
     subscribe: <T extends object>(event: IncomingPacketConstructor<T>, handler: (data: T) => void) => () => void;
     setReady: () => void;
     /**
-     * Adds a packet a client module brings at run time, at a header no packet holds yet, and
-     * returns its removal - `undefined` when the header is taken.
+     * Adds a packet a client module brings at run time, at a header no packet holds yet, and returns
+     * its removal, or `undefined` when the header is taken.
      */
     registerExtensionPacket: (packet: ExtensionPacket) => (() => void) | undefined;
 };
@@ -27,9 +26,8 @@ export type ExtensionPacket =
     | { direction: 'outgoing'; header: number; ctor: OutgoingPacketConstructor<object> };
 
 /**
- * The part of the socket that code outside React needs: packet handlers subscribe through it,
- * commands send through it and client modules add their packets through it. Both functions close over refs only, so one captured copy stays good
- * for the life of the connection.
+ * The part of the socket that code outside React needs. The functions close over refs only, so one
+ * captured copy stays good for the life of the connection.
  */
 export type WebSocketConnection = Pick<WebSocketStore, 'send' | 'subscribe' | 'registerExtensionPacket'>;
 

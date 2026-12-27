@@ -1,7 +1,6 @@
-// Body filled by hand from the AS3 (`ModTradingLockMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `ModTradingLockMessageComposer(userId, message, lengthMinutes, topicId, issueId)`.
 export type ModTradingLockComposerType = {
     userId: number;
     message: string;

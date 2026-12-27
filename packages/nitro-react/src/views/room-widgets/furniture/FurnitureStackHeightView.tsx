@@ -6,13 +6,13 @@ import { SLIDER_KNOB_BINDING, useSliderKnobDrag } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
 import { clamp } from '#base/utils';
 
-/** `CustomStackHeightWidget.SLIDER_RANGE`: the slider spans 0 to 10 tiles. */
+/** The slider spans 0 to this many tiles. */
 const SLIDER_RANGE = 10;
 /** `slider` is 206 wide and its button `SLIDER_BUTTON_WIDTH` 20, so the button travels 186px. */
 const SLIDER_WIDTH = 206;
 const SLIDER_BUTTON_WIDTH = 20;
 const SLIDER_TRAVEL = SLIDER_WIDTH - SLIDER_BUTTON_WIDTH;
-/** `SLIDER_LIVE_UPDATE_INTERVAL_MS`: while the button is dragged the height goes out at most this often. */
+/** While the button is dragged, the height goes out at most this often. */
 const SLIDER_LIVE_UPDATE_INTERVAL_MS = 30;
 /** The frame's `height_max` (a walk tile, with `walktile_container`) and `height_min` (any other furni). */
 const WALK_HEIGHT = 210;
@@ -32,7 +32,7 @@ export interface FurnitureStackHeightViewProps {
     onClose: () => void;
 }
 
-/** `currentHeightValue`: the input's number, or 0 when it is not one. */
+/** The input's number, or 0 when it is not one. */
 const parseHeight = (value: string) => {
     const height = parseFloat(value);
 
@@ -41,31 +41,20 @@ const parseHeight = (value: string) => {
 
 const clampSliderX = (x: number) => clamp(x, 0, SLIDER_TRAVEL);
 
-/** `updateHeightSelection`: the button's place along the slider, in hundredths of a tile - or in whole tiles. */
+/** The height at the button's place along the slider, in hundredths of a tile, or in whole tiles. */
 const heightAtSliderX = (x: number, steps: number = 100) => Math.trunc((clampSliderX(x) / SLIDER_TRAVEL) * SLIDER_RANGE * steps) / steps;
 
-/** `updateSlider`: where the button sits for a height, capped at the slider's end. */
+/** Where the button sits for a height, capped at the slider's end. */
 const sliderXForHeight = (height: number) => Math.trunc(SLIDER_TRAVEL * Math.min(height / SLIDER_RANGE, 1));
 
 /**
- * The stacking helper, on the `custom_stack_height` layout (320x210) that
- * `CustomStackHeightWidget.createWindow` builds and centres. `open` makes it the walk or the
- * stack variant: a walk tile keeps `walktile_container` and the frame's `height_max`, anything
- * else hides it and drops to `height_min`, and the frame's caption and `height_text` are
- * `widget.custom.walk|stack.height.title|text`. Heights go out in hundredths of a tile, so 1.5
- * tiles is 150 on the wire.
+ * The stacking helper (`CustomStackHeightWidget`, `custom_stack_height`), in a walk tile variant and
+ * a stack variant. Heights go out in hundredths of a tile, so 1.5 tiles is 150 on the wire.
  *
- * The slider is `windowProcedure`'s: pressing the `slider` track puts `slider_button` at the
- * pointer and sends that height; dragging the button (`WE_RELOCATED`) writes the height into
- * `input_height` and sends it live, at most every 30ms, and once more on release; a double click
- * on the button drops the height to whole tiles and sends it. Enter in the
- * input sends what is typed; leaving it with an unsent edit puts the furni's height back
- * (`onInputHeightUnfocus`). `button_floor_level` sends 0, `button_above_stack` hands the tile back
- * to normal stacking, and `multiwalk_checkbox` sends the height with the flag.
- *
- * `button_move_up` / `button_move_down` send `SetAdjacentCustomStackingHeightComposer`, letting the
- * server pick the next stacking height; they drop an unsent edit and show nothing themselves, the
- * input follows the furni once the server has moved it.
+ * Dragging the slider button sends the height live and once more on release; a double click on it
+ * drops the height to whole tiles. Leaving the input with an unsent edit puts the furni's height
+ * back. The move up and down buttons let the server pick the next stacking height, and the input
+ * follows the furni once it has moved.
  */
 export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, onApply, onAboveStack, onMoveAdjacent, onClose }: FurnitureStackHeightViewProps) => {
     const [ draft, setDraft ] = useState<string>(height.toString());
@@ -76,7 +65,7 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
     const t = useTranslation();
     const knobDrag = useSliderKnobDrag();
 
-    // The server's own height wins whenever it changes under us, unless the height is being dragged or typed (`canApplyLiveHeight`).
+    // The server's height wins whenever it changes, unless it is being dragged or typed.
     if ((height !== lastHeight) && (dragX === null) && !edited) {
         setLastHeight(height);
         setDraft(height.toString());
@@ -90,13 +79,13 @@ export const FurnitureStackHeightView = ({ height, multiWalkMode, isWalkTile, on
         send(value);
     };
 
-    // `button_move_down` / `button_move_up`: an unsent edit is dropped and the input waits for where the server puts the furni.
+    // An unsent edit is dropped and the input waits for where the server puts the furni.
     const moveAdjacent = (down: boolean) => {
         setEdited(false);
         onMoveAdjacent(down);
     };
 
-    // `slider`'s `WME_CLICK`, at the pointer's `localX` - a press that started on the button is the button's.
+    // A press that started on the button is the button's.
     const onTrackTap = (event: FederatedPointerEvent) => {
         const track = event.currentTarget as PixiContainer | null;
 

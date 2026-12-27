@@ -1,9 +1,9 @@
-// Body filled by hand from the AS3 parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ICatalogProduct, IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { CatalogProductParser } from './Data/CatalogProductParser';
 
-/** Flash `ClubGiftSelectedEvent`'s parser: the club gift picked, and its products (`CatalogPageMessageProductData`). */
+/** The club gift picked, and its products (`CatalogPageMessageProductData`). */
 export type ClubGiftSelectedEventMessageType = {
     productCode: string;
     products: ICatalogProduct[];

@@ -1,8 +1,8 @@
 /**
- * Bookkeeping for the room's mouse handling: the last event id per object category, so a move
- * is not handled twice, who currently owns the cursor, and the last mouse move the room's objects
- * raised (`RoomObjectEventHandler._moveMouseEventCache`), which `recalibrateMovements` handles
- * again when the object being placed or moved turns without the pointer moving.
+ * Bookkeeping for the room's mouse handling: the last event id per object category, so a move is not
+ * handled twice; who owns the cursor; and the last mouse move the room's objects raised, which
+ * `recalibrateMovements` handles again when the object being placed or moved turns without the
+ * pointer moving.
  */
 import { RoomObjectCategoryEnum, RoomObjectMouseEvent } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';

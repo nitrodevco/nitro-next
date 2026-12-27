@@ -1,8 +1,7 @@
 /**
- * Not Flash's: the client modules' buttons in a room menu (`api.contextMenu.add`), for the avatar or
- * furni the menu is open on. Each is a row the module's template patch added to the menu's template
- * (`clientModuleMenuRow`); the menu lists the shown ones after its own and binds them here, as it
- * binds its own rows.
+ * Not Flash's: client modules' buttons (`api.contextMenu.add`) in a room menu, for the avatar or
+ * furni it is open on. Each is a row the module's template patch added (`clientModuleMenuRow`); the
+ * menu lists the shown ones after its own.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useMemo } from 'react';
@@ -47,8 +46,7 @@ export const useClientModuleMenuButtons = <M extends ClientModuleContextMenu>(me
 };
 
 /**
- * An avatar menu's module rows bound as `showButton` binds its own: the row's `button` with the menu's
- * press and hover colour (`button`), its label white, its picture. A copied row's windows carry the
+ * Binds an avatar menu's module rows as `showButton` binds its own. A copied row's windows carry the
  * module's names (`<key>:button`), as every element a module's patch adds does.
  */
 export const bindClientModuleMenuRows = (bindings: TemplateBindings, buttons: readonly ClientModuleMenuButton[], button: (path: string, onPress: () => void) => TemplateBinding) => {

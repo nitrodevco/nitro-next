@@ -25,23 +25,21 @@ import { PlaneBitmapData, Randomizer } from './utils';
 
 type PlaneDataType = 'floorData' | 'wallData';
 
-/**
- * One plane of the room - a floor, wall or landscape face - and the texture it is drawn with. Ports
- * Flash `RoomPlane`.
- *
- * Planes with a rasterizer use its texture - the way Flash's `getTexture` does - and keep one per
- * texture identifier until the rasterizer's time stamp runs out. A plane without one tiles the
- * first floor or wall material cell as `getTextureAndColorForPlane` does.
- *
- * Walls and landscapes are copied onto the plane in pixel-stepped column strips (`drawStepped`),
- * as Flash's `draw` does; anything else is drawn through the plane's matrix. `getDrawingDatas` (and
- * `resolveMasks` under it) describe the plane for the photo camera: Flash's `§_-91p§` (the port's
- * `SpriteDataCollector`) sends them to the server in `RenderRoomMessageComposer`.
- */
 /** The default plane angles (the port's `PlaneRasterizer` carries the same pair) for the per-size plane geometries. */
 const HORIZONTAL_ANGLE_DEFAULT = 45;
 const VERTICAL_ANGLE_DEFAULT = 30;
 
+/**
+ * One plane of the room (a floor, wall or landscape face) and the texture it is drawn with
+ * (`RoomPlane`).
+ *
+ * A plane with a rasterizer uses its texture, one kept per texture identifier until the rasterizer's
+ * time stamp runs out. A plane without one tiles the first floor or wall material cell.
+ *
+ * Walls and landscapes are copied onto the plane in pixel-stepped column strips (`drawStepped`);
+ * anything else is drawn through the plane's matrix. `getDrawingDatas` describes the plane for the
+ * photo camera, whose `SpriteDataCollector` sends it to the server in `RenderRoomMessageComposer`.
+ */
 export class RoomPlane implements IRoomPlane {
     public static readonly PLANE_GEOMETRY: Record<number, IRoomGeometry> = {
         32: new RoomGeometry(
@@ -118,7 +116,7 @@ export class RoomPlane implements IRoomPlane {
     private _bitmapMasks: RoomPlaneBitmapMask[] = [];
     private _rectangleMasks: RoomPlaneRectangleMask[] = [];
     private _maskChanged = false;
-    /** A tiled plane given another type (`id`): it has no texture cache to empty, so it is drawn again on this. */
+    /** A tiled plane given another type (`id`) has no texture cache to empty, so this has it drawn again. */
     private _tiledTypeChanged = false;
 
     private _planeSprite: Sprite | TilingSprite | undefined = undefined;
@@ -199,8 +197,8 @@ export class RoomPlane implements IRoomPlane {
 
     /**
      * Brings the plane up to date: its visibility, corners and screen rectangle always (cheap), its
-     * texture only when `canRasterize` - a room pass out of time leaves the drawing for a later
-     * frame (`rasterPending`), and the next call draws it whether or not anything changed since.
+     * texture only when `canRasterize`. A room pass out of time leaves the drawing for a later frame
+     * (`rasterPending`), and the next call draws it whether or not anything changed since.
      */
     public update(geometry: IRoomGeometry, timeSinceStartMs: number, canRasterize: boolean = true): boolean {
         if (!geometry || this._disposed) return false;
@@ -394,8 +392,8 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `RoomPlane.needsNewTexture`: the masks changed, or the rasterizer's texture for this
-     * scale and side is missing or past its time stamp.
+     * Whether the masks changed, or the rasterizer's texture for this scale and side is missing or
+     * past its time stamp.
      */
     private needsNewTexture(geometry: IRoomGeometry, timeSinceStartMs: number): boolean {
         if (!this._canBeVisible) return false;
@@ -417,9 +415,8 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `RoomPlane.getTexture`: the rasterizer's texture for the plane, drawn again when it has
-     * run out. A plane with no rasterizer is its own colour, filled over its size in world units
-     * times the scale, as Flash's `new BitmapData(width, height, true, 0xFF000000 | color)`.
+     * The rasterizer's texture for the plane, drawn again when it has run out. A plane with no
+     * rasterizer is its own colour, filled over its size in world units times the scale.
      */
     private getTexture(geometry: IRoomGeometry, timeSinceStartMs: number): Texture | undefined {
         const identifier = this.getTextureIdentifier(geometry.scale);
@@ -476,9 +473,9 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * The client's key for a plane whose finished texture can be shared (`PlaneTextureCache`): a
-     * floor plane no bigger than a tile each way, with nothing masked out of it. Everything its
-     * drawing depends on is in the key, so two planes with one key would draw the same pixels.
+     * The key under which a plane's finished texture can be shared (`PlaneTextureCache`): a floor
+     * plane no bigger than a tile each way, with nothing masked out of it. Everything its drawing
+     * depends on is in the key, so two planes with one key would draw the same pixels.
      */
     private getSharedTextureKey(geometry: IRoomGeometry): string | undefined {
         const cache = this._sharedTextureCache;
@@ -659,9 +656,9 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `draw`'s fast path: a wall or landscape drawn unscaled with a vertical shear of at most
-     * one pixel per column (the 2:1 walls, `b = ±0.5`) is copied in column strips, each a pixel
-     * lower or higher than the last, rather than resampled through the matrix.
+     * A wall or landscape drawn unscaled with a vertical shear of at most one pixel per column (the
+     * 2:1 walls, `b = ±0.5`) is copied in column strips, each a pixel lower or higher than the last,
+     * rather than resampled through the matrix.
      */
     private isSteppedDraw(matrix: Matrix): boolean {
         return (matrix.a === 1) && (matrix.d === 1) && (matrix.c === 0) && (matrix.b !== 0) && (Math.abs(matrix.b) <= 1)
@@ -669,10 +666,9 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `draw`'s column copy. Flash's texture already carries its masks (`updateMask` runs on
-     * it before `draw`), so the masked plane is drawn unsheared first and the strips are cut from
-     * that: each ends where the accumulated shear reaches a whole pixel, and the next is moved one
-     * pixel down (`b > 0`, after the whole plane is lowered one) or up.
+     * Flash's texture already carries its masks, so the masked plane is drawn unsheared first and
+     * the strips are cut from that. Each ends where the accumulated shear reaches a whole pixel, and
+     * the next is moved one pixel down (`b > 0`, after the whole plane is lowered one) or up.
      */
     private drawStepped(container: Container, width: number, height: number, matrix: Matrix): void {
         const renderer = TextureUtils.getRenderer();
@@ -896,14 +892,14 @@ export class RoomPlane implements IRoomPlane {
         return this._maskTexture;
     }
 
-    /** Flash `blend`: the layer's colour multiplied by the plane's (`Canvas.colorize`). */
+    /** The layer's colour multiplied by the plane's. */
     private static blend(planeColor: number, layerColor: number): number {
         const channel = (shift: number) => Math.trunc((((layerColor >> shift) & 0xFF) * ((planeColor >> shift) & 0xFF)) / 255);
 
         return ((channel(16) << 16) | (channel(8) << 8) | channel(0)) >>> 0;
     }
 
-    /** Flash `screenWidth`: the plane's left side as screen pixels across. */
+    /** The plane's left side as screen pixels across. */
     private screenWidth(geometry: IRoomGeometry): number {
         const origin = geometry.getScreenPoint(new Vector3d(0, 0, 0));
         const step = geometry.getScreenPoint(new Vector3d(0, 1, 0));
@@ -912,16 +908,16 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `resolveMasks`: the plane's bitmap masks (a door, a window) as the asset each draws and
-     * where on the plane's texture, for the photo camera. Flash reads the masks of the last draw; the
-     * port's masks are the ones it draws next, the same once the room is on screen.
+     * The plane's bitmap masks (a door, a window) as the asset each draws and where on the plane's
+     * texture, for the photo camera. Flash reads the masks of the last draw; ours are the ones it
+     * draws next, the same once the room is on screen.
      */
     private resolveMasks(geometry: IRoomGeometry): PlaneDrawingData | undefined {
         if (!this._useMask) return undefined;
 
         const drawingData = new PlaneDrawingData();
         const normal = geometry.getCoordinatePosition(this._normal);
-        // Flash measures the plane's texture (its bitmap), not the plane: the size the masks are drawn on.
+        // The plane's texture is measured, not the plane: that is the size the masks are drawn on.
         const texture = this._activeTexture?.texture;
 
         if (!texture) return drawingData;
@@ -945,9 +941,9 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Flash `getDrawingDatas`: one drawing data per layer of the plane's visualization - its texture's
-     * asset names column by column (a column whose cells do not repeat ends in `""`) or, without a
-     * texture, its colour - each carrying the plane's masks; the plane's colour alone when it has no layer.
+     * One drawing data per layer of the plane's visualization, each carrying the plane's masks: its
+     * texture's asset names column by column (a column whose cells do not repeat ends in `""`) or,
+     * without a texture, its colour. The plane's colour alone when it has no layer.
      */
     public getDrawingDatas(geometry: IRoomGeometry): IPlaneDrawingData[] {
         const drawingDatas: IPlaneDrawingData[] = [];
@@ -1027,8 +1023,8 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * Where the plane's sprite covers, from its geometry alone - the rectangle its texture fills
-     * once drawn, known before it is: the sprite sits at `-offset` and is `width` by `height`.
+     * Where the plane's sprite covers, from its geometry alone, so it is known before the texture is
+     * drawn: the sprite sits at `-offset` and is `width` by `height`.
      */
     public get screenBounds(): Rectangle | undefined {
         if (!this.visible) return undefined;
@@ -1085,14 +1081,17 @@ export class RoomPlane implements IRoomPlane {
 
         this.resetTextureCache();
 
-        // A wall or floor drawn by tiling its material is drawn again for the new one - a wallpaper
-        // or floor changed in a room as it stands (`RoomPropertyMessage`) showed nothing otherwise.
+        // A wall or floor drawn by tiling its material is drawn again for the new one. Otherwise a
+        // wallpaper or floor changed in a room as it stands (`RoomPropertyMessage`) showed nothing.
         if (this._id !== undefined && !this._rasterizer) this._tiledTypeChanged = true;
 
         this._id = value;
     }
 
-    /** Flash `hasTexture`: false draws each material as plain white under its layer's colour - `RoomVisualization` sets it on a wall under a tile long. */
+    /**
+     * False draws each material as plain white under its layer's colour; `RoomVisualization` sets it
+     * on a wall under a tile long.
+     */
     public get hasTexture(): boolean {
         return this._hasTexture;
     }
@@ -1108,8 +1107,8 @@ export class RoomPlane implements IRoomPlane {
     }
 
     /**
-     * A piece of a longer plane (`RoomVisualization.splitFloorPlane`) sorts as the whole plane
-     * did: its depth comes from the whole plane's corners, not its own.
+     * A piece of a longer plane (`RoomVisualization.splitFloorPlane`) takes its depth from the whole
+     * plane's corners, not its own, so it sorts as the whole plane did.
      */
     public setDepthGeometry(location: IVector3D, leftSide: IVector3D, rightSide: IVector3D): void {
         this._depthCorners = [
@@ -1136,7 +1135,7 @@ export class RoomPlane implements IRoomPlane {
         return this._planeTexture;
     }
 
-    /** RoomSpriteCanvas.getColoredBitmapData: cache the quantized tint until this plane changes. */
+    /** The quantized tint is cached until this plane changes. */
     public getColoredTexture(color: number): Texture | undefined {
         if (!this._planeTexture || color === 0xFFFFFF) return this._planeTexture;
 

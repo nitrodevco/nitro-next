@@ -3,7 +3,8 @@ import { test } from 'node:test';
 
 import { capturedFontFace } from '../src/utils/capturedFontFace';
 
-// The case: a theme's `font_face: 'Ubuntu Bold'` drew in the browser's default face, as only Flash's own spelling ('Ubuntu bold') was known.
+// A theme's `'Ubuntu Bold'` drew in the browser's default face, as only Flash's spelling (`Ubuntu
+// bold`) was known.
 void test('a face the client ships, whatever its case and spacing', () => {
     assert.equal(capturedFontFace('Ubuntu Bold'), 'UbuntuBold');
     assert.equal(capturedFontFace('Ubuntu bold'), 'UbuntuBold');

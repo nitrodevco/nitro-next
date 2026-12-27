@@ -1,6 +1,4 @@
-/**
- * Ports `RoomObjectAvatarHabbiconUpdateMessage`: the habbicon a user plays in the room, by id.
- */
+/** The habbicon a user plays in the room, by id. */
 import { ObjectStateUpdateMessage } from './ObjectStateUpdateMessage';
 
 export class ObjectAvatarHabbiconUpdateMessage extends ObjectStateUpdateMessage {

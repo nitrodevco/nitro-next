@@ -1,7 +1,7 @@
 /**
- * What a template's patches did, said where an author looks: a console warning and a line in the
- * server's extension inspector (`reportClientExtension`) for an op that missed, clashed, threw or
- * changes nothing, and the report the client's own inspector reads (`templatePatchReport`).
+ * What a template's patches did, said where an author looks: a console warning and the server's
+ * extension inspector for an op that missed, clashed, threw or changes nothing, and
+ * `templatePatchReport` for the client's own inspector.
  */
 import { ineffectiveTemplateSets, Template, TemplateBindings, TemplateContext, TemplatePatch, TemplatePatchConflict, templatePatchErrorMessage, TemplatePatchIneffective, TemplatePatchReport, WINDOW_CODE_OWNER } from '@nitrodevco/nitro-theme';
 
@@ -11,7 +11,7 @@ import { setsOf } from '#base/client-modules/templates/patches/templatePatchSets
 import { getPatches } from '#base/client-modules/templates/patches/templatePatchStore';
 import { reportClientExtension } from '#base/commands/client-modules/clientExtensionReports';
 
-/** Records an error extension code threw for `template`, logged the first time it is seen. */
+/** Logged the first time it is seen. */
 export const reportCodeError = (template: string, owner: string, error: unknown) => {
     const message = templatePatchErrorMessage(error);
     const errors = codeErrors.get(template) ?? [];
@@ -26,7 +26,7 @@ export const reportCodeError = (template: string, owner: string, error: unknown)
     reportClientExtension({ owner, kind: 'module.failed', subject: template, reason: 'template', message: text });
 };
 
-/** Says what `id`'s patches did: warnings for what missed or clashed, and each owner's figures to the server. */
+/** Warns for what missed or clashed and sends each owner's figures to the server. */
 export const announceReport = (id: string, report: TemplatePatchReport) => {
     for (const conflict of report.conflicts) {
         const message = `${id}: ${conflict.owners.join(', ')} all set ${conflict.property} of '${conflict.element}'; ${conflict.owners.at(-1)}'s is used.`;
@@ -54,9 +54,8 @@ export const announceReport = (id: string, report: TemplatePatchReport) => {
 };
 
 /**
- * Notes, as `id`'s window is drawn, which patch `set` ops its bindings make ineffective
- * (`ineffectiveTemplateSets`), and says so - console and the server's extension inspector, kind
- * `patch.ineffective` - the first time each is seen.
+ * Called as the window is drawn: finds `set` ops the window's bindings make ineffective and reports
+ * each the first time (`patch.ineffective`).
  */
 export const noteIneffectiveSets = (id: string, template: Template, context: TemplateContext, windowBindings: TemplateBindings | undefined, list: readonly TemplatePatch[] = getPatches()) => {
     if (!list.length) return;
@@ -90,7 +89,7 @@ export const noteIneffectiveSets = (id: string, template: Template, context: Tem
     }
 };
 
-/** Notes the override conflicts of one render, logging them when they differ from the last render's. */
+/** Logged only when they differ from the last render's. */
 export const noteBindingConflicts = (id: string, conflicts: TemplatePatchConflict[]) => {
     if (!conflicts.length && !bindingConflicts.has(id)) return;
 
@@ -132,9 +131,8 @@ export const noteItemBindingConflicts = (id: string, conflicts: TemplatePatchCon
 };
 
 /**
- * What a template's last application reported - its patches' conflicts, misses and errors, with
- * the conflicts of override bindings and the errors of extension code in its windows - once it has
- * been drawn.
+ * The last application's report, with the override binding conflicts and extension code errors of
+ * its windows, once drawn.
  */
 export const templatePatchReport = (id: string): TemplatePatchReport | undefined => {
     const report = reports.get(id);
@@ -154,7 +152,10 @@ export const templatePatchReport = (id: string): TemplatePatchReport | undefined
     };
 };
 
-/** Per owner, the ops its patches gave a template and how many of them change what it draws (`patch.applied`), once drawn. */
+/**
+ * Per owner, how many ops it gave a template (`count`) and how many change what is drawn
+ * (`applied`), once drawn.
+ */
 export const templatePatchOwnerCounts = (id: string): { owner: string; count: number; applied: number }[] => {
     const report = reports.get(id);
 

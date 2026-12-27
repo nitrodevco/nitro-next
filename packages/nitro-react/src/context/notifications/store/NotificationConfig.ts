@@ -1,33 +1,30 @@
 /**
- * `habbo_notifications_config_xml` from the `HabboNotifications` asset library, carried over by
- * hand: the bubble styles `SingularNotificationController.addItem` looks a type up in, and the
- * timing of each layout's view (`HabboNotificationItemView` reads these as `_viewConfig`).
+ * The bubble styles each notification type looks up and the timing of each layout's view, carried
+ * over by hand from `habbo_notifications_config_xml`.
  *
- * The `position_*` keys of the XML are left out: nothing in the Flash client reads them - the
- * bubbles are always stacked from the top right, under the toolbar's extension view.
+ * The XML's `position_*` keys are left out: nothing in Flash reads them, as the bubbles are always
+ * stacked from the top right.
  */
 
 /** Which hand-written layout draws a style: the XML's `customlayout`, `default` when it names none. */
 export type NotificationLayoutName = 'default' | 'friendonline' | 'nft_opening' | 'treasure_hunt' | 'wired';
 
 export interface NotificationStyleConfig {
-    /** `icon`: the library bitmap shown when the caller passes no image of its own. */
+    /** The library bitmap shown when the caller passes no image of its own. */
     icon?: NotificationAssetName;
-    /** `internallink`: where a click leads when the caller passes no link of its own. */
+    /** Where a click leads when the caller passes no link of its own. */
     internalLink?: string;
-    /** `customlayout` + `customview`, which the XML always sets as a pair. */
+    /** The XML always sets `customlayout` and `customview` as a pair. */
     layout?: Exclude<NotificationLayoutName, 'default'>;
 }
 
 /**
- * The `styles` map. `addItem` drops a notification whose type is not a key here, which in Flash
- * silently loses `NotificationType.RESPECT` (`"respect"`) and `"buyfurni"` - both are constants
- * with callers and no style. They are left out of `NotificationStyleName` so that a caller here
- * finds out at compile time instead.
+ * A notification whose type is not a key here is dropped. In Flash that silently loses `"respect"`
+ * and `"buyfurni"`, constants with callers and no style; they are left out of
+ * `NotificationStyleName` so a caller here finds out at compile time instead.
  *
- * `nft_opening` is the collectibles' (`CollectiblesController.onRedeemLootBoxStateEvent`): its
- * layout draws the product in a `product_icon` widget and the rarity strip from the extra data
- * (`NotificationOptions.product` / `rarity` / `rarityColor`).
+ * `nft_opening` is the collectibles': its layout draws the product in a `product_icon` widget and
+ * the rarity strip from the extra data (`NotificationOptions.product` / `rarity` / `rarityColor`).
  */
 export const NOTIFICATION_STYLES = {
     achievement: { internalLink: 'questengine/achievements' },
@@ -63,13 +60,12 @@ export interface NotificationViewConfig {
     timeSwipeOut: number;
     distanceSwipeOut: number;
     /**
-     * `height`: the room the bubble takes in the stack, whatever its window measures. A view
-     * without it (`wired_view`) is stacked by the height its window really has.
+     * The room the bubble takes in the stack, whatever its window measures. A view without it
+     * (`wired_view`) is stacked by the height its window really has.
      */
     height?: number;
 }
 
-/** The `view` map and the four `*_view` maps the custom layouts name. */
 export const NOTIFICATION_VIEWS: Record<NotificationLayoutName, NotificationViewConfig> = {
     default: { timeFadeIn: 1000, timeDisplay: 15000, timeFadeOut: 1000, timeSwipeOut: 300, distanceSwipeOut: 340, height: 70 },
     friendonline: { timeFadeIn: 800, timeDisplay: 8000, timeFadeOut: 800, timeSwipeOut: 300, distanceSwipeOut: 340, height: 60 },
@@ -79,9 +75,9 @@ export const NOTIFICATION_VIEWS: Record<NotificationLayoutName, NotificationView
 };
 
 /**
- * The bitmaps of the `HabboNotifications` asset library, by the name Flash callers pass as
- * `addItem`'s third argument (`"icon_wired_notification_png"`, `"chests_icon_successful"`).
- * Each is the library's own bitmap, for `LayoutImage(`habbo-notifications-com/<file>`)`.
+ * The notification library's bitmaps, by the name callers pass as the image
+ * (`"icon_wired_notification_png"`, `"chests_icon_successful"`), for
+ * `LayoutImage(`habbo-notifications-com/<file>`)`.
  */
 export const NOTIFICATION_ASSETS = {
     if_icon_temp_png: 'if_icon_temp.png',
@@ -108,7 +104,6 @@ export const NOTIFICATION_ASSETS = {
     chests_icon_rejected: 'chests_icon_rejected.png',
     chests_icon_successful: 'chests_icon_successful.png',
     chests_icon_trading_error: 'chests_icon_trading_error.png',
-    // `NewModerationTool.assignBadge`'s.
     moderation_badge_png: 'moderation_badge.png',
 } as const;
 

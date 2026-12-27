@@ -13,9 +13,8 @@ const readChannel = (data: MapDataType, key: string): number => {
 };
 
 /**
- * Port of Flash's obfuscated `_-Y2f` (WIN63-202610121624), the logic `RoomObjectFactory` builds
- * for `furniture_recolorable`: the map data's `r`, `g` and `b` become one colour in the model
- * (`furniture_recolorable_color`), white when the data is not a map.
+ * The logic for `furniture_recolorable`: the map data's `r`, `g` and `b` become one colour in the
+ * model (`furniture_recolorable_color`), white when the data is not a map.
  */
 export class FurnitureRecolorableLogic extends FurnitureMultiStateLogic {
     public override processUpdateMessage(message: IRoomObjectUpdateMessage): void {

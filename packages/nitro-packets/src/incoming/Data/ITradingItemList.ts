@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ITradingItemListData } from './ITradingItemListData';
 
-/** The fields of Flash `TradingItemListParser`: what each side of a trade has put in. */
+/** What each side of a trade has put in. */
 export interface ITradingItemList {
     firstUserID: number;
     firstUserItemArray: ITradingItemListData[];

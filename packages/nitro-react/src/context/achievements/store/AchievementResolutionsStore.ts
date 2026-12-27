@@ -1,8 +1,8 @@
 /**
- * The achievement resolution furni's windows - AS3 `quest/AchievementsResolutionController` with its
- * `AchievementResolutionProgressView` and `AchievementResolutionCompletedView`: the achievements a
- * furni offers and the one picked, how far the running resolution is, and the badge of the one just
- * reached. Each window is built once and only hidden by its close, so it opens again where it was left.
+ * The achievement resolution furni's windows: the achievements a furni offers and the one picked,
+ * how far the running resolution is, and the badge of the one just reached
+ * (`AchievementsResolutionController`). A close only hides a window, so it opens again where it was
+ * left.
  */
 import type { AchievementResolutionCompletedMessageType, AchievementResolutionProgressMessageType, AchievementResolutionsMessageType } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
@@ -16,19 +16,16 @@ export interface ResolutionWindowPosition {
 }
 
 interface AchievementResolutionsState {
-    /** `_stuffId`, `_achievements` and `_endTime`, as the last list with an achievement in it left them. */
+    /** The last list with an achievement in it. */
     picker: Received<AchievementResolutionsMessageType> | null;
     pickerVisible: boolean;
-    /** Where the picker stands; centred (`prepareWindow`) while it has not been anywhere. */
+    /** Where the picker stands; centred until it has been somewhere. */
     pickerPosition: ResolutionWindowPosition | undefined;
-    /** `_selectedAchievementId`. */
     selectedAchievementId: number;
-    /** `AchievementResolutionProgressView`'s resolution. */
     progress: Received<AchievementResolutionProgressMessageType> | null;
     progressVisible: boolean;
-    /** Where the progress window stands; centred again for another achievement (`initializeWindow`). */
+    /** Where the progress window stands; centred again for another achievement. */
     progressPosition: ResolutionWindowPosition | undefined;
-    /** `AchievementResolutionCompletedView` while it is up. */
     completed: Received<AchievementResolutionCompletedMessageType> | null;
 }
 
@@ -59,7 +56,7 @@ const initialState: AchievementResolutionsState = {
 export const createAchievementResolutionsStore = () => createStore<AchievementResolutionsState & AchievementResolutionsActions>()(set => ({
     ...initialState,
     reset: () => set(initialState),
-    // `onResolutionAchievements`: the first achievement is picked; an empty list opens nothing.
+    // The first achievement is picked; an empty list opens nothing.
     showPicker: (picker) => {
         if (!picker.achievements.length) return;
 
@@ -68,7 +65,6 @@ export const createAchievementResolutionsStore = () => createStore<AchievementRe
     setPickerVisible: pickerVisible => set({ pickerVisible }),
     setPickerPosition: pickerPosition => set({ pickerPosition }),
     selectAchievement: selectedAchievementId => set({ selectedAchievementId }),
-    // `AchievementResolutionProgressView.show`.
     showProgress: progress => set(state => ({
         progress,
         progressVisible: true,

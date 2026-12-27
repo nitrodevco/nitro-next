@@ -1,7 +1,7 @@
 /**
- * `InventoryFurniFilterSlice.passInventoryFurniFilter`'s text half as build 136's
- * `FurniGridView.passFilter` has it: the name lower-cased in its own language's case against the
- * needle in that case, else the description, the chest name or the furni's original name.
+ * The text half of the inventory's furni filter: the name lower-cased in its own language's case
+ * against the needle in that case, else the description, the chest name or the furni's original
+ * name.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

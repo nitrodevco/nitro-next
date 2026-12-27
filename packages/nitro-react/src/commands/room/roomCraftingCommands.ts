@@ -1,20 +1,15 @@
 /**
- * A crafting table - Flash `ui/handler/CraftingWidgetHandler` with `ui/widget/crafting/CraftingWidget`
- * and its controllers (`CraftingInventoryListController`, `CraftingRecipeListController`,
- * `CraftingMixerController`, `CraftingInfoController`). What the window shows is the widget's data
- * (`CraftingData`), which each of these writes; the view draws it.
+ * A crafting table (`CraftingWidget`). Each of these writes the widget's data (`CraftingData`),
+ * which the view draws.
  *
- * - Opening (`initializeData`): the craftable products are asked for once the furni inventory is
- *   current (`checkCategoryInitilization('furni')`, else on its list arriving).
- * - The recipes (`itemgrid_products`): a press shows the recipe (`showCraftableProduct` ->
- *   `GetCraftingRecipe`), whose ingredients fill the mixer from the inventory, greyed where one is
- *   missing (`showRecipe`); the button crafts it (`Craft`).
- * - The inventory (`itemgrid_inventory`): the furni the table takes, each with the ids of the
- *   non-rented items held. A press moves one into the mixer (secret recipe mode), which asks the
- *   table what the mix makes (`GetCraftingRecipesAvailable`); a press on a mixer item puts it back.
- *   The button crafts the mix (`CraftSecret`).
- * - A craft first runs the progress bar; a successful one waits for the inventory's
- *   `FurniListInvalidate` to ask for the list and the table again (`registerForFurniListInvalidate`).
+ * - Opening: the craftable products are asked for once the furni inventory is current.
+ * - Recipes: a press shows the recipe, whose ingredients fill the mixer from the inventory, greyed
+ *   where one is missing. The button crafts it.
+ * - Inventory: the furni the table takes, with the ids of the non-rented items held. A press moves
+ *   one into the mixer (secret recipe mode), which asks the table what the mix makes; a press on a
+ *   mixer item puts it back. The button crafts the mix.
+ * - A craft first runs the progress bar. A successful one waits for `FurniListInvalidate` to ask for
+ *   the list and the table again.
  */
 import { IFurnitureData, RoomWidgetEnum } from '@nitrodevco/nitro-api';
 import { CraftComposer, CraftSecretComposer, GetCraftableProductsComposer, GetCraftingRecipeComposer, GetCraftingRecipesAvailableComposer, ICraftableProduct, ICraftingIngredient } from '@nitrodevco/nitro-packets';
@@ -27,15 +22,13 @@ import { getFloorItemDataByName, getWallItemDataByName } from '#base/utils';
 
 import { checkFurniInventoryInitialization, requestFurniInventory } from '../inventory/inventoryCommands';
 
-/** `CraftingWidget.MODE_NONE` / `MODE_SECRET_RECIPE` / `MODE_PUBLIC_RECIPE`. */
 export const CRAFTING_MODE_NONE = 0;
 export const CRAFTING_MODE_SECRET_RECIPE = 1;
 export const CRAFTING_MODE_PUBLIC_RECIPE = 2;
 
-/** `CraftingMixerController.MAX_ITEMS`. */
 const MIXER_MAX_ITEMS = 10;
 
-/** `CraftingInfoController.setState`'s states. */
+/** The info panel's states. */
 export const CraftingInfoState = {
     START: 0,
     MIXER_EMPTY: 1,
@@ -51,17 +44,20 @@ export const CraftingInfoState = {
     WORKING: 1000,
 } as const;
 
-/** `CraftingFurnitureItem`: a furni of a grid - a recipe's product, or an inventory furni with the ids held. */
+/** A furni of a grid: a recipe's product, or an inventory furni with the ids held. */
 export interface CraftingFurnitureItem {
     key: string;
     recipeCode: string;
     productCode: string;
     furnitureData: IFurnitureData;
-    /** The ids not in the mixer (`countInInventory` is their number). */
+    /** The ids not in the mixer. */
     inventoryIds: number[];
 }
 
-/** `CraftingMixerItemRenderer`: its furni, the inventory id it holds (0 for one missing) and the inventory item it came from. */
+/**
+ * A mixer item: its furni, the inventory id it holds (0 for one missing) and the inventory item it
+ * came from.
+ */
 export interface CraftingMixerItem {
     key: string;
     furnitureData: IFurnitureData;
@@ -70,39 +66,36 @@ export interface CraftingMixerItem {
     sourceKey?: string;
 }
 
-/** `btn_craft` as `enableButton` / `disableButtonWith` / `setButtonVisible` leave it; the owner test is the view's. */
+/** The craft button's state; the owner test is the view's. */
 export interface CraftingButton {
     visible: boolean;
     enabled: boolean;
-    /** `disableButtonWith`'s caption key, for the owner. */
+    /** The caption key shown to the owner while disabled. */
     caption: string;
 }
 
 export interface CraftingData {
-    /** The handler's initializing flag: products asked for and not answered yet. */
+    /** Products asked for and not answered yet. */
     initializing: boolean;
-    /** `createMainWindow` ran: the window is up. */
+    /** The window is up. */
     shown: boolean;
     mode: number;
     recipeItems: CraftingFurnitureItem[];
     inventoryItems: CraftingFurnitureItem[];
     mixerItems: CraftingMixerItem[];
-    /** `_selectedProduct` (`showCraftableProduct`). */
     selectedRecipe?: CraftingFurnitureItem;
-    /** The handler's product data and recipe code (`getCraftingRecipe`), which `doCraftingWithRecipe` needs. */
+    /** The selected product's data and recipe code are in, which crafting a recipe needs. */
     selectedProductKnown: boolean;
     selectedRecipeCode: string;
-    /** `setInfoText`: `header_mixer`. */
     infoText: string;
     infoText1: string;
     infoText2: string;
-    /** `furniture_icon`'s furni, none when `clearIcon` ran. */
+    /** The icon's furni, if any. */
     icon?: IFurnitureData;
     button: CraftingButton;
     progressVisible: boolean;
     craftingInProgress: boolean;
     inventoryDirty: boolean;
-    /** `registerForFurniListInvalidate`. */
     waitingForInvalidate: boolean;
 }
 
@@ -131,7 +124,6 @@ let nextKey = 1;
 
 const getRequest = () => roomStore.getState().openWidgets[RoomWidgetEnum.CRAFTING];
 
-/** The open table's data, or none when no table is open. */
 export const getCraftingData = (): CraftingData | undefined => {
     const request = getRequest();
 
@@ -144,7 +136,7 @@ const update = (change: (data: CraftingData) => Partial<CraftingData>) => {
     roomStore.getState().mergeRoomWidgetData<CraftingData>(RoomWidgetEnum.CRAFTING, previous => change({ ...initialData(), ...previous }));
 };
 
-/** `getFloorItemDataByName`, else `getWallItemDataByName`; which of the two it was. */
+/** A floor item's data, else a wall item's, and which of the two it was. */
 const furnitureByName = (className: string): { data: IFurnitureData; isWallItem: boolean } | undefined => {
     const lookup = systemStore.getState();
     const floor = getFloorItemDataByName(lookup, className);
@@ -158,10 +150,7 @@ const furnitureByName = (className: string): { data: IFurnitureData; isWallItem:
 
 const inventoryIdsOf = (furnitureData: IFurnitureData, isWallItem: boolean) => getNonRentedInventoryIds(inventoryStore.getState().furniGroups, furnitureData.id, isWallItem);
 
-/**
- * `CraftingInfoController.setState`: the info texts, the icon and the button each state leaves -
- * a state that does not name one leaves it as it was.
- */
+/** The info texts, the icon and the button each state leaves; what a state does not name stays as it was. */
 const infoState = (data: CraftingData, state: number, value?: number | IFurnitureData): Partial<CraftingData> => {
     const furni = (typeof value === 'object') ? value : undefined;
     const count = String((typeof value === 'number') ? value : 0);
@@ -208,10 +197,7 @@ const infoState = (data: CraftingData, state: number, value?: number | IFurnitur
     }
 };
 
-/**
- * `CraftingMixerController.returnItemsToInventory` (`clearItems`): each mixer item's id back on the
- * inventory item it came from - at the end of its ids, as `CraftingFurnitureItem.returnItemToInventory` pushes it.
- */
+/** Each mixer item's id goes back on the inventory item it came from, at the end of its ids. */
 const withMixerReturned = (data: CraftingData): Pick<CraftingData, 'mixerItems' | 'inventoryItems'> => {
     let inventoryItems = data.inventoryItems;
 
@@ -224,7 +210,6 @@ const withMixerReturned = (data: CraftingData): Pick<CraftingData, 'mixerItems' 
     return { mixerItems: [], inventoryItems };
 };
 
-/** `CraftingWidgetHandler.getCraftableProducts`. */
 const getCraftableProducts = (send: Send) => {
     const request = getRequest();
 
@@ -232,8 +217,8 @@ const getCraftableProducts = (send: Send) => {
 };
 
 /**
- * `processEvent(RETWE_OPEN_WIDGET)` -> `initializeData`: nothing while the window is up; otherwise
- * the products are asked for now if the furni inventory is current, or once its list arrives.
+ * Nothing while the window is up; otherwise the products are asked for now if the furni inventory is
+ * current, or once its list arrives.
  */
 export const openCraftingTable = (send: Send) => {
     const data = getCraftingData();
@@ -246,14 +231,14 @@ export const openCraftingTable = (send: Send) => {
     else checkFurniInventoryInitialization(send);
 };
 
-/** `onFurniListParsed`: the list arrived while the products wait for it. */
+/** The list arrived while the products wait for it. */
 export const onCraftingFurniListParsed = (send: Send) => {
     if (getCraftingData()?.initializing) getCraftableProducts(send);
 };
 
 /**
- * `onCraftableProductsMessage`: nothing to make or use closes the table; otherwise the window
- * (`showWidget`, first time only) and both grids filled again (`showCraftingCategories`).
+ * Nothing to make or use closes the table; otherwise shows the window (first time only) and fills
+ * both grids again.
  */
 export const onCraftableProducts = (products: ICraftableProduct[], usableInventoryFurniClasses: string[]) => {
     const data = getCraftingData();
@@ -293,7 +278,6 @@ export const onCraftableProducts = (products: ICraftableProduct[], usableInvento
     });
 };
 
-/** `CraftingRecipeItemRenderer.onTriggered` -> `showCraftableProduct` -> `getCraftingRecipe`. */
 export const selectCraftingRecipe = (send: Send, key: string) => {
     const data = getCraftingData();
     const recipe = data?.recipeItems.find(item => item.key === key);
@@ -311,14 +295,12 @@ export const selectCraftingRecipe = (send: Send, key: string) => {
 };
 
 /**
- * `onCraftingRecipeMessage` -> `showCraftingRecipe`: the product view (`showCraftableProductView`),
- * then the recipe's ingredients in the mixer (`CraftingRecipeListController.showRecipe`) - one slot
- * per item, holding an owned id while there is one and greyed (id 0) after. An ingredient with no
- * furni data stops it there.
+ * Shows the product, then the recipe's ingredients in the mixer: one slot per item, holding an owned
+ * id while there is one and greyed (id 0) after. An ingredient with no furni data stops it there.
  */
 export const onCraftingRecipe = (ingredients: ICraftingIngredient[]) => {
     update((previous) => {
-        // `showCraftableProductView` empties another mode's mixer, `showRecipe` this one's.
+        // Another mode's mixer is emptied, and then this one's.
         let data: CraftingData = { ...previous, ...withMixerReturned(previous), mode: CRAFTING_MODE_PUBLIC_RECIPE };
 
         data = { ...data, ...infoState(data, CraftingInfoState.PRODUCT_EMPTY) };
@@ -350,7 +332,7 @@ export const onCraftingRecipe = (ingredients: ICraftingIngredient[]) => {
     });
 };
 
-/** `mixerContentChanged`: a mix asks what it makes; an empty one is the empty mixer. */
+/** A mix asks what it makes; an empty one is the empty mixer. */
 const mixerContentChanged = (send: Send, data: CraftingData): Partial<CraftingData> => {
     const ids = data.mixerItems.map(item => item.inventoryId);
     const request = getRequest();
@@ -363,9 +345,8 @@ const mixerContentChanged = (send: Send, data: CraftingData): Partial<CraftingDa
 };
 
 /**
- * `CraftingInventoryItemRenderer.onTriggered`: one more of the furni into the mixer - not while a
- * craft runs or waits for the inventory, nor past ten - switching to secret recipe mode
- * (`showSecretRecipeView`, which empties a recipe's mixer first).
+ * One more of the furni into the mixer, switching to secret recipe mode (which empties a recipe's
+ * mixer first). Not while a craft runs or waits for the inventory, nor past ten.
  */
 export const addInventoryItemToMixer = (send: Send, key: string) => {
     const data = getCraftingData();
@@ -390,8 +371,8 @@ export const addInventoryItemToMixer = (send: Send, key: string) => {
 };
 
 /**
- * `CraftingMixerItemRenderer.onTriggered`: a missing ingredient says so; in secret recipe mode
- * the item goes back to the inventory (`removeListItem`) and the mix is asked about again.
+ * A missing ingredient says so; in secret recipe mode the item goes back to the inventory and the
+ * mix is asked about again.
  */
 export const removeMixerItem = (send: Send, key: string) => {
     const data = getCraftingData();
@@ -418,7 +399,6 @@ export const removeMixerItem = (send: Send, key: string) => {
     update(() => next);
 };
 
-/** `onCraftingRecipesAvailableMessage` -> `craftingSecretRecipesAvailable`. */
 export const onCraftingRecipesAvailable = (count: number, recipeComplete: boolean) => {
     update((data) => {
         if (recipeComplete) return (count === 0) ? infoState(data, CraftingInfoState.MIXER_HIT) : infoState(data, CraftingInfoState.MIXER_HIT_PLUS_OTHERS, count);
@@ -427,20 +407,19 @@ export const onCraftingRecipesAvailable = (count: number, recipeComplete: boolea
     });
 };
 
-/** `onCraftTriggered` -> `showProgressBar`: the button gives way to the progress bar. */
+/** The button gives way to the progress bar. */
 export const startCrafting = () => {
     update(data => ({ craftingInProgress: true, button: { ...data.button, visible: false }, progressVisible: true }));
 };
 
-/** `cancelCrafting`: the progress bar pressed (or the window closed). */
+/** The progress bar was pressed, or the window closed. */
 export const cancelCrafting = () => {
     update(data => ({ craftingInProgress: false, progressVisible: false, button: { ...data.button, visible: true } }));
 };
 
 /**
- * `onProgressBarComplete` -> `doCrafting`: the mix (`doCraftingWithMixer`) or the recipe
- * (`doCraftingWithRecipe`, only with the product's data and a recipe code), each waiting for the
- * inventory to change afterwards.
+ * Crafts the mix, or the recipe (only with the product's data and a recipe code). Each then waits
+ * for the inventory to change.
  */
 export const completeCrafting = (send: Send) => {
     const data = getCraftingData();
@@ -464,8 +443,8 @@ export const completeCrafting = (send: Send) => {
 };
 
 /**
- * `onCraftingResultMessage`: the mixer empties either way. A failure stops waiting for the
- * inventory and shows the empty mixer; a success shows the product, if it is a floor item.
+ * The mixer empties either way. A failure stops waiting for the inventory and shows the empty mixer;
+ * a success shows the product, if it is a floor item.
  */
 export const onCraftingResult = (success: boolean, furnitureClassName: string) => {
     update((data) => {
@@ -485,7 +464,7 @@ export const onCraftingResult = (success: boolean, furnitureClassName: string) =
     });
 };
 
-/** `onFurniListInvalidate`: after a craft, the inventory and the table asked for again. */
+/** After a craft, the inventory and the table are asked for again. */
 export const onCraftingFurniListInvalidate = (send: Send) => {
     if (!getCraftingData()?.waitingForInvalidate) return;
 
@@ -494,7 +473,7 @@ export const onCraftingFurniListInvalidate = (send: Send) => {
     update(() => ({ waitingForInvalidate: false }));
 };
 
-/** `CraftingWidget.hide`: everything cleared, a running craft cancelled, the window gone. */
+/** Everything is cleared, a running craft cancelled, the window gone. */
 export const closeCraftingTable = () => {
     roomStore.getState().closeRoomWidget(RoomWidgetEnum.CRAFTING);
 };

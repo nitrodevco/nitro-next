@@ -1,8 +1,4 @@
-/**
- * The `conditions` section `actiontypes/SetFurniStateTo` and `conditions/StatesMatch` both build in
- * their `buildInputs`: four checkboxes, `wiredfurni.params.condition.state`, `.direction`,
- * `.position` and `.altitude` - the parts of the snapshot to restore, or to compare.
- */
+/** The four parts of a snapshot to restore or to compare. */
 import { SET_FURNI_STATE_TO_PARTS, setWiredFlag, WiredElementViewProps, WiredFlagsForm } from '#base/wired';
 
 import { FlagsSection } from './FlagsSection';

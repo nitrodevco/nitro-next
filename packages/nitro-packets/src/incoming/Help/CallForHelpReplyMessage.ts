@@ -5,7 +5,6 @@ export type CallForHelpReplyMessageType = {
     message: string;
 };
 
-/** `CallForHelpReplyMessageParser`. */
 export class CallForHelpReplyMessage implements IIncomingPacket<CallForHelpReplyMessageType> {
     public parse(wrapper: IMessageDataWrapper): CallForHelpReplyMessageType {
         return {

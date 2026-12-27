@@ -1,21 +1,24 @@
 import { IBreedingPetInfo, IPetBreedingResultData, IRarityCategoryData, PetInfoMessageType } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** The bubbles offering to breed your monsterplant with each partner it could - one per partner, over that partner. */
-/** `CommandConfiguration`: the pet's commands (`allCommandIds`) and the ones it can do (`isEnabled`). */
+/** The pet's commands (`allCommandIds`) and the ones it can do (`isEnabled`). */
 export interface PetCommandSet {
     all: number[];
     enabled: number[];
 }
 
+/**
+ * The bubbles offering to breed your monsterplant with each partner it could: one per partner, over
+ * that partner.
+ */
 export interface PetBreedMenu {
     petObjectId: number;
     partnerObjectIds: number[];
 }
 
 /**
- * Two monsterplants about to breed - `BreedMonsterPlantsConfirmationView`. `ask` is the owner
- * proposing it; `accept` is the other plant's owner being asked.
+ * Two monsterplants about to breed. `ask` is the owner proposing it; `accept` is the other plant's
+ * owner being asked.
  */
 export interface PlantBreedingRequest {
     requestObjectId: number;
@@ -23,7 +26,7 @@ export interface PlantBreedingRequest {
     mode: 'ask' | 'accept';
 }
 
-/** Two pets in a nest, waiting to be bred and the baby named - `ConfirmPetBreedingView`. */
+/** Two pets in a nest, waiting to be bred and the baby named. */
 export interface NestBreedingRequest {
     nestId: number;
     pet1: IBreedingPetInfo;
@@ -34,51 +37,44 @@ export interface NestBreedingRequest {
     nameRejected: boolean;
 }
 
-/** What a plant breeding produced, one seed per owner - `BreedPetsResultView`. */
+/** What a plant breeding produced, one seed per owner. */
 export interface BreedingResult {
     result: IPetBreedingResultData;
     otherResult: IPetBreedingResultData;
 }
 
-/** A nest finished - `NestBreedingSuccessView`. */
+/** A nest finished. */
 export interface NestBreedingSuccess {
     petId: number;
     rarityCategory: number;
 }
 
-/**
- * The pet infostand's rename dialog while it is up - build 116's `UnknownClass_1e4f20`, which
- * `InfoStandWidget.unk_75caf8` opens on one pet and holds until it is answered or closed.
- */
+/** The pet infostand's rename dialog while it is up, opened on one pet and held until answered or closed. */
 export interface PetRename {
     petId: number;
     /** The pet's name as the dialog opened: what the field starts on and goes back to. */
     name: string;
-    /** `RenamePetComposer` was sent and its answer has not arrived: nothing saves or closes meanwhile. */
+    /** `RenamePetComposer` was sent and not answered: nothing saves or closes meanwhile. */
     pending: boolean;
     /** How many names the server has refused, so the dialog puts the field back once for each. */
     rejections: number;
 }
 
 /**
- * What the server has said about the pets in the room, keyed by pet id, and the breeding
- * dialogs in progress.
+ * What the server has said about the pets in the room, keyed by pet id, and the breeding dialogs in
+ * progress.
  */
 type State = {
     /**
-     * What the server has told us about each pet, keyed by pet id. Every pet packet names the
-     * pet that way, while room objects are keyed by object id - so this is its own map rather
-     * than part of the room's user data.
+     * By pet id. Room objects are keyed by object id instead, so this is its own map rather than
+     * part of the room's user data.
      */
     petsById: Record<number, PetInfoMessageType>;
-    /** Each pet's commands (`CommandConfiguration`): all it has, and those it has learned - keyed the same way. */
+    /** Each pet's commands, all it has and those it has learned, keyed by pet id. */
     petCommandsById: Record<number, PetCommandSet>;
     breedMenu: PetBreedMenu | undefined;
     plantBreeding: PlantBreedingRequest | undefined;
-    /**
-     * The system confirmation telling you to wait for the other plant's owner -
-     * `AvatarInfoWidget._breedingConfirmationAlert` - while it is up.
-     */
+    /** The confirmation telling you to wait for the other plant's owner, while it is up. */
     plantBreedingWaitingDialogId: number | undefined;
     nestBreeding: NestBreedingRequest | undefined;
     breedingResult: BreedingResult | undefined;
@@ -100,10 +96,10 @@ type Actions = {
     setNestBreedingNameRejected: () => void;
     setBreedingResult: (breedingResult: BreedingResult | undefined) => void;
     setNestBreedingSuccess: (nestBreedingSuccess: NestBreedingSuccess | undefined) => void;
-    /** `InfoStandWidget.unk_75caf8`: opens the rename dialog on a pet, unless one is open. */
+    /** Opens the rename dialog on a pet, unless one is open. */
     openPetRename: (petId: number, name: string) => void;
     closePetRename: () => void;
-    /** The dialog's request went out, or its answer came - a refusal with `rejected`. */
+    /** The dialog's request went out, or its answer came (a refusal with `rejected`). */
     setPetRenamePending: (pending: boolean, rejected?: boolean) => void;
 };
 

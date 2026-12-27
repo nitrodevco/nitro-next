@@ -1,17 +1,13 @@
 /**
- * The window manager's `countdown` widget - `com.sulake.habbo.window.widgets.CountdownWidget`,
- * drawn from its `clock_base` layout: `digits` counters (27x37: the clock face bitmap, a 13px
- * bold white value and a 9px unit under it) with a 9px wide `:` between each two.
+ * The window manager's `countdown` widget (`CountdownWidget`, layout `clock_base`): `digits`
+ * counters with a `:` between each two.
  *
- * `updateTime` shows the largest unit the remaining time reaches (`getMaxUnitIndex`), limited so
- * that `digits` units still fit before seconds, and each counter the value of the unit after the
- * previous one (`seconds / UNIT_SECONDS[i] % UNIT_MAX_VALUES[i]`), zero-padded to two digits.
- * The caller supplies the remaining seconds, running or not; Flash counts them down itself from
- * `getTimer()`, which a render cannot read.
+ * It shows the largest unit the remaining time reaches, limited so that `digits` units still fit
+ * before seconds. The caller supplies the remaining seconds, since a render cannot read a timer.
  *
- * `colorStyle` is left at its default, as every layout of the client leaves it: the unit keeps
- * `clock_base`'s own format. The unit and the separator are `COLORABLE`, so a landing view
- * widget's `CommonWidgetSettings` reach them - `colorableFormat`.
+ * `colorStyle` is left at its default, as every layout of the client leaves it. The unit and
+ * separator are `COLORABLE`, so a landing view widget's `CommonWidgetSettings` reach them
+ * (`colorableFormat`).
  */
 import { Box, BoxLayout, FlashTextFieldOverrides, LayoutImage, ThemeImage, ThemeText } from '@nitrodevco/nitro-theme';
 
@@ -26,7 +22,7 @@ const UNIT_MAX_VALUES = [ 100, 7, 24, 60, 60 ] as const;
 const COUNTER_WIDTH = 27;
 const SEPARATOR_WIDTH = 9;
 
-/** `getMaxUnitIndex`: the first unit the time reaches, among those that leave `digits` units to show. */
+/** The first unit the time reaches, among those that leave `digits` units to show. */
 const getMaxUnitIndex = (digits: number, seconds: number) => {
     let index = 0;
 
@@ -37,7 +33,7 @@ const getMaxUnitIndex = (digits: number, seconds: number) => {
     return index;
 };
 
-/** A `COLORABLE` text's colours, as `WidgetContainerLayout.applyCommonWidgetSettings` sets them. */
+/** A `COLORABLE` text's colours, from a landing view widget's common settings. */
 export interface ColorableTextFormat {
     fill?: string;
     flashFormat?: FlashTextFieldOverrides;

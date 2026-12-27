@@ -1,9 +1,6 @@
 /**
- * The trade contract - Flash `contracts/subcontrollers/TradeContract`, an ubuntu wired window
- * 262 wide titled `wiredcontracts.trade_contract.title`: the "you give" rules
- * (`TradeRuleListEditorPreset`), the "you get" rule (`TradeRuleEditorPreset`, titled
- * `wiredcontracts.reward_rule`, not removable), and the footer ("ready" needs the wired write
- * permission). "Ready" sends both halves of the definition back.
+ * The trade contract window (`TradeContract`): the "you give" rules and the "you get" rule. "Ready"
+ * sends both halves of the definition back.
  */
 import type { IWiredContractContents } from '@nitrodevco/nitro-packets';
 

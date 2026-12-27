@@ -1,10 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `NftStorePurchaseMessageEvent` (parser `§_-m1c§`): the answer to buying a collectibles shop
- * offer - `result` 0 is success, 1 (`§_-Q1a§`) a purchase error (`HabboCatalog.onNftStorePurchase`).
- */
+/** The answer to buying a collectibles shop offer: `result` 0 is success, 1 a purchase error. */
 export type NftStorePurchaseMessageType = {
     result: number;
 };

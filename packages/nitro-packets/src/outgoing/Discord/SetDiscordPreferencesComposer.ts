@@ -1,8 +1,8 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `DiscordSettingsController.updatePreferences`: the four boxes when the window closes, with
- * `discord_activity.settings.version` (default 1) as the version.
+ * The four boxes when the window closes, with `discord_activity.settings.version` (default 1) as the
+ * version.
  */
 export type SetDiscordPreferencesComposerType = {
     version: number;

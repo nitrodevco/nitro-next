@@ -1,18 +1,12 @@
 /**
- * What `habbicons/assets/HabbiconAssetManager` has loaded: the asset root it loaded from
- * (`§_-K1F§`), whether it is loading (`§_-YA§`) or gave up (`§_-P1k§`), each habbicon's name key
- * (`§_-X1h§`) and preview (`§_-nR§`), and each set's collection icon (`§_-S1n§`).
+ * The loaded habbicon assets (`HabbiconAssetManager`);
+ * `commands/habbicons/habbiconCommands.loadHabbiconAssets` loads them.
  *
- * Flash cut a preview out of the sheet the first time it was asked for; here every preview is
- * cut once the sheet is in, and so is the dimmed copy `HabbiconTileView.refresh` draws for a
- * habbicon the user has neither owned nor can claim (`_colorTransform` applied to a clone of the
- * preview). `commands/habbicons/habbiconCommands.loadHabbiconAssets` does the loading.
+ * Flash cuts a preview out of the sheet the first time it is asked for; here every preview, and the
+ * dimmed copy for a habbicon the user neither owns nor can claim, is cut once the sheet is in. The
+ * animations go to the renderer's `HabbiconAssetManager`, which the room's habbicon bubbles read.
  *
- * Each habbicon's facing (`getDirection`, the definition's `dir`: -1, 0 or 1) is held for the
- * messenger's chat bubbles, which mirror a habbicon facing away from their side. The animation
- * definitions themselves (`§_-GE§`) and the runtime assets built from `animation/<id>.png` go to
- * the renderer's `HabbiconAssetManager`, which the room's habbicon bubbles read. Not held: the
- * half-size previews (`_previewBitmapsSmall`).
+ * Not ported: the half-size previews.
  */
 import type { Texture } from 'pixi.js';
 import { StateCreator } from 'zustand';
@@ -24,9 +18,12 @@ export interface HabbiconAssets {
     previews: Record<number, Texture>;
     lockedPreviews: Record<number, Texture>;
     collectionIcons: Record<number, Texture>;
-    /** `getOutlinedCollectionIconBitmap`: each set's icon in a 2 px white outline, for the chat bar's habbicon button. */
+    /** Each set's icon in a 2 px white outline, for the chat bar's habbicon button. */
     outlinedCollectionIcons: Record<number, Texture>;
-    /** `getDirection`: which way each habbicon faces - -1 left, 1 right, 0 either. */
+    /**
+     * Which way each habbicon faces: -1 left, 1 right, 0 either. The messenger's chat bubbles mirror
+     * a habbicon facing away from their side.
+     */
     directions: Record<number, number>;
 }
 
@@ -36,11 +33,9 @@ type State = HabbiconAssets & {
 };
 
 type Actions = {
-    /** `refreshAssetRoot`: a new root drops what was loaded from the old one (`resetLoadedAssets`). */
+    /** A new root drops what was loaded from the old one. */
     startHabbiconAssetsLoad: (assetRoot: string) => void;
-    /** `checkLoadCompletion`. */
     setHabbiconAssets: (assetRoot: string, assets: HabbiconAssets) => void;
-    /** `markLoadFailed`. */
     failHabbiconAssetsLoad: (assetRoot: string) => void;
 };
 

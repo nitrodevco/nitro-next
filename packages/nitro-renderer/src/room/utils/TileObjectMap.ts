@@ -1,9 +1,9 @@
 import { IRoomObject, ITileObjectMap, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 
 /**
- * `TileObjectMap`: the topmost floor object on each tile of the stacking height map, so the tile
- * cursor can ask what it stands on (`RoomObjectEventHandler.handleMouseOverTile`). An object
- * covers its footprint, turned with its direction; on a shared tile the highest one wins.
+ * The topmost floor object on each tile of the stacking height map, so the tile cursor can ask what
+ * it stands on. An object covers its footprint, turned with its direction; on a shared tile the
+ * highest one wins.
  */
 export class TileObjectMap implements ITileObjectMap {
     private _tiles: (IRoomObject | undefined)[][];

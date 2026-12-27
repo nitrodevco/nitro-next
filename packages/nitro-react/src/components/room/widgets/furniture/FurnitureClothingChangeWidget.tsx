@@ -4,16 +4,16 @@ import { useIsRoomOwner, useOwnControllerLevel, useRoom, useRoomWidget, useRoomW
 import { useWindowActions } from '#base/context/system';
 import { FurnitureClothingChangeView } from '#base/views/room-widgets/furniture/FurnitureClothingChangeView';
 
-/** What an undressed booth starts from, as Flash's handler had it. */
+/** What an undressed booth starts from, as in Flash. */
 const DEFAULT_MALE_FIGURE = 'hd-99999-99999.lg-270-62';
 const DEFAULT_FEMALE_FIGURE = 'hd-99999-99999.ch-630-62.lg-695-62';
 
 /**
- * A clothing-change booth, which keeps one outfit for each gender and lends the avatar editor
- * out to dress them. Only someone who may decorate the room gets the choice.
+ * A clothing-change booth, which keeps one outfit for each gender and lends the avatar editor out to
+ * dress them. Only someone who may decorate the room gets the choice.
  *
- * The editor keeps its own state behind its own provider, which the room is outside of, so the
- * booth hands over what it wants dressed as window parameters and the editor does the rest.
+ * The editor keeps its own state behind its own provider, which the room is outside of, so the booth
+ * hands over what it wants dressed as window parameters and the editor does the rest.
  */
 export const FurnitureClothingChangeWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.CLOTHING_CHANGE);
@@ -31,7 +31,7 @@ export const FurnitureClothingChangeWidget = () => {
 
     if (!roomObject) return null;
 
-    // Flash asks the same question of the infostand: this is a decorating job.
+    // This is a decorating job, so it asks the same question the infostand does.
     if (!isRoomOwner && (controllerLevel < RoomControllerLevelEnum.Guest)) return null;
 
     const selectGender = (isMale: boolean) => {

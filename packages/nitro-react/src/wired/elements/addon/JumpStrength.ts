@@ -1,10 +1,10 @@
 /**
- * `addons/§_-8M§` (JUMP_STRENGTH) - how strongly the stack's jumps throw, a typed number (-1000
- * to 1000) or the value of a variable (`ValueOrVariableSection`, merged input source 0).
+ * How strongly the stack's jumps throw, a typed number (-1000 to 1000) or the value of a variable,
+ * merged input source 0 (`JUMP_STRENGTH`).
  *
- * Int params: `[ option, value, variable target ]` - option 0 is the typed value, 1 the variable.
- * Variable ids: `[ the variable ]`. Flash opens a box saved with a typed value on no variable and
- * one saved with a variable on the value `JUMP_STRENGTH_VARIABLE_DEFAULT`.
+ * Int params: `[ option, value, variable target ]`, option 0 being the typed value and 1 the
+ * variable. Variable ids: `[ the variable ]`. As in Flash, a box saved with a typed value opens on
+ * no variable and one saved with a variable on the value `JUMP_STRENGTH_VARIABLE_DEFAULT`.
  */
 import { finalizePickerSelection, setPickerTarget } from '../../common/WiredVariablePickerModel';
 import { createValueOrVariableState, VALUE_OR_VARIABLE_OPTION_VALUE, type WiredValueOrVariableState } from '../../common/WiredVariableSections';
@@ -13,7 +13,6 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { VARIABLE_REFERENCE_CUSTOM_SOURCES, WIRED_VARIABLE_ID_NONE } from '../action/ActionVariableReference';
 import { AddonCodes } from './addonCodes';
 
-/** `createValueOrVariableSection(0, mergedSourceOptions(0), "${wiredfurni.params.jump_strength}", -1000, 1000)`'s range. */
 export const JUMP_STRENGTH_MIN = -1000;
 export const JUMP_STRENGTH_MAX = 1000;
 /** The typed value a box saved with a variable opens on. */

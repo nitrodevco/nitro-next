@@ -6,16 +6,13 @@ import { getTrophyTheme } from './trophyTheme';
 
 export interface FurnitureTrophyViewProps {
     /**
-     * The `TrophyTheme`: 0 gold, 1 silver, 2 bronze, anything else gold. A trophy's is its furni colour
-     * less one (`TrophyFurniWidget`), the furni colours counting from 1.
+     * 0 gold, 1 silver, 2 bronze, anything else gold. A trophy's is its furni colour less one, as
+     * furni colours count from 1.
      */
     color: number;
-    /**
-     * `AchievementResolutionTrophyFurniWidget.headerColor`: the title bar's colour where the handler gave
-     * one (a badge display's rarity), else the theme's.
-     */
+    /** The title bar's colour where the handler gave one (a badge display's rarity), else the theme's. */
     headerColor?: number;
-    /** `backgroundColor`: the plaque art's tint where the handler gave one, else white (none). */
+    /** The plaque art's tint where the handler gave one, else white (none). */
     backgroundColor?: number;
     /** The plaque's own title (`frameTitle`); a trophy says "Trophy", a badge display says what it is. */
     title?: string;
@@ -26,17 +23,12 @@ export interface FurnitureTrophyViewProps {
 }
 
 /**
- * A trophy's engraving, on the plaque itself - `TrophyView.showInterface`, which builds the `trophy`
- * layout and centres it: `title_bg` coloured by the theme (`headerColor`), `title` the widget's
- * `frameTitle`, `greeting` the engraving (its literal `\r`s made line breaks), `date` and `name`, and
- * `trophy_bg` the theme's plaque art. The plaque drags by itself (`draggable_with_mouse`), and its
- * close button is part of the art: the layout only puts the invisible `close` region over it.
- * Read-only; a trophy is engraved when it is bought, never afterwards.
+ * A trophy's or badge display's engraving (`TrophyView`, `trophy` layout). It is read-only: a trophy
+ * is engraved when it is bought. The close button is part of the art, and the layout only puts the
+ * invisible `close` region over it.
  *
- * The texts are set once the window is built: `name` (`on_accommodate_align_right`) keeps its right
- * edge and `title` its centre as they fit their texts.
- *
- * `trophy_bg.color` is the widget's `color`: white (no tint) for a trophy, a badge display's rarity tint.
+ * The texts are set once the window is built, so `name` keeps its right edge and `title` its centre
+ * as they fit their texts.
  */
 export const FurnitureTrophyView = ({ color, headerColor, backgroundColor, title, ownerName, date, message, onClose }: FurnitureTrophyViewProps) => {
     const theme = getTrophyTheme(color);

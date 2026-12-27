@@ -2,9 +2,8 @@ import { RoomObjectCategoryEnum } from '../../room/object/RoomObjectCategoryEnum
 import { RoomEngineEvent } from './RoomEngineEvent';
 
 /**
- * Something happened to a room object in the engine. Mirrors
- * `com.sulake.habbo.room.events.RoomEngineObjectEvent`; `DOUBLE_CLICK` is Nitro's own (the port
- * raises it from `RoomObjectMouseEvent.DOUBLE_CLICK` for the widgets).
+ * Something happened to a room object in the engine. `DOUBLE_CLICK` is Nitro's own, raised from
+ * `RoomObjectMouseEvent.DOUBLE_CLICK` for the widgets.
  */
 export class RoomEngineObjectEvent extends RoomEngineEvent {
     public static SELECTED: string = 'REOE_SELECTED' as const;

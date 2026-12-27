@@ -14,13 +14,12 @@ export type RoomLinkData = {
 };
 
 /**
- * A room-link teleport names its destination before using it, which means asking the navigator
- * what that room is called.
+ * A room-link teleport names its destination before using it, by asking the navigator what that room
+ * is called.
  *
- * Room info arrives constantly and for every other reason - entering a room, the room info
- * popup, a forward - so nothing is written unless a teleport is actually waiting on an answer.
- * Whether the answer is about the room it asked about is the widget's to decide, since only it
- * knows which id the furni points at.
+ * Room info also arrives for many other reasons, so nothing is written unless a teleport is waiting.
+ * Only the widget knows which id the furni points at, so it decides whether the answer is about that
+ * room.
  */
 export const registerRoomLinkHandlers = ({ subscribe }: WebSocketConnection) => {
     const getRequest = () => roomStore.getState().openWidgets[RoomObjectWidgetRequestEvent.ROOM_LINK] as IRoomWidgetRequest<RoomLinkData> | undefined;

@@ -1,19 +1,14 @@
 /**
- * `wired_setup.uibuilder.presets.SliderPreset` driven by `wired_setup.common.SliderWindowControllerNew`
- * - the style's `slider` between a left and a right `IconButtonPreset`, in a row
- * `LRContainerSpacing` apart and centred on its height, inset by `LRContainerMargin` left and
- * right and `LRContainerTopBottomPadding` above and below. The slider fills what the two buttons
- * leave; its base bitmap is stretched across it.
+ * The style's `slider` between a left and a right arrow button, in a row (`SliderPreset`). The
+ * slider fills what the two buttons leave; its base bitmap is stretched across it.
  *
- * The controller's rules:
- * - the knob sits at `int(referenceWidth * (value - min) / (max - min))`, `referenceWidth` being
- *   the movement area's width minus the knob's;
- * - dragging the knob moves it freely inside the movement area and reports
- *   `round(valueAt(x) / step) * step`, clamped to `[min, max]`; the knob is not snapped when it
- *   is let go - it stays where it was dropped until the value is set from outside
- *   (`setValue(v, false)` during the drag, `updateSliderPosition` otherwise);
- * - the arrows step the value by `step` and put the knob where the value is;
- * - a `step` of 0 disables both dragging and the arrows.
+ * - The knob sits at `int(referenceWidth * (value - min) / (max - min))`, `referenceWidth` being the
+ *   movement area's width minus the knob's.
+ * - Dragging the knob moves it freely inside the movement area and reports `round(valueAt(x) / step)
+ *   * step`, clamped to `[min, max]`. It is not snapped when let go: it stays where it was dropped
+ *   until the value is set from outside.
+ * - The arrows step the value by `step` and put the knob where the value is.
+ * - A `step` of 0 disables both dragging and the arrows.
  *
  * Controlled: `value` in, `onChange` with every new value out.
  */
@@ -30,11 +25,9 @@ import { WiredIconButton } from './WiredIconButton';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredSliderProps {
-    /** The constructor's `min` (`SliderPreset` param 4). */
     min: number;
-    /** `max`. */
     max: number;
-    /** `step` - 0 makes the slider inert, as in Flash. */
+    /** 0 makes the slider inert, as in Flash. */
     step: number;
     value: number;
     onChange: (value: number) => void;
@@ -47,7 +40,6 @@ interface DraggedKnob {
     value: number;
 }
 
-/** `getSliderPosition`. */
 const knobPosition = (value: number, min: number, max: number, referenceWidth: number): number =>
     ((max === min) ? 0 : Math.trunc(referenceWidth * ((value - min) / (max - min))));
 
@@ -65,7 +57,6 @@ export const WiredSlider = ({ min, max, step, value, onChange, disabled = false 
     const referenceWidth = Math.max(0, Math.floor(trackWidth) - template.buttonWidth);
     const knobX = (dragged && (dragged.value === value)) ? dragged.x : knobPosition(clampSliderValue(value, min, max), min, max, referenceWidth);
 
-    /** `moveSliderToLeft` / `moveSliderToRight`. */
     const stepBy = (direction: number) => {
         knobDrag.stop();
 
@@ -124,7 +115,7 @@ export const WiredSlider = ({ min, max, step, value, onChange, disabled = false 
                     <ThemeImage
                         src={LayoutImage(`habbo-window-manager-com/${template.baseAsset}.png`)}
                         tint={template.baseTint ?? undefined}
-                        // `slider_base`: stretched across the slider, drawn at its own height (`stretched_y` false).
+                        // Stretched across the slider, drawn at its own height.
                         bitmap={{ stretchedY: false }}
                         eventMode="none"
                         layout={{ position: 'absolute', left: 0, top: 0, width: Math.floor(trackWidth), height: template.baseHeight }}
@@ -133,7 +124,7 @@ export const WiredSlider = ({ min, max, step, value, onChange, disabled = false 
                 <Box layout={{ position: 'absolute', left: 0, top: template.movementAreaY, right: 0, height: template.buttonHeight }}>
                     <ThemeImage
                         src={LayoutImage(`habbo-window-manager-com/${template.buttonAsset}.png`)}
-                        // `slider_button`: unstretched, the window sized to its bitmap.
+                        // Unstretched, the window sized to its bitmap.
                         bitmap={{ stretchedX: false, stretchedY: false, fitSizeToContents: true }}
                         cursor={(isDisabled || (step === 0)) ? 'default' : 'pointer'}
                         onPointerDown={onKnobPointerDown}

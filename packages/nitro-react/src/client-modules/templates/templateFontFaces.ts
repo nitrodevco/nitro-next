@@ -1,24 +1,22 @@
 /**
- * Not Flash's: a template patch's `font_face` that names a face the page cannot draw is said where an
- * author looks - a console warning and the server's extension inspector (`patch.unmatched`, reason
- * `font_face:<face>`) - instead of the text silently taking the browser's default face. A face is
- * drawable when it is one the client ships (`capturedFontFace`: `Ubuntu Bold` is `Ubuntu bold`, any
- * case or spacing) or one the page has, a device font or one a theme loaded with `document.fonts`;
- * the page's is asked once its fonts have loaded, so a face a theme is still loading is not reported.
+ * Not in Flash. Reports a template patch's `font_face` that names a face the page cannot draw
+ * (`patch.unmatched`, reason `font_face:<face>`), instead of letting the text silently take the
+ * browser's default face. Drawable means shipped by the client, or had by the page (a device font,
+ * or one a theme loaded with `document.fonts`). The page is asked only once its fonts have loaded,
+ * so a face a theme is still loading is not reported.
  */
 import { capturedFontFace, TemplateElementInput, TemplatePatch, TemplatePatchOp } from '@nitrodevco/nitro-theme';
 
 import { reportClientExtension } from '#base/commands/client-modules/clientExtensionReports';
 
-/** The faces the client ships, as a report names them. */
+/** As a report names them. */
 const SHIPPED_FACES = 'Ubuntu, Ubuntu bold, Ubuntu italic, Ubuntu bold italic, Ubuntu condensed, Volter, Volter Bold';
 
-/** Per face: whether the page can draw it, once asked. */
 const drawable = new Map<string, Promise<boolean>>();
 /** Each owner, template and face reported once. */
 const reported = new Set<string>();
 
-/** A face the browser draws in a size of its own: the text measures differently from both generic fallbacks. */
+/** The page has the face when text in it measures differently from both generic fallbacks. */
 const pageHasFace = (face: string): boolean => {
     const ctx = document.createElement('canvas').getContext('2d');
 
@@ -55,7 +53,7 @@ const facesOfElement = (element: TemplateElementInput, faces: Set<string>) => {
     for (const child of element.children ?? []) facesOfElement(child, faces);
 };
 
-/** The `font_face` values a patch's ops set or add (a function of the window's context is not read here). */
+/** A function of the window's context is not read here. */
 export const templatePatchFontFaces = (ops: readonly TemplatePatchOp[]): string[] => {
     const faces = new Set<string>();
 

@@ -2,7 +2,7 @@ import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IRewardTrackTaskLevelData, RewardTrackTaskLevelDataParser } from './RewardTrackTaskLevelDataParser';
 
-/** A reward track's task, as the AS3 `_-M1v` reads it: its levels (`taskRewards`) after its own fields. */
+/** A reward track's task: its levels (`taskRewards`) come after its own fields. */
 export interface IRewardTrackTaskData {
     id: string;
     actionType: string;

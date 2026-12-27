@@ -1,4 +1,4 @@
-/** Mounts AS3 `AchievementsResolutionController`'s picker, progress and completed windows. */
+/** Mounts the achievement resolution picker, progress and completed windows. */
 import { useEffect } from 'react';
 
 import { useAchievementResolutionsActions, useAchievementResolutionsStore } from '#base/context/achievements';

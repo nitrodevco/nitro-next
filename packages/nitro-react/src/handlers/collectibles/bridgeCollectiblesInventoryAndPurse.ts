@@ -1,15 +1,10 @@
 /**
- * What the collectibles hub hears from the inventory and the purse - not a packet listener, hence
- * not a `*Handlers`.
+ * What the collectibles hub hears from the inventory and the purse; not a packet listener.
  *
- * - `CollectiblesController.onInventoryInitialize` (the inventory's
- *   `HABBO_INVENTORY_CATEGORY_INITIALIZED` for `furni`): the minting tab stops waiting for the
- *   furni list.
- * - `itemAddedToInventory` / `itemRemovedFromInventory`, which `FurniModel` calls for every furni
- *   it adds or removes: the minting grid recounts its amounts (`amountChangedForItem`).
- * - `onEmeraldBalance` / `onSilverBalance` (`catalog_purse_*_balance`) -> `updateView` ->
- *   `updateBalances`: the header reads the purse itself; the transfer tab rechecks whether the
- *   fee is covered (`onSilverBalanceUpdated`).
+ * - The `furni` inventory initialized: the minting tab stops waiting for the furni list.
+ * - Furni added or removed: the minting grid recounts its amounts.
+ * - Emerald and silver balances: the header reads the purse itself; the transfer tab rechecks
+ *   whether the fee is covered.
  */
 import { onCollectiblesInventoryChanged, onCollectiblesInventoryInitialized, updateTransferButtonState } from '#base/commands';
 import { collectiblesStore } from '#base/context/collectibles';

@@ -2,7 +2,7 @@ import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IIssueMessageData, IssueMessageDataParser } from './Data/IssueMessageDataParser';
 
-/** `IssueInfoMessageParser`: one issue, new or changed. */
+/** One issue, new or changed. */
 export type IssueInfoMessageType = {
     issueData: IIssueMessageData;
 };

@@ -1,21 +1,13 @@
-/**
- * `wired_setup.uibuilder.presets.CollapseExpandSectionButtonPreset` - the style's
- * `expand_collapse_region`: the up arrow while the section is expanded, the down arrow while it
- * is collapsed; a click flips it and reports the new state. Static width: the region's.
- *
- * `WiredSection` puts one at the end of its header for `collapsible` sections; it is exported
- * for a header that folds something else (Flash builds it through
- * `PresetManager.createCollapseExpandSectionButton` for sections only).
- */
+/** The arrow button that folds a section, or whatever else a header folds. */
 import { LayoutImage, Region, ThemeImage } from '#base/theme';
 
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredCollapseExpandButtonProps {
-    /** `isExpanded` - the up arrow shows. */
+    /** The up arrow shows. */
     expanded: boolean;
-    /** The constructor's callback, with the state after the click. */
+    /** Called with the state after the click. */
     onToggle: (expanded: boolean) => void;
     disabled?: boolean;
 }

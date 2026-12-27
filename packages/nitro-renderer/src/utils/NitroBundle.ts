@@ -41,7 +41,8 @@ export class NitroBundle {
                         break;
                     }
                     case 'png': {
-                        // A blob goes to the image decoder directly - one fewer copy of the sheet at the load peak.
+                        // A blob goes to the image decoder directly: one fewer copy of the sheet at
+                        // the load peak.
                         const startedAt = metricsKey ? performance.now() : 0;
                         const blob = await entry.blob('image/png');
                         const inflated = metricsKey ? performance.now() : 0;
@@ -56,8 +57,8 @@ export class NitroBundle {
                         break;
                     }
                     default: {
-                        // Anything else is carried through as bytes for whoever asked for the
-                        // bundle - the font faces `FontFace` is constructed from, and the like.
+                        // Anything else is carried through as bytes for whoever asked for the bundle
+                        // (the font faces `FontFace` is constructed from, and the like).
                         bundle.binaries[name] = (await entry.bytes()).buffer as ArrayBuffer;
                         break;
                     }

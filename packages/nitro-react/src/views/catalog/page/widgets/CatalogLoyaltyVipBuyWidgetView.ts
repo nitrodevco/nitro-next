@@ -1,15 +1,6 @@
 /**
- * The VIP offers for loyalty points, the embedded `loyaltyVipBuyWidget` of
- * `layout_loyalty_vip_buy.xml` - Flash's `LoyaltyVipBuyCatalogWidget`, which attaches no view: it
- * works on the layout's own children.
- *
- * `init` asks for the offers with source 6. `initClubType`: a VIP member gets
- * `catalog.vip.extend.title` / `.info` in `vip_title` / `vip_info` (`days` = the purse's periods
- * times 31 plus its days); `fixFormatting` then centres both (the info with 3px leading).
- * `showOffer` lists the VIP offers with months (only those `catalog.vip.buy.promo` promotes, when
- * it names any) in `item_list_vip` as `VipBuyItem`s - buy and gift as on the VIP page. `initLinks`:
- * `vip_link` opens the benefits (`HabboCatalogUtils.showVipBenefits`).
- *
+ * The VIP offers for loyalty points (`loyaltyVipBuyWidget` in `layout_loyalty_vip_buy`), asked for
+ * with source 6. While `catalog.vip.buy.promo` names months, only those offers are listed.
  * `ctlg_teaserimg_1` is the page's first image, which `LocalizationCatalogWidget` sets.
  */
 import { useEffect } from 'react';
@@ -49,7 +40,7 @@ export const CatalogLoyaltyVipBuyWidgetView = ({ page }: CatalogWidgetProps) => 
             vip_title: extend ? { caption: '${catalog.vip.extend.title}' } : {},
             vip_info: extend ? { caption: t('catalog.vip.extend.info', '', { days }) } : {},
             item_list_vip: { items: shown.map(offer => vipBuyItem(offer, page, { templates, config, t, onBuy: () => buyVipOffer(store, offer, page), onGift: () => giftVipOffer(store, offer, page) })) },
-            // `initLinks` runs with `initClubType`, once the offers have come.
+            // `vip_link` works once the offers have come.
             vip_link: offers ? { onPointerTap: () => showVipBenefits(store) } : {},
         },
     });

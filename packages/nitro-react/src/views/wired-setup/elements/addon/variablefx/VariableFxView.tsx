@@ -1,11 +1,6 @@
 /**
- * `addons/variablefx/§_-416§.buildInputs` - the view of every Variable FX addon: an optional top
- * info section (`createTopInfoPreset`, only the levelling progress has one - see
- * `VariableFxLevellingProgressView`), then the visualization (style + live preview), value range,
- * visibility and advanced range presets, and since WIN63-202610121624 the folded "Order in FX
- * stack" section (its info text over a number input of any int). Each preset reports its change through the matching
- * `VariableFxAddon` function, which is what `§_-lc§.variableFxStateChanged` and the presets'
- * `applyToState` + `sanitize` come to; the preview is rebuilt when the runtime config changes.
+ * The view of every Variable FX add-on. Each preset reports its change through the matching
+ * `VariableFxAddon` function, and the preview is rebuilt when the runtime config changes.
  */
 import { ReactNode } from 'react';
 
@@ -22,7 +17,7 @@ import { VariableFxVisibilitySettings } from './presets/VariableFxVisibilitySett
 import { VariableFxVisualizationSettings } from './presets/VariableFxVisualizationSettings';
 
 export interface VariableFxViewProps extends WiredElementViewProps<VariableFxForm> {
-    /** `createTopInfoPreset` - `null` for the base class. */
+    /** Only the levelling progress has one. */
     topInfo?: ReactNode;
 }
 

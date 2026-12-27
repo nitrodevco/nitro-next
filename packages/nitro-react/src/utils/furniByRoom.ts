@@ -1,13 +1,7 @@
-/**
- * How the inventory's `furni_by_room` tab of Habbo's build 116 orders, filters and introduces its
- * rooms - the sort of `UnknownClass_8f8603`'s list listener, its `unk_bb70f0`, the ownership menu's
- * table (`elr`) and the status line of `updateView`.
- *
- * Pure: the user's name and what the store holds come in, so the page and the commands pass them.
- */
+/** How the inventory's By Room tab orders, filters and introduces its rooms. */
 import { IFurniByRoomInventoryRoom } from '@nitrodevco/nitro-packets';
 
-/** `elr`: the `room_ownership` menu's entries in its order - the id, its text, and build 116's English where the hotel has none. */
+/** The ownership menu in its order: id, text key, and the English for a hotel without the text. */
 export const FURNI_BY_ROOM_OWNERSHIPS = [
     [ 'all', 'inventory.furni.filter.main.all', 'All' ],
     [ 'own', 'inventory.furnibyroom.filter.own', 'Your rooms' ],
@@ -16,18 +10,12 @@ export const FURNI_BY_ROOM_OWNERSHIPS = [
 
 export type FurniByRoomOwnership = typeof FURNI_BY_ROOM_OWNERSHIPS[number][0];
 
-/** The list listener's order: most furni first; rooms with as many keep the order the server gave them. */
+/** Most furni first; ties keep the server's order. */
 export const sortFurniByRoomRooms = (rooms: readonly IFurniByRoomInventoryRoom[]): IFurniByRoomInventoryRoom[] => [ ...rooms ].sort((a, b) => b.furniCount - a.furniCount);
 
-/** `room_search`'s `WE_CHANGE`: the term the list is filtered by, from what the box holds. */
 export const furniByRoomSearchTerm = (text: string) => text.trim().toLowerCase();
 
-/**
- * `unk_bb70f0`: the rooms the list shows. A room is the user's own when its owner's name is the
- * user's, case aside - one that hides its owner is someone else's - and with no user name known
- * only "all" shows anything. The search term (`furniByRoomSearchTerm`) has to be in the room's name
- * or its owner's, case aside; an empty one is in every name.
- */
+/** A room that hides its owner is someone else's. With no user name known only "all" shows anything. */
 export const filterFurniByRoomRooms = (rooms: readonly IFurniByRoomInventoryRoom[], ownership: FurniByRoomOwnership, searchTerm: string, userName: string): IFurniByRoomInventoryRoom[] => {
     const user = userName.toLowerCase();
 
@@ -40,11 +28,7 @@ export const filterFurniByRoomRooms = (rooms: readonly IFurniByRoomInventoryRoom
     });
 };
 
-/**
- * `updateView`'s `room_list_status`, for a list that shows no room: the text key and build 116's
- * English - the list could not be had, it has not arrived, it holds nothing, or the filters left
- * nothing of it.
- */
+/** What to say when the list shows no room: the text key and its English. */
 export const furniByRoomStatusText = (failed: boolean, rooms: readonly IFurniByRoomInventoryRoom[] | null): readonly [ key: string, fallback: string ] => {
     if (failed) return [ 'inventory.furnibyroom.load.failed', 'Could not load rooms. Reopen By Room to try again.' ];
 

@@ -1,17 +1,13 @@
 /**
- * Binding clothing furni - the half of Flash's `FurnitureContextMenuWidgetHandler` that outlives
- * `PurchasableClothingConfirmationView`: `redeemPurchasableClothing` sends the redeem and remembers
- * the figure the dialog showed, and `onFigureSetIds` puts that figure on once the server's
- * `FigureSetIdsMessage` lists the furni among the bound ones, within
- * `PENDING_PURCHASABLE_CLOTHING_TIMEOUT_MS` of the redeem. Any other `FigureSetIdsMessage` is only
- * the avatar editor's.
+ * Binding clothing furni (`FurnitureContextMenuWidgetHandler`): the redeem remembers the figure the
+ * dialog showed, and puts it on once the server's `FigureSetIdsMessage` lists the furni among the
+ * bound ones, within 5 s of the redeem. Any other `FigureSetIdsMessage` is only the avatar editor's.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { CustomizeAvatarWithFurniComposer, UpdateFigureDataComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
 
-/** `PENDING_PURCHASABLE_CLOTHING_TIMEOUT_MS`. */
 const PENDING_TIMEOUT_MS = 5000;
 
 type PendingRedeem = {
@@ -23,7 +19,6 @@ type PendingRedeem = {
 
 let pending: PendingRedeem | null = null;
 
-/** `redeemPurchasableClothing(objectId, className, figure, gender)`. */
 export const redeemPurchasableClothing = (send: Send, objectId: number, furniName: string, figure: string, gender: AvatarGenderType) => {
     pending = { furniName, figure, gender, sentAt: Date.now() };
 
@@ -31,8 +26,8 @@ export const redeemPurchasableClothing = (send: Send, objectId: number, furniNam
 };
 
 /**
- * `onFigureSetIds`: a stale request is dropped; a fresh one waits until the bound names include
- * its furni, then the figure goes on (`UpdateFigureDataMessageComposer`).
+ * A stale request is dropped; a fresh one waits until the bound names include its furni, then the
+ * figure goes on.
  */
 export const onPurchasableClothingFigureSetIds = (send: Send, boundFurnitureNames: string[]) => {
     if (!pending) return;

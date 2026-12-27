@@ -1,14 +1,9 @@
 /**
- * The answers to a voucher code - `HabboCatalog.onVoucherRedeemOk` and `onVoucherRedeemError`,
- * the other half of `redeemVoucher` (sent by the front page's `RedeemItemCodeCatalogWidget`).
- * Each is an alert: a code that gave a furni names it
- * (`catalog.alert.voucherredeem.ok.description.furni` with `%productName%` and
- * `%productDescription%`), any other the plain description; an error gets the description of its
- * code (`catalog.alert.voucherredeem.error.description.<code>`). Closing either clears a dropped
- * offer (`alertDialogEventProcessor` -> `resetPlacedOfferData`).
+ * The answers to a voucher code (`redeemVoucher`), each an alert. Closing either clears a dropped
+ * offer.
  *
- * `HabboCatalog` is one for both catalogue windows, and neither answer writes a catalogue store,
- * so these live as long as the connection rather than with a window.
+ * `HabboCatalog` is one for both catalogue windows, and neither answer writes a catalogue store, so
+ * these live as long as the connection rather than with a window.
  */
 import { VoucherRedeemErrorMessage, VoucherRedeemOkMessage } from '@nitrodevco/nitro-packets';
 

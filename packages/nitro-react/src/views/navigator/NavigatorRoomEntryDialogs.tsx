@@ -6,10 +6,7 @@ import { NavigatorRoomEntryDialog, useNavigatorActions, useNavigatorStore } from
 import { useInterpolate, useTranslation } from '#base/context/system';
 import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
-/**
- * `doorbell` and `passwd_input`'s frames stand where their layouts put them: `IncomingMessages`
- * opens both with no point to centre them on.
- */
+/** These frames stand where their layouts put them, as Flash gives neither a point to centre on. */
 const DOORBELL_POSITION = { x: 131, y: 129 };
 const PASSWORD_POSITION = { x: 100, y: 74 };
 
@@ -19,11 +16,8 @@ interface DialogProps {
 }
 
 /**
- * `GuestRoomDoorbell` over `habbo-navigator-com/doorbell_xml`. `show` fills in the room's name and,
- * before ringing, `navigator.doorbell.info` with the ring button; `ringDoorbell` asks for the room
- * and hides the window until the server answers. `showWaiting` (the server took the ring) and
- * `showNoAnswer` hide the ring button and say so; from then on the cancel - `cancel_region` or the
- * header close - also quits the room session it was waiting on.
+ * The doorbell (`GuestRoomDoorbell`). Ringing hides the window until the server answers. Once it
+ * has, cancelling also quits the room session it was waiting on.
  */
 const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
     const { setRoomEntryDialogMode } = useNavigatorActions();
@@ -32,7 +26,7 @@ const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
     const { room, mode } = dialog;
     const waiting = (mode === 'doorbell_waiting') || (mode === 'doorbell_no_answer');
 
-    // `close`: while waiting, cancelling also quits the pending room session.
+    // While waiting, cancelling also quits the pending room session.
     const cancel = () => {
         if (waiting) quitRoom(send);
 
@@ -53,7 +47,7 @@ const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
                 cancel_region: { onPointerTap: cancel },
                 ring: {
                     visible: !waiting,
-                    // `ringDoorbell`: `goToRoom(flatId, true)`, then `hide()` until the server answers.
+                    // Hides the window until the server answers.
                     onPointerTap: () => {
                         goToRoom(send, room.roomId);
                         setRoomEntryDialogMode('doorbell_rung');
@@ -65,11 +59,9 @@ const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
 };
 
 /**
- * `GuestRoomPasswordInput` over `habbo-navigator-com/password_input_xml`. `show` fills in the room's
- * name, empties `password_input` and says `navigator.password.info`; `onTry` asks for the room with
- * what was typed and hides the window, which a refusal (`GenericErrorMessage` -100002) brings back
- * with `navigator.password.retryinfo` and the field emptied again (`showRetry`). Enter in the field
- * does nothing, as in Flash: only `try` sends.
+ * The password input (`GuestRoomPasswordInput`). Trying hides the window, which a refusal brings
+ * back with the field emptied and a retry text. Enter in the field does nothing, as in Flash: only
+ * `try` sends.
  */
 const PasswordDialog = ({ dialog, onClose }: DialogProps) => {
     const { setRoomEntryDialogMode } = useNavigatorActions();
@@ -99,11 +91,7 @@ const PasswordDialog = ({ dialog, onClose }: DialogProps) => {
     );
 };
 
-/**
- * `SimpleAlertView` over `habbo-navigator-com/nav_simple_alert_xml`, the alert the navigator's
- * can't-connect and generic error handlers raise: the frame captioned with its title, `body_text`
- * its message, centred on the desktop (`AlertView.show`). OK or the header close dismisses it.
- */
+/** The alert for the navigator's can't-connect and generic errors (`SimpleAlertView`). */
 const SimpleAlert = ({ titleKey, messageKey, onClose }: { titleKey: string; messageKey: string; onClose: () => void }) => {
     const t = useTranslation();
     const frame = useTemplateFrame({ id: 'navigator_alert', centered: true, rememberPosition: false, onClose });
@@ -122,11 +110,9 @@ const SimpleAlert = ({ titleKey, messageKey, onClose }: { titleKey: string; mess
 };
 
 /**
- * The navigator's room-entry popups - the doorbell, the password input and the simple alert. They
- * live outside the navigator window so they stay up after it closes: Flash builds them on the
- * desktop, not inside the navigator frame. A dialog that is sent off (`doorbell_rung`,
- * `password_sent`) is hidden, not closed, until the server answers; each opening of the password
- * input starts with an empty field.
+ * The navigator's room-entry popups: the doorbell, the password input and the simple alert. They
+ * live outside the navigator window so they stay up after it closes, as in Flash. A dialog that is
+ * sent off (`doorbell_rung`, `password_sent`) is hidden, not closed, until the server answers.
  */
 export const NavigatorRoomEntryDialogs = () => {
     const roomEntryDialog = useNavigatorStore(x => x.roomEntryDialog);
@@ -147,7 +133,7 @@ export const NavigatorRoomEntryDialogs = () => {
             )}
             {roomEntryDialog && showPassword && (
                 <PasswordDialog
-                    // `show` empties the field each time it opens, the retry included.
+                    // Empties the field each time it opens, the retry included.
                     key={mode}
                     dialog={roomEntryDialog}
                     onClose={closeDialog}

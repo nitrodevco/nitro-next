@@ -1,7 +1,7 @@
 /**
- * The room thumbnail camera - Flash `RoomThumbnailCameraWidget` and its handler: the
- * `roomThumbnailCamera/open` link (room info's `add_thumbnail_region`) opens it at normal zoom only,
- * and `ThumbnailStatusMessage` takes it down with the server's answer.
+ * The room thumbnail camera (`RoomThumbnailCameraWidget`): the `roomThumbnailCamera/open` link (room
+ * info's `add_thumbnail_region`) opens it at normal zoom only, and `ThumbnailStatusMessage` takes it
+ * down with the server's answer.
  */
 import type { ThumbnailStatusMessageType } from '@nitrodevco/nitro-packets';
 
@@ -10,7 +10,7 @@ import { systemStore } from '#base/context/system';
 import { reloadTextureUrl } from '#base/theme';
 import { configReader } from '#base/utils';
 
-/** `startTakingPhoto`: not while zoomed out or turned over - Flash's own text, not a localisation. */
+/** Not while zoomed out or turned over. The text is Flash's own, not a localisation. */
 export const startRoomThumbnailCamera = () => {
     const { showWindow, showAlert } = systemStore.getState();
     const canvas = getRoom()?.canvas;
@@ -24,7 +24,6 @@ export const startRoomThumbnailCamera = () => {
     showWindow('room_thumbnail_camera');
 };
 
-/** `linkReceived`: `roomThumbnailCamera/open`. */
 export const openRoomThumbnailCameraLink = (parts: string[]) => {
     if (parts.length < 2) return;
 
@@ -32,9 +31,9 @@ export const openRoomThumbnailCameraLink = (parts: string[]) => {
 };
 
 /**
- * `RoomThumbnailCameraWidgetHandler.onThumbnailStatus`: the camera goes, then the answer's alert. On
- * success the room's thumbnail (`navigator.thumbnail.url_base` + `<flatId>.png`) is fetched anew, so
- * the room info shows the new picture rather than what the browser kept from before it was taken.
+ * The camera goes, then the answer's alert. On success the room's thumbnail
+ * (`navigator.thumbnail.url_base` + `<flatId>.png`) is fetched anew, so the room info shows the new
+ * picture rather than the browser's cached one.
  */
 export const onThumbnailStatus = (data: ThumbnailStatusMessageType) => {
     const { hideWindow, showAlert, interpolate, config } = systemStore.getState();

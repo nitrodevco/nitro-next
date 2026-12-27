@@ -1,13 +1,12 @@
 /**
- * The selector boxes - Flash's `selectors.SelectorTypes`, the holder `UserDefinedRoomEventsCtrl` asks for the
- * element serving a `SelectorDefinition`'s code (`getElementByCode`, which also answers to an element's
- * `negativeCode`). One `defineWiredElement(definition, View)` per Flash element class, in the
- * order SelectorTypes pushes them; an element with `INPUTS_TYPE_NONE` is registered without a view.
+ * The selector boxes (`SelectorTypes`): the elements serving a `SelectorDefinition`'s code, or an
+ * element's `negativeCode`. One `defineWiredElement(definition, View)` per Flash element class, in
+ * Flash's order; a box without inputs is registered without a view.
  *
  * A selector's "filter" and "invert" options, and the confirmation an inverted non-filtering
  * selector asks for on save, are the dialog's (`WiredSetupView`, `saveWired`), not the elements'.
  *
- * A code with no entry here opens nothing, the way Flash's `createWindow` gives up on a null element.
+ * A code with no entry here opens nothing, as in Flash.
  *
  * This file imports views, so it is kept out of the `#base/wired` barrel (see
  * `WiredElementRegistry`); inside `src/wired`, import by relative path.

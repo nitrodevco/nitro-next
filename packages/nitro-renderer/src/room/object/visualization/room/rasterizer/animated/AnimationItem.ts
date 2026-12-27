@@ -1,9 +1,9 @@
 import { Point, Texture } from 'pixi.js';
 
 /**
- * One moving bitmap of a landscape's animation layer - a cloud. Its `x` / `y` are fractions of the
+ * One moving bitmap of a landscape's animation layer, a cloud. Its `x` / `y` are fractions of the
  * whole landscape and its speeds are landscape units per second, so a cloud keeps its pace however
- * wide the room's windows make the landscape. Ports Flash `AnimationItem`.
+ * wide the room's windows make the landscape.
  */
 export class AnimationItem {
     private _x: number;

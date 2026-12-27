@@ -1,28 +1,9 @@
 /**
- * `DailyQuestWidget`: the daily quest offered, from `daily_quest`, with the `QuestDailyMessage`
- * `registerHotelViewHandlers` asked for (`refresh`: the first easy quest).
+ * The daily quest on offer (`DailyQuestWidget`). Until a quest message arrives the layout shows as
+ * built, and every button only asks the server: the widget changes with the next message.
  *
- * `refreshContent` once a quest message has arrived - before that the layout shows as built:
- *
- * - The caption and info are the quest chain's own texts (`quests.<campaign>.<chain>.chaincaption`
- *   / `.chaininfo`), or the "all done" texts when the server has no quest left.
- * - An offered quest shows the accept button, and the "another quest" link while its difficulty has
- *   more than one; quests of both difficulties show the easy / hard row, the other difficulty
- *   underlined as a link. An accepted quest shows the task (`landing.view.quest.currenttask` with
- *   the quest's name), its go button - a random promoted room of `landing.view.roomcategory`
- *   (`HabboLandingView.goToRoom`) - and the cancel link.
- * - The title says whether the quest is accepted; the header line runs from it to the difficulty
- *   row, or to where the layout ended it.
- *
- * "Another quest" asks for the next quest of the same difficulty, and a difficulty for the quest at
- * the same place in its list (`_index`, back to 0 on each `refresh`: the widget mounts with the
- * reception). Accept sends `ActivateQuestMessageComposer`, cancel `CancelQuestMessageComposer`; the
- * widget changes only with the next quest message.
- *
- * `GenericWidget.configureLayout` places it in its slot as it does a generic widget, from the
- * `layout` of the slot - or of the configuration code a container chose. In the bottom slot it is
- * `WidgetContainerLayout`'s fixed widget, which has no slot (`landing.view.dynamic.slot.0.layout`).
- * The widget has no `ISettingsAwareWidget`, so the hotel's text colours do not reach it.
+ * "Another quest" asks for the next one of the same difficulty, and a difficulty for the quest at
+ * the same place in its own list. The hotel's text colours do not reach this widget.
  */
 import { useState } from 'react';
 
@@ -36,7 +17,7 @@ import { configureHotelViewLayout, hotelViewLayoutBitmap, hotelViewTemplateId, p
 
 export interface HotelViewDailyQuestWidgetProps {
     slot: number;
-    /** The configuration code a `WidgetContainerWidget` chose, or null. */
+    /** The code the slot's schedule chose, or null. */
     code: string | null;
 }
 
@@ -45,7 +26,7 @@ export const HotelViewDailyQuestWidget = ({ slot, code }: HotelViewDailyQuestWid
     const { send } = useWebSocketContext();
     const daily = useSystemStore(x => x.hotelViewDailyQuest);
     const [ index, setIndex ] = useState(0);
-    // A fixed widget is never given a slot: `_-Ve` stays 0.
+    // The bottom slot reads slot 0's layout, as in Flash.
     const layoutSlot = (slot === HOTEL_VIEW_BOTTOM_SLOT) ? 0 : slot;
     const wide = isWideHotelViewSlot(layoutSlot);
     const panes = hotelViewPaneWidths(config);
@@ -72,7 +53,7 @@ export const HotelViewDailyQuestWidget = ({ slot, code }: HotelViewDailyQuestWid
     }
 
     const arrange = (windows: TemplateWindows) => {
-        // `initialize`: where the header line ends, before `configureLayout`.
+        // Where the header line ends, before the slot's layout is applied.
         const line = windows.find('hdr_line');
         const lineEnd = line ? (line.x + line.width) : 0;
 

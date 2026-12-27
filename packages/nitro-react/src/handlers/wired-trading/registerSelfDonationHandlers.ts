@@ -1,6 +1,5 @@
 /**
- * The sandbox self donation tool's answer - Flash `roomevents/misc/SelfDonationTool.onSelfDonationResult`:
- * an alert saying whether the furni was handed over.
+ * The sandbox self donation tool's answer: an alert saying whether the furni was handed over.
  *
  * Turbo answers it for a player who may `:giveitem`, and not allowed for anyone else.
  */

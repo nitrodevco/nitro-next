@@ -6,17 +6,15 @@ import { useConfigActions, useConfigValue } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { useHintTarget } from '#base/hooks';
 
-/** `getInteger("nux.noob.chat.reminder.delay", 240)`: seconds before a new user who has not typed is reminded. */
+/** Seconds before a new user who has not typed is reminded. */
 const NUX_CHAT_REMINDER_DELAY_SECONDS = 240;
-/** `highlightChatInput`'s `Timer(500)`, and the ticks it runs before the reminder is over. */
+/** The reminder's bob timer in milliseconds, and the ticks it runs before the reminder is over. */
 const NUX_CHAT_REMINDER_TICK_MS = 500;
 const NUX_CHAT_REMINDER_TICKS = 10;
 
 /**
- * `RoomChatInputView`'s nux chat reminder for the room `roomId` (-1 for none): `nuxReminded` once
- * `highlightChatInput` has run there, `nuxReminderTicks` - the bobs passed - while it lasts, the
- * `nux_chat_reminder` hint target, `onTyped` for `onInputChanged` and `endNuxReminder` for
- * `setInputFieldFocus`.
+ * The new user's chat reminder for the room `roomId` (-1 for none). `nuxReminded` is true once it
+ * has run there, and `nuxReminderTicks` counts the bobs passed while it lasts.
  */
 export const useChatNuxReminder = (roomId: number) => {
     const isNoob = useUserStore(x => Number(x.noobnessLevel) !== Number(NoobnessLevelEnum.NotNoob));
@@ -24,10 +22,12 @@ export const useChatNuxReminder = (roomId: number) => {
     const nuxReminderDelay = useConfigValue<number>('nux.noob.chat.reminder.delay') ?? NUX_CHAT_REMINDER_DELAY_SECONDS;
     const { setConfigValue } = useConfigActions();
     const { showHint } = useHintActions();
-    // The view is Flash's per room: its nux timer starts again in every room, until the user types there.
+    // As with Flash's view per room, the nux timer starts again in every room, until the user types
+    // there.
     const [ nuxRoomId, setNuxRoomId ] = useState(roomId);
     const [ nuxTyped, setNuxTyped ] = useState(false);
-    // `highlightChatInput` has run in this room (its text stays), and how many of its bobs have passed while it lasts.
+    // Whether the reminder has run in this room (its text stays), and how many of its bobs have
+    // passed while it lasts.
     const [ nuxReminded, setNuxReminded ] = useState(false);
     const [ nuxReminderTicks, setNuxReminderTicks ] = useState<number | undefined>(undefined);
     const nuxReminding = (nuxReminderTicks !== undefined);
@@ -40,7 +40,6 @@ export const useChatNuxReminder = (roomId: number) => {
         setNuxReminderTicks(undefined);
     }
 
-    // `onNuxIdleTimerComplete` -> `highlightChatInput`.
     useEffect(() => {
         if ((roomId < 0) || !isNoob || nuxReminderShown || nuxTyped || nuxReminded) return;
 
@@ -52,12 +51,10 @@ export const useChatNuxReminder = (roomId: number) => {
         return () => clearTimeout(timeout);
     }, [ roomId, isNoob, nuxReminderShown, nuxTyped, nuxReminded, nuxReminderDelay ]);
 
-    // `registerHintWindow("nux_chat_reminder", chat_input)` then `showHint("nux_chat_reminder")`.
     useEffect(() => {
         if (nuxReminding) showHint('nux_chat_reminder');
     }, [ nuxReminding, showHint ]);
 
-    // `onChatReminderTimer`: a bob every 500 ms; after the tenth, `chatBarReminderShown`.
     useEffect(() => {
         if (nuxReminderTicks === undefined) return;
 
@@ -75,10 +72,8 @@ export const useChatNuxReminder = (roomId: number) => {
         return () => clearTimeout(timeout);
     }, [ nuxReminderTicks, setConfigValue ]);
 
-    /** `onInputChanged`: typing stops the nux timer. */
     const onTyped = () => setNuxTyped(true);
 
-    /** `setInputFieldFocus` while the reminder runs: `chatBarReminderShown`. */
     const endNuxReminder = () => {
         if (!nuxReminding) return;
 

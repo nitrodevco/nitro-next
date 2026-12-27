@@ -1,7 +1,6 @@
-// Body filled by hand from the AS3 (`SanctionStatusEvent`'s parser) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** A sanction type as the parser's `readSanctionType` reads it. */
 export interface ISanctionStatusType {
     name: string;
     sanctionLengthHours: number;
@@ -9,7 +8,6 @@ export interface ISanctionStatusType {
     unknownValue: number;
 }
 
-/** One sanction of the list. */
 export interface ISanctionStatusEntry {
     sanctionType: ISanctionStatusType;
     /** The text `SanctionInfo` shows for the sanction. */

@@ -2,7 +2,6 @@ import { IGraphicAsset, IVector3D, RoomGeometryScaleType } from '@nitrodevco/nit
 
 import { PlaneMaskVisualization } from './PlaneMaskVisualization';
 
-/** Port of Flash `PlaneMask`. */
 export class PlaneMask {
     private _maskVisualizations: Map<RoomGeometryScaleType, PlaneMaskVisualization> = new Map();
     private _sizes: RoomGeometryScaleType[] = [];

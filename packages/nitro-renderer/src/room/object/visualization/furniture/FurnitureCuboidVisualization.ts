@@ -5,15 +5,13 @@ import { RoomObjectSpriteVisualization } from '../RoomObjectSpriteVisualization'
 import { FurniturePlane } from './FurniturePlane';
 
 /**
- * Port of Flash `FurnitureCuboidVisualization` (`furniture_cuboid`): no bitmaps of its own, only
- * `FurniturePlane`s projected from the furni's size. Flash builds one - the footprint,
- * `furniture_size_x` by `furniture_size_y` from (-0.5, -0.5, 0), in yellow (`16776960`) - and
- * needs `furniture_size_z` only to know the size has arrived. A quarter turn (direction 2 or 6)
- * swaps the plane's side lengths.
+ * A furni with no bitmaps of its own, only `FurniturePlane`s projected from its size
+ * (`furniture_cuboid`). As in Flash there is one plane, the footprint from (-0.5, -0.5, 0) in
+ * yellow, and `furniture_size_z` is only needed to know the size has arrived. A quarter turn
+ * (direction 2 or 6) swaps the plane's side lengths.
  *
- * The planes draw into render textures they own instead of the `AssetLibrary` Flash kept
- * (`"plane " + index + " " + scale`), and a redrawn plane raises the sprite counter so the canvas
- * picks it up - Flash renamed the sprite's asset (`assetName`) for the same reason.
+ * The planes draw into render textures they own, and a redrawn plane raises the sprite counter so
+ * the canvas picks it up.
  */
 export class FurnitureCuboidVisualization extends RoomObjectSpriteVisualization {
     private static PLANE_COLOR: number = 16776960;

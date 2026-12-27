@@ -1,8 +1,6 @@
 /**
- * `triggerconfs/TriggerConfCodes` mirrored whole - the `code` the server sends in a
- * `TriggerDefinition`, values from the `.as` file. Four members are obfuscated in the 2026 dump;
- * their names here are the server's (`WiredTriggerType`), given beside each with the element
- * class that returns them. There is no code 5.
+ * The `code` the server sends in a `TriggerDefinition` (`TriggerConfCodes`). Four members are
+ * obfuscated in Flash; their names here are the server's (`WiredTriggerType`). There is no code 5.
  */
 export const TriggerConfCodes = {
     AVATAR_SAYS_SOMETHING: 0,
@@ -38,7 +36,7 @@ export const TriggerConfCodes = {
     INITIALIZATION: 28,
     RECEIVE_LINK_MESSAGE: 29,
     RECEIVE_LINK_DATAFRAME: 30,
-    // Build 140's codes: the elements of 31 to 33 and 35 are unnamed classes there, the names are the port's.
+    // The names of 31 to 33 and 35 are the port's; their Flash classes have none.
     GROUP_MEMBERSHIP_CHANGE: 31,
     WIRED_UI_CLOSED: 32,
     WIRED_UI_INPUT: 33,

@@ -1,21 +1,11 @@
 /**
- * The photo lab - Flash `CameraPhotoLab` over `habbo-room-ui-com/camera_editor_xml`, opened by the
- * viewfinder's `button_editor` on the photo it shows (`editPhoto`), centred.
+ * The photo lab (`CameraPhotoLab`, `camera_editor_xml`), opened by the viewfinder's editor button on
+ * the photo it shows. The effects are those `camera.available.effects` names, and each needs its
+ * camera achievement level. The photo shows every effect that is on, in the effects' order: colour
+ * filters and composites first, then the frame.
  *
- * - Two type buttons (`camera_typebutton_xml`, `buildTypeButtons`): colour filters and composite effects,
- *   at y 50 and centred over `item_grid`; the chosen one shows its `active_border` and fills the grid.
- * - The grid holds a `camera_filterbutton_xml` per effect `camera.available.effects` names: its thumbnail
- *   is the photo with the effect at full strength, or, below the effect's camera achievement level
- *   (`ACH_CameraPhotoCount` in "explore", else "archive"), the lock and "Requires Camera Achievement Level N"
- *   as its tooltip. A click turns the effect on and selects it (frames: one at a time); its red X turns it off.
- * - The selected effect's strength is on the slider (`CameraFxStrengthSlider`: the button over a 288 wide
- *   track, 50% to start; "<name> <n>%" over it), applied when the button is let go or the track clicked.
- * - The photo shows every effect that is on, in the effects' order, colour filters and composites first,
- *   then the frame; `zoom_button` doubles the middle of it. `save_button` saves it as
- *   `Habbo_<yyyy-MM-dd_HH-mm-ss>.png`.
- * - Preview (`purchase_button`) sends the photo's render data with its effects and zoom
- *   (`RenderRoomMessageComposer`) and opens the "Buy or publish" dialog with the lab hidden behind it.
- *   Cancel goes back to the viewfinder; the header's close just closes; its help opens `habbopages/camera`.
+ * Preview sends the photo's render data with its effects and zoom, and opens the "Buy or publish"
+ * dialog with the lab hidden behind it.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -37,29 +27,28 @@ const TEMPLATE = 'habbo-room-ui-com/camera_editor_xml';
 const FILTER_BUTTON = 'habbo-room-ui-com/camera_filterbutton_xml';
 const TYPE_BUTTON = 'habbo-room-ui-com/camera_typebutton_xml';
 
-/** `camera_filterbutton_xml`'s `content`. */
+/** The size of `camera_filterbutton_xml`'s `content`. */
 const THUMB_SIZE = 56;
-/** `slider_movement_area` (312) less `slider_button` (24): `CameraFxStrengthSlider.getScale`. */
+/** `slider_movement_area` (312) less `slider_button` (24). */
 const SLIDER_SCALE = 288;
-/** `buildTypeButtons`: 6 apart, at y 50, centred over the grid - in the frame's content (margins 3, 36). */
+/** 6 apart, at y 50, centred over the grid, in the frame's content (margins 3, 36). */
 const TYPE_BUTTON_WIDTH = 95;
 const TYPE_BUTTON_GAP = 6;
 const TYPE_BUTTON_Y = 50 - 36;
 const ITEM_GRID = { x: 16, width: 220 };
-/** `CameraPhotoLab.TEXT_WIDTH_MARGIN`: what a caption's window is wider than its text. */
+/** What a caption's window is wider than its text. */
 const TEXT_WIDTH_MARGIN = 6;
-/** The captions the lab's code narrows to their text: Zoom's, Save's and the slider's. Each is kept centred by its window's params. */
+/** The captions narrowed to their text; each stays centred by its window's params. */
 const FITTED_TEXTS = [ 'zoom_text', 'save_text', 'slider_effect_info' ];
 
 interface EffectState {
     isOn: boolean;
-    /** `CameraEffect.value`: 0..`SLIDER_SCALE`, `0.5 * levelRequired` to start. */
+    /** 0 to `SLIDER_SCALE`, `0.5 * levelRequired` to start. */
     value: number;
 }
 
 const strengthOf = (state: EffectState | undefined) => (state?.value ?? (SLIDER_SCALE / 2)) / SLIDER_SCALE;
 
-/** `HabboQuestEngine.getAchievementLevel(category, "ACH_CameraPhotoCount")`. */
 const getCameraAchievementLevel = (categories: AchievementCategory[] | undefined) => {
     for (const code of [ 'explore', 'archive' ]) {
         const achievement = categories?.find(category => category.code === code)?.achievements.find(entry => entry.badgeId.indexOf('ACH_CameraPhotoCount') === 0);
@@ -71,7 +60,6 @@ const getCameraAchievementLevel = (categories: AchievementCategory[] | undefined
     return 0;
 };
 
-/** `offerSaveAsFile`'s name: `Habbo_` and the time as `yyyy-MM-dd_HH-mm-ss`. */
 const saveFileName = () => {
     const now = new Date();
 
@@ -97,7 +85,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
     const availableEffects = useConfigValue<string>('camera.available.effects');
     const filterButton = useTemplate(FILTER_BUTTON);
     const typeButton = useTemplate(TYPE_BUTTON);
-    // Re-read as the achievements arrive (`ensureAchievementsInitialized`).
+    // Re-read as the achievements arrive.
     const categories = useAchievementsStore(x => x.categories);
     const accountSafetyLocked = useAccountSafetyLocked();
     const { showAlert } = useWindowActions();
@@ -113,7 +101,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
     const [ zoom, setZoom ] = useState(false);
     const frame = useTemplateFrame({ id: 'camera-photo-lab', centered: true, rememberPosition: false, resizeDirection: 'none', onClose: closePhotoLab });
 
-    // `CameraFxPreloader`: the composite and frame pictures.
+    // Preloads the composite and frame pictures.
     useEffect(() => {
         let live = true;
         const wanted = effects.filter(entry => entry.type !== 'colormatrix');
@@ -127,7 +115,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         };
     }, [ effects, libraryUrl ]);
 
-    /** `createFxButton`'s thumbnail: the photo with the effect at full strength, scaled into `content`. */
+    /** The photo with each effect at full strength. */
     const thumbnails = useMemo(() => {
         const result = new Map<string, HTMLCanvasElement>();
 
@@ -157,7 +145,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         return result;
     }, [ effects, images, level, photo ]);
 
-    // `renderAllEffects`: the photo with its zoom and every effect that is on.
+    // The photo with its zoom and every effect that is on.
     const rendered = useMemo(() => {
         let picture = cloneCanvas(photo.image);
 
@@ -184,7 +172,6 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         return next;
     });
 
-    /** `setActiveEffect`. */
     const setActiveEffect = (entry: CameraEffectDefinition) => {
         setSelected(entry.name);
         setHighlighted(true);
@@ -193,7 +180,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
 
             next.set(entry.name, { ...(next.get(entry.name) ?? { value: SLIDER_SCALE / 2 }), isOn: true });
 
-            // `allowsOnlyOneInstance`: a frame turns the other frames off.
+            // A frame turns the other frames off.
             if (entry.type === 'frame') {
                 for (const other of effects) {
                     if ((other.type === 'frame') && (other.name !== entry.name) && next.get(other.name)?.isOn) next.set(other.name, { ...next.get(other.name)!, isOn: false });
@@ -205,7 +192,6 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         setSliderShown(entry.type !== 'frame');
     };
 
-    /** `effectButtonClick`'s `remove_effect_button`. */
     const removeEffect = (entry: CameraEffectDefinition) => {
         setState(entry.name, { isOn: false });
 
@@ -215,7 +201,6 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         }
     };
 
-    /** `setSelectedFxValue`. */
     const setSelectedValue = (value: number) => {
         if (!selected) return;
 
@@ -225,7 +210,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
     const setSelectedValueRef = useLatest(setSelectedValue);
     const sliderDrag = useSliderKnobDrag();
 
-    // `buttonProcedure`: the slider button follows the pointer while it is down, and sets the value when let go.
+    // The slider button follows the pointer while it is down, and sets the value when let go.
     const startSliderDrag = (event: FederatedPointerEvent) => {
         let value = sliderValue;
 
@@ -244,8 +229,8 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
     };
 
     /**
-     * `openPurchaseConfirmationDialog` -> `CameraWidget.sendPhotoData`: the render data with the effects and the zoom.
-     * A safety-locked account gets the lock's alert instead, and the lab stays open (`camera.effects.enabled`).
+     * A safety-locked account gets the lock's alert instead, and the lab stays open
+     * (`camera.effects.enabled`).
      */
     const openPurchase = async () => {
         if (accountSafetyLocked) {
@@ -287,7 +272,7 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
         link.click();
     };
 
-    /** The window's own procedure's default: a click elsewhere hides the slider and the selection. */
+    /** A click elsewhere hides the slider and the selection. */
     const deselect = () => {
         setSliderShown(false);
         setHighlighted(false);
@@ -353,9 +338,8 @@ const CameraPhotoLab = ({ visible }: { visible: boolean }) => {
     });
 
     /**
-     * `openPhotoLab` and the slider's caption: each text as wide as it reads, which draws the icon and text of
-     * Zoom and Save together in the middle (`centerizer`). `setValue` / `WE_RELOCATED`: the button at the
-     * value, the active track up to it.
+     * Each text as wide as it reads, which draws the icon and text of Zoom and Save together in the
+     * middle (`centerizer`). The slider button sits at the value, with the active track up to it.
      */
     const arrange = ({ find }: TemplateWindows) => {
         for (const name of FITTED_TEXTS) {

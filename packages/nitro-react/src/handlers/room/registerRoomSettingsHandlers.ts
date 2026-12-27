@@ -6,9 +6,8 @@ import { RoomSettingsFormError, roomStore } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * `RoomSettingsCtrl.onRoomSettingsSaveError`: the server's code (and, for 16, the field it names;
- * for the tag codes, the tag) turned into the text Flash shows and the input it shows it over.
- * Flash also moves to the field's tab, which the window does for itself from the field.
+ * The server's save error as the text to show and the input to show it over. `info` names the field
+ * for code 16, and the tag for the tag codes.
  */
 const roomSettingsSaveError = (errorCode: number, info: string): RoomSettingsFormError => {
     switch (errorCode) {
@@ -24,14 +23,15 @@ const roomSettingsSaveError = (errorCode: number, info: string): RoomSettingsFor
             if (info === 'idleAutokickTimeoutSeconds') return { key: 'navigator.roomsettings.idle_autokick_timeout.invalid', field: 'idleAutokickTimeout' };
 
             return { key: `navigator.roomsettings.save.error.${errorCode}`, field: 'name' };
-        // `"Update failed: error " + code` over the name field in Flash - a key here, so a hotel can word it.
+        // Flash shows "Update failed: error " + code over the name field; here it is a key, so a
+        // hotel can word it.
         default: return { key: `navigator.roomsettings.save.error.${errorCode}`, field: 'name' };
     }
 };
 
 /**
- * The room settings window's own round trips - `RoomSettingsCtrl`. A save the server refuses
- * leaves the window open showing what it said; one that goes through leaves it open too.
+ * The room settings window's round trips. The window stays open whether a save is refused (showing
+ * why) or goes through.
  */
 export const registerRoomSettingsHandlers = ({ subscribe }: WebSocketConnection) => {
     const {
@@ -50,7 +50,7 @@ export const registerRoomSettingsHandlers = ({ subscribe }: WebSocketConnection)
             setRoomSettingsForm(data);
         }),
 
-        // `IncomingMessages.onRoomSettingsSaved` reloads the room list and leaves the window open.
+        // Flash also reloads the room list here. The window stays open.
         on(RoomSettingsSavedEventMessage, () => {
             setRoomSettingsFormSaving(false);
         }),

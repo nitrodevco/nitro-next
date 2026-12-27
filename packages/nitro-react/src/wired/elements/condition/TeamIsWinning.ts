@@ -1,8 +1,8 @@
 /**
- * `conditions/TeamIsWinning` (`wf_cnd_team_has_rank`) - a team holds a placement in the game.
+ * A team holds a placement in the game (`wf_cnd_team_has_rank`).
  *
- * Int params: `[ team, placement ]` - the team is 0 for the triggering user's team
- * (`team.triggerer`) or 1 to 4; the placement 0 to 3 (`placement.1` to `.4`).
+ * Int params: `[ team, placement ]`. The team is 0 for the triggering user's team (`team.triggerer`)
+ * or 1 to 4; the placement 0 to 3 (`placement.1` to `.4`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

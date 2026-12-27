@@ -4,11 +4,11 @@ import { SecurityLevelEnum } from '@nitrodevco/nitro-api';
 export const TURBO_PERMISSION_NODES_CAPABILITY = 'permission.nodes';
 
 /**
- * One feature the client offers only to some users. Flash asks `hasSecurity(level)`: a threshold,
- * so a user given anything at that level is offered everything at it. A Turbo server that was
- * asked (`permission.nodes`) says instead which nodes the user holds, and then the gate asks its
- * `node`. Every server sends the level, so a gate always has an answer; `node` is `null` for a
- * gate no server node stands behind, which keeps to the level everywhere.
+ * A feature only some users get. Flash asks `hasSecurity(level)`, a threshold, so a user given
+ * anything at a level gets everything at it. A Turbo server asked for `permission.nodes` says which
+ * nodes the user holds instead, and the gate asks its `node`. Every server sends the level, so a
+ * gate always has an answer. `node` is `null` for a gate with no server node, which keeps to the
+ * level everywhere.
  */
 export type ClientGate = {
     readonly node: string | null;
@@ -16,61 +16,64 @@ export type ClientGate = {
 };
 
 /**
- * Every security-level gate the client draws, with the Flash check it ports and the Turbo node
- * that stands behind it. Turbo registers each node with this `level` as its client level, so the
- * two answers agree for a Flash client and for this one. See Turbo's
- * `docs/permissions-client-gates.md` and `docs/client-capabilities.md`.
+ * Every security level gate the client draws, with the Turbo node that stands behind it. Turbo
+ * registers each node with this `level` as its client level, so the two answers agree for a Flash
+ * client and for this one. See Turbo's `docs/permissions-client-gates.md` and
+ * `docs/client-capabilities.md`.
  */
 export const ClientGates = {
-    /** `SessionDataManager.isAnyRoomController` (security 5): acts as a controller of every room. */
+    /** Acts as a controller of every room. */
     AnyRoomController: { node: 'room.control.any', level: SecurityLevelEnum.Moderator },
-    /** `HabboCatalog` - the Builders Club catalogue without a membership (security 5). */
+    /** The Builders Club catalogue without a membership. */
     BuildersClubCatalog: { node: 'catalog.builders_club.without_membership', level: SecurityLevelEnum.Moderator },
-    /** `ChatInputWidgetHandler` `:furni` - the furni chooser in any room (security 2); no server node stands behind it. */
+    /** `:furni`, the furni chooser in any room. No server node. */
     FurniChooserAnyRoom: { node: null, level: SecurityLevelEnum.Partner },
-    /** `GroupDetailsCtrl` - delete any group (security 5). */
+    /** Delete any group. */
     DeleteAnyGroup: { node: 'guild.delete_any', level: SecurityLevelEnum.Moderator },
-    /** `BCFloorPlanEditor` / `ImportExportDialog` - save a floor plan without Builders Club (security 4). */
+    /** Save a floor plan without Builders Club. */
     FloorPlanSaveWithoutClub: { node: 'room.floorplan.save_without_club', level: SecurityLevelEnum.Employee },
-    /** `FurnitureVimeoDisplayWidgetHandler` - set a Vimeo display's video (security 5). */
+    /** Set a Vimeo display's video. */
     VimeoEdit: { node: 'room.furni.vimeo_edit', level: SecurityLevelEnum.Moderator },
-    /** `FurnitureYoutubeDisplayWidgetHandler` - control a YouTube display the user does not own (security 4). */
+    /** Control a YouTube display the user does not own. */
     YoutubeControlAny: { node: 'room.furni.youtube_any', level: SecurityLevelEnum.Employee },
-    /** `RentableSpaceDisplayWidget` - cancel a rent on a space the user does not own (security 5). */
+    /** Cancel a rent on a space the user does not own. */
     RentCancelAny: { node: 'room.furni.rent_cancel_any', level: SecurityLevelEnum.Moderator },
-    /** `InfoStandFurniView` - save an ad furni's branding (security 4). */
+    /** Save an ad furni's branding. */
     FurniBranding: { node: 'room.furni.branding', level: SecurityLevelEnum.Employee },
-    /** `InfoStandFurniView.updatePickupMode` - "Pick up" (not "Eject") on somebody else's furni: Turbo's `room.furni.steal`, Flash's security 5. */
+    /** "Pick up" (not "Eject") on somebody else's furni. */
     FurniSteal: { node: 'room.furni.steal', level: SecurityLevelEnum.Moderator },
-    /** `InfoStandFurniView` / `InfoStandWidgetHandler.setObjectData` - a furni's custom variables (security 5). */
+    /** A furni's custom variables. */
     FurniCustomVariables: { node: 'room.furni.custom_variables', level: SecurityLevelEnum.Moderator },
-    /** `PurchaseConfirmationDialog.isModerator` - send a gift without the sender's face (security 5). */
+    /** Send a gift without the sender's face. */
     GiftHideSender: { node: 'catalog.gift.hide_sender', level: SecurityLevelEnum.Moderator },
-    /** `GuildForumSelectorCatalogWidget` - buy group furni for any group (security 4). */
+    /** Buy group furni for any group. */
     GuildAnyGroup: { node: 'catalog.guild.any_group', level: SecurityLevelEnum.Employee },
-    /** `IncomingMessages.onUserRights` `roomPicker` - mark staff picks (security 7). */
+    /** Mark staff picks. */
     StaffPick: { node: 'navigator.staff_pick', level: SecurityLevelEnum.Community },
-    /** `IncomingMessages.onUserRights` `eventMod` - edit any room's event from its event card (security 5). No server node. */
+    /** Edit any room's event from its event card. No server node. */
     RoomEventModerator: { node: null, level: SecurityLevelEnum.Moderator },
-    /** `RoomCreateViewCtrl` / `EnforceCategoryCtrl` - staff-only flat categories (security 7). */
+    /** Staff-only flat categories. */
     StaffCategories: { node: 'navigator.category.staff', level: SecurityLevelEnum.Community },
-    /** `WiredMenuController` - the wired menu, as the room's owner (security 4). */
+    /** The wired menu, as the room's owner. */
     WiredMenu: { node: 'wired.menu', level: SecurityLevelEnum.Employee },
-    /** `RoomChatInputView` - the staff chat styles (security 4). */
+    /** The staff chat styles. */
     StaffChatStyles: { node: 'chat.style.staff', level: SecurityLevelEnum.Employee },
-    /** `RoomCreateViewCtrl` - the room-create staff options (security 4). No server node. */
+    /** The room create staff options. No server node. */
     RoomCreateStaffOptions: { node: null, level: SecurityLevelEnum.Employee },
-    /** `RoomSettingsCtrl` - the "door mode overridden" notice is not shown to staff (security 4). No server node. */
+    /** Staff are not shown the "door mode overridden" notice. No server node. */
     RoomSettingsStaff: { node: null, level: SecurityLevelEnum.Employee },
-    /** `ChatInputWidgetHandler` - `:kick` / `:mute` left to the server, `:aalert` / `:avisit` without being an ambassador (security 4). No server node. */
+    /**
+     * `:kick` and `:mute` left to the server, and `:aalert` and `:avisit` without being an
+     * ambassador. No server node.
+     */
     ChatStaffCommands: { node: null, level: SecurityLevelEnum.Employee },
-    /** `ChatInputWidgetHandler` `:reload` / `:rollback` - any room's wired state (security 5). No server node. */
+    /** `:reload` and `:rollback` of any room's wired state. No server node. */
     RoomStateAnyRoom: { node: null, level: SecurityLevelEnum.Moderator },
-    /** `HabboGameManager.gameCenterEnabled` - `game.center.enabled.forStaff` opens the game centre to staff (security 4). No server node. */
+    /** `game.center.enabled.forStaff` opens the game centre to staff. No server node. */
     GameCenterForStaff: { node: null, level: SecurityLevelEnum.Employee },
-    /** `ModerationManager.isModerator` - the user classification window's classifications and its user info / visit links (security 5). No server node. */
+    /** The user classification window's classifications and its user info and visit links. No server node. */
     ModerationUserLinks: { node: null, level: SecurityLevelEnum.Moderator },
-    /** Not Flash's: the extension inspector (`ExtensionInspectorView`), alt-click a window element for its template key; Turbo's `client.inspector`. */
+    /** Not in Flash: the extension inspector, which shows a window element's template key on alt-click. */
     ExtensionInspector: { node: 'client.inspector', level: SecurityLevelEnum.Employee },
 } as const satisfies Record<string, ClientGate>;
 

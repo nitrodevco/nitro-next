@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `LtdRaffleResultMessageEventParser`: how a limited edition raffle ended. */
+/** How a limited edition raffle ended. */
 export type LtdRaffleResultMessageType = {
     /** The furni class name of the limited item raffled. */
     className: string;
-    /** 0 is a win (`hasWon`); 1-3 are the parser's three obfuscated ways of losing. */
+    /** 0 is a win; 1-3 are three ways of losing. */
     resultCode: number;
 };
 

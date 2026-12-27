@@ -1,12 +1,9 @@
 /**
- * Flash's `ScrollBarController`, drawn from props: a scrollbar along one axis (`createScrollbar`),
- * which `ScrollbarVertical` and `ScrollbarHorizontal` bind to their parts.
+ * A scrollbar along one axis (`ScrollBarController`), drawn from props.
  *
- * It deliberately does not call `useScrollController` itself. A Pixi container only becomes
- * available through a callback ref fired once at mount, so a controller here and another in the
- * caller (`ScrollArea`, which needs one for the masked content) would hold independent, diverging
- * copies of the offset and thumb. The caller owns the one controller and passes its computed pieces
- * down; this owns only `useHoldToRepeat` for its two arrows and forwards `trackRef` to its track.
+ * It does not call `useScrollController`: a container is only available from a callback ref, so a
+ * second controller here would diverge from the caller's (`ScrollArea` needs one for its content).
+ * The caller owns the controller and passes its values down.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { forwardRef, ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -30,11 +27,9 @@ export interface ScrollbarProps {
     defaultVariant?: string;
     tintColor?: string;
     /**
-     * What happens once the content fits. `true` (the default) removes the scrollbar, as
-     * `ScrollableItemListWindow` / `ScrollableItemGridWindow` hide theirs. `false` keeps it, the
-     * way a layout's own `scrollbar_*` window stays: `ScrollBarController.updateLiftSizeAndPosition`
-     * disables it and every `_INTERNAL` part, so the buttons, the track and the lift - grown to
-     * the whole track - draw their `disabled` art and take no input.
+     * What happens once the content fits. `true` (the default) removes the scrollbar; `false` keeps
+     * it disabled, lift filling the track and no input, as a layout's own `scrollbar_*` window
+     * stays.
      */
     hideWhenDisabled?: boolean;
     layout?: BoxLayout;
@@ -93,14 +88,11 @@ export const createScrollbar = (displayName: string, cascadeKey: string, axis: '
                             layout={{ alignSelf: 'flex-start' }}
                             onPointerDown={onTrackPointerDown}
                         >
-                            {/* `thumbSize` can briefly read 0 on the very first measure tick after
-                                becoming scrollable - the track's own yoga layout (which `thumbSize`
-                                is computed against) settles a tick after the viewport/content sizes
-                                that make `scrollable` true. Skipping that one degenerate render
-                                avoids ever mounting the thumb's `NineSliceSprite` at zero size -
-                                confirmed directly, one that starts at zero size never recovers once
-                                resized on the following tick, unlike one that simply mounts fresh
-                                once a real size is already known. */}
+                            {/*
+                             * `thumbSize` can briefly read 0 just after becoming scrollable, as the
+                             * track's layout settles a tick later. A `NineSliceSprite` mounted at
+                             * zero size never recovers, so skip that render.
+                             */}
                             {(disabled || (thumbSize > 0)) && (
                                 <Lift
                                     // A new lift when it is disabled or enabled: the two are drawn and sized differently.

@@ -7,38 +7,30 @@ import { SongDataEntry } from './SongDataEntry';
 import { SongStartRequestData } from './SongStartRequestData';
 import { SoundMachinePlayListController } from './SoundMachinePlayListController';
 
-/** `SKIP_POSITION_SET`: a request with no start position. */
+/** A request with no start position. */
 const SKIP_POSITION_SET = -1;
-/** `MAXIMUM_NOTIFY_PRIORITY`: only the room's music raises the "now playing" bubble. */
+/** Only the room's music raises the "now playing" bubble. */
 const MAXIMUM_NOTIFY_PRIORITY = HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST;
-/** `sendNextSongRequestMessage`'s timer: song info is asked for once a second, in one batch. */
+/** Song info is asked for once a second, in one batch. */
 const SONG_REQUEST_INTERVAL_MS = 1000;
-/** `notifySongPlaying`: a song shorter than this, or the same one again within it, raises no bubble. */
+/** A song shorter than this, or the same one again within it, raises no bubble. */
 const NOTIFY_MIN_MS = 8000;
 
 /**
- * Trax music - Flash's `HabboMusicController`. It keeps every song the client has been told about
- * (`TraxSongInfoMessage`), four request slots by `HabboMusicPrioritiesEnum` of which the highest
- * holding a request plays, and the room's playlist controllers: one for its jukeboxes
- * (`JukeboxPlayListController`) and one for its sound machines (`SoundMachinePlayListController`),
- * each kept from the first machine of its kind that announces itself (`onJukeboxInit` /
- * `onSoundMachineInit`) until the last one goes. Build 137's; before it the room had one
- * controller, the newest machine's, and a second machine took the first one's music with it.
+ * Trax music (`HabboMusicController`): every song the client has been told about, four request slots
+ * (`HabboMusicPrioritiesEnum`, the highest holding a request plays), and one playlist controller
+ * each for the room's jukeboxes and sound machines. Each controller lives from the first machine of
+ * its kind until the last one goes, so a second machine does not take the first one's music with it.
  *
- * `playSong` records the request and plays it as soon as the song's info and samples are in: a song
- * the client has no info for is asked for (with its samples, `addSongInfoRequest`), the batch going
- * out once a second; the info's arrival starts the sequencer's sample downloads, and their end
- * (`onSongLoaded`) plays whatever is requested at the top. A song stopping - played out, or faded
- * out because another took its place - hands over to the next request down
- * (`onSongFinishedPlayingEvent`).
+ * `playSong` records the request and plays it once the song's info and samples are in. A song
+ * stopping, played out or faded out for another, hands over to the next request down.
  *
- * Left out: the user's song disk inventory (`UserSongDisksInventoryMessage`, which Flash kept here
- * for the inventory and the jukebox editor - the port's editor reads it from the room store) and the
+ * Not ported: the user's song disk inventory (the jukebox editor reads the room store) and the
  * `NowPlayingEvent`s, which only Flash's own widgets listened to.
  */
 export class HabboMusicController {
     private readonly _songs = new Map<number, SongDataEntry>();
-    /** Song id -> whether its samples were wanted when its info was asked for. */
+    /** By song id: whether its samples were wanted when its info was asked for. */
     private readonly _songRequests = new Map<number, boolean>();
     private _songRequestQueue: number[] = [];
     private readonly _requests: (SongStartRequestData | null)[] = new Array(HabboMusicPrioritiesEnum.PRIORITY_COUNT).fill(null);
@@ -83,17 +75,17 @@ export class HabboMusicController {
         this._disposed = true;
     }
 
-    /** The room's jukeboxes' controller, while it has one. */
+    /** Null while the room has no jukebox. */
     public get jukeboxPlayList(): JukeboxPlayListController | null {
         return this._jukeboxPlayList;
     }
 
-    /** The room's sound machines' controller, while it has one. */
+    /** Null while the room has no sound machine. */
     public get soundMachinePlayList(): SoundMachinePlayListController | null {
         return this._soundMachinePlayList;
     }
 
-    /** `playSong(songId, priority, startPos, playLength, fadeIn, fadeOut)`: seconds throughout. */
+    /** Times are in seconds. */
     public playSong(songId: number, priority: number, startPos: number = 0, playLength: number = 0, fadeInSeconds: number = 0.5, fadeOutSeconds: number = 0.5): boolean {
         if (!this.addSongStartRequest(priority, songId, startPos, playLength, fadeInSeconds, fadeOutSeconds)) return false;
 
@@ -118,7 +110,7 @@ export class HabboMusicController {
         return (priority !== this._priorityPlaying) ? -1 : this._songIdPlaying;
     }
 
-    /** `getSongInfo`: the entry, asking for it (without samples) when there is none. */
+    /** Asks for the song's info (without samples) when there is no entry. */
     public getSongInfo(songId: number): SongDataEntry | null {
         const entry = this.getSongDataEntry(songId);
 
@@ -147,7 +139,7 @@ export class HabboMusicController {
         }
     }
 
-    /** `onSongLoaded`: a song's samples are in; it plays if it is what the top request wants. */
+    /** A song's samples are in; it plays if it is what the top request wants. */
     public onSongLoaded(songId: number): void {
         const priority = this.getTopRequestPriority();
 
@@ -156,7 +148,7 @@ export class HabboMusicController {
         if (songId === this.getSongIdRequestedAtPriority(priority)) this.playSongObject(priority, songId);
     }
 
-    /** `onSongFinishedPlayingEvent`, then the sound machines' own; a jukebox's next song is the server's to say. */
+    /** Also tells the sound machines' controller. A jukebox's next song is the server's to say. */
     public onSongFinishedPlaying(songId: number): void {
         if (this.getSongIdPlayingAtPriority(this._priorityPlaying) === songId) {
             if ((this.getTopRequestPriority() === this._priorityPlaying) && (this.getSongRequestCountAtPriority(this._priorityPlaying) === this._requestCountPlaying)) this.resetSongStartRequest(this._priorityPlaying);
@@ -167,7 +159,7 @@ export class HabboMusicController {
         this._soundMachinePlayList?.onSongFinishedPlaying(songId);
     }
 
-    /** `samplesUnloaded`: a sequencer that used a purged sample is dropped, to be rebuilt when next wanted. */
+    /** A sequencer that used a purged sample is dropped, and rebuilt when next wanted. */
     public samplesUnloaded(sampleIds: number[]): void {
         for (const entry of this._songs.values()) {
             const sound = entry.soundObject;
@@ -183,7 +175,7 @@ export class HabboMusicController {
         }
     }
 
-    /** `samplesIdsInUse`: every sample a requested song needs. */
+    /** Every sample a requested song needs. */
     public samplesIdsInUse(): number[] {
         const ids: number[] = [];
 
@@ -198,7 +190,6 @@ export class HabboMusicController {
         return ids;
     }
 
-    /** `onSongInfoMessage`. */
     public onSongInfo(songs: ITraxSongInfoSong[]): void {
         for (const song of songs) {
             if (this.getSongDataEntry(song.id)) continue;
@@ -232,7 +223,7 @@ export class HabboMusicController {
         this._soundMachinePlayList ??= new SoundMachinePlayListController(this._soundManager, this);
     }
 
-    /** `onSoundMachineDispose`, and the controller's own `onSoundMachineStopEvent` while other machines keep it. */
+    /** Also stops the music while other machines keep the controller. */
     public onSoundMachineDispose(objectId: number): void {
         if (!this._soundMachineIds.delete(objectId)) return;
 
@@ -301,7 +292,10 @@ export class HabboMusicController {
         if ((priority >= 0) && (priority < HabboMusicPrioritiesEnum.PRIORITY_COUNT)) this._requestCounts[priority]++;
     }
 
-    /** Whether the song can play now: its info asked for if missing, its sequencer made if not yet. */
+    /**
+     * Whether the song can play now. Asks for its info if missing and makes its sequencer if not yet
+     * made.
+     */
     private processSongEntryForPlaying(songId: number): boolean {
         const entry = this.getSongDataEntry(songId);
 
@@ -341,8 +335,8 @@ export class HabboMusicController {
     }
 
     /**
-     * `playSongObject`. When another song is playing it is stopped first and this one waits: the
-     * stopped song's end (at once, or after its fade-out) plays the top request.
+     * Another song playing is stopped first and this one waits: the stopped song's end (at once, or
+     * after its fade-out) plays the top request.
      */
     private playSongObject(priority: number, songId: number): boolean {
         if ((songId === -1) || (priority < 0) || (priority >= HabboMusicPrioritiesEnum.PRIORITY_COUNT)) return false;

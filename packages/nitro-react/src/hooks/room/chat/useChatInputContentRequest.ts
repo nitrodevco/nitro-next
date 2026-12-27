@@ -1,8 +1,8 @@
 /**
- * The chat input's side of `RoomChatInputWidget.onChatInputUpdate`: the avatar menu asked to whisper
- * or shout to someone (`RoomWidgetChatInputContentUpdateEvent`). It is a one-off request rather than
- * state to render, so the handler takes it as the room store announces it and it is cleared straight
- * away. The handler lives in a ref, so the latest render's closure is the one called.
+ * The chat input's side of the avatar menu asking to whisper or shout to someone. It is a one-off
+ * request rather than state to render, so the handler takes it as the room store announces it and it
+ * is cleared straight away. The handler lives in a ref, so the latest render's closure is the one
+ * called.
  */
 import { useEffect } from 'react';
 

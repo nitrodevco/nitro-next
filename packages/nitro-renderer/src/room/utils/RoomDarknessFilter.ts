@@ -1,6 +1,6 @@
 import { defaultFilterVert, Filter, GlProgram, GpuProgram, Texture, TextureSource, UniformGroup } from 'pixi.js';
 
-/** Where the light is and how it falls off: what build 140's `UnknownClass_6a3629.unk_ddf874` draws its gradient from. */
+/** Where the light is and how it falls off. */
 export interface RoomDarknessLight {
     x: number;
     y: number;
@@ -95,10 +95,10 @@ fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
 `;
 
 /**
- * The darkness of build 140's cinematic camera (`UnknownClass_6a3629.unk_ddf874` and `unk_5601e3`) as
- * a filter on a rectangle over the room: black but for an elliptical light with a smootherstep edge,
- * and but for the silhouettes of the lit objects (`RoomSilhouetteMask`), each as light as it was
- * drawn - the lighter of the two wherever both fall. The opacity is the rectangle's own.
+ * The darkness of the cinematic camera as a filter on a rectangle over the room: black but for an
+ * elliptical light with a smootherstep edge, and but for the silhouettes of the lit objects
+ * (`RoomSilhouetteMask`), each as light as it was drawn, the lighter of the two wherever both fall.
+ * The opacity is the rectangle's own.
  */
 export class RoomDarknessFilter extends Filter {
     private readonly _uniforms: { uLight: Float32Array; uShape: Float32Array };

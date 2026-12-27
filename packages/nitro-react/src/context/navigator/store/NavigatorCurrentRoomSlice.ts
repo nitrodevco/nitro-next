@@ -2,14 +2,13 @@ import { IRoomInfo } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 /**
- * The room the user is actually standing in - Flash's `NavigatorData.enteredGuestRoom`. A
- * `GetGuestRoomResultMessage` with `enterRoom` set writes it, and a plain one for the same room
- * (the refetch after `RoomInfoUpdatedMessage`) replaces it; looking up another room's info does
- * not, which is why it is its own record.
+ * The room the user is actually standing in. A `GetGuestRoomResultMessage` with `enterRoom` set
+ * writes it, and a plain one for the same room (the refetch after `RoomInfoUpdatedMessage`) replaces
+ * it; looking up another room's info does not, which is why it is its own record.
  */
 export interface EnteredRoom {
     info: IRoomInfo;
-    /** Whether we own it - the favourite buttons are not offered on your own rooms. */
+    /** The favourite buttons are not offered on your own rooms. */
     isOwner: boolean;
     /** From `GetGuestRoomResultMessage`, not from the room settings. */
     isStaffPicked: boolean;
@@ -17,20 +16,19 @@ export interface EnteredRoom {
     allInRoomMuted: boolean;
 }
 
-/** `NavigatorData`'s current room: which it is, its info, its rating, and the favourites list the room tools mark it against. */
+/**
+ * The current room: which it is, its info, its rating, and the favourites list the room tools mark
+ * it against.
+ */
 type State = {
     enteredRoom: EnteredRoom | undefined;
-    /**
-     * `NavigatorData.currentRoomId` / `currentRoomOwner`: `RoomEntryInfoMessage`'s room and owner
-     * flag. Leaving keeps the id, as Flash does, so it is also `HabboGroupsManager._roomId`, which
-     * is set and kept the same way.
-     */
+    /** `RoomEntryInfoMessage`'s room and owner flag. Leaving keeps the id, as Flash does. */
     currentRoomId: number;
     currentRoomOwner: boolean;
-    /** `RoomRatingMessage`: the room's score, and whether this visit may still add to it. */
+    /** The room's score, and whether this visit may still add to it. */
     currentRoomRating: number;
     canRateCurrentRoom: boolean;
-    /** `FavouritesMessage` - which rooms are favourited, and how many may be. */
+    /** Which rooms are favourited, and how many may be. */
     favouriteRoomIds: number[];
     favouriteRoomLimit: number;
 };
@@ -39,9 +37,9 @@ type Actions = {
     setEnteredRoom: (enteredRoom: EnteredRoom | undefined) => void;
     /** Merges into the room already entered; a no-op when it is a different room or none. */
     updateEnteredRoom: (roomId: number, changes: Partial<Omit<EnteredRoom, 'info'>>) => void;
-    /** `NavigatorData.onRoomEnter`: the room and owner flag; its info is dropped until `GetGuestRoomResultMessage` names it. */
+    /** Sets the room and owner flag; its info is dropped until `GetGuestRoomResultMessage` names it. */
     setCurrentRoom: (roomId: number, owner: boolean) => void;
-    /** `NavigatorData.onRoomExit`: the info and owner flag go, the room id stays. */
+    /** The info and owner flag go, the room id stays. */
     exitCurrentRoom: () => void;
     setRoomRating: (rating: number, canRate: boolean) => void;
     setFavouriteRooms: (favouriteRoomIds: number[], favouriteRoomLimit: number) => void;

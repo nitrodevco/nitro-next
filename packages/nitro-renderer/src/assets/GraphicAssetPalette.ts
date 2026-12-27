@@ -12,7 +12,6 @@ interface PalettePixels {
 
 const BLACK: [ number, number, number ] = [ 0, 0, 0 ];
 
-/** Port of Flash `GraphicAssetPalette`. */
 export class GraphicAssetPalette implements IGraphicAssetPalette {
     /** The 2D canvas frames are copied on (`readFramePixels`): made on first use, kept for the next. */
     private static _scratch: CanvasRenderingContext2D | null | undefined = undefined;
@@ -31,12 +30,12 @@ export class GraphicAssetPalette implements IGraphicAssetPalette {
     }
 
     /**
-     * Flash `GraphicAssetPalette.colorizeBitmap`: each pixel's green channel picks its colour.
+     * Each pixel's green channel picks its colour.
      *
      * The frame's pixels are copied from the decoded sheet on a 2D canvas (`readFramePixels`), with
-     * no GPU readback: reading a frame back from the GPU waited for it to finish, a stall each time a
-     * pet first showed a frame in a palette. Only a frame whose pixels are not on the CPU any more,
-     * or that drawing would resample, is drawn and read back (`readRenderedPixels`).
+     * no GPU readback: reading a frame back waits for the GPU to finish, a stall each time a pet
+     * first showed a frame in a palette. Only a frame whose pixels are not on the CPU any more, or
+     * that drawing would resample, is drawn and read back (`readRenderedPixels`).
      */
     public applyPalette(texture: Texture): Texture {
         const { pixels, width, height } = GraphicAssetPalette.readFramePixels(texture) ?? GraphicAssetPalette.readRenderedPixels(texture);
@@ -62,10 +61,7 @@ export class GraphicAssetPalette implements IGraphicAssetPalette {
         return newTexture;
     }
 
-    /**
-     * `colorizeBitmap`'s `paletteMap` (green picks the RGB) and `copyChannel` of the alpha it kept,
-     * in place.
-     */
+    /** Green picks the RGB and the alpha is kept, in place. */
     private colorize(rgba: Uint8ClampedArray<ArrayBuffer>): Uint8ClampedArray<ArrayBuffer> {
         for (let i = 0; i < rgba.length; i += 4) {
             const paletteColor = this._palette[rgba[i + 1]] ?? BLACK;
@@ -79,11 +75,11 @@ export class GraphicAssetPalette implements IGraphicAssetPalette {
     }
 
     /**
-     * The texture as `readRenderedPixels` draws it - `orig` in size, the frame at its trim offset -
+     * The texture as `readRenderedPixels` draws it (`orig` in size, the frame at its trim offset),
      * copied from the decoded image on a 2D canvas, so nothing waits for the GPU. Nothing when the
      * image is not on the CPU (a sheet whose bitmap was closed once uploaded,
      * `TextureUtils.makeGpuResident`) or when drawing would resample the frame: rotated, scaled, off
-     * the pixel grid, or a source at another resolution than the 1 the frame is drawn at.
+     * the pixel grid, or a source whose resolution is not 1, which the frame is drawn at.
      */
     private static readFramePixels(texture: Texture): PalettePixels | undefined {
         const source = texture.source;
@@ -140,7 +136,7 @@ export class GraphicAssetPalette implements IGraphicAssetPalette {
     /**
      * The texture drawn and read back from the GPU, for a frame `readFramePixels` cannot copy. The
      * frame lives in a sheet that may be only on the GPU, so it is drawn: extracting the texture
-     * itself would hand back the whole sheet - and on WebGPU as a canvas with no 2D context, which
+     * itself would hand back the whole sheet, and on WebGPU as a canvas with no 2D context, which
      * left every palette drawing the unpaletted art. The sprite drawn is destroyed after: a drawn
      * container keeps a render group, and the renderer its batchers, until it is destroyed.
      */

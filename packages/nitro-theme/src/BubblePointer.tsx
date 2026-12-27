@@ -11,11 +11,7 @@ type Direction = 'left' | 'right' | 'up' | 'down';
 
 type BubblePointerVariant = ThemeVariant;
 
-/**
- * Each direction's cascade key - the theme's `bubblePointer<Direction>`: the client's
- * `bubble_pointer_<direction>` rows (styles 0 and 7) and their skins. `Bubble` places it where the
- * bubble's window layout does.
- */
+/** Each direction's cascade key, the theme's `bubblePointer<Direction>`. */
 const CASCADE_KEYS: Record<Direction, string> = {
     left: 'bubblePointerLeft',
     right: 'bubblePointerRight',
@@ -27,10 +23,7 @@ export interface BubblePointerProps extends ThemeProps<BubblePointerVariant> {
     direction: Direction;
 }
 
-/**
- * A `bubble_pointer_<direction>` (`BubbleController`'s pointer): the skin for its direction, sized by
- * its art, which `Bubble` places on its edge.
- */
+/** A bubble's pointer: the skin for its direction, sized by its art. `Bubble` places it on its edge. */
 export const BubblePointer: ForwardRefExoticComponent<BubblePointerProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, BubblePointerProps>(
     ({ variant, defaultVariant, tooltip, tooltipDelay, layout, tintColor, textStyle, textColor, direction, onPointerOver, onPointerOut, onPointerDown, onPointerUp, onPointerUpOutside, onPointerTap }, ref) => {
         const { config, handlers, resolvedLayer, resolvedOverlay, resolvedTint } = useThemeVariant<BubblePointerVariant>({

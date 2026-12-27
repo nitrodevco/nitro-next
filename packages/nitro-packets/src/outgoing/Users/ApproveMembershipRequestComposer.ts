@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type ApproveMembershipRequestComposerType = {
@@ -6,7 +6,6 @@ export type ApproveMembershipRequestComposerType = {
     userId: number;
 };
 
-/** `GuildMembersWindowCtrl.onActionLinkClick` on a pending request. */
 export class ApproveMembershipRequestComposer implements IOutgoingPacket<ApproveMembershipRequestComposerType> {
     public constructor(private params: ApproveMembershipRequestComposerType) { }
 

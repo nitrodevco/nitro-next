@@ -1,7 +1,3 @@
-/**
- * The wired style registry - `UserDefinedRoomEventsCtrl.STYLE_DEFAULT`, `STYLE_OPTIONS`, the
- * `_wiredStyles` map and `getWiredStyleByName`, plus `WiredUIPreset.resolveAssetFullName`.
- */
 import { ILLUMINA_WIRED_STYLE } from './IlluminaWiredStyle';
 import { UBUNTU_WIRED_STYLE } from './UbuntuWiredStyle';
 import { VOLTER_BLUE_WIRED_STYLE } from './VolterBlueWiredStyle';
@@ -10,13 +6,11 @@ import { VOLTER_WIRED_STYLE } from './VolterWiredStyle';
 import { VOLTER_YELLOW_WIRED_STYLE } from './VolterYellowWiredStyle';
 import { WiredStyle, WiredStyleName } from './WiredStyle';
 
-/** `UserDefinedRoomEventsCtrl.STYLE_DEFAULT`. */
 export const WIRED_STYLE_DEFAULT: WiredStyleName = 'illumina';
 
-/** `UserDefinedRoomEventsCtrl.STYLE_OPTIONS` - what the wired menu's settings tab offers, in its order. */
+/** What the wired menu's settings tab offers, in its order. */
 export const WIRED_STYLE_OPTIONS: readonly WiredStyleName[] = [ 'illumina', 'volter' ];
 
-/** `UserDefinedRoomEventsCtrl._wiredStyles`. */
 export const WIRED_STYLES: Readonly<Record<WiredStyleName, WiredStyle>> = {
     volter: VOLTER_WIRED_STYLE,
     illumina: ILLUMINA_WIRED_STYLE,
@@ -26,7 +20,7 @@ export const WIRED_STYLES: Readonly<Record<WiredStyleName, WiredStyle>> = {
     ubuntu: UBUNTU_WIRED_STYLE,
 };
 
-/** `getWiredStyleByName` - a name no style carries (an old stored preference) gives the default style. */
+/** A name no style carries (an old stored preference) gives the default style. */
 export const getWiredStyleByName = (name: string | null | undefined): WiredStyle =>
     WIRED_STYLES[name as WiredStyleName] ?? WIRED_STYLES[WIRED_STYLE_DEFAULT];
 
@@ -64,10 +58,10 @@ const STYLE_ASSETS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * `WiredUIPreset.resolveAssetFullName` - the style's own bitmap when the window manager has
- * one, otherwise the shared `wired_<name>` (`wired_add`, `wired_remove`, `wired_reference`,
- * `wired_reduce_image`, `wired_enlarge_image`). The result is the bitmap's name in the
- * window manager's library, without the extension: `LayoutImage(`habbo-window-manager-com/${name}.png`)`.
+ * The style's own bitmap when the window manager has one, otherwise the shared `wired_<name>`
+ * (`wired_add`, `wired_remove`, `wired_reference`, `wired_reduce_image`, `wired_enlarge_image`). The
+ * result is the bitmap's name in the window manager's library, without the extension, so its
+ * `LayoutImage` path is `habbo-window-manager-com/<result>.png`.
  */
 export const resolveWiredAssetName = (style: WiredStyle, name: string): string => {
     const styled = `wired_styles_${style.name}_${name}`;

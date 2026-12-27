@@ -3,10 +3,7 @@ import { RenderTexture } from 'pixi.js';
 
 import { PlaneMaterialCellMatrix } from './PlaneMaterialCellMatrix';
 
-/**
- * A material of the plane visualization data: its cell matrices, each for a range of plane normals.
- * Ports Flash `PlaneMaterial`; `MIN_NORMAL_COORDINATE_VALUE` is its obfuscated `§_-r1m§`.
- */
+/** A material of the plane visualization data: its cell matrices, each for a range of plane normals. */
 export class PlaneMaterial {
     public static MIN_NORMAL_COORDINATE_VALUE: number = -1;
     public static MAX_NORMAL_COORDINATE_VALUE: number = 1;

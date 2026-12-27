@@ -1,8 +1,7 @@
 /**
- * The recycler's store - Flash's `catalog/recycler/RecyclerLogic`, one slice (`RecyclerSlice`).
- * An app-wide singleton: the logic is created once by `HabboCatalog` and both the catalogue's
- * recycler page and the inventory (`HabboInventory.recycleSelectedFurni`) reach it, which a store
- * created with the catalogue window would not allow.
+ * The recycler's store, one slice (`RecyclerSlice`). An app-wide singleton: both the catalogue's
+ * recycler page and the inventory reach it, which a store created with the catalogue window would
+ * not allow.
  */
 import { createStore } from 'zustand';
 

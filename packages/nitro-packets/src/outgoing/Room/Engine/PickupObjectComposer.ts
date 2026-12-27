@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type PickupObjectComposerType = {
@@ -9,7 +9,7 @@ export type PickupObjectComposerType = {
     confirm?: boolean;
 };
 
-/** `PickupObjectMessageComposer.getMessageArray`: a floor item travels as 2, a wall item as 1, anything else as nothing. */
+/** A floor item travels as 2, a wall item as 1, anything else as nothing. */
 const PROTOCOL_CATEGORY: Readonly<Record<number, number>> = { 10: 2, 20: 1 };
 
 export class PickupObjectComposer implements IOutgoingPacket<PickupObjectComposerType> {

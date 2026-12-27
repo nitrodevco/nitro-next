@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_edd5cc`: invites a friend from the invite friends window.
- * The header is the port's own (7766).
- */
+/** Invites a friend from the invite friends window. The header is the port's own (7766). */
 export type InviteFriendToGroupComposerType = {
     groupId: number;
     userId: number;

@@ -16,7 +16,8 @@ export class ObjectRemoveMessage implements IIncomingPacket<ObjectRemoveMessageT
             isExpired: wrapper.readBoolean(),
             pickerId: wrapper.readInt(),
             delay: wrapper.readInt(),
-            // WIN63-202610121624 reads it without a bytes-available check; an older server ends before it.
+            // Habbo's client reads it without a bytes-available check; an older server ends before
+            // it.
             byInvisibleFurniManager: wrapper.bytesAvailable ? wrapper.readBoolean() : false,
         };
 

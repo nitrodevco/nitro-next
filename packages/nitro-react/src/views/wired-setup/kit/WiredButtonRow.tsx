@@ -1,7 +1,3 @@
-/**
- * `wired_setup.uibuilder.presets.ButtonRowPreset` - buttons side by side with the style's
- * `buttonRowSpacing` between them; scaling buttons share the row's width in equal parts.
- */
 import { ReactNode } from 'react';
 
 import { WiredSimpleList } from './WiredSimpleList';

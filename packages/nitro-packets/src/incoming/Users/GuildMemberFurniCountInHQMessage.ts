@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type GuildMemberFurniCountInHQMessageType = {
@@ -7,7 +7,7 @@ export type GuildMemberFurniCountInHQMessageType = {
     furniCount: number;
 };
 
-/** The answer to `GetMemberGuildItemCountComposer` - `HabboGroupsManager.onKickConfirmation` asks before kicking. */
+/** The answer to `GetMemberGuildItemCountComposer`, asked before kicking. */
 export class GuildMemberFurniCountInHQMessage implements IIncomingPacket<GuildMemberFurniCountInHQMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildMemberFurniCountInHQMessageType {
         return {

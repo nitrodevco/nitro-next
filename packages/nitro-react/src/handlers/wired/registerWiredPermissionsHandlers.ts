@@ -1,8 +1,7 @@
 /**
- * What `WiredMenuController` learns from the server about this user: the room's wired
- * permissions (`WiredPermissions`, re-sent whenever the room's masks or the user's rights
- * change) and the wired part of `AccountPreferences`. The rest of that packet is the account's
- * business and is handled in `handlers/user/registerUserInfoHandlers.ts`.
+ * The server's wired word on this user: the room's wired permissions (re-sent whenever the room's
+ * masks or the user's rights change) and the wired part of `AccountPreferences`. The rest of that
+ * packet is handled in `registerUserInfoHandlers`.
  */
 import { AccountPreferencesEventMessage, WiredPermissionsEventMessage } from '@nitrodevco/nitro-packets';
 
@@ -18,7 +17,8 @@ export const registerWiredPermissionsHandlers = ({ send, subscribe }: WebSocketC
     return subscribeAll(subscribe, [
         on(WiredPermissionsEventMessage, data => setWiredPermissions(data.canModify, data.canRead)),
 
-        // `onAccountPreferences`. `setPlayTestMode(value)` without `notify` only reaches the room's session: see `WiredPreferencesSlice`.
+        // Setting play test mode without `notify` only reaches the room's session: see
+        // `WiredPreferencesSlice`.
         on(AccountPreferencesEventMessage, (data) => {
             setWiredPlayTestMode(send, data.playTestMode);
             setWiredPreferences({

@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetModeratorRoomInfoMessageComposer(flatId)`.
 export type GetModeratorRoomInfoComposerType = {
     roomId: number;
 };

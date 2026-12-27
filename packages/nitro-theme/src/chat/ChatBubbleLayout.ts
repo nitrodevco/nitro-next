@@ -1,20 +1,22 @@
 /**
- * Where the parts of a chat bubble go: `ChatStyleParts`, the measuring half of the Flash `ChatStyle`
- * (what a style's regpoints and flags say of its bitmaps), and `computeChatBubbleLayout`, the size
- * arithmetic of `PooledChatBubble.recreate`.
+ * Where the parts of a chat bubble go: `ChatStyleParts` measures a style's bitmaps (`ChatStyle`),
+ * and `computeChatBubbleLayout` does the size arithmetic (`PooledChatBubble`).
  *
- * Both read only the bitmaps' sizes, so the bitmaps may be the client's Pixi textures or the images
- * and canvases of Nitro Studio's chat bubble page. That page loads no Pixi and no room engine: this
+ * Both read only the bitmaps' sizes, so the bitmaps may be the client's Pixi textures or Nitro
+ * Studio's images and canvases. Studio's chat bubble page loads no Pixi and no room engine: this
  * module imports neither, nor nitro-api.
  */
 import { chatBubbleMaxHeight } from './ChatConstants';
 import type { ChatStyleFlags, ChatStylePoint, ChatStyleRect, ChatStyleRegPoints } from './ChatStyleDefinitions';
 
-/** `PooledChatBubble`'s pointer margins - how far inside the bubble's left / right edge the pointer stays, unless the style's `pointerXMargins` says otherwise. */
+/**
+ * How far inside the bubble's left / right edge the pointer stays, unless the style's
+ * `pointerXMargins` says otherwise.
+ */
 const POINTER_DEFAULT_MARGIN_LEFT = 28;
 const POINTER_DEFAULT_MARGIN_RIGHT = 15;
 
-/** Where the wired speech visibility mark (build 140's `UnknownDisplayObject_b03ae7`) sits: out of the bubble's top left corner. */
+/** Where the wired speech visibility mark sits: out of the bubble's top left corner. */
 const SPEECH_VISIBILITY_MARK_X = -3;
 const SPEECH_VISIBILITY_MARK_Y = -2;
 
@@ -46,7 +48,7 @@ export interface IChatStyleParts<T extends ChatStyleBitmap = ChatStyleBitmap> {
     readonly isNotification: boolean;
     /** No name prefix, no pointer, and clicking the bubble does nothing. */
     readonly isAnonymous: boolean;
-    /** Left / top / right / bottom padding around the text (Flash stored them as a Rectangle's x/y/width/height). */
+    /** Padding around the text: x, y, width and height hold left, top, right and bottom. */
     readonly textFieldMargins: ChatStyleRect;
     /** How far neighbours may overlap this bubble's art (left / top / right / bottom, same encoding). */
     readonly overlap: ChatStyleRect;
@@ -55,21 +57,24 @@ export interface IChatStyleParts<T extends ChatStyleBitmap = ChatStyleBitmap> {
     readonly pointerTexture: T | undefined;
     /** `base bitmap height - pointerY`: the pointer's top sits this far above the bubble's bottom edge. */
     readonly pointerOffsetY: number;
-    /** `getPointerLeftMargin` - the style's own `pointerXMargins[0]`, else `fallback`. */
+    /** The style's own `pointerXMargins[0]`, else `fallback`. */
     getPointerLeftMargin(fallback: number): number;
-    /** `getPointerRightMargin` - the style's own `pointerXMargins[1]`, else `fallback`. */
+    /** The style's own `pointerXMargins[1]`, else `fallback`. */
     getPointerRightMargin(fallback: number): number;
     /** Where the speaker's head (or the style's icon) is centred; `undefined` when the style shows no face. */
     readonly faceOffset: ChatStylePoint | undefined;
-    /** `getEmblem` - the badge drawn over the background (the staff hexagon's), its multi-line variant once the text wraps. */
+    /**
+     * The badge drawn over the background (the staff hexagon's), its multi-line variant once the
+     * text wraps.
+     */
     getEmblem(multiline: boolean): T | undefined;
     getEmblemOffset(multiline: boolean): ChatStylePoint | undefined;
     /** The nine-slice borders (`9sliceXY` / `9sliceWH`) of the base bitmap. */
     readonly nineSliceBorders: ChatStyleNineSliceBorders;
     /**
-     * `usePixelPerfectNineSlice`: Flash's `ManualNineSliceSprite`, whose size is rounded to whole
-     * pixels and never smaller than its fixed borders. The port draws every style with a
-     * nearest-neighbour `NineSliceSprite`, which is what that class does; the flag adds its sizing.
+     * Flash's `ManualNineSliceSprite` sizing: rounded to whole pixels and never smaller than the
+     * fixed borders. Every style is drawn with a nearest-neighbour `NineSliceSprite`, as that class
+     * does; the flag adds only the sizing.
      */
     readonly usePixelPerfectNineSlice: boolean;
 }
@@ -106,7 +111,7 @@ export class ChatStyleParts<T extends ChatStyleBitmap> implements IChatStylePart
     }
 
     public get overlap(): ChatStyleRect {
-        // Flash leaves a style without `overlapRect` at `null`, which every reader takes as no overlap.
+        // A style without `overlapRect` has no overlap.
         return this._regPoints.overlapRect ?? { x: 0, y: 0, width: 0, height: 0 };
     }
 
@@ -150,7 +155,7 @@ export class ChatStyleParts<T extends ChatStyleBitmap> implements IChatStylePart
         return this.emblemOffset;
     }
 
-    // An emblem needs both its regpoint and its bitmap (`hasConfig(...) && hasAsset(...)`).
+    // An emblem needs both its regpoint and its bitmap.
     private get emblemOffset(): ChatStylePoint | undefined {
         return this._bitmaps.emblem ? this._regPoints.emblemXY : undefined;
     }
@@ -179,14 +184,14 @@ export interface ChatBubbleLayout<T extends ChatStyleBitmap = ChatStyleBitmap> {
     /** The art's full extent, pointer and face included (Flash `Sprite.width/height`). */
     bubbleWidth: number;
     bubbleHeight: number;
-    /** `PooledChatBubble.displayedHeight`: the extent capped at `int(108 * chatFontSizeScale)`, system styles excepted. */
+    /** The extent capped at `int(108 * chatFontSizeScale)`, system styles excepted. */
     limitedHeight: number;
     textX: number;
     textY: number;
     /** Text taller than the height cap is clipped to this box (at `textX`/`textY`). */
     clip: { width: number; height: number } | undefined;
     pointerY: number | undefined;
-    /** `getPointerLeftMargin(28)` / `getPointerRightMargin(15)` - the pointer's x is clamped to `[left, width - right]`. */
+    /** The pointer's x is clamped to `[left, width - right]`. */
     pointerMarginLeft: number;
     pointerMarginRight: number;
     face: { x: number; y: number; width: number; height: number; cropTop: number } | undefined;
@@ -194,7 +199,7 @@ export interface ChatBubbleLayout<T extends ChatStyleBitmap = ChatStyleBitmap> {
     emblem: { texture: T; x: number; y: number } | undefined;
     /** The speech visibility mark, which sticks out of the bubble's corner: its place is negative. */
     mark: { x: number; y: number } | undefined;
-    /** `ChatBubble.overlap`: the style's, its top lowered by what the mark sticks out above the bubble. */
+    /** The style's overlap, its top lowered by what the mark sticks out above the bubble. */
     overlap: ChatStyleRect;
 }
 
@@ -209,18 +214,18 @@ export interface ChatBubbleLayoutInput<T extends ChatStyleBitmap = ChatStyleBitm
     minHeight?: number;
     faceWidth?: number;
     faceHeight?: number;
-    /** `chatFontSizeScale` when the bubble was built - it sets the height cap `recreate` works with. */
+    /** `chatFontSizeScale` when the bubble was built; it sets the height cap. */
     fontSizeScale: number;
     /**
-     * `chatFontSizeScale` now: `displayedHeight` reads the component's scale each time it is
-     * asked, so a bubble built before the setting changed is stacked by the new cap.
+     * `chatFontSizeScale` now: the displayed height reads it each time, so a bubble built before the
+     * setting changed is stacked by the new cap.
      */
     displayFontSizeScale: number;
     /** Whether the line has a speech visibility mark. */
     marked?: boolean;
 }
 
-/** The size arithmetic of `PooledChatBubble.recreate` - pure, so a bubble can lay itself out in a memo. */
+/** Pure, so a bubble can lay itself out in a memo. */
 export const computeChatBubbleLayout = <T extends ChatStyleBitmap>({ style, textWidth, textHeight, lineCount, maxWidth, minHeight = -1, faceWidth, faceHeight, fontSizeScale, displayFontSizeScale, marked = false }: ChatBubbleLayoutInput<T>): ChatBubbleLayout<T> => {
     const margins = style.textFieldMargins;
     const base = style.baseTexture;
@@ -228,7 +233,7 @@ export const computeChatBubbleLayout = <T extends ChatStyleBitmap>({ style, text
     const maxHeight = chatBubbleMaxHeight(fontSizeScale);
 
     let width = Math.min(maxWidth, (textWidth + margins.x) + margins.width);
-    // `var height:int`: the exact `textHeight` (13.4 for a line of Ubuntu 12) and the margins, truncated.
+    // The exact `textHeight` (13.4 for a line of Ubuntu 12) plus the margins, truncated as in Flash.
     let height = Math.trunc((textHeight + margins.y) + margins.height);
 
     if (!style.isSystemStyle) height = Math.min(maxHeight, height);
@@ -239,7 +244,7 @@ export const computeChatBubbleLayout = <T extends ChatStyleBitmap>({ style, text
     height = Math.max(height, base.height);
 
     if (style.usePixelPerfectNineSlice) {
-        // `ManualNineSliceSprite.width/height`: whole pixels, never narrower than the fixed borders.
+        // Whole pixels, never narrower than the fixed borders.
         const borders = style.nineSliceBorders;
 
         width = Math.max(borders.leftWidth + borders.rightWidth, Math.round(width));
@@ -275,7 +280,7 @@ export const computeChatBubbleLayout = <T extends ChatStyleBitmap>({ style, text
     let face: ChatBubbleLayout<T>['face'];
 
     if (style.faceOffset && faceWidth && faceHeight) {
-        // Flash kept the bottom `height` rows of an over-tall head.
+        // As in Flash, an over-tall head keeps its bottom `height` rows.
         const cropTop = (faceHeight > height) ? (faceHeight - height) : 0;
         const shownHeight = faceHeight - cropTop;
         let x = style.faceOffset.x - (faceWidth / 2);

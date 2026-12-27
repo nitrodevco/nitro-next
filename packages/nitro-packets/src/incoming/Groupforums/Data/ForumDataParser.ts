@@ -1,7 +1,7 @@
-// Body filled by hand from the AS3 parser (`groupforums/ForumData.fillFromMessage` / `ExtendedForumData.readFromMessage`).
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `ForumData`: one group's forum as a list shows it. */
+/** One group's forum as a list shows it. */
 export interface IForumData {
     groupId: number;
     name: string;
@@ -18,7 +18,7 @@ export interface IForumData {
     lastMessageTimeAsSecondsAgo: number;
 }
 
-/** `ExtendedForumData`: a forum with the user's permissions in it; an error text is empty where the user may. */
+/** A forum with the user's permissions in it; an error text is empty where the user may. */
 export interface IExtendedForumData extends IForumData {
     readPermissions: number;
     postMessagePermissions: number;

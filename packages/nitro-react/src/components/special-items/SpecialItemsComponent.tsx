@@ -1,7 +1,6 @@
 /**
- * Mounts the special items display (`SpecialItemsController` / `SpecialItemsView`) while its
- * window is up - opened by a `special_items_display/<key>` link (`openSpecialItemsDisplay`),
- * closed by its close button (`SpecialItemsView.hide`).
+ * Mounts the special items display while its window is up; a `special_items_display/<key>` link
+ * opens it (`SpecialItemsController`).
  */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { SpecialItemsView } from '#base/views/special-items/SpecialItemsView';

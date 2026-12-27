@@ -3,20 +3,11 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 import { GetFriendlyTime } from '#base/utils';
 
 /**
- * A rentable space - `RentableSpaceDisplayWidget`, which builds
- * `habbo-room-ui-com/rentablespace_xml` and centres it (`createWindow`). `populateRentInfo` shows
- * one of its two item lists:
+ * A rentable space (`RentableSpaceDisplayWidget`, `rentablespace_xml`): the rent view while it is
+ * free, the rented view while it is held.
  *
- * - `rent_view` while the space is free: `price_label` reads `"<price> x"`; `cant_rent_error` says
- *   why it may not be rented (the server's code) or that you cannot afford it (200), and otherwise
- *   hides while `rent_button` is enabled.
- * - `rented_view` while it is held: `renter_name`, `time_remaining_label` (`FriendlyTime` of what
- *   is left) and `cancel_rent_button` for the furni's owner and moderators
- *   (`isOwnerOfFurniture || hasSecurity(MODERATOR)`, worked out by the widget).
- *
- * `rent_button` rents and `cancel_rent_button` cancels (`windowProcedure`); the header close closes.
- * Not here: `error_view`, which `showErrorView` raises for a failed rent - the handler answers a
- * failure by asking for the status again, so the widget never holds an error to show.
+ * Not ported: `error_view` for a failed rent. A failure asks for the status again, so there is never
+ * an error to show.
  */
 export interface FurnitureRentableSpaceViewProps {
     rented: boolean;
@@ -25,7 +16,6 @@ export interface FurnitureRentableSpaceViewProps {
     canRent: boolean;
     /** Zero while it can be rented; otherwise the server's reason. */
     canRentErrorCode: number;
-    /** `price <= getUsersCreditAmount()`. */
     canAfford: boolean;
     renterName: string;
     /** Seconds left on the rent. */
@@ -36,7 +26,7 @@ export interface FurnitureRentableSpaceViewProps {
     onClose: () => void;
 }
 
-/** `RentableSpaceDisplayWidget.errorCodesToMessages`: the server's reason code -> its text. */
+/** The text for each of the server's reason codes. */
 const RENT_ERROR_MESSAGES: Record<number, string> = {
     100: '${rentablespace.widget.error_reason_already_rented}',
     101: '${rentablespace.widget.error_reason_not_rented}',
@@ -49,7 +39,7 @@ const RENT_ERROR_MESSAGES: Record<number, string> = {
     300: '${rentablespace.widget.error_reason_disabled}',
     400: '${rentablespace.widget.error_reason_generic}',
 };
-/** `errorCodesToMessages[200]` - what a space you cannot afford says. */
+/** The code whose text says you cannot afford the space. */
 const NOT_ENOUGH_CREDITS = 200;
 
 export const FurnitureRentableSpaceView = ({

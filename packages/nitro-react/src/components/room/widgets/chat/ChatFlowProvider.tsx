@@ -18,13 +18,11 @@ interface ChatFlowProviderProps {
 }
 
 /**
- * The Flash `HabboFreeFlowChat` + `ChatFlowViewer` as a provider: owns the FreeFlow simulation
- * (`ChatFlowStage`) for the current room, advances it and every registered bubble's motion
- * from the shared ticker by the real time that passed (`ChatFlowClock`, which also catches up
- * the time a hidden page ran no frames), keeps the flow glued to the room horizontally as the canvas pans,
- * and projects room locations to the screen for the bubbles. Bubbles register themselves once
- * laid out (`useChatFlow().addBubble`) and are dropped from the store when the simulation is
- * done with them.
+ * Owns the FreeFlow simulation (`ChatFlowStage`) for the current room, advances it and every
+ * registered bubble's motion from the shared ticker by the real time that passed, keeps the flow
+ * glued to the room horizontally as the canvas pans, and projects room locations to the screen for
+ * the bubbles. Bubbles register themselves once laid out (`useChatFlow().addBubble`) and are dropped
+ * from the store when the simulation is done with them.
  */
 export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
     const room = useRoom();
@@ -64,7 +62,6 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
 
             return room.getRoomInstanceRenderingCanvasOffset();
         },
-        // `HabboFreeFlowChat.getScreenPointFromRoomLocation`.
         getUserScreenLocation: (roomId: number, location: IVector3D | undefined): Point => {
             const canvas = room?.canvas;
 
@@ -82,7 +79,7 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
 
     const selectObjectRef = useLatest(selectObject);
 
-    // `ChatFlowStage.refreshSettings`: the mode and the scroll speed go on from here, with the bubbles already in the flow.
+    // The mode and the scroll speed go on from here, with the bubbles already in the flow.
     useEffect(() => {
         stageRef.current?.updateSettings();
     }, [ settings ]);
@@ -94,7 +91,7 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
         const step = (elapsedMs: number) => {
             stage.update(elapsedMs);
 
-            // `ChatFlowViewer.update`: when the room canvas pans, every bubble's pan offset follows.
+            // When the room canvas pans, every bubble's pan offset follows.
             const offset = host.getCanvasOffset(lastAddedRoomIdRef.current);
 
             if (offset) {
@@ -136,7 +133,7 @@ export const ChatFlowProvider = ({ children }: ChatFlowProviderProps) => {
     }, [ host ]);
 
     // Nothing of the settings goes in here: a new value registers every bubble again, and one that
-    // leaves the flow leaves the store with it - the whole chat went when a setting changed.
+    // leaves the flow leaves the store with it, so the whole chat went when a setting changed.
     const value = useMemo<ChatFlowContextValue>(() => ({
         host,
         selectBubbleUser: (objectId: number) => selectObjectRef.current(objectId, RoomObjectCategoryEnum.Unit),

@@ -2,9 +2,9 @@ import { RoomObjectCategoryEnum } from '../../room/object/RoomObjectCategoryEnum
 import { RoomWidgetUpdateEvent } from './RoomWidgetUpdateEvent';
 
 /**
- * A room object selected, deselected, added, removed or rolled over, told to the widgets. Mirrors
- * `com.sulake.habbo.ui.widget.events.RoomWidgetRoomObjectUpdateEvent` (paired in
- * `scripts/drift/known.py`); `OBJECT_DOUBLE_CLICKED` is Nitro's own.
+ * A room object selected, deselected, added, removed or rolled over, told to the widgets
+ * (`RoomWidgetRoomObjectUpdateEvent`, paired in `scripts/drift/known.py`). `OBJECT_DOUBLE_CLICKED`
+ * is Nitro's own.
  */
 export class RoomWidgetUpdateRoomObjectEvent extends RoomWidgetUpdateEvent {
     public static OBJECT_SELECTED: string = 'RWROUE_OBJECT_SELECTED' as const;

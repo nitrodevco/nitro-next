@@ -15,7 +15,7 @@ export interface IAssetManager {
     createCollection(data: IAssetData, spritesheet: Spritesheet | undefined, textures?: Record<string, Texture>): IGraphicAssetCollection | undefined;
     downloadAssets(urls: string[]): Promise<boolean>;
     downloadAsset(url: string): Promise<boolean>;
-    /** A `.nitro` bundle kept by name after it is read - see `AssetManager.downloadAssetBundle`. */
+    /** Reads a `.nitro` bundle and keeps it by name. */
     downloadAssetBundle(name: string, url: string): Promise<IGraphicAssetCollection | undefined>;
     downloadAssetBundles(bundles: { name: string; url: string }[]): Promise<boolean>;
     /** A JSON entry a retained bundle carries beside its bitmaps. */

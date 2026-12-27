@@ -3,10 +3,6 @@ import { IRoomObjectUpdateMessage, RoomObjectPlaySoundIdEvent } from '@nitrodevc
 import { ObjectDataUpdateMessage } from '../../../messages';
 import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 
-/**
- * Port of Flash `FurnitureCuckooClockLogic`, the logic `RoomObjectFactory` builds for
- * `furniture_cuckoo_clock`.
- */
 export class FurnitureCuckooClockLogic extends FurnitureMultiStateLogic {
     private _state: number = -1;
     private _height: number | undefined = undefined;
@@ -25,8 +21,8 @@ export class FurnitureCuckooClockLogic extends FurnitureMultiStateLogic {
 
             this._state = message.state;
         } else if (message?.location) {
-            // Flash also takes the missing location of a message that has none, and then fails on
-            // the next chime; the last known height is kept here instead.
+            // A message without a location keeps the last known height. Flash takes the missing one
+            // and then fails on the next chime.
             this._height = message.location.z;
         }
     }

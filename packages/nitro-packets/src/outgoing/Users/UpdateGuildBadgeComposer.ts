@@ -1,15 +1,14 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UpdateGuildBadgeComposerType = {
     groupId: number;
-    /** `partId, colorId, position` per layer - `BadgeEditorCtrl.getBadgeSettings`. */
+    /** `partId, colorId, position` per layer. */
     badgeSettings: number[];
 };
 
 /**
- * `GuildManagementWindowCtrl.saveView` for the badge step. The tool reads this composer as a
- * `(groupId, userId)` pair; Flash's `UpdateGuildBadgeMessageComposer` writes a length-prefixed
+ * The packet tool reads this composer as a `(groupId, userId)` pair; Flash writes a length-prefixed
  * int array, which is what is sent here.
  */
 export class UpdateGuildBadgeComposer implements IOutgoingPacket<UpdateGuildBadgeComposerType> {

@@ -10,24 +10,20 @@ import { useRoomObjectModify } from '#base/hooks';
 import { petTypeFromFigure } from '#base/utils';
 import { InfostandPetView } from '#base/views/room-widgets/object-infostand/InfostandPetView';
 
-/** `InfoStandWidget.UPDATE_INTERVAL_MS`. */
 const UPDATE_INTERVAL_MS = 3000;
 
 /**
  * The pet panel. The room knows a pet's name and figure from the moment it walks in, but nothing
- * else - the rest is asked for when the pet is clicked, which is what `InfoStandWidgetHandler`
- * did with `GetPetInfoComposer`. Under `petSelect.enabled`, `handleGetPetInfoMessage` first tells
- * the server which pet was selected (`PetSelectedMessageComposer`).
+ * else: the rest is asked for when the pet is clicked. Under `petSelect.enabled` the server is first
+ * told which pet was selected.
  *
- * `InfoStandWidgetHandler.onPetInfo` decides who the pet is to the viewer: their own when its
- * owner is them, and removable by its owner, the room owner, any room controller or anyone with
- * rights. `InfoStandPetView.update` lets a monsterplant be moved and rotated outside play test
- * mode by anyone with rights, its owner or any room controller. The buttons' actions are
- * `InfoStandWidgetHandler.processWidgetMessage`'s.
+ * The pet is the viewer's own when its owner is them, and removable by its owner, the room owner,
+ * any room controller or anyone with rights. A monsterplant can be moved and rotated outside play
+ * test mode by anyone with rights, its owner or any room controller.
  *
- * Build 116's `rename` button opens the rename dialog on the pet (`InfoStandWidget.unk_75caf8`: an
- * own pet, not a monsterplant that can be revived, and no dialog open already), which
- * `RoomPetRenameWidget` draws; `InfoStandWidget.close` takes the dialog down with the panel.
+ * The `rename` button (an own pet, not a monsterplant that can be revived, and no dialog open
+ * already) opens the rename dialog that `RoomPetRenameWidget` draws; closing the panel takes the
+ * dialog down.
  */
 export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomObjectData; onClose: () => void }) => {
     const { objectId } = objectData;
@@ -57,8 +53,8 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
         send(new GetPetInfoComposer({ petId }));
     }, [ petId, petSelectEnabled, send ]);
 
-    // `InfoStandWidget.onUpdateTimer`: once the pet's info is up (`onPetInfo` starts the timer), it is
-    // asked for again every 3 s (`RWUAM_REQUEST_PET_UPDATE`), so its energy, happiness and respects keep up.
+    // Once the pet's info is up it is asked for again every 3 s, so its energy, happiness and
+    // respects keep up.
     const hasInfo = !!info;
 
     useEffect(() => {
@@ -69,7 +65,7 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
         return () => clearInterval(interval);
     }, [ petId, hasInfo, send ]);
 
-    // `InfoStandWidget.close`: the rename dialog goes with the panel it was opened from.
+    // The rename dialog goes with the panel it was opened from.
     useEffect(() => closePetRename, [ petId, closePetRename ]);
 
     if (!userData) return null;
@@ -93,11 +89,10 @@ export const InfostandPet = ({ objectData, onClose }: { objectData: ISimpleRoomO
                 // The server only answers a respect that failed, so the count is spent here.
                 decreasePetRespects();
             }}
-            // `RWUAM_PICKUP_PET`: `RoomSession.pickUpPet`.
             onPickUp={() => send(new RemovePetFromFlatComposer({ petId }))}
             onBuyFood={() => showWindow('catalog', { pageName: 'pet_accessories' })}
             onTrain={() => showWindow('pet_training', { petId, objectId })}
-            // `RWUAM_TREAT_PET`: a respect, which spends none of the viewer's.
+            // A treat is a respect that spends none of the viewer's.
             onTreat={() => send(new RespectPetComposer({ petId }))}
             onMove={() => modifyRoomObject(objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_MOVE)}
             onRotate={() => modifyRoomObject(objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_ROTATE_POSITIVE)}

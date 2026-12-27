@@ -1,22 +1,18 @@
 import { getSoundContext, isSoundContextRunning } from './soundContext';
 
-/** `SILENCE_MS`: how long a replayed sample stays silent, so its click from the last play is not heard. */
+/** How long a replayed sample stays silent, so its click from the last play is not heard. */
 const SILENCE_MS = 50;
-/** `FADEIN_MS`: when the sample reaches its volume. */
+/** When the sample reaches its volume, in milliseconds. */
 const FADEIN_MS = 175;
 
 /**
- * A furni sample played at a pitch - Flash's `HabboSoundWithPitch`, used by the sound blocks
- * (`FurniSamplePlaybackManager`) and by `HabboSoundManager.playSoundAtPitch` (the cuckoo clock).
+ * A furni sample played at a pitch (`HabboSoundWithPitch`). Only the left channel is played, and a
+ * pitch of 2 is an octave up in half the time (`playbackRate`).
  *
- * Flash took the left channel of the decoded sound (`extractMonoSamples`) and resampled it by
- * stepping through it `pitch` frames at a time (`setPitch`), so a pitch of 2 plays an octave up in
- * half the time - which is a source node's `playbackRate`. The channel is started silent and
- * `update` (a frame receiver) brings it up: nothing for 50 ms, then `volume * t / 175` until 175 ms,
- * then the volume. That envelope is scheduled on the gain here instead of stepped per frame.
+ * The envelope is scheduled on the gain: nothing for 50 ms, then `volume * t / 175` until 175 ms,
+ * then the volume.
  *
- * A pitch change reaches the next play: Flash re-rendered the sound object, not the channel that
- * was already playing it.
+ * A pitch change reaches the next play, not one already playing, as in Flash.
  */
 export class HabboSoundWithPitch {
     private _mono: AudioBuffer | null;
@@ -31,7 +27,7 @@ export class HabboSoundWithPitch {
         this._pitch = pitch;
     }
 
-    /** `extractMonoSamples`: the left channel only, which Flash then wrote to both. */
+    /** The left channel only, which Flash then wrote to both. */
     private static extractMonoSamples(buffer: AudioBuffer): AudioBuffer | null {
         if (buffer.numberOfChannels === 1) return buffer;
 
@@ -113,7 +109,7 @@ export class HabboSoundWithPitch {
         return this._volume;
     }
 
-    /** `HabboSoundBase.volume`: straight onto the channel, unless the fade-in is still bringing it up. */
+    /** Straight onto the channel, unless the fade-in is still bringing it up. */
     public set volume(volume: number) {
         this._volume = volume;
 

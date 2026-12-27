@@ -1,12 +1,7 @@
 /**
- * A drag that follows the pressed pointer anywhere on the page - Flash's `WME_UP_OUTSIDE` made the
- * window's mouse events keep coming once the pointer left the control - on window-level pointer
- * events: the frames' drag and resize, the scrollbars, a drag target, and the client's slider knobs,
- * floor plan bars, chat history pull and scaled overlays.
- *
- * Only the pointer that started the drag moves or ends it, `pointercancel` ends it as a release
- * does, starting another drag stops the one under way, and the listeners go with the component, so
- * one that unmounts mid-drag leaves nothing behind calling into it.
+ * A drag that follows the pressed pointer anywhere on the page (Flash's `WME_UP_OUTSIDE` behaviour),
+ * on `window` pointer events. Only the starting pointer moves or ends it, `pointercancel` ends it
+ * like a release, a new drag stops the old one, and unmounting removes the listeners.
  */
 import { useCallback, useEffect, useRef } from 'react';
 

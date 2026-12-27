@@ -5,7 +5,6 @@ import { Vector3d } from '@nitrodevco/nitro-api/utils/Vector3d';
 import type { ParticleSystemParticle } from '../data';
 import { FurnitureParticleSystemParticle } from './FurnitureParticleSystemParticle';
 
-/** Port of Flash `FurnitureParticleSystemEmitter`. */
 export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParticle {
     public static CONE: string = 'cone' as const;
     public static PLANE: string = 'plane' as const;
@@ -248,7 +247,7 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
 
     private satisfyConstraints(): void { }
 
-    /** Flash's walks `_particles` with an empty body: it does nothing. */
+    /** Does nothing, as Flash's walks `_particles` with an empty body. */
     private accumulateForces(): void { }
 
     public get particles(): FurnitureParticleSystemParticle[] {

@@ -8,8 +8,8 @@ import { frameOverrideOf, layerFrameOverrides, rootFrameOverride, templatePatchS
 
 const element = (tag: string, name: string, children: TemplateElement[] = [], extra: Partial<TemplateElement> = {}): TemplateElement => ({ tag, name, x: 0, y: 0, width: 10, height: 10, vars: {}, children, ...extra });
 
-// The catalogue's window as its layout has it: a frame whose colour and caption the window's code sets
-// (`refreshCatalogWindowChrome`, `catalog.title`) - the window a stranger's root `color` patch did nothing to (S2).
+// The catalogue's frame, whose colour and caption the window's code sets; a root `color` patch did
+// nothing to it.
 const CATALOG = 'habbo-catalog-com/catalog_ubuntu_with_tabs';
 const catalog = (): Template => ({
     name: 'catalog_ubuntu_with_tabs',

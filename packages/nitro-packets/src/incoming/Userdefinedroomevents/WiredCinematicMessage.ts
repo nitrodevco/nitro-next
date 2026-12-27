@@ -1,7 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `IWiredCinematicOperation.actionCode`: the code of the wired that sent it (`UnknownClass_e7d8b8`). */
+/** The `actionCode` of a cinematic operation: the code of the wired that sent it. */
 export const WIRED_CINEMATIC_STOP = 70;
 export const WIRED_CINEMATIC_SHAKE = 71;
 export const WIRED_CINEMATIC_MOVE = 72;
@@ -22,10 +22,7 @@ export interface IWiredCinematicOperation {
     text: string | null;
 }
 
-/**
- * Build 140's `UnknownMessageEvent_de22bc` (parser `UnknownClass_2ac562`): what the room's wired do
- * to the user's camera, in order. The header is the port's own (7780).
- */
+/** What the room's wired do to the user's camera, in order. The header is the port's own (7780). */
 export type WiredCinematicMessageType = {
     roomId: number;
     operations: IWiredCinematicOperation[];

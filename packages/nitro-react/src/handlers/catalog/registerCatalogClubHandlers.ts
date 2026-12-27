@@ -1,15 +1,10 @@
 /**
- * Habbo Club's packets - the listeners Flash's `HabboCatalog` registers for the subscription and
- * the club controllers (`onSubscriptionInfo`, `onHabboClubOffers`, `onHabboClubExtendOffer`,
- * `onClubGiftInfo`) and the ones `HabboClubCenter.initComponent` adds (`ClubGiftInfoEvent`,
- * `ScrSendKickbackInfoMessageEvent`, `BadgesEvent`). Registered from the catalogue window with its
- * store (`CatalogComponent`), which lives as long as the client does.
+ * Habbo Club's packets: subscription, club offers, club gifts, kickback and badges. Registered from
+ * the catalogue window with its store (`CatalogComponent`), which lives as long as the client does.
  *
- * `onSubscriptionInfo` writes the purse's subscription half (`userStore`'s `clubSubscription`),
- * and on response type 2 - the answer to a club purchase - rebuilds the catalogue (`reset()`
- * disposes the window) and reopens the remembered page, if any (see `CatalogClubSlice`). Its
- * `ExternalInterface.call("FlashExternalInterface.subscriptionUpdated", ...)` goes to the web page
- * around the Flash client, which this client does not have.
+ * The subscription answer writes `userStore`'s `clubSubscription`, and on response type 2 (the
+ * answer to a club purchase) rebuilds the catalogue and reopens the remembered page, if any (see
+ * `CatalogClubSlice`).
  */
 import { CatalogTypeEnum, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { BadgesEventMessage, ClubGiftInfoEventMessage, HabboClubExtendOfferMessage, HabboClubOffersMessage, ScrSendKickbackInfoMessage, ScrSendUserInfoMessage } from '@nitrodevco/nitro-packets';
@@ -25,7 +20,7 @@ import { processCatalogOffer, resolveClubBadgeId, toClubBuyOffers } from '#base/
 import { createFragmentBuffer } from '../fragmentBuffer';
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `ScrSendUserInfoMessageParser`'s response types `onSubscriptionInfo` acts on. */
+/** The subscription response types that are acted on. */
 const SUBSCRIPTION_RESPONSE_PURCHASE = 2;
 const SUBSCRIPTION_RESPONSE_EXPIRING = 3;
 
@@ -33,7 +28,7 @@ export const registerCatalogClubHandlers = (store: StoreApi<CatalogStore>, { sen
     const { setClubOffers, setClubGiftInfo, setClubCenterGiftsAvailable, setClubKickbackData, setClubBadgeId, setVipPurchasePageName, resetCatalog } = store.getState();
     const { setClubSubscription } = userStore.getState();
 
-    // `HabboClubCenter.§_-M14§`: the badge fragments of the answer being assembled (`addMessageFragment`).
+    // The badge fragments of the answer being assembled.
     const badgeFragments = createFragmentBuffer<string[]>(received => received.flat());
 
     return subscribeAll(subscribe, [
@@ -63,7 +58,7 @@ export const registerCatalogClubHandlers = (store: StoreApi<CatalogStore>, { sen
             }
         }),
 
-        /** `onHabboClubOffers`: only the buy pages' sources reach the `ClubBuyController`. */
+        /** Only the buy pages' sources reach the club buy controller. */
         on(HabboClubOffersMessage, (data) => {
             if (!CLUB_BUY_OFFER_SOURCES.includes(data.source)) return;
 
@@ -72,10 +67,7 @@ export const registerCatalogClubHandlers = (store: StoreApi<CatalogStore>, { sen
 
         on(HabboClubExtendOfferMessage, data => showClubExtendOffer(send, store, data.offer)),
 
-        /**
-         * `onClubGiftInfo` (`ClubGiftController.setInfo`, the gifts built as page offers the way
-         * `ClubGiftWidget.updateList` builds them) and the club centre's own `onClubGiftInfo`.
-         */
+        /** The club gifts, built as page offers, for the gift controller and for the club centre. */
         on(ClubGiftInfoEventMessage, (data) => {
             const lookup = systemStore.getState();
             const offers: IPurchasableOffer[] = [];
@@ -90,12 +82,12 @@ export const registerCatalogClubHandlers = (store: StoreApi<CatalogStore>, { sen
             setClubCenterGiftsAvailable(data.giftsAvailable);
         }),
 
-        /** `onKickbackInfoMessageEvent`: the data, the update over, and when (`getTimer()`). */
+        /** The data, the update over, and when it landed. */
         on(ScrSendKickbackInfoMessage, data => setClubKickbackData(data.data, performance.now())),
 
         /**
-         * `HabboClubCenter.onBadges`: the fragments are collected until every one has arrived, then
-         * the club badge is resolved from all the badge codes.
+         * The fragments are collected until every one has arrived, then the club badge is resolved
+         * from all the badge codes.
          */
         on(BadgesEventMessage, (data) => {
             const codes = [ ...data.fragment.values() ];

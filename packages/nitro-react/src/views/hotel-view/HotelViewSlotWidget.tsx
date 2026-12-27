@@ -1,8 +1,6 @@
 /**
- * One widget of the reception - `LandingViewWidgetType.getWidgetForType` for the types the port
- * draws (`PORTED_LANDING_VIEW_WIDGETS`), including `WidgetContainerWidget`, which shows whichever
- * widget the timing code of its slot's schedule names (`switchCurrentWidget`). Until that code
- * arrives, or when it is empty, the container is its own empty `widget_container_widget`.
+ * One widget of the reception, by its type. A widget container shows whichever widget its slot's
+ * schedule names, and is empty until it names one.
  */
 import { HOTEL_VIEW_BOTTOM_SLOT, hotelViewCodeWidget, HotelViewCommonSettings, hotelViewSlotSchedule, LandingViewWidgetType, PORTED_LANDING_VIEW_WIDGETS, useConfigData, useSystemStore } from '#base/context/system';
 import { TemplateWindow } from '#base/theme';

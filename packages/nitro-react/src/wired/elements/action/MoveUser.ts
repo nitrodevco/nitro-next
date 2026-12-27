@@ -1,9 +1,8 @@
 /**
- * `actiontypes/MoveUser` (`wf_act_move_user`) - moves and turns the selected users.
+ * Moves and turns the selected users (`wf_act_move_user`).
  *
- * Int params: `[ movement, rotation ]`. Movement -1 is none, 0 to 7 a direction (icon
- * `move_<n>`). Rotation -1 is none, 0 to 7 a direction to face, 9 clockwise and 10
- * counter-clockwise.
+ * Int params: `[ movement, rotation ]`. Movement -1 is none, 0 to 7 a direction (icon `move_<n>`).
+ * Rotation -1 is none, 0 to 7 a direction to face, 9 clockwise and 10 counter-clockwise.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

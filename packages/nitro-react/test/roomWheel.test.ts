@@ -1,7 +1,7 @@
 /**
  * The room's mouse wheel: `utils/flashWheelDelta`, the Flash `MOUSE_WHEEL` delta Habbo's JavaScript
  * client (`main.js`, `resolveFlashWheelEvent`) makes of a browser wheel event, and the zoom steps
- * build 145's `RoomDesktop` takes from it (`utils/roomZoomScales`, `getNextZoomScale`).
+ * taken from it (`utils/roomZoomScales`, `getNextZoomScale`).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

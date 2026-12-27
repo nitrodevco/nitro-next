@@ -12,18 +12,14 @@ import { wrapTextChildren } from './utils/wrapTextChildren';
 export interface ToggleButtonProps extends ThemeProps<ThemeWithStatesVariant> {
     disabled?: boolean;
     selected?: boolean;
-    /**
-     * The window's `blend` (`WindowController.blend`): the opacity its graphic context is drawn
-     * with, clamped to 0..1 as the setter does, covering the art and the label alike.
-     */
+    /** The opacity of the art and label alike, clamped to 0..1 as `WindowController.blend` does. */
     alpha?: number;
     children?: ReactNode;
 }
 
 /**
- * Flash's `CheckBoxController` / `RadioButtonController` (`checkbox`, `radiobutton`): the state's
- * box art at the window's top left, with its label in a row beside it. The two draw alike and
- * differ only in their skins, so each is this component bound to its own cascade key.
+ * A checkbox or radio button: the state's box art top left with the label beside it. The two differ
+ * only in skin, so each is this component with its own cascade key.
  */
 export const createToggleButton = (displayName: string, cascadeKey: string): ForwardRefExoticComponent<ToggleButtonProps & RefAttributes<PixiContainer>> => {
     const Component = forwardRef<PixiContainer, ToggleButtonProps>(
@@ -67,8 +63,8 @@ export const createToggleButton = (displayName: string, cascadeKey: string): For
                 onPointerTap,
             });
 
-            // The skin's layout entities are `fixed`: `BitmapSkinRenderer.draw` copies them at their own
-            // size from the window's top-left, however large the window is - never stretched over it.
+            // The skin's entities are `fixed`: copied at their own size from the top left, never
+            // stretched.
             const skinLayout: BoxLayout = { position: 'absolute', left: 0, top: 0, width: config.layout?.width, height: config.layout?.height };
 
             return (

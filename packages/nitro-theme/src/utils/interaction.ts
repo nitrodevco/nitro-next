@@ -1,16 +1,10 @@
 /**
- * How the theme's components take the pointer: the handler props they share, when a container
- * becomes a hit target (`resolveEventMode`, `attachBoxHitArea`), and the cursor it shows.
+ * How the theme's components take the pointer: shared handler props, when a container becomes a hit
+ * target and its cursor.
  */
 import { Container, EventMode, FederatedPointerEvent } from 'pixi.js';
 
-/**
- * Every pointer callback in this package is typed to receive Pixi's own event object - a
- * plain zero-arg callback (`() => void`) remains assignable wherever this type is expected
- * (TypeScript allows a function to ignore trailing parameters), so nothing that only cares
- * "did this happen" has to change; a caller that DOES need the event - to `.stopPropagation()`
- * before it reaches a drag handler further up, say - can just read it.
- */
+/** Every pointer callback gets Pixi's event; a zero-argument callback is still assignable. */
 export type PointerHandler = (event: FederatedPointerEvent) => void;
 
 export interface PointerHandlerProps {
@@ -24,12 +18,8 @@ export interface PointerHandlerProps {
 }
 
 /**
- * Detection-only shape for the handlers `hasAnyPointerHandler` / `resolveEventMode` test - looser
- * than `PointerHandlerProps` (any single-argument function, plus `null`) because `<Box>`/
- * `<ThemeImage>` feed it straight from Pixi's own generated JSX prop types for
- * `pixiContainer`/`pixiSprite` (a union that also covers e.g. `FederatedWheelEvent` handlers,
- * and allows explicit `null`). Only "is a real handler present" is asked, never a call, so the
- * parameter is `never`: every one-argument function is assignable to it.
+ * Only presence is tested, never a call, so the parameter is `never` to accept any one-argument
+ * function, including Pixi's JSX prop types (which allow `null`).
  */
 type PointerHandlerLike = ((event: never) => void) | null | undefined;
 
@@ -42,24 +32,14 @@ interface PointerHandlerDetection {
     onPointerTap?: PointerHandlerLike;
 }
 
-/**
- * True once at least one real pointer handler is present. Shared by `useInteractionState`
- * (skip creating hover/press-tracking handlers and forcing `eventMode` when a component has
- * neither an internal need nor a caller-supplied handler for any of the six events) and by
- * components that need to know "is this actually interactive" before deciding other props
- * (e.g. a `cursor` value).
- */
 export const hasAnyPointerHandler = (handlers: PointerHandlerDetection): boolean => !!(
     handlers.onPointerOver || handlers.onPointerOut || handlers.onPointerDown
     || handlers.onPointerUp || handlers.onPointerUpOutside || handlers.onPointerTap
 );
 
 /**
- * Merges two handlers for the same event so both fire - the one place this package combines a
- * component's own internal need (Frame's activate-on-click, CloseButton's
- * stop-drag-propagation, a hook's hover/press state tracking, ...) with whatever the caller
- * additionally supplied for that same event, instead of the caller's handler silently
- * replacing the internal one or vice versa.
+ * Combines a component's own handler (activate-on-click, hover tracking) with the caller's, so
+ * neither replaces the other.
  */
 export const compose = (a: PointerHandler | undefined, b: PointerHandler | undefined): PointerHandler | undefined => {
     if (!a) return b;
@@ -72,44 +52,26 @@ export const compose = (a: PointerHandler | undefined, b: PointerHandler | undef
 };
 
 /**
- * Pixi's own default `eventMode` ('passive') already lets a container's *children* stay
- * interactive while the container itself isn't a hit target - exactly what every purely
- * structural `<Box>` (the overwhelming majority) wants, so nothing needs to hardcode it. A
- * `<Box>` only needs to become a hit target itself once it's actually given one of its own
- * pointer handlers - detected here rather than requiring every call site to also pass
- * `eventMode="static"` alongside them, the way most of this package used to. An explicit
- * `eventMode` always wins over this (a caller can still force `'none'` even with handlers
- * attached, or opt into `'dynamic'`).
+ * A container stays `passive` (children still interactive) unless it has a pointer handler of its
+ * own, then `static`. An explicit `eventMode` wins.
  */
 export const resolveEventMode = (explicit: EventMode | undefined, handlers: PointerHandlerDetection): EventMode | undefined =>
     explicit ?? (hasAnyPointerHandler(handlers) ? 'static' : undefined);
 
 /**
- * True once the element is given the one handler that means "clicking here does something":
- * `onPointerTap`, a press and release on the same element. Nothing else in the six counts.
- * Hovering (`onPointerOver`/`onPointerOut`) makes a tooltip host or a row that highlights into
- * a hit target without making it actionable; `onPointerUpOutside` only ever completes a press
- * begun elsewhere; and a press alone is how this package drives the things you hold rather
- * than click - a window brought to the front and dragged by its chrome, a scrollbar thumb, a
- * scaler, a scroll arrow repeating while held - none of which the Flash client pointed at
- * either. A component that holds to act and still wants the hand says so with its own
- * `cursor`, the way the scrollbar bars ask for `grab`.
+ * Only `onPointerTap` counts as clicking doing something. Hovering only hosts a tooltip or
+ * highlight, and a press alone drives things you hold (window drag, scrollbar thumb, scaler, scroll
+ * arrow), which Flash showed no pointer for either; those set their own `cursor`.
  */
 export const hasClickHandler = (handlers: PointerHandlerDetection): boolean => !!handlers.onPointerTap;
 
-/** A hit target: the event modes Pixi's `EventBoundary` tests against. */
+/** The event modes Pixi's `EventBoundary` tests against. */
 export const isHitTarget = (eventMode: EventMode | undefined): boolean => eventMode === 'static' || eventMode === 'dynamic';
 
 /**
- * The cursor an element shows when its caller hasn't named one of its own. The pointer is the
- * client's one signal that clicking here does something, so it follows the handlers actually
- * attached, never the `eventMode`: an element is routinely `static` only to catch hovers (a
- * tooltip host, a row that highlights under the pointer) or a wheel, and pointing at those
- * promises a click that does nothing.
- *
- * A hit target that isn't actionable still names its cursor rather than leaving it unset: Pixi
- * reads the hit target's own cursor, so saying `default` is what keeps a non-actionable target
- * from looking clickable.
+ * The default cursor. The pointer follows the attached handlers, never the `eventMode`, as an
+ * element is often `static` only for hovers or a wheel. A non-actionable target says `default`, as
+ * Pixi reads the hit target's own cursor.
  */
 export const cursorForHandlers = (eventMode: EventMode | undefined, handlers: PointerHandlerDetection): string | undefined => {
     if (hasClickHandler(handlers)) return 'pointer';
@@ -118,11 +80,9 @@ export const cursorForHandlers = (eventMode: EventMode | undefined, handlers: Po
 };
 
 /**
- * A hit area that follows a container's laid-out box. Pixi tests a `static` / `dynamic` container
- * against its own `hitArea` (or, absent one, `containsPoint`), and a plain container has no shape
- * of its own: without this it is hit only where a child is. `contains` reads the box's computed
- * size on every test, so it stays right as the box resizes with no effect keeping a rectangle in
- * sync. Set once; a container that already has a `hitArea` keeps its own.
+ * A hit area following the laid-out box, as a plain container is otherwise hit only where a child
+ * is. `contains` reads the computed size on each test, so resizes need no sync. A container with its
+ * own `hitArea` keeps it.
  */
 export const attachBoxHitArea = (node: Container): void => {
     if (node.hitArea) return;

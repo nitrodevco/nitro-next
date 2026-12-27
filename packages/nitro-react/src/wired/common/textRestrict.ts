@@ -1,11 +1,10 @@
 /**
- * Flash's `TextField.restrict` as a filter over typed text - what `TextInputParam.restrict` and
- * `TextAreaParam.restrict` set on the wired kit's fields.
+ * Flash's `TextField.restrict` as a filter over typed text, for the wired kit's text fields.
  *
- * The rules of the Flash property: `null` accepts every character and `''` none; otherwise the
- * string lists characters and `a-z` ranges, a `^` switches between accepting and refusing what
- * follows (a string that starts with `^` accepts everything it does not refuse), and `\` makes
- * the next character literal (`\-`, `\^`, `\\`). A later entry wins over an earlier one.
+ * `null` accepts every character and `''` none. Otherwise the string lists characters and `a-z`
+ * ranges, a `^` switches between accepting and refusing what follows (a string that starts with `^`
+ * accepts everything it does not refuse), and `\` makes the next character literal (`\-`, `\^`,
+ * `\\`). A later entry wins over an earlier one.
  */
 
 interface RestrictEntry {

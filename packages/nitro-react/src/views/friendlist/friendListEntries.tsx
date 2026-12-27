@@ -1,9 +1,4 @@
-/**
- * The friend list's tabs as `FriendsView`, `§_-fK§` (the requests tab) and `SearchView` fill them: the
- * rows each puts in its tab's `list_content` - clones of `friend_entry`, `friend_request_entry` and
- * `search_entry` with every part the row does not use hidden (`Util.hideChildren`, then the parts
- * shown again) - and the footer each fills (`fillFooter`).
- */
+/** The rows and footers of the friend list's three tabs (friends, requests, search). */
 import { FriendRequestStateType, IFriendRequest, IMessengerFriend, IMessengerSearchResult, MessengerFriendRelationType } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
 
@@ -11,39 +6,37 @@ import { LayoutImage, Template, TemplateBinding, TemplateBindings, TemplateItem 
 
 import { FriendListFace } from './FriendListFace';
 
-/** `FriendListView.showInfo`: a control's tip shown in the window's `info_text` while hovered. */
+/** A control's tip, shown in the window's `info_text` while hovered. */
 export type FriendListTip = (key: string) => Pick<TemplateBinding, 'onPointerOver' | 'onPointerOut'>;
 
-/** `FriendListLaf.getSelectedEntryBgColor`. */
 const SELECTED_ENTRY_BG_COLOR = 0xffbae3fc;
 
-/** `FriendListLaf.getRowShadingColor(tab, odd)`: white and `0xeeeeee` on the friends and requests tabs, greys on search. */
+/** White and `0xeeeeee` on the friends and requests tabs, greys on search. */
 export const rowShadingColor = (tab: number, odd: boolean) => {
     if (tab === 3) return odd ? 0xffb6b6b6 : 0xff9f9f9f;
 
     return odd ? 0xffffffff : 0xffeeeeee;
 };
 
-/** `FriendCategory.PAGE_SIZE`: friends a category shows at once. */
+/** How many friends a category shows at once. */
 export const FRIEND_LIST_PAGE_SIZE = 100;
 
-/** `friend_list.select_all.enabled`: the select-all link from this many friends in the category. */
+/** The select-all link shows from this many friends in a category. */
 const SELECT_ALL_MIN_FRIENDS = 5;
 
-/** `HabboFriendList.getButtonImage`: the friend list's own `<name>_png` bitmap. */
+/** The friend list's own `<name>_png` bitmap. */
 export const friendListImage = (name: string) => LayoutImage(`habbo-friend-list-com/${name}.png`);
 
-/** `HabboFriendList.prepareButton` / `initButton`: the bitmap given its `getButtonImage` and sized to it. */
+/** The bitmap, sized to its image. */
 export const buttonImage = (name: string): TemplateBinding => ({ asset: friendListImage(name), fitToBitmap: true });
 
-/** `refreshRelationshipRegion`: the `relationship_status_*` asset for the status. */
 const RELATIONSHIP_ASSETS: Partial<Record<MessengerFriendRelationType, string>> = {
     [MessengerFriendRelationType.One]: 'heart',
     [MessengerFriendRelationType.Two]: 'smile',
     [MessengerFriendRelationType.Three]: 'bobba',
 };
 
-/** `UserInfo.setUserInfoState`: the hover eye in place of the idle one. */
+/** The hover eye in place of the idle one. */
 const userInfoState = (hover: boolean): TemplateBindings => ({
     icon_eye_off: { visible: !hover },
     icon_eye_over: { visible: hover },
@@ -55,22 +48,21 @@ const own = (action: (event: FederatedPointerEvent) => void) => (event: Federate
     action(event);
 };
 
-/** `Util.hideChildren`: each part of the row hidden, to be shown again by what fills it. */
+/** Each part of the row hidden, to be shown again by what fills it. */
 const hideAll = (names: readonly string[]): TemplateBindings => Object.fromEntries(names.map(name => [ name, { visible: false } ]));
 
 const FRIEND_ENTRY_PARTS = [ 'name', 'caption', 'start_chat', 'follow_friend', 'relationship_status', 'face', 'arrow_down_black', 'arrow_right_black', 'user_info_region', 'pager', 'select_all_region' ] as const;
 
-/** A category of the friends tab, as `FriendCategory` holds it. */
+/** A category of the friends tab. */
 export interface FriendCategoryRow {
     id: number;
     /** `FriendCategory.name`, its text. */
     name: string;
     open: boolean;
-    /** `filteredFriends`. */
     friends: readonly IMessengerFriend[];
     pageCount: number;
     pageIndex: number;
-    /** The current page's friends (`getStartFriendIndex` to `getEndFriendIndex`). */
+    /** The current page's friends. */
     shown: readonly IMessengerFriend[];
 }
 
@@ -100,8 +92,8 @@ export interface FriendsTabArgs {
 }
 
 /**
- * `FriendsView.refreshList`: each category's row, then - while it is open - its page of friends, all
- * numbered down the list and shaded by that number (`refreshEntry`).
+ * Each category's row, then, while it is open, its page of friends, numbered down the whole list and
+ * shaded by that number.
  */
 export const friendsTabRows = (args: FriendsTabArgs): TemplateItem[] => {
     const rows: TemplateItem[] = [];
@@ -117,11 +109,7 @@ export const friendsTabRows = (args: FriendsTabArgs): TemplateItem[] => {
     return rows;
 };
 
-/**
- * `refreshCategoryEntry`: the bold `caption` with the friends it holds, the open or closed arrow at
- * `caption.textWidth + 6` / `+ 9`, the select-all link and, from two pages on, the `pager` of
- * `pagelink`s (`refreshPager`, laid out by the window's own code). A click opens or closes it.
- */
+/** A category's row. A click opens or closes it. */
 const categoryRow = (category: FriendCategoryRow, index: number, args: FriendsTabArgs): TemplateItem => {
     const color = rowShadingColor(1, (index % 2) === 1);
     const showPager = category.open && (category.pageCount >= 2);
@@ -152,7 +140,7 @@ const categoryRow = (category: FriendCategoryRow, index: number, args: FriendsTa
                                 '': {
                                     caption: `${(page * FRIEND_LIST_PAGE_SIZE) + 1}-${(page + 1) * FRIEND_LIST_PAGE_SIZE}`,
                                     underline: page !== category.pageIndex,
-                                    // `_loc6_.color`: a text window's colour is its field's background.
+                                    // A text window's colour is its field's background.
                                     backgroundColor: color & 0xffffff,
                                     onPointerTap: own(() => args.onSelectPage(category.id, page)),
                                 },
@@ -176,15 +164,12 @@ const categoryRow = (category: FriendCategoryRow, index: number, args: FriendsTa
 };
 
 /**
- * `refreshFriendEntry`: the name (with the real name after it), the chat button while the friend is
- * online or keeps messages, the follow button where following is allowed, the relationship status
- * for a real friend, the face and the eye that opens the profile. A click selects a real friend
- * (`onFriendClick`, on both clicks of a double click as on the double click itself); a double
+ * A friend's row. A click selects a real friend (both clicks of a double click do too), and a double
  * click on an online one starts a conversation.
  */
 const friendRow = (friend: IMessengerFriend, index: number, args: FriendsTabArgs): TemplateItem => {
     const selected = args.selectedIds.includes(friend.playerId);
-    // `Friend.isGroupFriend`: a group chat, listed with the group's negative id.
+    // A group chat is listed with the group's negative id.
     const isGroupFriend = friend.playerId < 0;
     const hover = args.hoveredInfo === friend.playerId;
     const name = friend.realName ? `${friend.name} (${friend.realName})` : friend.name;
@@ -257,7 +242,7 @@ const friendRow = (friend: IMessengerFriend, index: number, args: FriendsTabArgs
 
 const REQUEST_ENTRY_PARTS = [ 'bg_region', 'user_info_region', 'requester_name_text', 'info_text', 'accept', 'reject' ] as const;
 
-/** `§_-fK§.refreshRequestEntry`: what an answered request shows, by its state. */
+/** What an answered request shows, by its state. */
 const REQUEST_STATE_TEXT: Partial<Record<FriendRequestStateType, string>> = {
     [FriendRequestStateType.Accepted]: '${friendlist.request.accepted}',
     [FriendRequestStateType.Declined]: '${friendlist.request.declined}',
@@ -276,12 +261,7 @@ export interface RequestsTabArgs {
     onProfile: (playerId: number) => void;
 }
 
-/**
- * `§_-fK§.fillList`: a `friend_request_entry` per request, shaded from an even row
- * (`FriendRequests.refreshShading`) with its `accept` / `reject` backgrounds in the row's colour
- * (`setButtonBg`). The row opens the requester's profile; an open request has its accept and
- * decline icons, an answered one its outcome in `info_text`.
- */
+/** A row per request, shaded from an even row. A click on it opens the requester's profile. */
 export const requestsTabRows = (args: RequestsTabArgs): TemplateItem[] => args.requests.map((request, index) => {
     const color = rowShadingColor(2, (index % 2) === 1);
     const isOpen = request.state === FriendRequestStateType.Open;
@@ -330,7 +310,7 @@ const SEARCH_ENTRY_PARTS = [ 'caption', 'name', 'face', 'start_chat', 'ask_for_f
 
 export interface SearchTabArgs {
     entry: Template;
-    /** Whether an answer has come: `refreshList` runs on one, and until then the list has no rows. */
+    /** Until an answer comes the list has no rows. */
     received: boolean;
     friends: readonly IMessengerSearchResult[];
     others: readonly IMessengerSearchResult[];
@@ -346,10 +326,8 @@ export interface SearchTabArgs {
 }
 
 /**
- * `SearchView.refreshList`: the friends caption, the friends found, the others caption and the others
- * found, shaded by their index (`refreshShading`). A friend found has the chat button while online or
- * where the hotel keeps messages; anyone else found has the ask-for-friend button unless it is the
- * user or someone already asked. A result's row opens the profile (`onSearchEntry`).
+ * The search tab's rows: the friends found, then the others found, each under its caption. A
+ * result's row opens the profile.
  */
 export const searchTabRows = (args: SearchTabArgs): TemplateItem[] => {
     if (!args.received) return [];
@@ -362,7 +340,7 @@ export const searchTabRows = (args: SearchTabArgs): TemplateItem[] => {
         bindings: {
             ...hideAll(SEARCH_ENTRY_PARTS),
             '': { color: color() },
-            // `getFriendsCaption` / `getOthersCaption`: the count is registered with the text (`cnt`).
+            // The count is registered with the text (`cnt`).
             caption: { visible: true, caption: (count < 1) ? `\${${emptyKey}}` : `\${${key}}` },
         },
     });

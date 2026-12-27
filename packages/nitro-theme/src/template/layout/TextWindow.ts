@@ -4,9 +4,8 @@ import { LayoutWindow } from './LayoutWindow';
 import type { TemplateLayoutInput } from './templateLayoutTypes';
 
 /**
- * `TextController`: with an `auto_size` other than `none` the field follows the text - `left` takes
- * its width (unless it wraps) and height, `center` and `right` its height - and a resize from outside is followed by
- * one (`setRectangle` sets `autoSize` to `none` and back, which refreshes).
+ * `TextController`: with `auto_size` not `none` the field follows the text (`left` takes width,
+ * unless it wraps, and height; `center` and `right` height), after an outside resize too.
  */
 export class TextWindow extends LayoutWindow {
     private _caption = '';
@@ -30,7 +29,6 @@ export class TextWindow extends LayoutWindow {
         return this._fontSize;
     }
 
-    /** `TextController.set fontSize`. */
     public override setFontSize(size: number): void {
         this._fontSize = size;
         this.refreshTextImage();
@@ -56,7 +54,6 @@ export class TextWindow extends LayoutWindow {
         if (!this._refreshing && this.autoSize !== 'none') this.refreshTextImage();
     }
 
-    /** `TextController.refreshTextImage`. */
     public refreshTextImage(): void {
         const autoSize = this.autoSize;
 

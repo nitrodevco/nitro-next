@@ -1,8 +1,8 @@
 /**
- * The on-screen keyboard a wired opened for the user - build 140's `UnknownClass_3ae1e1` with its keys
- * (`UnknownClass_133dd9`) over `wired_ui_keyboard_xml`: pressed with the mouse or with the user's own
- * keyboard, which is this window's while nothing is being typed elsewhere (`WiredKeyboardInput`). The button
- * in the close button's place makes the window see-through and back.
+ * The on-screen keyboard a wired opened for the user (`wired_ui_keyboard_xml`), pressed with the
+ * mouse or with the user's own keyboard, which is this window's while nothing is being typed
+ * elsewhere (`WiredKeyboardInput`). The button in the close button's place makes the window
+ * see-through and back.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';

@@ -4,7 +4,7 @@ import { PlaneVisualization } from './PlaneVisualization';
 
 /**
  * One plane type of the visualization data (a wall, floor or landscape id): a visualization per
- * size, and the one nearest the room's scale picked for drawing. Ports Flash `Plane`.
+ * size, and the one nearest the room's scale picked for drawing.
  */
 export class Plane {
     private _planeVisualizations: Map<number, PlaneVisualization> = new Map();
@@ -63,7 +63,7 @@ export class Plane {
         return this._lastPlaneVisualization;
     }
 
-    /** Flash `getLayers`: the layers of the visualization last drawn. */
+    /** The layers of the visualization last drawn. */
     public getLayers(): ReturnType<PlaneVisualization['getLayers']> {
         return this.getPlaneVisualization(this._lastSize)?.getLayers() ?? [];
     }

@@ -1,7 +1,7 @@
 /**
- * The user chooser while the room's configuration items disable it (WIN63-202610191507):
- * `UserChooserWidgetHandler.isChooserDisabled` = the room value is on and the user has no rights;
- * the list is not built then (open or refresh), and rights holders still get it.
+ * The user chooser while the room's configuration items disable it: disabled means the room value is
+ * on and the user has no rights. The list is then not built (open or refresh); rights holders still
+ * get it.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

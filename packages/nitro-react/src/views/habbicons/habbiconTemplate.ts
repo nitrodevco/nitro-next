@@ -2,10 +2,8 @@ import { LayoutWindow, templateTextFontSize, TemplateWindows, themeIconFrame } f
 
 import { HABBICON_REWARD_PRICE, HABBICON_REWARD_PRICES, HabbiconPriceGroup, HabbiconPriceWindows, placeHabbiconPriceGroups } from './habbiconPrice';
 
-/** `HabbiconView`'s layout: `getAssetByName("habbicon_view_xml")`. */
 export const HABBICON_VIEW_TEMPLATE = 'habbo-catalog-com/habbicon_view_xml';
 
-/** `HabbiconPurchaseConfirmationView`'s layout: `getAssetByName("habbicon_purchase_confirmation_xml")`. */
 export const HABBICON_PURCHASE_CONFIRMATION_TEMPLATE = 'habbo-catalog-com/habbicon_purchase_confirmation_xml';
 
 /** Every window under `window` (itself excluded) whose element has `name`, outermost first - clones included. */
@@ -23,7 +21,7 @@ export const findHabbiconWindows = (window: LayoutWindow | undefined, name: stri
     return found;
 };
 
-/** `IconController.fitToSize`: the icon takes the size of its icon set style's bitmap; false while that has not loaded. */
+/** Gives the icon the size of its icon set style's bitmap; false while that has not loaded. */
 const fitIcon = (icon: LayoutWindow, style: string | undefined): boolean => {
     const frame = style ? themeIconFrame(style) : undefined;
 
@@ -35,7 +33,7 @@ const fitIcon = (icon: LayoutWindow, style: string | undefined): boolean => {
     return true;
 };
 
-/** `fitToSize`, then `center`: the middle of its box (`x = parent.width / 2 - width / 2`, made an int). */
+/** Fits the icon, then centres it in its box. */
 const fitAndCentreIcon = (icon: LayoutWindow | undefined, style: string | undefined) => {
     if (!icon || !fitIcon(icon, style) || !icon.parent) return;
 
@@ -44,8 +42,8 @@ const fitAndCentreIcon = (icon: LayoutWindow | undefined, style: string | undefi
 };
 
 /**
- * A price's two icons fitted and centred, as `updatePrice` and its kin leave them: the credits icon
- * at its layout's style, the activity points icon at the style its binding gives it.
+ * Fits and centres a price's two icons: the credits icon at its layout's style, the activity points
+ * icon at the style its binding gives it.
  */
 export const fitHabbiconPriceIcons = ({ find }: TemplateWindows, windows: HabbiconPriceWindows, activityPointsIconStyle: number) => {
     const creditsIcon = find(windows.creditsIcon);
@@ -55,8 +53,8 @@ export const fitHabbiconPriceIcons = ({ find }: TemplateWindows, windows: Habbic
 };
 
 /**
- * The reward's price laid out as `HabbiconRewardPanelView.refresh` does it: in one line where the
- * layout has build 137's box for it, else in the two rows of the layouts before it.
+ * Lays out the reward's price: in one line where the layout has `reward_buy_prices`, else in the two
+ * rows of older layouts.
  */
 export const arrangeHabbiconRewardPrices = (windows: TemplateWindows, activityPointsIconStyle: number) => {
     const { find } = windows;
@@ -82,14 +80,14 @@ export const arrangeHabbiconRewardPrices = (windows: TemplateWindows, activityPo
         groups.push({ group, amount, icon });
     }
 
-    // The credits amount's size in the layout, for both (`HabbiconRewardPanelView`'s constructor).
+    // Both amounts take the credits amount's size in the layout.
     const priceElement = find(credits)?.element;
     const fontSize = priceElement && templateTextFontSize(priceElement);
 
     if (fontSize) placeHabbiconPriceGroups(box, groups, fontSize);
 };
 
-/** The bindings that hide a progress bar window's own children, for `HabbiconProgressBarView` drawn over it. */
+/** Hides a progress bar window's own children, as `HabbiconProgressBarView` is drawn over it. */
 export const hideHabbiconProgressBar = (path: string) => ({
     [`${path}/background`]: { visible: false },
     [`${path}/progress`]: { visible: false },

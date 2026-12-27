@@ -1,7 +1,6 @@
 /**
- * A rendered text block as a canvas, which `ThemeText` shows as a texture and a caller drawing its
- * own texture (a chat bubble, a chart) draws onto it. A drop shadow is the same block rendered
- * once more in the shadow's colour and composited underneath.
+ * A rendered text block as a canvas. A drop shadow is the same block rendered again in the shadow's
+ * colour, underneath.
  */
 import { FlashTextBlock, FlashTextBlockOptions, FlashTextLine, FlashTextRun, renderTextBlock } from './flashTextBlock';
 import { FlashTextFormat, normalizeFlashTextFormat } from './flashTextFormat';
@@ -38,9 +37,9 @@ export interface FlashTextCanvas {
     /** `TextField.height` under `autoSize` - see `FlashTextBlock.fieldHeight`; absent on browser text, which has only `height`. */
     fieldHeight?: number;
     /**
-     * `TextField.width` under `autoSize`: `textWidth` and the two gutters, unrounded (or the fixed `width`). `TextController`
-     * floors it into the window, where `width` - the bitmap, rounded up and wide enough for an italic overhang - can be a pixel more.
-     * Absent on browser text.
+     * `TextField.width` under `autoSize`: `textWidth` and both gutters, unrounded (or the fixed
+     * `width`). `TextController` floors it into the window, so the bitmap `width` (rounded up, with
+     * room for italic overhang) can be a pixel more. Absent on browser text.
      */
     fieldWidth?: number;
     /** The `<a href>` ranges of a markup text (`parseFlashTextMarkupWithLinks`), for `flashTextLinkAtPoint`. */
@@ -74,8 +73,8 @@ const compositeUnder = (source: FlashTextBlock, alpha: number, offsetX: number, 
 };
 
 /**
- * Renders plain text or rich-text runs onto a fresh canvas. Returns `null` when the exact
- * renderer cannot take the text; the caller falls back to the browser's own text.
+ * Renders onto a new canvas. `null` when the exact renderer cannot take the text; the caller falls
+ * back to browser text.
  */
 export const renderFlashTextCanvas = (content: string | readonly FlashTextRun[], format: Partial<FlashTextFormat> | null | undefined, options: FlashTextCanvasOptions = {}): FlashTextCanvas | null => {
     const blockFormat = normalizeFlashTextFormat(format);

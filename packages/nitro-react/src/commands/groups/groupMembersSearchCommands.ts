@@ -1,8 +1,7 @@
 /**
- * `GuildMembersWindowCtrl`'s paging: the page asked for by the window's controls, by its timer and by
- * what the server says changed. Build 140's invited members are not among `GuildMembershipUpdated`'s
- * and its like: their page follows the invitations instead (`removeInvitedGroupMember`), the same
- * one-second timer gathering several taken back into one request.
+ * The group members window's paging: pages asked for by its controls, its timer and what the server
+ * says changed. The invited page follows the invitations instead of the membership updates; the same
+ * one-second timer gathers several taken back into one request.
  */
 import type { IGuildMemberData } from '@nitrodevco/nitro-packets';
 import { GetGuildMembersComposer, GUILD_MEMBER_SEARCH_INVITED } from '@nitrodevco/nitro-packets';
@@ -10,10 +9,10 @@ import { GetGuildMembersComposer, GUILD_MEMBER_SEARCH_INVITED } from '@nitrodevc
 import { Send } from '#base/context/communication';
 import { GROUP_MEMBER_REQUEST_PAGE_RATELIMIT, groupMemberPageCount, groupStore, limitGroupMemberPage } from '#base/context/groups';
 
-/** `GuildMembersWindowCtrl._timer`: how long typing pauses before the filter is searched for. */
+/** How long typing pauses, in milliseconds, before the filter is searched for. */
 const SEARCH_DELAY_MS = 1000;
 
-/** `_timer`, and `_timer12`: whether it asks for the invited page again rather than for a typed filter. */
+/** The one timer, and whether it asks for the invited page again rather than for a typed filter. */
 const search = {
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
     isRefresh: false,
@@ -25,9 +24,8 @@ const stopTimer = () => {
 };
 
 /**
- * `GuildMembersWindowCtrl.doSearch`: a page of the current group, with the filter box and type as
- * they stand. A second request inside `REQUEST_PAGE_RATELIMIT` is dropped, so holding the page
- * buttons down does not put one packet on the wire per press.
+ * A second request inside `REQUEST_PAGE_RATELIMIT` is dropped, so holding the page buttons does not
+ * send a packet per press.
  */
 export const searchGroupMembers = (send: Send, pageIndex: number, searchType?: number) => {
     const { members, filterText, lastSearchAt, setGroupMembersSearching, setGroupMembersLastSearch } = groupStore.getState();
@@ -50,7 +48,6 @@ export const searchGroupMembers = (send: Send, pageIndex: number, searchType?: n
     }));
 };
 
-/** `onSearchTimer`, a second from now. */
 const startTimer = (send: Send, isRefresh: boolean) => {
     stopTimer();
 
@@ -66,14 +63,14 @@ const startTimer = (send: Send, isRefresh: boolean) => {
     }, SEARCH_DELAY_MS);
 };
 
-/** `unk_36314e`: the page asked for again soon, unless a typed filter is about to be. */
+/** The page is asked for again soon, unless a typed filter is about to be. */
 const refreshSoon = (send: Send) => {
     if ((search.timer !== undefined) && !search.isRefresh) return;
 
     startTimer(send, true);
 };
 
-/** `onFilterMembers`: every keystroke restarts the timer, the spinner up in the meantime. */
+/** Every keystroke restarts the timer, with the spinner up meanwhile. */
 export const filterGroupMembers = (send: Send, filterText: string) => {
     const { setGroupMembersFilterText, setGroupMembersSearching } = groupStore.getState();
 
@@ -83,8 +80,8 @@ export const filterGroupMembers = (send: Send, filterText: string) => {
 };
 
 /**
- * `onGuildMembers`: a page arrived, which stops the timer, its filter taking the box over
- * (`populateUserNameFilter`). The invited one that came as another was about to be asked for is asked for again.
+ * A page stops the timer and its filter takes over the box. An invited page that arrived as another
+ * was about to be asked for is asked for again.
  */
 export const onGroupMembers = (send: Send, members: IGuildMemberData) => {
     const { members: shown, setGroupMembers } = groupStore.getState();
@@ -97,14 +94,14 @@ export const onGroupMembers = (send: Send, members: IGuildMemberData) => {
     if (isRefreshed && (members.searchType === GUILD_MEMBER_SEARCH_INVITED)) refreshSoon(send);
 };
 
-/** `onGuildMembershipRejected` / `onMembershipRequested`: the open page again, unless it lists the invited. */
+/** Asks for the open page again, unless it lists the invited. */
 export const reloadGroupMembers = (send: Send, groupId: number) => {
     if (groupStore.getState().members?.searchType === GUILD_MEMBER_SEARCH_INVITED) return;
 
     reloadGroupMembersOfAnyType(send, groupId);
 };
 
-/** `onGuildMemberMgmtFailed`: the open page again, whoever it lists. */
+/** The open page again, whoever it lists. */
 export const reloadGroupMembersOfAnyType = (send: Send, groupId: number) => {
     const { members } = groupStore.getState();
 
@@ -113,7 +110,7 @@ export const reloadGroupMembersOfAnyType = (send: Send, groupId: number) => {
     searchGroupMembers(send, members.pageIndex);
 };
 
-/** `onPreviousPage` / `onNextPage`, and the page number input, all of which clamp to the page count. */
+/** All of these clamp to the page count. */
 export const stepGroupMemberPage = (send: Send, pageIndex: number) => {
     const { members } = groupStore.getState();
 
@@ -123,8 +120,8 @@ export const stepGroupMemberPage = (send: Send, pageIndex: number) => {
 };
 
 /**
- * `unk_a8bb82`: an invitation the group took back leaves the invited page, which is asked for again
- * unless it is the last one.
+ * An invitation the group took back leaves the invited page, which is asked for again unless it is
+ * the last one.
  */
 export const removeInvitedGroupMember = (send: Send, groupId: number, invitationId: number) => {
     const { members, updateGroupMembersPage } = groupStore.getState();
@@ -146,7 +143,7 @@ export const removeInvitedGroupMember = (send: Send, groupId: number, invitation
     refreshSoon(send);
 };
 
-/** `unk_a8a2f6`: another login; the invited page does not outlive it. */
+/** Another login: the invited page does not outlive it. */
 export const closeInvitedGroupMembers = () => {
     const { members, closeGroupMembers } = groupStore.getState();
 

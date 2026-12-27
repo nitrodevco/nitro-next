@@ -1,10 +1,10 @@
-/** How big a pet's face is in a chat bubble: its own size, unless the bubble would leave only the animal's legs. */
+/** A pet's face in a chat bubble keeps its own size, unless the bubble would leave only its legs. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { chatPetFaceScale } from '../src/chat/ChatConstants';
 
-// The faces as drawn, by pet type. Fitting every one whole shrank 26 of the 33 types, a lion's to three quarters.
+// Fitting every one whole shrank 26 of the 33 pet types, a lion's to three quarters.
 void test('a face keeps its size, in a bubble a little too small for it too', () => {
     for (const [ name, width, height ] of [
         [ 'dog', 22, 18 ],

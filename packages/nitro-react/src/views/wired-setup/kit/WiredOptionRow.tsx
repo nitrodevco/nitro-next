@@ -1,21 +1,20 @@
 /**
- * The layout `RadioButtonPreset` and `CheckboxOptionPreset` share, which the two Flash classes
- * each spell out: the control, an optional icon and the caption in a row, `extra1` continuing
- * that row, `extra2` underneath it at the style's `optionExtraUnderLeftMargin`.
+ * The layout shared by radio buttons and checkbox options: the control, an optional icon and the
+ * caption in a row, `extra1` continuing that row, `extra2` underneath it at the style's
+ * `optionExtraUnderLeftMargin`.
  *
- * - The caption wraps across what the control leaves, unless there is an `extra1`: then it is
- *   one line as wide as its text and `extra1` takes the rest.
- * - The style's y offset (`radioButtonYOffset` / `checkboxYOffset`) lowers the icon and caption
- *   when positive and the control when negative.
- * - An `extra1` taller than the row centres the row on itself; otherwise `extra1` sits at the
- *   row's top (`resizeToWidth` only moves the control and the caption).
- * - Both extras are disabled while the option is not selected (`onUnSelect`), and with the
- *   option when that is disabled as a whole.
+ * - The caption wraps across what the control leaves, unless there is an `extra1`: then it is one
+ *   line as wide as its text and `extra1` takes the rest.
+ * - The style's y offset lowers the icon and caption when positive and the control when negative.
+ * - An `extra1` taller than the row centres the row on itself; otherwise `extra1` sits at the row's
+ *   top.
+ * - Both extras are disabled while the option is not selected, and with the option when that is
+ *   disabled as a whole.
  * - Every option but the group's last is at least `minimumOptionHeight` high and keeps
  *   `minimumOptionSpacing` under it.
  *
- * Internal to the kit: views use `WiredRadioGroup` / `WiredCheckboxGroup`, or
- * `WiredRadioButton` / `WiredCheckboxOption` for a single option.
+ * Internal to the kit: views use `WiredRadioGroup` / `WiredCheckboxGroup`, or `WiredRadioButton` /
+ * `WiredCheckboxOption` for a single option.
  */
 import { ReactNode } from 'react';
 
@@ -32,17 +31,13 @@ import { WiredText } from './WiredText';
 export interface WiredOptionRowProps {
     /** The radio button or checkbox itself. */
     control: ReactNode;
-    /** `radioButtonSpacing` / `checkboxSpacing`. */
     spacing: number;
-    /** `radioButtonYOffset` / `checkboxYOffset`. */
     yOffset: number;
-    /** `text` - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     label?: string;
-    /** `iconAssetName` - a wired asset's short name. */
+    /** A wired asset's short name. */
     icon?: string;
-    /** `extra1`. */
     extra?: ReactNode;
-    /** `extra2`. */
     extraUnder?: ReactNode;
     selected: boolean;
     disabled?: boolean;

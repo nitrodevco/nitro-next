@@ -1,7 +1,4 @@
-/**
- * Mounts the toolbar's chat settings window (`ChatSettingsView`) while it is up - opened from the
- * settings list under the purse; its back button closes it (`dispose`).
- */
+/** Mounts the chat settings window, opened from the settings list under the purse. */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { ToolbarChatSettingsView } from '#base/views/toolbar/ToolbarChatSettingsView';
 

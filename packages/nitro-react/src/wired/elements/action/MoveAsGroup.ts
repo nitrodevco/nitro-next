@@ -1,21 +1,20 @@
 /**
- * `actiontypes/MoveAsGroup` (`wf_act_move_as_group`) - moves the selected furni together, keeping
- * their layout, to a target location given by a furni or a user plus an offset.
+ * Moves the selected furni together, keeping their layout, to a target location given by a furni or
+ * a user plus an offset (`wf_act_move_as_group`).
  *
- * Int params: `[ target is user, offset x, offset y ]` - the flag is the merged input source's
- * type (the "target location" section switches between furni and users), the offsets -64 to 64.
- * Its input sources are always shown and it never shows the furni picking instructions.
+ * Int params: `[ target is user, offset x, offset y ]`. The flag is the merged input source's type
+ * (the "target location" section switches between furni and users), the offsets -64 to 64. Its input
+ * sources are always shown and it never shows the furni picking instructions.
  */
 import { WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, type WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `OFFSET_MIN` / `§_-lp§`. */
 export const MOVE_AS_GROUP_OFFSET_MIN = -64;
 export const MOVE_AS_GROUP_OFFSET_MAX = 64;
 
 export interface MoveAsGroupActionForm {
-    /** `§_-xw§` - the target location is a user. */
+    /** The target location is a user. */
     targetIsUser: boolean;
     offsetX: number;
     offsetY: number;

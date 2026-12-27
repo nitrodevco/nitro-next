@@ -37,15 +37,13 @@ interface Furnidata {
 }
 
 /**
- * Furniture images, drawn by the renderer's own furniture objects: the hotel's furnidata
- * (`furnituredata.url`) tells the room content loader each item's type, as the client's
- * `loadFurnitureData` does, the item's library comes from `asset.bundles.furni`, and the item is
- * drawn by its visualization at the room's full scale with its colour and state
- * (`drawRoomObject`). `drawFrames` puts the frames on one canvas, `l` doubled and `s` halved.
+ * Furniture images, drawn by the renderer's own furniture objects at the room's full scale. The
+ * hotel's furnidata (`furnituredata.url`) tells the room content loader each item's type, as in the
+ * client, and the item's library comes from `asset.bundles.furni`.
  *
  * The furnidata is read again every `refreshSeconds` from a url, so furniture the hotel adds is
- * drawn without a restart. Libraries nothing has drawn with for a while are released by the room
- * content loader's own `purge`, which the imager runs as the client's purge trigger does.
+ * drawn without a restart. Libraries nothing has drawn with for a while are released by the content
+ * loader's `purge`, which the imager runs as the client's purge trigger does.
  */
 export class FurnitureImager {
     private _floor = new Map<number, FurnitureItem>();

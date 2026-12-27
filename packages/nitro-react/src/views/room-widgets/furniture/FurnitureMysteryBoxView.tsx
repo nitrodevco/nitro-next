@@ -1,18 +1,12 @@
 import { LayoutImage, ModalDialog, TemplateWindow, useTemplateFrame } from '#base/theme';
 
 /**
- * A mystery box that has been started and is waiting on the other half -
- * `MysteryBoxOpenDialogView.showWaitWindow`, which builds
- * `habbo-room-ui-com/mystery_box_open_dialog` as a modal dialog (`buildModalDialogFromXML`) and
- * captions the window, `subtitle_text`, `waiting_text` and `cancel_button` from
- * `mysterybox.dialog.owner.*` or `.other.*`, with your half in `reward_base` / `reward_overlay` and
- * the half you wait for in `needed_base` / `needed_overlay`. Nothing here decides anything: the
- * server says when to show it, when to take it away, and what came out.
+ * A mystery box that has been started and is waiting on the other half (`mystery_box_open_dialog`).
+ * Nothing here decides anything: the server says when to show it, when to take it away and what came
+ * out.
  *
- * `cancel_button` calls the wait off (`waitWindowProcedure`). Flash sends the cancel for the header
- * close too; the port's header close only closes, as it did before. Both `*_base` bitmaps are tinted
- * with `MysteryBoxToolbarExtension.KEY_COLORS` of the session's box colour (the owner) or key colour
- * (the other); with no colour in the session they draw in their own.
+ * The header close only closes, where Flash's also sends the cancel. Both `*_base` bitmaps are
+ * tinted with the session's box colour (the owner) or key colour (the other).
  */
 export interface FurnitureMysteryBoxViewProps {
     /**
@@ -26,7 +20,7 @@ export interface FurnitureMysteryBoxViewProps {
     onClose: () => void;
 }
 
-/** A `mysterybox_*` bitmap, as `assetUri` names it - the window manager's art. */
+/** A `mysterybox_*` bitmap from the window manager's art. */
 const mysteryBoxImage = (name: string) => LayoutImage(`habbo-window-manager-com/${name}.png`);
 
 export const FurnitureMysteryBoxView = ({ isOwner, color, onCancel, onClose }: FurnitureMysteryBoxViewProps) => {

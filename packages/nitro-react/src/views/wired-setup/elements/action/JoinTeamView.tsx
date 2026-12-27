@@ -1,7 +1,3 @@
-/**
- * `actiontypes/JoinTeam.buildInputs` - the team radio (1 to 4, two columns) in the `team` section
- * (`TeamSection`) and the team type radio (0 to 2) in the `choose_type` section.
- */
 import { JoinTeamActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

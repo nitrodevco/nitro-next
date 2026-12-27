@@ -1,8 +1,6 @@
 /**
- * The catalogue window's controller functions - the parts of Flash's `HabboCatalog` and
- * `CatalogViewer` that load a page, build it and open the purchase confirmation. The catalogue
- * store is window-scoped, so each takes it (`useCatalogStoreApi()` in a view, the store the
- * window registered its handlers with in `handlers/catalog`).
+ * Loading a catalogue page, building it and opening the purchase confirmation (`HabboCatalog`,
+ * `CatalogViewer`). The catalogue store is window-scoped, so each function takes it.
  */
 import { CatalogTypeEnum, ICatalogNode, ICatalogPageLocalization, IObjectData, IPurchasableOffer } from '@nitrodevco/nitro-api';
 import { GetCatalogPageComposer, GetProductOfferComposer, MarkCatalogNewAdditionsPageOpenedComposer } from '@nitrodevco/nitro-packets';
@@ -23,7 +21,7 @@ import { disposePurchaseDialog } from './catalogPurchaseFlowCommands';
 
 type CatalogStoreApi = StoreApi<CatalogStore>;
 
-/** `CatalogNavigator.getNodesByOfferId`: the nodes that list an offer, only the visible ones when asked. */
+/** Only the visible ones when asked. */
 export const getCatalogNodesByOfferId = (offersToNodes: Record<number, ICatalogNode[]>, offerId: number, onlyVisible: boolean = false): ICatalogNode[] => {
     const nodes = offersToNodes[offerId] ?? [];
 
@@ -31,9 +29,8 @@ export const getCatalogNodesByOfferId = (offersToNodes: Record<number, ICatalogN
 };
 
 /**
- * `HabboCatalog.loadCatalogPage`: ask for a page and mark the window busy until it arrives. Build
- * 116's private marketplace pages are the client's own: shown at once on `marketplace_private`,
- * with nothing asked of the server.
+ * Marks the window busy until the page arrives. The private marketplace pages are the client's own:
+ * shown at once on `marketplace_private`, with nothing asked of the server.
  */
 export const loadCatalogPage = (send: Send, store: CatalogStoreApi, pageId: number, offerId: number) => {
     const { catalogType, setIsBusy, setActivePageId } = store.getState();
@@ -55,10 +52,9 @@ export const loadCatalogPage = (send: Send, store: CatalogStoreApi, pageId: numb
 };
 
 /**
- * `CatalogViewer.showCatalogPage`: the page on show only selects the offer when the server sends
- * it again (unless a link forced a refresh); anything else builds a new `CatalogPage`, whose view
- * selects `offerId` once its widgets are up. A search passes `CatalogPage.MODE_SEARCH`
- * (`showSearchResults`), whose page id never matches, so every search builds its page.
+ * The page on show only selects the offer when the server sends it again (unless a link forced a
+ * refresh); anything else builds a new page, which selects `offerId` once its widgets are up. A
+ * search's page id never matches, so every search builds its page.
  */
 export const showCatalogPage = (store: CatalogStoreApi, pageId: number, layoutCode: string, localization: ICatalogPageLocalization, offers: IPurchasableOffer[], offerId: number, acceptSeasonCurrencyAsCredits: boolean, mode: number = -1) => {
     const { activePage, forceRefresh, catalogType, setActivePage } = store.getState();
@@ -73,34 +69,22 @@ export const showCatalogPage = (store: CatalogStoreApi, pageId: number, layoutCo
 };
 
 /**
- * `HabboCatalog.showPurchaseConfirmation`: open the confirmation dialog for an offer. A search
- * result is bought for the first visible page that lists it, as Flash maps the search page's
- * `-12345678` back to a page.
+ * A search result is bought for the first visible page that lists it. The purse is checked first, on
+ * the price times the quantity when `multiplePurchaseEnabled` (never in the Builders Club), and an
+ * offer it cannot pay for gets the "not enough" alert instead.
  *
- * The purse is checked first: an offer the credits or the activity points cannot pay for - its
- * price times the quantity when `catalog.multiple.purchase.enabled` (`multiplePurchaseEnabled`,
- * never in the builders club) - opens `showNotEnoughCreditsAlert` /
- * `showNotEnoughActivityPointsAlert` instead. The dialog gets the gift receiver the caller names,
- * else `HabboCatalog.giftReceiver`; a purchase the purchase widget marked as a gift
- * (`purchaseWillBeGift`) opens turned into gifting, and the mark is cleared. The dialog shown for
- * another offer than the one dropped in the room drops that one (`syncPlacedOfferWithPurchase`).
+ * The gift receiver is the one the caller names, else `giftReceiver`. A purchase marked as a gift
+ * opens turned into gifting, and the mark is cleared. A dialog for another offer than the one
+ * dropped in the room drops that one.
  *
- * An owned habbicon is refused with `showHabbiconAlreadyOwnedAlert` before anything else. A
- * `previewImage` (Flash's eighth argument, the pets widgets' pet picture) replaces the product's
- * picture in the dialog. Flash also routes club offers (`ClubBuyOfferData`) to `ClubBuyController`;
- * those do not come through here - the club pages open their own dialog
- * (`showClubPurchaseConfirmation`). Game token offers come through
- * `showGameTokensPurchaseConfirmation`.
+ * An owned habbicon is refused before anything else. `previewImage` (the pets widgets' pet picture)
+ * replaces the product's picture. Club offers and game token offers have their own functions.
  */
 export const showPurchaseConfirmation = (store: CatalogStoreApi, offer: IPurchasableOffer, pageId: number, extraParameter: string = '', quantity: number = 1, stuffData: IObjectData | undefined = undefined, userName: string | undefined = undefined, previewImage: PetImageRequest | undefined = undefined) => {
     openPurchaseConfirmation(store, offer, pageId, extraParameter, quantity, stuffData, userName, previewImage, false);
 };
 
-/**
- * `buySnowWarTokensOffer`'s `showPurchaseConfirmation(offer, -1, localizationId)` for a
- * `GameTokensOffer`: the same dialog, with the purse check skipped (`param1 is GameTokensOffer`)
- * and the offer bought through `purchaseGameTokensOffer(localizationId)`.
- */
+/** The same dialog with no purse check; the offer is bought with its localization id. */
 export const showGameTokensPurchaseConfirmation = (store: CatalogStoreApi, offer: GameTokensOffer) => {
     openPurchaseConfirmation(store, gameTokensOfferAsPurchasableOffer(offer), -1, offer.localizationId, 1, undefined, undefined, undefined, true);
 };
@@ -141,7 +125,7 @@ const openPurchaseConfirmation = (store: CatalogStoreApi, offer: IPurchasableOff
         return;
     }
 
-    // `showOffer` -> `showConfirmationDialog` builds a new window: a raffle still shown in the old one ends as `dispose` would end it.
+    // A new dialog is built, so a raffle still shown in the old one ends as disposing it would.
     disposePurchaseDialog(store);
 
     setActivePurchase({
@@ -162,11 +146,9 @@ const openPurchaseConfirmation = (store: CatalogStoreApi, offer: IPurchasableOff
 };
 
 /**
- * `PurchaseCatalogWidget.initPurchase` (`CatalogWidgetInitPurchaseEvent`, which a finished drag
- * into the room sends): buy the widget's offer now, with the extra parameter, quantity and stuff
- * data it collected. The widget records those for its page (`purchaseWidgetState`) because the
- * drag hid the window and the port unmounts a hidden window's widgets; a page without a purchase
- * widget has no record and buys nothing, as Flash's has no listener.
+ * Sent by a finished drag into the room: buys the widget's offer with the extra parameter, quantity
+ * and stuff data it collected. These are kept in `purchaseWidgetState` because the drag hid the
+ * window and a hidden window's widgets are unmounted; a page without a purchase widget buys nothing.
  */
 export const initPurchaseFromPurchaseWidget = (store: CatalogStoreApi) => {
     const { purchaseWidgetState, activePage } = store.getState();
@@ -183,10 +165,8 @@ export const initPurchaseFromPurchaseWidget = (store: CatalogStoreApi) => {
 };
 
 /**
- * `toggleCatalog` as the window's visibility changes: an offer still in the mover is cancelled
- * (not when the mover itself hid or showed the window), and opening the window while
- * `CatalogIndexMessage` said there are new additions sends `MarkCatalogNewAdditionsPageOpened`
- * once (`markNewAdditionPageOpened`, clearing `§_-31q§`).
+ * An offer still in the mover is cancelled (unless the mover itself hid or showed the window).
+ * Opening the window while there are new additions sends `MarkCatalogNewAdditionsPageOpened` once.
  */
 export const afterCatalogToggle = (send: Send, store: CatalogStoreApi, visible: boolean) => {
     if (!cancelMoverOnCatalogToggle() || !visible) return;
@@ -199,5 +179,5 @@ export const afterCatalogToggle = (send: Send, store: CatalogStoreApi, visible: 
     send(new MarkCatalogNewAdditionsPageOpenedComposer({}));
 };
 
-/** `HabboCatalog.sendGetProductOffer`: the server answers with the offer (`onProductOffer`). */
+/** The server answers with the offer. */
 export const requestProductOffer = (send: Send, offerId: number) => send(new GetProductOfferComposer({ offerId }));

@@ -1,17 +1,15 @@
 /**
- * The purchase flow's packets on the catalogue window - the `HabboCatalog` listeners that feed the
- * gift dialog and the new additions mark:
+ * The purchase flow's packets that feed the gift dialog and the new additions mark:
  *
- * - `onGiftWrappingConfiguration`: the gift dialog's boxes, ribbons, colours and price
- *   (`GiftWrappingConfiguration`), asked for when the catalogue first opens.
- * - `onGiftReceiverNotFound` -> `PurchaseConfirmationDialog.receiverNotFound`: the give button
- *   works again, and the `catalog.gift_wrapping.receiver_not_found` alert says why (Flash enables
- *   the button once more when that alert closes; it is already enabled here).
- * - `onCatalogIndex`'s `§_-31q§ = newAdditionsAvailable`, which `toggleCatalog` clears with
- *   `MarkCatalogNewAdditionsPageOpened` the next time the window opens (`useCatalogPurchaseFlow`).
- *   The rest of `onCatalogIndex` is `registerCatalogHandlers`'.
+ * - Gift wrapping configuration (boxes, ribbons, colours, price), asked for when the catalogue first
+ *   opens.
+ * - Gift receiver not found: the give button works again, and an alert says why (Flash enables the
+ *   button once more when that alert closes; it is already enabled here).
+ * - The index's `newAdditionsAvailable`, which is cleared with `MarkCatalogNewAdditionsPageOpened`
+ *   the next time the window opens (`useCatalogPurchaseFlow`). The rest of the index is
+ *   `registerCatalogHandlers`'.
  *
- * Window-scoped like the store it writes: `CatalogComponent` registers it with `useRegisterHandlers`.
+ * Window-scoped like the store it writes: `CatalogComponent` registers it.
  */
 import { CatalogIndexMessage, GiftReceiverNotFoundEventMessage, GiftWrappingConfigurationEventMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';

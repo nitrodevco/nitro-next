@@ -1,7 +1,3 @@
-/**
- * `addons/chests/ChestItemTypeScanner.buildInputs` - the usage info, the context variable to count
- * into (no source type selector) and the scanning mode (collapsed).
- */
 import { ChestItemTypeScannerAddonForm, chestItemTypeScannerFilter, getWiredRoomVariables, WiredElementView } from '#base/wired';
 
 import { WiredChooseVariableSection } from '../../../kit/WiredChooseVariableSection';

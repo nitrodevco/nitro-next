@@ -1,12 +1,7 @@
 /**
- * `RewardTrackPremiumPurchaseConfirmationView` over
- * `habbo-quest-engine-com/reward_track_premium_purchase_confirmation_xml` (built in window context
- * 1, centred when shown). `initializeUI`: the benefits the track has - the points boost as a
- * percentage over 1, its premium prizes, its instant points, its premium tasks and levels - and its
- * price in credits and diamonds, the `+` only with both.
- *
- * Unlock buys premium (`purchasePremium`) and holds every button until the answer; a failure lets
- * them be pressed again half a second later (`purchaseFailed`), a success closes the window.
+ * The premium purchase confirmation (`RewardTrackPremiumPurchaseConfirmationView`): the benefits the
+ * track has and its price in credits and diamonds. Unlock buys premium and holds every button until
+ * the answer. A failure lets them be pressed again half a second later; a success closes the window.
  */
 import { useEffect, useState } from 'react';
 
@@ -18,7 +13,6 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
 const TEMPLATE = 'habbo-quest-engine-com/reward_track_premium_purchase_confirmation_xml';
 
-/** `RETRY_ENABLE_DELAY_MS`. */
 const RETRY_ENABLE_DELAY_MS = 500;
 
 export const RewardTrackPremiumConfirmationView = () => {
@@ -46,7 +40,6 @@ const RewardTrackPremiumConfirmation = ({ track }: { track: RewardTrack }) => {
     };
     const frame = useTemplateFrame({ id: 'reward_track_premium', centered: true, rememberPosition: false, resizeDirection: 'none', onClose: close });
 
-    // `purchaseFailed`: the buttons come back half a second after a failure.
     useEffect(() => {
         if (!pending || (failures === failuresAtPurchase)) return;
 

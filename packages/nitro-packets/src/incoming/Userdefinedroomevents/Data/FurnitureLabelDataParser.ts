@@ -1,11 +1,10 @@
 import { FurnitureLabelData, FurnitureRegionData, IFurnitureRegionArea, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * One label or region - Flash's obfuscated `userdefinedroomevents._-MK.parse` (WIN63-202610121624):
- * int type, int furni, string text; a label (type 0) then int bubble colour, int visibility, bool
- * always open; a region (type 1) string description, int x offset, int y offset, int min width,
- * int min height, string colour, int count and that many x, y, width, height. Any other type, or
- * a negative area count, is `undefined`, and the message parsing it stops there.
+ * One label or region: int type, int furni, string text; a label (type 0) then int bubble colour,
+ * int visibility, bool always open; a region (type 1) string description, int x offset, int y
+ * offset, int min width, int min height, string colour, int count and that many x, y, width, height.
+ * Any other type, or a negative area count, is `undefined`, and the message parsing it stops there.
  */
 export const parseFurnitureLabelData = (wrapper: IMessageDataWrapper): FurnitureLabelData | undefined => {
     const type = wrapper.readInt();

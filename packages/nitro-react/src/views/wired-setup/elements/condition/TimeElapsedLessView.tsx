@@ -1,7 +1,4 @@
-/**
- * `conditions/TimeElapsedLess.buildInputs` - the `allowbefore2` slider: 1 to 1200 half seconds
- * (`CONVERTER_PULSES`), with its number input.
- */
+/** The slider counts half seconds. */
 import { SLIDER_CONVERTER_PULSES, TIME_ELAPSED_LESS_MAX, TIME_ELAPSED_LESS_MIN, TimeElapsedLessConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

@@ -26,17 +26,16 @@ const BACKGROUND_SHADOW_PADDING = 5;
 const BACKGROUND_CONTENT_INSET = 7;
 const BACKGROUND_SHADOW_OFFSET_X = 1.5;
 const BACKGROUND_SHADOW_OFFSET_Y = 2;
-/** `BlurFilter(6, 6, 2)`. */
 const BACKGROUND_SHADOW_BLUR = 6;
 const BACKGROUND_SHADOW_BLUR_QUALITY = 2;
-/** `ColorTransform(1, 1, 1, 0.55)`'s alpha, as Flash holds a colour transform's multiplier: 8.8 fixed point. */
+/** The shadow's 55% alpha, as Flash holds a colour transform's multiplier: 8.8 fixed point. */
 const BACKGROUND_SHADOW_ALPHA_FIXED = Math.trunc(0.55 * 256);
-/** `scale < 48`: the small room. */
+/** Below this scale is the small room. */
 const SMALL_SCALE_LIMIT = 48;
-/** The avatar heights `update` raises a sitting (half) or lying (whole) avatar's bubble by. */
+/** The avatar heights a sitting (half) or lying (whole) avatar's bubble is raised by. */
 const LARGE_AVATAR_HEIGHT = 64;
 const SMALL_AVATAR_HEIGHT = 32;
-/** `createBitmap`'s placeholder sizes, when there is no picture at all. */
+/** Placeholder sizes, when there is no picture at all. */
 const PLACEHOLDER_SIZE_LARGE = 40;
 const PLACEHOLDER_SIZE_SMALL = 20;
 
@@ -44,7 +43,6 @@ const OUTLINE_CACHE: Map<string, VariableFxBitmap> = new Map();
 const MIRROR_CACHE: Map<string, VariableFxBitmap> = new Map();
 const SHADOW_CACHE: Map<string, VariableFxBitmap> = new Map();
 
-/** `createMirroredBitmap`. */
 const createMirroredBitmap = (source: VariableFxBitmap): VariableFxBitmap => {
     const bitmap = createTransparentBitmap(source.width, source.height);
     const context = getBitmapContext(bitmap);
@@ -56,7 +54,7 @@ const createMirroredBitmap = (source: VariableFxBitmap): VariableFxBitmap => {
     return bitmap;
 };
 
-/** The picture's shape in one colour: `copyChannel` of its alpha onto a solid fill. */
+/** The picture's shape in one colour. */
 const createSilhouette = (source: VariableFxBitmap, color: string): VariableFxBitmap => {
     const bitmap = createTransparentBitmap(source.width, source.height);
     const context = getBitmapContext(bitmap);
@@ -69,7 +67,7 @@ const createSilhouette = (source: VariableFxBitmap, color: string): VariableFxBi
     return bitmap;
 };
 
-/** `createOutlineBitmap`: the white silhouette stamped at every offset within 2 pixels. */
+/** The white silhouette stamped at every offset within 2 pixels. */
 const createOutlineBitmap = (source: VariableFxBitmap): VariableFxBitmap => {
     const bitmap = createTransparentBitmap(source.width + (OUTLINE_SIZE * 2), source.height + (OUTLINE_SIZE * 2));
     const context = getBitmapContext(bitmap);
@@ -87,9 +85,8 @@ const createOutlineBitmap = (source: VariableFxBitmap): VariableFxBitmap => {
 };
 
 /**
- * `createBackgroundShadowBitmap`: the outline's black silhouette `copyPixels`ed to (6.5, 7) - a pixel
- * copy, so on whole pixels at (6, 7) -, its alpha at 55% (`colorTransform`) and Flash's
- * `BlurFilter(6, 6, 2)` over it, cut to the bitmap.
+ * The outline's black silhouette at (6.5, 7), which a pixel copy puts at (6, 7), at 55% alpha and
+ * blurred, cut to the bitmap.
  */
 const createBackgroundShadowBitmap = (outline: VariableFxBitmap): VariableFxBitmap => {
     const bitmap = createTransparentBitmap(outline.width + (BACKGROUND_SHADOW_PADDING * 2), outline.height + (BACKGROUND_SHADOW_PADDING * 2));
@@ -99,7 +96,7 @@ const createBackgroundShadowBitmap = (outline: VariableFxBitmap): VariableFxBitm
 
     const image = context.getImageData(0, 0, bitmap.width, bitmap.height);
 
-    // black is the same premultiplied or not, so the alpha is all there is to scale and blur
+    // Black is the same premultiplied or not, so the alpha is all there is to scale and blur.
     for (let i = 3; i < image.data.length; i += 4) image.data[i] = (image.data[i] * BACKGROUND_SHADOW_ALPHA_FIXED) >> 8;
 
     flashBlurPixels(image.data, bitmap.width, bitmap.height, BACKGROUND_SHADOW_BLUR, BACKGROUND_SHADOW_BLUR, BACKGROUND_SHADOW_BLUR_QUALITY);
@@ -119,7 +116,6 @@ const cached = (cache: Map<string, VariableFxBitmap>, key: string, create: () =>
     return bitmap;
 };
 
-/** `drawBitmapLayer`: nothing at no alpha, else the layer at its alpha. */
 const drawBitmapLayer = (context: CanvasRenderingContext2D, layer: VariableFxBitmap, x: number, y: number, alpha: number): void => {
     if (alpha <= 0) return;
 
@@ -128,7 +124,7 @@ const drawBitmapLayer = (context: CanvasRenderingContext2D, layer: VariableFxBit
     context.globalAlpha = 1;
 };
 
-/** `seededColor`: the placeholder's border colour. */
+/** The placeholder's border colour. */
 const seededColor = (seed: number): string => {
     switch (seed % 6) {
         case 0: return '#f9cf2f';
@@ -141,13 +137,9 @@ const seededColor = (seed: number): string => {
 };
 
 /**
- * The habbicon over an avatar - Flash's `HabbiconBubble`, an `IStackedAvatarAddition` in the
- * avatar's stack on the habbicon layer. It plays its picture (or its frames, once its animated
- * sheet is in) over a white 2 px outline and a soft shadow: the picture fades in over 150 ms while
- * the bubble rises 12 px over 180 ms, shows for 3 s and fades out over 350 ms; the outline and
- * shadow stay until 3350 ms and fade over 530 ms, and the bubble hides once both are gone. It is
- * mirrored when the habbicon faces one way and the avatar the other. Out of a stack it sits at
- * (-20, -126) - (-10, -65) in the small room - raised for a sitting or lying avatar.
+ * The habbicon over an avatar (`HabbiconBubble`), in the avatar's stack on the habbicon layer: its
+ * picture or frames over a white outline and a soft shadow, fading in and out. Mirrored when the
+ * habbicon faces one way and the avatar the other.
  *
  * It never finishes on its own: the avatar's logic clears `figure_habbicon` after 6 s, and the
  * visualization takes it out of the stack then.
@@ -394,7 +386,7 @@ export class HabbiconBubble implements IStackedAddition {
         this._bitmap = bitmap;
     }
 
-    /** `configureTiming`: the picture's fade-out start and end, the background's, and when the bubble hides. */
+    /** The picture's fade-out start and end, the background's, and when the bubble hides. */
     private configureTiming(): void {
         const visibleDuration = Math.max(DEFAULT_VISIBLE_DURATION_MS, FADE_IN_DURATION_MS + FADE_OUT_DURATION_MS);
         const backgroundDuration = Math.max(BACKGROUND_VISIBLE_DURATION_MS, FADE_IN_DURATION_MS + BACKGROUND_FADE_OUT_DURATION_MS);
@@ -489,7 +481,7 @@ export class HabbiconBubble implements IStackedAddition {
         return Math.max(1, value);
     }
 
-    /** `createBitmap`: a white square in a coloured border, for a habbicon with no picture. */
+    /** A white square in a coloured border, for a habbicon with no picture. */
     private createPlaceholder(size: number, color: string): VariableFxBitmap {
         const bitmap = createTransparentBitmap(size, size);
         const context = getBitmapContext(bitmap);
@@ -511,7 +503,7 @@ export class HabbiconBubble implements IStackedAddition {
         return `${this._habbiconId}:${kind}:${small ? 'small' : 'large'}:${this._frameIndex}`;
     }
 
-    /** `shouldMirrorHabbicon`, worked out once: the avatar and the habbicon both face a way, and not the same one. */
+    /** Worked out once: the avatar and the habbicon both face a way, and not the same one. */
     private shouldMirror(): boolean {
         if (!this._mirrorResolved) {
             const avatarDirection = this._visualization?.habbiconFacingDirection ?? 0;
@@ -524,7 +516,6 @@ export class HabbiconBubble implements IStackedAddition {
         return this._mirror;
     }
 
-    /** `composeBitmap`: the shadow, the outline at (5, 5) and the picture at (7, 7), each at its alpha. */
     private composeBitmap(picture: VariableFxBitmap, outline: VariableFxBitmap, shadow: VariableFxBitmap, sourceAlpha: number, backgroundAlpha: number): VariableFxBitmap {
         const bitmap = (this._bitmap && !this._bitmapIsShared && (this._bitmap.width === shadow.width) && (this._bitmap.height === shadow.height))
             ? this._bitmap

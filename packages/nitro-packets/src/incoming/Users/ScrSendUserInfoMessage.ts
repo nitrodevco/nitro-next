@@ -1,17 +1,16 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash's `ScrSendUserInfoMessageParser`: the user's subscription, which `HabboCatalog.onSubscriptionInfo`
- * writes into the purse. `minutesSinceLastModified` was added later and is read only while bytes
- * remain, as Flash does (0 otherwise).
+ * The user's subscription, for the purse. `minutesSinceLastModified` was added later and is read
+ * only while bytes remain, as in Flash (0 otherwise).
  */
 export type ScrSendUserInfoMessageType = {
     productName: string;
     daysToPeriodEnd: number;
     memberPeriods: number;
     periodsSubscribedAhead: number;
-    /** 1-4 (the parser's four obfuscated constants): `onSubscriptionInfo` rebuilds the catalogue on 2 and marks the purse expiring on 3. */
+    /** 1-4: the catalogue is rebuilt on 2 and the purse marked expiring on 3. */
     responseType: number;
     hasEverBeenMember: boolean;
     isVIP: boolean;

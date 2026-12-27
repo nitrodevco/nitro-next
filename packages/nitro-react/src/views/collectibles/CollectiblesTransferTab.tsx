@@ -1,10 +1,6 @@
 /**
- * The transfer tab - `tabs/TransferNftsTab` in `transferContainer` of `collectible_view.xml`: the
- * description, the safe, and in `transfer_container` the wallet menu (the wallets to transfer to;
- * greyed and disabled with none), the silver fee (text and icon only for a fee above 0) and the
- * transfer button. Until the fee and the wallets are in, `loading_contents` covers it.
- *
- * The menu's caption is the picked wallet cut to 32 characters and `...` (`onSelectWallet`).
+ * The collectibles hub's transfer tab (`TransferNftsTab`): the safe, the menu of wallets to transfer
+ * to, the silver fee and the transfer button.
  */
 import { selectTransferWallet, transferCollectibles } from '#base/commands';
 import { useCollectiblesStore } from '#base/context/collectibles';
@@ -13,10 +9,10 @@ import { useWebSocketContext } from '#base/context/communication';
 import { CollectiblesTabWindow } from './CollectiblesTabWindow';
 import { collectiblesLoadingBindings } from './collectiblesTemplate';
 
-/** `initializeTransferWallets`: the menu's colour with no wallets, and with some. */
+/** The wallet menu's colour with no wallets, and with some. */
 const WALLET_MENU_DISABLED_COLOR = 13421772;
 const WALLET_MENU_ENABLED_COLOR = 16777215;
-/** `onSelectWallet` cuts a longer caption. */
+/** A longer wallet caption is cut and given `...`. */
 const WALLET_CAPTION_LENGTH = 32;
 
 export const CollectiblesTransferTab = () => {

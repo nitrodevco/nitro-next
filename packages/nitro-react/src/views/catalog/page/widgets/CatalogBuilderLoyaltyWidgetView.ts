@@ -10,14 +10,9 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceDisplayItem } from './catalogPrice';
 
 /**
- * The Builders Club loyalty list - the `builderLoyaltyWidget` container of
- * `layout_builders_club_loyalty.xml`, Flash's `BuilderLoyaltyCatalogWidget`, which attaches no
- * view: it works on the layout's own children. `init` takes the first row out of `loyalty_list`
- * and adds a clone of it for every offer of the page: `item_header` the offer's name
- * (`localizationName`, the furni's name in the active language first since build 136), its price in
- * `item_cost_box` (`HabboCatalogUtils.showPriceInContainer`), and `item_buy` opening the purchase
- * confirmation for the offer (`windowProcedure`). Unlike the add-ons, nothing here depends on the
- * membership.
+ * The Builders Club loyalty list (`builderLoyaltyWidget` in `layout_builders_club_loyalty`): a copy
+ * of the first row of `loyalty_list` for every offer of the page, its `item_buy` opening the
+ * purchase confirmation. Unlike the add-ons, nothing here depends on the membership.
  */
 export const CatalogBuilderLoyaltyWidgetView = ({ page }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();

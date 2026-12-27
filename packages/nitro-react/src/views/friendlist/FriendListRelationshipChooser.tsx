@@ -4,7 +4,7 @@ import { setRelationship } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { FloatingPopup, TemplateBindings, TemplateWindow } from '#base/theme';
 
-/** `RelationshipStatusSelector.onWindowEvent`: the status each item sets. */
+/** The status each item sets. */
 const ITEMS = {
     item_none: MessengerFriendRelationType.Zero,
     item_heart: MessengerFriendRelationType.One,
@@ -21,9 +21,8 @@ export interface FriendListRelationshipChooserProps {
 }
 
 /**
- * `RelationshipStatusSelector` - the `relationship_chooser` window built on the desktop at the
- * friend's relationship region (`appearAt`). An item sets the friend's status
- * (`HabboFriendList.setRelationshipStatus`) and closes it; losing the focus closes it too.
+ * The relationship status chooser (`RelationshipStatusSelector`). Picking an item or losing the
+ * focus closes it.
  */
 export const FriendListRelationshipChooser = ({ friendId, x, y, onClose }: FriendListRelationshipChooserProps) => {
     const { send } = useWebSocketContext();

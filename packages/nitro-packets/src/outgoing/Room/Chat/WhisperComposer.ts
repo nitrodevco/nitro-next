@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WhisperComposerType = {
@@ -7,7 +7,7 @@ export type WhisperComposerType = {
     styleId: number;
 };
 
-/** Flash `_Str_10169`: the recipient's name and the text joined by a space, then the style id. */
+/** The recipient's name and the text joined by a space, then the style id. */
 export class WhisperComposer implements IOutgoingPacket<WhisperComposerType> {
     public constructor(private params: WhisperComposerType) { }
 

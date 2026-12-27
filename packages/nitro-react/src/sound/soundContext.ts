@@ -1,20 +1,17 @@
 /**
- * The one Web Audio context every sound of the client plays through - what the Flash Player's
- * `flash.media.Sound` runtime was to `HabboSoundManagerFlash10`.
+ * The one Web Audio context every sound of the client plays through.
  *
- * It runs at 44.1 kHz because Flash did: `Sound.extract` hands out 44.1 kHz frames whatever the
- * mp3's own rate, and `TraxSequencer` counts its bars in those frames (`SAMPLES_BAR_LENGTH` is
- * 88000 of them). `decodeAudioData` resamples to the context's rate, so a sample decoded here has
- * the same length in frames that Flash measured it by.
+ * It runs at 44.1 kHz because Flash did: `TraxSequencer` counts its bars in 44.1 kHz frames, and
+ * `decodeAudioData` resamples to the context's rate, so a sample has the same length in frames that
+ * Flash measured it by.
  *
- * A browser keeps a context suspended until the page has been interacted with. The context is made
- * lazily and resumed on the first press or key, which `bindSoundUnlock` listens for from boot; a
- * one-shot sound asked for before that is dropped rather than queued up to burst out on the first
- * click (`isSoundContextRunning`). Flash had no such gate.
+ * A browser keeps a context suspended until the page has been interacted with, so it is made lazily
+ * and resumed on the first press or key (`bindSoundUnlock`). A one-shot sound asked for before that
+ * is dropped rather than queued to burst out on the first click.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 
-/** Flash's mixing rate: `Sound.extract` frames per second, and `TraxSequencer.SAMPLES_PER_SECOND`. */
+/** Flash's mixing rate, in frames per second. */
 export const SOUND_SAMPLE_RATE = 44100;
 
 const UNLOCK_EVENTS = [ 'pointerdown', 'keydown', 'touchend' ] as const;
@@ -67,7 +64,7 @@ export const bindSoundUnlock = (): (() => void) => {
     };
 };
 
-/** `Sound.load` + `extract`: an encoded file's frames at the context's rate. */
+/** An encoded file's frames at the context's rate. */
 export const decodeSound = async (bytes: ArrayBuffer): Promise<AudioBuffer | undefined> => {
     const audio = getSoundContext();
 
@@ -83,7 +80,7 @@ export const decodeSound = async (bytes: ArrayBuffer): Promise<AudioBuffer | und
     }
 };
 
-/** `Sound.load(new URLRequest(url))`: fetches and decodes; `undefined` on any failure (Flash's `ioError`). */
+/** Fetches and decodes; `undefined` on any failure. */
 export const loadSound = async (url: string): Promise<AudioBuffer | undefined> => {
     try {
         const response = await fetch(url);

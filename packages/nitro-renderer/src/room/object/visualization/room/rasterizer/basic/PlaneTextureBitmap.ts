@@ -1,9 +1,5 @@
 import { Texture } from 'pixi.js';
 
-/**
- * One bitmap of a plane texture and the range of plane normals it is drawn for. Ports Flash
- * `PlaneTextureBitmap`; `MIN_NORMAL_COORDINATE_VALUE` is its obfuscated `§_-r1m§`.
- */
 export class PlaneTextureBitmap {
     public static MIN_NORMAL_COORDINATE_VALUE: number = -1;
     public static MAX_NORMAL_COORDINATE_VALUE: number = 1;

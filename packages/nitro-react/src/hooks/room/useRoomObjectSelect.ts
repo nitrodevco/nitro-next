@@ -8,10 +8,8 @@ import { useRoom, useRoomIsPlayingGame, useRoomSelectedObjectActions, useRoomSto
 import { useWiredStore } from '#base/context/wired';
 
 /**
- * Selecting and deselecting room objects and avatars -
- * `RoomObjectEventHandler.setSelectedObject` and `setSelectedAvatar`: the selection arrow, the
- * look-at, and `resetSelectedObject`, which puts back an object whose move or placement was
- * abandoned.
+ * Selecting and deselecting room objects and avatars, with the selection arrow and the look-at. Also
+ * puts back an object whose move or placement was abandoned.
  */
 export const useRoomObjectSelect = () => {
     const room = useRoom();
@@ -103,7 +101,6 @@ export const useRoomObjectSelect = () => {
         setSelectedObjectCategory(RoomObjectCategoryEnum.Minimum);
     };
 
-    /** `resetSelectedObjectData` - see `resetSelectedRoomObject`. */
     const resetSelectedObject = resetSelectedRoomObject;
 
     return { selectObject, selectAvatar, deselectObject, resetSelectedObject };

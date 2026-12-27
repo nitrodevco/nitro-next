@@ -1,7 +1,3 @@
-/**
- * `actiontypes/§_-H2N§.buildInputs` (GIVE_SCORE_TO_PREDEFINED_TEAM) - `GiveScore`'s inputs
- * (`super.buildInputs`), then the team section: a two-column radio of teams 1 to 4 (`TeamSection`).
- */
 import { GiveScoreActionForm, GiveScoreToPredefinedTeamActionForm, WiredElementView } from '#base/wired';
 
 import { TeamSection } from '../shared/TeamSection';

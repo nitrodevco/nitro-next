@@ -1,4 +1,4 @@
 import { ThemeVariant } from './ThemeVariant';
 
-/** A `tab_content` variant - the theme's `tabContent`: the client's `tab_content` rows and their skins. */
+/** The theme's `tabContent`: the client's `tab_content` rows. */
 export type TabContentVariant = ThemeVariant;

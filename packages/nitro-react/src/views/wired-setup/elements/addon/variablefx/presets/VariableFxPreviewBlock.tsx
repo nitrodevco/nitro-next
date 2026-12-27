@@ -1,14 +1,6 @@
 /**
- * `addons/variablefx/presets/VariableFxPreviewBlockPreset` - the 112px high block around the live
- * preview (`growing_container_view`): the bold soft "preview" title at (6, 6), the soft
- * `wiredfurni.params.variablefx.preview.zoom` label (`%level%` = the preview's zoom) right-aligned
- * 6px from the edge on the same line (the title wraps in what it leaves, `genericHorizontalSpacing`
- * apart), the preview centred, and the `variablefx_randomize` asset button 5px from the bottom
- * right corner.
- *
- * The block owns the preview's controller: the randomize button calls it straight away (Flash's
- * `onRandomizePreview`, whose `applyToState` + `sanitize` are no-ops on an already sanitised state)
- * and the zoom label follows its snapshot.
+ * The block around the live preview, with its title, zoom label and randomize button. It owns the
+ * preview's controller, which the randomize button calls and the zoom label follows.
  */
 import { useState, useSyncExternalStore } from 'react';
 
@@ -21,7 +13,6 @@ import { useWiredStyle } from '../../../../kit/WiredStyleContext';
 import { WiredText } from '../../../../kit/WiredText';
 import { VariableFxPreview } from './VariableFxPreview';
 
-/** `HEIGHT` and the insets of `resizeToWidth`. */
 const HEIGHT = 112;
 const TITLE_INSET = 6;
 const ZOOM_RIGHT = 6;

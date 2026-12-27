@@ -1,9 +1,7 @@
 /**
- * `wired_setup.uibuilder.presets.combinations.NamedDropdownPreset` - a one-line name
- * (`TextParam(MODE_STRETCH, bold)`) and a `WiredDropdown` in a row list centred on its height,
- * `genericVerticalSpacing` apart (the list's default row gap). The centring overrides the
- * `namedDropdownOffset` Flash sets on the name first. The dropdown takes what the name leaves,
- * unless it has a static width - then the pair has one too.
+ * A one-line name and a `WiredDropdown` in a row, centred on its height (`NamedDropdownPreset`). As
+ * in Flash, the centring overrides the `namedDropdownOffset` set on the name. The dropdown takes
+ * what the name leaves, unless it has a static width; then the pair has one too.
  *
  * `nameWidth` pins the name's width, which is how a box lines several of these up.
  */
@@ -12,11 +10,10 @@ import { WiredSimpleList } from './WiredSimpleList';
 import { WiredText } from './WiredText';
 
 export interface WiredNamedDropdownProps extends WiredDropdownProps {
-    /** The name - a literal or `${key}`. */
+    /** The name, a literal or `${key}`. */
     name: string;
-    /** The constructor's `param6`: the name in bold. Default `false`. */
+    /** The name in bold. Default `false`. */
     bold?: boolean;
-    /** `nameWidth`. */
     nameWidth?: number;
 }
 

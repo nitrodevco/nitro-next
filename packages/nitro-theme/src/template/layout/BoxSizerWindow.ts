@@ -5,11 +5,9 @@ import { LayoutWindow } from './LayoutWindow';
 import type { TemplateRect } from './templateLayoutTypes';
 
 /**
- * `BoxSizerController` (`boxsizer`): on a child added, removed, moved or resized, a child shown or hidden,
- * or itself resized, its visible children are laid along it - across, or down when `vertical` - the
- * first `padding_horizontal` / `padding_vertical` in, each next `spacing` after the last, all at the
- * padding across. A child tagged `relative(n)` takes n shares of the length the others leave. Then the
- * window's own handling: the layouts' boxes resize to accommodate what they hold.
+ * `BoxSizerController` (`boxsizer`): lays its visible children across, or down when `vertical`,
+ * inside `padding_horizontal` / `padding_vertical` with `spacing` between. A child tagged
+ * `relative(n)` takes n shares of the length left over. The box then resizes to hold its children.
  */
 export class BoxSizerWindow extends LayoutWindow {
     private readonly _spacing: number;
@@ -42,7 +40,7 @@ export class BoxSizerWindow extends LayoutWindow {
         if (on) this.arrange();
     }
 
-    /** `getRelativeValue`: the n of a `relative(n)` tag - the last one, at least 0 - else 0. */
+    /** The n of the last `relative(n)` tag, at least 0; else 0. */
     private static share(child: LayoutWindow): number {
         let share = 0;
 
@@ -53,14 +51,12 @@ export class BoxSizerWindow extends LayoutWindow {
         return share;
     }
 
-    /** `BoxSizerController.arrangeChildren`. */
     public arrange(): void {
         // A field initialiser has not run while the constructor's `super` raises events.
         if (this._spacing === undefined) return;
 
         const visible = this.children.filter(child => child.visible);
         const shares = visible.reduce((sum, child) => sum + BoxSizerWindow.share(child), 0);
-        // `calculateSpaceForRelatives`: the length less the padding, the fixed children and the spacing between them all.
         const free = visible.reduce((length, child) => length - (BoxSizerWindow.share(child) === 0 ? ((this._vertical ? child.height : child.width) + this._spacing) : this._spacing), (this._vertical ? this.height - (this._verticalPadding * 2) : this.width - (this._horizontalPadding * 2))) + this._spacing;
         let previous: LayoutWindow | undefined;
 

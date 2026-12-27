@@ -1,7 +1,6 @@
 /**
- * The two chat preferences `SetChatStylePreferenceComposer` carries, set the way the Flash
- * `HabboFreeFlowChat` setters set them: each keeps its own value and sends both, so changing the
- * bubble style keeps the font size mode on the server and the other way round.
+ * The two chat preferences `SetChatStylePreferenceComposer` carries. Both are always sent, so
+ * changing the bubble style keeps the font size mode on the server and the other way round.
  */
 import { SetChatStylePreferenceComposer } from '@nitrodevco/nitro-packets';
 import { clampChatFontSizeMode } from '@nitrodevco/nitro-theme/chat';
@@ -9,7 +8,6 @@ import { clampChatFontSizeMode } from '@nitrodevco/nitro-theme/chat';
 import { Send } from '#base/context/communication';
 import { userStore } from '#base/context/user';
 
-/** `HabboFreeFlowChat.preferedChatStyle = styleId`: kept, then sent with the current `chatFontSizeMode`. */
 export const setPreferredChatStyle = (send: Send, preferredChatStyle: number) => {
     const { setPreferredChatStyle: setStyle, chatSizePreference } = userStore.getState();
 
@@ -18,11 +16,7 @@ export const setPreferredChatStyle = (send: Send, preferredChatStyle: number) =>
     send(new SetChatStylePreferenceComposer({ preferredChatStyle, chatFontSizeMode: chatSizePreference }));
 };
 
-/**
- * `HabboFreeFlowChat.chatFontSizeMode = mode` (`ChatStyleSelector.fontSizeItemWindowProc`'s click):
- * clamped to 0-4, kept, then sent with the current `preferedChatStyle`. Flash sends it even when
- * the mode is the one already set.
- */
+/** Clamped to 0-4. Sent even when the mode is the one already set, as in Flash. */
 export const setChatFontSizeMode = (send: Send, mode: number) => {
     const { setChatSizePreference, preferredChatStyle } = userStore.getState();
     const chatFontSizeMode = clampChatFontSizeMode(mode);

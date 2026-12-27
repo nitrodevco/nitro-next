@@ -1,20 +1,16 @@
 /**
- * The offer centre's reward list - `catalog/offers/OfferCenter.showRewards` on `offer_center_xml`:
- * built and centred each time it opens, the prototype row taken out of `reward_list` and one clone
- * of it per delivered reward, newest first (`populateRewardList` / `createRewardItem`): the row's
- * build time in `reward_date` (`new Date().toLocaleString()`, the store's `rowDate`), the reward's
- * name in `reward_name`, and its product icon in `reward_icon`.
+ * The offer centre's reward list (`OfferCenter` on `offer_center_xml`): built and centred each time
+ * it opens, one row per delivered reward, newest first. A row's date is when it was built
+ * (`rowDate`).
  *
- * The icon is `HabboCatalogUtils.displayProductIcon(contentType, classId)`: a floor (`s`) or wall
- * (`i`) item's icon, an effect's `fx_icon_<id>` (`e`), or the catalogue's `icon_hc` for a club
- * product (`h`); any other type draws nothing.
+ * The icon is a floor (`s`) or wall (`i`) item's, an effect's `fx_icon_<id>` (`e`), or `icon_hc` for
+ * a club product (`h`). Other types draw nothing.
  */
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
 import { OfferReward, useOfferCenterStore } from '#base/context/offer-center';
 import { LayoutImage, TemplateItem, TemplateWindow, useTemplateFrame } from '#base/theme';
 
-/** `displayProductIcon`'s bitmap for a reward, as an asset; `undefined` for none. */
 const rewardIconAsset = (reward: OfferReward): string | undefined => {
     switch (reward.contentType) {
         case 's':
@@ -36,10 +32,9 @@ export interface OfferCenterViewProps {
 
 export const OfferCenterView = ({ onClose }: OfferCenterViewProps) => {
     const rewards = useOfferCenterStore(x => x.rewards);
-    // `showRewards`: a new window each time, `center()`ed. Its frame is a scaling target held to 377 wide.
+    // The frame is a scaling target held to 377 wide.
     const frame = useTemplateFrame({ id: 'offer_center', centered: true, rememberPosition: false, resizeDirection: 'y', onClose });
 
-    // `createRewardItem`: a clone of the list's first item per reward.
     const rows: TemplateItem[] = rewards.map((reward, index) => {
         const icon = rewardIconAsset(reward);
 

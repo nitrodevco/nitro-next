@@ -48,15 +48,27 @@ Every `index.ts` under `context/<feature>`, `hooks`, `handlers`, `commands`, `co
 (`yarn generate-barrels`) from `packages/nitro-react` after adding, moving or deleting a file
 there, and never edit one by hand. `theme/index.ts` is curated by hand; `views/` has no barrels.
 
+### Comments
+
+A comment earns its place by saying something the code cannot. If deleting it loses nothing, delete it.
+
+- Worth a comment: why something odd is done, a unit, what a special value means (`-1 for none`), an
+  order or an owner that matters, a deliberate difference from Flash.
+- Not worth one: what the next line does, the layout or the Flash method retold step by step, how the
+  code used to be.
+- A module gets a header of a line or a few when its name does not say enough. A port's header names
+  its Flash class or layout once, as the word to search the reference for.
+- Leave out obfuscated names (`unk_446a53`, `§_-iB§`) and build numbers: they mean nothing without that
+  exact build. The exceptions are the names a check pairs a file by
+  ([staying-in-step](staying-in-step.md)) and the packet marker ([packets](packets.md)).
+- What a port leaves out goes on its own line, `Not ported: <what>.`, so a search finds every gap.
+
 ### Every file
 
 - `.ts` unless the file contains JSX: stores, commands, selector and action hooks, and most other
   hooks are `.ts`.
-- A docblock saying what the module is and, for a port, which Flash class it ports: on line 1,
-  above the imports, or - where the file is one component, class or hook - on that export, so a
-  reader need not open a second file to learn what the first is for.
 - No `eslint-disable` (`nitro-react` has none); restructure instead.
-- No `TODO`. Do the thing, or say in the docblock what is missing and why.
+- No `TODO`. Do the thing, or say what is missing in a `Not ported:` line ([Comments](#comments)).
 - No copy-paste stubs and no dead code: a file nothing imports, or a slice that duplicates
   another under a different name, is deleted, not kept for later. `node tools/dead-code.mjs`
   reports a module nothing imports, an export nothing else names and a registered window nothing

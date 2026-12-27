@@ -20,11 +20,11 @@ const FILES: Record<keyof IAvatarRenderData, string> = {
 const REQUIRED: (keyof IAvatarRenderData)[] = [ 'geometry', 'partSets', 'figureData', 'builtInAnimations', 'actionOffsets' ];
 
 /**
- * The avatar render library's bundle (`habbo-avatar-render-lib`, from `templatesUrl` - the hotel's
- * `asset.bundles.templates`, `%libname%` the library): what the avatar render manager starts from - the tables
- * the Flash client carried in its render library, and the hotel's actions and animations - read out of
- * the bundle and let go of again. The avatar additions in it stay, as textures. Nitro Studio builds it;
- * a new release changes it without the renderer changing.
+ * What the avatar render manager starts from, read out of the avatar render library's bundle
+ * (`habbo-avatar-render-lib`, from `templatesUrl`, the hotel's `asset.bundles.templates` with
+ * `%libname%` the library) and let go of again: the tables the Flash client carried in its render
+ * library, and the hotel's actions and animations. The avatar additions in it stay, as textures.
+ * Nitro Studio builds it; a new release changes it without the renderer changing.
  */
 export const LoadAvatarData = async (templatesUrl: string): Promise<IAvatarRenderData> => {
     if (!templatesUrl) throw new Error('asset.bundles.templates is not set: the avatars have nothing to be drawn from');

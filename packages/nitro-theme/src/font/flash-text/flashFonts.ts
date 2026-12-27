@@ -1,20 +1,14 @@
 /**
- * The client's embedded font faces, and the three bundles they arrive in.
- *
- * `fonts.nitro` holds the captured AIR bundles: the outline AIR rendered for every glyph of the
- * Latin script and its punctuation next to the SWF font's advances and kerning for every glyph it
- * has, which `theme/font/flash-text` draws from. Nothing can be drawn without them, so they are in
- * the boot preload and `preloadFlashFonts` awaits them.
- *
- * `fonts-extended.nitro` holds the rest of the same captures - Cyrillic, Greek, Latin Extended-B
- * and the other scripts the fonts carry - which would almost triple the boot bundle for texts most
- * sessions never show. It is fetched the first time a text has one of those glyphs
- * (`setMissingGlyphLoader`), and that text and any other waiting on it draw again once it lands.
- *
- * `font-faces.nitro` holds the `.ttf` faces the browser falls back to for a string the exact
- * renderer cannot take (a character the fonts lack, one whose glyphs are still loading, or a raw `fontFamily` override). Those
- * are registered with `document.fonts` from the bundle's own bytes, and deliberately not awaited: at ~1.3MB they are far too much to hold up the first
- * frame, and the browser used to fetch them off `@font-face` on first use anyway.
+ * The client's embedded fonts, in three bundles:
+ * - `fonts.nitro`: the captured AIR outlines of the Latin glyphs and punctuation, with the SWF
+ *   font's advances and kerning for every glyph it has. Nothing can be drawn without them, so
+ *   `preloadFlashFonts` awaits them at boot.
+ * - `fonts-extended.nitro`: the other scripts, which would almost triple the boot bundle for texts
+ *   most sessions never show. Fetched the first time a text needs one of those glyphs, and the texts
+ *   waiting on it then draw again.
+ * - `font-faces.nitro`: `.ttf` faces for the browser's fallback (a missing or still loading glyph,
+ *   or a raw `fontFamily` override). Registered with `document.fonts` but not awaited, as ~1.3MB is
+ *   too much to hold up the first frame.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
@@ -58,10 +52,8 @@ const BROWSER_FONT_FACES: readonly BrowserFontFace[] = [
 let preloadPromise: Promise<void> | undefined;
 
 /**
- * Adds every `.ttf` face to `document.fonts` from the bundle's bytes. Started by
- * `preloadFlashFonts` and not awaited by it - until it resolves, a string the exact renderer
- * cannot take draws in the browser's default face, exactly as it did before the first
- * `@font-face` fetch finished.
+ * Adds every `.ttf` face to `document.fonts`. Until it resolves, fallback text draws in the
+ * browser's default face.
  */
 const registerBrowserFonts = async (): Promise<void> => {
     if (!await themeHost().loadAssetBundle(FACE_BUNDLE)) {
@@ -89,9 +81,9 @@ const registerBrowserFonts = async (): Promise<void> => {
 };
 
 /**
- * Adds every face's glyphs from `fonts-extended` - the renderer's missing-glyph loader, run the
- * first time a text needs one of them. A face whose glyphs fail to register keeps drawing those
- * texts in browser text; the others still get theirs.
+ * The renderer's missing-glyph loader, run the first time a text needs a `fonts-extended` glyph. A
+ * face that fails to register keeps drawing those texts in browser text; the others still get
+ * theirs.
  */
 const loadExtendedGlyphs = async (): Promise<void> => {
     if (!await themeHost().loadAssetBundle(EXTENDED_FONT_BUNDLE)) {
@@ -115,13 +107,12 @@ const loadExtendedGlyphs = async (): Promise<void> => {
 };
 
 /**
- * Loads the captured bundles and registers every face once. Awaited at boot, before the first
- * view renders, so no text ever has to fall back to the browser's own rendering for want of a
- * font.
+ * Loads the captured bundles and registers every face once. Awaited before the first view renders,
+ * so no text falls back to the browser for want of a font.
  */
 export const preloadFlashFonts = (): Promise<void> => {
     preloadPromise ??= (async () => {
-        // The browser faces are only a fallback - started here, never waited on. See the module docblock.
+        // The browser faces are only a fallback, so they are not awaited.
         void registerBrowserFonts();
 
         if (!await themeHost().loadAssetBundle(FONT_BUNDLE)) {

@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One `RecolorUpdateData`: furni that now share one colour. */
+/** Furni that now share one colour. */
 export interface IFurniRecolorUpdate {
     objectIds: number[];
     red: number;
@@ -12,10 +12,7 @@ export type FurniRecolorUpdateMessageType = {
     updates: IFurniRecolorUpdate[];
 };
 
-/**
- * Flash's obfuscated `_-X2a` + `RecolorUpdateData` (WIN63-202610121624): recolorable furni that
- * changed colour - per entry the furni ids, then each channel as a short.
- */
+/** Recolorable furni that changed colour: per entry the furni ids, then each channel as a short. */
 export class FurniRecolorUpdateMessage implements IIncomingPacket<FurniRecolorUpdateMessageType> {
     public parse(wrapper: IMessageDataWrapper): FurniRecolorUpdateMessageType {
         const updates: IFurniRecolorUpdate[] = [];

@@ -1,9 +1,9 @@
 /**
  * Not Flash's: the room events client modules subscribe to (`api.events.on`), raised from what the
- * client already keeps - the room store (the room and its user list), the room's own object events
- * (`RoomEngineObjectEvent` `ADDED`, `REMOVED` and `SELECTED`, as Flash's room engine raises them for
- * its widgets) and the chat bubbles the room shows (`insertRoomChat`). Nothing listens until a module
- * does: the first handler starts the subscriptions.
+ * client already keeps: the room store (the room and its user list), the room's own object events
+ * (`RoomEngineObjectEvent` `ADDED`, `REMOVED` and `SELECTED`) and the chat bubbles the room shows
+ * (`insertRoomChat`). Nothing listens until a module does: the first handler starts the
+ * subscriptions.
  */
 import { INitroEvent, IRoom, NitroLogger, RoomEngineObjectEvent, RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 
@@ -43,7 +43,6 @@ const avatarOf = (roomIndex: number) => {
 /** The furni the room has shown, by category and id: what a removal names, once the object is gone. */
 const furniSeen = new Map<string, ClientModuleRoomFurni>();
 
-/** The room's own object events: furni in and out, and what is clicked. */
 const listenToRoom = (room: IRoom) => {
     const furniOf = (event: RoomEngineObjectEvent): ClientModuleRoomFurni | undefined => {
         const kind = furniKindOf(event.category);
@@ -160,5 +159,5 @@ export const subscribeClientModuleEvent = <E extends ClientModuleEventName>(modu
     };
 };
 
-/** The room index's avatar as a module is told of it, for the chat path. */
+/** An avatar as a module is told of it, for the chat path. */
 export const clientModuleAvatarOf = avatarOf;

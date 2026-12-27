@@ -1,14 +1,12 @@
 /**
- * What build 116 does to every marketplace offer row it fills - its `_unmatched/l6e.js`, which the
- * public list (`MarketPlaceCatalogWidget.addListItem`) and the private one
- * (`UnknownClass_7924a9.render`) share: `item_usage_state` shows a usable offer's used or unused
- * text, red when used and green when not.
+ * What every marketplace offer row, public and private, shows for a usable offer: `item_usage_state`
+ * says used or unused, red when used and green when not.
  */
 import { TemplateBinding } from '@nitrodevco/nitro-theme';
 
 import { MarketplaceOfferData } from '#base/utils';
 
-/** `USABLE_USED_TEXT_COLOR` / `USABLE_UNUSED_TEXT_COLOR` (`l6e`'s `0xFFCC0000` / `0xFF1E9B39`), as text colours. */
+/** The used and unused text colours. */
 const USABLE_USED_TEXT_COLOR = 0xCC0000;
 const USABLE_UNUSED_TEXT_COLOR = 0x1E9B39;
 

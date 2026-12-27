@@ -1,7 +1,6 @@
 /**
- * What the editor of a wired's window changes, without its views - the rules of build 140's
- * `UnknownAbstractUbuntuWiredUI_ae4f22` and its presets: the dialog's `UnknownWiredUIPreset_0e8440`, the
- * keyboard's `_cb5f01` and the cutscene's `_9c947b`.
+ * What the editor of a wired's window changes, without its views: the rules for the dialog, the
+ * keyboard and the cutscene.
  */
 import { createWiredUi, IWiredUi, WIRED_UI_CUTSCENE, WIRED_UI_WARNING } from '@nitrodevco/nitro-packets';
 
@@ -76,7 +75,7 @@ export interface WiredPickerKeyPlace {
     width: number;
 }
 
-/** `resizeToWidth`'s keys, from the top of the first row. */
+/** The picker's keys, from the top of the first row. */
 export const layoutWiredKeyPicker = (rows: readonly (readonly number[])[], arrows: readonly number[], unitsOf: (code: number) => number, width: number): { keys: WiredPickerKeyPlace[]; height: number } => {
     const keys: WiredPickerKeyPlace[] = [];
     const step = Math.min(KEY_WIDTH + KEY_GAP, Math.floor((width + KEY_GAP) / KEYBOARD_UNITS));

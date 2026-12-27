@@ -2,7 +2,6 @@ import { IAssetData, IRoomGeometry, IRoomSpriteMouseEvent, MouseEventType, RoomO
 
 import { FurnitureLogic } from './FurnitureLogic';
 
-/** Port of Flash `FurnitureDiceLogic`, the logic `RoomObjectFactory` builds for `furniture_dice`. */
 export class FurnitureDiceLogic extends FurnitureLogic {
     private _noTags: boolean = false;
     private _noTagsLastStateActivate: boolean = false;
@@ -14,7 +13,7 @@ export class FurnitureDiceLogic extends FurnitureLogic {
         ]);
     }
 
-    /** `FurnitureDiceLogic.initialize`: an `allspritesactivate` element makes every sprite toggle the dice. */
+    /** An `allspritesactivate` element makes every sprite toggle the dice. */
     public override initialize(asset: IAssetData | undefined): void {
         super.initialize(asset);
 

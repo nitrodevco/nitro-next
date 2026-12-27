@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseStrings } from '@nitrodevco/nitro-api';
 
 /**
- * One targeted offer, as `TargetedOfferData.parse` reads it.
- *
- * Flash turns the seconds left into `seconds * 1000 + getTimer()` inside the parser (0 when the
- * offer never expires). A parser here stays a pure function of the bytes, so it hands back the
- * raw `secondsToExpiry`, and the handler that receives it captures the absolute expiry.
+ * One targeted offer. Flash turns the seconds left into `seconds * 1000 + getTimer()` inside the
+ * parser (0 when the offer never expires). A parser here stays a pure function of the bytes, so it
+ * hands back the raw `secondsToExpiry`, and the handler that receives it captures the absolute
+ * expiry.
  */
 export interface ITargetedOfferData {
     trackingState: number;

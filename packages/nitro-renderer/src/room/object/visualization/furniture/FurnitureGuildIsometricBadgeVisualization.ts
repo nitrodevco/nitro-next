@@ -3,10 +3,6 @@ import { Texture } from 'pixi.js';
 
 import { IsometricImageFurniVisualization } from './IsometricImageFurniVisualization';
 
-/**
- * Port of Flash's obfuscated `§_-W2u§`, the visualization `RoomObjectVisualizationFactory` builds
- * for `furniture_guild_isometric_badge`.
- */
 export class FurnitureGuildIsometricBadgeVisualization extends IsometricImageFurniVisualization {
     public static PRIMARY_COLOUR_SPRITE_TAG: string = 'COLOR1' as const;
     public static SECONDARY_COLOUR_SPRITE_TAG: string = 'COLOR2' as const;

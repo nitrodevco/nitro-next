@@ -24,12 +24,9 @@ const readFurnitureModel = (model: IRoomObjectModel, _version: string) => {
 };
 
 /**
- * Everything the UI wants to know about one furniture object, joined from its room object model
- * and the furniture data the client loaded: name and description (a poster takes its own from
- * the localization), owner, usage policy, group and the parsed stuff data.
- *
- * Build 136 (`InfoStandFurniView`'s name): a poster's name is read in the active language
- * (`getRawValue(key, unk_003f47(key, key))`) and again as the language changes.
+ * What the UI wants to know about one furni, joined from its room object model and the furniture
+ * data: name and description (a poster takes its own from the localization, in the active language),
+ * owner, usage policy, group and the parsed stuff data.
  */
 export const useRoomFurnitureData = (objectId: number, category: RoomObjectCategoryEnum) => {
     const room = useRoom();

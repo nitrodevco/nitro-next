@@ -6,7 +6,7 @@ import { Region, TemplateWindow } from '#base/theme';
 import { formatHexColorText, HEX_COLOR_TEXT_MAX_CHARS, parseHexColorText } from '#base/utils';
 import { useFurnitureSlider } from '#base/views/room-widgets/furniture/useFurnitureSlider';
 
-/** `BackgroundColorWidgetSlider`'s min and max: each channel runs the full byte the server stores it in. */
+/** Each channel runs the full byte the server stores it in. */
 const MIN_VALUE = 0;
 const MAX_VALUE = 255;
 
@@ -23,22 +23,11 @@ export interface FurnitureBackgroundColorViewProps {
 }
 
 /**
- * The background toner, on the `background_color_ui` layout (292x279 since build 116) that
- * `BackgroundColorFurniWidget.createWindow` builds and centres: hue, saturation and lightness, one
- * `BackgroundColorWidgetSlider` in each of `hue_container`, `saturation_container` and
- * `lightness_container` (see `useFurnitureSlider`), with `color_preview_bitmap` filled with what
- * the three currently make (`renderColorPreview`). The value follows the button through the whole
- * drag, and the button stays where it is dropped. Nothing previews on the room itself - Flash
- * didn't either - so the colour only reaches the room once Apply has been through the server.
+ * The background toner (`background_color_ui`): hue, saturation and lightness sliders, or six hex
+ * digits typed into `hex_color`. The room shows no preview, as in Flash: the colour reaches it once
+ * Apply has been through the server. Apply is disabled while the typed text names no colour.
  *
- * Build 116's `hex_color` input names the same colour: it shows what the sliders make, as `#RRGGBB`
- * (`renderColorPreview2`), and six hex digits typed into it set the three channels from that colour
- * and move the sliders (`windowProcedure2`), the text staying as typed. While the text names no
- * colour `apply_button` is disabled; a slider moving writes the text again and enables it.
- *
- * `windowProcedure`: `apply_button` sends the colour, `on_off_button` uses the furni, the close
- * button closes. `on_off_button` keeps the layout's one caption whatever the state: the client has
- * no "off" text for it.
+ * `on_off_button` keeps one caption whatever the state, as the client has no "off" text for it.
  */
 export const FurnitureBackgroundColorView = ({
     hue,
@@ -54,7 +43,7 @@ export const FurnitureBackgroundColorView = ({
     // What was typed into `hex_color` since a slider last moved; the sliders' colour is shown otherwise.
     const [ typedHex, setTypedHex ] = useState<string | undefined>(undefined);
 
-    /** `setParameterCallback`: a slider's value, and the hex text written again from the colour. */
+    /** A slider move writes the hex text again from the colour. */
     const fromSlider = (nextHue: number, nextSaturation: number, nextLightness: number) => {
         setTypedHex(undefined);
         onChange(nextHue, nextSaturation, nextLightness);
@@ -66,7 +55,6 @@ export const FurnitureBackgroundColorView = ({
     const color = ColorConverter.hslToRGB(((hue & 0xFF) << 16) + ((saturation & 0xFF) << 8) + (lightness & 0xFF));
     const hexInvalid = (typedHex !== undefined) && (parseHexColorText(typedHex) === undefined);
 
-    /** `windowProcedure2`. */
     const fromHex = (text: string) => {
         setTypedHex(text);
 

@@ -1,9 +1,8 @@
 /**
- * The patched Pixi WebGPU bind group system (`.yarn/patches/pixi.js-*.patch`) drops a cached bind group
- * once it has gone unbound for `maxUnusedTime` (5 s). Its key is the ids of the resources it binds, so
- * every texture combination drawn made one, and the renderer's garbage collection kept each for a
- * minute: a player's session on WebGPU held 15,398 native bind groups after a few minutes of room
- * hopping, outfit changes and catalogue browsing. A group bound this frame is never dropped.
+ * The patched Pixi WebGPU bind group system (`.yarn/patches/pixi.js-*.patch`) drops a cached bind
+ * group once it has gone unbound for `maxUnusedTime` (5 s). Every texture combination drawn makes
+ * one, and the renderer's garbage collection kept each for a minute: a session held 15,398 native
+ * bind groups after a few minutes of play. A group bound this frame is never dropped.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

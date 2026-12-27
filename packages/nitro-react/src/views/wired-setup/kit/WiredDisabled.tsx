@@ -1,8 +1,6 @@
 /**
- * `WiredUIPreset.disabled` for a whole subtree: every kit component underneath greys out (half
- * blend) and stops taking input, as `Util.disableSection` does to a window and its children.
- * It adds no box of its own. An ancestor's disabled state cannot be switched back on from
- * here - that is `WiredNoDisable`.
+ * Greys out every kit component underneath and stops their input, without adding a box of its own.
+ * An ancestor's disabled state cannot be switched back on from here; that is `WiredNoDisable`.
  */
 import { ReactNode } from 'react';
 

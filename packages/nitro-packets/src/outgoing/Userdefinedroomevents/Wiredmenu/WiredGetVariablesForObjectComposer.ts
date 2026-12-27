@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredGetVariablesForObjectComposerType = {
@@ -11,7 +11,7 @@ export type WiredGetVariablesForObjectComposerType = {
     objectId: number;
 };
 
-/** Flash `WiredGetVariablesForObjectMessageComposer`, sent by `WiredMenuInspectionTab.requestVariablesForObject`; answered by `WiredVariablesForObjectMessage`. */
+/** Answered by `WiredVariablesForObjectMessage`. */
 export class WiredGetVariablesForObjectComposer implements IOutgoingPacket<WiredGetVariablesForObjectComposerType> {
     public constructor(private params: WiredGetVariablesForObjectComposerType) { }
 

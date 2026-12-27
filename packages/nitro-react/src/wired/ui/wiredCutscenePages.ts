@@ -1,6 +1,6 @@
 /**
- * How wired's cutscene window pages its choices and fits them between its title and the bottom of the
- * screen - build 140's `UnknownClass_3f4bcb` and `UnknownClass_bf5e59`.
+ * How wired's cutscene window pages its choices and fits them between its title and the bottom of
+ * the screen.
  */
 
 /** As many choices show at once without pages; a window with more shows four to a page. */

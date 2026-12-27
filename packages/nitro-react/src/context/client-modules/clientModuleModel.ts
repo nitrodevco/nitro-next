@@ -1,8 +1,7 @@
 /**
- * Not Flash's: what the client module API hands a module about the client - the read-only state
- * (`api.state`), the room events (`api.events`), the context menu buttons (`api.contextMenu`) and the
- * chat commands (`api.chatCommands`) - and the rules that turn the client's own stores into them.
- * Kept free of runtime imports so it can be tested under Node as it stands; the wiring is
+ * Not Flash's: what the client module API hands a module about the client (`api.state`,
+ * `api.events`, `api.contextMenu`, `api.chatCommands`) and the rules that turn the client's own
+ * stores into them. Kept free of runtime imports so it can be tested under Node; the wiring is
  * `clientModuleEvents.ts` and `clientModuleState.ts`.
  */
 import type { ITurboCommand, ITurboCommandParameter } from '@nitrodevco/nitro-packets';
@@ -25,7 +24,6 @@ export interface ClientModuleRoomAvatar {
     kind: ClientModuleAvatarKind;
     name: string;
     figure: string;
-    /** The user's own avatar. */
     isOwnUser: boolean;
 }
 
@@ -155,7 +153,7 @@ export interface ClientModuleSecondaryRoomOptions {
 }
 
 /**
- * `drawn`; `waiting` - kept by `keepWhenLeft`, the session still in it; `entered` - the session went
+ * `drawn`; `waiting`: kept by `keepWhenLeft`, the session still in it; `entered`: the session went
  * into it, and the server's own packets draw it now; `disposed`.
  */
 export type ClientModuleSecondaryRoomStatus = 'drawn' | 'waiting' | 'entered' | 'disposed';
@@ -165,10 +163,10 @@ export interface ClientModuleSecondaryRoom {
     readonly roomId: number;
     readonly status: ClientModuleSecondaryRoomStatus;
     /**
-     * Feeds the room a core room packet - a plugin message's carried packet field (`{ header, packet }`)
-     * or what `api.packets.parseCore` read - its floor and height maps, papers, furniture, avatars and
-     * their updates, through the client's own room handlers: whether it was applied (a warning names
-     * why not).
+     * Feeds the room a core room packet (a plugin message's carried `{ header, packet }` field, or
+     * what `api.packets.parseCore` read): its floor and height maps, papers, furniture, avatars and
+     * their updates, through the client's own room handlers. Returns whether it was applied (a
+     * warning names why not).
      */
     apply: (packet: unknown) => boolean;
     /** Changes how it is drawn; what `options` leaves out stays as it was. */
@@ -187,8 +185,8 @@ export interface ClientModuleState {
 }
 
 /**
- * A part rebuilt from its fields, or the previous part itself when every field is the same: what
- * lets a component select a part (`api.state.use(x => x.user)`) without drawing again for nothing.
+ * A part rebuilt from its fields, or the previous part itself when every field is the same, so a
+ * component can select a part (`api.state.use(x => x.user)`) without drawing again for nothing.
  */
 export const keepPart = <T extends object>(previous: Readonly<T> | undefined, next: T): Readonly<T> => {
     if (previous && (Object.keys(next) as (keyof T)[]).every(key => Object.is(previous[key], next[key]))) return previous;
@@ -197,9 +195,9 @@ export const keepPart = <T extends object>(previous: Readonly<T> | undefined, ne
 };
 
 /**
- * Whether the own user holds `node`: the client gates' rule (`passesClientGate`). A server that sent
- * permission nodes (Turbo's `permission.nodes`) answers by node; any other by the security level,
- * when the module named the level that stands behind the node, and no otherwise.
+ * Whether the own user holds `node`, by the client gates' rule. A server that sent permission nodes
+ * answers by node; any other by the security level, when the module named the level behind the node,
+ * and no otherwise.
  */
 export const hasClientModulePermission = (rights: { securityLevel: number; permissionNodes: ReadonlySet<string> | null }, node: string, level?: number): boolean => {
     if (rights.permissionNodes) return rights.permissionNodes.has(node);

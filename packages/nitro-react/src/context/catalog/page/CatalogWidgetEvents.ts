@@ -1,22 +1,14 @@
 /**
- * The events a catalogue page's widgets exchange - `com/sulake/habbo/catalog/viewer/widgets/events/**`
- * - and the per-page dispatcher that carries them (`CatalogPage._widgetEvents`, an
- * `EventDispatcherWrapper`).
+ * The events a catalogue page's widgets exchange, and the per-page dispatcher that carries them
+ * (`CatalogWidgetEvent`).
  *
- * Flash gives every page its own dispatcher and hands it to each widget as `events`; a widget
- * subscribes in `init()` and dispatches with `events.dispatchEvent(new XEvent(...))`, and
- * `HabboCatalog` reaches the open page with `currentPage.dispatchWidgetEvent(...)`. Here the
- * dispatcher is `CatalogPage.events`, a widget subscribes with `useCatalogWidgetEvent` and sends
- * with `page.events.dispatchEvent({ type: ..., ... })`, and a packet handler reaches the open page
- * through the catalogue store (`store.getState().activePage?.dispatchWidgetEvent(...)`).
+ * A widget subscribes with `useCatalogWidgetEvent` and sends with `page.events.dispatchEvent`; a
+ * packet handler reaches the open page through `store.getState().activePage?.dispatchWidgetEvent`.
  *
- * Every Flash event class is an interface here under the same name, its `type` the string Flash
- * passes to `super(...)` and its fields the class's getters. The three constant objects are
- * Flash's `CatalogWidgetEventEnum`, `CatalogWidgetSpinnerEvent` and
- * `CatalogWidgetBundleDisplayExtraInfoEvent` statics, value for value (`drift/enums.py`); the
- * obfuscated members (`§_-C1o§`, `§_-01a§`, `§_-020§`, the spinner's `§_-QF§`) are named after
- * their value. The dispatcher is transient: page state that outlives an event belongs in the
- * catalogue store.
+ * Each event interface has the Flash class's name and its `type` string. The constant objects match
+ * Flash's statics value for value (`drift/enums.py`), with obfuscated members named after their
+ * value. The dispatcher is transient: page state that outlives an event belongs in the catalogue
+ * store.
  */
 import { IObjectData, IPurchasableOffer } from '@nitrodevco/nitro-api';
 
@@ -46,7 +38,7 @@ export const CatalogWidgetEventEnum = {
     SHOW_WARNING_TEXT: 'CWE_SHOW_WARNING_TEXT',
 } as const;
 
-/** `CatalogWidgetSpinnerEvent`'s types: the spinner's value, and what the product view tells it. */
+/** The spinner's value, and what the product view tells it. */
 export const CatalogWidgetSpinnerEvent = {
     VALUE_CHANGED: 'CWSE_VALUE_CHANGED',
     RESET: 'CWSE_RESET',
@@ -56,19 +48,17 @@ export const CatalogWidgetSpinnerEvent = {
     SET_MIN: 'CWSE_SET_MIN',
 } as const;
 
-/** `CatalogWidgetBundleDisplayExtraInfoEvent`'s types, for the bundle purchase extra info widget. */
 export const CatalogWidgetBundleDisplayExtraInfoEvent = {
     RESET: 'CWPPEIE_RESET',
     HIDE: 'CWPPEIE_HIDE',
     ITEM_CLICKED: 'CWPPEIE_ITEM_CLICKED',
 } as const;
 
-/** `CatalogWidgetGuildSelectedEvent.NO_GUILD_SELECTED`. */
 export const CATALOG_NO_GUILD_SELECTED = -1;
 
 type Values<T> = T[keyof T];
 
-/** An event that carries nothing but its type - Flash's bare `CatalogWidgetEvent` and the payload-less classes. */
+/** An event that carries nothing but its type. */
 export interface CatalogWidgetEvent {
     readonly type:
         | typeof CatalogWidgetEventEnum.WIDGETS_INITIALIZED
@@ -80,19 +70,19 @@ export interface CatalogWidgetEvent {
         | typeof CatalogWidgetEventEnum.ROOM_CHANGED;
 }
 
-/** `SelectProductEvent`: an offer was picked - by the grid, a selector widget, or `HabboCatalog.onProductOffer`. */
+/** An offer was picked: by the grid, a selector widget or `HabboCatalog.onProductOffer`. */
 export interface SelectProductEvent {
     readonly type: typeof CatalogWidgetEventEnum.SELECT_PRODUCT;
     readonly offer: IPurchasableOffer;
 }
 
-/** `SetExtraPurchaseParameterEvent`: the `extraParam` the purchase sends (a wall item's, a trophy text, a badge code). */
+/** The `extraParam` the purchase sends (a wall item's, a trophy text, a badge code). */
 export interface SetExtraPurchaseParameterEvent {
     readonly type: typeof CatalogWidgetEventEnum.SET_EXTRA_PARAMETER;
     readonly parameter: string;
 }
 
-/** `CatalogWidgetColoursEvent`: the colours the colour grid offers, and the art it draws them with. */
+/** The colours the colour grid offers, and the art it draws them with. */
 export interface CatalogWidgetColoursEvent {
     readonly type: typeof CatalogWidgetEventEnum.COLOUR_ARRAY;
     readonly colours: readonly number[];
@@ -102,7 +92,7 @@ export interface CatalogWidgetColoursEvent {
     readonly index: number;
 }
 
-/** `CatalogWidgetMultiColoursEvent`: two-tone swatches (a pet palette's primary and secondary colour). */
+/** Two-tone swatches (a pet palette's primary and secondary colour). */
 export interface CatalogWidgetMultiColoursEvent {
     readonly type: typeof CatalogWidgetEventEnum.MULTI_COLOUR_ARRAY;
     readonly colours: readonly (readonly number[])[];
@@ -111,32 +101,30 @@ export interface CatalogWidgetMultiColoursEvent {
     readonly chosenColourAssetName: string;
 }
 
-/** `CatalogWidgetColourIndexEvent`: the colour grid's pick. */
 export interface CatalogWidgetColourIndexEvent {
     readonly type: typeof CatalogWidgetEventEnum.COLOUR_INDEX;
     readonly index: number;
 }
 
-/** `TextInputEvent`: the text input widget's text, as typed. */
 export interface TextInputEvent {
     readonly type: typeof CatalogWidgetEventEnum.TEXT_INPUT;
     readonly text: string;
 }
 
-/** `CatalogWidgetApproveNameResultEvent`: the server's answer to a pet name (`ApproveNameMessage`). */
+/** The server's answer to a pet name (`ApproveNameMessage`). */
 export interface CatalogWidgetApproveNameResultEvent {
     readonly type: typeof CatalogWidgetEventEnum.APPROVE_NAME_RESULT;
     readonly result: number;
     readonly nameValidationInfo: string;
 }
 
-/** `CatalogWidgetPurchaseOverrideEvent`: a widget that buys on its own (the pets) takes over the buy button. */
+/** A widget that buys on its own (the pets) takes over the buy button. */
 export interface CatalogWidgetPurchaseOverrideEvent {
     readonly type: typeof CatalogWidgetEventEnum.PURCHASE_OVERRIDE;
     readonly callback: () => void;
 }
 
-/** One row of `SellablePetPalettesMessage` - Flash's `SellablePetPaletteData`. */
+/** One row of `SellablePetPalettesMessage`. */
 export interface CatalogSellablePetPalette {
     readonly type: number;
     readonly breedId: number;
@@ -145,21 +133,21 @@ export interface CatalogSellablePetPalette {
     readonly rare: boolean;
 }
 
-/** `CatalogWidgetSellablePetPalettesEvent`: the palettes a pet product can be bought in. */
+/** The palettes a pet product can be bought in. */
 export interface CatalogWidgetSellablePetPalettesEvent {
     readonly type: typeof CatalogWidgetEventEnum.SELLABLE_PET_PALETTES;
     readonly productCode: string;
     readonly sellablePalettes: readonly CatalogSellablePetPalette[];
 }
 
-/** `CatalogWidgetInitPurchaseEvent`: buy the selected offer now (a finished drag-and-drop, the room preview). */
+/** Buy the selected offer now (a finished drag-and-drop, the room preview). */
 export interface CatalogWidgetInitPurchaseEvent {
     readonly type: typeof CatalogWidgetEventEnum.INIT_PURCHASE;
     readonly enableBuyAsGift: boolean;
     readonly userName: string | undefined;
 }
 
-/** `CatalogWidgetUpdateRoomPreviewEvent`: the room preview's planes and tile size (the spaces page). */
+/** The room preview's planes and tile size (the spaces page). */
 export interface CatalogWidgetUpdateRoomPreviewEvent {
     readonly type: typeof CatalogWidgetEventEnum.UPDATE_ROOM_PREVIEW;
     readonly floorType: string;
@@ -168,7 +156,7 @@ export interface CatalogWidgetUpdateRoomPreviewEvent {
     readonly tileSize: number;
 }
 
-/** `CatalogWidgetGuildSelectedEvent`: the guild the guild furni are bought for; `CATALOG_NO_GUILD_SELECTED` for none. */
+/** The guild the guild furni are bought for; `CATALOG_NO_GUILD_SELECTED` for none. */
 export interface CatalogWidgetGuildSelectedEvent {
     readonly type: typeof CatalogWidgetEventEnum.GUILD_SELECTED;
     readonly guildId: number;
@@ -177,39 +165,39 @@ export interface CatalogWidgetGuildSelectedEvent {
     readonly badgeCode: string;
 }
 
-/** `ProductOfferUpdatedEvent`: an offer's limited items left changed (`CatalogPage.updateLimitedItemsLeft`). */
+/** An offer's limited items left changed. */
 export interface ProductOfferUpdatedEvent {
     readonly type: typeof CatalogWidgetEventEnum.PRODUCT_OFFER_UPDATED;
     readonly offer: IPurchasableOffer;
 }
 
-/** `SetRoomPreviewerStuffDataEvent`: the stuff data the preview and the purchase use (a guild's colours, a badge). */
+/** The stuff data the preview and the purchase use (a guild's colours, a badge). */
 export interface SetRoomPreviewerStuffDataEvent {
     readonly type: typeof CatalogWidgetEventEnum.SET_PREVIEWER_STUFFDATA;
     readonly stuffData: IObjectData;
 }
 
-/** `CatalogWidgetToggleEvent`: show or hide another widget by its id (the purchase widget answers to `purchaseWidget`). */
+/** Show or hide another widget by its id (the purchase widget answers to `purchaseWidget`). */
 export interface CatalogWidgetToggleEvent {
     readonly type: typeof CatalogWidgetEventEnum.TOGGLE;
     readonly widgetId: string;
     readonly enabled: boolean;
 }
 
-/** `CatalogWidgetShowWarningTextEvent`: the warning widget's text. */
+/** The warning widget's text. */
 export interface CatalogWidgetShowWarningTextEvent {
     readonly type: typeof CatalogWidgetEventEnum.SHOW_WARNING_TEXT;
     readonly text: string;
 }
 
-/** `CatalogWidgetSpinnerEvent`: `value` defaults to 1 as in Flash; `skipSteps` only rides on `RESET`. */
+/** `value` defaults to 1 as in Flash; `skipSteps` only rides on `RESET`. */
 export interface CatalogWidgetSpinnerEvent {
     readonly type: Values<typeof CatalogWidgetSpinnerEvent>;
     readonly value: number;
     readonly skipSteps?: readonly number[];
 }
 
-/** Flash's `ExtraInfoItemData`: one row of the bundle purchase extra info list. */
+/** One row of the bundle purchase extra info list. */
 export interface CatalogExtraInfoItemData {
     readonly type: number;
     readonly text: string;
@@ -224,14 +212,13 @@ export interface CatalogExtraInfoItemData {
     readonly discountPriceActivityPoints: number;
 }
 
-/** `CatalogWidgetBundleDisplayExtraInfoEvent`: `id` defaults to -1 as in Flash. */
+/** `id` defaults to -1 as in Flash. */
 export interface CatalogWidgetBundleDisplayExtraInfoEvent {
     readonly type: Values<typeof CatalogWidgetBundleDisplayExtraInfoEvent>;
     readonly data?: CatalogExtraInfoItemData;
     readonly id: number;
 }
 
-/** Every event a page's dispatcher carries. */
 export type AnyCatalogWidgetEvent =
     | CatalogWidgetEvent
     | SelectProductEvent
@@ -266,12 +253,10 @@ export type CatalogWidgetEventListener<T extends CatalogWidgetEventType> = (even
 type AnyListener = (event: AnyCatalogWidgetEvent) => void;
 
 /**
- * One page's widget event bus - the `EventDispatcherWrapper` `CatalogPage` creates and gives every
- * widget. Listeners run synchronously, in the order they were added, which is the widgets' order
- * in the layout: Flash initialises the widgets in `createWidgetsRecursion` order, so a widget's
- * `init()` only ever reaches widgets before it, and the port keeps that by subscribing each widget
- * in a mount effect (React runs sibling effects in tree order). Adding a listener twice keeps one,
- * as Flash's dispatcher does.
+ * One page's widget event bus. Listeners run synchronously, in the order added, which is the
+ * widgets' order in the layout: a widget's `init()` only ever reaches widgets before it, and
+ * subscribing each widget in a mount effect keeps that (React runs sibling effects in tree order).
+ * Adding a listener twice keeps one, as in Flash.
  */
 export class CatalogWidgetEventDispatcher {
     private _listeners: Map<string, AnyListener[]> = new Map();
@@ -299,7 +284,10 @@ export class CatalogWidgetEventDispatcher {
         if (index >= 0) listeners.splice(index, 1);
     }
 
-    /** Flash's `dispatchEvent`: true unless the dispatcher is gone. A listener added or removed during a dispatch takes effect from the next one. */
+    /**
+     * True unless the dispatcher is gone. A listener added or removed during a dispatch takes effect
+     * from the next one.
+     */
     public dispatchEvent(event: AnyCatalogWidgetEvent): boolean {
         if (this._disposed) return false;
 

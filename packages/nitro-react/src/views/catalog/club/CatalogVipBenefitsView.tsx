@@ -1,7 +1,6 @@
 /**
- * The Habbo Club benefits - Flash's `VipBenefitsWindow` (`HabboCatalogUtils.showVipBenefits` while
- * `catalog.vip.benefits.enabled`), the centred `vip_benefits` window. Only the header's close button
- * does anything.
+ * The Habbo Club benefits window (`VipBenefitsWindow`, `vip_benefits`), shown while
+ * `catalog.vip.benefits.enabled`. Only the header's close button does anything.
  */
 import { useCatalogClubActions } from '#base/context/catalog';
 import { TemplateWindow } from '#base/theme';

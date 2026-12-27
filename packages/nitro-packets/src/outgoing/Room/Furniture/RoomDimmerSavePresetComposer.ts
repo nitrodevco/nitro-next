@@ -1,15 +1,15 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type RoomDimmerSavePresetComposerType = {
     presetNumber: number;
     effectTypeId: number;
-    /** `#RRGGBB`, upper case, as `RoomSession.sendRoomDimmerSavePresetMessage` formats it. */
+    /** `#RRGGBB`, upper case. */
     colorHex: string;
     brightness: number;
     /** Whether to light the room with this preset straight away, or only store it. */
     apply: boolean;
-    /** Build 116's "keep furniture lights unchanged"; every earlier client sends false here. */
+    /** Keep furniture lights unchanged. */
     keepLights?: boolean;
     objectId: number;
 };

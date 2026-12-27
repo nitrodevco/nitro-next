@@ -1,12 +1,10 @@
 /**
- * The notification store's actions. Zustand actions are created once and never change, so they are
- * read off the store a single time here rather than subscribed to: a component using these
- * re-renders for nothing.
+ * The notification store's actions. Zustand actions never change, so they are read off the store
+ * once, and a component using these re-renders for nothing.
  *
- * `addNotification` and `removeNotificationById` are Flash's `IHabboNotifications.addItem` and
- * `removeNotificationById`, for any feature that raises a bubble; the popup pair opens and closes
- * a `NotificationPopup` (open one through `showNotification` in `commands/notifications/notificationCommands`);
- * the rest is the notifications view reporting back.
+ * `addNotification` and `removeNotificationById` are for any feature that raises a bubble; the popup
+ * pair opens and closes a `NotificationPopup` (open one through `showNotification` in
+ * `commands/notifications/notificationCommands`); the rest is the notifications view reporting back.
  */
 import { notificationStore } from '../store';
 

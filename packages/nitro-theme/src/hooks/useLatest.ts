@@ -1,14 +1,12 @@
 import { RefObject, useLayoutEffect, useRef } from 'react';
 
 /**
- * A ref that holds the value of the last committed render, for a listener registered once (a room
- * event, a ticker, a Pixi or window event) to call the latest handler or read the latest props
- * through. A caller may write a value ahead of the render that will commit it (a keystroke the next
- * key must already see); the commit then writes the same value again.
+ * A ref to the value of the last committed render, so a listener registered once (room event,
+ * ticker, Pixi or window event) reads the latest handler or props. A caller may write a value ahead
+ * of its commit (a keystroke the next key must see).
  *
- * Written in a layout effect, not a passive one: those run after the browser may already have
- * drawn a frame, so a ticker or room frame landing between a commit and its passive effects called
- * the previous render's handler - a bubble placed over the object it was showing before.
+ * Written in a layout effect: a passive effect can run after a frame is drawn, and a ticker or room
+ * frame in that gap would call the previous render's handler.
  */
 export const useLatest = <T>(value: T): RefObject<T> => {
     const ref = useRef(value);

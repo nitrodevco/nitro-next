@@ -1,7 +1,3 @@
-/**
- * `addons/MovePhysics.buildInputs` - one section (`select_options`) with the four physics
- * checkboxes.
- */
 import { MOVE_PHYSICS_OPTIONS, MovePhysicsAddonForm, setWiredFlag, WiredElementView } from '#base/wired';
 
 import { FlagsSection } from '../shared/FlagsSection';

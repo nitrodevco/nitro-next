@@ -1,7 +1,7 @@
 /**
- * Not Flash's: a client module's widget in a reception widget slot (`hotelView.addWidget`), drawn
- * where the hotel's configured widget for that slot would be, at the width of the slot's pane. The
- * last widget added for a slot is the one drawn; one that throws is caught on its own.
+ * Not Flash's: a client module's widget in a reception widget slot (`hotelView.addWidget`), in place
+ * of the hotel's configured one. The last widget added for a slot is drawn; one that throws is
+ * caught on its own.
  */
 import { ClientModuleHotelViewWidget } from '#base/context/client-modules';
 import { ViewErrorBoundary } from '#base/views/system/ViewErrorBoundary';

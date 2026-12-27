@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `GetSecondsUntilMessageComposer`: how long until a hotel-time string (`2026-09-17 15:00`). */
+/** How long until a hotel-time string (`2026-09-17 15:00`). */
 export type GetSecondsUntilComposerType = {
     timeStr: string;
 };

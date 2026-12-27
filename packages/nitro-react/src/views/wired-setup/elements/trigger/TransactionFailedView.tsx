@@ -1,8 +1,3 @@
-/**
- * `triggerconfs/§_-aw§.buildInputs` - the usage info (expanded) and, centred under it, the
- * "view in menu" link to the variable holding the failure reason (`viewInMenuCallback`:
- * `createLinkEvent("wiredmenu/open/variable_overview/@event.transaction_failed.reason")`).
- */
 import { openClientLink } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { TRANSACTION_FAILED_REASON_LINK, WiredElementView } from '#base/wired';

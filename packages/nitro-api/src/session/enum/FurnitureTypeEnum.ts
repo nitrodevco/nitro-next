@@ -1,7 +1,6 @@
 /**
- * The product types a catalog offer or furni definition carries - the Flash `PRODUCT_TYPE_*`
- * constants (`com/sulake/habbo/catalog/enum`, obfuscated class name). The values are the wire
- * strings, so the token types keep Flash's upper case.
+ * The product types a catalog offer or furni definition carries (`PRODUCT_TYPE_*`). The values are
+ * the wire strings, so the token types keep Flash's upper case.
  */
 export enum FurnitureTypeEnum {
     Floor = 's',

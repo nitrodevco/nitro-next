@@ -1,7 +1,6 @@
 /**
- * The variable share add-on's "Synchronize" button - `VariableAddonShareAddon.synchronize`: the
- * server is asked to pass the add-ons the box shares on to the rooms importing them, for the box
- * being edited (`getCurrentWiredId`).
+ * The variable share add-on's "Synchronize" button: the server is asked to pass the add-ons the box
+ * shares on to the rooms importing them, for the box being edited.
  */
 import { SynchronizeSharedAddonsComposer } from '@nitrodevco/nitro-packets';
 

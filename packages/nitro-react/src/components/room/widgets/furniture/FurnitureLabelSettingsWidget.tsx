@@ -9,12 +9,11 @@ import { FURNITURE_LABEL_COLORS, FURNITURE_LABEL_SETTINGS_WIDGET } from '#base/u
 import { FurnitureLabelSettingsView } from '#base/views/room-widgets/furniture/FurnitureLabelSettingsView';
 
 /**
- * The WIRED label settings window (`FurnitureLabelWidget.onSettingsOpen` + `FurnitureLabelSettingsView`),
- * opened by the infostand's `label_settings` button: only with the room's wired modify permission
- * and on a furni with a label (type 0). `open` reads the label's colour (the first one when it is
- * none of the menu's), visibility and always open; Save sends `SetFurnitureLabelSettings` with
- * always open only for a label everyone sees, and closes. Losing the permission closes it
- * (`permissionsChanged`).
+ * The WIRED label settings window (`FurnitureLabelSettingsView`), opened by the infostand's
+ * `label_settings` button: only with the room's wired modify permission and on a furni with a label
+ * (type 0). It reads the label's colour (the first one when it is none of the menu's), visibility
+ * and always open; Save sends `SetFurnitureLabelSettings`, with always open only for a label
+ * everyone sees, and closes. Losing the permission closes it.
  */
 export const FurnitureLabelSettingsWidget = () => {
     const request = useRoomWidget(FURNITURE_LABEL_SETTINGS_WIDGET);

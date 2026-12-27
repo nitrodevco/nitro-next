@@ -1,18 +1,14 @@
 /**
- * `wired_setup.uibuilder.presets.sections.SliderSection` - a section whose content is a
- * `WiredSlider`, titled by `titleKey`.
+ * A section whose content is a `WiredSlider`, titled by `titleKey` (`SliderSection`).
  *
- * - With `showInput` (the default, Flash's `param10`) and no `headerOptionLeft` of the caller's,
- *   a `WiredNumberInput` 40px wide sits after the title (`NumberInputParam(0, min, max, 40,
- *   converter.precision, converter.endsWithFive)`), the title lowered by the style's
- *   `namedInputOffset`; typing moves the slider and the slider rewrites the number.
+ * - With `showInput` and no `headerOptionLeft` of the caller's, a `WiredNumberInput` sits after the
+ *   title, the title lowered by the style's `namedInputOffset`; typing moves the slider and the
+ *   slider rewrites the number.
  * - Without it the title carries the value: `titleKey` localized with `%<unitKey>%` replaced by
- *   `converter.toText(value)` (`getLocalizationWithParams(titleKey, "", unitKey, ...)`), so
- *   `unitKey` is the placeholder's name, not a localization key.
+ *   `converter.toText(value)`.
  *
- * Controlled: `value` is the slider's int, `onChange` gets it from the slider and the input
- * alike. Converters are in `#base/wired` (`SLIDER_CONVERTER_ECHO` is `CONVERTER_ECHO`,
- * `SLIDER_CONVERTER_PULSES` is `CONVERTER_PULSES`).
+ * Controlled: `value` is the slider's int, `onChange` gets it from the slider and the input alike.
+ * Converters are in `#base/wired`.
  */
 import { useTranslation } from '#base/context/system';
 import { WiredSliderConverter } from '#base/wired';
@@ -22,13 +18,15 @@ import { WiredSection, WiredSectionProps } from './WiredSection';
 import { WiredSlider } from './WiredSlider';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** The number input's width `SliderSection` asks for. */
 const INPUT_WIDTH = 40;
 
 export interface WiredSliderSectionProps {
-    /** `_localizationKey` - a localization key (not `${...}` wrapped). */
+    /** A localization key, not `${...}` wrapped. */
     titleKey: string;
-    /** The `%name%` placeholder of `titleKey` that takes the value when there is no input. */
+    /**
+     * The name of the `%name%` placeholder in `titleKey` that takes the value when there is no
+     * input; not a localization key.
+     */
     unitKey: string;
     converter: WiredSliderConverter;
     min: number;
@@ -36,9 +34,12 @@ export interface WiredSliderSectionProps {
     step: number;
     value: number;
     onChange: (value: number) => void;
-    /** `param10`. Default `true`. */
+    /** Default `true`. */
     showInput?: boolean;
-    /** The section's `SectionParam` (collapsible, a source type selector, header options, `headerOptionLeft`, ...). */
+    /**
+     * The section's other props (collapsible, a source type selector, header options,
+     * `headerOptionLeft`, ...).
+     */
     sectionProps?: Partial<WiredSectionProps>;
 }
 

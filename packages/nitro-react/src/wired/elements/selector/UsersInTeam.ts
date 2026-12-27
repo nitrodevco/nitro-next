@@ -1,7 +1,7 @@
 /**
- * `selectors/UsersInTeam` (USERS_IN_TEAM) - selects the users in a game team, or in any team.
+ * Selects the users in a game team, or in any team (`USERS_IN_TEAM`).
  *
- * Int params: `[ team ]` - 0 (any) to 4, the radio `ScoreAchieved` builds as well.
+ * Int params: `[ team ]`, 0 (any) to 4.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

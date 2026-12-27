@@ -1,10 +1,10 @@
 /**
- * AIR's integer colour arithmetic: ties-to-even rounding, alpha quantisation and the
- * premultiplied blend every glyph pixel goes through.
+ * AIR's integer colour arithmetic: ties-to-even rounding, alpha quantisation and the premultiplied
+ * blend every glyph pixel goes through.
  *
- * Ported from Sulake's own JavaScript build of the Habbo client, where this code reproduces
- * Adobe AIR 51's text rasterizer bit for bit. Every float goes through `Math.fround` exactly
- * where AIR used a 32-bit float - reordering or "simplifying" the arithmetic changes pixels.
+ * Ported from Habbo's JavaScript client, where this code reproduces Adobe AIR 51's text rasterizer
+ * bit for bit. Every float goes through `Math.fround` where AIR used a 32-bit float: reordering or
+ * "simplifying" the arithmetic changes pixels.
  */
 
 import { RgbaBytes } from './types';

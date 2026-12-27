@@ -6,9 +6,9 @@ import { ObjectDataUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
 /**
- * The wired trading chests (`furniture_coinschest`, and the base of `furniture_furnichest`) -
- * the Flash chest logic both of them extend. It lifts the `is_wired_enabled` flag out of the
- * chest's map data so the visualization can show or hide the wired emblem.
+ * The wired trading chests (`furniture_coinschest`, and the base of `furniture_furnichest`). Puts
+ * the map data's `is_wired_enabled` flag on the model, so the visualization can show or hide the
+ * wired emblem.
  */
 export class FurnitureChestLogic extends FurnitureLogic {
     private static IS_WIRED_ENABLED_KEY: string = 'is_wired_enabled';

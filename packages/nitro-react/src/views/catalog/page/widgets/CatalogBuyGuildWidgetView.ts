@@ -5,11 +5,11 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The group front page's buy button - Flash's `BuyGuildWidget`, which attaches no view and binds its
- * container's own `start_guild_purchase` button (`layout_guild_frontpage`). A click asks for the
- * group creation info and closes the catalogue (`startGuildPurchase`); the group creator
- * `GuildCreationInfoMessage` opens belongs to the groups manager, which this client does not have,
- * so the answer is not acted on yet.
+ * The group front page's buy button (`start_guild_purchase` in `layout_guild_frontpage`): it asks
+ * for the group creation info and closes the catalogue.
+ *
+ * Not ported: the group creator that `GuildCreationInfoMessage` opens, which belongs to the groups
+ * manager, so the answer is not acted on.
  */
 export const CatalogBuyGuildWidgetView = (_props: CatalogWidgetProps) => {
     const { send } = useWebSocketContext();

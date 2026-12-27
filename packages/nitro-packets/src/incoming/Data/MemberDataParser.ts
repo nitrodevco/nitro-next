@@ -1,18 +1,14 @@
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `MemberData._type`: what the user is to the group. Since build 140 `member` is the owner,
- * an admin or a plain member; before, it was every type but a pending request.
- */
+/** What the user is to the group. */
 export const GUILD_MEMBER_TYPE_OWNER = 0;
 export const GUILD_MEMBER_TYPE_ADMIN = 1;
 export const GUILD_MEMBER_TYPE_MEMBER = 2;
 export const GUILD_MEMBER_TYPE_REQUESTED = 3;
 export const GUILD_MEMBER_TYPE_BLOCKED = 4;
-/** Build 140: the group invited the user, who has not answered. */
+/** The group invited the user, who has not answered. */
 export const GUILD_MEMBER_TYPE_INVITED = 5;
 
-/** Flash `MemberData`. */
 export interface IMemberData {
     /** One of the `GUILD_MEMBER_TYPE_*` values. */
     type: number;
@@ -20,7 +16,7 @@ export interface IMemberData {
     userName: string;
     figure: string;
     memberSince: string;
-    /** Build 140: what `CancelGroupInvitationComposer` takes an invitation back by; 0 unless invited. */
+    /** What `CancelGroupInvitationComposer` takes an invitation back by; 0 unless invited. */
     invitationId: number;
 }
 
@@ -45,17 +41,13 @@ export const MemberDataParser = (wrapper: IMessageDataWrapper): IMemberData => {
     return data;
 };
 
-/** `MemberData.owner`. */
 export const isGuildMemberOwner = (member: IMemberData): boolean => Number(member.type) === GUILD_MEMBER_TYPE_OWNER;
 
-/** `MemberData.admin`. */
 export const isGuildMemberAdmin = (member: IMemberData): boolean => Number(member.type) === GUILD_MEMBER_TYPE_ADMIN;
 
-/** `MemberData.member` - the owner, an admin or a plain member. */
+/** The owner, an admin or a plain member. */
 export const isGuildMemberMember = (member: IMemberData): boolean => isGuildMemberOwner(member) || isGuildMemberAdmin(member) || (Number(member.type) === GUILD_MEMBER_TYPE_MEMBER);
 
-/** `MemberData.invited`. */
 export const isGuildMemberInvited = (member: IMemberData): boolean => Number(member.type) === GUILD_MEMBER_TYPE_INVITED;
 
-/** `MemberData.blocked`. */
 export const isGuildMemberBlocked = (member: IMemberData): boolean => Number(member.type) === GUILD_MEMBER_TYPE_BLOCKED;

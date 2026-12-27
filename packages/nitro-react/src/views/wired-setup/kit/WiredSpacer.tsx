@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.SpacerPreset` - `height` pixels of nothing across the width.
- * `backgroundColor` is what `WiredUIPreset.blendSpacer` paints into it: the main layout fills
- * the gap above a block with that block's background (`backgroundEnabled` / `backgroundColor`).
+ * `height` pixels of nothing across the width (`SpacerPreset`). With `backgroundColor`, the gap
+ * above a block is filled with that block's background.
  */
 import { Region } from '#base/theme';
 
@@ -9,7 +8,7 @@ import { useWiredFillLayout } from './useWiredFillLayout';
 
 export interface WiredSpacerProps {
     height: number;
-    /** `SpacerPreset.backgroundColor` with `backgroundEnabled` - a CSS colour; absent for a transparent spacer. */
+    /** A CSS colour; absent for a transparent spacer. */
     backgroundColor?: string;
 }
 

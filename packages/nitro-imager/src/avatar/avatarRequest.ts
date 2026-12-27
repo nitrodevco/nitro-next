@@ -92,8 +92,8 @@ export const AVATAR_REQUEST_TOKENS = {
 export class AvatarRequestError extends Error {}
 
 /**
- * An avatar image request from its query - Habbo's `avatarimage` parameters, so a page built for
- * Habbo's imager works unchanged:
+ * An avatar image request from its query. It takes Habbo's `avatarimage` parameters, so a page built
+ * for Habbo's imager works unchanged:
  *
  * - `figure` (required), `gender` `M` / `F`
  * - `size` `s` / `n` / `l`, `direction` and `head_direction` 0-7, `headonly=1`
@@ -103,10 +103,9 @@ export class AvatarRequestError extends Error {}
  * - `gesture`: `std`, `sml`, `sad`, `agr`, `srp`, `spk` or `eyb`
  * - `img_format` `png` / `gif`
  *
- * and what the room draws besides: `dance=1-4`, `effect=<id>`, `frame=<n>` (or `frame_num`) and
- * `animate=1` (every frame as an animated gif), and `crop=1` (cut to the figure, the white space
- * around it gone but for a pixel's gap). A value that is not one of these is an error, not
- * a guess.
+ * It also takes what the room draws besides: `dance=1-4`, `effect=<id>`, `frame=<n>` (or
+ * `frame_num`), `animate=1` (every frame as an animated gif) and `crop=1` (cut to the figure but for
+ * a pixel's gap). A value that is not one of these is an error, not a guess.
  */
 export const parseAvatarRequest = (query: Record<string, string | undefined>): AvatarRenderRequest => {
     const figure = (query.figure ?? '').trim();

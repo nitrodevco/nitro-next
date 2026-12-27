@@ -1,17 +1,11 @@
 /**
- * The compose window - Flash `ComposeMessageView` over `habbo-friend-bar-com/groupforum_compose_message_xml`:
- * a new thread (a subject and a message) or a reply to a thread (its subject, disabled), opened beside
- * the forum's window and outliving it.
+ * The compose window (`ComposeMessageView`) for a new thread or a reply, opened beside the forum's
+ * window and outliving it.
  *
- * - `initControls`: the forum's top area (its badge, name and description; a click opens the group), the
- *   subject (up to 120 characters; "Replying to" with the thread's header in a reply), the message (up to
- *   4000); a reply to a message starts the message with its quote (`addQuote`), after what the field
- *   already holds - the window takes a second reply as `focus`, unless it is posting.
- * - `validateInputs`, on each key and every second: a subject or a message of 10 characters or fewer is too
- *   short, and a post is held back until 30 seconds after the last one (`post_cooldown`). Without an error
- *   `post_btn` is enabled; the status shows the reply hint until the first check after the window opened.
- * - Post: the fields and the button are disabled and the status says "Posting..." until the answer
- *   (`onPostThreadMessage` / `onPostMessageMessage`) closes the window.
+ * A subject or message of 10 characters or fewer is too short, and a post is held back until 30
+ * seconds after the last one. A reply to a message adds its quote after what the message field
+ * already holds. While posting, the fields and the button are disabled until the answer closes the
+ * window.
  */
 import type { IExtendedForumData, IPostMessage, IThreadData } from '@nitrodevco/nitro-packets';
 import { useEffect, useRef, useState } from 'react';
@@ -25,12 +19,12 @@ import { GetFriendlyTime } from '#base/utils';
 
 const TEMPLATE = 'habbo-friend-bar-com/groupforum_compose_message_xml';
 
-/** `ComposeMessageView.SUBJECT_MIN_LENGTH` / `MESSAGE_MIN_LENGTH`; the checks are `<=` them. */
+/** A subject or message this long or shorter is too short. */
 const MIN_LENGTH = 10;
 const WINDOW_WIDTH = 455;
 const CHECK_INTERVAL_MS = 1000;
 
-/** `MessageListView._-82O`: a quoted line. */
+/** A quoted line. */
 const QUOTE_LINE = /^>(?: ?|$)/;
 
 interface Fields {
@@ -50,7 +44,10 @@ export const GroupForumComposeView = ({ compose }: { compose: GroupForumCompose 
     const posting = compose.posting;
     const ago = (seconds: number) => GetFriendlyTime(t, seconds, '.ago', 1);
 
-    /** `addQuote`: the field's text (and two blank lines when it has some), the quote's header, its lines quoted - a quote inside it skipped once. */
+    /**
+     * The field's text (and two blank lines when it has some), then the quote's header and its lines
+     * quoted. A quote inside it is skipped once.
+     */
     const buildQuote = (existing: string, quote: IPostMessage): string => {
         let text = existing;
 
@@ -93,7 +90,7 @@ export const GroupForumComposeView = ({ compose }: { compose: GroupForumCompose 
     const [ hint, setHint ] = useState(true);
     const applied = useRef({ key: compose.key, thread });
 
-    // `focus`: the window taken to another post, its fields as they are besides what the post sets.
+    // A window taken to another post keeps its fields, apart from what the post sets.
     useEffect(() => {
         if (applied.current.key === compose.key) return;
 
@@ -103,7 +100,6 @@ export const GroupForumComposeView = ({ compose }: { compose: GroupForumCompose 
         setFields(current => start(compose, previous, current));
     }, [ compose.key ]);
 
-    // `onTimerEvent`: `validateInputs` every second.
     useEffect(() => {
         const timer = setInterval(() => {
             setTick(tick => tick + 1);
@@ -113,7 +109,7 @@ export const GroupForumComposeView = ({ compose }: { compose: GroupForumCompose 
         return () => clearInterval(timer);
     }, []);
 
-    /** `validateInputs`: the first error's text, or nothing. */
+    /** The first error's text, or nothing. */
     const validate = (): string => {
         if (!thread && (fields.subject.length <= MIN_LENGTH)) return t('groupforum.compose.subject_too_short');
 
@@ -132,13 +128,12 @@ export const GroupForumComposeView = ({ compose }: { compose: GroupForumCompose 
     const error = validate();
     const status = posting ? t('groupforum.compose.posting') : (error || (hint ? t('groupforum.compose.reply_hint') : ''));
 
-    /** `onHeaderKeyUpEvent` / `onMessageKeyUpEvent`: a key in a field is a check, which clears the hint. */
+    /** A key in a field runs the check, which clears the hint. */
     const edit = (change: Partial<Fields>) => {
         setFields(current => ({ ...current, ...change }));
         setHint(false);
     };
 
-    /** `onPostButtonClick`. */
     const onPost = () => {
         if (posting || validate()) return;
 

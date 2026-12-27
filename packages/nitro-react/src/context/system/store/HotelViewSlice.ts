@@ -1,18 +1,6 @@
 /**
- * Reception state: the background art `WidgetContainerLayout.setBackgroundGraphics` chose, and
- * what the reception's widgets were told by the server - the timing code each scheduled slot
- * shows (`WidgetContainerWidget.onTimingCode`), the countdowns `CustomTimerElementHandler` asked
- * for, the bonus rare (`BonusRarePromoWidget`), the promo articles and the one shown, the community goal and whether
- * the user's vote on it was taken (`CommunityVoteReceivedEvent`), the catalogue page that expires
- * first (`ExpiringCatalogPageWidget`) and the next limited rare (`NextLimitedRareCountdownWidget`) -
- * and what the generic widget's elements were told: whether each badge request was fulfilled
- * (`RequestBadgeButtonElementHandler`) and whether the user has a competition room (the
- * `submitcompetitionroom` element). `hotelViewReactivations` counts the catalogue's visits to an
- * invisible page (`CATALOG_INVISIBLE_PAGE_VISITED`), on which the reception activates again.
- * Also the daily quest offered (`DailyQuestWidget` and its element), the concurrent users goal
- * (`ConcurrentUsersInfoElementHandler` and the meter) and the competition's hall of fame
- * (`CommunityGoalHallOfFameWidget`).
- * Retained while a room is open, like the Flash window.
+ * Reception state: the background art, and what the server told the reception's widgets and
+ * generic-widget elements. Retained while a room is open, like the Flash window.
  */
 import {
     BonusRareInfoMessageType,
@@ -34,7 +22,7 @@ export interface HotelViewBackground {
 
 export type HotelViewBackgrounds = Record<string, HotelViewBackground>;
 
-/** `SecondsUntilMessage`, with when it arrived (`performance.now()`) so a countdown can run on from it. */
+/** A seconds-until answer and when it arrived (`performance.now()`), so a countdown can run on from it. */
 export interface HotelViewSecondsUntil {
     seconds: number;
     receivedAt: number;
@@ -46,11 +34,11 @@ export type HotelViewTimed<T> = T & { receivedAt: number };
 export interface HotelViewSlice {
     hotelViewBackgrounds: HotelViewBackgrounds;
     /**
-     * The code the background schedule (`landing.view.bgtiming`) last answered, `undefined` until it
-     * has - `MovingBackgroundObjects.timingCode`, which picks the moving objects' variables.
+     * The code the background schedule (`landing.view.bgtiming`) last answered, `undefined` until
+     * then. It picks the moving objects' variables.
      */
     hotelViewBackgroundCode: string | undefined;
-    /** The last timing code per scheduling string - a container slot shows the widget its code names. */
+    /** The last timing code per scheduling string. A container slot shows the widget its code names. */
     hotelViewTimingCodes: Record<string, string>;
     hotelViewSecondsUntil: Record<string, HotelViewSecondsUntil>;
     hotelViewBonusRare: BonusRareInfoMessageType | undefined;
@@ -58,23 +46,24 @@ export interface HotelViewSlice {
     /** When the community goal's progress last arrived (`performance.now()`), so its countdown runs on from it. */
     hotelViewCommunityGoalReceivedAt: number;
     hotelViewPromoArticles: PromoArticleData[];
-    /** `PromoArticleWidget`'s current article, which it keeps between visits to the reception. */
+    /** The current promo article, kept between visits to the reception. */
     hotelViewPromoArticleIndex: number;
-    /** `CommunityVoteReceivedEvent` with `acknowledged`: the vote buttons stay hidden. */
+    /** The server acknowledged the vote, so the vote buttons stay hidden. */
     hotelViewCommunityVoted: boolean;
     hotelViewExpiringPage: HotelViewTimed<CatalogPageWithEarliestExpiryMessageType> | undefined;
     hotelViewNextLimited: HotelViewTimed<LimitedOfferAppearingNextMessageType> | undefined;
-    /** `IsBadgeRequestFulfilledEvent` per request code: a fulfilled request's button is hidden. */
+    /** By request code. A fulfilled request's button is hidden. */
     hotelViewBadgeRequestsFulfilled: Record<string, boolean>;
-    /** The last `IsUserPartOfCompetitionMessageEvent` - every `submitcompetitionroom` element takes it, whatever goal it asked about. */
+    /**
+     * The last competition entry answer. Every `submitcompetitionroom` element takes it, whatever
+     * goal it asked about.
+     */
     hotelViewCompetitionEntry: IsUserPartOfCompetitionMessageType | undefined;
-    /** `CATALOG_INVISIBLE_PAGE_VISITED`s so far - each one reactivates a visible reception (`HabboLandingView.onExpiredLinkClick`). */
+    /** Counts `CATALOG_INVISIBLE_PAGE_VISITED`. Each one reactivates a visible reception. */
     hotelViewReactivations: number;
-    /** The last `QuestDailyMessageEvent`: the daily quest widget's and element's `refreshContent`. */
     hotelViewDailyQuest: QuestDailyMessageType | undefined;
-    /** The last `ConcurrentUsersGoalProgressMessageEvent`, which the `concurrentusers*` elements draw. */
+    /** What the `concurrentusers*` elements draw. */
     hotelViewConcurrentUsers: ConcurrentUsersGoalProgressMessageType | undefined;
-    /** The last `CommunityGoalHallOfFameMessageEvent`'s leaders. */
     hotelViewHallOfFame: ICommunityGoalHallOfFameData | undefined;
     setHotelViewBackgrounds: (backgrounds: HotelViewBackgrounds) => void;
     setHotelViewTimingCode: (schedulingStr: string, code: string) => void;
@@ -95,15 +84,15 @@ export interface HotelViewSlice {
     reactivateHotelView: () => void;
 }
 
-/** `PromoArticleData.linkType`: a web page, an in-client link, or no link (the button is hidden). */
+/** A promo article's `linkType`. With no link the button is hidden. */
 export const PROMO_ARTICLE_LINK_WEB = 0;
 export const PROMO_ARTICLE_LINK_CLIENT = 1;
 export const PROMO_ARTICLE_LINK_NONE = 2;
 
-/** `setArticleContent`: the button shows unless the article has no link, or a web link with no page. */
+/** The button shows unless the article has no link, or a web link with no page. */
 export const promoArticleHasLink = (article: PromoArticleData) => !((article.linkType === PROMO_ARTICLE_LINK_NONE) || ((article.linkType === PROMO_ARTICLE_LINK_WEB) && (article.linkContent === '')));
 
-/** `CoreConfigurationManager` property interpolation for external reception images. */
+/** A config value as a string, with its `${key}` placeholders filled. */
 export const hotelViewProperty = (config: Record<string, unknown>, key: string, fallback = ''): string => {
     const property = (name: string): string | undefined => {
         const value = config[name];
@@ -123,7 +112,7 @@ export const hotelViewProperty = (config: Record<string, unknown>, key: string, 
     return value;
 };
 
-/** Initial asset_uri values in `landing_view_default_dynamic_layout_xml`. */
+/** The initial art of the `landing_view_default_dynamic_layout_xml` layout. */
 export const initialHotelViewBackgrounds = (config: Record<string, unknown>): HotelViewBackgrounds => ({
     background_gradient_top: { uri: '', visible: true },
     background_gradient: { uri: '', visible: true },
@@ -133,7 +122,7 @@ export const initialHotelViewBackgrounds = (config: Record<string, unknown>): Ho
     background_left: { uri: '', visible: true },
 });
 
-/** `WidgetContainerLayout.setBackgroundGraphics`: absent/empty URIs keep the last asset. */
+/** An absent or empty URI keeps the last asset. */
 export const applyHotelViewTiming = (previous: HotelViewBackgrounds, config: Record<string, unknown>, code: string): HotelViewBackgrounds => {
     const prefix = `landing.view.${code ? `${code}.` : ''}`;
 

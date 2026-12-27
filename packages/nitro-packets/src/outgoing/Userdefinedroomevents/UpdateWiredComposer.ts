@@ -1,14 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * What every wired save carries. Flash has no base class for it - the six
- * `Update{Trigger,Action,Condition,Addon,Selector,Variable}MessageComposer` constructors repeat
- * the same pushes - but `UserDefinedRoomEventsCtrl.update` builds all six from the same values:
- *
- *   id, resolveIntParams(), resolveVariableIds(), resolveStringParam(), getStuffIds(), getStuffIds2(),
- *   [definition specifics], resolveFurniSources(), resolveUserSources()
- */
+/** What every wired save carries. */
 export type UpdateWiredComposerType = {
     /** The wired furni being saved. */
     id: number;
@@ -29,19 +22,22 @@ export type UpdateWiredComposerType = {
 /**
  * The wire the six `Update*Composer`s share, in the order every Flash constructor pushes it:
  *
- *   id, intParams[], stringParam, stuffIds[], <definition specifics>, furniSourceTypes[],
- *   userSourceTypes[], variableIds[], stuffIds2[]
+ * id, intParams[], stringParam, stuffIds[], <definition specifics>, furniSourceTypes[],
+ * userSourceTypes[], variableIds[], stuffIds2[]
  *
- * Every list is a count followed by its items; pushing the arrays themselves would encode
- * nothing, because the encoder writes numbers, strings and booleans and passes over the rest.
- * The definition specifics are bare values, not a list: the action's delay, the condition's
- * quantifier code, the selector's two flags. A subclass supplies them through
- * `definitionSpecifics`. No header names this class; it is listed in `scripts/drift/known.py`.
+ * Every list is a count followed by its items; pushing the arrays themselves would encode nothing,
+ * because the encoder writes numbers, strings and booleans and passes over the rest. The definition
+ * specifics are bare values, not a list (the action's delay, the condition's quantifier code, the
+ * selector's two flags), supplied through `definitionSpecifics`. No header names this class; it is
+ * listed in `scripts/drift/known.py`.
  */
 export class UpdateWiredComposer<T extends UpdateWiredComposerType = UpdateWiredComposerType> implements IOutgoingPacket<T> {
     public constructor(protected params: T) { }
 
-    /** What the definition adds between `stuffIds` and the source types - nothing for a trigger, addon or variable. */
+    /**
+     * What the definition adds between `stuffIds` and the source types; nothing for a trigger, addon
+     * or variable.
+     */
     protected definitionSpecifics(): (number | boolean)[] {
         return [];
     }

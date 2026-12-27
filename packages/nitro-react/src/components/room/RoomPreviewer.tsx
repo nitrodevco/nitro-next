@@ -22,7 +22,8 @@ export interface RoomPreviewerProps extends RoomPreviewerOptions {
 }
 
 const useReadyCallback = (api: RoomPreviewerApi, onReady?: (api: RoomPreviewerApi) => void) => {
-    // The room effect below calls the newest callback with the newest api without depending on either.
+    // The room effect below calls the newest callback with the newest api without depending on
+    // either.
     const latest = useLatest({ api, onReady });
 
     useEffect(() => {
@@ -37,9 +38,8 @@ export const RoomPreviewer = forwardRef<RoomPreviewerHandle, RoomPreviewerProps>
     useImperativeHandle(ref, () => api, [ api ]);
     useReadyCallback(api, onReady);
 
-    // Same shape as the catalog's product preview (the reference that renders): the sized,
-    // clipped box is the outer one, and the room's master canvas is parented into an inner
-    // absolutely-filled box whose measured size drives the room canvas.
+    // The sized, clipped box is the outer one, and the room's master canvas is parented into an
+    // inner absolutely-filled box whose measured size drives the room canvas.
     return (
         <Box
             onPointerTap={onPointerTap}

@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { Byte, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** Flash `IncomeRewardClaimMessageComposer(category)`: the reward category to claim, as a byte - `-1` claims every category. */
+/** The reward category to claim, as a byte; -1 claims every category. */
 export type IncomeRewardClaimComposerType = {
     rewardCategory: number;
 };

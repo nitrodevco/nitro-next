@@ -1,13 +1,11 @@
 /**
- * The hub window's state that outlives the window being closed - Flash builds `HabbiconView` once
- * and only takes it off the desktop when it closes, so its tab (`§_-M2D§`) and its set
- * (`§_-61n§`, kept by collection id) are still there when it opens again. (`showWindow` selects
- * the all sets tab the first time only, `§_-419§` - the tab the store starts on.)
+ * The hub window's state that outlives the window being closed, as Flash builds it once and only
+ * takes it off the desktop: its tab and its set (by collection id) are still there when it opens
+ * again.
  *
- * `purchase` is `HabbiconController.§_-wU§`, the one `HabbiconPurchaseConfirmationView` that can
- * be up: for a habbicon (`initializeForHabbicon`) or a whole set (`initializeForSet`).
- * `failedSeq` counts `purchaseFailed` calls, so the view can start its `RETRY_ENABLE_DELAY_MS`
- * timer for each.
+ * `purchase` is the one purchase confirmation that can be up, for a habbicon or a whole set.
+ * `failedSeq` counts failed purchases, so the view can start its `RETRY_ENABLE_DELAY_MS` timer for
+ * each.
  */
 import { StateCreator } from 'zustand';
 
@@ -27,7 +25,7 @@ export interface HabbiconPurchaseConfirmation {
 
 type State = {
     hubTab: HabbiconTabModeName;
-    /** The collection of `§_-61n§`; 0 before a set was picked, which means the first. */
+    /** The selected set's collection; 0 before a set was picked, which means the first. */
     hubCollectionId: number;
     purchase: HabbiconPurchaseConfirmation | undefined;
 };
@@ -37,7 +35,6 @@ type Actions = {
     setHubCollectionId: (collectionId: number) => void;
     openHabbiconPurchase: (request: HabbiconPurchaseRequest) => void;
     closeHabbiconPurchase: () => void;
-    /** `HabbiconPurchaseConfirmationView.purchaseFailed`. */
     failHabbiconPurchase: () => void;
 };
 

@@ -1,8 +1,7 @@
 /**
- * The bundle discount ruleset - `HabboCatalog.onBundleDiscountRulesetMessageEvent`, the answer to
- * the `GetBundleDiscountRulesetComposer` `init()` sends (`initBundleDiscounts`, sent here with the
- * rest of `init()`'s requests by `CatalogComponent`). The ruleset and its flat price steps go into
- * `CatalogBundleDiscountSlice`, where the product view and the spinner read them.
+ * The bundle discount ruleset, whose request `CatalogComponent` sends. The ruleset and its flat
+ * price steps go into `CatalogBundleDiscountSlice`, where the product view and the spinner read
+ * them.
  */
 import { BundleDiscountRulesetMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';

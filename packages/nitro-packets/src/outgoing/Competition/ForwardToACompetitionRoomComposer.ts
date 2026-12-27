@@ -1,4 +1,4 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type ForwardToACompetitionRoomComposerType = {
@@ -6,7 +6,7 @@ export type ForwardToACompetitionRoomComposerType = {
     userId: number;
 };
 
-/** Flash `ForwardToACompetitionRoomMessageComposer(goalCode, userId)`: the competition room of that user. */
+/** The competition room of that user. */
 export class ForwardToACompetitionRoomComposer implements IOutgoingPacket<ForwardToACompetitionRoomComposerType> {
     public constructor(private params: ForwardToACompetitionRoomComposerType) { }
 

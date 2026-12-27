@@ -1,30 +1,28 @@
 /**
- * The arithmetic of Flash `HabboTracking`'s per-frame trackers, kept free of the socket and the
- * clock so it can be tested: `trackingCommands` hands each the frame's time and sends what it asks
- * for. Every tracker reads its configuration once, at construction (Flash asks per frame, but the
- * external variables do not change after the client has loaded them), and does nothing but number
- * arithmetic per frame - no allocation.
+ * The arithmetic of the per-frame trackers (`HabboTracking`), free of the socket and clock so it can
+ * be tested: `trackingCommands` hands each the frame's time and sends what it asks for. Each reads
+ * its configuration once, at construction, and only does number arithmetic per frame, with no
+ * allocation.
  *
- * - `PerformanceTracker`: frames over `performancetest.slowupdatelimit` ms (1000) are counted as
- *   slow, the rest averaged. Once more than `performancetest.interval` s (60) have passed since the
- *   last report, while fewer than `performancetest.reportlimit` (10) were sent, a `PerformanceLog`
- *   is due - unless `performancetest.distribution.enabled` holds it back because the average moved
- *   by less than `performancetest.distribution.deviancelimit.percent` (10) since the last report.
- *   A slow frame in the same frame sends it anyway. With `monitor.garbage.collection` every garbage
- *   collection is counted (Flash's `GarbageMonitor` over a weakly held `GarbageTester`).
- * - `FramerateTracker`: the running average frame interval, `frameRate` its rate; every
- *   `tracking.framerate.reportInterval.seconds` (300) up to `tracking.framerate.maximumEvents` (5)
- *   times an `averageFramerate` event for the page.
- * - `LagWarningLogger`: chat answered more than 2.5 s late (`RoomSession.receivedChatWithTrackingId`)
- *   is counted while `lagWarningLog.enabled`; the count goes as a `LagWarningReport` at most once
- *   every `lagWarningLog.interval.seconds` (10).
+ * - `PerformanceTracker`: frames over `performancetest.slowupdatelimit` ms (1000) count as slow, the
+ *   rest are averaged. Once `performancetest.interval` s (60) have passed since the last report,
+ *   while fewer than `performancetest.reportlimit` (10) were sent, a `PerformanceLog` is due, unless
+ *   `performancetest.distribution.enabled` holds it back because the average moved by less than
+ *   `performancetest.distribution.deviancelimit.percent` (10) since the last report. A slow frame in
+ *   that same frame sends it anyway. With `monitor.garbage.collection` every garbage collection is
+ *   counted.
+ * - `FramerateTracker`: every `tracking.framerate.reportInterval.seconds` (300), up to
+ *   `tracking.framerate.maximumEvents` (5) times, an `averageFramerate` event for the page.
+ * - `LagWarningLogger`: chat answered more than 2.5 s late is counted while `lagWarningLog.enabled`,
+ *   and the count goes as a `LagWarningReport` at most once every `lagWarningLog.interval.seconds`
+ *   (10).
  *
- * Flash's `int` truncation is kept where the values go out as `int`s.
+ * Flash's `int` truncation is kept where values go out as `int`s.
  *
- * `configReader`'s readers, copied: `tools/habbo-tracking.test.mjs` loads this file on its own, and Node does not
- * resolve an extensionless import of a sibling module.
+ * The `configReader` readers are copied, since `tools/habbo-tracking.test.mjs` loads this file alone
+ * and Node does not resolve an extensionless sibling import.
  */
-/** `getInteger(key, default)`: unset gives the default, anything else is `int(value)` - text that is no number is 0. */
+/** Unset gives the default, else `int(value)`; text that is no number is 0. */
 const configInteger = (config: Record<string, unknown>, key: string, defaultValue: number): number => {
     const value = config[key];
 
@@ -33,7 +31,7 @@ const configInteger = (config: Record<string, unknown>, key: string, defaultValu
     return Number(value) | 0;
 };
 
-/** `getBoolean(key)`: `"1"` or `"true"` in any case; anything else, unset included, is false - as `configReader`. */
+/** `"1"` or `"true"` in any case; anything else, unset included, is false. */
 const configBoolean = (config: Record<string, unknown>, key: string): boolean => {
     const value = config[key];
 
@@ -44,7 +42,7 @@ const configBoolean = (config: Record<string, unknown>, key: string): boolean =>
     return (text === '1') || (text.toLowerCase() === 'true');
 };
 
-/** `PerformanceTracker.differenceInPercents`: how far the smaller value is under the larger, in percent. */
+/** How far the smaller value is under the larger, in percent. */
 const differenceInPercents = (first: number, second: number): number => {
     if (first === second) return 0;
 
@@ -54,23 +52,20 @@ const differenceInPercents = (first: number, second: number): number => {
     return 100 * (1 - (smaller / larger));
 };
 
-/**
- * What the page tells the tracker about itself - Flash read these off `Capabilities` and the
- * browser; the browser stand-ins are chosen by `trackingCommands`.
- */
+/** What the page tells the tracker about itself; `trackingCommands` chooses the browser stand-ins. */
 export interface PerformanceEnvironment {
     userAgent: string;
     flashVersion: string;
     os: string;
     browser: string;
     isDebugger: boolean;
-    /** `System.totalMemory` in bytes, -1 where the browser does not tell. */
+    /** Bytes, -1 where the browser does not tell. */
     readMemory: () => number;
-    /** A garbage collection has happened since the last call (`GarbageMonitor` lost its tester). */
+    /** Whether a garbage collection happened since the last call. */
     readGarbageCollected: () => boolean;
 }
 
-/** `PerformanceLogMessageComposer`'s eleven values, in `sendReport`'s order. */
+/** In the order `PerformanceLogMessageComposer` sends them. */
 export interface PerformanceReport {
     elapsedTime: number;
     userAgent: string;
@@ -101,7 +96,6 @@ export class PerformanceTracker {
     private _reportCount = 0;
     private _lastReportedAverage = 0;
 
-    /** The constructor: `_lastReport` starts at the client's current time. */
     public constructor(config: Record<string, unknown>, environment: PerformanceEnvironment, now: number) {
         const devianceLimit = config['performancetest.distribution.deviancelimit.percent'];
 
@@ -115,7 +109,7 @@ export class PerformanceTracker {
         this._lastReport = now;
     }
 
-    /** `update(time, now)`: the frame took `time` ms; true when a report is due now - take it with `takeReport`. */
+    /** `time` is the frame's length in ms. True when a report is due: take it with `takeReport`. */
     public update(time: number, now: number): boolean {
         if (this._garbageMonitored && this._environment.readGarbageCollected()) this._garbageCollections++;
 
@@ -154,7 +148,7 @@ export class PerformanceTracker {
         return true;
     }
 
-    /** `sendReport(now)`: the report's values, and the counters start over. */
+    /** The counters start over. */
     public takeReport(now: number): PerformanceReport {
         const environment = this._environment;
         const memory = environment.readMemory();
@@ -180,7 +174,7 @@ export class PerformanceTracker {
         return report;
     }
 
-    /** `averageUpdateInterval`: the frame interval averaged since the last report, as an `int`. */
+    /** In ms, since the last report, as an `int`. */
     public get averageUpdateInterval(): number {
         return Math.trunc(this._averageUpdateInterval);
     }
@@ -199,12 +193,12 @@ export class FramerateTracker {
         this._maximumEvents = configInteger(config, 'tracking.framerate.maximumEvents', 5);
     }
 
-    /** `frameRate`: the average frame interval as frames a second. */
+    /** Frames a second. */
     public get frameRate(): number {
         return Math.round(1000 / this._averageUpdateInterval);
     }
 
-    /** `trackUpdate(time, now)`: true when the `averageFramerate` event is due now. */
+    /** True when the `averageFramerate` event is due. */
     public trackUpdate(time: number, now: number): boolean {
         this._frameCount++;
 
@@ -241,7 +235,7 @@ export class LagWarningLogger {
         this._warningInterval = configInteger(config, 'lagWarningLog.interval.seconds', 10) * 1000;
     }
 
-    /** `chatLagDetected(now)`: one more late chat; the warning count to report now, if any. */
+    /** One more late chat. Returns the warning count to report now, if any. */
     public chatLagDetected(now: number): number | undefined {
         if (!this._enabled || (this._warningInterval <= 0)) return undefined;
 
@@ -250,7 +244,7 @@ export class LagWarningLogger {
         return this.reportWarningsAsNeeded(now);
     }
 
-    /** `update(now)`, every frame: the warning count to report now, if any. */
+    /** Every frame. Returns the warning count to report now, if any. */
     public update(now: number): number | undefined {
         return this.reportWarningsAsNeeded(now);
     }
@@ -269,15 +263,15 @@ export class LagWarningLogger {
     }
 }
 
-/** `RoomSession`'s chat tracking: the id each chat line goes with, and how late its echo came back. */
+/** The id each chat line goes with, and how late its echo came back. */
 export class ChatLagTracker {
-    /** `receivedChatWithTrackingId`: an echo later than this is lag. */
+    /** An echo later than this is lag. */
     public static readonly LAG_THRESHOLD = 2500;
 
     private _nextTrackingId = 0;
     private _sentAt = new Map<number, number>();
 
-    /** `sendChatMessage`: the id the next chat line goes with, its send time kept. */
+    /** The id the next chat line goes with; its send time is kept. */
     public nextTrackingId(now: number): number {
         const trackingId = this._nextTrackingId++;
 
@@ -286,7 +280,7 @@ export class ChatLagTracker {
         return trackingId;
     }
 
-    /** `receivedChatWithTrackingId`: true when the line's echo came back later than the threshold. */
+    /** True when the echo came back later than the threshold. */
     public received(trackingId: number, now: number): boolean {
         const sentAt = this._sentAt.get(trackingId);
 

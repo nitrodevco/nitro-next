@@ -7,18 +7,18 @@ import { ExtraDataManager, IExtraDataClient } from '../data';
 import { ExternalIsometricImageFurniVisualization } from './ExternalIsometricImageFurniVisualization';
 
 /**
- * Port of Flash `FurnitureExternalImageVisualization` (`furniture_external_image`): the photo and
- * poster wall items, whose picture is a camera image named in the furni data.
+ * The photo and poster wall items (`furniture_external_image`), whose picture is a camera image
+ * named in the furni data.
  *
- * The data is JSON. With a `w` (or `url`) it names the picture outright - relative to
- * `stories.image_url_base`, under `postcards/selfie/` unless the furni is one of the
- * `external_image_wallitem_poster` types - and the room draws its `_small` copy. With an `id`
- * the url has to be asked for: from the extra data service (`extra_data_service_url`), batched
- * through `ExtraDataManager` when `extra_data_batches_enabled`, else one `GET` of the url plus
- * the id. A `REJECTED` answer, or an image base of `disabled`, leaves the frame empty.
+ * The data is JSON:
+ * - With a `w` (or `url`) it names the picture outright, relative to `stories.image_url_base`, under
+ *   `postcards/selfie/` unless the furni is one of the `external_image_wallitem_poster` types. The
+ *   room draws its `_small` copy.
+ * - With an `id` the url is asked from the extra data service (`extra_data_service_url`): batched
+ *   through `ExtraDataManager` when `extra_data_batches_enabled`, else one `GET` of the url plus the
+ *   id.
  *
- * Flash was handed the three settings by `RoomManager` (`setExternalBaseUrls`) as it made the
- * visualization; here the visualization reads them itself when it is made.
+ * A `REJECTED` answer, or an image base of `disabled`, leaves the frame empty.
  */
 export class FurnitureExternalImageVisualization extends ExternalIsometricImageFurniVisualization implements IExtraDataClient {
     private static POSTER_TYPE: string = 'external_image_wallitem_poster';
@@ -73,7 +73,7 @@ export class FurnitureExternalImageVisualization extends ExternalIsometricImageF
 
         this._url = url;
 
-        // Flash handed a `REJECTED` url to the loader once, which failed; nothing is fetched here.
+        // Nothing is fetched for a rejected url. Flash handed it to the loader once, which failed.
         return (url === ExtraDataManager.STATUS_REJECTED) ? undefined : url;
     }
 
@@ -114,7 +114,7 @@ export class FurnitureExternalImageVisualization extends ExternalIsometricImageF
         return (typeof value === 'number' || typeof value === 'boolean') ? String(value) : undefined;
     }
 
-    /** Flash `loadExtraData`: without batching, the service answers one id at a time. */
+    /** Without batching, the service answers one id at a time. */
     private loadExtraData(id: string): void {
         this._extraDataRequested = true;
 
@@ -133,9 +133,9 @@ export class FurnitureExternalImageVisualization extends ExternalIsometricImageF
     }
 
     /**
-     * Flash `getImage`: the picture the room shows at size 32, or the furni's own icon while there
-     * is none. Flash looked the picture up by the id of the furni the image was asked for; the
-     * engine's image objects are made with an id of their own, so here that is the icon.
+     * The picture the room shows at size 32, or the furni's own icon while there is none. Flash
+     * looked the picture up by the id of the furni the image was asked for; the engine's image
+     * objects are made with an id of their own, so here that is the icon.
      */
     public override getRenderTexture(): Texture | undefined {
         const collection = this.asset;

@@ -2,21 +2,20 @@ import { useTranslation } from '#base/context/system';
 import { TemplateItem, TemplateWindow } from '#base/theme';
 
 /**
- * How the board ranks, in the ordinal order `HighScoreDisplayWidget` used
- * (`SCORETYPE_LOCALIZATION_KEY_POSTFIX`). The two "time" types are what switch the board from counting
+ * In `HighScoreDisplayWidget`'s ordinal order. The two "time" types switch the board from counting
  * points to counting a clock.
  */
 const SCORE_TYPES = [ 'perteam', 'mostwins', 'classic', 'fastesttime', 'longesttime' ];
 
-/** How often the board wipes itself (`CLEARTYPE_LOCALIZATION_KEY_POSTFIX`). */
+/** How often the board wipes itself. */
 const CLEAR_TYPES = [ 'alltime', 'daily', 'weekly', 'monthly' ];
 
-/** Seconds to minutes to hours, as `scoreToTime` steps through them. */
+/** Seconds to minutes to hours. */
 const TIME_UNITS = [ 60, 60, 24 ];
 
 /**
- * `scoreToTime`: a clock score is stored as a plain number of seconds, rendered right to left, two
- * digits per unit, over two units below an hour and three from an hour up.
+ * A clock score is a plain number of seconds, shown with two digits per unit: two units below an
+ * hour and three from an hour up.
  */
 const formatTime = (score: number, units: number) => {
     let remaining = score;
@@ -52,12 +51,8 @@ export interface FurnitureHighScoreViewProps {
 }
 
 /**
- * A game's scoreboard - `HighScoreDisplayWidget.open`, which builds `high_score_display_xml`
- * (`createWindow`): the title's `${high.score.display.caption}` with the board's score and clear
- * types registered on it, `score_header` the score or time header, and one clone of `entry_template`
- * (taken out of `entries`) per entry, its `usernames` the holders and `score` the score - a clock for
- * the timed types. Read-only, and it has no close button: the furni's own state decides whether the
- * board is up.
+ * A game's scoreboard (`high_score_display_xml`). Read-only, with no close button: the furni's own
+ * state decides whether the board is up.
  *
  * Every text is set once the window is built, so `score_header` and `score`
  * (`on_accommodate_align_right`) keep their right edges as they fit their texts.
@@ -72,7 +67,6 @@ export const FurnitureHighScoreView = ({ scoreType, clearType, entries }: Furnit
         key: String(index),
         from: 'entry_template',
         bindings: {
-            // `getUserNameList`.
             usernames: { caption: entry.users.join(', '), setCaptionAfterBuild: true },
             score: { caption: isTimed ? formatTime(entry.score, (entry.score >= 3600) ? 3 : 2) : String(entry.score), setCaptionAfterBuild: true },
         },

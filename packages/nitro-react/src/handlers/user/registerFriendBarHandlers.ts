@@ -1,12 +1,9 @@
 /**
- * The friend bar's notifications - `HabboFriendBarData.onFriendNotification`: a
- * `FriendNotificationMessage` about a friend the bar holds becomes one of their notifications
- * (`makeNotification`), shown as a token on their tab. Only while `friendbar.notifications.enabled`
- * is on (`showFriendNotifications`).
+ * A friend notification about a friend the bar holds shows as a token on their tab, only while
+ * `friendbar.notifications.enabled`.
  *
- * `makeNotification` also runs for a console message or a room invite, as a notification of type -1
- * with no token (`addNotificationToken` breaks on it) and no move to the front, so it leaves nothing
- * to see; those are not carried. Nor is the `EventLog` tracking it sends.
+ * Not carried: Flash's notifications for console messages and room invites, which leave nothing to
+ * see.
  */
 import { FriendNotificationMessage } from '@nitrodevco/nitro-packets';
 

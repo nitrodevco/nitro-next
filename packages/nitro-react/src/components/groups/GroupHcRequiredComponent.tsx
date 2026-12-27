@@ -1,6 +1,6 @@
 /**
- * Mounts the club-required window - Flash's `HcRequiredWindowCtrl`, opened by the join and edit
- * failures whose reason is "club membership required" and closed by its own buttons.
+ * Mounts the club-required window (`HcRequiredWindowCtrl`), opened by the join and edit failures
+ * whose reason is "club membership required".
  */
 import { openGroupVipPurchase } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

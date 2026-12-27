@@ -4,16 +4,15 @@ import { Rectangle } from 'pixi.js';
 import { IChatFlowBubble } from './IChatFlowBubble';
 
 /**
- * The Flash `ChatBubbleSimulationEntity`: a bubble as the collision simulation sees it - a
- * rectangle (the bubble's art minus its overlap allowance and a little vertical slack) whose
- * x eases toward wherever the simulation pushes it. In line-by-line mode a second, effectively
- * infinitely wide rectangle makes every bubble collide with every other on its row, which is
- * what turns the free flow into a stack of lines.
+ * A bubble as the collision simulation sees it: a rectangle (the bubble's art minus its overlap
+ * allowance and a little vertical slack) whose x eases toward wherever the simulation pushes it. In
+ * line-by-line mode a second, effectively infinitely wide rectangle makes every bubble collide with
+ * every other on its row, which turns the free flow into a stack of lines.
  */
 export class ChatBubbleSimulationEntity {
-    /** `_Str_20405` - x moves 90% of the way to its target per assignment. */
+    /** x moves 90% of the way to its target per assignment. */
     protected static readonly SMOOTHING = 0.1;
-    /** `_Str_13725` - the extra width each side of a line-by-line wide rect. */
+    /** The extra width each side of a line-by-line wide rect. */
     private static readonly WIDE_MARGIN = 2500;
 
     protected _visualization: IChatFlowBubble | undefined;
@@ -25,7 +24,6 @@ export class ChatBubbleSimulationEntity {
     protected _pendingDeltaY: number = 0;
     private _collidedWith: ChatBubbleSimulationEntity[] = [];
     private _isSpacer: boolean = false;
-    /** `scrolledUserPositionX` as last synced to. */
     private _scrolledUserPositionX: number;
     /** The speaker's projection moved the entity: the next `applyToVisualization` jumps rather than eases. */
     private _warpPending: boolean = false;
@@ -56,7 +54,7 @@ export class ChatBubbleSimulationEntity {
         this._scrolledUserPositionX = bubble.scrolledUserPositionX;
     }
 
-    /** The on-screen bubble this entity stands for (undefined once disposed). */
+    /** Undefined once disposed. */
     public get bubble(): IChatFlowBubble | undefined {
         return this._visualization;
     }
@@ -95,7 +93,7 @@ export class ChatBubbleSimulationEntity {
         return this._rect;
     }
 
-    /** The wide rect where there is one, else the plain rect (Flash `_Str_10759`). */
+    /** The wide rect where there is one, else the plain rect. */
     public get wideRect(): Rectangle {
         return this._wideRect ?? this._rect;
     }
@@ -166,9 +164,9 @@ export class ChatBubbleSimulationEntity {
     }
 
     /**
-     * `syncToUserScreenPosition`: when the speaker's spot moves on screen other than by a pan
-     * (a zoom, a resized canvas), the entity is carried along by the same amount, and the bubble
-     * jumps there on the next sync rather than easing.
+     * When the speaker's spot moves on screen other than by a pan (a zoom, a resized canvas), the
+     * entity is carried along by the same amount, and the bubble jumps there on the next sync rather
+     * than easing.
      */
     public syncToUserScreenPosition(): void {
         if (!this._visualization) return;

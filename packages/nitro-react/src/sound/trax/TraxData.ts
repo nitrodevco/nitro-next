@@ -1,8 +1,8 @@
 /**
- * A trax song's score - Flash's `TraxData`, with `TraxChannel` and `TraxChannelItem`. The song
- * data `TraxSongInfoMessage` carries is `<channel>:<sample>,<bars>;<sample>,<bars>;...:` repeated
- * per channel, optionally followed by a `meta` part of `key,value;` pairs (`c` the cut mode of the
- * old editor, `t` its tempo). Sample 0 is silence, and is downloaded like any other.
+ * A trax song's score (`TraxData`). The song data `TraxSongInfoMessage` carries is
+ * `<channel>:<sample>,<bars>;<sample>,<bars>;...:` repeated per channel, optionally followed by a
+ * `meta` part of `key,value;` pairs (`c` the old editor's cut mode, `t` its tempo). Sample 0 is
+ * silence, and is downloaded like any other.
  */
 export class TraxChannelItem {
     constructor(
@@ -58,7 +58,8 @@ export class TraxData {
             for (const item of (parts[(i * 2) + 1] ?? '').split(';')) {
                 const values = item.split(',');
 
-                // Flash gives up on the whole score at the first malformed item, keeping the channels before it.
+                // As in Flash, the first malformed item gives up on the whole score, keeping the
+                // channels before it.
                 if (values.length !== 2) return;
 
                 channel.addChannelItem(new TraxChannelItem(parseInt(values[0], 10), parseInt(values[1], 10)));

@@ -1,15 +1,14 @@
 import { MapDataType } from '@nitrodevco/nitro-api';
 
-/** `RecolorableFurnitureCatalogWidget.PAGE_LAYOUT`: the catalogue page layout of the recolorable furni. */
+/** The catalogue page layout of the recolorable furni. */
 export const RECOLORABLE_FURNITURE_LAYOUT = 'recolorable_furniture';
 
 /**
- * Flash's obfuscated `_-xw.getColors` (WIN63-202610121624): the colours a recolorable furni
- * class may take, from two external variables - `recolorable_bc.palette_to_furni`
- * (`palette=class1,class2;...`, the palette `default` for a class it does not name) and
- * `recolorable_bc.palette.<name>` (`RRGGBB,...`). Read through `configReader`'s `configString`, as
- * Flash's `getProperty`. Empty when the palette is unset; an entry that is not six hex digits is
- * left out.
+ * The colours a recolorable furni class may take, from two external variables. Empty when the
+ * palette is unset; an entry that is not six hex digits is left out.
+ * - `recolorable_bc.palette_to_furni`: `palette=class1,class2;...`, the palette `default` for a
+ *   class it does not name.
+ * - `recolorable_bc.palette.<name>`: `RRGGBB,...`.
  */
 export const getRecolorableColors = (configString: (key: string) => string, className: string): number[] => {
     let paletteName = 'default';
@@ -32,7 +31,7 @@ export const getRecolorableColors = (configString: (key: string) => string, clas
 /** `0xRRGGBB` as the `r,g,b` a recolorable is placed with. */
 export const recolorableExtraParam = (color: number) => [ (color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff ].join(',');
 
-/** `RecolorableFurnitureCatalogWidget.createStuffData`: the map a recolorable of that colour starts with. */
+/** The map a recolorable of that colour starts with. */
 export const createRecolorableStuffData = (extraParam: string): MapDataType => {
     const [ r, g, b ] = extraParam.split(',');
     const stuffData = new MapDataType();

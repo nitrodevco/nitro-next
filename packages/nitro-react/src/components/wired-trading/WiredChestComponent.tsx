@@ -1,8 +1,6 @@
 /**
- * Mounts the wired chest's windows - Flash `WiredChestController`'s `WiredChestWrapperView` and
- * the windows it opens over the chest (`ChestSettingsUI`, `ChestNotificationSettingsUI`,
- * `WiredChestUpgradeConfirmationView`). Each shows while the store says it is up; the chest's own
- * window also needs the chest furni's data, which the handler reads when it opens.
+ * Mounts the wired chest's windows and the windows opened over it (`WiredChestController`). The
+ * chest's own window also needs the chest furni's data, which the handler reads when it opens.
  */
 import { closeWiredChest } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

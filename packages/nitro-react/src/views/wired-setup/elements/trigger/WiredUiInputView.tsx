@@ -1,9 +1,4 @@
-/**
- * `UnknownDefaultTriggerConf_c515e4.buildInputs` with its preset `UnknownWiredUIPreset_7f9c20` (build
- * 140) - the `wired.ui.input.title` section: a row per input, each a drop-down with sub menus and its
- * remove button (off while it is the only row), and "add" under them until there are ten. Removing a
- * row moves the ones under it up.
- */
+/** The inputs of the wired UI input trigger, ten at most. Removing a row moves the ones under it up. */
 import { buildWiredUiInputOptions, WIRED_UI_INPUT_MAX_ROWS, type WiredElementView, type WiredUiInputTriggerForm } from '#base/wired';
 
 import { WiredAssetButton } from '../../kit/WiredAssetButton';

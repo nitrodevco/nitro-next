@@ -1,7 +1,6 @@
 /**
- * `UserStore`'s account actions - rights, tags, noobness, pet respects, chat and UI preferences,
- * chat styles, the Builder's Club subscription and the mystery box colours - and the effect last worn
- * (`UserEffectsSlice`). Read off the store once: a component using these re-renders for nothing.
+ * `UserStore`'s account actions and the last worn effect. Read off the store once, so using these
+ * causes no re-renders.
  */
 import { userStore } from '../store/UserStore';
 

@@ -1,4 +1,4 @@
-/** Session-owned achievement browser state, porting AS3 AchievementController. */
+/** Session-owned state of the achievement browser (`AchievementController`). */
 import type { IAchievement } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
@@ -7,20 +7,19 @@ import { type AchievementCategory, buildCategories, updateCategories, withMaxPro
 interface AchievementsState {
     /** `GetAchievementsComposer` was sent this session. */
     requested: boolean;
-    /** `_categories != null`: the list arrived and is never rebuilt. */
+    /** Set once the list arrives and never rebuilt. */
     categories: AchievementCategory[] | undefined;
-    /** `_SafeStr_9181`: `show` ran before the list arrived. */
+    /** The window was asked for before the list arrived. */
     openRequested: boolean;
-    /** `_pendingCategorySelect`. */
+    /** A category a link asked for before it could be selected. */
     pendingCategory: string | undefined;
-    /** `_category` (empty before a category is picked). */
+    /** Empty before a category is picked. */
     category: string;
-    /** `_achievement`. */
     selectedId: number | undefined;
-    /** `_SafeStr_9182`: the achievements updated while not selected, by id. */
+    /** The achievements updated while not selected. */
     unseen: IAchievement[];
     score: number;
-    /** `_SafeStr_9180`: the next level shown once the two second transition ends. */
+    /** The next level, shown once the two second transition ends. */
     pending: IAchievement | undefined;
 }
 
@@ -55,7 +54,7 @@ export const selectedAchievement = (state: AchievementsState) => state.categorie
     ?.find(entry => entry.code === state.category)?.achievements.find(entry => entry.achievementId === state.selectedId);
 
 export const createAchievementsStore = () => createStore<AchievementsState & AchievementsActions>()((set, get) => {
-    // `pickCategory`: the first achievement of the category is selected.
+    // The first achievement of the category is selected.
     const pick = (categories: AchievementCategory[], code: string) => {
         const category = categories.find(entry => entry.code === code);
 
@@ -76,11 +75,9 @@ export const createAchievementsStore = () => createStore<AchievementsState & Ach
 
             return true;
         },
-        // `AchievementController.show` before the list: remember that the window was asked for.
         show: () => {
             if (!get().categories) set({ openRequested: true });
         },
-        // `AchievementController.onAchievements`.
         setList: (achievements, defaultCategory, newCodes = []) => {
             const state = get();
             const categories = state.categories ?? buildCategories(achievements, newCodes);
@@ -93,7 +90,6 @@ export const createAchievementsStore = () => createStore<AchievementsState & Ach
 
             if (pick(categories, state.pendingCategory ?? defaultCategory)) set({ pendingCategory: undefined });
         },
-        // `selectCategoryInternalLink`.
         selectCategoryLink: (code) => {
             const { categories } = get();
 
@@ -105,13 +101,13 @@ export const createAchievementsStore = () => createStore<AchievementsState & Ach
             if (categories) pick(categories, code);
         },
         selectAchievement: selectedId => set({ selectedId }),
-        // `onBack`: the category's unseen entries are cleared and the overview returns.
+        // The category's unseen entries are cleared and the overview returns.
         back: () => {
             const { category, unseen } = get();
 
             set({ unseen: category ? unseen.filter(entry => entry.category !== category) : unseen, category: '', selectedId: undefined });
         },
-        // `onAchievement`; true when the two second transition timer starts.
+        // True when the two second transition timer starts.
         update: (achievement) => {
             const state = get();
 
@@ -139,7 +135,6 @@ export const createAchievementsStore = () => createStore<AchievementsState & Ach
 
             return false;
         },
-        // `switchIntoPendingLevel`.
         finishTransition: () => {
             const { pending, categories } = get();
 
@@ -147,7 +142,7 @@ export const createAchievementsStore = () => createStore<AchievementsState & Ach
 
             set({ pending: undefined, selectedId: pending.achievementId, categories: updateCategories(categories, pending) });
         },
-        // `close`: only the unseen dictionary is replaced; the selection and transition stay.
+        // Only the unseen entries are cleared; the selection and transition stay.
         close: () => set({ unseen: [] }),
         setScore: score => set({ score }),
     };

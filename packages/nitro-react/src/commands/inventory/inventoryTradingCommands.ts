@@ -1,15 +1,8 @@
 /**
- * What the user-to-user trade does - the public methods of Flash `inventory/trading/TradingModel`
- * that talk to the server or drive the dialog: `startTrading`, `close`,
- * `requestAddItemsToTrading`, `requestRemoveItemFromTrading`, the four accept/confirm requests,
- * `requestCancelTrading`, `addSilverFee` and the confirm countdown `TradingView` runs a timer for.
+ * The user-to-user trade's requests and dialog actions (`TradingModel`). Each sends its packet or
+ * writes `inventoryStore`.
  *
- * `requestOpenTrading` is not here: the avatar menu's trade button already sends it, as
- * `roomUserCommands.startTrading`.
- *
- * Each sends its packet and writes `inventoryStore`. The countdown is the one piece of the view
- * Flash keeps in a timer rather than in the model: three ticks a second apart, after which the
- * trade moves from `COUNTDOWN` to `CONFIRMING` and the accept button turns into confirm.
+ * Opening a trade is not here: see `roomUserCommands.startTrading`.
  */
 import {
     AcceptTradingComposer,
@@ -55,7 +48,7 @@ import { systemStore } from '#base/context/system';
 
 import { updateInventoryFurniLocks } from './inventoryCommands';
 
-/** `TradingModel.getGuildFurniType`-shaped key: what `canAddItemToTrade` compares an offer against. */
+/** The key an offered item is compared by, to tell whether it joins a stack already in the trade. */
 const getTradeStackKey = (item: Pick<InventoryFurniItem, 'isWallItem' | 'typeId' | 'category' | 'stuffData'>): string => {
     if (item.category === INVENTORY_FURNI_CATEGORY_POSTER) return `${item.typeId}poster${item.stuffData.getLegacyString()}`;
 
@@ -71,14 +64,14 @@ const getTradeGroupStackKey = (group: InventoryFurniGroup): string => {
     return item ? getTradeStackKey(item) : `group${group.id}`;
 };
 
-/** `TradingModel.startTrading`, the sides already swapped by the handler that looked their names up. */
+/** The handler that looked the names up has already swapped the sides. */
 export const startInventoryTrading = (ownUser: InventoryTradingUserSetup, otherUser: InventoryTradingUserSetup) => {
     inventoryStore.getState().startTrading(ownUser, otherUser);
     // A trade that opens with nothing in it still clears whatever locks the last one left.
     updateInventoryFurniLocks();
 };
 
-/** `TradingModel.requestCancelTrading`: a web3 trade being confirmed is past the point of cancelling. */
+/** A web3 trade being confirmed is past the point of cancelling. */
 export const requestCancelTrading = (send: Send) => {
     const { tradingState, tradingRequiredSilverFee, tradingOwnUser, tradingOtherUser } = inventoryStore.getState();
 
@@ -88,8 +81,8 @@ export const requestCancelTrading = (send: Send) => {
 };
 
 /**
- * `TradingModel.close`: a trade that is running and not yet completed is cancelled first, and the
- * dialog goes either way. The furni locks go with it.
+ * A trade that is running and not yet completed is cancelled first. The dialog goes either way, and
+ * the furni locks with it.
  */
 export const closeInventoryTrading = (send: Send) => {
     const { tradingActive, tradingState, setTradingState, stopTrading } = inventoryStore.getState();
@@ -106,10 +99,9 @@ export const closeInventoryTrading = (send: Send) => {
 };
 
 /**
- * `TradingModel.requestAddItemsToTrading`: a non-groupable item goes in one at a time; groupable
- * ones are filtered by `canAddItemToTrade` (nothing goes in once the user has accepted, and a
- * tenth stack only where it joins one of the nine already offered) and sent as one packet or as a
- * batch.
+ * A non-groupable item goes in one at a time. Groupable ones pass `canAddToTrading` first: nothing
+ * goes in once the user has accepted, and a tenth stack only where it joins one of the nine already
+ * offered.
  */
 const requestAddItemsToTrading = (send: Send, itemIds: readonly number[], core: InventoryFurniItem) => {
     if (!itemIds.length) return;
@@ -128,7 +120,7 @@ const requestAddItemsToTrading = (send: Send, itemIds: readonly number[], core: 
     else send(new AddItemsToTradeComposer({ itemIds }));
 };
 
-/** `trading.items.too_many_items`: an offer that would take a trade past `INVENTORY_TRADE_MAX_ITEMS`. */
+/** An offer that would take a trade past `INVENTORY_TRADE_MAX_ITEMS`. */
 export const showTooManyTradeItemsAlert = () => {
     const { getLocalizationValue, showAlert } = systemStore.getState();
 
@@ -136,12 +128,11 @@ export const showTooManyTradeItemsAlert = () => {
 };
 
 /**
- * `FurniModel.requestSelectedFurniToTrading` for the user-to-user trade: up to `count` unlocked
- * tradeable items of the selected group go in, unless that would put more than 1500 of the user's
- * items in the trade, which is an alert instead.
+ * Offers up to `count` unlocked tradeable items of the selected group, unless that would put more
+ * than 1500 of the user's items in the trade, which is an alert instead.
  *
- * Returns what Flash writes back into the amount field (`offertotrade_cnt`): how many were
- * offered, 1 after the alert, and undefined where Flash leaves the field as it is.
+ * Returns what goes back into the amount field: how many were offered, 1 after the alert, and
+ * undefined to leave the field as it is.
  */
 export const offerSelectedFurniToUserTrade = (send: Send, count: number): number | undefined => {
     const { tradingOwnUser } = inventoryStore.getState();
@@ -168,9 +159,8 @@ export const offerSelectedFurniToUserTrade = (send: Send, count: number): number
 };
 
 /**
- * `TradingModel.requestRemoveItemFromTrading`: the slot's own offer is taken back out - a furni
- * group by its last item's strip id, or, once the slot index is past the groups, the NFT that far
- * into the side's NFT list. Nothing comes out once the user has accepted.
+ * Takes back the slot's offer: a furni group by its last item's strip id, or, past the groups, that
+ * entry of the side's NFT list. Nothing comes out once the user has accepted.
  */
 export const requestRemoveItemFromTrading = (send: Send, slotIndex: number) => {
     const { tradingOwnUser } = inventoryStore.getState();
@@ -191,20 +181,16 @@ export const requestRemoveItemFromTrading = (send: Send, slotIndex: number) => {
     send(new RemoveItemFromTradeComposer({ itemId: item.id }));
 };
 
-/** `CollectiblesModel`'s trade inventory: what the collectibles page may offer from. */
+/** What the collectibles page may offer from. */
 export const requestNftTradeInventory = (send: Send) => send(new GetNftTradeInventoryComposer({}));
 
-/** `TradingModel.requestAddNftsToTrading`. */
 export const requestAddNftsToTrading = (send: Send, assetIds: readonly number[]) => {
     if (!assetIds.length) return;
 
     send(new AddNftToTradeComposer({ assetIds }));
 };
 
-/**
- * `TradingModel.requestRemoveItemFromTrading`' NFT half: a slot past the furni groups names one of
- * the side's NFTs, which comes out by its asset id.
- */
+/** A slot past the furni groups names one of the side's NFTs, which comes out by its asset id. */
 export const requestRemoveNftFromTrading = (send: Send, nftIndex: number) => {
     const { tradingOwnUser } = inventoryStore.getState();
 
@@ -217,25 +203,22 @@ export const requestRemoveNftFromTrading = (send: Send, nftIndex: number) => {
     send(new RemoveNftFromTradeComposer({ assetId: asset.assetId }));
 };
 
-/** `TradingModel.requestAcceptTrading` / `requestUnacceptTrading`. */
 export const requestAcceptTrading = (send: Send) => send(new AcceptTradingComposer({}));
 export const requestUnacceptTrading = (send: Send) => send(new UnacceptTradingComposer({}));
 
-/** `TradingModel.requestConfirmAcceptTrading`: the state moves before the packet goes, as Flash does. */
+/** The state moves before the packet goes, as in Flash. */
 export const requestConfirmAcceptTrading = (send: Send) => {
     inventoryStore.getState().setTradingState(INVENTORY_TRADING_STATE_CONFIRMED);
     send(new ConfirmAcceptTradingComposer({}));
 };
 
-/** `TradingModel.requestConfirmDeclineTrading`. */
 export const requestConfirmDeclineTrading = (send: Send) => send(new ConfirmDeclineTradingComposer({}));
 
-/** `TradingModel.addSilverFee`: one silver of the user's own into the trade's fee, or one back out. */
+/** One silver of the user's own into the trade's fee, or one back out. */
 export const addTradingSilverFee = (send: Send, add: boolean) => send(new SilverFeeComposer({ add }));
 
 let countdownTimer: ReturnType<typeof setInterval> | undefined;
 
-/** `TradingView.cancelConfirmCountdown`. */
 export const cancelTradingConfirmCountdown = () => {
     if (countdownTimer === undefined) return;
 
@@ -243,11 +226,7 @@ export const cancelTradingConfirmCountdown = () => {
     countdownTimer = undefined;
 };
 
-/**
- * `TradingView.startConfirmCountdown`: three ticks a second apart while the trade sits in
- * `COUNTDOWN`, counting the `inventory.trading.countdown` caption down; the third tick is
- * `confirmCountdownReady`, which moves the trade to `CONFIRMING`.
- */
+/** Three ticks a second apart while the trade sits in `COUNTDOWN`; the third moves it to `CONFIRMING`. */
 export const startTradingConfirmCountdown = () => {
     const { setTradingCountdown, setTradingState } = inventoryStore.getState();
 
@@ -275,20 +254,19 @@ export const startTradingConfirmCountdown = () => {
     }, 1000);
 };
 
-/** `TradingView.setMinimized(true)`: the trade becomes the one-line strip. */
+/** The trade becomes the one-line strip. */
 export const minimizeInventoryTrading = () => inventoryStore.getState().setTradingMinimized(true);
 
-/** `windowMininizedEventProc`'s continue button: back to the furni page, and the full dialog with it. */
+/** Back to the furni page, and the full dialog with it. */
 export const restoreInventoryTrading = () => {
     inventoryStore.getState().setTradingMinimized(false);
-    // `TradingModel.requestFurniViewOpen`.
     systemStore.getState().showWindow('inventory', { tab: 'furni' });
 };
 
 /**
- * `TradingModel.categorySwitch`: a trade survives the user changing tab - it is only *minimised*
- * while the tab is neither furni nor collectibles. Cancelling belongs to `subCategorySwitch`, which
- * is the sub page changing (the wired trade taking the dock), not the tab.
+ * A trade survives the user changing tab: it is only minimised while the tab is neither furni nor
+ * collectibles. Cancelling belongs to a sub page change (the wired trade taking the dock), not a tab
+ * change.
  */
 export const minimizeTradingForTab = (tab: string) => {
     const { tradingActive, setTradingMinimized } = inventoryStore.getState();
@@ -298,14 +276,14 @@ export const minimizeTradingForTab = (tab: string) => {
     setTradingMinimized((tab !== 'furni') && (tab !== 'collectibles'));
 };
 
-/** `TradingModel.closingInventoryView`: shutting the inventory closes a trade that is not being confirmed. */
+/** Shutting the inventory closes a trade that is not being confirmed. */
 export const closeTradingWithInventory = (send: Send) => {
     const { tradingActive, tradingState, tradingRequiredSilverFee, tradingOwnUser, tradingOtherUser } = inventoryStore.getState();
 
     if (!tradingActive) return;
 
-    // `closingInventoryView`: a web3 trade waiting on its confirmation is minimised rather than
-    // closed, and the user is told where it went.
+    // A web3 trade waiting on its confirmation is minimised rather than closed, and the user is told
+    // where it went.
     if (isWeb3Trading(tradingRequiredSilverFee, tradingOwnUser, tradingOtherUser) && (tradingState === INVENTORY_TRADING_STATE_CONFIRMED)) {
         const { getLocalizationValue } = systemStore.getState();
 
@@ -319,9 +297,8 @@ export const closeTradingWithInventory = (send: Send) => {
 };
 
 /**
- * `TradingView.windowEventProc`'s accept button: accept, take it back, or confirm, by the state.
- * Accepting while the other side offers nothing raises `alertPopup(0)`'s scam warning, and the
- * accept still goes out.
+ * Accept, take it back, or confirm, by the state. Accepting while the other side offers nothing
+ * raises a scam warning, and the accept still goes out.
  */
 export const pressTradingAccept = (send: Send) => {
     const { tradingState, tradingOwnUser, tradingOtherUser } = inventoryStore.getState();
@@ -342,7 +319,7 @@ export const pressTradingAccept = (send: Send) => {
     if (tradingState === INVENTORY_TRADING_STATE_CONFIRMING) requestConfirmAcceptTrading(send);
 };
 
-/** `TradingView.windowEventProc`'s cancel button: cancel while it runs, decline while it is being confirmed. */
+/** Cancel while the trade runs, decline while it is being confirmed. */
 export const pressTradingCancel = (send: Send) => {
     const { tradingState } = inventoryStore.getState();
 

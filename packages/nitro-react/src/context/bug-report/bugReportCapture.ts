@@ -1,9 +1,8 @@
 /**
- * Not Flash's: the client half of the `bugreport` extension of Turbo's bug report plugin. While the
- * server has accepted the extension, the client keeps its last packets both ways (header, name,
- * size, time) and its console errors and warnings; a user's `:bugreport` makes the server ask for
- * them (`TurboBugReportRequestMessage`), and `takeBugReportCapture` builds the answer. Until the
- * extension is accepted nothing is recorded and the console is left as it is.
+ * Not Flash's: the client half of Turbo's bug report plugin (the `bugreport` extension). While the
+ * server has accepted the extension, the client keeps its last packets both ways and its console
+ * errors and warnings; a user's `:bugreport` makes the server ask for them
+ * (`TurboBugReportRequestMessage`). Until then nothing is recorded and the console is left as it is.
  */
 import { GetRenderer, GetRoomStage } from '@nitrodevco/nitro-renderer';
 import { Rectangle } from 'pixi.js';
@@ -11,8 +10,6 @@ import { Rectangle } from 'pixi.js';
 import { getRoom, roomStore } from '#base/context/room';
 import { configString } from '#base/context/system';
 import { clientBuild, clientPage, clientUptimeMs, clientViewport, describeDiagnosticValue } from '#base/utils';
-
-/** The build's name, replaced at build time (vite.config.ts `buildId`); undefined outside Vite. */
 
 export const TURBO_BUG_REPORT_CAPABILITY = 'bugreport';
 

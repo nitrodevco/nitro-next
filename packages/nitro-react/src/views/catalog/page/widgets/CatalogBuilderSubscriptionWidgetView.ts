@@ -10,20 +10,16 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The join / try buttons of the Builders Club front page - the `builderSubscriptionWidget`
- * container of `layout_builders_club_frontpage.xml`, Flash's `BuilderSubscriptionCatalogWidget`,
- * which attaches no view: it works on the layout's own children.
- *
- * `updateSubscriptionInfo`, on building and on every `CWE_BUILDER_SUBSCRIPTION_UPDATED`: a member
- * (seconds left), or a hotel whose Builders Club index has no `builders_club.try_page`, gets
- * `subscribe_button_big`; a trial user gets `try_button`. When the hotel names a membership page
- * (`builders_club.buy_membership_page`), `subscribe_button_sms` shows too - moved to where
- * `try_button` is when that is hidden - and replaces the big one. The small `subscribe_button` is
- * never shown.
+ * The join and try buttons of the Builders Club front page (`builderSubscriptionWidget`), updated on
+ * every subscription update.
+ * - A member, or a hotel whose Builders Club index has no `builders_club.try_page`, gets
+ *   `subscribe_button_big`; a trial user gets `try_button`.
+ * - A membership page named by `builders_club.buy_membership_page` adds `subscribe_button_sms`,
+ *   which replaces the big one.
+ * - The small `subscribe_button` is never shown.
  *
  * The join buttons open the hotel's subscription shop (`web.shop.subscription.relativeUrl`) or the
- * membership page in the browser (`HabboWebTools.openWebPageAndMinimizeClient`); the try button
- * opens the try page in this catalogue (`windowProcedure`).
+ * membership page in the browser; the try button opens the try page in this catalogue.
  */
 export const CatalogBuilderSubscriptionWidgetView = ({ page }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();

@@ -1,13 +1,8 @@
 import { TemplateWindow } from '#base/theme';
 
 /**
- * Which of the booth's two outfits to dress -
- * `ClothingChangeFurnitureWidget.showGenderSelectionInterface`, which builds the
- * `habbo-room-ui-com/boygirl` layout and centres it. A clothing booth holds one look for each
- * gender, so this is the only question it asks before handing over to the avatar editor.
- *
- * `onGenderSelectionMouseEvent`: `Boy` requests the editor for `M`, `Girl` for `F`; the frame's close
- * (`findChildByTag("close")`, `onGenderSelectionWindowClose`) only takes the window down.
+ * Which of the booth's two outfits to dress (`boygirl` layout). A clothing booth holds one look for
+ * each gender, so this is asked before the avatar editor opens.
  */
 export interface FurnitureClothingChangeViewProps {
     onSelectGender: (isMale: boolean) => void;

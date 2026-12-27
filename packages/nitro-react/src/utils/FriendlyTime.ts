@@ -1,4 +1,4 @@
-/** Durations as words (`friendlytime.*` keys) - Flash's `FriendlyTime`. */
+/** Durations as words, from the `friendlytime.*` keys (`FriendlyTime`). */
 
 type Translate = (key: string, fallback?: string, params?: Record<string, string>) => string;
 
@@ -9,9 +9,9 @@ const MONTH = 2592000;
 const YEAR = 31536000;
 
 /**
- * A duration in the largest unit that still reads naturally - `FriendlyTime.getFriendlyTime`.
- * A unit is used once the duration is more than `threshold` of it, so three days and a bit reads
- * in days but two days reads in hours. `suffix` picks a variant of the keys, as `.short` does.
+ * A duration in the largest unit that still reads naturally: a unit is used once the duration is
+ * more than `threshold` of it, so three days and a bit reads in days but two days in hours. `suffix`
+ * picks a variant of the keys, as `.short` does.
  */
 export const GetFriendlyTime = (translate: Translate, seconds: number, suffix: string = '', threshold: number = 3): string => {
     const localize = (unit: string, amount: number) => {

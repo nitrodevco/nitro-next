@@ -1,14 +1,11 @@
 /**
- * The listeners of build 128's paid name change (`_unmatched/UnknownClass_b2d590`'s constructor):
- * the offer and the reserved names the server pushes to a client that announced `paid_name_change`,
- * the answer to the window's check, and a change's result. What each does is
- * `paidNameChangeCommands`. Its fifth, on `UserRightsMessageEvent`, only refreshes the window: the
- * club it reads is the user store's here, which the open window watches.
+ * The paid name change: the offer and reserved names the server pushes to a client that announced
+ * `paid_name_change`, the answer to the window's check, and a change's result. What each does is in
+ * `paidNameChangeCommands`.
  *
- * `CheckUserNameResult` also answers the new user flow's name box and the free name change
- * (`registerOnboardingHandlers`); this one takes only the answer for the name its window is
- * checking. A server that does not know the feature never sends the offer, and the window says
- * changes are unavailable.
+ * `CheckUserNameResult` also answers the new user flow and the free name change; this takes only the
+ * answer for the name its window is checking. A server that does not know the feature never sends
+ * the offer, and the window says changes are unavailable.
  */
 import { CheckUserNameResultMessage, PaidNameChangeOfferMessage, PaidNameChangeResultMessage, ReservedNamesMessage } from '@nitrodevco/nitro-packets';
 
@@ -22,7 +19,7 @@ export const registerPaidNameChangeHandlers = ({ send, subscribe }: WebSocketCon
     const { setPaidNameChangeOffer } = userStore.getState();
 
     return subscribeAll(subscribe, [
-        // The offer is kept as it arrives, the window open or not; an open window is refreshed on it (`refresh`).
+        // Kept whether or not the window is open.
         on(PaidNameChangeOfferMessage, data => setPaidNameChangeOffer(data.offer)),
 
         on(ReservedNamesMessage, data => onReservedNames(data.reservedNames)),

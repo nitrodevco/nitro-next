@@ -2,10 +2,7 @@ import { IAssetData, RoomObjectFurnitureActionEvent, RoomObjectVariableEnum, Roo
 
 import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 
-/**
- * Port of Flash `FurnitureExternalImageLogic`, the logic `RoomObjectFactory` builds for
- * `furniture_external_image_wallitem`.
- */
+/** The logic for `furniture_external_image_wallitem`. */
 export class FurnitureExternalImageLogic extends FurnitureMultiStateLogic {
     public override getEventTypes(): string[] {
         return this.mergeTypes(super.getEventTypes(), [
@@ -21,7 +18,7 @@ export class FurnitureExternalImageLogic extends FurnitureMultiStateLogic {
     public override initialize(asset: IAssetData | undefined): void {
         super.initialize(asset);
 
-        // `FurnitureExternalImageLogic.initialize`: both variables are only set when the logic carries a `mask` type.
+        // Both variables are only set when the logic carries a `mask` type.
         const maskType = asset?.logic?.maskType;
 
         if (maskType === undefined) return;

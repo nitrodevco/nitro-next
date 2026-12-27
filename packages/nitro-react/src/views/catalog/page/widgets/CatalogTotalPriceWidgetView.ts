@@ -11,16 +11,13 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CatalogWidgetView, useCatalogWidgetView } from '../catalogWidgetView';
 import { priceContextOf } from './catalogPrice';
 
-/** A total and the total before the bundle discount, for one `total_left` / `total_right`. */
+/** A total and the total before the bundle discount, for one `total_left` or `total_right`. */
 interface Total {
     raw: number;
     discounted: number;
 }
 
-/**
- * `clear`, `createCurrencyIndicators` and `updateCurrencyIndicators` for the offer and quantity: the
- * window shows for a bulk offer.
- */
+/** The price totals for the offer and quantity; they show for a bulk offer. */
 const totalPriceView = (offer: IPurchasableOffer | undefined, quantity: number, seasonal: boolean, config: Record<string, unknown>): CatalogWidgetView => {
     const bindings: TemplateBindings = {
         '': { visible: !!offer?.bundlePurchaseAllowed },
@@ -35,7 +32,7 @@ const totalPriceView = (offer: IPurchasableOffer | undefined, quantity: number, 
 
     if (!offer) return { template: 'totalPriceWidget', bindings };
 
-    // `bundleDiscountEnabled` is true here: a builders club page never gets this far.
+    // A builders club page never gets this far, so the first argument is true.
     const credits: Total = { raw: quantity * offer.priceInCredits, discounted: calculateBundlePrice(true, offer.priceInCredits, quantity) };
     const points: Total = { raw: quantity * offer.priceInActivityPoints, discounted: calculateBundlePrice(true, offer.priceInActivityPoints, quantity) };
     const silver: Total = { raw: quantity * offer.priceInSilver, discounted: calculateBundlePrice(true, offer.priceInSilver, quantity) };
@@ -52,7 +49,7 @@ const totalPriceView = (offer: IPurchasableOffer | undefined, quantity: number, 
         if (seasonal) comboIcon = icon;
     }
 
-    // The points' or the silver's total takes `total_left`, over the credits' there.
+    // The points' or silver's total takes `total_left`, over the credits'.
     if ((offer.priceInActivityPoints > 0) || (offer.priceInSilver > 0)) {
         const total = (offer.priceInSilver > 0) ? silver : points;
 
@@ -75,7 +72,6 @@ const totalPriceView = (offer: IPurchasableOffer | undefined, quantity: number, 
         arrange: ({ find }) => {
             if (comboIcon) find(comboIcon)?.setWidth(53);
 
-            // The strike as wide as the total it strikes.
             for (const key of Object.keys(totals)) {
                 const text = find(`${key}/text`);
 
@@ -86,26 +82,14 @@ const totalPriceView = (offer: IPurchasableOffer | undefined, quantity: number, 
 };
 
 /**
- * The quantity's total, the embedded `totalPriceWidget` of `layout_default_3x3.xml` - Flash's
- * `TotalPriceWidget`, shown only for an offer that can be bought in bulk. The `totalprice_container`
- * list holds the total beside the big currency icon.
+ * The quantity's total price (`TotalPriceWidget`), shown only for an offer that can be bought in
+ * bulk. Credits alone go right; with activity points or silver, credits go left and the points, or
+ * without points the silver, go right. An offer with both points and silver shows the silver beside
+ * the points' icon, and the points' or silver's total takes `total_left` even when the credits' is
+ * there, both as in Flash.
  *
- * `createCurrencyIndicators` places the prices: credits alone go right (`amount_text_right` and its
- * icon); credits with activity points or silver go left (`amount_text_left`, its icon and a `+`),
- * and the points - or without points the silver - go right with their icon. On a page that takes
- * the seasonal currency as credits the credits icon is that currency's 53px `.combo` icon.
- * `updateCurrencyIndicators` writes the right text from the silver whenever the offer has silver,
- * so an offer with both points and silver shows the silver beside the points' icon, as in Flash.
- *
- * The totals go through `calculateBundlePrice` (outside the builders club), which is the price
- * times the quantity in this client, so the struck-through undiscounted `total_left` /
- * `total_right` - shown only when the two differ - stay hidden. The points' or silver's total
- * takes `total_left` even when the credits' is there too, as in Flash.
- *
- * With `catalog.multiple.purchase.enabled` on (and not on a builders club page) `init` subscribes
- * to `SELECT_PRODUCT` (the offer, the quantity back to 1, shown for a bulk offer) and
- * `CWSE_VALUE_CHANGED` (the quantity), and tells the product view it is there
- * (`TOTAL_PRICE_WIDGET_INITIALIZED`), which is what lets the product view show the spinner.
+ * `calculateBundlePrice` is just the price times the quantity in this client, so the struck-through
+ * undiscounted totals stay hidden.
  */
 export const CatalogTotalPriceWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ activeOffer, setActiveOffer ] = useState<IPurchasableOffer | undefined>(undefined);

@@ -11,12 +11,8 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 import { bundleProductItem } from './catalogGridItem';
 
 /**
- * The products of the page's bundle, the embedded `bundleGridScrollWidget` of
- * `layout_single_bundle` - Flash's `BundleGridViewCatalogWidget`: its `bundleGrid` gets a clone of
- * the bare `gridItem` per product of the selected offer, badges left out (`populateItemGrid`).
- *
- * `WIDGETS_INITIALIZED` selects the page's offer when it has exactly one (the page has no item
- * grid to do it), and every `SELECT_PRODUCT` refills the grid (`destroyGridItems`).
+ * The products of the page's bundle (`bundleGridScrollWidget` in `layout_single_bundle`), badges
+ * left out. A page with exactly one offer has it selected here, as it has no item grid to do it.
  */
 export const CatalogBundleGridScrollWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ offer, setOffer ] = useState<IPurchasableOffer | undefined>(undefined);

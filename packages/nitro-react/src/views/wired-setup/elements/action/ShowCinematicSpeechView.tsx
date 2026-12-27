@@ -1,7 +1,6 @@
 /**
- * `UnknownDefaultActionType_83f113.buildInputs` (build 140, "cinematic speech") - the text in the
- * message editor, how long the card stays, how it looks, and (folded) the variable of the viewers it
- * changes when it goes (`UnknownWiredUIPreset_c5de72`).
+ * "Cinematic speech": the card's text, how long it stays, how it looks, and the variable of the
+ * viewers it changes when it goes.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 

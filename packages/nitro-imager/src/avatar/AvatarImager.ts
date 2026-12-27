@@ -11,8 +11,8 @@ import { AvatarRenderRequest } from './avatarRequest';
 const MANDATORY_TIMEOUT = 60_000;
 
 /**
- * `AvatarVisualization` advances an avatar a frame every `ANIMATION_FRAME_UPDATE_INTERVAL` (2)
- * room updates of `UPDATE_TIME_INCREASER` (41 ms): an animated image plays at the room's speed (82 ms).
+ * An animated image plays at the room's speed: a frame every `ANIMATION_FRAME_UPDATE_INTERVAL` (2)
+ * room updates of `UPDATE_TIME_INCREASER` (41 ms), so 82 ms.
  */
 export const AVATAR_FRAME_MS = AvatarVisualization.ANIMATION_FRAME_UPDATE_INTERVAL * RoomObjectSpriteVisualization.UPDATE_TIME_INCREASER;
 
@@ -41,23 +41,20 @@ export interface AvatarRender {
 const PURGE_CHECK_INTERVAL = 30_000;
 
 /**
- * Avatar images, drawn by the renderer's own `AvatarRenderManager` - the figure, actions and
- * effects go through exactly the code the client's room runs - on Pixi's Canvas 2D renderer.
+ * Avatar images, drawn by the renderer's own `AvatarRenderManager` on Pixi's Canvas 2D renderer, so
+ * figures, actions and effects go through exactly the code the client's room runs.
  *
  * A frame is laid out as `AvatarVisualization` lays an avatar out in the room: the avatar's own
- * image at its canvas offsets, and an effect's extra sprites (the ones `getSprites` lists besides
- * `avatar`) placed by their direction offsets and layer data, behind or in front by their z, with
- * ink 33 drawn additively. The image is the union of every sprite of every frame (`drawFrames`),
- * so an avatar with no effect is its avatar canvas and an animation keeps one size throughout. Every
- * size is drawn from the large assets at the room's full scale; `s` is that image halved
- * afterwards, as the client's zoomed-out room is (`RoomDownsampleFilter`), effect sprites and all.
- * A cropped image is then cut to what every frame shows, with `CROP_PADDING` around it.
+ * image at its canvas offsets, and an effect's extra sprites (those `getSprites` lists besides
+ * `avatar`) placed by their direction offsets and layer data, behind or in front by z, ink 33 drawn
+ * additively. The image is the union of every sprite of every frame, so an animation keeps one size.
+ * Every size is drawn from the large assets; `s` is that image halved afterwards, effect sprites and
+ * all, as the client's zoomed-out room is. A cropped image is then cut to what every frame shows,
+ * with `CROP_PADDING` around it.
  *
- * Every figure the imager is asked for leaves its clothing libraries loaded. Once more than
- * `maxLoadedLibraries` are - checked after every render and every `PURGE_CHECK_INTERVAL` - the
- * ones no avatar is drawing with are unloaded (`purgeAssets`): new renders wait for the ones in
- * progress to finish first, so no library goes from under a render that has loaded it but not yet
- * made its image.
+ * Each figure asked for leaves its clothing libraries loaded. Past `maxLoadedLibraries`, the ones no
+ * avatar is drawing with are unloaded (`purgeAssets`); new renders wait for those in progress first,
+ * so no library goes from under a render that has loaded it but not yet made its image.
  */
 export class AvatarImager {
     private _rendering = 0;
@@ -117,8 +114,8 @@ export class AvatarImager {
     }
 
     /**
-     * Unloads the libraries no avatar is drawing with, once there are more than the imager keeps:
-     * at once when nothing is rendering, or as soon as the renders in progress are done.
+     * Unloads the libraries no avatar is drawing with, once there are more than the imager keeps: at
+     * once when nothing is rendering, or as soon as the renders in progress are done.
      */
     public purgeIfFull(): void {
         if (this._purge || (this.loadedLibraries <= this._options.maxLoadedLibraries)) return;

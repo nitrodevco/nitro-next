@@ -1,50 +1,7 @@
 /**
- * The avatar editor window - Flash `AvatarEditorView`: `habbo-avatar-editor-com/AvatarEditorFrame`
- * (`getFrame`, opened at `DEFAULT_LOCATION` 100,30) with `AvatarEditorContent` embedded in its
- * `maincontent` (`embedToContext`).
- *
- * - `createWindow`: `avatar_name` is the user's name. `mainTabs` keeps only the available
- *   categories, in layout order (later tabs move left into a removed one's place): generic, head,
- *   torso, legs, hot looks, the NFT outfits (`nfts`), and effects only with
- *   `effects.in.avatar.editor`, misc only with `clothing.misc.tab.enabled`.
- * - `setViewToCategory`: `contentArea` shows the selected category's `<category>_content`; the
- *   parts grid (`AvatarEditorGridView`, `grid_container`) shows for the part categories, not for
- *   hot looks, NFT outfits or effects; `effectParamsContainer` only on effects.
- * - `NftAvatarsModel` / `NftAvatarsView`: the user's NFT outfits (`GetUserNftWardrobeMessageComposer`,
- *   asked as the editor opens) fill `nfts`, one `Outfit` each (`NftOutfit`: the look facing 4 at the
- *   bottom of `bitmap`, `button` and `outfit_gradient` in its contract's colours, brighter while
- *   picked). Picking one (`selectNftAvatar`) loads its look and names it in `collectible_avatar_info`
- *   (`NftWardrobeParamView`: its contract's name and `#id` in the contract's colour), and a save then
- *   wears it (`SaveUserNftWardrobeMessageComposer` and `GetSelectedNftWardrobeOutfitMessageComposer`)
- *   instead of sending the figure.
- * - `HabboAvatarEditor.onUserNftWardrobeMessage` (`GetSelectedNftWardrobeOutfitMessageComposer`, asked
- *   as the editor opens): with an NFT outfit worn the editor shows the server's fallback look away from
- *   the NFT tab. `windowEventProc`'s `WE_SELECTED` swaps the look as the tab changes: to the worn NFT
- *   outfit on the NFT tab (and on effects), to the fallback look elsewhere, or - with none worn - back
- *   to the look from before an outfit was picked (`loadRollbackFigure`). On the NFT tab `wardrobe` is
- *   disabled and the side content closed.
- * - The category views (`BodyView`, `HeadView`, ...): each sub tab's `BITMAP` is its `_off` art
- *   unless it is the current one or under the pointer (`TabUtils.setElementImage`); the gender tabs
- *   light the editing gender, and pressing one changes it.
- * - `AvatarEditorGridView.initFromList`: `thumbs` holds a clone of `thumb_template` per part
- *   (`AvatarEditorGridPartItem`: `BG_COLOR` full while selected, at half under the pointer; the
- *   thumbnail in `bitmap`; `CLUB_ICON` and `SELLABLE_ICON`), the palettes a clone of
- *   `palette_template` per colour (`AvatarEditorGridColorItem`: the swatch in `COLOR_IMAGE`, the
- *   `BORDER` `_3` while selected or under the pointer, else `_1`; `CLUB_ICON`). A category without
- *   parts shows `content_title` and `content_notification` instead. `showPalettes`: one palette as
- *   wide as `thumbs`, or two `(width - 10) / 2` wide, 10 apart.
- * - `avatarWidget` is the room previewer with the editing figure, wearing the editor's effect
- *   (`FigureDataView.update` with `avatarEffectType`); `rotate_avatar` turns it,
- *   `save` saves the look (or a clothing booth's) and closes the editor.
- * - `setSideContent`: `wardrobe` toggles the wardrobe (`AvatarEditorWardrobe`) into
- *   `sideContainer`, which takes its width; the content and the frame grow with it.
- *
- * The effects tab: `useAvatarEditorEffects`; the NFT outfits: `useAvatarEditorNfts`; `save`:
- * `useAvatarEditorSave`.
- *
- * - `avatar_name_change` never shows: build 128's `createWindow` hides it once the session is up, so
- *   its click is out of reach and `premium.name.change.enabled` is no longer read. The paid name
- *   change opens from the own profile's `change_own_name` (`avatareditor/namechange`).
+ * The avatar editor window (`AvatarEditorView`): `AvatarEditorContent` embedded in
+ * `AvatarEditorFrame`. The effects tab is `useAvatarEditorEffects`, the NFT outfits
+ * `useAvatarEditorNfts`, `save` `useAvatarEditorSave`.
  */
 import { AvatarEditorCategory, AvatarFigurePartType, AvatarGenderType, RoomId } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -68,10 +25,10 @@ import { useAvatarEditorSave } from './useAvatarEditorSave';
 
 const LIBRARY = 'habbo-avatar-editor-com';
 
-/** `FurnitureClothingChangeWidgetHandler`: the booth's editor shows these tabs only (`AvatarEditorView._availableCategories`). */
+/** The booth's editor shows these tabs only. */
 const BOOTH_CATEGORIES: readonly AvatarEditorCategory[] = [ AvatarEditorCategory.Torso, AvatarEditorCategory.Legs ];
 
-/** `AvatarEditorView._allCategories` in `mainTabs`' order; effects and misc each behind a setting. */
+/** The tabs in `mainTabs`' order; effects and misc are each behind a setting. */
 const CATEGORIES: readonly { category: AvatarEditorCategory; setting?: string }[] = [
     { category: AvatarEditorCategory.Generic },
     { category: AvatarEditorCategory.Head },
@@ -83,7 +40,7 @@ const CATEGORIES: readonly { category: AvatarEditorCategory; setting?: string }[
     { category: AvatarEditorCategory.Nfts },
 ];
 
-/** Each category's sub tabs (`<category>_content`'s regions) and the set type each switches to - `HeadView.switchCategory` and its kin. */
+/** Each category's sub tabs (`<category>_content`'s regions) and the set type each switches to. */
 const CATEGORY_TABS: Partial<Record<AvatarEditorCategory, readonly { tab: string; setType: AvatarFigurePartType }[]>> = {
     [AvatarEditorCategory.Head]: [
         { tab: 'tab_hair', setType: AvatarFigurePartType.Hair },
@@ -109,7 +66,6 @@ const CATEGORY_TABS: Partial<Record<AvatarEditorCategory, readonly { tab: string
     ],
 };
 
-/** `BodyView`'s gender tabs. */
 const GENDER_TABS: readonly { tab: string; gender: AvatarGenderType; icon: string }[] = [
     { tab: 'tab_boy', gender: AvatarGenderType.Male, icon: 'avatar_editor_tabs_gender_male' },
     { tab: 'tab_girl', gender: AvatarGenderType.Female, icon: 'avatar_editor_tabs_gender_female' },
@@ -133,28 +89,26 @@ const SUB_TAB_ICONS: Record<string, string> = {
     'misc/tab_misc': 'avatar_editor_tabs_icon_misc_misc',
 };
 
-/** `TabUtils.setElementImage`: the art itself while active, its `_off` art otherwise. */
 const subTabAsset = (icon: string, active: boolean) => `habbo-window-manager-com-${icon}${active ? '' : '_off'}`;
 
-/** `AvatarEditorGridColorItem`'s swatch and its two borders. */
+/** The colour cell's swatch and its two borders. */
 const COLOR_ASSET = 'habbo-window-manager-com-avatar_editor_editor_clr_13x21_2';
 const COLOR_BORDER_SELECTED = 'habbo-window-manager-com-avatar_editor_editor_clr_13x21_3';
 const COLOR_BORDER = 'habbo-window-manager-com-avatar_editor_editor_clr_13x21_1';
 
-/** `AvatarEditorGridPartItem.onMouseOver`: the highlight's blend under the pointer. */
+/** The highlight's blend under the pointer. */
 const HOVER_ALPHA = 0.5;
 
-/** `showPalettes`: two palettes share the parts grid's width, 10 apart. */
+/** Two palettes share the parts grid's width, this far apart. */
 const PALETTE_GAP = 10;
 
 /** The frame's `maincontent` sits 33 down with 2 under it. */
 const FRAME_CHROME_HEIGHT = 35;
 
 /**
- * `avatarWidget` (125x210) - `RoomPreviewerWidget` with `room_previewer:zoom` 2 and `offsetx` / `offsety`
- * -65 / -30: the preview canvas, the widget's size, has the object's location at its centre
- * (`RoomPreviewer.getRoomCanvas`), and is drawn twice its size at that offset. The port renders the
- * room at scale 2 into the widget, so the feet are held where that centre lands.
+ * Flash draws `avatarWidget`'s preview at zoom 2 and offset -65 / -30, with the object's location at
+ * the canvas centre. The port renders the room at scale 2 into the widget, so the feet are held
+ * where that centre lands.
  */
 const AVATAR_WIDGET_WIDTH = 125;
 const AVATAR_WIDGET_HEIGHT = 210;
@@ -166,11 +120,11 @@ const AVATAR_ANCHOR = {
     y: ((AVATAR_WIDGET_ZOOM * AVATAR_WIDGET_HEIGHT) / 2) + AVATAR_WIDGET_OFFSET_Y,
 };
 
-/** The wardrobe layout's width, and `setSideContent`'s width for an empty side. */
+/** The wardrobe layout's width, and the side's width when it is empty. */
 const WARDROBE_WIDTH = 182;
 const EMPTY_SIDE_WIDTH = 1;
 
-/** `AvatarEditorGridView.GET_MORE`, its icon (`camera_zoom_in`) and a hover id no part has. */
+/** The grid's last thumb, its icon and a hover id no part has. */
 const GET_MORE = 'GET_MORE';
 const GET_MORE_ICON = 'habbo-window-manager-com-camera_zoom_in';
 const GET_MORE_ID = -2;
@@ -209,10 +163,8 @@ export const AvatarEditor = () => {
     const miscEnabled = useConfigBoolean('clothing.misc.tab.enabled');
     const effectsEnabled = useConfigBoolean('effects.in.avatar.editor');
     const maxWardrobeSlots = useConfigValue<number>(WARDROBE_SLOTS_KEY) ?? DEFAULT_WARDROBE_SLOTS;
-    // `generateDataContent`: the `GET_MORE` thumb with `avatareditor.support.sellablefurni`. This hotel
-    // leaves it unset; the official one shows the thumb (editor-plus.png, avatareditor.png), so unset is on.
+    // Unset is on: the official hotel shows the `GET_MORE` thumb, and this one leaves the key unset.
     const sellableSupport = useConfigBoolean('avatareditor.support.sellablefurni', OFFICIAL_SELLABLE_SUPPORT);
-    // The sub tab, part and colour under the pointer (`WME_OVER` / `WME_OUT`).
     const [ hoveredTab, setHoveredTab ] = useState<string | null>(null);
     const [ hoveredPart, setHoveredPart ] = useState<number | null>(null);
     const [ hoveredColor, setHoveredColor ] = useState<string | null>(null);
@@ -222,7 +174,7 @@ export const AvatarEditor = () => {
     const frame = useMemo(() => ({
         id: 'avatarEditor',
         defaultPosition: { x: 100, y: 30 },
-        // `header_button_close`: club items the user may not wear are taken off before it closes.
+        // Club items the user may not wear are taken off before it closes.
         onClose: () => {
             if (hasAvatarEditorInvalidClubItems(clubLevel)) stripAvatarEditorClubItems(clubLevel);
 
@@ -243,7 +195,7 @@ export const AvatarEditor = () => {
         loadFigure(DEFAULT_FIGURES[next] ?? '', next);
     };
 
-    /** `CategoryBaseModel.selectPart`: a part above the user's club level is not put on - the club centre opens instead. */
+    /** A part above the user's club level is not put on; the club centre opens instead. */
     const selectPart = (part: AvatarEditorPartData) => {
         if (part.disabled) {
             openClubCenter(send);
@@ -260,7 +212,7 @@ export const AvatarEditor = () => {
         setPart(activeSetType, part.id, figureParts[activeSetType]?.colorIds ?? [ firstSelectableColorId(activeSetType, clubLevel) ]);
     };
 
-    /** `CategoryBaseModel.selectColor`: as `selectPart`, for a colour. */
+    /** As `selectPart`, for a colour. */
     const selectColor = (color: AvatarEditorColorData, layer: number) => {
         if (color.disabled) {
             openClubCenter(send);
@@ -274,7 +226,7 @@ export const AvatarEditor = () => {
         setColors(activeSetType, colorIds);
     };
 
-    /** `WardrobeSlot` set button: the current look goes into the slot (server slots are 1-based). */
+    /** Puts the current look into the slot. Server slots are 1-based. */
     const saveWardrobeSlot = (index: number) => {
         if (!figure) return;
 
@@ -282,8 +234,8 @@ export const AvatarEditor = () => {
         setWardrobeSlot(index, { figure, gender });
     };
 
-    // `AvatarEditorView.update`, run as a look is loaded or the club level or owned clothes change:
-    // club items above the club level and sellable items the user does not own are taken off.
+    // Run as a look is loaded or the club level or owned clothes change: club items above the club
+    // level and sellable items the user does not own are taken off.
     useEffect(() => {
         if (hasAvatarEditorInvalidClubItems(clubLevel)) stripAvatarEditorClubItems(clubLevel);
         if (hasAvatarEditorInvalidSellableItems()) stripAvatarEditorInvalidSellableItems(clubLevel);
@@ -294,12 +246,12 @@ export const AvatarEditor = () => {
         if (figure) previewer?.updateAvatar(figure, gender, avatarEffectType);
     }, [ previewer, figure, gender, avatarEffectType ]);
 
-    // `HabboAvatarEditorManager.close`, however the window goes.
+    // Runs however the window goes.
     useEffect(() => () => closeAvatarEditorEffect(), []);
 
-    // A booth brings its own outfit; loading it here keeps the editing figure something only the editor sets. It is editor
-    // instance 1, made anew each time (`openEditor(1, this, ["torso","legs"])`, `selectDefaultCategory`: torso), so the
-    // main editor's own look is set aside until it opens again.
+    // A booth brings its own outfit; loading it here keeps the editing figure something only the
+    // editor sets. Flash makes the booth's editor anew each time, on the torso tab, so the main
+    // editor's own look is set aside until it opens again.
     useEffect(() => {
         if (!clothingChange) return;
 
@@ -308,15 +260,18 @@ export const AvatarEditor = () => {
         loadFigure(clothingChange.figure, clothingChange.gender, true);
     }, [ clothingChange?.objectId, clothingChange?.figure, clothingChange?.gender ]);
 
-    // `HabboAvatarEditorManager.loadOwnAvatarInEditor` as the editor opens: once the server has named a worn NFT outfit
-    // (`hasNftOutfit` - any token id, the empty one too, until the next save) only the fallback look is loaded, and an empty
-    // fallback loads nothing, so a change left unsaved is still there when the editor opens again. After a save the token is
-    // cleared (`saveCurrentSelection`) and every later opening loads the session's look (official: lab30 + lab32, 2/2). It runs
-    // once an opening: nothing in the editor listens to the user's figure, so a figure update while it is open (a booth, a
-    // mannequin) leaves the look being edited alone. The editor can mount before the user's info arrives, so opening with an
-    // empty figure never sticks. After a booth the main editor gets its own look back first (instance 0 was only hidden), and
-    // the booth's `GetSelectedNftWardrobe` answer reaches it too (each instance listens, `HabboAvatarEditor.init`), so the
-    // token it names counts here as well; a main editor that never opened before the booth starts on the user's look.
+    // Loads the user's look as the editor opens.
+    // - Once the server has named a worn NFT outfit (any token id, the empty one too, until the next
+    //   save), only the fallback look is loaded, and an empty fallback loads nothing, so a change
+    //   left unsaved is still there when the editor opens again. A save clears the token, and every
+    //   later opening loads the session's look (as on the official hotel).
+    // - Only once an opening: the editor does not listen to the user's figure, so a figure update
+    //   while it is open (a booth, a mannequin) leaves the look being edited alone.
+    // - The editor can mount before the user's info arrives, so an opening with an empty figure does
+    //   not count.
+    // - After a booth the main editor gets its own look back first. The booth's
+    //   `GetSelectedNftWardrobe` answer reaches the main editor too, so the token it names counts
+    //   here as well. A main editor that never opened before the booth starts on the user's look.
     const ownLoaded = useRef(false);
 
     useEffect(() => {
@@ -337,9 +292,9 @@ export const AvatarEditor = () => {
         loadFigure(ownFigure || DEFAULT_FIGURES[ownGender] || '', ownGender, true);
     }, [ ownFigure, ownGender, !!clothingChange ]);
 
-    // `HabboAvatarEditor.init` (`requestAvatarEditorData`). The main editor is only hidden on
-    // close, so once a session; the clothing change editor is disposed on close (`HabboAvatarEditorManager.close`)
-    // and opens on torso and legs only, so every opening and without hot looks.
+    // The main editor asks once a session, since closing only hides it. The booth's editor is
+    // disposed on close, so it asks on every opening, and without hot looks, as it has the torso and
+    // legs tabs only.
     useEffect(() => {
         if (!clothingChange && !markAvatarEditorInitialised()) return;
 
@@ -347,9 +302,8 @@ export const AvatarEditor = () => {
     }, [ !!clothingChange ]);
 
     /**
-     * `AvatarEditorView.windowEventProc`'s `WE_SELECTED`, then `setViewToCategory`: the look follows
-     * the tab while an NFT outfit is worn or picked (`useAvatarEditorNfts`). The NFT tab closes the
-     * side content.
+     * The look follows the tab while an NFT outfit is worn or picked (`useAvatarEditorNfts`). The
+     * NFT tab closes the side content.
      */
     const selectCategory = (category: AvatarEditorCategory) => {
         if (category === shownCategory) return;
@@ -370,18 +324,18 @@ export const AvatarEditor = () => {
     }).map(({ category }) => category);
     // A category whose tab is gone falls back to the first.
     const shownCategory = categories.includes(activeCategory) ? activeCategory : categories[0];
-    // `_effectsGridView` is built on the parts' `grid_container` too.
+    // Effects use the parts' grid too.
     const showGrid = (shownCategory !== AvatarEditorCategory.HotLooks) && (shownCategory !== AvatarEditorCategory.Nfts);
     const effectsShown = shownCategory === AvatarEditorCategory.Effects;
-    // `setSideContent`: the content reaches `sideContainer`'s right edge - the wardrobe's width with it,
-    // 1 with nothing in it - so the name banner ends where the frame's right border begins.
+    // The content reaches `sideContainer`'s right edge (the wardrobe's width with it, 1 with nothing
+    // in it), so the name banner ends where the frame's right border begins.
     const sideContainerX = (contentTemplate && findTemplateChild(contentTemplate.elements, 'sideContainer')?.x) ?? 0;
-    // `isSideContentEnabled`: the booth's editor has no side content, so no wardrobe (`AvatarEditorView.update`).
+    // The booth's editor has no side content, so no wardrobe.
     const sideShown = wardrobeVisible && !clothingChange;
     const contentWidth = sideContainerX + (sideShown ? WARDROBE_WIDTH : EMPTY_SIDE_WIDTH);
 
-    // `HotLooksView.update`: the looks of the gender being edited, each an `Outfit` whose button is
-    // enabled for a real look (`OutfitView`); a press puts the look on (`HotLooksModel.selectHotLook`).
+    // The looks of the gender being edited. The button is enabled for a real look, and a press puts
+    // the look on.
     const hotLookItems: TemplateItem[] = outfitTemplate
         ? hotLooks.filter(look => look && (look.gender === gender)).map((look, index) => ({
                 key: String(index),
@@ -403,10 +357,9 @@ export const AvatarEditor = () => {
 
     const viewBindings: TemplateBindings = {
         avatar_name: { caption: name },
-        // `createWindow`: hidden, so `windowEventProc`'s `avatar_name_change` is never reached.
+        // Hidden as in Flash, so its click is out of reach and `premium.name.change.enabled` is not
+        // read. The paid name change opens from the own profile's `change_own_name`.
         avatar_name_change: { visible: false },
-        // `setSideContent('wardrobe')` / `'nothing'`.
-        // `setViewToCategory`: disabled on the NFT tab.
         wardrobe: { disabled: shownCategory === AvatarEditorCategory.Nfts, onPointerTap: () => setWardrobeVisible(!wardrobeVisible) },
         wardrobeButtonContainer: { visible: !clothingChange },
         sideContainer: {
@@ -428,7 +381,6 @@ export const AvatarEditor = () => {
             })),
         },
 
-        // `BodyView.updateGenderTab`; a press changes the editing gender.
         ...Object.fromEntries(GENDER_TABS.map(({ tab, gender: tabGender }) => [ `generic_content/${tab}`, {
             onPointerTap: () => changeGender(tabGender),
             onPointerOver: () => setHoveredTab(`generic/${tab}`),
@@ -436,7 +388,6 @@ export const AvatarEditor = () => {
         } ])),
         ...Object.fromEntries(GENDER_TABS.map(({ tab, gender: tabGender, icon }) => [ `generic_content/${tab}/#BITMAP`, { asset: subTabAsset(icon, (gender === tabGender) || (hoveredTab === `generic/${tab}`)) } ])),
 
-        // The NFT outfits' grid and `collectible_avatar_info`.
         ...nfts.bindings,
         'hotlooks_content/hotlooks': { items: hotLookItems },
 
@@ -444,10 +395,8 @@ export const AvatarEditor = () => {
         grid_container: { visible: showGrid },
     };
 
-    // `setViewToCategory`: only the selected category's container is in `contentArea`.
     for (const category of CATEGORIES) viewBindings[`contentArea/${category.category}_content`] = { visible: category.category === shownCategory };
 
-    // The category views' sub tabs.
     for (const [ category, tabs ] of Object.entries(CATEGORY_TABS)) {
         for (const { tab, setType } of tabs) {
             const key = `${category}/${tab}`;
@@ -461,7 +410,6 @@ export const AvatarEditor = () => {
         }
     }
 
-    // `AvatarEditorGridView.initFromList`.
     const thumbs: TemplateItem[] = parts.map(part => ({
         key: String(part.id),
         from: 'thumb_template',
@@ -508,7 +456,7 @@ export const AvatarEditor = () => {
         };
     });
 
-    // `GET_MORE`: the last thumb, `camera_zoom_in` centred in it; a click opens the clothes page (`onGridItemClicked`).
+    // The last thumb; a click opens the clothes page.
     if (sellableSupport) {
         thumbs.push({
             key: GET_MORE,
@@ -520,7 +468,8 @@ export const AvatarEditor = () => {
                     onPointerOut: () => setHoveredPart(current => ((current === GET_MORE_ID) ? null : current)),
                 },
                 '#BG_COLOR': { visible: hoveredPart === GET_MORE_ID, alpha: HOVER_ALPHA },
-                // `updateThumbVisualization` copies the icon unscaled into the bitmap's centre; the layout's bitmap stretches.
+                // Flash copies the icon unscaled into the bitmap's centre; the layout's bitmap
+                // stretches.
                 bitmap: {
                     children: (
                         <ThemeImage
@@ -537,10 +486,10 @@ export const AvatarEditor = () => {
     }
 
     const hasParts = thumbs.length > 0;
-    // `showPalettes(colorLayerCount)`: none without parts.
+    // No palettes without parts.
     const layers = parts.length ? palettes.length : 0;
-    // `initFromList` empties the grids (`removeGridItems`) and refills them each time a category, sub tab or
-    // gender is shown (`CategoryBaseView.updateGridView`, `HabboAvatarEditor.gender`), so they start at the top.
+    // Flash refills the grids each time a category, sub tab or gender is shown, so they start at the
+    // top.
     const gridScrollKey = `${shownCategory}/${activeSetType}/${gender}`;
 
     const bindings: TemplateBindings = {
@@ -550,7 +499,6 @@ export const AvatarEditor = () => {
         palette1: { visible: layers > 1, items: paletteItems(1), scrollResetKey: gridScrollKey },
         content_title: { visible: !hasParts },
         content_notification: { visible: !hasParts },
-        // `AvatarEditorGridViewEffects.initFromList` / `showPalettes(0)`.
         ...(effectsShown && {
             thumbs: { visible: effectsTab.hasEffects, items: effectsTab.thumbs, scrollResetKey: gridScrollKey },
             palette0: { visible: false },
@@ -575,10 +523,8 @@ export const AvatarEditor = () => {
     };
 
     const arrange = ({ find }: TemplateWindows) => {
-        // `setSideContent`: `sideContainer` as wide as the wardrobe, or 1 with nothing in it.
         find('sideContainer')?.setWidth(sideShown ? WARDROBE_WIDTH : EMPTY_SIDE_WIDTH);
 
-        // `showPalettes`: one palette as wide as the parts grid, or two sharing it.
         const grid = find('thumbs');
         const first = find('palette0');
         const second = find('palette1');
@@ -606,7 +552,7 @@ export const AvatarEditor = () => {
             width={contentWidth}
             height={contentTemplate.height + FRAME_CHROME_HEIGHT}
             bindings={{
-                // `getFrame(categories, title)`: the booth names its editor.
+                // The booth names its editor.
                 ...(clothingChange ? { '': { caption: '${widget.furni.clothingchange.editor.title}' } } : {}),
                 maincontent: {
                     children: (

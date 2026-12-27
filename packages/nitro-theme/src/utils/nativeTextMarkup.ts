@@ -1,32 +1,30 @@
 /**
- * Not Flash's: `htmlText` markup for the browser's canvas text, the fallback `ThemeText` draws a face
- * the captured Flash fonts do not have with (`fontFamily: 'Ubuntu'` over a layout's style). Pixi's
- * canvas text takes rich text only as `tagStyles`, tags with no attributes, so each run of the parsed
- * markup (`parseFlashTextMarkup`) becomes a tag of its own whose style is what the run changes - bold,
- * italic, colour, size - and the run's text its content. Underline is not a canvas text style: its
- * runs are marked (`NATIVE_UNDERLINE`) for the caller to draw a line under, and a link's runs with
- * the link's index (`NATIVE_LINK`) for the caller to take a click on.
+ * `htmlText` markup for the browser's canvas text, `ThemeText`'s fallback for a face the captured
+ * Flash fonts lack. Pixi canvas text takes rich text only as `tagStyles`, tags without attributes,
+ * so each run becomes its own tag. Canvas text has no underline style, so underlined runs are marked
+ * (`NATIVE_UNDERLINE`) for the caller to draw, and link runs carry their index (`NATIVE_LINK`) for
+ * clicks. Not in Flash.
  *
- * Kept free of runtime imports beyond the markup parser, so a test can run it under Node.
+ * No runtime imports beyond the markup parser, so a test can run it under Node.
  */
 import { DEFAULT_FLASH_TEXT_FORMAT, FlashTextFormat } from '../font/flash-text/flashTextFormat';
 import { parseFlashTextMarkupWithLinks } from '../font/flash-text/flashTextMarkup';
 
-/** The key a run's tag style carries when the run is underlined (Pixi's `assign` keeps it on the merged style). */
+/** Pixi's `assign` keeps it on the merged style. */
 export const NATIVE_UNDERLINE = '__nitroUnderline';
 
-/** The key a run's tag style carries when the run is (part of) a link: the link's index in `NativeMarkup.links`. */
+/** Carries the link's index in `NativeMarkup.links`. */
 export const NATIVE_LINK = '__nitroLink';
 
 /** What a tag gives the canvas text: Pixi `TextStyleOptions` keys, and the underline mark. */
 export type NativeTagStyle = { fontWeight?: 'bold'; fontStyle?: 'italic'; fill?: string; fontSize?: number; [NATIVE_UNDERLINE]?: true; [NATIVE_LINK]?: number };
 
 export interface NativeMarkup {
-    /** The text with each styled run in a tag of its own (`<r0>...</r0>`). */
+    /** With each styled run in its own tag (`<r0>...</r0>`). */
     text: string;
     /** By tag name: what its run changes. Empty when no run changes anything. */
     tagStyles: Record<string, NativeTagStyle>;
-    /** The `<a href>`s' hrefs, by the index their runs carry (`NATIVE_LINK`); only when the markup has any. */
+    /** Only when the markup has any. */
     links?: string[];
 }
 
@@ -38,7 +36,7 @@ const BASE: Readonly<FlashTextFormat> = Object.freeze({ ...DEFAULT_FLASH_TEXT_FO
 /** `#rrggbb`. */
 const cssColor = (color: number) => `#${(color & 0xFFFFFF).toString(16).padStart(6, '0')}`;
 
-/** A `<` that would open one of the run tags, broken with a zero-width space so the text shows as typed. */
+/** A `<` that would open a run tag is broken with a zero-width space, so it shows as typed. */
 const RUN_TAG = /<(\/?r\d+>)/g;
 
 /** `markup`'s text and its runs' styles, for Pixi's canvas text (`TextStyle.tagStyles`). */
@@ -46,8 +44,7 @@ export const nativeMarkup = (markup: string): NativeMarkup => {
     const { runs: parsed, links } = parseFlashTextMarkupWithLinks(markup, BASE);
     const tagStyles: Record<string, NativeTagStyle> = {};
     let text = '';
-    // A link does not split the parsed runs (it is a range of their text): split them at its ends, so
-    // each piece is in one link or none.
+    // A link does not split the parsed runs, so split them at its ends.
     const runs: { text: string; format: FlashTextFormat; link: number }[] = [];
     let offset = 0;
 

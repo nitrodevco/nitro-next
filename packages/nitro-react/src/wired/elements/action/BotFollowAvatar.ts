@@ -1,9 +1,9 @@
 /**
- * `actiontypes/BotFollowAvatar` (`wf_act_bot_follow_avatar`), a bot action (`§_-P1d§`) - makes the
- * bot named in the box start or stop following the selected user.
+ * A bot action that makes the bot named in the box start or stop following the selected user
+ * (`wf_act_bot_follow_avatar`).
  *
- * String param: the bot's name (at most 32 characters). Int params: `[ follow ]` - 1 starts
- * following, 0 stops.
+ * String param: the bot's name (at most 32 characters). Int params: `[ follow ]`, 1 starts following
+ * and 0 stops.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

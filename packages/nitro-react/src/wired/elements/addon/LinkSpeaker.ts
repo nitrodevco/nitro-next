@@ -1,11 +1,9 @@
 /**
- * `wired_setup/addons/_-z14` (`wf_xtra_link_speaker`, code 2003 - `AddonCodes.LINK_SPEAKER`,
- * WIN63-202610201032) - WIRED Link Speaker: the stack's Links speak what they send or receive in
- * a chat bubble (style 253, `wired_link_speaker`).
+ * The stack's Links speak what they send or receive in a chat bubble, style 253
+ * (`wf_xtra_link_speaker`, `AddonCodes.LINK_SPEAKER`).
  *
- * Int params: `[ message, dataframe ]` - 1 when it speaks for messages, for dataframes
- * (`_payloadTypes`, read back with `getBoolean`). The add-on always picks furni
- * (`forceFurniSelection`).
+ * Int params: `[ message, dataframe ]`, each 1 when it speaks for those. The add-on always picks
+ * furni (`forceFurniSelection`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean } from '../../WiredTriggerable';

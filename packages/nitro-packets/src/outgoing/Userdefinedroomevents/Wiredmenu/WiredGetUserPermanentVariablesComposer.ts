@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredGetUserPermanentVariablesComposerType = {
@@ -8,7 +8,7 @@ export type WiredGetUserPermanentVariablesComposerType = {
     entityId: number;
 };
 
-/** Flash `_-Ye.WiredGetUserPermanentVariablesComposer`, sent by the variable management views; answered by `WiredUserPermanentVariablesMessage`. */
+/** Answered by `WiredUserPermanentVariablesMessage`. */
 export class WiredGetUserPermanentVariablesComposer implements IOutgoingPacket<WiredGetUserPermanentVariablesComposerType> {
     public constructor(private params: WiredGetUserPermanentVariablesComposerType) { }
 

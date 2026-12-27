@@ -14,47 +14,28 @@ import { ROOM_TRADE_MODE_TEXTS } from '#base/views/navigator/roomTradeModeTexts'
 import { BANNED_USER_TEMPLATE, FLAT_CONTROLLER_TEMPLATE, FRIEND_TEMPLATE, userRowItem } from './roomSettingsUserRows';
 
 /**
- * The room settings, drawn from `habbo-navigator-com/ros_room_settings` - `RoomSettingsCtrl`, which
- * builds it in `prepareWindow` and opens it centred (`_window.center()`).
+ * The room settings (`RoomSettingsCtrl`, layout `ros_room_settings`): five tabs for the basic
+ * settings, access, rights, club behaviour and moderation.
  *
- * - The tabs: `onTab` / `switchToTab` select `tab_N`, and `refresh` shows only `tab_container_N` of
- *   `content_container` (`Util.hideChildren`). `refreshNavigatorTabs` hides tabs 2 and 3 for a room
- *   you are not standing in, and `resizeTabs` gives each visible tab `_window.width / visible - 1`
- *   and a hidden one 0, which the tab context's selector packs.
- * - Tab 1: `room_name`, `description`, the two tags (`setTag` shows a tag with its `#`, `addTag`
- *   takes it off), the `categories` (`setCategorySelection`: the visible non-automatic ones and the
- *   room's own), `maxvisitors` (`refreshMaxVisitors`) and `tradesettings` (`setTradeModeSelection`)
- *   menus, `allow_walk_through_checkbox`, and `remove_link_region` (`showDeleteButton`: greyed while
- *   the account is safety locked), its `remove_icon` put 15 left of `remove_link`.
- * - Tab 2: the `doormode` radio buttons, `password_container` while the password door is picked
- *   (`changePasswordField`), `doormode_override_info` while Builders Club hid the room (staff are not
- *   told), and `flexible_content`: `guild_access_disclaimer` in a group room, then the pet switches.
- * - Tab 3: `filter_users_input` narrows both lists (`refreshFlatControllers`), the users with rights
- *   and the friends without them (`UserListCtrl`, `roomSettingsUserRows`), with their counts as the
- *   texts' `displayed` / `total` parameters, and `remove_all_flat_ctrls`.
- * - Tab 4: `refreshRoomBehaviorSettingsState` / `refreshTimeoutFieldState` - without club the club
- *   settings are disabled at half blend, and each timeout field only while its switch is off; the
- *   wall / floor thickness and flood menus take their entries from the layout's `item_array`.
- * - Tab 5: the three moderation menus (`populateRoomModerationSettings`), the banned users
- *   (`BanListCtrl`) and `moderation_unban_btn`.
+ * - There is no Save button: the whole form is saved on every pick and whenever a text field is
+ *   left.
+ * - In a room you are not standing in (opened from the navigator), the access and rights tabs are
+ *   hidden.
+ * - Without club the club settings are disabled at half blend.
+ * - A refused field is tinted and gets `nav_error_popup` over it.
  *
- * There is no Save button: `onUnfocus` saves the whole form on every pick and whenever a text field
- * is left. `TextFieldManager.displayError` puts `nav_error_popup` over a refused field, in the
- * field's parent. The Builders Club panel's `builders_faq_button` sends the
- * `habbopages/builders-club/faq` link, which `openClientLink` only logs until the habbo pages are ported.
- *
- * `TextFieldManager` gives each field its `maxChars`, and `displayError` tints a refused one
- * (`textBackgroundColor`) as well as putting its popup over it.
+ * Not ported: the habbo pages, so the Builders Club FAQ button's `habbopages/builders-club/faq` link
+ * is only logged.
  */
 export interface RoomSettingsViewProps {
     settings: RoomSettingsDataEventMessageType;
-    /** `navigator.data.allCategories` - every category the client knows, unfiltered. */
+    /** Every category the client knows, unfiltered. */
     categories: IFlatCategory[];
     /** Who holds rights in the room. */
     controllers: IFlatController[];
     /** Who is banned from it. */
     bannedUsers: IFlatController[];
-    /** Which banned row is picked out; the one unban button acts on it (`BanListCtrl.selectedRow`). */
+    /** The picked banned row, which the one unban button acts on. */
     selectedBannedUser: number;
     /** Your friends, so rights can be handed to one without typing a name. */
     friends: IMessengerFriend[];
@@ -63,23 +44,23 @@ export interface RoomSettingsViewProps {
     /** Only read for a password door: the server never sends the current one back. */
     password: string;
     passwordConfirm: string;
-    /** `refreshMaxVisitors`: the steps the `maxvisitors` menu offers, and the one it has selected. */
+    /** The steps the `maxvisitors` menu offers, and the one it has selected. */
     visitorSteps: number[];
     selectedVisitors: number;
-    /** `VIPFeaturesAllowed()` - without it the whole club tab is dead and its values are left as the server sent them. */
+    /** Without club the whole club tab is dead and its values are left as the server sent them. */
     hasClub: boolean;
-    /** `_groupId > 0`: a group room's moderation powers can also be given to its admins. */
+    /** A group room's moderation powers can also be given to its admins. */
     isGroupRoom: boolean;
-    /** `showDeleteButton`: the delete link is hidden outside the room and greyed while the account is safety locked. */
+    /** The delete link is hidden outside the room and greyed while the account is safety locked. */
     canDelete: boolean;
     deleteDisabled: boolean;
-    /** `hasSecurity(4)`: staff never see the Builders Club "room locked" panel. */
+    /** Staff never see the Builders Club "room locked" panel. */
     isStaff: boolean;
     /** Which of the five tabs is open. */
     tab: number;
     /**
-     * `_removeTabsForNavigatorView`: the settings of a room you are not standing in (opened from the
-     * navigator) leave out the access and rights tabs, and `resizeTabs` spreads the rest wider.
+     * Leaves out the access and rights tabs: the settings of a room you are not standing in, opened
+     * from the navigator.
      */
     removeTabsForNavigatorView: boolean;
     /** What the last save was refused for, shown over the field it names, or nothing. */
@@ -107,33 +88,31 @@ export interface RoomSettingsViewProps {
 
 const TEMPLATE = 'habbo-navigator-com/ros_room_settings_xml';
 
-/** `navigator.roomsettings.tab.N` - the five tabs, `tab_1` to `tab_5`. */
+/** The five tabs, captioned `navigator.roomsettings.tab.N`. */
 const TABS = [ 1, 2, 3, 4, 5 ];
 
-/** The access and rights tabs - the two that need a list from the server, and that the navigator's view removes. */
+/** The access and rights tabs need a list from the server, and the navigator's view removes them. */
 export const ROOM_SETTINGS_TAB_ACCESS = 2;
 export const ROOM_SETTINGS_TAB_RIGHTS = 3;
 
-/** `UserListCtrl.DISPLAY_LIMIT`: neither user list ever draws more rows than this. */
+/** Neither user list draws more rows than this. */
 const DISPLAY_LIMIT = 200;
 
-/** `populateForm` / `save`: the `doormode` selector's radio button of each door mode. */
+/** The `doormode` radio button of each door mode. */
 const DOOR_MODES: { mode: RoomDoorModeEnum; name: string }[] = [
     { mode: RoomDoorModeEnum.Open, name: 'doormode_open' },
     { mode: RoomDoorModeEnum.Locked, name: 'doormode_doorbell' },
     { mode: RoomDoorModeEnum.Invisible, name: 'doormode_invisible' },
     { mode: RoomDoorModeEnum.Password, name: 'doormode_password' },
-    // Build 116's fifth radio button.
     { mode: RoomDoorModeEnum.FriendsOnly, name: 'doormode_friends' },
 ];
 
-/** `setTradeModeSelection`: the entries, whose index is the trade mode. */
+/** An entry's index is its trade mode. */
 const TRADE_MODES = [ RoomTradeModeEnum.Disabled, RoomTradeModeEnum.RoomOwnerAndRights, RoomTradeModeEnum.Everyone ];
 
 /**
- * `RoomSettingsCtrl.localizeItems`: every moderation level the client can name. Value 3 is not one
- * of them - no Flash key exists for it - so a room that comes back with it falls to the first
- * option, exactly as `normalizeSelection` does.
+ * No Flash key exists for moderation level 3, so a room that comes back with it shows the first
+ * option, as in Flash.
  */
 const MODERATION_TEXTS: Partial<Record<RoomModerationType, string>> = {
     [RoomModerationType.None]: '${navigator.roomsettings.moderation.none}',
@@ -154,14 +133,17 @@ const moderationLevels = (power: ModerationPower, isGroupRoom: boolean): RoomMod
     return isGroupRoom ? [ ...base, RoomModerationType.GroupRights, RoomModerationType.RightsOrGroup ] : base;
 };
 
-/** `getThicknessSelectionIndex`: the `wall_thickness` / `floor_thickness` entry of a thickness; `save` takes `selection - 2`. */
+/**
+ * The `wall_thickness` / `floor_thickness` menu entry of a thickness; the saved thickness is the
+ * selection minus 2.
+ */
 const thicknessIndex = (thickness: RoomThicknessType) => {
     const index = Number(thickness) + 2;
 
     return [ 0, 1, 3 ].includes(index) ? index : 2;
 };
 
-/** `TextFieldManager`'s `maxChars` for each field (the layout sets none). */
+/** Each field's longest text; the layout sets none. */
 const MAX_NAME_LENGTH = 60;
 const MAX_DESCRIPTION_LENGTH = 255;
 const MAX_TAG_LENGTH = 30;
@@ -169,17 +151,17 @@ const MAX_PASSWORD_LENGTH = 30;
 const MAX_TIMEOUT_LENGTH = 5;
 const MAX_TAGS = 2;
 
-/** `disableWindow` / `enableWindow`: a disabled window is blended to half. */
+/** A disabled window is blended to half. */
 const DISABLED_ALPHA = 0.5;
 
-/** `getHelpPageWithTab`: tab 4's help page; every other tab has none. */
+/** Only this tab has a help page. */
 const HELP_PAGE_TAB = 4;
 const HELP_PAGE = 'chat/options';
 
-/** `TextFieldManager.displayError`: a refused field's `textBackgroundColor` (`0xFFF18F9B`). */
+/** A refused field's background. */
 const ERROR_BACKGROUND = 0xf18f9b;
 
-/** A timeout typed: its digits, as many as the field takes. */
+/** Only the digits typed, as many as the field takes. */
 const parseTimeout = (text: string) => Number(text.replace(/\D/g, '').slice(0, MAX_TIMEOUT_LENGTH)) || 0;
 
 export const RoomSettingsView = ({
@@ -225,14 +207,14 @@ export const RoomSettingsView = ({
     const friendTemplate = useTemplate(FRIEND_TEMPLATE);
     const bannedUserTemplate = useTemplate(BANNED_USER_TEMPLATE);
     const frame = useTemplateFrame({ id: 'room-settings', centered: true, rememberPosition: false, onClose });
-    // `onBgMouseOver` / `onBgMouseOut` and `onUserInfoMouseOver` / `Out`: the row, and the eye, under the pointer.
+    // The row, and the eye, under the pointer.
     const [ hoveredRow, setHoveredRow ] = useState<string>();
     const [ hoveredEye, setHoveredEye ] = useState<string>();
 
     const isTabRemoved = (index: number) => removeTabsForNavigatorView && ((index === ROOM_SETTINGS_TAB_ACCESS) || (index === ROOM_SETTINGS_TAB_RIGHTS));
     const visibleTabCount = TABS.filter(index => !isTabRemoved(index)).length;
 
-    /** `TextFieldManager.displayError`'s popup over a field, in that field's parent's coordinates. */
+    /** The error popup over a field, in that field's parent's coordinates. */
     const errorPopup = (field: RoomSettingsErrorField, name: string, shown: boolean = error?.field === field): ReactNode => {
         const rect = template && findTemplateChild(template.elements, name);
 
@@ -249,25 +231,23 @@ export const RoomSettingsView = ({
             : null;
     };
 
-    /** `displayError`'s tint on the field the last save was refused for. */
     const refusedBackground = (field: RoomSettingsErrorField) => ((error?.field === field) ? ERROR_BACKGROUND : undefined);
 
     // `setTagError`: only the tag input holding the tag the server named is marked.
     const isTagError = (index: number) => (error?.field === 'tags') && !!settings.tags[index]
         && [ settings.tags[index].toLowerCase(), `#${settings.tags[index].toLowerCase()}` ].includes((error.tag ?? '').toLowerCase());
 
-    // `setCategorySelection`: the visible non-automatic categories, plus the room's own even when it is hidden.
+    // The visible non-automatic categories, plus the room's own even when it is hidden.
     const shownCategories = categories.filter(category => (category.visible || (category.nodeId === settings.categoryId)) && !category.automatic);
     const categoryIndex = Math.max(0, shownCategories.findIndex(category => category.nodeId === settings.categoryId));
     const visitorIndex = Math.max(0, visitorSteps.indexOf(selectedVisitors));
     const tradeIndex = Math.max(0, TRADE_MODES.findIndex(mode => Number(mode) === Number(settings.tradeMode)));
 
-    // `refreshRoomBehaviorSettingsState` / `refreshTimeoutFieldState`.
     const clubAlpha = hasClub ? 1 : DISABLED_ALPHA;
     const idleSleepActive = hasClub && settings.idleSleepEnabled;
     const idleAutokickActive = hasClub && settings.idleAutokickEnabled;
 
-    // `refreshFlatControllers`: `filter_users_input` narrows both lists as you type; a friend already holding rights drops out.
+    // The filter narrows both lists; a friend already holding rights drops out.
     const filter = friendFilter.trim().toLowerCase();
     const matches = (name: string) => (!filter.length || name.toLowerCase().includes(filter));
     const friendsWithoutRights = friends.filter(friend => !controllers.some(controller => controller.userId === friend.playerId));
@@ -279,11 +259,10 @@ export const RoomSettingsView = ({
         eyeHovered: hoveredEye === key,
         onHover: (hovered: boolean) => setHoveredRow(current => (hovered ? key : ((current === key) ? undefined : current))),
         onEyeHover: (hovered: boolean) => setHoveredEye(current => (hovered ? key : ((current === key) ? undefined : current))),
-        // `onUserInfoMouseClick`.
         onEye: () => openProfile(send, userId),
     });
 
-    // `populateRoomModerationSettings`: each menu's entries, and `normalizeSelection` - a level the room cannot offer reads as the first.
+    // A level the room cannot offer reads as the first.
     const moderationMenu = (power: ModerationPower, value: RoomModerationType, key: 'whoCanMute' | 'whoCanKick' | 'whoCanBan') => {
         const levels = moderationLevels(power, isGroupRoom);
 
@@ -297,7 +276,6 @@ export const RoomSettingsView = ({
     const doorMode = Number(settings.doorMode);
 
     const bindings: TemplateBindings = {
-        // `refresh` / `switchToTab`: `_window.helpPage = getHelpPageWithTab(_currentTab)` - the chat options page on tab 4.
         '': { helpPage: (tab === HELP_PAGE_TAB) ? HELP_PAGE : '' },
         ...Object.fromEntries(TABS.flatMap(index => [
             [ `tab_${index}`, { visible: !isTabRemoved(index), selected: tab === index, onPointerTap: () => onChangeTab(index) } ],
@@ -352,7 +330,7 @@ export const RoomSettingsView = ({
             selected: doorMode === Number(mode),
             onPointerTap: () => onSelectSetting({ doorMode: mode }),
         } ])),
-        // `populateForm`: the layout's caption is the key itself; a hotel without the text reads "Friends Only".
+        // The layout's caption is the key itself, so a hotel without the text reads "Friends Only".
         doormode_friends_label: { caption: t('roomsettings.access_rights.friends', 'Friends Only') },
         password_container: {
             visible: doorMode === Number(RoomDoorModeEnum.Password),
@@ -361,7 +339,6 @@ export const RoomSettingsView = ({
         password: { caption: password, maxChars: MAX_PASSWORD_LENGTH, backgroundColor: refusedBackground('password'), onChange: onChangePassword, onBlur: onCommit },
         password_confirm: { caption: passwordConfirm, maxChars: MAX_PASSWORD_LENGTH, backgroundColor: refusedBackground('passwordConfirm'), onChange: onChangePasswordConfirm, onBlur: onCommit },
         doormode_override_info: { visible: settings.hiddenByBc && !isStaff },
-        // `onBuildersClubFaqButtonClick`.
         builders_faq_button: { onPointerTap: () => openClientLink(send, 'habbopages/builders-club/faq') },
         guild_access_disclaimer: { visible: isGroupRoom },
         allow_pets_checkbox: { selected: settings.allowPets, onPointerTap: () => onSelectSetting({ allowPets: !settings.allowPets }) },
@@ -377,7 +354,6 @@ export const RoomSettingsView = ({
                         name: controller.userName,
                         index,
                         hasArrow: true,
-                        // `onBgMouseClick`: a user with rights loses them.
                         onPress: () => onTakeRights(controller.userId),
                         ...rowHandlers(`rights-${controller.userId}`, controller.userId),
                     }))
@@ -390,7 +366,6 @@ export const RoomSettingsView = ({
                         name: friend.name,
                         index,
                         hasArrow: true,
-                        // `onBgMouseClick`: a friend is given rights.
                         onPress: () => onGiveRights(friend.playerId),
                         ...rowHandlers(`friend-${friend.playerId}`, friend.playerId),
                     }))
@@ -474,7 +449,6 @@ export const RoomSettingsView = ({
                         index,
                         picked: user.userId === selectedBannedUser,
                         hasArrow: false,
-                        // `BanListCtrl.onBgMouseClick`: the row is picked out for the unban button.
                         onPress: () => onSelectBannedUser(user.userId),
                         ...rowHandlers(`banned-${user.userId}`, user.userId),
                     }))
@@ -486,14 +460,12 @@ export const RoomSettingsView = ({
     const arrange = ({ root, find }: TemplateWindows) => {
         const window = root();
 
-        // `resizeTabs`.
         if (window) {
             const width = Math.trunc(window.width / visibleTabCount) - 1;
 
             for (const index of TABS) find(`tab_${index}`)?.setWidth(isTabRemoved(index) ? 0 : width);
         }
 
-        // `prepareWindow`: `remove_icon.x = remove_link.x - 15`.
         const link = find('remove_link');
 
         if (link) find('remove_icon')?.setX(link.x - 15);
@@ -505,7 +477,6 @@ export const RoomSettingsView = ({
             frame={frame}
             arrange={arrange}
             bindings={bindings}
-            // `refreshFlatControllers`: the lists' counts, registered for their texts.
             parameters={{
                 'navigator.flatctrls.userswithrights': { displayed: String(shownControllers.length), total: String(controllers.length) },
                 'navigator.flatctrls.friends': { displayed: String(candidates.length), total: String(friendsWithoutRights.length) },

@@ -1,7 +1,7 @@
 /**
- * One user in the room as the avatar menu and the infostand see them - Flash's `AvatarInfoData`,
- * with the checks `InfoStandWidgetHandler` made: who they are, their badges and relationships,
- * and which actions (friend, kick, ban, mute, trade) you may take on them, from both sides' rights.
+ * One user in the room as the avatar menu and the infostand see them (`AvatarInfoData`): who they
+ * are, their badges and relationships, and which actions (friend, kick, ban, mute, trade) you may
+ * take on them, from both sides' rights.
  */
 import { AvatarActionStateType, AvatarGenderType, IRoomObjectModel, RoomControllerLevelEnum, RoomModerationType, RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 import { IHabboUserBadge, IRelationshipStatusInfo } from '@nitrodevco/nitro-packets';
@@ -21,7 +21,6 @@ export const TRADE_REASON_NONE = 0;
 export const TRADE_REASON_SHUTDOWN = 2;
 export const TRADE_REASON_ROOM = 3;
 
-/** Everything the avatar menu and the infostand know about one user in the room - Flash's `AvatarInfoData`. */
 export interface AvatarInfo {
     objectId: number;
     webId: number;
@@ -65,8 +64,8 @@ export interface AvatarInfo {
 }
 
 /**
- * `InfoStandWidgetHandler.checkUserWithRightsModerationLevel`: who a room's moderation setting lets act.
- * Rights holders are level 1 and owners and staff 4 and up; guild admins count only in a guild room.
+ * Who a room's moderation setting lets act. Rights holders are level 1, owners and staff 4 and up;
+ * guild admins count only in a guild room.
  */
 const settingAllows = (setting: RoomModerationType, myLevel: RoomControllerLevelEnum, isGuildRoom: boolean) => {
     const hasRights = (myLevel === RoomControllerLevelEnum.Guest) || (myLevel >= RoomControllerLevelEnum.RoomOwner);
@@ -113,7 +112,7 @@ export const useRoomUserData = (objectId: number): AvatarInfo | undefined => {
     const requestSent = useUserStore(x => !!userData && x.sentFriendRequestIds.includes(userData.webID));
     const friendListFull = useUserStore(x => countFriends(x.friends) >= x.userFriendLimit);
     const groupBadge = useUserStore(x => (userData ? (x.groupBadges[userData.groupId] ?? '') : ''));
-    // `InfoStandWidgetHandler.isActivityDisplayEnabled`: `getBoolean`, so off unless the hotel sets it.
+    // Off unless the hotel sets it.
     const activityDisplayEnabled = useConfigBoolean('activity.point.display.enabled');
     const modelVersion = useRoomObjectModelVersion(objectId, RoomObjectCategoryEnum.Unit);
 
@@ -152,7 +151,7 @@ export const useRoomUserData = (objectId: number): AvatarInfo | undefined => {
         isBlocked: !isOwnUser && isBlocked,
         isIgnored: !isOwnUser && isIgnored,
         isFriend: !!friend,
-        // `HabboFriendList.canBeAskedForAFriend`: not yourself, not already a friend, not already asked, and room on the friend list.
+        // Not yourself, not already a friend or asked, and there is room on the friend list.
         canBeAskedAsFriend: !isOwnUser && !friend && !requestSent && !friendListFull,
         relationshipStatus: friend ? Number(friend.relationshipType) : 0,
         canBeKicked: false,
@@ -165,7 +164,7 @@ export const useRoomUserData = (objectId: number): AvatarInfo | undefined => {
     };
 
     if (!isOwnUser) {
-        // `determineModerationLevel`: nobody at owner level or above can be acted on.
+        // Nobody at owner level or above can be acted on.
         const actable = targetControllerLevel < RoomControllerLevelEnum.RoomOwner;
 
         info.canBeMuted = actable && settingAllows(moderation.whoCanMute, myControllerLevel, isGuildRoom);

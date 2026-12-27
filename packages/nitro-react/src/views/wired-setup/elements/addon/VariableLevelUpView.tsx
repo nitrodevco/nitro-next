@@ -1,9 +1,3 @@
-/**
- * `addons/§_-3p§.buildInputs` - the curve (expanded): linear (step size, max level), exponential
- * (first level's xp, increase factor, max level) or manual (`level=xp` lines), each option's
- * inputs under it; the xp preview of levels 1, 2, 3, 5, 10 and 20 (collapsed); and the
- * sub-variables to create (expanded).
- */
 import { LEVEL_UP_FIRST_LEVEL_XP, LEVEL_UP_INCREASE_FACTOR, LEVEL_UP_MANUAL_HEIGHT, LEVEL_UP_MANUAL_MAX_LENGTH, LEVEL_UP_MANUAL_RESTRICT, LEVEL_UP_MAX_LEVEL, LEVEL_UP_MODE_EXPONENTIAL, LEVEL_UP_MODE_LINEAR, LEVEL_UP_MODE_MANUAL, LEVEL_UP_PREVIEW_LEVELS, LEVEL_UP_STEP_SIZE, LEVEL_UP_SUB_VARIABLES, VariableLevelUpAddonForm, variableLevelUpPreviewXps, WiredElementView } from '#base/wired';
 
 import { WiredLevelXpPreview } from '../../kit/WiredLevelXpPreview';

@@ -1,12 +1,11 @@
 import { AvatarActionStateType, AvatarActionType, AvatarGeometryType, AvatarPartSetType, IAssetAvatarActionData } from '@nitrodevco/nitro-api';
 
 /**
- * The actions the Flash client bakes into `AvatarRenderManager` before the downloaded
- * HabboAvatarActions arrive: the default stand, and the snowwar postures the game modes
- * need. The snowwar prevents lists are copied verbatim - the `fx167`..`fx176` entries
- * (no dot) are typos in the client and match nothing, exactly as they do there. They are Flash
- * code, not an asset, so they stay here; the action offsets are the render library's assets and come
- * with the hotel's avatar data (`IAvatarRenderData.actionOffsets`).
+ * The actions the Flash client bakes in before the downloaded HabboAvatarActions arrive: the default
+ * stand, and the snowwar postures the game modes need. The snowwar prevents lists are copied
+ * verbatim: the `fx167`..`fx176` entries (no dot) are typos in the client and match nothing, exactly
+ * as they do there. They are Flash code, not an asset, so they stay here; the action offsets are the
+ * render library's assets and come with the hotel's avatar data (`IAvatarRenderData.actionOffsets`).
  */
 export const HabboAvatarActionsDefault: IAssetAvatarActionData = {
     actions: [

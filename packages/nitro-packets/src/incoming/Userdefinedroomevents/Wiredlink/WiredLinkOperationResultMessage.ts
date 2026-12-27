@@ -5,7 +5,7 @@ import { parseWiredLinkNetworks, WiredLinkNetworkType } from './WiredLinkNetwork
 export type WiredLinkOperationResultMessageType = {
     roomId: number;
     furniId: number;
-    /** 0 configuration request, 1 save, 2 create, 3 rename, 4 delete, 5 connections (Flash `WiredLinkView.operationFailed`). */
+    /** 0 configuration request, 1 save, 2 create, 3 rename, 4 delete, 5 connections. */
     operation: number;
     /** 0 on success, else the tail of the text key `wiredlink.error.<resultCode>`. */
     resultCode: number;
@@ -18,8 +18,8 @@ export type WiredLinkOperationResultMessageType = {
 };
 
 /**
- * The answer to every WIRED Link request. Flash parser `wiredlink._-X29`; Flash's
- * `WiredLinkController.onResult` drops it unless it is for the Link its window was opened for.
+ * The answer to every WIRED Link request. Flash drops it unless it is for the Link its window was
+ * opened for.
  */
 export class WiredLinkOperationResultMessage implements IIncomingPacket<WiredLinkOperationResultMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredLinkOperationResultMessageType {

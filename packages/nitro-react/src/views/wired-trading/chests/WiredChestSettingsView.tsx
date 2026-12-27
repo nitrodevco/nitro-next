@@ -1,18 +1,10 @@
 /**
- * The chest settings window - Flash `chests/settings/ChestSettingsUI`, an ubuntu wired window
- * 300 wide whose sections scroll between 420 and a 2.4th of the screen:
+ * The chest settings window (`ChestSettingsUI`): access, name and description, appearance, and the
+ * wired upgrade.
  *
- * - access (`BorderSection`): everyone may open / everyone may donate;
- * - info: the name (30 characters) and the description (4 lines, 200 characters);
- * - appearance: the state control mode, and for a furni chest the preview mode (with its note)
- *   and the preview amount, which is disabled while the preview mode is 0;
- * - wired: a button buying the wired upgrade (`WiredChestWiredUpdateConfirmationView`), and a
- *   check mark once the chest has it - the button is disabled then.
- *
- * `onEdit` fills the form from the chest furni's data when the window opens; "ready" sends
- * `SetChestPreferences` and the window closes on `ChestPreferencesUpdateSuccess` for this chest
- * (the handler clears the request). Confirming the wired upgrade disables the button, shows the
- * mark and saves at once (`confirmUpgrade`), the flag going out as the button's disabled state.
+ * "ready" sends `SetChestPreferences` and the window closes on `ChestPreferencesUpdateSuccess` for
+ * this chest. Confirming the wired upgrade disables its button and saves at once; the flag is sent
+ * as the button's disabled state.
  */
 import { useState } from 'react';
 
@@ -49,7 +41,7 @@ import { UBUNTU_WIRED_STYLE } from '#base/wired';
 
 import { WiredChestWiredUpgradeView } from './WiredChestWiredUpgradeView';
 
-/** The `ListScrollParams` of the window. */
+/** The window's scroll height limits. */
 const SCROLL_MIN_HEIGHT = 420;
 const SCROLL_SCREEN_SHARE = 2.4;
 const FRAME_WIDTH = 300;
@@ -58,7 +50,7 @@ const STATE_OPTIONS = [ 0, 1, 2, 3 ].map(id => ({ id, label: `\${wiredchests.set
 const PREVIEW_OPTIONS = [ 0, 1, 2, 3, 4, 5, 6, 7 ].map(id => ({ id, label: `\${wiredchests.settings.appearance.preview.${id}}` }));
 const PREVIEW_AMOUNT_OPTIONS = [ 1, 2, 3, 4 ].map(id => ({ id, label: String(id) }));
 
-/** What the window edits, as `onEdit` reads it off the chest furni. */
+/** What the window edits, as read off the chest furni. */
 interface ChestSettingsForm {
     name: string;
     description: string;
@@ -67,7 +59,7 @@ interface ChestSettingsForm {
     stateControlMode: number;
     previewMode: number;
     previewAmount: number;
-    /** `§_-3§.disabled`: the wired upgrade is bought, or its purchase was just confirmed. */
+    /** The wired upgrade is bought, or its purchase was just confirmed. */
     wiredEnabled: boolean;
 }
 
@@ -112,7 +104,6 @@ export const WiredChestSettingsView = ({ request, data, onClose }: WiredChestSet
         isWiredEnabled: next.wiredEnabled,
     });
 
-    /** `confirmUpgrade`. */
     const confirmUpgrade = () => {
         const next = { ...form, wiredEnabled: true };
 

@@ -2,13 +2,14 @@ import { IRoomInfo } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 /**
- * The room-entry popup the navigator shows while a locked/password room is being entered
- * (the Flash `GuestRoomDoorbell` / `GuestRoomPasswordInput` windows):
- * - `doorbell`: ask to ring; `doorbell_rung`: rung, window hidden until the server answers; `doorbell_waiting`:
- *   the server acknowledged the ring; `doorbell_no_answer`: nobody let us in.
- * - `password`: ask for the password; `password_sent`: window hidden while the server checks it; `password_retry`: rejected.
- * The `_rung`/`_sent` modes are the Flash windows' hidden-but-not-disposed state: a later
- * server reply re-shows the same window instead of creating a new one.
+ * The room-entry popup shown while a locked or password room is being entered:
+ * - `doorbell`: ask to ring; `doorbell_rung`: rung, window hidden until the server answers;
+ *   `doorbell_waiting`: the server acknowledged the ring; `doorbell_no_answer`: nobody let us in.
+ * - `password`: ask for the password; `password_sent`: window hidden while the server checks it;
+ *   `password_retry`: rejected.
+ *
+ * `doorbell_rung` and `password_sent` are hidden but not disposed: a later server reply shows the
+ * same window again.
  */
 export type NavigatorRoomEntryDialogMode = 'doorbell' | 'doorbell_rung' | 'doorbell_waiting' | 'doorbell_no_answer' | 'password' | 'password_sent' | 'password_retry';
 
@@ -17,16 +18,13 @@ export interface NavigatorRoomEntryDialog {
     mode: NavigatorRoomEntryDialogMode;
 }
 
-/** A modal message (the Flash `SimpleAlertView`): localization keys for the title and body. */
+/** A modal message: localization keys for the title and body. */
 export interface NavigatorAlert {
     titleKey: string;
     messageKey: string;
 }
 
-/**
- * Where you are standing in the line into a full room. Flash raised one `RoomSessionQueueEvent`
- * per queue set and the widget kept only the active one, which is all this holds.
- */
+/** Where you are standing in the line into a full room. Only the active queue is held. */
 export interface NavigatorRoomQueue {
     /** How many are ahead, plus you. */
     position: number;
@@ -44,9 +42,9 @@ type State = {
     alert: NavigatorAlert | undefined;
     roomQueue: NavigatorRoomQueue | undefined;
     /**
-     * `HabboNavigator.webRoomReport` / `webRoomReportedName`: the last `enterRoomWebRequest` was a
-     * report (`navigator/report/<globalId>/<name>`), so the `ConvertedRoomIdMessage` it asked for
-     * opens the room's report rather than forwarding there. Flash never clears it.
+     * The last web room request was a report (`navigator/report/<globalId>/<name>`), so the
+     * `ConvertedRoomIdMessage` it asked for opens the room's report rather than forwarding there.
+     * Flash never clears it.
      */
     webRoomReport: boolean;
     webRoomReportedName: string | null;
@@ -54,7 +52,7 @@ type State = {
 
 type Actions = {
     setRoomEntryDialog: (dialog: NavigatorRoomEntryDialog | undefined) => void;
-    /** Changes the mode of the open room-entry dialog; a no-op when none is open (the Flash windows ignore state changes once disposed). */
+    /** A no-op when no dialog is open, as disposed Flash windows ignore state changes. */
     setRoomEntryDialogMode: (mode: NavigatorRoomEntryDialogMode) => void;
     setAlert: (alert: NavigatorAlert | undefined) => void;
     setRoomQueue: (roomQueue: NavigatorRoomQueue | undefined) => void;

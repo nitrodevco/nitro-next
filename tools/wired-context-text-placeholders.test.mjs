@@ -3,9 +3,9 @@ import { test } from 'node:test';
 
 import { createLoader } from './load-source.mjs';
 
-// `WiredContext` section 7 (`TextPlaceholders`: placeholder names, then capturer names) arrives
-// with every Show Message / Bot Talk editor on WIN63-202610121624. A parser that skips an unknown
-// section without reading it misreads everything after the context, starting with defaultIntParams.
+// `WiredContext` section 7 (`TextPlaceholders`: placeholder names, then capturer names) arrives with
+// every Show Message and Bot Talk editor. A parser that skips an unknown section without reading it
+// misreads everything after the context, starting with defaultIntParams.
 
 const loadFile = createLoader();
 
@@ -59,7 +59,7 @@ const wrap = (bytes) => {
     };
 };
 
-// Official client capture, WIN63-202610121624, WiredFurniAction for a Show Message box (132 bytes).
+// Official client capture, WiredFurniAction for a Show Message box (132 bytes).
 const OFFICIAL_SHOW_MESSAGE = '00000014000000000000000000000E617FFF000100000000000300000000000000CAFFFFFFFF0000000000000000000000010000000000000007000000000100000000000000010000000300000000000000C8000000C900000000000000010000000000000000010000000700000000000000000000000300000000000000CAFFFFFFFF';
 
 await test('official Show Message editor: section 7 is read and defaultIntParams follow it', () => {

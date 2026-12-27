@@ -1,8 +1,8 @@
 /**
- * The preview host: the client booted inside an admin panel's frame (`?preview` on the page's
- * query) to draw a draft in the game's own window. It loads the config, the gamedata, the renderer
- * and the theme as the client does, but never opens the connection and never logs in; the data comes
- * by `postMessage`, and only from an origin `preview.allowed_origins` names. Not a Flash feature.
+ * The preview host: the client booted inside an admin panel's frame (`?preview` on the page's query)
+ * to draw a draft in the game's own window. It loads as the client does, but never connects or logs
+ * in; the data comes by `postMessage`, only from an origin `preview.allowed_origins` names. Not a
+ * Flash feature.
  */
 
 /** The config key naming the origins that may drive the preview host: an array, or a comma list. */

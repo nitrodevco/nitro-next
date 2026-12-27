@@ -1,11 +1,7 @@
 /**
- * `FurniModel.requestSelectedFurniPlacement` / `onObjectPlaced` / `attemptPlaceNextFurni`: placing a
- * furni from the inventory goes on with the next one of the stack, and the window only comes back
- * when the stack is used up, the drop placed nothing, or the next one cannot be placed. Also the
- * item `nextItemButton` pages to (`selectedItemIndex`), and `showUseProductSelection`'s widget
- * requests.
- *
- * Runs the real command and group modules with the room, the window layer and the packets stubbed.
+ * Placing a furni from the inventory goes on with the next one of the stack; the window only comes
+ * back when the stack is used up, the drop placed nothing, or the next one cannot be placed. Also
+ * the item `nextItemButton` pages to, and the use product widget requests.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

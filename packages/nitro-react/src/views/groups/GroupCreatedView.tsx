@@ -1,7 +1,6 @@
 /**
- * The welcome window a new group opens with - `GroupCreatedWindowCtrl`: `group_created_window`,
- * centred (`_window.center()`). Its close button and its `ok_button` do the same thing: close, and
- * ask for the group's details, which opens the details window on it.
+ * The welcome window a new group opens with (`group_created_window`). Both the close button and
+ * `ok_button` close it and ask for the group's details, which opens the details window.
  */
 import { TemplateWindow, useTemplateFrame } from '#base/theme';
 

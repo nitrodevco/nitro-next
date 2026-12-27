@@ -32,14 +32,12 @@ const readArea = (roomObject: IRoomObjectController): AreaHideSettings => ({
 });
 
 /**
- * An area-hide furni, whose dialog is only half the story: the area itself is marked on the room
- * floor, through the same selection manager Flash used. Opening the dialog lights the current
+ * An area-hide furni, whose area is marked on the room floor. Opening the dialog lights the current
  * area and Select lets a new one be dragged out.
  *
- * `AreaHideFurniWidget` saves as it goes (`AUTO_SAVE`): an option ticked, an area dragged out or
- * cleared is sent at once by `onSettingsChanged`, with the rest of the settings as the dialog
- * shows them. What the dialog shows stays its own until it closes, as Flash's checkboxes did -
- * the furni's data is read again only when it opens.
+ * It saves as it goes: an option ticked, an area dragged out or cleared is sent at once, with the
+ * rest of the settings as the dialog shows them. What the dialog shows stays its own until it
+ * closes; the furni's data is read again only when it opens.
  */
 export const FurnitureAreaHideWidget = () => {
     const request = useRoomWidget<AreaHideData>(RoomObjectWidgetRequestEvent.AREA_HIDE);
@@ -67,7 +65,7 @@ export const FurnitureAreaHideWidget = () => {
      */
     const isOn = request?.data?.isOn ?? (roomObject?.getState() === 1);
 
-    /** `onSettingsChanged` -> `updateData`: show the change and send every setting with it. */
+    /** Shows the change and sends every setting with it. */
     const save = (next: AreaHideSettings) => {
         if (!request) return;
 
@@ -75,17 +73,16 @@ export const FurnitureAreaHideWidget = () => {
         send(new SetAreaHideDataComposer({ objectId: request.objectId, ...next }));
     };
 
-    /** `onAreaSelected`: an area dragged out, or the 0x0 one Clear leaves. */
+    /** An area dragged out, or the 0x0 one Clear leaves. */
     const onAreaSelected = useLatest((rootX: number, rootY: number, width: number, length: number) => {
         if (settings) save({ ...settings, rootX, rootY, width, length });
     });
 
     /*
-     * The selection manager is the room's, not the widget's, so it is claimed while the dialog
-     * is open and handed back when it closes - leaving it activated would keep every piece of
-     * furniture see-through. A furni that is already hiding its area has nothing to select: the
-     * area is fixed until it is switched off again, which is what Flash's `updateAreaSelecting`
-     * did each time the state changed.
+     * The selection manager is the room's, not the widget's, so it is claimed while the dialog is
+     * open and handed back when it closes; leaving it activated would keep every piece of furniture
+     * see-through. A furni that is already hiding its area has nothing to select: the area is fixed
+     * until it is switched off again.
      */
     useEffect(() => {
         if (!room || !request || isOn) return;

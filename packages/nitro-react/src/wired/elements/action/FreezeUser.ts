@@ -1,19 +1,16 @@
 /**
- * `actiontypes/FreezeUser` (`wf_act_freeze`) - freezes the selected users in place with an
- * effect.
+ * Freezes the selected users in place with an effect (`wf_act_freeze`).
  *
- * Int params: `[ effect, cancel on teleport ]` - the effect 0 to 4
- * (`wiredfurni.params.freeze.effect.<n>`) and whether a teleport ends the freeze.
+ * Int params: `[ effect, cancel on teleport ]`. The effect is 0 to 4
+ * (`wiredfurni.params.freeze.effect.<n>`), then whether a teleport ends the freeze.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** The effect dropdown's ids, 0 to 4. */
 export const FREEZE_USER_EFFECTS = [ 0, 1, 2, 3, 4 ];
 
 export interface FreezeUserActionForm {
-    /** The dropdown's `selectedId`. */
     effect: number;
     cancelOnTeleport: boolean;
 }

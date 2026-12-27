@@ -1,9 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `GetCollectibleMintableItemTypesMessageComposer`: which furni types may be minted.
- */
+/** Which furni types may be minted. */
 export type GetCollectibleMintableItemTypesComposerType = object;
 
 export class GetCollectibleMintableItemTypesComposer implements IOutgoingPacket<GetCollectibleMintableItemTypesComposerType> {

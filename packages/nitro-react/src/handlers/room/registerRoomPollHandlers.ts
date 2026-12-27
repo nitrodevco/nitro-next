@@ -21,7 +21,7 @@ export const registerRoomPollHandlers = ({ subscribe }: WebSocketConnection) => 
             setPollContents(data);
         }),
 
-        // The 2026 client's own parser reads nothing off this, so all it can say is that one failed.
+        // Flash reads nothing off this, so all it can say is that one failed.
         on(PollErrorEventMessage, () => {
             setPollError('poll_error');
         }),

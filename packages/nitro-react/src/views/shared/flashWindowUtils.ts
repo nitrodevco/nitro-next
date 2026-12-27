@@ -1,23 +1,19 @@
 /**
- * The window layout helpers Flash gives each package its own `Util` for (`navigator.Util`,
- * `friendlist.Util`, `inventory.Util`, `roomevents.Util`) and the quest engine carries as statics
- * (`AchievementController`, `HabboQuestEngine`) - one port of each body, run against a template's
- * `LayoutWindow`s inside an `arrange`. Where two packages' bodies differ the difference is a
- * parameter, named for the packages that use it.
+ * Flash's window layout helpers (each package's `Util`), one port of each, run on a template's
+ * `LayoutWindow`s inside an `arrange`. Where packages differ, the difference is a parameter.
  */
 import { LayoutWindow } from '#base/theme';
 
 /**
- * `getLowestPoint`: the lowest bottom among the visible children. `navigator.Util`,
- * `friendlist.Util` and `AchievementController` take every visible child; `inventory.Util` and
- * `roomevents.Util` skip one with no height (`skipEmpty`).
+ * The lowest bottom among the visible children. `inventory.Util` and `roomevents.Util` skip one with
+ * no height (`skipEmpty`); the other packages take every visible child.
  */
 export const getLowestPoint = (window: LayoutWindow, skipEmpty: boolean = false): number => window.children.reduce((lowest, child) => ((child.visible && (!skipEmpty || (child.height > 0))) ? Math.max(lowest, child.y + child.height) : lowest), 0);
 
 /**
- * `layoutChildrenInArea`: the visible children left to right from `x`, `spacing` apart, wrapped
- * onto a new row `rowHeight` lower when the next would pass `width` (a row's first child always
- * fits). `friendlist.Util`'s takes neither `spacing` nor `x`: both 0, as here by default.
+ * The visible children left to right from `x`, `spacing` apart, wrapped onto a new row `rowHeight`
+ * lower when the next would pass `width`; a row's first child always fits. `friendlist.Util`'s has
+ * no `spacing` or `x`: both are 0.
  */
 export const layoutChildrenInArea = (window: LayoutWindow, width: number, rowHeight: number, spacing: number = 0, x: number = 0) => {
     let left = x;
@@ -37,11 +33,7 @@ export const layoutChildrenInArea = (window: LayoutWindow, width: number, rowHei
     }
 };
 
-/**
- * `HabboQuestEngine.moveChildrenToRow`: the visible windows one after the other from `x`, `spacing`
- * apart. `refreshReward` lays the reward's caption, amount and currency icon out with it - see
- * `QUEST_REWARD_ROW`.
- */
+/** The visible windows one after the other from `x`, `spacing` apart. */
 export const moveWindowsToRow = (windows: readonly (LayoutWindow | undefined)[], x: number, spacing: number) => {
     let left = x;
 
@@ -53,6 +45,6 @@ export const moveWindowsToRow = (windows: readonly (LayoutWindow | undefined)[],
     }
 };
 
-/** `HabboQuestEngine.refreshReward`: the reward row's windows, and the spacing `moveChildrenToRow` lays them out with. */
+/** The reward row's windows, laid out with `moveWindowsToRow`. */
 export const QUEST_REWARD_ROW = [ 'reward_caption_txt', 'reward_amount_txt', 'currency_icon' ] as const;
 export const QUEST_REWARD_SPACING = 3;

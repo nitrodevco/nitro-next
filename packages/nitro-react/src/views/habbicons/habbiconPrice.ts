@@ -1,17 +1,8 @@
 /**
- * A habbicon's price as build 128 shows it: two rows, one above the other, where build 116 wrote
- * the whole price into one amount beside one currency icon (`formatPrice`: `120c + 5`) -
- * `HabbiconPurchaseConfirmationView.updatePrice`, `HabbiconRewardPanelView.refresh` and
- * `HabbiconPopupController.configurePopup`:
- *
- * - the credits row (`*_credits_row`): `max(0, credits)` beside the layout's own credits icon,
- *   shown when the price has credits or has no activity points, so a price of neither reads 0;
- * - the activity points row (`*_activity_points_row`): `max(0, activityPoints)` beside the icon
- *   of the price's activity point type (`getIconStyleFor`), shown when it has activity points.
- *
- * Each icon is fitted to its own size and centred in its box (`fitToSize`, `center`), which the
- * views do in their `arrange` (`fitHabbiconPriceIcons`). Build 137 puts the reward's two rows side by
- * side in one line instead (`placeHabbiconPriceGroups`).
+ * A habbicon's price as two rows, credits and activity points (`*_credits_row`,
+ * `*_activity_points_row`). The credits row shows when the price has credits or has no activity
+ * points, so a price of neither reads 0. Layouts with `reward_buy_prices` put the reward's two rows
+ * side by side in one line instead (`placeHabbiconPriceGroups`).
  */
 import type { LayoutWindow, TemplateBindings } from '#base/theme';
 
@@ -35,7 +26,7 @@ export const HABBICON_CONFIRMATION_PRICE: HabbiconPriceWindows = {
     activityPointsIcon: 'price_activity_points_icon',
 };
 
-/** `habbicon_view.xml`'s box of the reward's two rows, from build 137 on; a layout before it has none. */
+/** `habbicon_view.xml`'s box of the reward's two rows; older layouts have none. */
 export const HABBICON_REWARD_PRICES = 'reward_buy_prices';
 
 /** `habbicon_view.xml`'s `reward_buy_container`. */
@@ -75,9 +66,8 @@ export const habbiconPriceRows = (credits: number, activityPoints: number): Habb
 });
 
 /**
- * The rows bound to a price's windows; `activityPointsIconStyle` is the icon set style of the price's
- * activity point type, which the activity points icon takes whether its row shows or not. The
- * credits icon keeps its layout's style.
+ * Binds the rows to a price's windows. The activity points icon takes `activityPointsIconStyle`
+ * whether its row shows or not; the credits icon keeps its layout's style.
  */
 export const habbiconPriceBindings = (windows: HabbiconPriceWindows, credits: number, activityPoints: number, activityPointsIconStyle: number): TemplateBindings => {
     const rows = habbiconPriceRows(credits, activityPoints);
@@ -91,7 +81,7 @@ export const habbiconPriceBindings = (windows: HabbiconPriceWindows, credits: nu
     };
 };
 
-/** `HabbiconRewardPanelView`'s gaps: from an amount to its icon, and from one row to the next. */
+/** Gaps in the reward's price: from an amount to its icon, and from one row to the next. */
 const REWARD_ICON_GAP = 2;
 const REWARD_ROW_GAP = 6;
 
@@ -103,9 +93,8 @@ export interface HabbiconPriceGroup {
 }
 
 /**
- * Build 137's `HabbiconRewardPanelView.refresh` for the price: the rows that show go side by side in
- * the middle of their box, each an amount and its icon centred in the box's height. The amounts start
- * at the layout's `fontSize`, a size smaller for as long as the line is wider than the box.
+ * Lays the rows that show side by side in the middle of their box, each amount and icon centred in
+ * its height. The font starts at `fontSize` and shrinks while the line is wider than the box.
  */
 export const placeHabbiconPriceGroups = (box: { width: number; height: number }, groups: readonly HabbiconPriceGroup[], fontSize: number) => {
     let size = fontSize;
@@ -134,11 +123,11 @@ export const placeHabbiconPriceGroups = (box: { width: number; height: number },
     }
 };
 
-/** `HabbiconPopupController.configurePopup`'s gap between the widest amount shown and the icons. */
+/** In the popup, the gap between the widest amount shown and the icons. */
 const POPUP_ICON_GAP = 4;
 
 /**
- * The popup's icon boxes' x: 4 past the wider of the amounts that show (each `auto_size` left, so
- * as wide as its text), both icons in one column.
+ * The popup's icon x: past the wider of the amounts that show, so both icons share a column. The
+ * amounts are `auto_size` left, so as wide as their text.
  */
 export const habbiconPopupPriceIconX = (rows: HabbiconPriceRows, creditsWidth: number, activityPointsWidth: number): number => Math.max(rows.showsCredits ? creditsWidth : 0, rows.showsActivityPoints ? activityPointsWidth : 0) + POPUP_ICON_GAP;

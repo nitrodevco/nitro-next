@@ -1,9 +1,4 @@
-/**
- * `UnknownDefaultActionType_3ab8e5.buildInputs`, which is its settings preset
- * (`UnknownWiredUIPreset_8186c5`, build 140) - the effect, with a warning for the ones that only show
- * while wired controls the camera, and its settings: how long, how strong (not for "clear") and the
- * camera shake (only for the shock).
- */
+/** Some effects only show while wired controls the camera; those get a warning. */
 import { canCinematicEffectStay, CINEMATIC_EFFECT_DURATION, CINEMATIC_EFFECT_STAYS, CINEMATIC_EFFECT_STRENGTH, CINEMATIC_EFFECT_TIMED, CINEMATIC_EFFECTS, hasCinematicEffectShake, hasCinematicEffectStrength, needsCinematicCamera, type PlayCinematicEffectActionForm, type WiredElementView, withCinematicEffect } from '#base/wired';
 
 import { WiredCheckboxOption } from '../../kit/WiredCheckboxOption';

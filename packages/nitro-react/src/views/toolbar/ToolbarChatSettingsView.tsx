@@ -1,15 +1,11 @@
 /**
- * The toolbar's chat settings window - `toolbar/extensions/settings/ChatSettingsView`, drawn from its
- * `toolbar_chat_settings` template (257 x 269): the three account-level FreeFlow settings
- * `HabboFreeFlowChat` keeps - chat mode, bubble width and scroll speed - each a drop menu
- * (`chat_mode`, `chat_bubble_width`, `chat_scroll_speed`) picked by index. Opened from the settings
- * list under the purse.
+ * The toolbar's chat settings window (`ChatSettingsView`, layout `toolbar_chat_settings`): chat
+ * mode, bubble width and scroll speed.
  *
- * Flash saves on every pick (`onDropMenuSelectionChanged` -> `saveSettings`) and again when the
- * window is disposed; because each menu writes the store as it is picked, the dispose save would
- * send nothing new and is left out. `updateChatPreferences` drops a change that alters nothing,
- * so re-picking the selected option costs no packet either - which is also what stands in for
- * Flash's `§_-Vh§` guard against the menus reporting their initial population as a pick.
+ * Flash also saves when the window is disposed. Each menu here writes the store as it is picked, so
+ * that save would send nothing new and is left out. `updateChatPreferences` drops a change that
+ * alters nothing, so re-picking costs no packet, which also stands in for Flash's guard against the
+ * menus reporting their initial population as a pick.
  */
 import { updateChatPreferences } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -25,7 +21,6 @@ export const ToolbarChatSettingsView = ({ onClose }: { onClose: () => void }) =>
     const chatBubbleWidth = useUserStore(x => x.chatBubbleWidth);
     const chatScrollSpeed = useUserStore(x => x.chatScrollSpeed);
 
-    // `populateDropMenus`.
     const modeOptions = [
         t('navigator.roomsettings.chat.mode.free.flow'),
         t('navigator.roomsettings.chat.mode.line.by.line'),

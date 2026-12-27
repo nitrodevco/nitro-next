@@ -1,7 +1,4 @@
-/**
- * What the quest list does - Flash's `quest/QuestsList` and the `HabboQuestEngine` calls it makes:
- * `onToolbarClick` (and `showQuests` over it), `onQuests`, `onAcceptQuest` and `onCancelQuest`.
- */
+/** What the quest list, tracker and details do (`QuestController`). */
 import { AcceptQuestComposer, ActivateQuestComposer, GetQuestsComposer, GetSeasonalQuestsOnlyComposer, IQuestMessageData, OpenQuestTrackerComposer, RejectQuestComposer, StartCampaignComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';
@@ -11,17 +8,13 @@ import { configBoolean, configString, systemStore } from '#base/context/system';
 
 import { QuestTrackerAnimation, TRACKER_FRAME_MS } from './questTrackerAnimation';
 
-/** `HabboQuestEngine.requestQuests`. */
 export const requestQuests = (send: Send) => send(new GetQuestsComposer({}));
 
-/** `HabboQuestEngine.requestSeasonalQuests`. */
 export const requestSeasonalQuests = (send: Send) => send(new GetSeasonalQuestsOnlyComposer({}));
 
 /**
- * `QuestsList.onToolbarClick` (`QuestController.onToolbarClick` with the seasonal calendar off): the
- * next `QuestsMessage` opens the window, and the quests are asked for - or, with the window up, it
- * closes (`WindowToggle.toggle` on a visible window; the port has no window stacking to bring a
- * covered one to the front instead).
+ * With the window up, it closes, since there is no window stacking to bring a covered one to the
+ * front. Otherwise the quests are asked for and the next `QuestsMessage` opens the window.
  */
 export const toggleQuests = (send: Send) => {
     const { visibleWindows, hideWindow } = systemStore.getState();
@@ -36,12 +29,12 @@ export const toggleQuests = (send: Send) => {
     requestQuests(send);
 };
 
-/** `HabboQuestEngine.showQuests`: the progression menu's quests item, for a window not already up. */
+/** The progression menu's quests item, for a window not already up. */
 export const showQuests = (send: Send) => {
     if (!systemStore.getState().visibleWindows.quests) toggleQuests(send);
 };
 
-/** `HabboQuestEngine.isSeasonalQuest`: a campaign under `seasonalQuestCalendar.campaignPrefix`. */
+/** A campaign under `seasonalQuestCalendar.campaignPrefix`. */
 export const isSeasonalCalendarQuest = (quest: IQuestMessageData): boolean => {
     const prefix = configString('seasonalQuestCalendar.campaignPrefix');
 
@@ -49,8 +42,8 @@ export const isSeasonalCalendarQuest = (quest: IQuestMessageData): boolean => {
 };
 
 /**
- * `QuestsList.onQuests`: the quests but the seasonal calendar's are kept, and the window opens when it
- * is up or was asked for (`setOpenOnQuestsEvent`, cleared by every answer).
+ * Keeps all but the seasonal calendar's quests, and opens the window when it is up or was asked for;
+ * every answer clears that request.
  */
 export const onQuests = (quests: IQuestMessageData[]) => {
     const { openOnQuests, setOpenOnQuests, setQuests } = questsStore.getState();
@@ -64,25 +57,23 @@ export const onQuests = (quests: IQuestMessageData[]) => {
     showWindow('quests');
 };
 
-/** `QuestsList.onAcceptQuest`: the entry's `accept_button` (its `id` the quest's). */
 export const acceptQuest = (send: Send, questId: number) => send(new AcceptQuestComposer({ questId }));
 
-/** `QuestsList.onCancelQuest`: the entry's `cancel_region`; also an expired seasonal quest still accepted (`refreshEntry`). */
+/** The entry's `cancel_region`; also used for an expired seasonal quest still accepted. */
 export const rejectQuest = (send: Send, questId: number) => send(new RejectQuestComposer({ questId }));
 
-/** `QuestCompleted`'s `_SafeStr_V16`: `update` shows the prepared dialog this long after `onQuestCompleted`. */
+/** How long after `onQuestCompleted` the prepared dialog shows. */
 const COMPLETED_DIALOG_DELAY_MS = 2000;
 
 let completedDialogTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** `QuestCompleted.close`, which `onQuest` and `onQuestCancelled` call: the dialog goes. */
 export const closeQuestCompleted = () => {
     clearTimeout(completedDialogTimer);
     completedDialogTimer = undefined;
     questsStore.getState().setCompleted(null);
 };
 
-/** `QuestCompleted.onQuestCompleted`: with `showDialog`, the dialog for the quest, two seconds on. */
+/** With `showDialog`, shows the dialog for the quest two seconds on. */
 export const onQuestCompleted = (quest: IQuestMessageData, showDialog: boolean) => {
     if (!showDialog) return;
 
@@ -94,8 +85,8 @@ export const onQuestCompleted = (quest: IQuestMessageData, showDialog: boolean) 
 };
 
 /**
- * `QuestCompleted.onNextQuest` (its `close` tag too): the dialog goes and the tracker is asked for, its
- * quest's details to open with it while `questing.showDetailsForNextQuest`.
+ * Closes the dialog and asks for the tracker, with the quest's details to open with it while
+ * `questing.showDetailsForNextQuest`.
  */
 export const nextQuest = (send: Send) => {
     closeQuestCompleted();
@@ -103,7 +94,7 @@ export const nextQuest = (send: Send) => {
     send(new OpenQuestTrackerComposer({}));
 };
 
-/** `QuestCompleted.onMoreQuests`: the dialog goes and the quest list opens on the next `QuestsMessage`. */
+/** Closes the dialog; the quest list opens on the next `QuestsMessage`. */
 export const moreQuests = (send: Send) => {
     closeQuestCompleted();
     questsStore.getState().setOpenOnQuests(true);
@@ -112,16 +103,15 @@ export const moreQuests = (send: Send) => {
 
 /* ---- QuestTracker and QuestDetails, as QuestController hands the packets to them ---- */
 
-/** `onNewQuestNotReceived`'s `setTimeout`: how long `OpenQuestTracker` may take to bring the next `Quest` before the tracker hides. */
+/** How long `OpenQuestTracker` may take to bring the next `Quest` before the tracker hides. */
 const NEXT_QUEST_WAIT_MS = 600;
 
-/** `HabboQuestEngine._SafeStr_nK`: the quests with prompt pictures, whose own picture is the `_a` one. */
+/** The quests with prompt pictures, whose own picture is the `_a` one. */
 const QUESTS_WITH_PROMPTS = [ 'MOVEITEM', 'ENTEROTHERSROOM', 'CHANGEFIGURE', 'FINDLIFEGUARDTOWER', 'SCRATCHAPET' ];
 
-/** `HabboQuestEngine.isQuestWithPrompts`. */
 export const isQuestWithPrompts = (quest: IQuestMessageData): boolean => QUESTS_WITH_PROMPTS.includes(quest.localizationCode);
 
-/** `QuestMessageData.campaignChainCode`: what a tracker is kept by - a seasonal campaign has one for each of its chains. */
+/** What a tracker is kept by; a seasonal campaign has one for each of its chains. */
 const campaignChainCode = (quest: IQuestMessageData): string => (quest.isSeasonal ? `${quest.campaignCode}.${quest.chainCode}` : quest.campaignCode);
 
 /** What runs a tracker in the store: its animation, what happens once its completed tick is over, and the wait for the next quest. */
@@ -136,7 +126,7 @@ const trackerRuns = new Map<string, QuestTrackerRun>();
 let trackerTicker: ReturnType<typeof setInterval> | undefined;
 let trackersUpdatedAt = 0;
 
-/** The tracker as its animation has it, which the view draws; nothing is set while nothing of it moves. */
+/** Writes what the view draws; nothing is set while nothing of it moves. */
 const showTracker = (chainCode: string, quest: IQuestMessageData, { x, successFrame, promptFrame }: QuestTrackerAnimation) => {
     const { trackers, setTracker } = questsStore.getState();
     const shown = trackers[chainCode];
@@ -146,7 +136,6 @@ const showTracker = (chainCode: string, quest: IQuestMessageData, { x, successFr
     setTracker(chainCode, { quest, x, successFrame, promptFrame });
 };
 
-/** `QuestController.update`: every tracker's `update`. */
 const updateTrackers = () => {
     const now = Date.now();
     const msecs = now - trackersUpdatedAt;
@@ -184,7 +173,7 @@ const hideTracker = (chainCode: string) => {
     questsStore.getState().setTracker(chainCode, null);
 };
 
-/** A drag of the tracker, which writes the `x` its animation goes on from. */
+/** A drag writes the `x` the animation goes on from. */
 export const moveQuestTracker = (chainCode: string, x: number) => {
     const quest = questsStore.getState().trackers[chainCode]?.quest;
     const animation = trackerRuns.get(chainCode)?.animation;
@@ -195,7 +184,7 @@ export const moveQuestTracker = (chainCode: string, x: number) => {
     showTracker(chainCode, quest, animation);
 };
 
-/** A new session's: no quest, no tracker (`QuestController.dispose`). */
+/** For a new session: no quest and no tracker. */
 export const resetQuests = () => {
     for (const chainCode of [ ...trackerRuns.keys() ]) hideTracker(chainCode);
 
@@ -203,15 +192,12 @@ export const resetQuests = () => {
     questsStore.getState().reset();
 };
 
-/** `QuestDetails.close`. */
 export const closeQuestDetails = () => questsStore.getState().setDetails(null);
 
 /**
- * `QuestController.onQuest`: the chain's tracker shows the quest, sliding in when it did not show
- * already (`QuestTracker.onQuest`; a quest with a wait period would hide it, but neither the packet nor
- * anything else in Habbo's clients sets one), the details open for it when
- * `openForNextQuest` was set and close when they were up for nothing (`QuestDetails.onQuest`), and
- * the completed dialog goes (`QuestCompleted.onQuest`).
+ * The chain's tracker shows the quest, sliding in when it did not show already. A quest with a wait
+ * period would hide it, but nothing in Habbo's clients sets one. The details open when
+ * `openForNextQuest` was set and close when they were up for nothing, and the completed dialog goes.
  */
 export const onQuestMessage = (quest: IQuestMessageData) => {
     const { openForNextQuest, setOpenForNextQuest, details, setDetails } = questsStore.getState();
@@ -237,14 +223,12 @@ export const onQuestMessage = (quest: IQuestMessageData) => {
 };
 
 /**
- * `QuestController.onQuestCompleted`: the chain's tracker plays its tick (`QuestTracker.onQuestCompleted`,
- * `COMPLETED_ANIMATION` over `_SafeStr_N17`'s frames, then `CLOSE_WAIT` 1000 ms); with no dialog
- * coming it then asks for the next quest (`OpenQuestTracker`) and hides unless a `Quest` arrives
- * within 600 ms (`onNewQuestNotReceived`), with one it just hides. The details close when up for
- * this quest (`QuestDetails.onQuestCompleted`), and the dialog is prepared (`QuestCompleted`).
- * A seasonal calendar quest (`IncomingMessages.onQuestCompleted` -> `MainWindow.onSeasonalQuestCompleted`,
- * listening whether the calendar is enabled or not) hides its tracker after the tick instead of
- * asking for the next quest (`forceWindowCloseAfterAnimationsFinished`) and asks for the seasonal quests.
+ * The chain's tracker plays its tick. With no dialog coming it then asks for the next quest
+ * (`OpenQuestTracker`) and hides unless a `Quest` arrives in time; with one it just hides. The
+ * details close when up for this quest, and the dialog is prepared.
+ *
+ * A seasonal calendar quest, whether the calendar is enabled or not, hides its tracker after the
+ * tick instead of asking for the next quest, and asks for the seasonal quests.
  */
 export const onQuestCompletedMessage = (send: Send, quest: IQuestMessageData, showDialog: boolean) => {
     const { details } = questsStore.getState();
@@ -276,9 +260,9 @@ export const onQuestCompletedMessage = (send: Send, quest: IQuestMessageData, sh
 };
 
 /**
- * `IncomingMessages.onQuestCancelled`: `QuestController.onQuestCancelled` - the chain's tracker goes
- * (its slide out never shows: see `QuestTrackerAnimation`), the details close for its campaign, the
- * dialog goes - then, for a quest that ran out of time, the `quests.expired` alert.
+ * The chain's tracker goes (its slide out never shows: see `QuestTrackerAnimation`), the details
+ * close for its campaign and the dialog goes. A quest that ran out of time then raises the
+ * `quests.expired` alert.
  */
 export const onQuestCancelledMessage = (quest: IQuestMessageData, expired: boolean) => {
     const { details } = questsStore.getState();
@@ -297,10 +281,10 @@ export const onQuestCancelledMessage = (quest: IQuestMessageData, expired: boole
     showSimpleAlert({ caption: getLocalizationValue('quests.expired.title'), message: getLocalizationValue('quests.expired.body') });
 };
 
-/** `QuestController.onRoomExit` (`CloseConnection`): the details close; the trackers' Details link hides with the room (drawn from the room state). */
+/** The trackers' Details link hides with the room by itself, as it is drawn from the room state. */
 export const onQuestRoomExit = () => closeQuestDetails();
 
-/** `QuestTracker.onMoreInfo` -> `QuestDetails.showDetails`: the details for the quest, or closed when up for it already. */
+/** Shows the details for the quest, or closes them when already up for it. */
 export const toggleQuestDetails = (quest: IQuestMessageData) => {
     const { details, setDetails } = questsStore.getState();
 
@@ -313,7 +297,7 @@ export const toggleQuestDetails = (quest: IQuestMessageData) => {
     setDetails(quest);
 };
 
-/** `QuestDetails.onAcceptQuest`: `AcceptQuest` in a room, `ActivateQuest` outside one; the window closes. */
+/** `AcceptQuest` in a room, `ActivateQuest` outside one; the window closes. */
 export const acceptQuestFromDetails = (send: Send, quest: IQuestMessageData) => {
     if (getRoom()) send(new AcceptQuestComposer({ questId: quest.id }));
     else send(new ActivateQuestComposer({ questId: quest.id }));
@@ -322,10 +306,8 @@ export const acceptQuestFromDetails = (send: Send, quest: IQuestMessageData) => 
 };
 
 /**
- * `CitizenshipVipQuestsPromoExtension.onCitizenshipQuestPromoEnabled`: the server says the account's
- * free HC is on, and `vip_quests` docks at priority 10 in place of `club_promo` (which it detaches).
- * `HabboToolbar` builds the extension, and so listens, only while
- * `citizenship.vip.quest.promotion.enabled`.
+ * The server says the account's free HC is on: `vip_quests` docks at priority 10 in place of
+ * `club_promo`. Only listened for while `citizenship.vip.quest.promotion.enabled`.
  */
 export const onCitizenshipVipQuestsPromoEnabled = () => {
     if (!configBoolean('citizenship.vip.quest.promotion.enabled')) return;
@@ -333,14 +315,13 @@ export const onCitizenshipVipQuestsPromoEnabled = () => {
     questsStore.getState().setVipQuestsPromoAttached(true);
 };
 
-/** `onButtonClicked`: start the campaign `citizenship.vip.tutorial.quest.campaign.name` names, and undock (`destroyWindow`). */
+/** Starts the campaign named by `citizenship.vip.tutorial.quest.campaign.name` and undocks. */
 export const startCitizenshipVipQuests = (send: Send) => {
     send(new StartCampaignComposer({ campaignName: configString('citizenship.vip.tutorial.quest.campaign.name') }));
 
     questsStore.getState().setVipQuestsPromoAttached(false);
 };
 
-/** `onMinMax`: either region flips `_expanded`; `assignState` draws it. */
 export const toggleCitizenshipVipQuestsPromo = () => {
     const { vipQuestsPromoExpanded, setVipQuestsPromoExpanded } = questsStore.getState();
 

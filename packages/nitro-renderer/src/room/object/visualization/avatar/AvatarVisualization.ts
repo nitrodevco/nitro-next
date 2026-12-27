@@ -39,8 +39,7 @@ import { AvatarVisualizationData } from './AvatarVisualizationData';
 export class AvatarVisualization
     extends RoomObjectSpriteVisualization
     implements IAvatarImageListener, IAvatarEffectListener, IVariableFxVisualizationHost {
-    // The static constants of Flash `AvatarVisualization`, under Flash's names (checked by
-    // `scripts/drift/constants.py`). Flash's obfuscated `§_-A1O§` is `SPRITE_INDEX_SHADOW`.
+    // The static constants under Flash's names, checked by `scripts/drift/constants.py`.
     private static AVATAR_SPRITE_TAG: string = 'avatar';
     private static AVATAR_SPRITE_DEFAULT_DEPTH: number = -0.01;
     private static AVATAR_OWN_DEPTH_ADJUST: number = 0.001;
@@ -65,14 +64,14 @@ export class AvatarVisualization
     private static ADDITION_ID_HABBICON_BUBBLE: number = 8;
     private static ADDITION_ID_STACKED_ADDITIONS: number = 9;
     public static readonly DEFAULT_CANVAS_OFFSETS: number[] = [ 0, 0, 0 ];
-    /** Flash's literal `6710886`: the grey a blocked avatar's placeholder is tinted. */
+    /** The grey a blocked avatar's placeholder is tinted. */
     private static BLOCKED_AVATAR_COLOR: number = 0x666666;
 
-    /** Flash `GlowFilter(0xFFFFFF, 1, 6, 6)` around a highlighted avatar. */
+    /** The white glow round a highlighted avatar. */
     private static HIGHLIGHT_FILTERS: Filter[] | undefined = undefined;
     /**
-     * Flash `VARIABLE_HOLDER_FILTER`: the tint and inner glow the wired menu puts on the avatars
-     * that hold a variable. Pixi's colour matrix takes its offsets in 0-1 where Flash's are 0-255.
+     * The tint and inner glow the wired menu puts on the avatars that hold a variable. Pixi's colour
+     * matrix takes its offsets in 0-1 where Flash's are 0-255.
      */
     private static VARIABLE_HOLDER_FILTERS: Filter[] | undefined = undefined;
 
@@ -89,7 +88,7 @@ export class AvatarVisualization
     private _gender: AvatarGenderType = AvatarGenderType.Male;
     private _direction: number = -1;
     private _headDirection: number = -1;
-    /** `figure_habbicon_spin_offset`: the spinning duck's turn, added to the body's and the head's angle. */
+    /** The spinning duck's turn, added to the body's and the head's angle. */
     private _habbiconSpinOffset: number = 0;
     private _posture: AvatarActionStateType = AvatarActionStateType.Stand;
     private _postureParameter: number = 0;
@@ -98,7 +97,7 @@ export class AvatarVisualization
     private _verticalOffset: number = 0;
     private _angle: number = -1;
     private _headAngle: number = -1;
-    /** Build 140's `obf_12U2` and `unk_30b7a9`: both angles before a habbicon's spin is added, for `figureBounds`. */
+    /** Both angles before a habbicon's spin is added, for `figureBounds`. */
     private _restAngle: number = 0;
     private _restHeadAngle: number = 0;
     private _talk: boolean = false;
@@ -112,7 +111,7 @@ export class AvatarVisualization
     private _highlightVariableHolder: boolean = false;
     private _blocked: boolean = false;
     private _alphaMultiplier: number = 1;
-    /** WIRED Set Visibility: 1 - `furniture_wired_transparency` / 100 (Flash `§_-S1H§`). */
+    /** WIRED Set Visibility: 1 - `furniture_wired_transparency` / 100. */
     private _wiredAlpha: number = 1;
     /** WIRED Set Visibility's "allow clicks to pass through" (`furniture_wired_click_through`). */
     private _skipMouseHandling: boolean = false;
@@ -128,7 +127,7 @@ export class AvatarVisualization
     private _isAnimating: boolean = false;
     private _extraSpritesStartIndex: number = 2;
 
-    /** WIRED Set Highlight (Flash `updateWiredHighlight`), as in `FurnitureVisualization`. */
+    /** WIRED Set Highlight, as in `FurnitureVisualization`. */
     private _wiredHighlightType: number = 0;
     private _wiredHighlightStrength: number = 0;
     private _wiredHighlightColor: number = 0xFFFFFF;
@@ -143,9 +142,9 @@ export class AvatarVisualization
     private _geometryUpdateCounter: number = -1;
 
     private _additions: Map<number, IAvatarAddition> = new Map();
-    /** Build 140's `unk_9bffdb`: each addition's own transparency, without WIRED Set Visibility's. */
+    /** Each addition's own transparency, without WIRED Set Visibility's. */
     private _additionAlphas: Map<number, number> = new Map();
-    /** Build 140's cached `figureBounds`, until the figure, its posture, its angles or the scale change. */
+    /** `figureBounds`, cached until the figure, its posture, its angles or the scale change. */
     private _figureBounds: Rectangle | undefined = undefined;
 
     private _variableFxRoomData: IVariableFxVisualizationRoomData | undefined = undefined;
@@ -167,8 +166,9 @@ export class AvatarVisualization
     public override dispose(): void {
         if (this._disposed) return;
 
-        // AS3 disposes every cached scale/effect image, not just the current one: they are held by
-        // `AvatarRenderManager` until disposed, so skipping them leaked each avatar's render textures.
+        // Every cached scale and effect image is disposed, not just the current one, as in AS3:
+        // `AvatarRenderManager` holds them until then, so skipping them leaked each avatar's render
+        // textures.
         this.resetAvatar();
 
         super.dispose();
@@ -361,7 +361,7 @@ export class AvatarVisualization
                 if (avatarImage) {
                     sprite.texture = avatarImage;
 
-                    // Flash applies one or the other to the avatar bitmap, the hover highlight first.
+                    // As in Flash, one or the other, the hover highlight first.
                     if (highlighted) sprite.filters = AvatarVisualization.getHighlightFilters();
                     else if (this._highlightVariableHolder) sprite.filters = AvatarVisualization.getVariableHolderFilters();
                     else sprite.filters = AvatarVisualization.NO_FILTERS;
@@ -438,7 +438,6 @@ export class AvatarVisualization
 
                     if (sprite) {
                         sprite.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
-                        // AvatarVisualization.as:1269 (WIN63-202610201032).
                         sprite.alpha = 255 * this._alphaMultiplier * this._wiredAlpha;
                         sprite.visible = true;
 
@@ -519,7 +518,7 @@ export class AvatarVisualization
         if (sprite.alpha !== alpha) sprite.alpha = alpha;
     }
 
-    /** Build 140's `skipMouseHandling(addition, sprite)`: WIRED Set Visibility on a user fades its bubbles as well. */
+    /** WIRED Set Visibility on a user fades its bubbles as well. */
     private applyAdditionAlpha(addition: IAvatarAddition, sprite: IRoomObjectSprite): void {
         this._additionAlphas.set(addition.id, sprite.alpha);
 
@@ -528,7 +527,7 @@ export class AvatarVisualization
         if (sprite.alpha !== alpha) sprite.alpha = alpha;
     }
 
-    /** Flash `updateWiredHighlight`: whether the published type, quantized strength or colour changed. */
+    /** Whether the published type, quantized strength or colour changed. */
     private updateWiredHighlight(model: IRoomObjectModel): boolean {
         const typeValue = model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredHighlightType);
         const type = (typeValue === undefined || isNaN(typeValue)) ? 0 : Math.trunc(typeValue);
@@ -563,8 +562,8 @@ export class AvatarVisualization
     }
 
     /**
-     * Flash `updateWiredHighlightSprites`: the glow round the avatar's own sprites (the figure and its effect's,
-     * not the shadow or the additions), behind them.
+     * The glow behind the avatar's own sprites (the figure and its effect's, not the shadow or the
+     * additions).
      */
     private updateWiredHighlightSprites(): void {
         const composite = this._wiredHighlightComposite;
@@ -621,7 +620,7 @@ export class AvatarVisualization
         return AvatarVisualization.NO_FILTERS;
     }
 
-    /** Flash `additionalSpriteCount` / `getAdditionalSprite`: the highlight composite, drawn after the avatar's sprites. */
+    /** The highlight composite, drawn after the avatar's sprites. */
     public override get additionalSpriteCount(): number {
         return this._wiredHighlightSprite ? 1 : 0;
     }
@@ -630,14 +629,14 @@ export class AvatarVisualization
         return (index === 0) ? this._wiredHighlightSprite : undefined;
     }
 
-    /** Build 145's `unk_bba2da`: the shadow sprite, which `:screenshot noshadows` leaves undrawn. */
+    /** The shadow sprite, which `:screenshot noshadows` leaves undrawn. */
     public get shadowSprite(): IRoomObjectSprite | undefined {
         return this.getSprite(AvatarVisualization.SPRITE_INDEX_SHADOW);
     }
 
     /**
-     * Build 145's `unk_b49ae0`: the typing bubble's sprite while one shows, which `:screenshot`
-     * leaves out. An addition's sprite follows the avatar's own, in the order the additions came.
+     * The typing bubble's sprite while one shows, which `:screenshot` leaves out. An addition's
+     * sprite follows the avatar's own, in the order the additions came.
      */
     public get typingBubbleSprite(): IRoomObjectSprite | undefined {
         const addition = this._additions.get(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
@@ -648,9 +647,8 @@ export class AvatarVisualization
     }
 
     /**
-     * Build 145's `unk_d11e6b` is the avatar's image without the hover glow or the variable holder
-     * look, for `:screenshot` to draw in place of the one shown. Those looks are filters on the
-     * avatar sprite here, so this is the filters that make whichever of them it carries.
+     * The hover glow or variable holder filters the avatar sprite carries, so `:screenshot` can draw
+     * the avatar without them.
      */
     public get avatarLookFilters(): Filter[] {
         const sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
@@ -659,14 +657,14 @@ export class AvatarVisualization
     }
 
     /**
-     * Flash `getSpriteList`: the avatar as the camera's server render draws it (`SpriteDataCollector`
-     * places these at the avatar's spot) - its figure's parts, its effect's sprites at the normal
-     * size, and the shadow sprite last.
+     * The avatar as the camera's server render draws it: its figure's parts, its effect's sprites at
+     * the normal size, and the shadow sprite last. `SpriteDataCollector` places these at the
+     * avatar's spot.
      *
-     * Build 128 `AvatarVisualization.getSpriteList`: the shadow's z is its depth relative to the
-     * avatar sprite's. An avatar that cannot stand up has its room sprite moved by the effect's
-     * `avatar` sprite offset (in `update`), which the figure's parts here do not take, so the
-     * effect's sprites and the shadow are moved back by that offset to keep their place on it.
+     * The shadow's z is its depth relative to the avatar sprite's. An avatar that cannot stand up
+     * has its room sprite moved by the effect's `avatar` sprite offset (in `update`), which the
+     * figure's parts here do not take, so the effect's sprites and the shadow are moved back by that
+     * offset to keep their place on it.
      */
     public override getSpriteList(): RoomObjectSpriteData[] {
         if (!this._avatarImage) return [];
@@ -688,7 +686,8 @@ export class AvatarVisualization
         const sprites = this._avatarImage.getServerRenderData();
         const spriteDataList = this._avatarImage.getSprites();
         const direction = this._avatarImage.getDirection();
-        // Flash places the effect sprites for the large (64) avatar, whatever the room's zoom
+        // As in Flash, effect sprites are placed for the large (64) avatar, whatever the room's
+        // zoom.
         const scale = 64;
         let avatarOffsetY = 0;
 
@@ -735,7 +734,7 @@ export class AvatarVisualization
 
             sprite.name = assetName;
             sprite.z = (this._isLaying ? AvatarVisualization.AVATAR_SPRITE_LAYING_DEPTH : 0) - 0.001 * this.totalSprites * offsetZ;
-            // Build 128's nudge: an effect sprite no longer ties with a figure part at the same z
+            // A nudge, so an effect sprite does not tie with a figure part at the same z.
             sprite.z += 37e-12;
             sprite.width = asset.rectangle ? asset.rectangle.width : 60;
             sprite.height = asset.rectangle ? asset.rectangle.height : 60;
@@ -991,7 +990,7 @@ export class AvatarVisualization
             needsUpdate = true;
         }
 
-        // Build 145: the object in use is the one carried while one is used, and a change redraws.
+        // The object in use is the one carried while one is used, and a change redraws.
         const useObject = ((this._carryObject > 0) && ((model.getValue<number>(RoomObjectVariableEnum.FigureUseObject) || 0) > 0)) ? this._carryObject : 0;
 
         if (useObject !== this._useObject) {
@@ -1018,7 +1017,7 @@ export class AvatarVisualization
             needsUpdate = true;
         }
 
-        // AvatarVisualization.as:535-543 (WIN63-202610201032): WIRED Set Visibility on a user.
+        // WIRED Set Visibility on a user.
         const wiredTransparency = model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredTransparency);
         const wiredAlpha = ((wiredTransparency === undefined) || isNaN(wiredTransparency)) ? 1 : (1 - (Math.max(0, Math.min(100, wiredTransparency)) / 100));
         const skipMouseHandling = model.getValue<number>(RoomObjectVariableEnum.FurnitureWiredClickThrough) > 0;
@@ -1063,7 +1062,7 @@ export class AvatarVisualization
 
             const typingAddition = this.getAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE);
 
-            // Build 145: a bubble already shown does not redraw the avatar every update.
+            // A bubble already shown does not redraw the avatar every update.
             if (isTyping) {
                 if (!typingAddition) {
                     this.addAddition(new TypingBubbleAddition(AvatarVisualization.ADDITION_ID_TYPING_BUBBLE, this));
@@ -1147,7 +1146,7 @@ export class AvatarVisualization
         } else if (numberAddition) {
             this.removeAddition(AvatarVisualization.ADDITION_ID_NUMBER_BUBBLE);
 
-            // Build 145: the bubble's going redraws too.
+            // The bubble's going redraws too.
             needsUpdate = true;
         }
 
@@ -1229,7 +1228,7 @@ export class AvatarVisualization
         return needsUpdate;
     }
 
-    /** Flash `updateBlocked`: the cached images are of the other figure, so they all go. */
+    /** The cached images are of the other figure, so they all go. */
     private updateBlocked(blocked: boolean): boolean {
         if (blocked === this._blocked) return false;
 
@@ -1463,9 +1462,9 @@ export class AvatarVisualization
     }
 
     /**
-     * Build 140's `figureBounds`: where the figure itself draws around the object's screen location - as
-     * it stands, sits or lies, without its effect, its bubbles or its shadow. Empty before the avatar
-     * was drawn. The parts are measured where Flash looked at the pixels they draw.
+     * Where the figure itself draws around the object's screen location, as it stands, sits or lies,
+     * without its effect, its bubbles or its shadow. Empty before the avatar was drawn. The parts
+     * are measured where Flash looked at the pixels they draw.
      */
     public get figureBounds(): Rectangle {
         if (this._figureBounds) return this._figureBounds.clone();
@@ -1503,7 +1502,7 @@ export class AvatarVisualization
         return bounds.clone();
     }
 
-    /** Build 140's `unk_678ea6`: `figureBounds` moved by what the avatar's effect lifts or lowers it on average. */
+    /** `figureBounds` moved by what the avatar's effect lifts or lowers it on average. */
     public get figureBoundsWithEffect(): Rectangle {
         const bounds = this.figureBounds;
 
@@ -1516,14 +1515,14 @@ export class AvatarVisualization
         return this._direction;
     }
 
-    /** `habbiconFacingDirection`: the way the avatar faces, for mirroring its habbicon - 1, -1 or 0. */
+    /** The way the avatar faces, for mirroring its habbicon: 1, -1 or 0. */
     public get habbiconFacingDirection(): number {
         if (!this._avatarImage) return 0;
 
         return AvatarVisualization.resolveHabbiconFacingDirection(this._avatarImage.getDirection());
     }
 
-    /** `resolveHabbiconFacingDirection`: directions 0-2 face one way, 4-6 the other, 3 and 7 neither. */
+    /** Directions 0-2 face one way, 4-6 the other, 3 and 7 neither. */
     private static resolveHabbiconFacingDirection(direction: number): number {
         const normalized = ((direction % 8) + 8) % 8;
 

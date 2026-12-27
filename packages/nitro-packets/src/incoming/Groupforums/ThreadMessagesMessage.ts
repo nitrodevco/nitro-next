@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 parser (`groupforums/ThreadMessagesMessageParser`).
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IPostMessage } from './Data/IPostMessage';

@@ -1,24 +1,18 @@
 /**
- * Flash's `catalog/marketplace/MarketplaceChart.draw`: the price or volume history of a furni as a
- * bitmap - opaque white, the rounded-up maximum in Volter 9 at the top left and `0` at the bottom
- * left, then a 1px `0xcccccc` axis and six grid lines and the 2px `0x0000ff` data line, the chart
- * area right-aligned beside the labels and centred vertically. Day offsets run from -30 (the left
- * edge) to 0 (the right edge).
- *
- * The texture is built once per data set and kept in the asset manager (`getOrBuildTexture`), as
- * every derived UI texture is.
+ * The price or volume history of a furni as a bitmap (`MarketplaceChart`). Day offsets run from -30
+ * (the left edge) to 0 (the right edge). The texture is built once per data set and kept in the
+ * asset manager.
  */
 import { Texture } from 'pixi.js';
 
 import { getOrBuildTexture, renderFlashTextCanvas } from '#base/theme';
 
-/** `MarketplaceChart._xMin`. */
+/** The day offset at the left edge. */
 const X_MIN = -30;
 const GRID_COLOR = '#cccccc';
 const LINE_COLOR = '#0000ff';
 const LABEL_FORMAT = { fontFamily: 'Volter', fontSize: 9 };
 
-/** `MarketplaceChart.available`: at least two points. */
 export const isMarketplaceChartAvailable = (dayOffsets: readonly number[]) => (dayOffsets.length > 1);
 
 const drawChart = (width: number, height: number, dayOffsets: readonly number[], values: readonly number[]): HTMLCanvasElement | undefined => {
@@ -53,7 +47,7 @@ const drawChart = (width: number, height: number, dayOffsets: readonly number[],
     context.drawImage(maxLabel.canvas, 0, 0);
 
     const chartWidth = width - maxLabel.textWidth - 2;
-    // `_chartHeight:int`, which truncates Volter 9's exact 9.9 px `textHeight`.
+    // Truncated, as Flash's `int` does to Volter 9's exact 9.9 px `textHeight`.
     const chartHeight = Math.trunc(height - maxLabel.textHeight);
     const labelWidth = maxLabel.textWidth;
     const zeroLabel = renderFlashTextCanvas('0', LABEL_FORMAT);
@@ -74,7 +68,7 @@ const drawChart = (width: number, height: number, dayOffsets: readonly number[],
     context.lineTo(0, chartHeight);
 
     for (let line = 0; line <= 5; line++) {
-        // An `int` in Flash: the grid line's y is truncated.
+        // The grid line's y is truncated, as Flash's `int` is.
         const y = Math.trunc(((chartHeight - 1) / 5) * line);
 
         context.moveTo(0, y);
@@ -96,5 +90,4 @@ const drawChart = (width: number, height: number, dayOffsets: readonly number[],
     return canvas;
 };
 
-/** The chart for these points at `width` x `height`. */
 export const getMarketplaceChartTexture = (width: number, height: number, dayOffsets: readonly number[], values: readonly number[]): Texture | undefined => getOrBuildTexture(`marketplace_chart:${width}x${height}:${dayOffsets.join(',')}:${values.join(',')}`, () => drawChart(width, height, dayOffsets, values));

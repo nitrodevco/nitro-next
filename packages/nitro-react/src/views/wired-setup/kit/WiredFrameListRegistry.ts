@@ -1,15 +1,11 @@
 /**
- * The list a wired dialog's frame stacks its elements in - what `FramePreset.createListView` and
- * `InnerBorderFramePreset.createListView` build from the presets `WiredUIBuilder.addElements`
- * collected - as seen by the elements themselves.
+ * Lets the elements of a wired dialog's frame list find out which of them comes first (see
+ * `WiredFrameListItem`).
  *
- * Flash hands the frame an array of presets and the frame places each by its index. Here an
- * element's view (`buildInputs`) is one React component, so the frame cannot index its parts;
- * instead every top-level part registers the Pixi container it renders into, and the registry
- * works out which of them comes first from the containers' order under their common parent (the
- * document order React committed). That is all the placement needs: `FramePreset` follows every
- * element with a spacer, `InnerBorderFramePreset` every element but the first, and hides the
- * first one's splitter. See `WiredFrameListItem`.
+ * An element's view (`buildInputs`) is one React component, so the frame cannot index its parts as
+ * Flash does. Instead every top-level part registers the Pixi container it renders into, and the
+ * order of the containers under their common parent (the document order React committed) says which
+ * is first.
  */
 import { Container } from 'pixi.js';
 
@@ -64,8 +60,8 @@ export class WiredFrameListRegistry {
 /** What `WiredFrameList` provides: the registry, and which preset places the elements. */
 export interface WiredFrameListValue {
     registry: WiredFrameListRegistry;
-    /** `WiredStyle.useInnerBorder` - `InnerBorderFramePreset` rather than `FramePreset`. */
+    /** Place the elements as `InnerBorderFramePreset` does rather than `FramePreset`. */
     innerBorder: boolean;
-    /** `WiredStyle.sectionSpacing` - the height of every spacer the frame puts between elements. */
+    /** The height of every spacer the frame puts between elements. */
     spacing: number;
 }

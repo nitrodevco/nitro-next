@@ -1,14 +1,7 @@
 /**
- * The club purchase confirmation - Flash's `ClubBuyConfirmationDialog`, the `club_buy_confirmation`
- * window: the subscription's name and end date, its cost and the subscribe button.
- *
- * `showConfirmation`: the name is `catalog.vip.buy.confirm.<extension|subscription>.<days|months>`
- * (extension while the purse has VIP left), with `num_days` / `num_months`; the end date is
- * `catalog.vip.buy.confirm.end_date` with the offer's `day`, `month` and `year`, and the cost is
- * `showPriceInContainer` into `purchase_cost_box`. While `disclaimer.credit_spending.enabled` is on
- * the subscribe button waits for the disclaimer's checkbox (`setDisclaimerAccepted`); otherwise the
- * disclaimer is disposed. Subscribe is `confirmSelection` (`purchaseProduct`), the close and cancel
- * `forgetPageDuringVipPurchase`.
+ * The club purchase confirmation (`club_buy_confirmation`): the subscription's name and end date,
+ * its cost and the subscribe button. It is an extension while the purse has VIP left. While
+ * `disclaimer.credit_spending.enabled` is on, subscribe waits for the disclaimer's checkbox.
  */
 import { useState } from 'react';
 
@@ -23,7 +16,10 @@ import { getClubOfferPrices } from '#base/utils';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../page/catalogTemplates';
 import { priceDisplayBindings } from '../page/widgets/catalogPrice';
 
-/** One dialog per confirmation, as `ClubBuyController` makes it: the catalogue's library is loaded, and the disclaimer unchecked, as it opens. */
+/**
+ * One dialog per confirmation, as in Flash: the catalogue's library is loaded, and the disclaimer
+ * unchecked, as it opens.
+ */
 export const CatalogClubBuyConfirmationView = () => {
     const confirmation = useCatalogStore(x => x.clubBuyConfirmation);
 

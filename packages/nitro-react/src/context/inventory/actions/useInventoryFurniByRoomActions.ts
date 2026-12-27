@@ -1,8 +1,4 @@
-/**
- * `InventoryFurniByRoomSlice`'s view-side action - selecting a room of the list. The list, the
- * details and the pick-up go through `inventoryFurniByRoomCommands`. Read off the store once: a
- * component using these re-renders for nothing.
- */
+/** Read off the store once, so a component using these does not re-render for them. */
 import { inventoryStore } from '../store/InventoryStore';
 
 const state = inventoryStore.getState();

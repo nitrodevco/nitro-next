@@ -1,10 +1,4 @@
-/**
- * `actiontypes/chests/§_-f1U§.buildInputs` + `finalizeBuilding` - the inputs both "give from
- * chest" boxes share: the rewarding mode radio, the amount (`ValueOrVariableSection` of merged
- * section 0, 1 and up, disabled while everything is given) and the reward popup section (its
- * text, 45 high with at most 3 lines and 200 characters, and the "show by default" checkbox).
- * A box's own section (`finalizeBuilding`'s override) comes after them, as `children`.
- */
+/** The inputs both "give from chest" boxes share. A box's own section comes after them, as `children`. */
 import { ReactNode } from 'react';
 
 import { setWiredMergedSourceType } from '#base/commands';

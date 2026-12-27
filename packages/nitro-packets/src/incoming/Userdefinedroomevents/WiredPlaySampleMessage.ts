@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownMessageEvent_df7a80`: a wired plays a sound machine sample.
- * The header is the port's own (7782).
- */
+/** A wired plays a sound machine sample. The header is the port's own (7782). */
 export type WiredPlaySampleMessageType = {
     roomId: number;
     sampleId: number;

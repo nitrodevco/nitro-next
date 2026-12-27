@@ -1,16 +1,9 @@
 /**
- * The NFT reward box - `CollectiblesRewardBoxView`, drawn from its template `collectible_reward_xml`:
- * "contains", the reward's name, the reward in the `product_image` widget over the turning
- * `rotating_star` (20 degrees a second, `BG_STAR_ROTATE_SPEED`), the rarity flag with the rarity
- * upper-cased, the info text and the OK button. The close button and OK both show the next reward
- * waiting, or take the box down (`showNextRewardOrClose`).
+ * The NFT reward box (`CollectiblesRewardBoxView`). The close button and OK both show the next
+ * reward waiting, or take the box down.
  *
- * `setWindowColors` tints the frame and its `background` border with the rarity's colour
- * (`getRarityColor`, which finds none and always answers grey - see `getCollectibleRarityColor`).
- *
- * The `product_image` widget is `product_image.xml` stretched over its 300 x 300 box: every window
- * but the avatar and the effect previewer fills it, those two are centred (`centerWindow`), the
- * effect 50 lower.
+ * The frame is tinted with the rarity's colour, which is always grey (see
+ * `getCollectibleRarityColor`).
  */
 import { getCollectibleProductName, showNextCollectiblesReward } from '#base/commands';
 import { getCollectibleRarityColor, useCollectiblesStore, wrapBaseItem } from '#base/context/collectibles';
@@ -36,7 +29,6 @@ const REWARD_PRODUCT_IMAGE_SLOTS: CollectiblesPreviewSlots = {
 export const CollectiblesRewardBoxView = () => {
     const reward = useCollectiblesStore(x => x.rewardBoxCurrent);
     const preview = useCollectiblesStore(x => x.rewardBoxPreview);
-    // Built at layer 2 and added to the desktop where the layout puts it.
     const frame = useTemplateFrame({ id: 'CollectibleReward', defaultPosition: { x: 59, y: 79 }, onClose: showNextCollectiblesReward });
     const color = reward ? getCollectibleRarityColor(reward.rarity) : undefined;
 
@@ -47,7 +39,6 @@ export const CollectiblesRewardBoxView = () => {
             bindings={{
                 '': { color },
                 background: { color },
-                // `update`: the star turns while the box is up.
                 rotating_star: rotatingBitmapBinding(LayoutImage('habbo-window-manager-com/bg_star_300x300.png'), 300, COLLECTIBLES_BG_STAR_ROTATE_SPEED, true, true, 0.75),
                 product_image: {
                     children: (

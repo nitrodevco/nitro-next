@@ -5,8 +5,8 @@ import { configReader } from '#base/utils/configReader';
 import { useConfigData } from './useConfigData';
 
 /**
- * A user badge's image: `badge.asset.url` with `%badgename%` the badge code, read as Flash's
- * `getProperty` reads it (`${key}` placeholders filled) - what `badgeImageUrl` is outside React.
+ * A user badge's image: `badge.asset.url` with `%badgename%` the badge code and `${key}`
+ * placeholders filled. `badgeImageUrl` is the same outside React.
  */
 export const useBadgeImageUrl = () => {
     const config = useConfigData();

@@ -22,7 +22,6 @@ export class LabelWindow extends LayoutWindow {
         return measuredTextHeight(this.element, this._caption, this._input, undefined);
     }
 
-    /** `TextLabelController.refresh`. */
     public refresh(): void {
         if (this._refreshing || !this.element || !this._input || !this._caption) return;
 

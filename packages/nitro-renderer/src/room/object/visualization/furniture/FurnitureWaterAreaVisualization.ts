@@ -1,13 +1,10 @@
 /**
  * A water area (a pool tile): an animated furni whose `shore` layer is cut to the tiles around it.
- * Ports Flash `FurnitureWaterAreaVisualization`.
  *
- * The furni's state is a bit field of which neighbours are water, walked round the tile's border
- * (bottom row right to left, then the sides bottom to top, then the top row): a neighbour that is
- * water drops the shore on that side, and where a shore segment meets one it is cut straight or
- * round an inner corner. `ShoreMaskCreatorUtility` turns that into the instance's own copy of the
- * shore bitmap, which the shore layer then draws instead of the shared one. With no shore left at
- * all the layer draws nothing. The animation is always the first, whatever the state.
+ * The state is a bit field of which neighbours are water, walked round the tile's border (bottom row
+ * right to left, then the sides bottom to top, then the top row). `ShoreMaskCreatorUtility` cuts the
+ * instance's own copy of the shore to match; with no shore left the layer draws nothing. The
+ * animation is always the first, whatever the state.
  */
 import { IGraphicAsset, RoomGeometryScaleType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 

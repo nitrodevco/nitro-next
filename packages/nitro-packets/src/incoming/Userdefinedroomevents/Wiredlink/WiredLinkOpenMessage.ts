@@ -5,8 +5,8 @@ export type WiredLinkOpenMessageType = {
 };
 
 /**
- * The server asks the client to open a WIRED Link's window. Flash parser `wiredlink._-v15`;
- * `WiredLinkController.onOpen` asks for the Link's configuration when the user owns the furni.
+ * The server asks the client to open a WIRED Link's window. The client then asks for the Link's
+ * configuration if the user owns the furni.
  */
 export class WiredLinkOpenMessage implements IIncomingPacket<WiredLinkOpenMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredLinkOpenMessageType {

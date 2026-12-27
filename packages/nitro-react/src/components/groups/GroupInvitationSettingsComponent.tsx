@@ -1,4 +1,4 @@
-/** Mounts the window for who may invite the user to groups - build 140's `UnknownClass_c3b632`. */
+/** Mounts the window for who may invite the user to groups. */
 import { closeGroupInvitationSettings, setGroupInvitationMode } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';

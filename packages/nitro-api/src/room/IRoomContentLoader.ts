@@ -12,7 +12,7 @@ export interface IRoomContentLoader {
     processFurnitureData(furnitureData: IFurnitureData[]): void;
     downloadAsset(type: string, events: IEventDispatcher): void;
     downloadAssetAsync(type: string): Promise<boolean>;
-    /** Flash `purge`: releases the collections nothing has referenced for a while. */
+    /** Releases the collections nothing has referenced for a while. */
     purge(): void;
     /** A disposed room's waits: its queued downloads that nothing else waits for are dropped. */
     cancelDownloads(events: IEventDispatcher): void;

@@ -1,23 +1,3 @@
-/**
- * `addons/§_-Gb§.buildInputs`, in its order:
- *
- * 1. the usage info;
- * 2. `projectile.direction` (expanded) - the new direction checkbox, under it (10 apart) the
- *    directional system drop-down, its bitmap centred and the "change shooter direction"
- *    checkbox with the bunny hop checkbox under that;
- * 3. `projectile.animation_trajectory` (collapsed) - the trajectory radio (straight, with its info
- *    in the soft colour; curved, with its height), the distance radio and the distance's
- *    value-or-variable section (merged input source 1, disabled without a distance);
- * 4. `projectile.animation_time` (collapsed) - the override checkbox with, under it, the time per
- *    tile's value-or-variable section (merged input source 0), the x / y / z distance options and
- *    the speed increase;
- * 5. the rotation offset slider (collapsed, 0 to 7, disabled without a new direction);
- * 6. the projectile's internal variables (collapsed);
- * 7. a splitter.
- *
- * Flash's change callbacks only refresh the input source sections (`updateSourceContainer`),
- * which read the form here through `isInputSourceDisabled`.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredInt, getWiredRoomVariables, PROJECTILE_DIRECTIONAL_SYSTEMS, PROJECTILE_DISTANCE_MAX, PROJECTILE_DISTANCE_MIN, PROJECTILE_ROTATION_OFFSET_MAX, PROJECTILE_SPEED_INCREASE_MAX, PROJECTILE_SUB_VARIABLES, PROJECTILE_TIME_MAX, PROJECTILE_TIME_MIN, PROJECTILE_TRAJECTORY_MAX, PROJECTILE_TRAJECTORY_MIN, ProjectileAddonForm, projectileDirectionalSystemAsset, SLIDER_CONVERTER_ECHO, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 
@@ -38,7 +18,6 @@ import { WiredText } from '../../kit/WiredText';
 import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';
 import { WiredValueOrVariableSection } from '../../kit/WiredValueOrVariableSection';
 
-/** `_loc14_.spacing = 10` - the new direction's list. */
 const DIRECTION_LIST_SPACING = 10;
 
 const DIRECTIONAL_SYSTEM_OPTIONS = PROJECTILE_DIRECTIONAL_SYSTEMS.map(id => ({ id, label: `\${wiredfurni.params.projectile.directional_system.${id}}` }));

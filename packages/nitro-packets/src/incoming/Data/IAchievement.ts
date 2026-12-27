@@ -1,4 +1,4 @@
-/** AS3 AchievementData. The generated field names retain absolute cumulative wire values. */
+/** `AchievementData`. The generated field names retain absolute cumulative wire values. */
 export interface IAchievement {
     achievementId: number;
     level: number;

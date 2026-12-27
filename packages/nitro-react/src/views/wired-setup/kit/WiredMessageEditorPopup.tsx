@@ -1,16 +1,16 @@
 /**
- * `MessageEditorPopupPreset` (WIN63-202610121624): the "Message Editor" window, 700 wide, opened
- * on window context 1's desktop by the compact editor's pop-out button. A padded list (8 all
- * round) of the toolbar (`MessageEditorToolbarPreset`), the editor (a `TextAreaParam(140, ...)`
- * with the box's line and character limits) and the preview (`MessageEditorPreviewPreset`), the
- * colour palette (`MessageEditorPalettePreset`) floating under the colour button.
+ * The "Message Editor" window, opened by the compact editor's pop-out button
+ * (`MessageEditorPopupPreset`): the toolbar, the editor with the box's line and character limits,
+ * and the preview, with the colour palette floating under the colour button.
  *
- * The toolbar's B / I / U and the palette wrap the selection in `[b]`...`[/b]` (or unwrap one
- * already wrapped; `wrapSelection`), "Align" puts `[a]` at the caret, "Add placeholder" lists the
- * box's text placeholders and puts `$(name)` at the caret; it is disabled with none. Every edit
- * goes back to the compact field, and the counter is the editor's length over its limit.
- * The editor stops taking the pointer while the palette is hovered or the placeholder list is
- * open (`updateEditorSelectable`).
+ * - The toolbar's B / I / U and the palette wrap the selection in `[b]`...`[/b]` and the like, or
+ *   unwrap one already wrapped.
+ * - "Align" puts `[a]` at the caret.
+ * - "Add placeholder" lists the box's text placeholders and puts `$(name)` at the caret; it is
+ *   disabled with none.
+ *
+ * Every edit goes back to the compact field, and the counter is the editor's length over its limit.
+ * The editor stops taking the pointer while the palette is hovered or the placeholder list is open.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
@@ -48,7 +48,7 @@ interface Selection {
     end: number;
 }
 
-/** `FramePreset`'s frame less its margins, less the padded container's 8 a side. */
+/** The window's width less the frame's margins and the list's padding. */
 const contentWidthOf = (frameMargins: number) => MESSAGE_EDITOR_POPUP_WIDTH - frameMargins - (MESSAGE_EDITOR_PADDING * 2);
 
 const FormatButton = ({ button, dynamicStyle, tooltip, color, bold, italic, underline, onPress }: { button: WiredStyleMessageEditorFormatButton; dynamicStyle: WiredStyleMessageEditorTemplate['toolbar']['dynamicStyle']; tooltip: string; color?: number; bold?: boolean; italic?: boolean; underline?: boolean; onPress: () => void }) => {
@@ -115,7 +115,7 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
     const applyTag = (tag: string) => apply(applyMessageEditorTag(value, start, end, tag, maxCharacters));
     const insert = (text: string) => apply(insertMessageEditorText(value, start, end, text, maxCharacters));
 
-    // `onColorRequested`: the palette opens under the colour button, inside the frame's content.
+    // The palette opens under the colour button, inside the frame's content.
     const paletteWidth = (palette.padding * 2) + (MESSAGE_EDITOR_COLOR_OPTIONS.length * palette.swatchWidth) + ((MESSAGE_EDITOR_COLOR_OPTIONS.length - 1) * palette.spacing);
     const paletteHeight = (palette.padding * 2) + palette.swatchHeight + 3;
 
@@ -139,7 +139,6 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                 layout={{ width: MESSAGE_EDITOR_POPUP_WIDTH, minWidth: MESSAGE_EDITOR_POPUP_WIDTH }}
             >
                 <Box layout={{ position: 'absolute', left: 0, top: 0, flexDirection: 'column', padding: MESSAGE_EDITOR_PADDING, gap: style.genericVerticalSpacing, width: contentWidth + (MESSAGE_EDITOR_PADDING * 2) }}>
-                    {/* `MessageEditorToolbarPreset`. */}
                     <Box layout={{ position: 'relative', width: contentWidth, height: toolbar.height, flexShrink: 0 }}>
                         <FormatButton
                             button={toolbar.bold}
@@ -184,8 +183,10 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                             color={colorIndicator}
                             onPress={() => setPaletteOpen(open => !open)}
                         />
-                        {/* `layoutControls`: "Align" and "Add placeholder" centred together, 5 apart. The row spans the
-                            toolbar to centre them, so it lets presses through to B/I/U/A beneath it. */}
+                        {/*
+                         * "Align" and "Add placeholder" are centred together. The row spans the
+                         * toolbar to centre them, so it lets presses through to B/I/U/A beneath it.
+                         */}
                         <Box
                             pointerTransparent
                             layout={{ position: 'absolute', left: 0, top: 0, width: contentWidth, height: toolbar.height, flexDirection: 'row', justifyContent: 'center', gap: MESSAGE_EDITOR_REFERENCE_BUTTON_SPACING }}
@@ -209,7 +210,10 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                                 >
                                     {caption('${wiredfurni.params.message_editor.add_placeholder}')}
                                 </Button>
-                                {/* `positionDropdown`: an invisible dropdown under the button's right edge, opened by `requestOpen`. */}
+                                {/*
+                                 * An invisible dropdown under the button's right edge, opened
+                                 * through `requestOpen`.
+                                 */}
                                 <Dropmenu
                                     variant={style.templates.dropdown.variant}
                                     visible={false}
@@ -238,7 +242,8 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <WiredTextArea
                             value={value}
                             onChange={onChange}
-                            // The list's width: the field's share of it, as `resizeToWidth` gives it.
+                            // The field's width: the list's width less what the template puts around
+                            // the field.
                             width={contentWidth - style.templates.input.fieldLeft - style.templates.input.fieldRight}
                             height={MESSAGE_EDITOR_HEIGHT}
                             maxLines={maxLines}
@@ -251,7 +256,6 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                             }}
                         />
                     </Box>
-                    {/* `MessageEditorPreviewPreset`. */}
                     <Box layout={{ width: contentWidth, flexDirection: 'column', flexShrink: 0 }}>
                         <Box layout={{ height: template.preview.title.height }}>
                             <ThemeText
@@ -281,7 +285,7 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                                     onPointerOver={() => setSwatchHovered(true)}
                                     onPointerOut={() => setSwatchHovered(false)}
                                     onPointerTap={() => {
-                                        // `onSwatchSelected`: the palette closes, then the tag goes round the selection.
+                                        // The palette closes, then the tag goes round the selection.
                                         setPaletteOpen(false);
                                         setSwatchHovered(false);
 

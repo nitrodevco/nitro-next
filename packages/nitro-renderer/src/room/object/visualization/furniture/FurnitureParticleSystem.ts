@@ -14,10 +14,10 @@ import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization
 import { FurnitureParticleSystemEmitter } from './FurnitureParticleSystemEmitter';
 
 /**
- * Port of Flash `FurnitureParticleSystem`: a furniture's particles, drawn onto the sprite of its
- * canvas layer. Every frame the canvas is filled with `bgColor` - or, with a `blend` under 1, has it
- * drawn over at that alpha, which leaves the frames before to fade out as trails - and the
- * particles go on top, at whole pixels.
+ * A furniture's particles, drawn onto the sprite of its canvas layer (`FurnitureParticleSystem`).
+ * Every frame the canvas is filled with `bgColor` or, with a `blend` under 1, has it drawn over at
+ * that alpha, which leaves the frames before to fade out as trails. The particles go on top, at
+ * whole pixels.
  */
 export class FurnitureParticleSystem {
     private _emitters: IAdvancedMap<number, FurnitureParticleSystemEmitter> = new AdvancedMap();
@@ -37,7 +37,7 @@ export class FurnitureParticleSystem {
     private _bgColor: number = 0xFF000000;
     /** Draws nothing: a render of it only clears. */
     private _emptyLayer: Container = new Container();
-    /** `bgColor` over the whole canvas at `blend`, under the particles: what Flash draws from a second bitmap through a colour transform. */
+    /** `bgColor` over the whole canvas at `blend`, under the particles. */
     private _fadeSprite: Sprite = new Sprite(Texture.WHITE);
     /**
      * One pooled sprite per live particle, drawn into the canvas in a single render pass a frame.
@@ -212,7 +212,7 @@ export class FurnitureParticleSystem {
                     sprite.texture = asset.texture ?? Texture.EMPTY;
                     sprite.scale.set(1);
                     sprite.position.set(tx + asset.offsetX, ty + asset.offsetY);
-                    // The fade is Flash's alpha-only colour transform: on one sprite that is its alpha.
+                    // Flash's alpha-only colour transform: on one sprite that is its alpha.
                     sprite.alpha = (particle.fade && particle.alphaMultiplier < 1) ? particle.alphaMultiplier : 1;
                 } else {
                     // With no image to show, a particle is a white point of 2 x 2 pixels, which never fades.
@@ -233,7 +233,7 @@ export class FurnitureParticleSystem {
         }
     }
 
-    /** The background - filled, or drawn over the last frame at `blend` - and every particle, in the one pass. */
+    /** The background (filled, or drawn over the last frame at `blend`) and every particle, in one pass. */
     private drawCanvas(): void {
         if (!this._canvasTexture) return;
 

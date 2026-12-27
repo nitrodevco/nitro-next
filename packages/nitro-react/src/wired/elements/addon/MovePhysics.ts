@@ -1,10 +1,9 @@
 /**
- * `addons/MovePhysics` (MOVE_PHYSICS, `wf_xtra_mov_physics`) - how the stack's movements treat
- * what is in the way: keep the altitude, move through furni, move through users, be blocked by
- * furni.
+ * How the stack's movements treat what is in the way: keep the altitude, move through furni, move
+ * through users, be blocked by furni (`wf_xtra_mov_physics`).
  *
- * Int params: `[ keep altitude, through furni, through users, blocked by furni ]`, each 0 or 1.
- * The input sources are titled `...title.physics.<id>`.
+ * Int params: `[ keep altitude, through furni, through users, blocked by furni ]`, each 0 or 1. The
+ * input sources are titled `...title.physics.<id>`.
  */
 import { flagsElement, type WiredElementDefinition, type WiredFlagsForm } from '../../WiredElement';
 import { AddonCodes } from './addonCodes';

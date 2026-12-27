@@ -1,7 +1,3 @@
-/**
- * How the wired menu over a user or a furni fits its texts - build 140's `UnknownClass_706519.initialize`
- * and its rows' `UnknownClass_0efbc4.resizeToWidth`.
- */
 import type { LayoutWindow, TemplateElement, TemplateWindows } from '#base/theme';
 import { wiredContextMenuWidth } from '#base/wired/ui';
 
@@ -21,7 +17,7 @@ const findIn = (window: LayoutWindow, name: string): LayoutWindow | undefined =>
     return undefined;
 };
 
-/** `UnknownClass_0efbc4.resizeToWidth`: the row as high as its wrapped label needs. */
+/** The row as high as its wrapped label needs. */
 const resizeRow = (row: LayoutWindow, width: number): number => {
     const button = findIn(row, 'button');
     const label = findIn(row, 'label');
@@ -36,7 +32,7 @@ const resizeRow = (row: LayoutWindow, width: number): number => {
     return row.height;
 };
 
-/** The menu fitted to its texts, as `initialize` leaves it. `lineWidth` is a text's width unwrapped. */
+/** Fits the menu to its texts. `lineWidth` is a text's width unwrapped. */
 export const arrangeWiredContextMenu = ({ find }: TemplateWindows, title: string, labels: readonly string[], lineWidth: (element: TemplateElement, text: string) => number): void => {
     const border = find('border');
     const titleText = find('title');

@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type AccountPreferencesEventMessageType = {
     uiVolume: number;
     furniVolume: number;
     traxVolume: number;
-    /** Read and discarded by Flash (`AccountPreferencesParser.parse`): the chat is always the free flow, its line-by-line mode is `chatMode`. */
+    /** Read and discarded by Flash: the chat is always the free flow, its line-by-line mode is `chatMode`. */
     freeFlowChatDisabled: boolean;
     roomInvitesIgnored: boolean;
     roomCameraFollowDisabled: boolean;
@@ -15,7 +15,7 @@ export type AccountPreferencesEventMessageType = {
     wiredInspectButton: boolean;
     playTestMode: boolean;
     variableSyntaxMode: number;
-    /** Read and discarded since build 140, which took the setting out. */
+    /** Read and discarded: the setting is gone. */
     wiredWhisperDisabled: boolean;
     showAllNotifications: boolean;
     wiredUIStyle: string;
@@ -25,9 +25,9 @@ export type AccountPreferencesEventMessageType = {
     chatScrollSpeed: number;
     /** Who sees you as online in the messenger; 0 is everyone. */
     onlineIndicatorPreference: number;
-    /** Build 140: the wired keyboard's layout - 0 qwerty, 1 azerty, 2 qwertz. */
+    /** The wired keyboard's layout: 0 qwerty, 1 azerty, 2 qwertz. */
     keyboardLayout: number;
-    /** Build 140: the volume of the sounds wired play, 0..100; -1 when not sent, which changes nothing. */
+    /** The volume of the sounds wired play, 0..100; -1 when not sent, which changes nothing. */
     wiredVolume: number;
 };
 

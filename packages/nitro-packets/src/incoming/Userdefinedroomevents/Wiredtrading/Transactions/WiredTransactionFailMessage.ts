@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type WiredTransactionFailMessageType = {
@@ -6,7 +6,7 @@ export type WiredTransactionFailMessageType = {
     transactionFailureTypeId: number;
 };
 
-/** A wired transaction was refused. Flash parser `_-G2P._-025`. */
+/** A wired transaction was refused. */
 export class WiredTransactionFailMessage implements IIncomingPacket<WiredTransactionFailMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredTransactionFailMessageType {
         const transactionFailureTypeId = wrapper.readInt();

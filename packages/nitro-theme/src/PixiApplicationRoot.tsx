@@ -1,7 +1,6 @@
 /**
  * The one Pixi application the UI and the app's own stage (the client's room) share: it owns the
- * canvas React DOM mounts, starts the renderer (`SetRenderer`, Flash's blend modes, the configured
- * colour space) and lays the UI's render group out over the whole screen.
+ * canvas, starts the renderer and lays the UI's render group out over the whole screen.
  */
 // The blend modes Pixi draws as filters - Flash's `subtract` and `invert` (`utils/flashBlendMode.ts`).
 import 'pixi.js/advanced-blend-modes';
@@ -21,22 +20,20 @@ import { gateRendering } from './utils/renderGate';
 
 /** `renderer.color.space` in nitro-config.json: the port's own key - Flash drew in sRGB and had no such setting. */
 const COLOR_SPACE_KEY = 'renderer.color.space';
-/** `false` draws every tick, as before `renderGate` - should something show late with it. */
+/**
+ * `false` draws every tick instead of only on change (`renderGate`), in case something shows late
+ * with it.
+ */
 const RENDER_ON_DEMAND_KEY = 'renderer.render_on_demand';
 
 /**
- * Puts the canvas in the `display-p3` colour space when the config asks for it
- * (`renderer.color.space`); anything else, or no value, leaves the browser's sRGB. It is read once,
- * when the renderer starts. Pixi has no option for it: under WebGPU it
- * configures the canvas's context itself when the screen is first rendered to
- * (`GpuRenderTargetAdaptor.initGpuRenderTarget`), so the context's `configure` is wrapped to add the
- * colour space to that call - and to whatever configuration is already there, should the first
- * render have come first. Under WebGL it is the drawing buffer's `drawingBufferColorSpace`.
+ * Puts the canvas in the `display-p3` colour space when `renderer.color.space` asks for it;
+ * otherwise it stays sRGB. Read once, when the renderer starts. Pixi has no option for it: under
+ * WebGPU it configures the canvas's context on the first render, so `configure` is wrapped (and a
+ * configuration already there is redone); under WebGL it is `drawingBufferColorSpace`.
  *
- * Nothing drawn is converted: the art, the text and every colour value are sRGB, and a P3 canvas
- * shows the same values in its wider gamut, so on a P3 display the whole client draws more
- * saturated than the Flash client did. On an sRGB display, and in a browser without P3 canvases,
- * nothing changes.
+ * No colour is converted, so on a P3 display the whole client draws more saturated than the Flash
+ * client did. On an sRGB display, and in a browser without P3 canvases, nothing changes.
  */
 const applyCanvasColorSpace = (app: PixiApplication, colorSpace: string | undefined) => {
     if (colorSpace !== 'display-p3') return;
@@ -64,10 +61,7 @@ const applyCanvasColorSpace = (app: PixiApplication, colorSpace: string | undefi
     }
 };
 
-/**
- * Reports the canvas's box in the screen's own pixels as it changes, where the browser can (not
- * Safari); false where it cannot.
- */
+/** Reports the canvas's box in screen pixels as it changes; false where the browser cannot (Safari). */
 const observeDevicePixelSize = (canvas: HTMLCanvasElement, onChange: (size: { width: number; height: number }) => void): boolean => {
     if ((typeof ResizeObserver !== 'function') || (typeof ResizeObserverEntry !== 'function') || !('devicePixelContentBoxSize' in ResizeObserverEntry.prototype)) return false;
 
@@ -89,26 +83,22 @@ const observeDevicePixelSize = (canvas: HTMLCanvasElement, onChange: (size: { wi
 };
 
 /**
- * Keeps the renderer at `GetPixelRatio` as the device ratio changes - the browser zoomed, the window
- * moved to another screen - as Habbo's JS port checks it every tick; here a media query for the
- * current ratio says when it stops matching, and every resize checks it again.
+ * Keeps the renderer at `GetPixelRatio` as the device ratio changes (browser zoom, another screen):
+ * a media query says when the current ratio stops matching, and every resize checks it again.
  *
  * The window's canvas (`fitsWindow`) keeps its CSS box over the whole window and its backing store
- * at that box's size in screen pixels, so nothing is resampled on the way to the screen; the stage
- * is that size over the resolution. Where the browser does not report the box in screen pixels its
- * CSS size times the ratio stands in. A canvas the app sizes itself stays in CSS pixels (`autoDensity`).
+ * at that box's size in screen pixels, so nothing is resampled; the stage is that size over the
+ * resolution. Where the browser does not report screen pixels, CSS size times the ratio stands in. A
+ * canvas the app sizes itself stays in CSS pixels (`autoDensity`).
  */
 const followPixelRatio = (app: PixiApplication, fitsWindow: boolean) => {
     let deviceSize: { width: number; height: number } | undefined;
     let resizing = false;
 
     /**
-     * `renderer.resize`, with the screen brought up to date when only the resolution changed. Pixi's
-     * `TextureSource.resize` skips its resize event when the pixel size stays the same - a browser
-     * zoom: the same screen pixels, more or fewer stage pixels - so the canvas texture's frame, and
-     * the screen read off it, kept the old size: the stage laid out for one size and the pointer
-     * mapped for another. The texture reads its frame again, and the second resize tells the
-     * listeners the size the first one could not.
+     * `renderer.resize` that also updates the screen when only the resolution changed. Pixi skips
+     * its resize event when the pixel size stays the same (a browser zoom), leaving the stage laid
+     * out for one size and the pointer mapped for another; the second resize tells the listeners.
      */
     const resize = (width: number, height: number, resolution: number) => {
         const { renderer } = app;
@@ -233,9 +223,9 @@ export const PixiApplicationRoot = ({ onReady, onInit, onGpuLost, resizeTo = win
         readyRef.current = true;
 
         app.canvas.style = canvasStyle;
-        // Replacing the style dropped the `touch-action: none` Pixi's EventSystem set on the canvas:
-        // without it a finger dragged across the canvas is the browser's pan or zoom, which cancels
-        // the pointer a few pixels in and leaves the room (or any drag) stuck.
+        // Replacing the style dropped the `touch-action: none` Pixi set on the canvas: without it a
+        // finger dragged across the canvas is the browser's pan or zoom, which cancels the pointer
+        // and leaves a drag stuck.
         app.canvas.style.touchAction = 'none';
         followPixelRatio(app, fitsWindow);
 
@@ -283,11 +273,11 @@ export const PixiApplicationRoot = ({ onReady, onInit, onGpuLost, resizeTo = win
             preserveDrawingBuffer={false}
             sharedTicker
         >
-            {/* The UI is a render group of its own: what changes in the room under it (sprites
-                added, hidden, re-textured every frame) rebuilds only the stage's instructions, and
-                a window opening or a text changing rebuilds only the UI's - each keeps its batches
-                while the other changes. It fills the stage, so the UI lays out against the screen
-                as it did on the stage itself. */}
+            {/*
+             * The UI is its own render group: what changes in the room under it rebuilds only the
+             * stage's instructions, and a UI change only the UI's, so each keeps its batches. It
+             * fills the stage, so the UI lays out against the screen.
+             */}
             <pixiContainer
                 label="ui"
                 isRenderGroup

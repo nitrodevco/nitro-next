@@ -1,18 +1,9 @@
 /**
- * The quick question put to the whole room - Flash `WordQuizView`, on `habbo-room-ui-com`'s
- * `wordquiz_question` layout while it is open (`createWindow(STATE_QUESTION)`) and `wordquiz_result`
- * once answered (`displayResults` -> `createWindow(STATE_RESULT)`): `button_like` / `button_dislike`
- * answer (`onLike` / `onDislike`), `lbl_like_count` / `lbl_dislike_count` hold the tally
- * (`updateResults`).
+ * The quick question put to the whole room (`WordQuizView`, layouts `wordquiz_question` and, once
+ * answered, `wordquiz_result`).
  *
- * `createWindow` sets `quiz_topic` to the topic, its width to `min(660, textWidth + 6)` with the text
- * measured 660 wide (`getCorrectTextWidth`), and its y to 3; the layouts' flags carry the width on to
- * the window (`ui_container2` -> `window_bg` in the question, the list and `window_bg` in the result).
- * `positionWindow` centres the window on the desktop by the width of its first child, `window_bg`, 6
- * from the top.
- *
- * Neither layout has the `countdown` text `updateCounter` writes to, so Flash never shows the clock -
- * and neither does this view.
+ * Neither layout has the `countdown` text the clock writes to, so Flash never shows the clock, and
+ * neither does this view.
  */
 import { Box, TemplateWindow, TemplateWindows } from '#base/theme';
 
@@ -30,13 +21,13 @@ export interface RoomQuizViewProps {
 const QUESTION_TEMPLATE = 'habbo-room-ui-com/wordquiz_question_xml';
 const RESULT_TEMPLATE = 'habbo-room-ui-com/wordquiz_result_xml';
 
-/** `getCorrectTextWidth` / `createWindow`: the width the topic is measured at, and its most. */
+/** The width the topic is measured at, and its maximum. */
 const TOPIC_MAX_WIDTH = 660;
-/** `createWindow`: the topic's width past its text, and its y. */
+/** The topic's width past its text, and its y. */
 const TOPIC_EXTRA_WIDTH = 6;
 const TOPIC_Y = 3;
 
-/** `positionWindow`: the window's y. */
+/** The window's y. */
 const TOP = 6;
 
 export const RoomQuizView = ({ content, showResult, likes, dislikes, onLike, onDislike }: RoomQuizViewProps) => {
@@ -51,8 +42,7 @@ export const RoomQuizView = ({ content, showResult, likes, dislikes, onLike, onD
     };
 
     return (
-        // `positionWindow`: centred across the desktop. The root container accommodates `window_bg`
-        // (`resize_to_accommodate_children`), so centring the window centres `window_bg`.
+        // The root container accommodates `window_bg`, so centring the window centres `window_bg`.
         <Box
             pointerTransparent
             layout={{ position: 'absolute', left: 0, top: TOP, width: '100%', flexDirection: 'row', justifyContent: 'center' }}

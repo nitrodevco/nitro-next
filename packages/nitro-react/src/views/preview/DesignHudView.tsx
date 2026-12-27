@@ -1,10 +1,8 @@
 /**
- * The room screen in the preview host's design window (`window: 'design'`, template `hud`): every piece
- * of the HUD a player sees in a room, where they see it, drawn by the game's own views with sample state
- * - the bottom bar with its icons and the friend bar, the purse, the chat input and two lines said, the
- * room tools with the room's name card, a notification bubble, the furni infostand, and by the state the
- * user infostand, the Me menu or the room info. Each piece is its own template window, so a press names the window it hit
- * (`select`'s `part`) and a patch made from it changes that window. Nothing is sent. Not a Flash feature.
+ * The room screen in the preview host's design window (template `hud`): the HUD as a player sees it
+ * in a room, drawn by the game's own views with sample state. Each piece is its own template window,
+ * so a press names the window it hit and a patch made from it changes that window. Nothing is sent.
+ * Not a Flash feature.
  */
 import { AvatarGenderType, IRoom, IRoomUserData, RoomChatTypeEnum, RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { useEffect, useLayoutEffect } from 'react';
@@ -39,7 +37,7 @@ const FIGURE = 'hr-115-42.hd-195-19.ch-3030-82.lg-275-1408.fa-1201.ca-1804-64';
 const ROOM_NAME = 'Sunset Cafe';
 const ROOM_TAGS = [ 'cafe', 'chill' ];
 
-/** The user the user infostand shows: in the room as object 1 (`RoomUsersEvent`). */
+/** The user the user infostand shows: in the room as object 1. */
 const SAMPLE_USER_OBJECT = 1;
 
 const SAMPLE_USER = {
@@ -72,8 +70,8 @@ const SAMPLE_USER = {
 } as IRoomUserData;
 
 /**
- * A room the HUD's views belong to - the chat input is drawn only in one (`RoomUI` creates it with the session) - with the
- * sample user's avatar in it as far as the infostand reads it (its model holds nothing: no rights, carries nothing, stands).
+ * A room with the sample user's avatar, as the chat input is drawn only in one. The infostand reads
+ * no more of the avatar than this (an empty model: no rights, carries nothing, stands).
  */
 const SAMPLE_ROOM = {
     roomId: 1,
@@ -81,13 +79,13 @@ const SAMPLE_ROOM = {
     getRoomObject: (objectId: number) => ((objectId === SAMPLE_USER_OBJECT) ? { instanceId: 1, model: { updateCounter: 0, getValue: () => undefined } } : undefined),
 } as unknown as IRoom;
 
-/** The lines said, each where the room's chat draws it: from the top, a bubble's height apart. */
+/** The lines said, placed as the room's chat draws them: from the top, a bubble's height apart. */
 const LINES: { name: string; text: string; color: number; x: number; y: number }[] = [
     { name: 'Bonnie', text: 'Welcome to the cafe!', color: 0xe8b26a, x: 330, y: 60 },
     { name: 'Frank', text: 'Anyone up for a game?', color: 0x7fb2e5, x: 420, y: 86 },
 ];
 
-/** A sample line as the room's chat gives it a bubble (`RoomChatBubbles`): the default style, a forced speaker. */
+/** A sample line's bubble: the default style, a forced speaker. */
 const lineData = (index: number): ChatBubbleData => ({
     id: -100 - index,
     roomId: 1,
@@ -126,7 +124,7 @@ const ChatLine = ({ index }: { index: number }) => {
     );
 };
 
-/** The stores as the packets would fill them in a room, put back as they were when the view goes. */
+/** Fills the stores as the packets would in a room, and puts them back when the view goes. */
 const useRoomSample = () => {
     useLayoutEffect(() => fillSampleRoom({
         user: {
@@ -136,7 +134,6 @@ const useRoomSample = () => {
             activityPoints: ACTIVITY_POINTS,
             clubSubscription: { clubDays: 23, clubPeriods: 2, isVip: true, pastClubDays: 400, pastVipDays: 400, isExpiring: false, minutesUntilExpiration: 33120, minutesSinceLastModified: 0 },
         },
-        // The friend bar open, its friends' tabs shown (`setFriendBarState`).
         uiFlags: UiFlagEnum.FriendBarExpanded,
         room: { room: SAMPLE_ROOM, usersByRoomObjectId: { [SAMPLE_USER_OBJECT]: SAMPLE_USER } },
     }), []);
@@ -149,7 +146,6 @@ export const DesignHudView = ({ state }: { state: string }) => {
 
     useRoomSample();
 
-    // The Me menu opens as its icon opens it.
     useEffect(() => {
         setToolbarMenu((shown === 'memenu') ? 'me' : undefined);
     }, [ shown ]);
@@ -162,7 +158,10 @@ export const DesignHudView = ({ state }: { state: string }) => {
                     index={index}
                 />
             ))}
-            {/* `extension_grid`'s place (`MainView`): top right, the purse's -38 taken in as padding. */}
+            {/*
+             * Where `extension_grid` sits (`MainView`): top right, with the purse's -38 taken in as
+             * padding.
+             */}
             <Box layout={{ position: 'absolute', top: 0, right: 0, marginRight: 3, width: 230, paddingLeft: 38, flexDirection: 'column', alignItems: 'flex-start' }}>
                 <PurseTemplateView />
             </Box>

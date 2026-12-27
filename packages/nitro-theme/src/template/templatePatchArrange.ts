@@ -1,50 +1,46 @@
 /**
- * Not Flash's: a patch's `arrange` op - what `api.templates.arrange` does, written as data, so a theme
- * with no code (a plugin's `template-patches.json`, a hotel's patch in the admin panel) moves and sizes
- * an element once the window is laid out, from what the layout measured and from the window's context:
- * a catalogue page's title beside its teaser picture, the page under a header only some pages show.
+ * A patch's `arrange` op: `api.templates.arrange` written as data, so a theme with no code
+ * (`template-patches.json`, an admin panel patch) can move and size elements once the window is laid
+ * out. Not in Flash.
  *
- * Each of `x`, `y`, `width`, `height` is a number or a formula, worked out after the window's own
- * `arrange` (and the patches' in their order) and given to the element in one `setRectangle`, as the
- * window's code sizes one - a field not given keeps the element's. A formula reads:
- * - `${<element>.<measure>}`: an element's `x`, `y`, `width`, `height`, `textWidth` or `textHeight`
- *   as laid out so far - an earlier op's change included; `${window.<measure>}` the window itself;
- * - `${ctx.<key>}`: the window's context, as a module's arrange is given it (no value: `null`);
- * - numbers, `'text'`, `true` / `false` / `null`; `+ - * / %`, `== != < <= > >=`, `&& || !`,
- *   `a ? b : c` and brackets; `min`, `max`, `round`, `floor`, `ceil`, `abs` and `oneOf(value, a, b, ...)`.
- * A `${style:<name>}` is filled as the patch file is read, as anywhere in a patch.
+ * Each of `x`, `y`, `width`, `height` is a number or a formula, evaluated after the window's own
+ * `arrange` (and earlier patches') and applied in one `setRectangle`; an omitted field keeps the
+ * element's. A formula reads:
+ * - `${<element>.<measure>}`: `x`, `y`, `width`, `height`, `textWidth` or `textHeight` as laid out
+ *   so far, earlier ops included; `${window.<measure>}` is the window;
+ * - `${ctx.<key>}`: the window's context (`null` when it has no value);
+ * - numbers, `'text'`, `true` / `false` / `null`; `+ - * / %`, `== != < <= > >=`, `&& || !`, `a ? b
+ *   : c` and brackets; `min`, `max`, `round`, `floor`, `ceil`, `abs`, `oneOf(value, a, b, ...)`.
+ *   `${style:<name>}` is filled as the patch file is read.
  *
- * Kept free of runtime imports beyond the template helpers, so a test runs it under Node.
+ * No runtime imports beyond the template helpers, so a test runs it under Node.
  */
 import type { TemplateWindows } from './templateBindings';
 import type { LayoutWindow } from './templateLayout';
 import type { TemplateContext } from './templatePatch';
 import { templateBindElement } from './templatePatchBind';
 
-/** The fields an `arrange` op may give, in the order they are worked out. */
+/** In the order they are worked out. */
 export const TEMPLATE_ARRANGE_FIELDS = [ 'x', 'y', 'width', 'height' ] as const;
 
 export type TemplateArrangeField = typeof TEMPLATE_ARRANGE_FIELDS[number];
 
-/** What a formula may read of an element. */
 export const TEMPLATE_ARRANGE_MEASURES = [ 'x', 'y', 'width', 'height', 'textWidth', 'textHeight' ] as const;
 
 type Measure = typeof TEMPLATE_ARRANGE_MEASURES[number];
 
-/** The name a formula reads the window itself by. */
 export const TEMPLATE_ARRANGE_WINDOW = 'window';
 
 /**
- * How long a formula may be, how deep it may nest (brackets, calls, choices and signs, each a level of
- * the recursive parser) and how many values a call may take; past them it is refused, never read.
- * Turbo's patch check caps the same (`TemplateArrangeFormula.cs`), where a deep one would overflow the
- * server's stack.
+ * Limits on a formula's length, nesting depth (each level of the recursive parser) and values per
+ * call; past them it is refused. Turbo's patch check caps the same (`TemplateArrangeFormula.cs`),
+ * where a deep one would overflow the server's stack.
  */
 export const TEMPLATE_ARRANGE_MAX_LENGTH = 500;
 export const TEMPLATE_ARRANGE_MAX_DEPTH = 32;
 export const TEMPLATE_ARRANGE_MAX_ARGS = 16;
 
-/** The functions a formula may call, and how many arguments each takes (at least, at most). */
+/** Argument counts, at least and at most. */
 const FUNCTIONS: Readonly<Record<string, readonly [ number, number ]>> = {
     min: [ 1, Infinity ],
     max: [ 1, Infinity ],
@@ -55,7 +51,6 @@ const FUNCTIONS: Readonly<Record<string, readonly [ number, number ]>> = {
     oneOf: [ 2, Infinity ],
 };
 
-/** Moves and sizes `element` once the window is laid out: each field a number or a formula. */
 export interface TemplateArrangeOp {
     element: string;
     arrange: Partial<Record<TemplateArrangeField, number | string>>;
@@ -164,14 +159,14 @@ const reference = (name: string): Node => {
     return { kind: 'measure', element, measure };
 };
 
-/** Recursive descent over the tokens, loosest first: `?:`, `||`, `&&`, comparison, `+ -`, `* / %`, unary. */
+/** Recursive descent, loosest first: `?:`, `||`, `&&`, comparison, `+ -`, `* / %`, unary. */
 const parse = (text: string): Node => {
     if (text.length > TEMPLATE_ARRANGE_MAX_LENGTH) throw new Error(`a formula is at most ${TEMPLATE_ARRANGE_MAX_LENGTH} characters, not ${text.length}: split it over ops (a later op reads what an earlier one set)`);
 
     const tokens = tokenize(text);
     let at = 0;
     let depth = 0;
-    /** `read` one level deeper, refused past the cap. */
+    /** Refused past the depth cap. */
     const nested = <T>(read: () => T): T => {
         if (++depth > TEMPLATE_ARRANGE_MAX_DEPTH) throw new Error(`a formula nests at most ${TEMPLATE_ARRANGE_MAX_DEPTH} deep (brackets, calls, choices and signs inside one another)`);
 
@@ -306,7 +301,7 @@ const parseCached = (text: string): Node | Error => {
 
 const nodeOf = (value: number | string): Node | Error => ((typeof value === 'number') ? { kind: 'value', value } : parseCached(value));
 
-/** What is wrong with an `arrange` op, a sentence each: none for one a client arranges. */
+/** One sentence each; empty when the op is valid. */
 export const templateArrangeProblems = (op: TemplateArrangeOp): string[] => {
     const problems: string[] = [];
 
@@ -343,7 +338,7 @@ export const templateArrangeProblems = (op: TemplateArrangeOp): string[] => {
     return problems;
 };
 
-/** The elements an `arrange` op's formulas read, as written: the patched template has to have each. */
+/** As written; the patched template has to have each. */
 export const templateArrangeReads = (op: TemplateArrangeOp): string[] => {
     const reads = new Set<string>();
     const walk = (node: Node) => {
@@ -370,7 +365,7 @@ export const templateArrangeReads = (op: TemplateArrangeOp): string[] => {
     return [ ...reads ];
 };
 
-/** A formula's element that the window drawn does not have: the field is left as the layout put it. */
+/** An element the formula reads is not in the window: the field keeps the layout's value. */
 class Unread extends Error {}
 
 const truthy = (value: Value) => (value !== null) && (value !== false) && (value !== 0) && (value !== '') && !Number.isNaN(value);
@@ -457,11 +452,10 @@ const evaluate = (node: Node, read: (element: string) => LayoutWindow | undefine
 };
 
 /**
- * Runs `op` for `owner` on a laid-out window: its fields worked out from the window as laid out so far,
- * then set in one `setRectangle`. An element an owner added is named by its short name (`isOwned` of
- * its owned name), the window's own as its code names it. A field whose formula reads an element the
- * window lacks, or gives no number (a context key with no value in a sum), keeps the layout's and is
- * passed to `miss`; `false` when nothing was set (the element missing, every field missed).
+ * Fields are worked out from the window as laid out so far, then set in one `setRectangle`. Elements
+ * the owner added are named by their short name. A field reading a missing element, or giving no
+ * number (a context key with no value in a sum), keeps the layout's and is passed to `miss`. `false`
+ * when nothing was set.
  */
 export const runTemplateArrange = (owner: string, op: TemplateArrangeOp, windows: TemplateWindows, context: TemplateContext, isOwned: (ownedName: string) => boolean, miss: (what: string) => void): boolean => {
     const keyOf = (element: string) => templateBindElement(owner, { element, override: true }, isOwned);

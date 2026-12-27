@@ -4,8 +4,8 @@ import { PetType } from '@nitrodevco/nitro-api';
 const MONSTERPLANT_GROWN_LEVEL = 7;
 
 /**
- * The posture an inventory pet is drawn and placed in: a monster plant at the growth stage its
- * level names (`PetsView.getPetImage`, `placePetToRoom`), any other pet in its default.
+ * The posture an inventory pet is drawn and placed in: a monster plant at the growth stage its level
+ * names, any other pet in its default.
  */
 export const getMonsterPlantPosture = (typeId: number, level: number): string | undefined => {
     if (typeId !== PetType.MONSTERPLANT) return undefined;

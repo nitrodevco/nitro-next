@@ -1,7 +1,7 @@
 /**
- * What the boxes that point at wired UI furni share (build 140: showing and closing a window, "its
- * window is open", a button pressed, an input sent): the furni source is the UI furni, always shown,
- * and the pick instructions are not.
+ * What the boxes that point at wired UI furni share (showing and closing a window, "its window is
+ * open", a button pressed, an input sent): the furni source is the UI furni, always shown, and the
+ * pick instructions are not.
  */
 import type { WiredElementDefinition, WiredHolderKey } from '../WiredElement';
 import { getWiredInt } from '../WiredTriggerable';

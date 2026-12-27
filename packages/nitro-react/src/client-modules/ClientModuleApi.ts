@@ -1,8 +1,8 @@
 /**
- * Not Flash's: what a client module is handed - `activate(api)` - by the loader in
- * `client-modules`. Everything a module adds through it is taken out again when the module
- * stops, whether or not it disposed of it itself; each `register`/`add`/`handle` also returns the
- * function that takes that one thing out early.
+ * Not Flash's: what a client module is handed (`activate(api)`) by the loader in `client-modules`.
+ * Everything a module adds through it is taken out again when the module stops, whether or not it
+ * disposed of it itself; each `register`/`add`/`handle` also returns the function that takes that
+ * one thing out early.
  *
  * Turbo's `docs/client-modules.md` is the module author's side of it.
  */
@@ -126,11 +126,11 @@ export interface ClientModuleApi {
     };
     links: {
         /**
-         * Every in-client link `<prefix>/...` that the client itself has no route for - or, with `path`
-         * (`'news/*'`: the parts after the prefix, `*` any one), those whose parts begin with it. A link
-         * goes to the handlers of the most specific path that matches, else to every handler of the whole
-         * prefix. Two modules on one prefix and path both get its links: a conflict, warned and listed
-         * by the extension inspector.
+         * Every in-client link `<prefix>/...` that the client itself has no route for. With `path`
+         * (`'news/*'`: the parts after the prefix, `*` any one), only those whose parts begin with
+         * it. A link goes to the handlers of the most specific path that matches, else to every
+         * handler of the whole prefix. Two modules on one prefix and path both get its links: a
+         * conflict, warned and listed by the extension inspector.
          */
         handle: (prefix: string, handler: (link: string) => void, options?: { path?: string }) => ClientModuleDispose;
         /** Opens an in-client link, the client's or a module's. */
@@ -149,11 +149,11 @@ export interface ClientModuleApi {
         /** Sends a packet the module claimed: each value an int, a string or a boolean. A name the server does not list warns and sends nothing. */
         send: (name: string, ...values: ClientModulePacketValue[]) => void;
         /**
-         * Reads a core packet a plugin's packet carries - its header, then its body read from where
-         * `body` stands (a parser's reader, bytes taken out with `readBytes`, or an `ArrayBuffer`) -
-         * with the client's own parser for that header, as the client would have parsed it. Only
-         * parsed: none of the client's handlers hear it. Undefined, and a warning, when the client has
-         * no packet at that header or the body does not read as one.
+         * Reads a core packet a plugin's packet carries with the client's own parser for that
+         * header, as the client would have parsed it. `body` is read from where it stands (a
+         * parser's reader, bytes taken out with `readBytes`, or an `ArrayBuffer`). Only parsed: none
+         * of the client's handlers hear it. Undefined, and a warning, when the client has no packet
+         * at that header or the body does not read as one.
          */
         parseCore: <T = unknown>(header: number, body: IMessageDataWrapper | IBinaryReader | ArrayBuffer) => T | undefined;
     };
@@ -238,19 +238,20 @@ export interface ClientModuleApi {
         /** Leaves the room for the hotel view, as the toolbar's hotel view icon does. Nothing outside a room. */
         leave: () => void;
         /**
-         * The pointer events over the room that the room did not use: a press, a click or hover where
-         * it hit nothing - no avatar, furni, floor or wall, and not a drag or an area selection. Return
-         * `true` to take one: the room's own "nothing here" handling (a click there deselects) is
-         * skipped. The listener added last is asked first. The room's own use always comes first.
+         * The pointer events over the room that the room did not use: a press, a click or hover that
+         * hit no avatar, furni, floor or wall, and is not a drag or an area selection. Return `true`
+         * to take one: the room's own "nothing here" handling (a click there deselects) is skipped.
+         * The listener added last is asked first. The room's own use always comes first.
          */
         onUnhandledPointer: (listener: (event: ClientModuleRoomPointerEvent) => boolean | void) => ClientModuleDispose;
         /**
          * Draws room `roomId` beside the room on screen, its tile (0, 0, 0) on that room's tile
-         * `options.offset`, under it and taking no pointer events (its floor tile under the pointer is
-         * `secondaryTile` of `onUnhandledPointer`). It is empty until fed the room's core packets
-         * (`apply`). When the session goes into that room the client takes it as it is drawn - the same
-         * objects, the camera easing on from where it was - and its status is `entered`. `undefined`, with
-         * a warning, for the room the session is in or one drawn already. Disposed when the module stops.
+         * `options.offset`, under it and taking no pointer events (its floor tile under the pointer
+         * is `secondaryTile` of `onUnhandledPointer`). It is empty until fed the room's core packets
+         * (`apply`). When the session goes into that room the client takes it as it is drawn (the
+         * same objects, the camera easing on from where it was) and its status is `entered`.
+         * `undefined`, with a warning, for the room the session is in or one drawn already. Disposed
+         * when the module stops.
          */
         createSecondary: (roomId: number, options?: ClientModuleSecondaryRoomOptions) => ClientModuleSecondaryRoom | undefined;
         /**
@@ -307,21 +308,22 @@ export interface ClientModuleApi {
         patch: (template: string, ops: readonly TemplatePatchOp[] | ((context: TemplateContext) => readonly TemplatePatchOp[]), options?: { order?: number }) => ClientModuleDispose;
         /**
          * What the window's code would bind, for an element this module added: a caption, a click, a
-         * picture - or a function of the window's context giving it. With `override`, an element the
-         * window's code binds itself (named as the code names it): this module's value is used for the
-         * fields it sets, and each field the code sets too is reported as a conflict. With `items`, the
-         * element is bound in each clone of a list that has it (a row the code adds per room) instead of
-         * in the window, and a function is also given which clone it draws (`item`: its `key`, its
-         * `index` in the list, the list's name) - every other row a colour of the theme's. A window
-         * drawn inside another as one of its items (a catalogue widget's view in its page, a grid item)
-         * takes the bindings of its own template as a window of it does. A function's context is the
-         * window's, with what the item itself shows over it where the code gives that (`TemplateItem.context`).
+         * picture, or a function of the window's context giving it. With `override`, an element the
+         * window's code binds itself (named as the code names it): this module's value is used for
+         * the fields it sets, and each field the code sets too is reported as a conflict. With
+         * `items`, the element is bound in each clone of a list that has it (a row the code adds per
+         * room) instead of in the window, and a function is also given which clone it draws (`item`:
+         * its `key`, its `index` in the list, the list's name). A window drawn inside another as one
+         * of its items (a catalogue widget's view in its page, a grid item) takes the bindings of
+         * its own template as a window of it does. A function's context is the window's, with what
+         * the item itself shows over it where the code gives that (`TemplateItem.context`).
          */
         bind: (template: string, element: string, binding: TemplateBinding | ((context: TemplateContext, item?: TemplateItemContext) => TemplateBinding), options?: { override?: boolean; items?: boolean }) => ClientModuleDispose;
         /**
-         * Runs after the window's own `arrange` each time a window of the template is laid out, with its
-         * window model (`find(name)`, `root()`: `setRectangle`, `setHeight`, `textHeight`...) and its
-         * context - a frame as tall as its list. One that throws is skipped and reported.
+         * Runs after the window's own `arrange` each time a window of the template is laid out, with
+         * its window model (`find(name)`, `root()`: `setRectangle`, `setHeight`, `textHeight`...)
+         * and its context, to make a frame as tall as its list, say. One that throws is skipped and
+         * reported.
          */
         arrange: (template: string, arrange: (windows: TemplateWindows, context: TemplateContext) => void) => ClientModuleDispose;
         /** The last application's conflicts, unmatched elements and errors for a template, once it has been drawn. */

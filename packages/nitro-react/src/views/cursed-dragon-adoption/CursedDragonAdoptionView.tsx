@@ -1,21 +1,9 @@
 /**
- * The cursed dragon adoption - `catalog/cursed_dragon_adoption/CursedDragonAdoptionView` on
- * `cursed_dragon_adoption_xml` (build WIN63-202610151745), shown centred by
- * `cursed_dragon_adoption/open`:
+ * The cursed dragon adoption window (`CursedDragonAdoptionView`), opened by
+ * `cursed_dragon_adoption/open`. The claim is for a blue or a purple dragon, after a confirmation.
  *
- * - the frame's help button hidden, its close button hiding the window (`onClose` -> `hide`, which
- *   also takes down an open confirmation);
- * - `updateClaimState`: both adopt buttons read "adopted" once the claim is taken, "adopt"
- *   otherwise, and are disabled (`WindowUtils.disableSection`) unless the claim is available and
- *   no confirmation is up; a claim that stops being available closes the confirmation;
- * - `confirmAdoption`: `blue_adopt` (choice 0) or `purple_adopt` (choice 1) asks
- *   `cursed_dragon_adoption.confirm.title` / `.confirm.desc` with the colour's name
- *   (`cursed_dragon_adoption.blue.name` / `.purple.name`), and OK claims it (`makeClaim`).
- *
- * `CursedDragonPreviewView` draws the two dragons (pet type 37, palettes 0 and 1) over a copy of
- * the scene in `dragon_live_preview`, and keeps the widget hidden until the hotel's pet data knows
- * both colours (`getPetColor(37, 0)` / `(37, 1)`); until this client draws that preview the widget
- * stays hidden, as Flash's does without the pet's data.
+ * Not ported: the preview of the two dragons. The widget stays hidden until then, as Flash's does
+ * without the pet data.
  */
 import { useEffect, useRef, useState } from 'react';
 
@@ -34,14 +22,14 @@ export const CursedDragonAdoptionView = ({ onClose }: CursedDragonAdoptionViewPr
     const t = useTranslation();
     const claimState = useCursedDragonAdoptionStore(x => x.claimState);
     const { showConfirm, closeDialog } = useWindowActions();
-    // The open confirmation's dialog id (Flash's confirm window), or -1.
+    // The open confirmation's dialog id, or -1.
     const [ confirmation, setConfirmation ] = useState(-1);
     // The same id for the callbacks and effects, which outlive the render that set it.
     const confirmationRef = useRef(-1);
 
     const canClaim = (claimState === CURSED_DRAGON_CLAIM_STATE_AVAILABLE);
 
-    /** `closeConfirmation`: the dialog taken down without its callbacks. */
+    /** Takes the dialog down without its callbacks. */
     const closeConfirmation = () => {
         if (confirmationRef.current === -1) return;
 
@@ -50,17 +38,16 @@ export const CursedDragonAdoptionView = ({ onClose }: CursedDragonAdoptionViewPr
         setConfirmation(-1);
     };
 
-    // `updateClaimState`: a claim no longer available closes the confirmation.
+    // A claim no longer available closes the confirmation.
     useEffect(() => {
         if (!canClaim) closeConfirmation();
     }, [ canClaim ]);
 
-    // `hide` / `dispose`: the window going takes its confirmation with it.
+    // The window takes its confirmation with it when it goes.
     useEffect(() => () => {
         if (confirmationRef.current !== -1) closeDialog(confirmationRef.current);
     }, []);
 
-    // `show`: `center()`ed when built, then `activate`d each time.
     const frame = useTemplateFrame({ id: 'cursed_dragon_adoption', centered: true, rememberPosition: false, onClose });
 
     const confirmAdoption = (choice: number) => {

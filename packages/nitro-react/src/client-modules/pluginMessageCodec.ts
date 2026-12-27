@@ -1,15 +1,17 @@
 /**
- * Not Flash's: reads and writes a Turbo plugin message from the schema the server sends for it
- * (`client.messages`, Turbo's `docs/plugin-messages.md`). The schema is compact JSON: an array of
- * `[name, type]` fields, where a type is `'int'`, `'long'`, `'bool'`, `'string'`, `'double'`,
- * `['array', type]`, `['map', type]`, `['object', fields]` or, as the last field only, `'packet'`.
- * Fields are written in order in Habbo's wire encoding; an array is an int count and its items, a map
- * (a string-keyed dictionary, read as a plain object) an int count and each key and value, a record
- * its fields. A `'packet'` is the rest of the message: a whole core packet the server carries, its
- * short header and body, read by the caller's `readPacket` (the client's own parser for that header).
+ * Not in Flash. Reads and writes a Turbo plugin message from the schema the server sends
+ * (`client.messages`, Turbo's `docs/plugin-messages.md`).
+ *
+ * The schema is a JSON array of `[name, type]` fields, written in order in Habbo's wire encoding:
+ * - `'int'`, `'long'`, `'bool'`, `'string'`, `'double'`.
+ * - `['array', type]`: an int count and its items.
+ * - `['map', type]`: an int count and each key and value; read as a plain object.
+ * - `['object', fields]`: its fields.
+ * - `'packet'`, last field only: the rest of the message, a core packet with its short header and
+ *   body, read by the caller's `readPacket`.
  *
  * The two halves may be a version apart: a field the schema does not know is ignored and a missing
- * one is sent as its default (0, '', false, [], {}); `skew` hears of each so the caller can log it.
+ * one is sent as its default (0, '', false, [], {}). `skew` hears of each so the caller can log it.
  */
 import type { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
@@ -59,7 +61,7 @@ const parseFields = (raw: unknown, path: string, message: boolean): PluginMessag
     });
 };
 
-/** A message's fields from the schema JSON the server sent; throws on one it cannot read. */
+/** Throws on a schema it cannot read. */
 export const parsePluginMessageSchema = (json: string, name = 'message'): PluginMessageField[] => parseFields(JSON.parse(json), name, true);
 
 /** Whether the message carries a core packet: such a message goes only from the server to clients. */
@@ -143,10 +145,7 @@ const readFields = (wrapper: IMessageDataWrapper, fields: PluginMessageField[], 
     return result;
 };
 
-/**
- * A message as an object of its fields, read from the packet in schema order; a carried packet is
- * what `readPacket` makes of the rest of it (with none given, `undefined`).
- */
+/** A carried packet is what `readPacket` makes of the rest of the message, `undefined` with none given. */
 export const decodePluginMessage = (wrapper: IMessageDataWrapper, fields: PluginMessageField[], name = 'message', readPacket: PluginMessagePacketReader = () => undefined) => readFields(wrapper, fields, name, readPacket);
 
 const writeDouble = (value: number, out: PluginMessageWireValue[]) => {
@@ -223,7 +222,7 @@ const writeFields = (value: Record<string, unknown>, fields: PluginMessageField[
     }
 };
 
-/** The values a composer writes for `value`, in schema order. */
+/** In schema order. */
 export const encodePluginMessage = (value: Record<string, unknown>, fields: PluginMessageField[], name = 'message', skew: PluginMessageSkew = () => undefined) => {
     const out: PluginMessageWireValue[] = [];
 

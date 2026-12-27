@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type GuildMemberMgmtFailedMessageType = {
@@ -7,7 +7,7 @@ export type GuildMemberMgmtFailedMessageType = {
     reason: number;
 };
 
-/** `GuildMembersWindowCtrl.onGuildMemberMgmtFailed`: alerts, then reloads the open page. */
+/** The client alerts, then reloads the open page. */
 export class GuildMemberMgmtFailedMessage implements IIncomingPacket<GuildMemberMgmtFailedMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildMemberMgmtFailedMessageType {
         return {

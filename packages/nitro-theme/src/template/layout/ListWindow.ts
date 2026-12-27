@@ -19,10 +19,9 @@ interface ListOptions {
 }
 
 /**
- * `ItemListController`: its items in an inner `_CONTAINER`, one after another along the list with
- * `spacing` between, only the visible ones placed; with `resize_on_item_update` the list takes the
- * container's length whenever it changes (build 140; its change was reflected before, which a list
- * kept at its `height_min` added to the minimum).
+ * `ItemListController`: its visible items in an inner `_CONTAINER`, one after another, `spacing`
+ * apart. With `resize_on_item_update` the list takes the container's length, rather than reflecting
+ * its change, which a list kept at its `height_min` would add to the minimum.
  */
 export class ListWindow extends LayoutWindow {
     public readonly container: LayoutWindow;
@@ -56,9 +55,8 @@ export class ListWindow extends LayoutWindow {
     }
 
     /**
-     * `ItemListIterator`: an XML child is added at the end - `addListItemAt`, which re-arranges the whole
-     * list (`updateScrollAreaRegion`), so an item the layout hides takes no room from the start. Code
-     * adding an item calls `addListItem`, which places it after the last whatever it shows.
+     * An XML child is added at the end and the whole list re-arranged, so a hidden item takes no
+     * room from the start. `addListItem` instead places it after the last, shown or not.
      */
     public override push(child: LayoutWindow): void {
         this.addListItemAt(child, this.container.children.length);
@@ -81,7 +79,6 @@ export class ListWindow extends LayoutWindow {
         this.arrange();
     }
 
-    /** `ItemListController.get spacing`. */
     public override getSpacing(): number {
         return this._spacing;
     }
@@ -90,7 +87,6 @@ export class ListWindow extends LayoutWindow {
         return this.container.children;
     }
 
-    /** `ItemListController.arrangeListItems`. */
     public override arrangeListItems(): void {
         this.arrange();
     }
@@ -100,13 +96,11 @@ export class ListWindow extends LayoutWindow {
         this._scaleToFit = scaleToFit;
     }
 
-    /** `ItemListController.addListItemAt`. */
     public addListItemAt(item: LayoutWindow, index: number): void {
         this.container.addChildAt(item, index);
         this.arrange();
     }
 
-    /** `ItemListController.addListItem`. */
     public addListItem(item: LayoutWindow): void {
         this._arranging = true;
 
@@ -160,7 +154,7 @@ export class ListWindow extends LayoutWindow {
         if (type === 'CHILD_REMOVED' || type === 'CHILD_RELOCATED' || (type === 'CHILD_RESIZED' && !this._resizing)) this.arrange();
     }
 
-    /** `ItemListController.updateScrollAreaRegion`: the visible items placed along the list, the container sized to them. */
+    /** Places the visible items along the list and sizes the container to them. */
     public arrange(): void {
         if (!this._autoArrange || this._arranging) return;
 

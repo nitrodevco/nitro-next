@@ -1,24 +1,21 @@
 /**
- * Not Flash's: `asset.overlays`, the hotel variable a theme replaces single bitmaps of a library with -
- * one frame's art, one icon - instead of shipping a copy of the whole library. `{ "<library>/<asset>":
- * "<url>" }`, the object or the object as JSON text; Turbo merges each plugin's entries in, a file of
- * its `wwwroot/src/` named by its path (turbo-cloud `docs/extensions.md`).
+ * Not in Flash: `asset.overlays`, the hotel variable a theme uses to replace single bitmaps of a
+ * library (a frame's art, an icon) instead of shipping a copy of the whole library. `{
+ * "<library>/<asset>": "<url>" }`, the object or JSON text. Turbo merges each plugin's entries in, a
+ * file of its `wwwroot/src/` named by its path (turbo-cloud `docs/extensions.md`).
  *
- * The asset is named as the library's bundle has it: a bitmap of the library's own by its asset name
- * (`habbo-room-ui-com/roomtools_gear` is the texture `habbo-room-ui-com-roomtools_gear`), a sprite of
- * the theme sheet the window manager library carries by its sprite name
- * (`habbo-window-manager-com/theme-habbo-frame-frame-default`, a frame's art). The bitmap is loaded and
- * put in the asset manager under that texture's name as the bundle loads (`loadAssetBundle`), before
- * anything reads it - the theme registers its sprites from the asset manager after (`preloadThemeAssets`),
- * cutting a slice of an overlaid sprite from the overlay rather than the sheet.
+ * The asset is named as the bundle has it: a library's own bitmap by asset name
+ * (`habbo-room-ui-com/roomtools_gear` is the texture `habbo-room-ui-com-roomtools_gear`), a theme
+ * sheet sprite by sprite name (`habbo-window-manager-com/theme-habbo-frame-frame-default`). It goes
+ * into the asset manager as the bundle loads, before anything reads it, and the theme cuts a slice
+ * of an overlaid sprite from the overlay rather than the sheet.
  *
- * An overlay keeps the size of the bitmap it replaces: a frame's nine-slice rects are of the sheet's
- * sprite. One of another size is still used and logged; one that does not load is said on the console
- * (with its address, whatever `log.error` is) and the library's own stays.
+ * An overlay should keep its bitmap's size, since a frame's nine-slice rects are of the sheet's
+ * sprite. One of another size is still used and logged; one that does not load is reported on the
+ * console (whatever `log.error` is) and the library's own stays.
  *
- * Live reload (`client-modules/theme/themeLive.ts`) draws a changed `asset.overlays` with no bundle loaded again
- * (`reapplyAssetOverlays`): each bitmap's own is kept the first time it is replaced, to put back when
- * an overlay is taken away.
+ * Live reload (`client-modules/theme/themeLive.ts`) redraws a changed `asset.overlays` without
+ * loading bundles again (`reapplyAssetOverlays`), keeping each bitmap's own to put back.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetAssetManager, TextureUtils } from '@nitrodevco/nitro-renderer';
@@ -27,11 +24,11 @@ import type { Texture } from 'pixi.js';
 
 import { checkThemeOverlays } from './assetOverlayCheck';
 
-/** Each bundle's overlays, applied once: a bundle is fetched once too. */
+/** Once per bundle, as a bundle is fetched once too. */
 const applied = new Map<string, Promise<void>>();
-/** The bundles whose overlays are still loading: a window drawn from one waits (`assetOverlaysPending`). */
+/** A window drawn from one of these waits (`assetOverlaysPending`). */
 const pending = new Set<string>();
-/** The library's own texture of each bitmap an overlay replaced, by texture name. */
+/** The library's own textures that an overlay replaced, by texture name. */
 const originals = new Map<string, Texture>();
 /** The overlay each replaced bitmap is drawn from now, by texture name. */
 const drawn = new Map<string, { library: string; url: string }>();
@@ -66,7 +63,8 @@ const applyOne = async (library: string, asset: string, url: string): Promise<bo
         const message = `${library}/${asset}: ${url} did not load (${error instanceof Error ? error.message : String(error)}); the library's own is used.`;
 
         NitroLogger.error('AssetOverlays', message);
-        // Said whatever `log.error` is: the browser's own line is a bare 404 that names no overlay.
+        // Printed whatever `log.error` is: the browser's own line is a bare 404 that names no
+        // overlay.
         console.warn('[AssetOverlays]', message);
 
         return false;
@@ -74,8 +72,8 @@ const applyOne = async (library: string, asset: string, url: string): Promise<bo
 };
 
 /**
- * Puts a bundle's overlays (`overlays`, the hotel's `asset.overlays`) over its bitmaps, once the
- * bundle is in. Resolves when every one has loaded or failed; never rejects.
+ * Puts the hotel's `asset.overlays` over a loaded bundle's bitmaps. Resolves when every one has
+ * loaded or failed; never rejects.
  */
 export const applyAssetOverlays = (bundle: string, overlays: unknown): Promise<void> => {
     let promise = applied.get(bundle);
@@ -104,21 +102,19 @@ export const applyAssetOverlays = (bundle: string, overlays: unknown): Promise<v
     return promise;
 };
 
-/** Forgets a bundle's overlays with the bundle (`unloadAssetBundle`), so loading it again applies them again. */
+/** So loading the bundle again applies them again. */
 export const forgetAssetOverlays = (bundle: string) => {
     applied.delete(bundle);
     pending.delete(bundle);
 };
 
-/** Whether a bundle's overlays are still loading: its bitmaps are not yet the ones to draw. */
+/** While true, the bundle's bitmaps are not yet the ones to draw. */
 export const assetOverlaysPending = (bundle: string) => pending.has(bundle);
 
 /**
- * Live reload: draws `overlays` (the hotel's new `asset.overlays`) over the bundles already in - a
- * bitmap whose overlay changed loaded again, one no longer named put back to the library's own - and
- * registers the theme's sprites again when one of the theme sheet's changed. Resolves true when any
- * bitmap changed (what is open is drawn again); never rejects. A bundle loading later reads the
- * hotel's variables as it loads.
+ * Live reload: draws the new `overlays` over the bundles already in (a changed one loaded again, a
+ * removed one put back) and registers the theme's sprites again when a theme sheet one changed.
+ * Resolves true when any bitmap changed; never rejects.
  */
 export const reapplyAssetOverlays = async (overlays: unknown): Promise<boolean> => {
     const parsed = parseAssetOverlays(overlays) ?? new Map<string, Map<string, string>>();

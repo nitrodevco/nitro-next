@@ -1,10 +1,6 @@
 /**
- * Picking a club gift - Flash's `ClubGiftConfirmationDialog`, the `club_gift_confirmation` window:
- * the gift's product name in `item_name`, and its product container drawn into `image_border`
- * (`productContainer.view = image_border; initProductIcon`, `useClubGiftIcon`): the product's icon,
- * or the deal picture for a bundle, in `image`, and `multiContainer` with `x<count>` for a multi
- * offer only. Select is `ClubGiftController.confirmSelection` (`SelectClubGiftComposer` with the
- * offer's product code, one gift fewer), the close and cancel `closeConfirmation`.
+ * Picking a club gift (`ClubGiftConfirmationDialog`, `club_gift_confirmation`): the gift's name and
+ * its product icon, or the deal picture for a bundle, with `x<count>` for a multi offer only.
  */
 import { IPurchasableOffer } from '@nitrodevco/nitro-api';
 

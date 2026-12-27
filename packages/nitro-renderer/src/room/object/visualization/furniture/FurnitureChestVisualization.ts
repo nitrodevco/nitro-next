@@ -3,10 +3,9 @@ import { RoomGeometryScaleType, RoomObjectVariableEnum } from '@nitrodevco/nitro
 import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization';
 
 /**
- * Port of Flash `FurnitureChestVisualization` (obfuscated `§_-727§`), the wired trading chests:
- * an animated furni whose `wired_emblem` layer only shows while the chest has wired enabled
- * (`FurnitureChestLogic` keeps that flag in the model). The coins chest (`§_-X1W§`) is this class
- * as it is; the furni chest adds its floating icons in `FurnitureFurniChestVisualization`.
+ * The wired trading chests: an animated furni whose `wired_emblem` layer only shows while the chest
+ * has wired enabled. The coins chest is this class as it is; `FurnitureFurniChestVisualization` adds
+ * the furni chest's floating icons.
  */
 export class FurnitureChestVisualization extends AnimatedFurnitureVisualization {
     private static WIRED_EMBLEM_TAG: string = 'wired_emblem';

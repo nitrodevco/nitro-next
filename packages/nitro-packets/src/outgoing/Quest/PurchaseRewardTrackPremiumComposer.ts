@@ -1,4 +1,3 @@
-// From the AS3 composer (`_-A6` in this build, `RewardTrackController.purchasePremium`): the track id.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type PurchaseRewardTrackPremiumComposerType = {

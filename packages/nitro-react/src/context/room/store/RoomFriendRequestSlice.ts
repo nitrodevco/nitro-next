@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 
-/** Somebody in the room asking to be friends - the bubble that pops up over them. */
+/** Somebody in the room asking to be friends, shown as a bubble over them. */
 export interface RoomFriendRequest {
     /** Also the requester's user id: the server sends the same number for both. */
     requestId: number;

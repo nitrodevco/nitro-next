@@ -1,5 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** Flash `WiredTransactionInfo`: one line of a transaction log. */
+// Body filled by hand: the packet sync must not replace it.
+/** One line of a transaction log. */
 export interface IWiredTransactionInfo {
     /** A long; pass it back in `WiredTransactionGetLogDetailsComposer`. */
     transactionId: number;

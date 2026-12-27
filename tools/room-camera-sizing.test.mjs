@@ -53,7 +53,8 @@ const fixture = ({ width = 800, height = 600, small = false, follow = false, dis
     return { ...hook, render, state, camera: ref.current, cameraRef: ref, canvas, geometry, target, offsets, bounds, locations };
 };
 
-// The case that needed it: the session walks into a room a client module drew beside the last one; its first frame must not jump.
+// The session walks into a room a client module drew beside the last one; its first frame must not
+// jump.
 await test('a room entered while it was drawn starts its camera where it was drawn: no geometry reset, no snap', () => {
     const start = { x: 300, y: -120 };
     const entered = fixture({ follow: true, cameraStart: start });

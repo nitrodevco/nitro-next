@@ -7,14 +7,9 @@ export interface GlobalRect {
     height: number;
 }
 
-/**
- * Shared by useFrameDrag/useFrameResize, which both read a frame's on-screen position/size to
- * drive their window-level pointermove/pointerup drag math.
- */
 export const getGlobalRect = (node: PixiContainer): GlobalRect => {
-    // `toGlobal` of the node's own origin, not `getGlobalPosition`: that one maps `.x`/`.y` through
-    // the parent and so misses the offset yoga gave this node itself - a row of a list reported
-    // the list's top, whichever row it was.
+    // Not `getGlobalPosition`, which maps `.x` / `.y` through the parent and misses the node's own
+    // yoga offset (every list row reported the list's top).
     const global = node.toGlobal(new Point(0, 0));
     const computed = node.layout?.computedLayout;
 

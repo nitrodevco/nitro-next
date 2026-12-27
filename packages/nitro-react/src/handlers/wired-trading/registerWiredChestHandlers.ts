@@ -1,17 +1,11 @@
 /**
- * The wired chest's packets - Flash `WiredChestController.onOpenChest`, the two sub controllers'
- * `CoinChestSubController.onCoinsMessage` and `FurniChestSubController.onItemsChunk` /
- * `onItemsUpdated`, `ChestSettingsUI` / `ChestNotificationSettingsUI.onUpdateSuccess` and
- * `WiredChestUpgradeConfirmationView.onUpgradeChestResult`.
+ * The wired chest's packets, and the furni packets about the viewed chest: its leaving the room
+ * closes the window, and a change to its data (the chest's options live in its map stuff data)
+ * redraws it or, when the viewer may no longer read it, closes it. These run after the room's own
+ * furni handlers, so the model is current.
  *
- * Also the controller's `REOE_REMOVED` / `REOE_UPDATED` listeners, as the furni packets that
- * cause them: the viewed chest leaving the room closes the window, and a change to its data
- * (the chest's options live in its map stuff data) redraws it or, when the viewer may no longer
- * read it, closes it. These run after the room's own furni handlers, so the model is current.
- *
- * This follows Flash. Flash keeps one chest window and only ever closes the chest it last
- * opened (`setClosedStatus`), so opening another chest leaves closing the previous one to the
- * server - Turbo does (`RoomWiredChestSystem.CloseOtherChestsAsync`).
+ * As in Flash, only the last opened chest is ever closed from here, so closing the previous one on
+ * opening another is left to the server (Turbo does).
  */
 import {
     ChestPreferencesUpdateSuccessMessage,
@@ -36,14 +30,12 @@ import { WIRED_CHEST_STATUS_OPEN, WIRED_CHEST_TYPE_COIN, WIRED_CHEST_TYPE_FURNI,
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `UpgradeChestResultMessageParser.SUCCESS`. */
 const UPGRADE_RESULT_SUCCESS = 0;
 
 export const registerWiredChestHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { setChestOpening, setChestCoins, startChestItems, appendChestItems, initializeChestItems, updateChestItems, setChestFurni, setChestSettings, setChestNotificationSettings, setChestUpgrade } = wiredTradingStore.getState();
     const { addNotification } = notificationStore.getState();
 
-    /** `roomObjectUpdatedHandler`. */
     const viewedChestUpdated = (objectId: number) => {
         const { chestView, chestStatus } = wiredTradingStore.getState();
 
@@ -53,7 +45,6 @@ export const registerWiredChestHandlers = ({ send, subscribe }: WebSocketConnect
         checkWiredChestAccess(send, getWiredHasReadPermission());
     };
 
-    /** `roomObjectRemovedHandler`. */
     const viewedChestRemoved = (objectId: number) => {
         const { chestView, chestStatus } = wiredTradingStore.getState();
 

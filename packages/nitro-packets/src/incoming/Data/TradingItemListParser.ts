@@ -1,13 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { ITradingItemList } from './ITradingItemList';
 import { TradingItemListDataParser } from './TradingItemListDataParser';
 
 /**
- * Flash `TradingItemListParser.parse`, shared by `TradingItemListEventMessage` and
- * `WiredTradeItemsUpdateMessage` (the packet tool repeats the body in both, the second time as
- * `WiredTradeItemsUpdateTradingItemParser`).
+ * Shared by `TradingItemListEventMessage` and `WiredTradeItemsUpdateMessage` (the packet tool
+ * repeats the body in both, the second time as `WiredTradeItemsUpdateTradingItemParser`).
  */
 export const TradingItemListParser = (wrapper: IMessageDataWrapper): ITradingItemList => {
     const firstUserID = wrapper.readInt();

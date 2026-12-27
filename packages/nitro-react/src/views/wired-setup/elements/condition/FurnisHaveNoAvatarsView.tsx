@@ -1,7 +1,3 @@
-/**
- * `conditions/FurnisHaveNoAvatars.buildInputs` - the `requireall` section, with id 1 listed first
- * (`not_requireall.2`) and 0 second (`not_requireall.3`).
- */
 import { FurnisHaveNoAvatarsConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

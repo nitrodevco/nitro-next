@@ -1,9 +1,8 @@
 /**
- * Window context 1's desktop - `HabboWindowManagerComponent.getDesktop(1)`: the screen-sized
- * container every window is drawn in, sorted by the z-index `useFrameDrag` hands each frame as it
- * is activated (Flash's `WindowController.activate()`). Mount it once, around the client's
- * windows; a `Frame` mounted outside it - a room widget's dialog, built over the room canvas -
- * moves its own container in here so it takes its turn in the same order. See `windowLayer`.
+ * The screen-sized container every window is drawn in, sorted by the z-index `useFrameDrag` gives
+ * each frame as it is activated (window context 1's desktop). Mount it once, around the client's
+ * windows. A `Frame` mounted outside it, such as a room widget's dialog, moves its own container in
+ * here so it takes its turn in the same order. See `windowLayer`.
  */
 import { Container } from 'pixi.js';
 import { ReactNode, useCallback } from 'react';

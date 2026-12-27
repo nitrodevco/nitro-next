@@ -1,9 +1,7 @@
 /**
- * The floor plans a room can be created with - `RoomCreateViewCtrl`'s `_layouts`, one
- * `RoomLayout(requiredClubLevel, tileSize, name)` each, in its constructor's order, which is the
- * order the creation window lists them. The name is the model the server builds
- * (`CreateFlatMessageComposer`'s `model_<name>`) and the thumbnail it shows
- * (`${image.library.url}newroom/model_<name>.png`). A club level of -1 is a staff plan.
+ * The floor plans a room can be created with, in the order the creation window lists them. The name
+ * is the model the server builds (`CreateFlatMessageComposer`'s `model_<name>`) and the thumbnail it
+ * shows (`${image.library.url}newroom/model_<name>.png`). A club level of -1 is a staff plan.
  */
 export interface RoomCreateLayout {
     requiredClubLevel: number;
@@ -11,7 +9,7 @@ export interface RoomCreateLayout {
     name: string;
 }
 
-/** `RoomLayout(requiredClubLevel, tileSize, name)`, in `RoomCreateViewCtrl`'s constructor order. Checked by `scripts/drift/constants.py`. */
+/** Checked by `scripts/drift/constants.py`. */
 export const ROOM_CREATE_LAYOUTS: readonly RoomCreateLayout[] = [
     [ 0, 104, 'a' ],
     [ 0, 94, 'b' ],

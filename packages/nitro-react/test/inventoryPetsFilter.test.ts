@@ -1,7 +1,4 @@
-/**
- * The pets page's filters as build 128's `inventory/pets/PetsView.passesFilter` has them, with its
- * new `filter.location`: any location, in the inventory (no room) or in a room.
- */
+/** The pets page's filters, with `filter.location`: any location, in the inventory (no room) or in a room. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

@@ -7,10 +7,8 @@ import { VariantCascadeMap } from './VariantCascadeMap';
 export const VariantCascadeProvider = ({ map, children }: { map: VariantCascadeMap | undefined; children: ReactNode }) => {
     const inherited = useContext(VariantCascadeContext);
 
-    // Merging into a new object on every render would otherwise re-render every consumer of
-    // this context on every render of this provider, regardless of whether `inherited`/`map`
-    // actually changed - both are referentially stable across renders in normal use (`map`
-    // comes from the theme registry, which holds each cascade map for the session), so this memo is a real win.
+    // Memoized so that consumers do not re-render each time this provider does; `inherited` and
+    // `map` are stable across renders in normal use.
     const value = useMemo(() => ({ ...inherited, ...map }), [ inherited, map ]);
 
     if (!children) return null;

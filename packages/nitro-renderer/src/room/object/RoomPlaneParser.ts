@@ -6,7 +6,6 @@ import { RoomMapData } from './RoomMapData';
 import { RoomPlaneData } from './RoomPlaneData';
 import { RoomWallData } from './RoomWallData';
 
-/** Port of Flash `RoomPlaneParser`. */
 export class RoomPlaneParser {
     public static TILE_BLOCKED: number = -110;
     public static TILE_HOLE: number = -100;

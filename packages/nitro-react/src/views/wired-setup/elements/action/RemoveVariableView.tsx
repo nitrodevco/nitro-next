@@ -1,7 +1,3 @@
-/**
- * `actiontypes/§_-A2y§.buildInputs` (REMOVE_VARIABLE) - one section: the variable picker (limited
- * to variables the box may delete) with merged section 0's source type selector in the header.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getMergedSourceOptions, getWiredRoomVariables, giveVariableFilter, removeVariableAction, RemoveVariableActionForm, WiredElementView } from '#base/wired';
 

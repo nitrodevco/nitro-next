@@ -51,7 +51,8 @@ await test('initialization requests the catalog once per session, and the badge 
 
     requestAchievements(send);
     requestAchievements(send);
-    // `HabboInventory.initComponent` sends GetBadgePointLimits at start-up; `ensureAchievementsInitialized` only GetAchievements.
+    // Badge point limits are sent at start-up; `ensureAchievementsInitialized` sends only
+    // GetAchievements.
     assert.deepEqual(sent, [ 'GetAchievementsComposer' ]);
     store.getState().reset();
     requestAchievements(send);

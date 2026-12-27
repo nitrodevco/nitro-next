@@ -1,16 +1,12 @@
 /**
- * `help_message` - the window manager's `IlluminaInputWidget` as the help window's layout sets it:
- * `button_caption` empty, so no submit button (`buttonCaption` hides it) and the input runs the
- * widget's width (`refresh`: the root's width less the input's margin on both sides); `multiline`,
- * so it keeps the widget's height; the grey `empty_message` while it is empty. `maxChars` is the
- * controller's `FIELD_MAX_CHARS`.
+ * The help window's message input (`help_message`, an `IlluminaInputWidget`): multiline, with no
+ * submit button and a grey placeholder while empty.
  */
 import { Border, TextInput, ThemeText } from '#base/theme';
 
-/** `illumina_input`: the input 5 in, 5 down. */
+/** The input's offset in the widget. */
 const INPUT_X = 5;
 const INPUT_Y = 5;
-/** `empty_message`'s `0x888888`. */
 const EMPTY_COLOR = '#888888';
 
 export interface HelpMessageInputProps {

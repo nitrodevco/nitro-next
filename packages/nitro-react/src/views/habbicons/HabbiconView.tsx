@@ -1,33 +1,14 @@
 /**
- * `HabbiconView` - the habbicon hub, `habbicon_view.xml` (centred when built): the album header,
- * the three tabs, the all sets tab (the set rail and the selected set's page) or the tray of the
- * owned / favourited tab, and the item popup's layer over all of it.
+ * The habbicon hub (`HabbiconView`, `habbicon_view.xml`): the album header, three tabs, and the item
+ * popup over all of it.
  *
- * The album is `buildAlbumFromController` over the controller's shop data. How the hub follows the
- * controller's events (`onControllerDataUpdated`):
- * - a change naming a habbicon (`refreshChangedHabbicon`) refreshes the album in place, keeping
- *   the popup open on its tile in the all sets tab; in the other tabs it hides the popup and fills
- *   the tray again. A habbicon whose set the hub does not show yet rebuilds the whole album.
- * - any other change rebuilds the whole album while it has no sets, and otherwise only refreshes
- *   the progress (`refreshProgressFromController`) - so the rail keeps the sets it was built with.
- * - a whole rebuild (`refreshWholeAlbum`) hides the popup, rebuilds the rail and snaps every bar;
- *   the selected set is kept while it still exists, else the first set is selected.
- * Where Flash patched only the changed parts of the old model (and left the tiles of a bulk shop
- * refresh as they were), the hub here draws every part from the current data; the two agree once
- * each change has been applied.
+ * A change naming a habbicon refreshes the album in place; a habbicon whose set is not shown yet
+ * rebuilds the whole album. Other changes rebuild it only while it has no sets, and otherwise
+ * refresh the progress, so the rail keeps the sets it was built with. Flash patched only the changed
+ * parts, while every part is drawn from the current data here; the two agree once each change is
+ * applied.
  *
- * `HabbiconAlbumHeaderView.refresh`: the owned and completed counts, the album progress bar and
- * `habbicon_book.album_progress.count`. `HabbiconTabView`: the tab buttons, the same tab again
- * doing nothing (`onTabSelected`).
- *
- * Flash builds the view once and keeps it; the store keeps its tab and set (`HabbiconHubSlice`).
- * Opening it again after it was closed starts from a whole rebuild, which is where a set added
- * while it was closed shows up at once rather than on the next rebuild.
- *
- * A tile click (`onTileClicked`) marks the tile active, asks for the habbicon's info when it is a
- * set habbicon the user neither owns nor can claim (`getHabbiconInfo`), and opens the popup on it.
- * The popup's action claims, favourites or unfavourites; its buy button opens the purchase
- * confirmation and hides the popup (`onPopupBuyClicked`).
+ * The store keeps the tab and set. Opening the hub again starts from a whole rebuild.
  */
 import { GetRenderer } from '@nitrodevco/nitro-renderer';
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
@@ -46,13 +27,13 @@ import { arrangeHabbiconRewardPrice, habbiconSetPageBindings } from './habbiconS
 import { habbiconSetRailItems } from './habbiconSetRailItems';
 import { HABBICON_VIEW_TEMPLATE, hideHabbiconProgressBar } from './habbiconTemplate';
 
-/** The popup ignores presses this soon after it opened (`showForTile`'s `getTimer() + 75`). */
+/** The popup ignores presses for this long after it opened, in milliseconds. */
 const POPUP_PRESS_GRACE_MS = 75;
 
 interface HabbiconPopupState {
     /** The active tile's entry id. */
     tileId: string;
-    /** The tile's own window, for the outside-press test (`isPointInsideAnyTile`). */
+    /** The tile's own window, to test whether a press is outside it. */
     tileNode: PixiContainer;
     /** The tile's rect relative to the popup layer, when it was clicked. */
     tile: { x: number; y: number; width: number; height: number };
@@ -60,7 +41,7 @@ interface HabbiconPopupState {
     shownAt: number;
 }
 
-/** The entry a tile shows, by its id - a set's habbicons, then its reward. */
+/** The entry a tile shows, by its id: a set's habbicons, then its reward. */
 const findEntryById = (album: HabbiconAlbumModel, id: string): HabbiconEntryModel | undefined => {
     for (const set of album.sets) {
         const entry = set.habbicons.find(habbicon => habbicon.id === id) ?? ((set.rewardHabbicon?.id === id) ? set.rewardHabbicon : undefined);
@@ -89,13 +70,13 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
     const frame = useTemplateFrame({ id: 'HabbiconHub', centered: true, onClose });
     const album = buildHabbiconAlbum(collections, { nameKeys, collectionIcons, localize: (key, fallback) => t(key, fallback) });
 
-    // `refreshWholeAlbum` - the sets the rail was built with, and how many times it was.
+    // The sets the rail was built with, and how many times it was built.
     const [ railCollectionIds, setRailCollectionIds ] = useState(() => album.sets.map(set => set.collectionId));
     const [ albumRevision, setAlbumRevision ] = useState(0);
     const [ seenChangeSeq, setSeenChangeSeq ] = useState(change.seq);
     const [ trayRevision, setTrayRevision ] = useState(0);
     const [ popup, setPopup ] = useState<HabbiconPopupState | undefined>(undefined);
-    // `WME_OVER` / `WME_OUT`: the tile and the rail row under the pointer (`updateLook`).
+    // The tile and the rail row under the pointer.
     const [ hoveredTileId, setHoveredTileId ] = useState<string | undefined>(undefined);
     const [ hoveredCollectionId, setHoveredCollectionId ] = useState(0);
     // The popup layer's origin, and the popup's rect in it as `positionPopup` placed it.
@@ -110,7 +91,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
             let wholeRefresh = false;
 
             if (change.habbiconId > 0) {
-                // `refreshChangedHabbicon`.
                 const entry = findHabbiconEntryByHabbiconId(album, change.habbiconId);
                 const changedSet = ((change.collectionId > 0) ? findHabbiconSetByCollectionId(album, change.collectionId) : undefined)
                     ?? (entry ? findHabbiconSetByCollectionId(album, entry.collectionId) : undefined);
@@ -140,7 +120,7 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
 
     const hidePopup = () => setPopup(undefined);
 
-    // `attachToDesktop`: a press outside the popup and its tile, or any wheel, hides it.
+    // A press outside the popup and its tile, or any wheel, hides it.
     useEffect(() => {
         if (!popup) return;
 
@@ -158,7 +138,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
                 if (contains({ ...popupRect, x: origin.x + popupRect.x, y: origin.y + popupRect.y }, point)) return;
             }
 
-            // `isPointInsideAnyTile`.
             if (!popup.tileNode.destroyed && contains(getGlobalRect(popup.tileNode), point)) return;
 
             setPopup(undefined);
@@ -174,7 +153,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
         };
     }, [ popup, layerNode ]);
 
-    /** `onTileClicked`. */
     const onTileClick = (entry: HabbiconEntryModel, event: FederatedPointerEvent) => {
         const tileNode = event.currentTarget;
 
@@ -190,7 +168,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
 
     const onTileHover = (entry: HabbiconEntryModel, hovered: boolean) => setHoveredTileId(current => (hovered ? entry.id : ((current === entry.id) ? undefined : current)));
 
-    /** `onPopupActionClicked`. */
     const onPopupAction = (entry: HabbiconEntryModel, mode: HabbiconPopupModeName) => {
         switch (mode) {
             case HabbiconPopupMode.CLAIM:
@@ -205,7 +182,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
         }
     };
 
-    /** `onPopupBuyClicked`. */
     const onPopupBuy = (entry: HabbiconEntryModel) => {
         if (!entry.purchasable || !hasHabbiconPrice(entry)) return;
 
@@ -213,7 +189,7 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
         hidePopup();
     };
 
-    /** `onTabChanged`: the same tab again does nothing (`HabbiconTabView.onTabSelected`). */
+    /** The same tab again does nothing. */
     const selectTab = (next: HabbiconTabModeName) => {
         if (next === tab) return;
 
@@ -222,7 +198,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
         setTrayRevision(revision => revision + 1);
     };
 
-    /** `selectSet`. */
     const selectSet = (set: HabbiconSetModel) => {
         setHubCollectionId(set.collectionId);
         hidePopup();
@@ -237,7 +212,6 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
             id={HABBICON_VIEW_TEMPLATE}
             frame={frame}
             bindings={{
-                // `HabbiconAlbumHeaderView.refresh`.
                 owned_habbicons_value: { caption: String(album.stats.ownedHabbicons) },
                 sets_completed_value: { caption: String(album.stats.completedSets) },
                 album_progress_bar: {
@@ -252,11 +226,9 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
                 },
                 ...hideHabbiconProgressBar('album_progress_bar'),
                 album_progress_text: { caption: t('habbicon_book.album_progress.count', '', { collected: String(album.stats.collected), total: String(album.stats.total) }) },
-                // `HabbiconTabView`.
                 tab_all_sets: { selected: allSets, onPointerTap: () => selectTab(HabbiconTabMode.ALL_SETS) },
                 tab_owned: { selected: tab === HabbiconTabMode.OWNED, onPointerTap: () => selectTab(HabbiconTabMode.OWNED) },
                 tab_favourited: { selected: tab === HabbiconTabMode.FAVOURITED, onPointerTap: () => selectTab(HabbiconTabMode.FAVOURITED) },
-                // `refreshActiveTabContent`.
                 all_sets_container: { visible: allSets },
                 tray_container: { visible: !allSets },
                 ...(allSets && {
@@ -316,7 +288,7 @@ export const HabbiconView = ({ onClose }: { onClose: () => void }) => {
 
                 if (allSets) arrangeHabbiconRewardPrice(windows, selectedSet, config);
 
-                // `configurePopup` lays out the price before `positionPopup` places the popup.
+                // The price is laid out before the popup is placed.
                 if (popupEntry && (popupMode === HabbiconPopupMode.PURCHASE)) arrangeHabbiconPopupPrice(windows, popupEntry, config);
 
                 popupRectRef.current = (popup && popupEntry) ? placeHabbiconPopup(windows, popup.tile) : undefined;

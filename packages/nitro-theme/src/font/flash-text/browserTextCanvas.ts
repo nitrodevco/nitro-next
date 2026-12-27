@@ -1,10 +1,7 @@
 /**
- * The stand-in for text the exact renderer cannot take - a character the captured fonts do not
- * carry, which for free-form text like chat means anything outside the Latin script and its
- * punctuation (Cyrillic, Greek, emoji). The same
- * wrap, run and gutter handling as the exact block, drawn with the browser's own canvas text in
- * the client's fonts (registered from `font-faces.nitro`, see `flashFonts.ts`), so a bubble
- * keeps its layout either way.
+ * The browser's canvas text, in the client's fonts, for text the exact renderer cannot take (a
+ * character the captured fonts lack, as in Cyrillic, Greek or emoji). Wrap, runs and gutter are
+ * handled as in the exact block, so a bubble keeps its layout either way.
  */
 import { toCssHexColor } from '../../utils/cssHexColor';
 import { FLASH_TEXT_GUTTER, FLASH_TEXT_TAB, FlashTextBlockOptions, FlashTextRun, layoutFlashTextLines } from './flashTextBlock';

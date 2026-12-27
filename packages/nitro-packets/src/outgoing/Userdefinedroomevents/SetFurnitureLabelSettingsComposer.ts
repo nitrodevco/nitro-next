@@ -8,10 +8,7 @@ export type SetFurnitureLabelSettingsComposerType = {
     alwaysOpen: boolean;
 };
 
-/**
- * Flash `SetFurnitureLabelSettingsMessageComposer` (WIN63-202610121624): the label settings
- * window's Save (`FurnitureLabelWidgetHandler.saveLabelSettings`).
- */
+/** The label settings window's Save. */
 export class SetFurnitureLabelSettingsComposer implements IOutgoingPacket<SetFurnitureLabelSettingsComposerType> {
     public constructor(private params: SetFurnitureLabelSettingsComposerType) { }
 

@@ -1,8 +1,7 @@
 /**
- * `actiontypes/§_-A2y§` (REMOVE_VARIABLE) - takes a variable away from the selected furni, users
- * or the context (the counterpart of `§_-92n§`, GIVE_VARIABLE).
+ * Takes a variable away from the selected furni, users or the context (`REMOVE_VARIABLE`).
  *
- * Int params: `[ target ]` - the merged source type, picked in the variable section's header.
+ * Int params: `[ target ]`, the merged source type, picked in the variable section's header.
  * Variable ids: `[ the variable ]`, one the box may create and delete.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
@@ -13,7 +12,7 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
 export interface RemoveVariableActionForm {
-    /** The picker; its `target` is Flash's `§_-nd§`, the merged type of section 0. */
+    /** The picker's `target` is the merged type of section 0. */
     picker: WiredVariablePickerState;
 }
 

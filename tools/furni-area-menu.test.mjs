@@ -1,12 +1,9 @@
 /**
- * The furni area menu (`RoomDesktop.unk_da51e0`, `FurniChooserWidget.unk_89b029`,
- * `UnknownClass_2b0901`): where it is put beside the cursor (`utils/furniAreaMenu.ts`), the canvas
- * hit test that lists every object under a point (`RoomSpriteCanvas.getRoomObjectsAt`, build 116's
- * `unk_286b30`), and the menu's rows over the real chooser commands - which objects give one (the
- * furni since build 116; the users, pets and bots since build 128, with a face, a room object image
- * or, for a blocked user, nothing), the gates that open no menu, and a removed object dropping its row.
- *
- * Runs the real modules with the room, the canvas's sprites and the stores stubbed.
+ * The furni area menu: where it is put beside the cursor (`utils/furniAreaMenu.ts`), the canvas hit
+ * test that lists every object under a point (`RoomSpriteCanvas.getRoomObjectsAt`), and the menu's
+ * rows over the real chooser commands: which objects give one (furni, users, pets and bots, with a
+ * face, a room object image or, for a blocked user, nothing), the gates that open no menu, and a
+ * removed object dropping its row. The room, the canvas's sprites and the stores are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

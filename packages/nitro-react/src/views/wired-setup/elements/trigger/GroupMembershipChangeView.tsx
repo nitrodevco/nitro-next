@@ -1,7 +1,3 @@
-/**
- * `UnknownDefaultTriggerConf_b795cd.buildInputs` (build 140, "joins or leaves a group") - the group
- * (`GroupSelectionSection`) and whether the user joins or leaves it.
- */
 import { GROUP_MEMBERSHIP_CHANGE_REQUEST_TIMEOUT, groupMembershipChangeTrigger, type GroupMembershipChangeTriggerForm, type WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

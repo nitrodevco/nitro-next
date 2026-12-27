@@ -1,7 +1,3 @@
-/**
- * `conditions/UserCountIn.buildInputs` - the `usercountmin` and `usercountmax` sliders, 0 to 125
- * each, without number inputs (the value fills the title's `%value%`).
- */
 import { SLIDER_CONVERTER_ECHO, USER_COUNT_IN_MAX, UserCountInConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

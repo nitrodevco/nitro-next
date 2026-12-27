@@ -6,10 +6,9 @@ export interface DrawnImage {
 
 /**
  * Encoded images by request, the least recently used dropped once they add up to more than
- * `maxBytes`: however long the imager runs, the cache holds no more than that. Two requests for
- * one image while it is still being drawn share the drawing. An image that is not complete - a
- * figure part that did not load, a badge part the table does not have - is handed to whoever
- * asked and not kept, so the next request draws it again.
+ * `maxBytes`. Two requests for an image still being drawn share the drawing. An incomplete image (a
+ * figure part that did not load, a badge part the table does not have) is handed to whoever asked
+ * and not kept, so the next request draws it again.
  */
 export class ImageCache {
     private readonly _entries = new Map<string, Buffer>();

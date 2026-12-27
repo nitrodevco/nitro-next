@@ -1,7 +1,3 @@
-/**
- * `conditions/ActorIsInTeam.buildInputs` - the `team` section: any team (`team.any`) on a row of
- * its own, then the four teams in two columns.
- */
 import { ActorIsInTeamConditionForm, WiredElementView } from '#base/wired';
 
 import { TeamSection } from '../shared/TeamSection';

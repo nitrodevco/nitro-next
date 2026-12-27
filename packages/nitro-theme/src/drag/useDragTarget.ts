@@ -14,9 +14,9 @@ export interface DragPoint {
 
 export interface DragTargetOptions {
     /**
-     * The target's `bound_to_parent_rect` flag (32): `WindowController.setRectangle` keeps a moved
-     * window inside its parent - left/top at least 0, then pulled back by whatever it overhangs
-     * the parent's right/bottom edge (so one wider than its parent ends up at a negative x).
+     * The `bound_to_parent_rect` flag keeps a moved window inside its parent: left and top at least
+     * 0, then pulled back by whatever it overhangs the parent's right or bottom edge (so one wider
+     * than its parent ends up at a negative x).
      */
     boundToParentRect?: boolean;
     /**
@@ -25,16 +25,15 @@ export interface DragTargetOptions {
      */
     dropToLayout?: boolean;
     /**
-     * The auto-arranging item list the target is an item of, by its direction: the move relocates the
-     * item, and the list puts it straight back on its own axis (`ItemListController` re-arranges on
-     * `WE_CHILD_RELOCATED`; `auto_arrange_items` is on by default). An item of a vertical list keeps
-     * only its sideways move, one of a horizontal list only its move up or down.
+     * The auto-arranging item list the target is an item of, by its direction: the list puts a moved
+     * item straight back on its own axis. An item of a vertical list keeps only its sideways move,
+     * one of a horizontal list only its move up or down.
      */
     arrangedIn?: 'vertical' | 'horizontal';
     /**
      * Where the target is, on top of its laid-out position, when its code holds that itself: the
-     * window's `x` and `y` are one number to a drag and to the code that slides the window too. A drag
-     * starts from it and reports each move to `onMoved` instead of keeping it.
+     * window's `x` and `y` are one number to a drag and to the code that slides the window too. A
+     * drag starts from it and reports each move to `onMoved` instead of keeping it.
      */
     moved?: DragPoint;
     onMoved?: (moved: DragPoint) => void;
@@ -54,7 +53,7 @@ const ZERO: DragPoint = { x: 0, y: 0 };
 const warnedCutOff = new WeakSet<PixiContainer>();
 
 /**
- * Development builds: says so, once a window, when a box over a window that drags anywhere would cut
+ * Development builds: warns, once a window, when a box over a window that drags anywhere would cut
  * it off from the pointer as it leaves the box (`findDragCutOff`).
  */
 const warnDragCutOff = (node: PixiContainer) => {
@@ -73,16 +72,12 @@ const warnDragCutOff = (node: PixiContainer) => {
 };
 
 /**
- * A window with Flash's `mouse_dragging_target` flag: `services/WindowMouseDragger.as`. On
- * `begin` it records where the pointer is relative to the window (`getMousePositionRelativeTo`,
- * the grab offset); on every pointer move until the button comes up it `offset`s the window by
- * however far the pointer has drifted from that grab point, so the grabbed pixel stays under the
- * pointer. Positions are whole pixels, as `setRectangle` takes `int`s.
+ * A window with the `mouse_dragging_target` flag (`WindowMouseDragger`): while the button is down
+ * the grabbed pixel stays under the pointer, in whole pixels.
  *
- * The move is an offset on top of the layout (the container's own `x`/`y`, which @pixi/layout
- * adds to the Yoga position - the same layering `useFrameDrag` relies on), and is measured in
- * the parent's space so a scaled parent drags one to one. Screen pixels are taken as the stage's,
- * as `useFrameDrag` takes them.
+ * The move is an offset on top of the layout (the container's own `x`/`y`, which @pixi/layout adds
+ * to the Yoga position, as `useFrameDrag` relies on), measured in the parent's space so a scaled
+ * parent drags one to one. Screen pixels are taken as the stage's.
  */
 export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dropToLayout = false, arrangedIn, moved, onMoved }: DragTargetOptions = {}): DragTarget => {
     const nodeRef = useRef<PixiContainer | null>(null);
@@ -95,7 +90,7 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
         nodeRef.current = node;
     };
 
-    // `setRectangle`'s `bound_to_parent_rect` branch for a move, on one axis.
+    // `bound_to_parent_rect` for a move, on one axis.
     const bound = (position: number, size: number, parentSize: number): number => {
         let bounded = Math.max(0, position);
 
@@ -136,7 +131,7 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
                 };
             }
 
-            // The list puts its item back in its slot on the list's axis (`updateScrollAreaRegion`).
+            // The list puts its item back in its slot on the list's axis.
             if (arrangedIn === 'vertical') next = { x: next.x, y: 0 };
             else if (arrangedIn === 'horizontal') next = { x: 0, y: next.y };
 
@@ -155,7 +150,7 @@ export const useDragTarget = (enabled: boolean, { boundToParentRect = false, dro
             setOffset(next);
         };
 
-        // `WindowMouseOperator.handler`: a `mouseUp` anywhere ends it.
+        // A `mouseUp` anywhere ends it.
         const up = () => {
             if (dropToLayout) {
                 offsetRef.current = ZERO;

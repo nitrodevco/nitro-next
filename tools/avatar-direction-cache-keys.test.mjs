@@ -1,7 +1,6 @@
 /**
- * `AvatarImageDirectionCache` keys a frame by every part's `getCacheableKey`, which reads only the
- * frame within the part's own cycle. The key cache is kept by the frame within the parts' common
- * cycle, so the avatar's ever-growing frame counter neither changes a key nor grows the cache.
+ * `AvatarImageDirectionCache`'s key cache is kept by the frame within the parts' common cycle, so
+ * the avatar's ever-growing frame counter neither changes a key nor grows the cache.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

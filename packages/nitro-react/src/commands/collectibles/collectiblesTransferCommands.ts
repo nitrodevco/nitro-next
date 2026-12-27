@@ -1,7 +1,4 @@
-/**
- * The collectibles hub's transfer tab - Flash `tabs/TransferNftsTab`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The collectibles hub's transfer tab (`TransferNftsTab`). */
 import { GetNftTransferFeeComposer, NftTransferAssetsComposer } from '@nitrodevco/nitro-packets';
 
 import { collectiblesStore } from '#base/context/collectibles';
@@ -11,7 +8,7 @@ import { userStore } from '#base/context/user';
 
 import { notifyCollectibles } from './collectiblesCommands';
 
-/** `initializeData`: the fee is asked for; the wallets the hub already has fill the menu (all of them, as Flash passes `walletAddresses` here). */
+/** Asks for the fee and fills the menu with all the wallets the hub has, as Flash does. */
 export const initializeTransferData = (send: Send) => {
     const { walletAddresses, patchCollectiblesTransfer } = collectiblesStore.getState();
 
@@ -24,16 +21,14 @@ export const initializeTransferData = (send: Send) => {
     updateTransferButtonState();
 };
 
-/** `initializeTransferWallets`: the menu is filled and its first wallet picked. */
+/** The first wallet is picked. */
 export const initializeTransferWallets = (wallets: string[]) => {
     collectiblesStore.getState().patchCollectiblesTransfer({ transferWallets: wallets, transferSelectedIndex: (wallets.length > 0) ? 0 : -1, transferWaitingForAddresses: false });
     updateTransferButtonState();
 };
 
-/** `onSelectWallet`. */
 export const selectTransferWallet = (index: number) => collectiblesStore.getState().patchCollectiblesTransfer({ transferSelectedIndex: index });
 
-/** `selectedWallet`. */
 const getSelectedTransferWallet = (): string | null => {
     const { transferWallets, transferSelectedIndex } = collectiblesStore.getState();
 
@@ -42,7 +37,7 @@ const getSelectedTransferWallet = (): string | null => {
     return transferWallets[transferSelectedIndex];
 };
 
-/** `updateTransferButtonState`: the purse covers the fee, there is a Collector wallet, no transfer is running and a wallet is picked. */
+/** Needs a purse that covers the fee, a Collector wallet, a picked wallet and no transfer running. */
 export const updateTransferButtonState = () => {
     const { transferFee, stardustWallet, transferring, patchCollectiblesTransfer } = collectiblesStore.getState();
     const enabled = (transferFee <= userStore.getState().silver) && (stardustWallet !== null) && (stardustWallet !== '') && !transferring && (getSelectedTransferWallet() !== null);
@@ -50,13 +45,11 @@ export const updateTransferButtonState = () => {
     patchCollectiblesTransfer({ transferButtonEnabled: enabled });
 };
 
-/** `onNftTransferFeeMessage`. */
 export const onNftTransferFee = (transferFee: number) => {
     collectiblesStore.getState().patchCollectiblesTransfer({ transferFeePending: false, transferFee });
     updateTransferButtonState();
 };
 
-/** `onTransferClicked` + `onTransferConfirm`. */
 export const transferCollectibles = (send: Send) => {
     const { showConfirm, interpolate } = systemStore.getState();
 
@@ -69,7 +62,6 @@ export const transferCollectibles = (send: Send) => {
     }, { onCancel: updateTransferButtonState });
 };
 
-/** `onNftTransferResultMessage`. */
 export const onNftTransferResult = (resultCode: number) => {
     notifyCollectibles((resultCode === 0) ? t('collectibles.transfer.success') : t('collectibles.transfer.error', '', { id: String(resultCode) }));
 

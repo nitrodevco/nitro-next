@@ -11,9 +11,9 @@ export interface FurnitureImageSize {
 type DrawFurniture = (scale: RoomGeometryScaleType, listener?: IGetImageListener) => Promise<Texture | undefined>;
 
 /**
- * `InfoStandWidgetHandler.handleGetFurniInfoMessage`'s choice of picture: the furni at 64, or at
- * scale 1 - its icon - where that has no picture or one larger than `maxSize`. A furni whose asset
- * was still downloading is judged again once `listener` would get its finished picture.
+ * The furni at 64, or its icon (scale 1) where that has no picture or one larger than `maxSize`. A
+ * furni whose asset was still downloading is judged again once `listener` would get its finished
+ * picture.
  */
 export const pickFurnitureImage = async (draw: DrawFurniture, maxSize: FurnitureImageSize, listener: IGetImageListener): Promise<Texture | undefined> => {
     const pick = async (picture: Texture | undefined) => {

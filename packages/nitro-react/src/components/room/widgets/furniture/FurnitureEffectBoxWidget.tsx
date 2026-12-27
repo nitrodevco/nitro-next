@@ -7,10 +7,7 @@ import { useOwnUserId } from '#base/context/user';
 import { isFurnitureOwnedBy } from '#base/utils';
 import { FurnitureBannerDialogView } from '#base/views/room-widgets/furniture/FurnitureBannerDialogView';
 
-/**
- * The effect box is opened once and gone, so it asks before spending itself. From build 136
- * (`FurnitureContextMenuWidgetHandler.onEffectBoxOpenDialogRequested`) only for its owner.
- */
+/** The effect box is opened once and gone, so it asks before spending itself, and only its owner. */
 export const FurnitureEffectBoxWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.EFFECTBOX_OPEN_DIALOG);
     const { closeRoomWidget } = useRoomWidgetActions();

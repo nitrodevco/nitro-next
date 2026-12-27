@@ -1,8 +1,6 @@
 /**
- * `RaidProtectionSettingsController`'s listeners: its three packets, the room sessions
- * (`RSE_CREATED` / `RSE_STARTED` / `RSE_ENDED`, which here are the room store's room coming and
- * going) and `HCE_CONFIGURATION_LOADED` (a change of `raid.protection.enabled` drops everything).
- * What each does is in `raidProtectionCommands`.
+ * Raid protection's listeners: its packets, the room coming and going, and a change of
+ * `raid.protection.enabled`, which drops everything. What each does is in `raidProtectionCommands`.
  */
 import { RaidProtectionCapabilityMessage, RaidProtectionSettingsMessage, RaidProtectionSettingsResultMessage } from '@nitrodevco/nitro-packets';
 

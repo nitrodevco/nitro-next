@@ -9,46 +9,38 @@ import { TemplateBindings, TemplateWindow, useTemplateFrame } from '#base/theme'
 import { NavigatorErrorPopup } from './NavigatorErrorPopup';
 
 /**
- * The room event's settings - `RoomEventViewCtrl` over `habbo-navigator-com/iro_event_settings_xml`,
- * which the event card's edit link toggles.
+ * The room event's settings (`RoomEventViewCtrl`, `iro_event_settings_xml`), toggled by the event
+ * card's edit link. It edits the running event, or creates one.
  *
- * `show` fills the fields from the running event under `navigator.eventsettings.editcaption`; with
- * no event it is `navigator.createevent` with both fields back at their empty info text
- * (`goBackToInitialState`). Each field is a `TextFieldManager` (25 and 100 characters): the first
- * focus of a field holding its info text empties it, and leaving either field saves the event
- * (`onUnfocus` -> `save`) once the name passes `checkMandatory` - else the name turns
- * `0xf1a39b` with `navigator.eventsettings.nameerr` over it. A `RoomAdErrorMessage` puts the
- * server's filtered text back in the field it names, with `roomad.error.0.description` over it.
- *
- * The layout's `buttons` container is empty and nothing in Flash adds to it: `onEndButtonClick`
- * (`CancelEventMessageComposer`) and `onCancelButtonClick` are never wired, so there is no way to
- * end an event from here.
+ * Leaving either field saves the event once the name is valid. A text the server filtered is put
+ * back in its field with an error over it. There is no way to end an event from here: Flash never
+ * wires its end and cancel buttons.
  */
 const TEMPLATE = 'habbo-navigator-com/iro_event_settings_xml';
 
-/** The `TextFieldManager` limits `prepareWindow` builds the two fields with. */
+/** The two fields' length limits. */
 const MAX_NAME_LENGTH = 25;
 const MAX_DESCRIPTION_LENGTH = 100;
 
-/** `displayError`'s `textBackgroundColor`. */
+/** The field's background on an error. */
 const ERROR_BACKGROUND = 0xf1a39b;
 
-/** `event_name` and `event_desc` in `inputs_cont`, where `displayError` puts its popup over them. */
+/** `event_name`'s and `event_desc`'s places, where the error popup goes. */
 const NAME_FIELD = { left: 0, top: 16, width: 217 };
 const DESCRIPTION_FIELD = { left: 0, top: 52, width: 217 };
 
-/** `RoomAdErrorMessageParser.errorCode`: which field the server filtered. */
+/** The `RoomAdErrorMessage` code for a filtered name. */
 const ROOM_AD_ERROR_NAME = 0;
 const ROOM_AD_ERROR_DESCRIPTION = 1;
 
-/** A `TextFieldManager`'s field: its text, whether it still holds its (empty) info text, and its error. */
+/** A field: its text, whether it still holds its (empty) info text, and its error. */
 interface ManagedField {
     text: string;
     info: boolean;
     error: string | undefined;
 }
 
-/** `checkMandatory`'s `isInputValid`: not the info text, and more than two characters once trimmed. */
+/** Not the info text, and more than two characters once trimmed. */
 const isFieldValid = (field: ManagedField) => !field.info && (field.text.trim().length > 2);
 
 export const NavigatorRoomEventSettingsView = () => {
@@ -59,12 +51,11 @@ export const NavigatorRoomEventSettingsView = () => {
     const t = useTranslation();
     const frame = useTemplateFrame({ id: 'navigator_room_event_settings', centered: true, onClose: () => setRoomEventSettingsVisible(false) });
 
-    // `show` -> `editEvent` / `createEvent`, with `clearErrors` first.
     const [ name, setName ] = useState<ManagedField>(() => (roomEventData ? { text: roomEventData.eventName, info: false, error: undefined } : { text: '', info: true, error: undefined }));
     const [ description, setDescription ] = useState<ManagedField>(() => (roomEventData ? { text: roomEventData.eventDescription, info: false, error: undefined } : { text: '', info: true, error: undefined }));
     const [ seenRoomAdError, setSeenRoomAdError ] = useState(roomAdError);
 
-    // `onRoomAdError`: `clearErrors`, then the field the server refused takes its filtered text and the error.
+    // The field the server refused takes its filtered text and the error.
     if (seenRoomAdError !== roomAdError) {
         setSeenRoomAdError(roomAdError);
 
@@ -76,10 +67,10 @@ export const NavigatorRoomEventSettingsView = () => {
         }
     }
 
-    /** `onInputClick` on `WE_FOCUSED`: a field holding its info text is emptied and its colour restored. */
+    /** A field holding its info text is emptied and its colour restored. */
     const focus = (setField: (update: (field: ManagedField) => ManagedField) => void) => setField(field => (field.info ? { text: '', info: false, error: field.error } : field));
 
-    /** `onUnfocus` -> `save`: `isMandatoryFieldsFilled`, then `EditEventMessageComposer` for the running event. */
+    /** Edits the running event, once the mandatory fields are filled. */
     const save = () => {
         if (!roomEventData) return;
 

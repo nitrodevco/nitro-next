@@ -5,15 +5,14 @@ import { useConfigBoolean, useTranslation, useWindowActions } from '#base/contex
 import { ToolbarSettingsView } from '../toolbar/ToolbarSettingsView';
 
 /**
- * The settings list the purse's settings button drops (`HabboToolbar.toggleSettingVisibility`):
- * every pick opens its window and folds the list away.
+ * The settings list the purse's settings button drops. Every pick opens its window and folds the
+ * list away.
  */
 export const PurseSettingsList = ({ onClose }: { onClose: () => void }) => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const { showWindow } = useWindowActions();
-    // `SettingsExtension`'s two optional rows: `getBoolean` defaults to false, so a hotel that
-    // does not set the key does not get the row.
+    // Two optional rows: a hotel that does not set the key does not get the row.
     const discordEnabled = useConfigBoolean('discord.enabled');
     const wordFilterEnabled = useConfigBoolean('user.custom.filter.enabled');
 
@@ -33,7 +32,6 @@ export const PurseSettingsList = ({ onClose }: { onClose: () => void }) => {
                 ? [ {
                         key: 'discord',
                         label: t('widget.memenu.settings.discord', 'Discord settings'),
-                        // `openDiscordSettingsWindow` is a link event, not a window of its own.
                         onSelect: openSetting(() => openClientLink(send, 'discord/settings/open')),
                     } ]
                 : []),

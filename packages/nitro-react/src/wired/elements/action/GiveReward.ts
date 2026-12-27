@@ -1,29 +1,28 @@
 /**
- * `actiontypes/GiveReward` (`wf_act_give_reward`) - gives the selected users a badge or a product
- * from the box's reward list, each with a chance, or each once when the rewards are unique.
+ * Gives the selected users a badge or a product from the box's reward list, each with a chance, or
+ * each once when the rewards are unique (`wf_act_give_reward`).
  *
- * Int params: `[ interval, unique, limit, n ]` - how often a user can be rewarded (0 once, 1 once
- * every n days, 2 every n hours, 3 every n minutes), the unique flag, the reward limit (0 when
+ * Int params: `[ interval, unique, limit, n ]`. They are how often a user can be rewarded (0 once, 1
+ * once every n days, 2 every n hours, 3 every n minutes), the unique flag, the reward limit (0 when
  * the limit box is not ticked) and n (at least 1). String param: the rewards, `;` separated, each
  * `<0 badge / 1 product>,<code>,<probability>`.
  *
- * Its texts are Flash's English literals ("Reward limit", "Once", ...): the client has no
- * localization for them either. `validate` returns Flash's literal messages too.
+ * The texts and `validate`'s messages are English literals, as in Flash, which has no localization
+ * for them either.
  */
 import { createWiredRewardRows, EMPTY_WIRED_REWARD_ROW, type WiredRewardRowData } from '../../common/WiredRewardRow';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `GiveReward.MAX_REWARDS`. */
 export const GIVE_REWARD_MAX_REWARDS = 20;
-/** `GiveReward.DEFAULT_REWARDS` - the rows shown on a box with fewer rewards. */
+/** The rows shown on a box with fewer rewards. */
 export const GIVE_REWARD_DEFAULT_REWARDS = 5;
-/** `NumberInputParam(1, 1, 1000, 60)` - the reward limit input. */
+/** The reward limit input's maximum. */
 export const GIVE_REWARD_LIMIT_MAX = 1000;
-/** `validateReward`'s longest code. */
+/** The longest reward code. */
 export const GIVE_REWARD_CODE_MAX_LENGTH = 100;
-/** `TextInputParam("1", 4, null, 60, "0-9")` - the "n =" input. */
+/** The "n =" input's maximum length. */
 export const GIVE_REWARD_INTERVAL_MAX_CHARACTERS = 4;
 export const GIVE_REWARD_INTERVAL_RESTRICT = '0-9';
 
@@ -40,17 +39,16 @@ export interface GiveRewardActionForm {
     displayedRewards: number;
 }
 
-/** Flash's `int(String)`: the leading integer of the text, 0 when there is none. */
+/** The leading integer of the text, 0 when there is none, as Flash's `int(String)`. */
 const flashInt = (text: string): number => {
     const value = parseInt(text, 10);
 
     return Number.isNaN(value) ? 0 : value;
 };
 
-/** `isNaN(Number(text))` - Flash's `Number("")` is 0, not `NaN`. */
+/** As in Flash, where `Number("")` is 0, not `NaN`. */
 const isFlashNaN = (text: string): boolean => Number.isNaN(Number(text));
 
-/** `setRewardData`. */
 const parseRewardRow = (data: string): WiredRewardRowData => {
     const parts = data.split(',');
 
@@ -61,7 +59,7 @@ const parseRewardRow = (data: string): WiredRewardRowData => {
     };
 };
 
-/** `getRewardData` - `null` for a row without a code. */
+/** `null` for a row without a code. */
 const rewardRowData = (row: WiredRewardRowData): string | null => {
     const code = row.code.split(';').join('').split(',').join('');
 
@@ -72,7 +70,6 @@ const rewardRowData = (row: WiredRewardRowData): string | null => {
     return `${row.isBadge ? '0' : '1'},${code},${probability}`;
 };
 
-/** `validateReward`. */
 const validateRewardRow = (row: WiredRewardRowData, unique: boolean): string | null => {
     const { code, probabilityText } = row;
 

@@ -1,8 +1,7 @@
 /**
- * `addons/AddonCodes` mirrored whole - the `code` the server sends in an `AddonDefinition`,
- * values from the `.as` file. Four members are obfuscated in the 2026 dump; their names here
- * come from the element class that returns them and the server's box of that code, given beside
- * each.
+ * The `code` the server sends in an `AddonDefinition` (`AddonCodes`). Where Flash's member name is
+ * unreadable, the name here comes from the element class that returns the code and the server's box
+ * of that code.
  */
 export const AddonCodes = {
     CONDITION_EVALUATION: 0,
@@ -46,6 +45,5 @@ export const AddonCodes = {
     ACHIEVEMENT_ENABLER: 2001,
     VARIABLES_WEB_API: 2002,
     LINK_SPEAKER: 2003,
-    /** Build 140's `UnknownDefaultAddonType_4b76bd`. */
     CONTEXT_MENU: 2004,
 } as const;

@@ -1,9 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Build 140's `UnknownMessageEvent_fe2342`: a wired UI furni was opened for editing; the client asks for its contents with `GetWiredUiEditorComposer`.
- * The header is the port's own (7770).
+ * A wired UI furni was opened for editing; the client asks for its contents with
+ * `GetWiredUiEditorComposer`. The header is the port's own (7770).
  */
 export type WiredUiEditorOpenMessageType = {
     furniId: number;

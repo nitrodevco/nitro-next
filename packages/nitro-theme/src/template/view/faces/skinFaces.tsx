@@ -17,7 +17,7 @@ const headerFace: TemplateFace = ({ binding, variant, tintColor, caption }) => (
 const tabContentFace: TemplateFace = ({ variant }) => (
     <TabContent
         variant={variant}
-        // The layout places it: none of the theme's own margin or padding for a laid-out one.
+        // The layout places it, so the theme's margin and padding are zeroed.
         layout={{ ...FILL, marginTop: 0, padding: 0 }}
     />
 );
@@ -37,7 +37,7 @@ const iconFace: TemplateFace = ({ variant, tintColor }) => (
     />
 );
 
-/** The windows that are only their skin, at their rect or their skin's own size. */
+/** Drawn at their rect or their skin's own size. */
 export const SKIN_FACES: Readonly<Record<string, TemplateFace>> = {
     header: headerFace,
     tab_content: tabContentFace,

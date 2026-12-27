@@ -1,7 +1,7 @@
 /**
- * What the theme (`@nitrodevco/nitro-theme`) needs of the client, given to it before anything is
- * drawn: the client's asset bundles (`utils/assetBundles`), its config, and its window manager's
- * stacking. Imported by the theme's barrel, so every import of `#base/theme` has it configured.
+ * Gives the theme (`@nitrodevco/nitro-theme`) the client's asset bundles, config and window stacking
+ * before anything is drawn. Imported by the theme's barrel, so every import of `#base/theme` has it
+ * configured.
  */
 import { configureThemeHost } from '@nitrodevco/nitro-theme';
 

@@ -9,11 +9,10 @@ import { rectOf } from './templateRects';
 import { Flow, TemplateViewContext } from './templateViewContext';
 
 /**
- * A scrollable list or grid, with only the items in view and a quarter of a viewport past it built: the
- * layout places every item (the content keeps their extent, the scrollbar its range), so one not built moves
- * nothing, and a long list - a catalogue page's offers, a category's pages - costs what shows, not
- * all of it, each time it opens. Flash builds every item and loads their pictures a few at a time
- * (`ItemGridCatalogWidget.loadItemGridGraphics`); here an item's picture loads once it is built.
+ * A scrollable list or grid that builds only items within a quarter of a viewport of view. The
+ * layout places every item, so unbuilt ones move nothing, and opening a long list costs only what
+ * shows. Flash builds every item and loads pictures a few at a time
+ * (`ItemGridCatalogWidget.loadItemGridGraphics`); here a picture loads once its item is built.
  */
 export const ScrolledList = ({ element, context, rect, scroll, flow, alpha, binding, face, itemsIn }: {
     element: TemplateElement;
@@ -27,12 +26,12 @@ export const ScrolledList = ({ element, context, rect, scroll, flow, alpha, bind
     itemsIn: (inView: (child: TemplateElement) => boolean) => ReactNode;
 }) => {
     const { viewport, scrollbar, content } = scroll;
-    // A quarter of a viewport past each edge, in steps of a quarter, so the items built change only as
-    // one comes within reach: what shows is always built (the scroll is told before the frame draws).
+    // In quarter-viewport steps, so the built set changes only as an item comes within reach. What
+    // shows is always built, as the scroll is told before the frame draws.
     const step = Math.max(1, Math.floor(viewport.height / 4));
     const reach = step;
     const [ band, setBand ] = useState(0);
-    // The scroll area reports its offset on mount too: `onScroll` hears only a move from the last one.
+    // The scroll area also reports on mount; `onScroll` only hears a change.
     const lastOffset = useRef<number | undefined>(undefined);
     const onScroll = binding?.onScroll;
     const onScrollChange = useCallback((offset: number) => {
@@ -48,7 +47,7 @@ export const ScrolledList = ({ element, context, rect, scroll, flow, alpha, bind
 
         return ((at.y + at.height) > (top - reach)) && (at.y < (top + viewport.height + reach));
     };
-    // Which items are within reach, again whenever the layout moves one.
+    // Also re-runs when the layout moves an item.
     useSyncExternalStore(context.store.subscribe, () => element.children.reduce((key, child) => key + (inView(child) ? '1' : '0'), ''));
 
     return (

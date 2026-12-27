@@ -1,8 +1,3 @@
-/**
- * `actiontypes/chests/GiveItemsFromChest.buildInputs` (GIVE_FURNI_FROM_CHEST) - the shared
- * `§_-f1U§` sections, then the folded iteration section (`wiredfurni.params.chest_iteration_type`,
- * three options), disabled while everything is given (`onModeChange`).
- */
 import { CHEST_ITERATION_TYPES, GIVE_FROM_CHEST_MODE_ALL, giveItemsFromChestAction, GiveItemsFromChestActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../../kit/WiredRadioGroup';

@@ -1,11 +1,10 @@
 /**
  * Draws the room's walls from `wallData`: every wall type a `WallPlane`, the one a plane names (or
- * `default`) rendered at its size, material by material. Ports Flash `WallRasterizer`.
+ * `default`) rendered at its size, material by material.
  *
- * A wall's texture depends on which way it faces - a material picks its matrix, and a texture its
- * bitmap, by the plane's normal - so the texture identifier carries the normal, and the left and
- * right walls of a room are two textures. As `FloorRasterizer`, the canvas clearing and cloning
- * Flash does around `render` is `PlaneVisualization.render`'s own here.
+ * A wall's texture depends on which way it faces (a material picks its matrix, and a texture its
+ * bitmap, by the plane's normal), so the texture identifier carries the normal, and the left and
+ * right walls of a room are two textures.
  */
 import { IVector3D } from '@nitrodevco/nitro-api';
 import { RenderTexture } from 'pixi.js';

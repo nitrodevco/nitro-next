@@ -1,7 +1,7 @@
-// Body filled by hand from the AS3 (`ModToolPreferencesComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `ModToolPreferencesComposer(x, y, width, height)`: the issue handler window.
+// The issue handler window.
 export type ModToolPreferencesComposerType = {
     windowX: number;
     windowY: number;

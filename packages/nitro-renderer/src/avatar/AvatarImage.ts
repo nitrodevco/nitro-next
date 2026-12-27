@@ -62,8 +62,8 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
     private _fullImageBySignature: Map<string, AvatarImageCachedFullImage> = new Map();
     /**
      * The frames the full image cache has no key for (a talk, a dance, a turned head), by signature,
-     * least recently shown first: their textures are owned here alone - a key that takes one over
-     * takes it out - and go back to the pool past `MAX_SIGNATURE_FRAMES`. Per image, even where the
+     * least recently shown first. Their textures are owned here alone (a key that takes one over
+     * takes it out) and go back to the pool past `MAX_SIGNATURE_FRAMES`. Per image, even where the
      * full image cache is shared (`PlaceHolderAvatarImage`).
      */
     private _signatureFrames: Map<string, AvatarImageCachedFullImage> = new Map();
@@ -159,7 +159,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
         if (this._onDisposed) this._onDisposed(this);
     }
 
-    /** Flash `resetCache`: everything rendered is thrown away, the next `getImage` starts from the current assets. */
+    /** Everything rendered is thrown away; the next `getImage` starts from the current assets. */
     public resetCache(): void {
         if (this._cache) this._cache.reset();
 
@@ -299,10 +299,9 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
         /*
          * Frames built from the same part images in the same places share one texture, drawn once.
          * The idle cycle's eight cache keys and an animation's held frames are mostly the same
-         * picture, and what the full image cache has no key for - a talk, a dance, a turned head -
-         * repeats a few frames: the sprite keeps to those textures (an idle avatar stops redrawing
-         * the room every animation tick), and an animating one draws no frame twice. A part that
-         * is not ready yet (`isCachable`) or a reduced image is drawn in place every time.
+         * picture, and a talk, a dance or a turned head repeats a few frames, so an idle avatar
+         * stops redrawing the room every animation tick and an animating one draws no frame twice. A
+         * part that is not ready yet (`isCachable`) or a reduced image is drawn in place every time.
          */
         const keepsFrame = isCachable && (scale === 1);
 
@@ -316,8 +315,8 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
 
         this._topCropY = (topY === avatarCanvas.height) ? 0 : Math.max(0, Math.min((avatarCanvas.height - 1), topY));
 
-        // A frame that is kept is drawn once, straight into the texture it is kept in, and shown
-        // from there - what the next request for it gets anyway.
+        // A kept frame is drawn once, straight into the texture it is kept in, and shown from there,
+        // which is what the next request for it gets anyway.
         const cachedImage = keepsFrame ? TexturePool.createRenderTexture(avatarCanvas.width, avatarCanvas.height) : undefined;
 
         if (cachedImage) {
@@ -480,12 +479,12 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
 
     /** Where a set container's parts draw, in the avatar canvas's pixels. */
     private measureSetContainer(container: Container): Rectangle {
-        // The Flash `getCroppedImage` blitted every part of the set onto the avatar canvas, then
-        // copied out the union of the parts' bounds - a head set comes back as just the head,
-        // not the head floating at the top of a full-body canvas. Only the drawn sprites count:
-        // every part container also holds a `Texture.EMPTY` placeholder sized to the part's
-        // full union box, which can reach far outside the canvas (a layer with a large negative
-        // offset) and would otherwise push the head into a corner of the crop.
+        // Flash blitted every part of the set onto the avatar canvas, then copied out the union of
+        // the parts' bounds: a head set comes back as just the head, not the head floating at the
+        // top of a full-body canvas. Only the drawn sprites count: every part container also holds a
+        // `Texture.EMPTY` placeholder sized to the part's full union box, which can reach far
+        // outside the canvas (a layer with a large negative offset) and would otherwise push the
+        // head into a corner of the crop.
         const placeholders: Sprite[] = [];
 
         const hidePlaceholders = (node: Container) => {
@@ -858,14 +857,14 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
         return this._sprites;
     }
 
-    /** Flash `getServerRenderData`: the whole figure's parts, collected now, for the camera's server render. */
+    /** The whole figure's parts, collected now, for the camera's server render. */
     public getServerRenderData(): RoomObjectSpriteData[] {
         this.getAvatarPartsForCamera(AvatarSetType.Full);
 
         return this._cache.getServerRenderData();
     }
 
-    /** Flash `getAvatarPartsForCamera`: every body part of the set, the nearest last, into the cache's server render data. */
+    /** Every body part of the set, the nearest last, into the cache's server render data. */
     private getAvatarPartsForCamera(setType: AvatarSetType): void {
         if (!this._mainAction?.definition) return;
 
@@ -981,9 +980,9 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
     }
 
     /**
-     * The frame already drawn from the same parts, if any: one the full image cache keeps (now
-     * under `cacheKey` too), or a key-less frame - which a key takes over rather than drawing its
-     * own copy, and which otherwise becomes the most recently shown.
+     * The frame already drawn from the same parts, if any: one the full image cache keeps (now under
+     * `cacheKey` too), or a key-less frame, which a key takes over rather than drawing its own copy,
+     * and which otherwise becomes the most recently shown.
      */
     private getFrameBySignature(signature: string, cacheKey: string | undefined): AvatarImageCachedFullImage | undefined {
         const keyed = this._fullImageBySignature.get(signature);
@@ -1037,9 +1036,9 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener {
     }
 
     /**
-     * What a part image draws - each sprite's texture, placement, tint and alpha - read once per
-     * part image, which is not changed once built. Part images are built per frame number even
-     * where every frame draws the same assets (the idle cycle's body), so they are compared by this.
+     * What a part image draws (each sprite's texture, placement, tint and alpha), read once per part
+     * image, which is not changed once built. Part images are built per frame number even where
+     * every frame draws the same assets (the idle cycle's body), so they are compared by this.
      */
     private static partSignature(image: Container): string {
         let signature = AvatarImage._partSignatures.get(image);

@@ -1,8 +1,4 @@
-/**
- * `actiontypes/BotChangeFigure.buildInputs` - the bot name in the `bot.name` section, then the
- * `capture.figure` section: the figure's avatar image, centred, over the "capture" button, which
- * takes the editing user's own figure (`captureFigure`: `sessionDataManager.figure`).
- */
+/** "Capture" takes the editing user's own figure. */
 import { useOwnUserFigure } from '#base/context/user';
 import { BotChangeFigureActionForm, WiredElementView } from '#base/wired';
 

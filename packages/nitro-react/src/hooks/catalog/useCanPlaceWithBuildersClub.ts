@@ -1,8 +1,7 @@
 /**
- * `IHabboCatalog.canPlaceWithBC` for a view outside the catalogue - the infostand's place more
- * button (`InfoStandFurniView.update`). Flash asks it each time the stand updates; here it is asked
- * again each second (`useSecondsClock`), as the membership it reads counts down by the clock, which
- * also catches a change of the room's rights or users within the second.
+ * `canPlaceWithBC` for a view outside the catalogue (the infostand's place more button). Flash asks
+ * each time the stand updates; here it is asked again each second, as the membership counts down by
+ * the clock, which also catches a change of the room's rights or users.
  */
 import { CatalogTypeEnum } from '@nitrodevco/nitro-api';
 

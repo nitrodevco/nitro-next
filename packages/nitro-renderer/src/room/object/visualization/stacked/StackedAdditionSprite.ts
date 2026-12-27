@@ -2,9 +2,8 @@ import { VariableFxBitmap } from '../variablefx/rendering/VariableFxBitmap';
 import { VariableFxBlendMode } from '../variablefx/rendering/VariableFxBitmapComposer';
 
 /**
- * The stack's per-entry "sprite": the Flash client used a RoomObjectSprite holding a BitmapData,
- * but the entries are only ever composed into the stack's own bitmap, so all that is needed is
- * the bitmap and the placement/alpha the stack reads back.
+ * The stack's per-entry "sprite". The entries are only composed into the stack's own bitmap, so all
+ * that is needed is the bitmap and the placement and alpha the stack reads back.
  */
 export class StackedAdditionSprite {
     public bitmap: VariableFxBitmap | undefined = undefined;

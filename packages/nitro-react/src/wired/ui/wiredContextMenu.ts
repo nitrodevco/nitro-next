@@ -1,7 +1,6 @@
 /**
- * The options the room's wired put in a user's or a furni's menu (build 140): whose menu is held back for
- * the server's answer and what came of it - `AvatarInfoWidget`'s `maybeSetupMenuView` and `unk_6b848d` -
- * and how wide the menu is, from `UnknownClass_706519.initialize`.
+ * The options the room's wired put in a user's or a furni's menu: whose menu is held back for the
+ * server's answer and what came of it, and how wide the menu is.
  */
 import type { IWiredContextMenuOption } from '@nitrodevco/nitro-packets';
 

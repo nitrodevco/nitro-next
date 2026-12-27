@@ -1,12 +1,10 @@
 /**
- * The warning that a room's windows are its owner's and not Habbo's, up before the first of them in a
- * session - build 140's `UnknownClass_de264e` over `wired_ui_safety_warning_xml`, a modal dialog with no
- * close button whose OK counts down before it can be pressed.
+ * The warning that a room's windows are its owner's and not Habbo's, shown before the first of them
+ * in a session (`wired_ui_safety_warning_xml`): a modal dialog with no close button whose OK counts
+ * down before it can be pressed.
  *
- * Build 147 also asks with it whether to skip the warning for good (`HabboUserDefinedRoomEvents.unk_56de98`,
- * from the other settings' `ignore_wired_ui_warning` checkbox): `ignore` puts the `wired.ui.safety.ignore.*`
- * texts in the frame's caption, the warning and the note, counts down on its own words and shows `cancel`
- * 6 under OK, the window then ending 12 under `cancel`. `cancel` closes it with nothing done.
+ * With `ignore` it asks whether to skip the warning for good: the `wired.ui.safety.ignore.*` texts,
+ * its own countdown words, and a `cancel` button under OK that closes it with nothing done.
  */
 import { useEffect, useState } from 'react';
 

@@ -1,7 +1,4 @@
-/**
- * The `user_effect.selection` section of build 140's "give effect" action and "wears effect"
- * condition: the effects the box came with.
- */
+/** The "give effect" action's and "wears effect" condition's section: the effects the box came with. */
 import { userEffectOptions, type WiredTriggerable } from '#base/wired';
 
 import { WiredDropdown } from '../../kit/WiredDropdown';

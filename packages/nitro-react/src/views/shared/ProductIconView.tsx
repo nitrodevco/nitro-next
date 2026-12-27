@@ -1,20 +1,6 @@
 /**
- * The `product_icon` window widget - `ProductIconWidget` over `product_icon_xml`, given a product
- * as an `IProductDisplayInfo` (the daily tasks' `RewardDisplayWrapper`, the reward track's
- * `RewardTrackRewardDisplayWrapper`): the product type, the item type id and, for a pet, the
- * figure in the extra params. `previewImage` switches on the product type:
- *
- * - -1: the `unknown_image` stamp;
- * - 0: the wall item's icon, 1 and 11: the floor item's (`getWallItemIcon` / `getFurnitureIcon`);
- * - 2: the effect's icon (`getPixelEffectIcon`);
- * - 4: the badge in `badge_image_widget`;
- * - 8: the currency's big icon style in `icon` (`getIconStyleFor`), fitted to its own size
- *   (`iconResult` -> `fitToSize`), none for a currency without one;
- * - 9: the chat style's selector preview;
- * - 10: the pet in `pet_image_widget`;
- * - 12: the habbicon (`habbiconResult`), a grey square until its assets are in.
- *
- * The bot head (6) is not drawn here: the widget is left empty for it (`clearPreviewer`).
+ * The `product_icon` widget (`ProductIconWidget`, layout `product_icon_xml`): a product's picture by
+ * its product type. The bot head (6) is not drawn: the widget is left empty for it.
  */
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 
@@ -27,7 +13,6 @@ import { CollectiblesPreviewSlots, CollectiblesProductPreview } from './Collecti
 
 const TEMPLATE = 'habbo-window-manager-com/product_icon_xml';
 
-/** `ProductIconWidget.previewImage`'s product types. */
 const PRODUCT_UNKNOWN = -1;
 const PRODUCT_WALL = 0;
 const PRODUCT_FLOOR = 1;
@@ -45,7 +30,7 @@ const PRODUCT_ICON_SLOTS: CollectiblesPreviewSlots = {
     pet: { left: -4, top: -2, width: 48, height: 48, zoom: 1, shrinkOnOverflow: true, direction: 135 },
 };
 
-/** `habbiconResult`: the habbicon's preview, or a grey 40x40 square until the habbicon assets are in. */
+/** The habbicon's preview, or a grey 40x40 square until the habbicon assets are in. */
 const HabbiconPreview = ({ habbiconId }: { habbiconId: number }) => {
     const preview = useHabbiconPreview(habbiconId);
 
@@ -99,11 +84,10 @@ const productPreview = (productTypeId: number, id: number, extraParams: string) 
 };
 
 export interface ProductIconViewProps {
-    /** `IProductDisplayInfo.productTypeId`. */
     productTypeId: number;
-    /** `itemTypeId`: the furni type, badge code, currency type, effect, chat style or habbicon id. */
+    /** The furni type, badge code, currency type, effect, chat style or habbicon id. */
     itemTypeId: string;
-    /** The pet's figure (`petFigureString`). */
+    /** The pet's figure. */
     extraParams: string;
 }
 
@@ -135,7 +119,7 @@ export const ProductIconView = ({ productTypeId, itemTypeId, extraParams }: Prod
             bindings[''] = { children: productPreview(productTypeId, id, extraParams) };
     }
 
-    // `iconResult` -> `fitToSize`: the icon takes its own size, kept centred by its `align` params.
+    // The icon takes its own size, kept centred by its `align` params.
     const arrange = ({ find }: TemplateWindows) => {
         const icon = find('icon');
         const frame = (iconStyle > 0) ? themeIconFrame(String(iconStyle)) : undefined;

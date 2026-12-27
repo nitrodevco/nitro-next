@@ -1,6 +1,4 @@
-/**
- * `triggerconfs/AvatarEntersRoom` (AVATAR_ENTERS_ROOM) - fires when a user enters the room. No params and no inputs (`INPUTS_TYPE_NONE`).
- */
+/** Fires when a user enters the room (`AVATAR_ENTERS_ROOM`). No params and no inputs. */
 import { noInputElement } from '../../WiredElement';
 import { TriggerConfCodes } from './triggerCodes';
 

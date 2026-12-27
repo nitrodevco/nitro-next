@@ -1,11 +1,7 @@
-/**
- * Direct ports of the SWF's navigator colour helpers.
- * — com.sulake.habbo.window.utils.getUserCountColor
- * — com.sulake.habbo.navigator.view.search.results.RoomEntryUtils.getModulatedBackgroundColor
- */
+/** The navigator's colour helpers, ported from the SWF (`RoomEntryUtils`). */
 import { toCssHexColor } from '#base/utils';
 
-/** getUserCountColor(userCount, maxUserCount) — ARGB constants straight from the SWF */
+/** The ARGB constants are the SWF's. */
 export const getUserCountColor = (userCount: number, maxUserCount: number) => {
     const percent = 100 * (userCount / maxUserCount);
 
@@ -17,11 +13,11 @@ export const getUserCountColor = (userCount: number, maxUserCount: number) => {
     return toCssHexColor(4291545793); // #cbcac1
 };
 
-/** CategoryElementFactory: colorMod = 9412607, color = -1, accumulator starts at 1 */
+/** The alternating rows' colour modulation. Flash starts the colour at -1 and the accumulator at 1. */
 export const ALTERNATING_COLOR_MOD = 9412607;
 export const ALTERNATING_COLOR_NONE = -1;
 
-/** getModulatedBackgroundColor(modulation, baseColor) — -1 leaves the colour untouched */
+/** A `modulation` of -1 leaves the colour untouched. */
 export const getModulatedBackgroundColor = (modulation: number, base: number) => {
     if (modulation === -1) return toCssHexColor(base);
 

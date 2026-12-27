@@ -1,17 +1,16 @@
 /**
- * The wired menu's settings tab - `WiredMenuSettingsTab` on `settings_container` of
- * `wired_menu_view_xml`: who may modify and who may read the room's wired (two bit masks, owner or
- * staff only), the room's timezone, reloading or rolling back the room, and the account's wired
- * preferences.
+ * The wired menu's settings tab (`WiredMenuSettingsTab`): who may modify and read the room's wired,
+ * the timezone, reload and roll back, and the account's wired preferences.
  *
- * `updatePermissionsUI`: the three room setting sections are `Util.disableSection`ed for anyone but
- * the owner or staff, and each box shows what a level implies - group rights (2) includes group
- * admins (3), read for everyone (0) includes every level, and a level that may modify may read. An
- * implied box is ticked and disabled, but the mask that is saved only holds what was ticked by hand.
- * `updateButtonsUI`: reload needs write permission, roll back the owner or staff.
+ * The permission and timezone sections are disabled for anyone but the owner or staff. Reload needs
+ * write permission, roll back the owner or staff.
  *
- * The section title's caption in the layout is `${wiredmenu.settings.room_settings)` - with a
- * parenthesis where the brace should be - so Flash shows it as it stands, and so does this.
+ * A box implied by another is ticked and disabled: group rights (2) includes group admins (3), read
+ * for everyone (0) includes every level, and a level that may modify may read. The saved masks only
+ * hold what was ticked by hand.
+ *
+ * The layout's section title is `${wiredmenu.settings.room_settings)`, a parenthesis for a brace, so
+ * Flash shows it as it stands, and so does this.
  */
 import { changeWiredMenuPreferences, reloadWiredRoom, rollbackWiredRoom, setWiredPermission, setWiredTimezone } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -25,7 +24,6 @@ interface PermissionBox {
     implied: boolean;
 }
 
-/** `updatePermissionsUI` - the boxes as shown, from the two masks. */
 const permissionBoxes = (modifyMask: number, readMask: number) => {
     const modify: Record<number, PermissionBox> = {};
     const read: Record<number, PermissionBox> = {};
@@ -63,15 +61,13 @@ export const WiredMenuSettingsTab = () => {
 
     const { modify, read } = permissionBoxes(Math.max(0, modifyMask), Math.max(0, readMask));
 
-    // `updateTimezoneUI`: the room's timezone first, then the hotel's list without it.
+    // The room's timezone first, then the hotel's list without it.
     const configured = (!timezonesConfig || !timezonesConfig.length) ? [ 'UTC' ] : timezonesConfig.split(',');
     const timezones = [ ...((timezone !== null) && (timezone !== '') ? [ timezone ] : []), ...configured.filter(zone => zone !== timezone) ];
 
-    // `updateUiStyleUI` / `pickedWiredStyleName`.
     const styleItems = [ t('wiredmenu.settings.preferences.wired_style.default', '', { name: snakeToTitle(WIRED_STYLE_DEFAULT) }), ...WIRED_STYLE_OPTIONS.map(style => snakeToTitle(style)) ];
     const styleSelection = (wiredUiStyle === '') ? 0 : (WIRED_STYLE_OPTIONS.indexOf(wiredUiStyle as typeof WIRED_STYLE_OPTIONS[number]) + 1);
 
-    /** A permission box: selected as the masks say, disabled where implied, a click flipping its bit (`onPermissionsChanged`). */
     const permissionBox = (mask: 'modify' | 'read', level: number, box: PermissionBox): TemplateBindings => ({
         [`${mask}_${level}_checkbox`]: {
             selected: box.selected,

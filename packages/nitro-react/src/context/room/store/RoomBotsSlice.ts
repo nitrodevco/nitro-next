@@ -2,14 +2,14 @@ import { IBotSkillWithCommand } from '@nitrodevco/nitro-packets';
 import { PointData } from 'pixi.js';
 import { StateCreator } from 'zustand';
 
-/** The skill configuration windows a rentable bot's menu opens: `BotSkillConfigurationViewBase`. */
+/** The skill configuration windows a rentable bot's menu opens. */
 export const BOT_SKILL_SETUP_CHAT = 2;
 export const BOT_SKILL_CHANGE_NAME = 5;
 
 export interface RoomBotSkillConfiguration {
     botId: number;
     skillType: number;
-    /** Where it opens: the bottom centre of the menu it was opened from, on the desktop. */
+    /** The bottom centre of the menu it was opened from, on the desktop. */
     point: PointData;
     /** Tells one opening from the next: a window opened again is put at its new point. */
     openingId: number;
@@ -18,9 +18,12 @@ export interface RoomBotSkillConfiguration {
 }
 
 type State = {
-    /** The skills that carry a command (links, NUX steps), by bot server id - `BotSkillListUpdateMessage`. */
+    /**
+     * The skills that carry a command (links, NUX steps), by bot server id, from
+     * `BotSkillListUpdateMessage`.
+     */
     botSkillsById: Record<number, IBotSkillWithCommand[]>;
-    /** The open windows, the last opened at the end: one for each skill (`AvatarInfoWidget.openBotSkillConfigurationView`). */
+    /** The open windows, one for each skill, the last opened at the end. */
     botSkillConfigurations: RoomBotSkillConfiguration[];
     /** A bot whose menu the server asked to open, until it is opened. */
     forcedBotMenuId: number | undefined;

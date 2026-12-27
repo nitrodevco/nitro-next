@@ -6,8 +6,8 @@ import { useTranslation, useWindowActions } from '#base/context/system';
 import { NestBreedingView } from '#base/views/room-widgets/pets/NestBreedingView';
 
 /**
- * Two pets in a nest - `ConfirmPetBreedingView`. The server opens it (`ConfirmBreedingRequest`)
- * and closes it (`ConfirmBreedingResult`); this side only names the baby or calls it off.
+ * Two pets in a nest (`ConfirmPetBreedingView`). The server opens it (`ConfirmBreedingRequest`) and
+ * closes it (`ConfirmBreedingResult`); this side only names the baby or calls it off.
  */
 export const RoomNestBreedingWidget = () => {
     const request = useRoomStore(x => x.nestBreeding);
@@ -28,7 +28,6 @@ export const RoomNestBreedingWidget = () => {
             nameRejected={request.nameRejected}
             onBreed={(name) => {
                 if (!name.length) {
-                    // `ConfirmPetBreedingView`'s `save_button` with an empty name.
                     showSimpleAlert({
                         caption: t('breedpets.confirmation.alert.title'),
                         subtitle: t('breedpets.confirmation.alert.name.required.head'),

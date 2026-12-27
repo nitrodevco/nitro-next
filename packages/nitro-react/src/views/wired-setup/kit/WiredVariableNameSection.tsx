@@ -1,11 +1,8 @@
 /**
- * `uibuilder/presets/sections/VariableNameSection` - the "variable name" section of the boxes
- * that create a variable: one 40 character text input whose text is rewritten, on every change,
- * to lower case with spaces as underscores (`normalizeWiredVariableName`), which is also what
- * the `variableName` getter returns.
+ * The "variable name" section of the boxes that create a variable (`VariableNameSection`): a text
+ * input rewritten on every change to lower case with spaces as underscores.
  *
- * Controlled: `value` is the form's name and `onChange` gets it already normalised, so the form
- * holds exactly what `readStringParam` sends.
+ * Controlled: `onChange` gets the name already normalised, so the form holds exactly what is sent.
  */
 import { normalizeWiredVariableName, VARIABLE_NAME_MAX_CHARACTERS } from '#base/wired';
 

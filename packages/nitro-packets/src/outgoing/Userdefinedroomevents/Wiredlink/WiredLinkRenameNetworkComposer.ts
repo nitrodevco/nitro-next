@@ -6,7 +6,6 @@ export type WiredLinkRenameNetworkComposerType = {
     name: string;
 };
 
-/** Renames a network (`WiredLinkController.renameNetwork`). Flash `wiredlink._-V2v`. */
 export class WiredLinkRenameNetworkComposer implements IOutgoingPacket<WiredLinkRenameNetworkComposerType> {
     public constructor(private params: WiredLinkRenameNetworkComposerType) { }
 

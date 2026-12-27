@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredTransactionGetChestLogsComposerType = {
@@ -10,11 +10,7 @@ export type WiredTransactionGetChestLogsComposerType = {
     page: number;
 };
 
-/**
- * Flash `_-X2r.WiredTransactionGetChestLogsMessageComposer`, sent by `WiredChestWrapperView` as
- * `(chestId, PAGE_SIZE, 1)` and by `WiredTransactionLogsView` when paging; answered by
- * `WiredTransactionLogListMessage`. The page size goes out before the page.
- */
+/** Answered by `WiredTransactionLogListMessage`. The page size goes out before the page. */
 export class WiredTransactionGetChestLogsComposer implements IOutgoingPacket<WiredTransactionGetChestLogsComposerType> {
     public constructor(private params: WiredTransactionGetChestLogsComposerType) { }
 

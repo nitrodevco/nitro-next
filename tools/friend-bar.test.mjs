@@ -1,8 +1,7 @@
 /**
- * The friend bar's list and tabs against the AS3 they port: `HabboFriendBarData.buildFriendList` /
- * `onFriendListUpdate` (`nitro-react/src/context/user/store/friendBarOrder.ts`) and
- * `HabboFriendBarView.populate` / `getNumberOfFindFriendsTabs` / `barWindowEventProc` /
- * `maxNumOfTabsVisible` (`nitro-react/src/views/friend-bar/friendBarLayout.ts`).
+ * The friend bar's list (`nitro-react/src/context/user/store/friendBarOrder.ts`) and tabs
+ * (`nitro-react/src/views/friend-bar/friendBarLayout.ts`) against `HabboFriendBarData` and
+ * `HabboFriendBarView`.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

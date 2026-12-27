@@ -1,26 +1,18 @@
 /**
- * The room camera - Flash's `RoomEngine.updateRoomCamera`: follows your own avatar, or whatever
- * the store names as the target, with the same easing, pauses following when the user has
- * dragged the room, and keeps the room inside the canvas. With nothing to follow - before your
- * avatar arrives, or as a spectator - it rests on the room's camera init position, which is where
- * `RoomDesktop.initCameraLocation` pointed it. The easing speed defaults to the AS3 value and can
- * be tuned through the Nitro `camera.move.speed` config value.
- * Flash's `RoomEngine.useOffsetScrolling` is hard-coded true in the reference revision; its
- * alternative geometry-scrolling branches are unreachable. A forced canvas flip
- * (`RoomZoomEvent.isFlipForced`) turns the canvas over and stops the camera until it is upright.
+ * The room camera: it follows your own avatar, or the store's target, with easing, stops following
+ * once the user has dragged the room, and keeps the room inside the canvas. With nothing to follow
+ * (before your avatar arrives, or as a spectator) it rests on the room's camera init position.
+ * `camera.move.speed` tunes the easing. A forced canvas flip turns the canvas over and stops the
+ * camera until it is upright.
  *
- * The camera's location is the canvas offset as it would be at scale 1
- * (`normalizeScreenOffsetForScale`): every change of scale re-reads it from the canvas
- * (`syncRoomCameraLocationToCanvasOffset`, on `REE_ROOM_ZOOMED`), and so does the end of a drag.
- * Left raw, a room dragged while zoomed jumped sideways on the first camera update back at scale 1.
+ * The camera's location is the canvas offset as it would be at scale 1, re-read from the canvas on
+ * every change of scale and at the end of a drag. Left raw, a room dragged while zoomed jumps
+ * sideways back at scale 1.
  *
- * The Me toolbar icon has it look for the target again (`RoomEngine.onToolbarClicked`), and so
- * does a room drawn wholly off the canvas: `RoomCamera.reset` only makes the next update run. That
- * update moves the camera for what any update moves it for - the target outside the active zone,
- * or the canvas or the room changing size - so a stationary avatar dragged out of view is brought
- * back and one still in view is left where it is. A room with nothing to follow is brought back
- * too once it is wholly off the canvas, and otherwise stays where it was dragged; that is the
- * port's own, as Flash runs no camera without a target object.
+ * The Me toolbar icon, or a room drawn wholly off the canvas, has it look again: the next update
+ * runs, so a stationary avatar dragged out of view is brought back and one still in view is left
+ * where it is. A room with nothing to follow is brought back once wholly off the canvas, which is
+ * the port's own, as Flash runs no camera without a target object.
  */
 import { IRoom, IVector3D, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomZoomEvent, Vector3d } from '@nitrodevco/nitro-api';
 import { Room } from '@nitrodevco/nitro-renderer';
@@ -35,7 +27,6 @@ import { useUserStore } from '#base/context/user';
 import { useRoomEventDispatcher } from './useRoomEventDispatcher';
 
 interface RoomCameraData {
-    /** The room this camera belongs to - Flash kept one `RoomCamera` per room instance. */
     room: IRoom | undefined;
     currentLocation: IVector3D | undefined;
     targetLocation: IVector3D | undefined;
@@ -57,8 +48,8 @@ interface RoomCameraData {
 }
 
 /**
- * `RoomEngine.normalizeScreenOffsetForScale`: a canvas offset at `scale` as the offset the canvas
- * has at scale 1. `size` is the canvas's unscaled size - the AS3 passes its scaled one and divides.
+ * A canvas offset at `scale` as the offset the canvas has at scale 1. `size` is the canvas's
+ * unscaled size.
  */
 const normalizeScreenOffsetForScale = (offset: number, size: number, scale: number) => {
     if ((scale === 0) || (scale === 1)) return offset;
@@ -93,11 +84,9 @@ export const useRoomCamera = () => {
     const targetId = useRoomStore(x => x.targetId);
     const targetCategory = useRoomStore(x => x.targetCategory);
     const cameraFollowDisabled = useRoomStore(x => x.cameraFollowDisabled);
-    // `SessionDataManager.isRoomCameraFollowDisabled` - the account's "disable room camera follow" setting.
     const followDisabledByUser = useUserStore(x => x.isRoomCameraFollowDisabled);
     const followDuration = useRoomStore(x => x.followDuration);
     const cameraResetRequests = useRoomStore(x => x.cameraResetRequests);
-    // `RoomEngine.cameraFollowDuration`: `getBoolean("room.camera.follow_user") ? 1000 : 0`.
     const configuredMoveSpeedDenominator = useConfigValue<number>('camera.move.speed');
     const moveSpeedDenominator = (configuredMoveSpeedDenominator !== undefined)
         && Number.isFinite(configuredMoveSpeedDenominator)
@@ -185,7 +174,7 @@ export const useRoomCamera = () => {
     const updateRoomCamera = (time: number) => {
         const canvas = room?.canvas;
 
-        // RoomEngine.updateRoomCamera: no canvas, a scaled canvas or a flipped one is not followed.
+        // No canvas, a scaled canvas or a flipped one is not followed.
         if (!room || !canvas || canvas.scale !== 1 || canvas.isFlipped) return;
 
         // Whether this call starts the camera of a room drawn before it was entered: no snap.
@@ -214,7 +203,7 @@ export const useRoomCamera = () => {
 
         const cameraData = cameraDataRef.current;
 
-        // `RoomCamera.reset`: asked to look again, the camera works out this update though nothing changed.
+        // Asked to look again, the camera works out this update though nothing changed.
         if (cameraData.resetRequests !== cameraResetRequests) {
             cameraData.resetRequests = cameraResetRequests;
             cameraData.geometryUpdateId = -1;
@@ -247,7 +236,7 @@ export const useRoomCamera = () => {
 
         if ((time === -1) && !resumed) cameraDataRef.current.scaleChanged = true;
 
-        // RoomCamera.targetObjectLoc copies coordinates; room-object locations mutate in place.
+        // A copy, as room object locations mutate in place.
         cameraData.targetObjectLocation = Vector3d.from(goalLocation);
 
         let targetZ = Math.floor(goalLocation.z) + 1;
@@ -393,20 +382,19 @@ export const useRoomCamera = () => {
 
         const outOfActiveZoneX = targetObject !== undefined && (targetScreen.x < viewport.left || targetScreen.x > viewport.right) && !cameraData.centeredLocation.x;
         const outOfActiveZoneY = targetObject !== undefined && (targetScreen.y < viewport.top || targetScreen.y > viewport.bottom) && !cameraData.centeredLocation.y;
-        // RoomEngine.updateRoomCamera compares the canvas dimensions, before tracking margins.
+        // Compares the canvas dimensions, before tracking margins.
         const horizontalFitChanged = fitsHorizontally && !cameraData.centeredLocation.x && cameraData.screenSize.w !== canvas.width;
         const verticalFitChanged = fitsVertically && !cameraData.centeredLocation.y && cameraData.screenSize.h !== canvas.height;
         const roomSizeChanged = cameraData.roomSize.w !== roomBounds.width || cameraData.roomSize.h !== roomBounds.height;
         const activeZoneChanged = cameraData.screenSize.w !== canvas.width || cameraData.screenSize.h !== canvas.height;
 
         /*
-         * Not Flash's, which runs no camera without a target object: a room with nothing to follow
-         * that was dragged wholly off the canvas is brought back. One with a target comes back through
-         * the active zone, as Flash's does.
+         * Not Flash's: a room with nothing to follow that was dragged wholly off the canvas is
+         * brought back. One with a target comes back through the active zone.
          */
         const restingRoomLost = (targetObject === undefined) && roomOffCanvas;
 
-        // A reset (`geometryUpdateId` -1) is not among these: it only made this update run.
+        // A reset is not among these: it only made this update run.
         if (outOfActiveZoneX || outOfActiveZoneY || horizontalFitChanged || verticalFitChanged || roomSizeChanged || activeZoneChanged || restingRoomLost) {
             cameraData.limitedLocation = { x: clampedX, y: clampedY };
 
@@ -439,13 +427,13 @@ export const useRoomCamera = () => {
         }
     };
 
-    /** `RoomCamera.resetLocation` to the canvas offset, as it is at scale 1 - `transformScale` negative for a flipped canvas. */
+    /** `transformScale` is negative for a flipped canvas. */
     const resetLocationToCanvasOffset = (transformScale: number) => {
         const canvas = room?.canvas;
 
         if (!canvas) return;
 
-        // AS3 width/height already include scale; Nitro exposes the unscaled canvas size.
+        // AS3 width and height already include scale; ours are the unscaled canvas size.
         cameraDataRef.current.currentLocation = new Vector3d(
             -normalizeScreenOffsetForScale(canvas.screenOffsetX - canvas.temporaryOffsetX, canvas.width, transformScale),
             -normalizeScreenOffsetForScale(canvas.screenOffsetY - canvas.temporaryOffsetY, canvas.height, transformScale),
@@ -453,9 +441,8 @@ export const useRoomCamera = () => {
     };
 
     /**
-     * `RoomEngine.syncRoomCameraLocationToCanvasOffset`, which `setRoomCanvasScale` runs after every
-     * change of scale or flip: it skips the inverted display, then restores the unscaled camera
-     * position when the next effect turns it upright again.
+     * Runs after every change of scale or flip: it skips the inverted display, then restores the
+     * unscaled camera position when the next effect turns it upright again.
      */
     useRoomEventDispatcher<RoomEngineEvent>(RoomEngineEvent.ROOM_ZOOMED, (event) => {
         const canvas = room?.canvas;
@@ -465,14 +452,11 @@ export const useRoomCamera = () => {
         resetLocationToCanvasOffset(canvas.scale);
     });
 
-    /**
-     * Forced-flip branch of Flash `RoomUI.onRoomEngineZoomEvent` / `RoomEngine.setRoomCanvasScale`.
-     * Ordinary toolbar zoom remains in `useRoomZoom`; this listener only handles forced flips.
-     */
+    /** Only forced flips; ordinary toolbar zoom is in `useRoomZoom`. */
     useRoomEventDispatcher<RoomZoomEvent>(RoomZoomEvent.ROOM_ZOOM, (event) => {
         const canvas = room?.canvas;
 
-        // Build 140's `RoomUI`: nothing turns a room the cinematic camera has.
+        // Nothing turns a room the cinematic camera has.
         if (!room || !canvas || event.roomId !== room.roomId || !event.isFlipForced || !zoomEnabled || room.isCinematicCameraControlled) return;
 
         canvas.setFlip(!canvas.isFlipped);
@@ -481,7 +465,7 @@ export const useRoomCamera = () => {
         room.eventDispatcher.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.ROOM_ZOOMED, room.roomId));
     });
 
-    // `RoomEngine.handleRoomDragging`, the release of a drag: the camera stays where the room was left.
+    // The release of a drag: the camera stays where the room was left.
     useRoomEventDispatcher<RoomDraggedEvent>(RoomDraggedEvent.ROOM_DRAGGED, () => {
         const canvas = room?.canvas;
         const cameraData = cameraDataRef.current;
@@ -490,7 +474,6 @@ export const useRoomCamera = () => {
 
         if (cameraData.currentLocation === undefined || cameraData.targetLocation === undefined) cameraData.centeredLocation = { x: false, y: false };
 
-        // `getCanvasTransformScale`.
         resetLocationToCanvasOffset(canvas.isFlipped ? -canvas.scale : canvas.scale);
     });
 

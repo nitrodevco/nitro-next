@@ -1,9 +1,8 @@
 /**
- * `selectors/FurniOnFurni` (FURNI_ON_FURNI) - selects furni by how they stack with the furni of
- * its source.
+ * Selects furni by how they stack with the furni of its source (`FURNI_ON_FURNI`).
  *
- * Int params: `[ selection type ]` - `onfurni.0` to `.3` (the server's furni above, furni under,
- * same height, everything on the tile).
+ * Int params: `[ selection type ]`, `onfurni.0` to `.3` (the server's furni above, furni under, same
+ * height, everything on the tile).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

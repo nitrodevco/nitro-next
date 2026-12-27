@@ -2,8 +2,8 @@ import type { RoomMusicMachine } from '#base/context/room';
 import type { HabboMusicController } from '#base/sound';
 
 /**
- * The room's machines as the music controller hears of them, one `RoomEngineSoundMachineEvent` each:
- * those gone first, as a room left is gone before the next one's furni arrive.
+ * Tells the music controller of the room's machines. Those gone go first, as a room left is gone
+ * before the next one's furni arrive.
  */
 export const followMusicMachines = (musicController: HabboMusicController, machines: readonly RoomMusicMachine[], previous: readonly RoomMusicMachine[]) => {
     const isIn = (list: readonly RoomMusicMachine[], { objectId, kind }: RoomMusicMachine) => list.some(machine => (machine.objectId === objectId) && (machine.kind === kind));

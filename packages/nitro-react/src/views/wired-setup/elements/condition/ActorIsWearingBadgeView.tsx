@@ -1,7 +1,3 @@
-/**
- * `conditions/ActorIsWearingBadge.buildInputs` - the `badgecode` section: a text input (1000
- * characters) with the `wiredfurni.tooltip.badgecode` tooltip.
- */
 import { ACTOR_IS_WEARING_BADGE_MAX_LENGTH, ActorIsWearingBadgeConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSection } from '../../kit/WiredSection';

@@ -1,12 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { BadgePartDataParser, IBadgePartData } from '../Data/BadgePartDataParser';
 import { GuildColorDataParser, IGuildColorData } from '../Data/GuildColorDataParser';
 
 /**
- * Flash `GuildEditorData` - the badge parts and colour palettes the badge editor draws from. Sent
- * once per session: `HabboGroupsManager.requestGuildEditorData` asks for it only while it is null.
+ * The badge parts and colour palettes the badge editor draws from. Sent once per session: the client
+ * asks for it only while it is null.
  */
 export interface IGuildEditorData {
     /** The base shapes - layer 0 of the badge. */
@@ -23,7 +23,7 @@ export type GuildEditorDataMessageType = {
     data: IGuildEditorData;
 };
 
-/** The answer to `GetGuildEditorDataComposer` - `HabboGroupsManager.onGuildEditorData`. */
+/** The answer to `GetGuildEditorDataComposer`. */
 export class GuildEditorDataMessage implements IIncomingPacket<GuildEditorDataMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildEditorDataMessageType {
         return {

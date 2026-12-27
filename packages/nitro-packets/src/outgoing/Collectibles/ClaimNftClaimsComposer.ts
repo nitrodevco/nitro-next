@@ -1,10 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `ClaimNftClaimsMessageComposer`: claim every reward claim. `RewardClaimsTab` sends it with
- * no arguments, so both of its strings go as their defaults, empty; the Flash composer does not say
- * what they are, and no caller fills them.
+ * Claim every reward claim. Both strings go empty: the Flash composer does not say what they are,
+ * and no caller fills them.
  */
 export type ClaimNftClaimsComposerType = {
     param1?: string;

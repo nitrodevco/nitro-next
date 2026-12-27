@@ -1,8 +1,7 @@
 /**
- * `HabboCatalog.onGuildMemberships` -> `GuildMembershipsController.onGuildMembershipsMessageEvent`:
- * the user's groups go to the guild selector widget that registered for them (`CatalogGuildSlice`),
+ * The user's groups go to the guild selector widget that registered for them (`CatalogGuildSlice`),
  * which fills its list, picks the favourite group and then the page's first offer. With no widget
- * registered the answer is not the catalogue's - the wired group elements ask for the same packet
+ * registered the answer is not the catalogue's: the wired group elements ask for the same packet
  * (`handlers/wired/registerWiredSetupHandlers`).
  */
 import { GuildMembershipsMessage } from '@nitrodevco/nitro-packets';

@@ -1,9 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 140's `UnknownClass_b2596a`: invites a user in the room to the room's own group (`groups/invite-room/<id>`).
- * The header is the port's own (7767).
+ * Invites a user in the room to the room's own group (`groups/invite-room/<id>`). The header is the
+ * port's own (7767).
  */
 export type InviteRoomUserToGroupComposerType = {
     userId: number;

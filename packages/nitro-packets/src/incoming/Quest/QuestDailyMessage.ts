@@ -1,4 +1,4 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IQuestMessageData, QuestMessageDataParser } from './QuestsMessage';
@@ -11,7 +11,7 @@ export type QuestDailyMessageType = {
     hardQuestCount: number;
 };
 
-/** Flash `QuestDailyMessageParser`: a flag, then - when set - the quest and the two counts. */
+/** A flag, then, when set, the quest and the two counts. */
 export class QuestDailyMessage implements IIncomingPacket<QuestDailyMessageType> {
     public parse(wrapper: IMessageDataWrapper): QuestDailyMessageType {
         if (!wrapper.readBoolean()) return { quest: null, easyQuestCount: 0, hardQuestCount: 0 };

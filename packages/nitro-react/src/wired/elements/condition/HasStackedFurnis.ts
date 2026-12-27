@@ -1,7 +1,7 @@
 /**
- * `conditions/HasStackedFurnis` (`wf_cnd_has_furni_on`) - furni are stacked on the picked furni.
+ * Furni are stacked on the picked furni (`wf_cnd_has_furni_on`).
  *
- * Int params: `[ require all ]` - 0 when one picked furni with something on it is enough
+ * Int params: `[ require all ]`, 0 when one picked furni with something on it is enough
  * (`requireall.0`), 1 when all of them need it (`requireall.1`). The inverted box is its own
  * element, `DontHaveStackedFurnis`.
  */

@@ -1,10 +1,6 @@
 /**
- * `addons/variablefx/presets/VariableFxVariableOverrideRowPreset` - one row of the advanced range
- * section: the checkbox "override min" / "override max", with under it (disabled while unticked) a
- * row, centred on its height, of a variable picker (variables with a value) and a source type
- * selector offering the box's source type or global (`sourceOptionsForType`). The selector
- * retargets the picker (`set sourceType` -> `variableTarget`); every change is the row's
- * `onRowChange`.
+ * One row of the advanced range section: the override checkbox, over a variable picker and a source
+ * type selector (the box's source type or global), disabled while unticked.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -16,10 +12,9 @@ import { WiredSourceTypeSelector } from '../../../../kit/WiredSourceTypeSelector
 import { WiredVariablePicker } from '../../../../kit/WiredVariablePicker';
 
 export interface VariableFxVariableOverrideRowProps {
-    /** `labelForKind` - a `${key}` caption. */
     label: string;
     row: VariableFxOverrideRow;
-    /** The box's source type, which decides the selector's options. */
+    /** Decides the selector's options. */
     sourceType: number;
     variables: readonly IWiredVariable[] | undefined;
     roomId: number;

@@ -1,13 +1,12 @@
 /**
- * `wired_setup.uibuilder.styles.UbuntuWiredStyle` with its template `wired_style_ubuntu_xml` -
- * the style of the wired trading windows (chests, contracts), and the only one whose template
- * has `border`, `container_button`, `ruler_view_vertical`, `requirement_rule` and
- * `product_icon_previewer`.
+ * The style of the wired trading windows (chests, contracts), and the only one whose template has
+ * `container_button`, `ruler_view_vertical`, `requirement_rule` and `product_icon_previewer`
+ * (`UbuntuWiredStyle`, `wired_style_ubuntu_xml`).
  *
- * The template's texts name no `text_style`: they render in the ubuntu skin's default,
- * `u_regular` (the 17px field height is that font's line), and the bold one in `u_bold`. The
- * class leaves `verticalSplitterColor` at 0; it is given the template's ruler colour. Its
- * source type selector is the volters' flat one.
+ * The template's texts name no `text_style`: they render in the ubuntu skin's default, `u_regular`
+ * (the 17px field height is that font's line), and the bold one in `u_bold`. Flash leaves
+ * `verticalSplitterColor` at 0; it is given the template's ruler colour. Its source type selector is
+ * the volters' flat one.
  */
 import { WiredStyle } from './WiredStyle';
 

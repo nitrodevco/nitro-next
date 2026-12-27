@@ -1,7 +1,4 @@
-/**
- * Mounts the toolbar's "other settings" window (`OtherSettingsView`) while it is up - opened from
- * the settings list under the purse; its back button closes it (`dispose`).
- */
+/** Mounts the "other settings" window, opened from the settings list under the purse. */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { ToolbarOtherSettingsView } from '#base/views/toolbar/ToolbarOtherSettingsView';
 

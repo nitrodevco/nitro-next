@@ -1,6 +1,6 @@
 /**
- * Who a context menu button is for (build 140's `UnknownWiredUIPreset_458af3`): floor and wall furni,
- * or for a users' button which users, pets and bots.
+ * Who a context menu button is for: floor and wall furni, or for a users' button which users, pets
+ * and bots.
  */
 import { CONTEXT_MENU_PET_RESTRICTIONS, CONTEXT_MENU_USER_RESTRICTIONS, type ContextMenuAddonForm, isContextMenuForUsers, type WiredElementViewProps } from '#base/wired';
 

@@ -1,12 +1,10 @@
 /**
- * `uibuilder/presets/sections/VariablePlaceholderModeSection` - how a variable placeholder is
- * written into a text: its number (`texts.variable_display_type.1`) or its connected text
- * (`.2`), the second with an explanation under it at half blend that stays readable while the
- * option is not selected (`halfBlend().noDisable()`).
+ * How a variable placeholder is written into a text: its number or its connected text
+ * (`VariablePlaceholderModeSection`). The second has an explanation at half blend that stays
+ * readable while the option is not selected.
  *
- * Controlled: `textMode` is the form's `isTextMode` (radio 1), `onChange` gets the new one.
- * `textModeDisabled` is `get(1).disabled`: the boxes set it while the chosen variable has no text
- * connector, and clear `textMode` in the same form update, as Flash does.
+ * Controlled: the boxes set `textModeDisabled` while the chosen variable has no text connector, and
+ * clear `textMode` in the same form update, as Flash does.
  */
 import { WiredNoDisable } from './WiredNoDisable';
 import { WiredRadioGroup } from './WiredRadioGroup';
@@ -14,11 +12,10 @@ import { WiredSection } from './WiredSection';
 import { WiredText } from './WiredText';
 
 export interface WiredVariablePlaceholderModeSectionProps {
-    /** The section title - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     title: string;
     textMode: boolean;
     onChange: (textMode: boolean) => void;
-    /** `get(1).disabled`. */
     textModeDisabled?: boolean;
 }
 

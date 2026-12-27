@@ -1,7 +1,7 @@
 /**
- * `selectors/UsersByType` (USERS_BY_TYPE) - selects the room's users of one kind.
+ * Selects the room's users of one kind (`USERS_BY_TYPE`).
  *
- * Int params: `[ user type ]` - 1 habbo, 2 pet, 4 bot (`usertype.1`, `.2`, `.4`).
+ * Int params: `[ user type ]`, 1 habbo, 2 pet, 4 bot (`usertype.1`, `.2`, `.4`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

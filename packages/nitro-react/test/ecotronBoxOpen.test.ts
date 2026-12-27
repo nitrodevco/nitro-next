@@ -1,8 +1,7 @@
 /**
- * A recycler prize box opened as `EcotronBoxFurniWidget` and `FurnitureEcotronBoxWidgetHandler`
- * open it: the open goes out as the gift's `PresentOpen` (it went out as a plain furni use, which
- * no server opens a box on), once, and the server's `PresentOpened` comes back to the box's card
- * only while its open waits.
+ * A recycler prize box being opened (`EcotronBoxFurniWidget`): the open goes out as the gift's
+ * `PresentOpen` (no server opens a box on a plain furni use), once, and the server's `PresentOpened`
+ * comes back to the box's card only while its open waits.
  */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';

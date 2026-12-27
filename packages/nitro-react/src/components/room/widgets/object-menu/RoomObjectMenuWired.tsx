@@ -1,7 +1,6 @@
 /**
- * The menus the room's wired put over a user or a furni (build 140): `AvatarInfoWidget.unk_6b848d` and
- * `FurnitureContextMenuWidget.unk_02dc97`, both on `WiredContextMenuView`. Choosing an option tells the
- * server and closes the menu.
+ * The menus the room's wired put over a user or a furni (`WiredContextMenuView`). Choosing an option
+ * tells the server and closes the menu.
  */
 import { ISimpleRoomObjectData, RoomObjectUserType } from '@nitrodevco/nitro-api';
 

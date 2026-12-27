@@ -11,22 +11,18 @@ import { noteBindingConflicts, noteItemBindingConflicts, reportCodeError } from 
 import { getArranges, getBindings, subscribeTemplatePatches } from '#base/client-modules/templates/patches/templatePatchStore';
 
 /**
- * The bindings extensions give `id`'s elements - under the window's own, or over them for an
- * override - for the window's `context`, as a value of its inputs: the list is read as a snapshot,
- * so a memoised caller (the React Compiler memoises by what a computation reads) recomputes when a
- * module binds or unbinds.
+ * The bindings extensions give `id`'s elements, under the window's own or over them for an override.
+ * The list is read as a snapshot, so a caller memoised by the React Compiler (which goes by what a
+ * computation reads) recomputes when a module binds or unbinds.
  */
 export const useTemplateExtensionBindings = (id: string, own: TemplateBindings | undefined, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT) => mergeExtensionBindings(id, own, useSyncExternalStore(subscribeTemplatePatches, getBindings), context);
 
-/**
- * The window's `arrange` with the extensions' for `id` run after it, each given the window's model
- * and `context`; one that throws is reported and skipped. The window's own as it is while none is added.
- */
+/** Runs the extensions' `arrange` hooks after the window's own; one that throws is reported and skipped. */
 export const useTemplateExtensionArrange = (id: string, own: ((windows: TemplateWindows) => void) | undefined, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT) => combineArranges(id, own, useSyncExternalStore(subscribeTemplatePatches, getArranges), context);
 
 const combineArranges = (id: string, own: ((windows: TemplateWindows) => void) | undefined, all: readonly ExtensionArrange[], context: TemplateContext) => chainTemplateArranges(own, all.filter(entry => templatePatchMatches(entry.template, id)), context, (entry, error) => reportCodeError(id, entry.owner, error));
 
-/** A binding given as a function, as made for one context: kept per entry while its context's values stay. */
+/** A binding given as a function, resolved for a context: kept per entry while the context's values stay. */
 const resolvedBindings = new WeakMap<ExtensionBinding, { key: string; binding: TemplateBinding | undefined }>();
 
 const bindingFor = (id: string, entry: ExtensionBinding, context: TemplateContext): TemplateBinding | undefined => {
@@ -58,7 +54,7 @@ const mergeExtensionBindings = (id: string, own: TemplateBindings | undefined, a
     return merged;
 };
 
-/** An item binding as it is for one clone: called each time the clone is drawn (an item's index changes with its list). */
+/** Called each time the clone is drawn, as an item's index changes with its list. */
 const itemBindingFor = (id: string, entry: ExtensionBinding, context: TemplateContext, at: TemplateItemContext, itemContext: TemplateContext | undefined): TemplateBinding | undefined => {
     if (typeof entry.binding !== 'function') return entry.binding;
 
@@ -73,7 +69,7 @@ const itemBindingFor = (id: string, entry: ExtensionBinding, context: TemplateCo
 
 const itemBindingsOf = (id: string, all: readonly ExtensionBinding[], context: TemplateContext): TemplateItemBindings | undefined => {
     const entries = all.filter(entry => templatePatchMatches(entry.template, id) && entry.items);
-    // The bindings of the other templates a clone may be drawn from, as a window of that template has them.
+    // The bindings of the other templates a clone may be drawn from.
     const others = all.filter(entry => !templatePatchMatches(entry.template, id) && !entry.items);
 
     if (!entries.length && !others.length) return undefined;
@@ -104,8 +100,7 @@ const itemBindingsOf = (id: string, all: readonly ExtensionBinding[], context: T
 };
 
 /**
- * What each clone of a list in `id`'s windows is drawn with: the code's item bindings and, over them,
- * the extensions' item bindings (`bind(..., { items: true })`) for the window's `context`;
- * `undefined` - the clones drawn with their own - while none is added for the template.
+ * The code's item bindings with the extensions' (`bind(..., { items: true })`) over them;
+ * `undefined` while none is added for the template, so clones are drawn with their own.
  */
 export const useTemplateExtensionItemBindings = (id: string, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT) => itemBindingsOf(id, useSyncExternalStore(subscribeTemplatePatches, getBindings), context);

@@ -8,10 +8,9 @@ import { useRoomObjectModify } from '#base/hooks';
 import { InfostandBotView } from '#base/views/room-widgets/object-infostand/InfostandBotView';
 
 /**
- * The bot panel - `InfoStandBotView` and `InfoStandRentableBotView`. Everything it shows arrives
- * with the room's user list, so unlike a pet there is nothing to ask the server for. A rentable
- * bot can be moved and turned by anyone with rights - not in wired play test mode - and picked up
- * by whoever may manage it.
+ * The bot panel. Everything it shows arrives with the room's user list, so unlike a pet there is
+ * nothing to ask the server for. A rentable bot can be moved and turned by anyone with rights (not
+ * in wired play test mode) and picked up by whoever may manage it.
  */
 export const InfostandBot = ({ objectData, onClose }: { objectData: ISimpleRoomObjectData; onClose: () => void }) => {
     const room = useRoom();
@@ -44,7 +43,7 @@ export const InfostandBot = ({ objectData, onClose }: { objectData: ISimpleRoomO
             canPickUp={hasOwner && (isRoomOwner || isAnyRoomController)}
             onMove={() => modifyRoomObject(objectData.objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_MOVE)}
             onRotate={() => modifyRoomObject(objectData.objectId, RoomObjectCategoryEnum.Unit, RoomObjectOperationType.OBJECT_ROTATE_POSITIVE)}
-            // `onButtonClicked`'s `pick` only asks; the bot leaving the room closes the stand.
+            // Picking up only asks; the bot leaving the room closes the stand.
             onPickUp={() => send(new RemoveBotFromFlatComposer({ botId: userData.webID }))}
             onClose={onClose}
         />

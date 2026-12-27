@@ -1,4 +1,4 @@
 import { useSystemStore } from '../useSystemStore';
 
-/** CoreLocalizationManager.interpolate — resolves ${key} placeholders in server text */
+/** Resolves `${key}` placeholders in server text. */
 export const useInterpolate = () => useSystemStore(x => x.interpolate);

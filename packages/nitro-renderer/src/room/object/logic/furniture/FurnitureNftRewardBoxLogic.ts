@@ -3,10 +3,9 @@ import { IRoomGeometry, IRoomSpriteMouseEvent, MouseEventType, RoomObjectFurnitu
 import { FurnitureLogic } from './FurnitureLogic';
 
 /**
- * Flash `FurnitureNftRewardBoxLogic`: an NFT loot box. Double-clicking one that is still closed
- * (state 0) asks the client to open it - `ROFCAE_NFT_REWARD_BOX`, which
- * `RoomObjectEventHandler.useObject` answers with a confirmation and `RedeemNftLootBoxMessageComposer`.
- * Once opened it is an ordinary furni, and a double click does nothing at all.
+ * An NFT loot box. Double-clicking a closed one (state 0) asks the client to open it
+ * (`ROFCAE_NFT_REWARD_BOX`), which `RoomObjectEventHandler.useObject` answers with a confirmation
+ * and `RedeemNftLootBoxMessageComposer`. Once opened, a double click does nothing.
  */
 export class FurnitureNftRewardBoxLogic extends FurnitureLogic {
     public override getEventTypes(): string[] {

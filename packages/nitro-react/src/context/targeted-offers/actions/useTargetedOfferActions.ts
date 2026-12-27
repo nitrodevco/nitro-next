@@ -1,7 +1,7 @@
 /**
- * The one targeted offer action a view calls itself: the dialog's `onQuantityInputEvent` storing
- * the quantity it accepted. Everything that changes the view or talks to the server goes through
- * `targetedOfferCommands`. Read off the store once: a component using these re-renders for nothing.
+ * The one targeted offer action a view calls itself: storing the quantity the dialog accepted.
+ * Everything that changes the view or talks to the server goes through `targetedOfferCommands`. Read
+ * off the store once, so using these causes no re-renders.
  */
 import { targetedOfferStore } from '../store/TargetedOfferStore';
 

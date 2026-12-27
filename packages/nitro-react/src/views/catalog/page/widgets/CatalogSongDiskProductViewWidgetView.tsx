@@ -18,43 +18,20 @@ import { priceBoxItem } from './catalogPrice';
 import { productExtraItem } from './catalogProductExtra';
 import { useProductQuantityWidgets } from './useProductQuantityWidgets';
 
-/** `onPreviewProduct`'s still image: `getFurnitureImage` / `getWallItemImage` at direction 90, scale 64. */
 const PREVIEW_DIRECTION = 90;
 
 /**
- * The song disk page's product view, Flash's `SongDiskProductViewCatalogWidget` - a
- * `ProductViewCatalogWidget` bound to `layout_soundmachine`'s `EMBEDDED` container: its
- * `ctlg_teaserimg_1` bitmap, `ctlg_product_name`, `ctlg_description`, `ctlg_song_length` and the
- * `playPreviewContainer` with the `listen` button.
+ * The song disk page's product view (`SongDiskProductViewCatalogWidget`), with the song's length and
+ * a `listen` button.
  *
- * The product view half, for a layout with no room canvas: `init` blanks the name and description
- * and colours them black; a product shows its name and description, its furniture drawn still at
- * direction 90 and scale 64 and centred in the bitmap (`getFurnitureImage` for a floor item,
- * `getWallItemImage` for a wall item - a wallpaper, floor or landscape only updates the
- * catalogue's hidden room previewer, and leaves the bitmap empty), the `priceDisplayWidget` box
- * added 6px in from the bitmap's bottom right corner (`showPriceOnProduct(..., ctlg_teaserimg_1,
- * -6, false, 6)`, credits as the seasonal currency when the page takes it as credits) and the
- * offer's extra (`showExtraOnProduct`, `productExtraItem`). The spinner and the bundle info follow
- * the product view's rule: shown and reset for an offer bought in bulk once the total price widget
- * is there (and the price box then left off), hidden otherwise. Until the first product the bitmap
- * shows the page's second image, which `LocalizationCatalogWidget` puts in it.
+ * A wallpaper, floor or landscape leaves the bitmap empty. Until the first product the bitmap shows
+ * the page's second image.
  *
- * The song disk half (`onSelectProduct`): a product whose extra parameter is set names the song -
- * a song id, or (when it does not read as one, `parseInt` giving 0) an official song's code, whose
- * id `GetOfficialSongIdMessageComposer` asks for (`CatalogMediaSlice`). Such a product shows the
- * `playPreviewContainer`, which then stays; any other one forgets the song. `updateView` shows the
- * song's length (`catalog.song.length`, `%min%` and two-digit `%sec%`) and enables `listen` once
- * the song's info is known - the sound manager's song cache, here `soundStore.songInfoById`,
- * asked for with `requestSongInfoWithoutSamples` when it is not - and clears the length and
- * disables the button otherwise. The layout's `00:00` shows until the first product.
+ * A product's extra parameter is a song id, or, when it does not read as one, an official song's
+ * code, whose id is asked for. The play container stays once shown. No song info is requested for an
+ * id below 1, which names no song.
  *
- * `listen` (`onClickPlay`) plays the song through the sound manager's music controller -
- * `playSong(songId, 3, 15, 40, 0.5, 2)` after cutting the fade-out of whatever plays at priorities 0
- * and 3 (`playSongDiskPreview`) - and the page closing or going away stops priority 3
- * (`closed` / `dispose`, `stopSongDiskPreview`).
- *
- * Not in the port: the product view's stuff data override, which no widget of this page sends.
- * The song info request is not made for a song id below 1, which names no song.
+ * Not ported: the product view's stuff data override, which no widget of this page sends.
  */
 export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ offer, setOffer ] = useState<IPurchasableOffer | undefined>(undefined);
@@ -71,10 +48,10 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const product = offer ? getOfferProduct(offer) : undefined;
-    // `localizationName`: the furni's name in the active language first (build 136).
+    // The furni's name in the active language comes first.
     const translatedName = useSystemStore(x => (offer ? getOfferTranslatedName(offer, product, x) : undefined));
 
-    // `onOfficialSongIdMessageEvent`: the answer for the code asked for is the song.
+    // The answer for the official code asked for is the song.
     const currentSongId = ((songId === 0) && (officialSongIds[officialSongId] !== undefined)) ? officialSongIds[officialSongId] : songId;
     const song = songInfoById[currentSongId];
     const songLength = song ? Math.trunc(song.length / 1000) : -1;
@@ -95,10 +72,8 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
 
         setOffer(selected);
 
-        // `ProductViewCatalogWidget.onPreviewProduct`: the quantity widgets.
         setShowPrice(!applyQuantityWidgets(selected));
 
-        // `SongDiskProductViewCatalogWidget.onSelectProduct`.
         const extraParam = selectedProduct?.extraParam ?? '';
 
         if (!extraParam.length) {
@@ -120,14 +95,14 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
         setPlayPreviewVisible(true);
     });
 
-    // `getSongLength`: a song the cache does not know is asked for.
+    // A song the cache does not know is asked for.
     useEffect(() => {
         if ((currentSongId < 1) || song) return;
 
         requestSongInfoWithoutSamples(currentSongId);
     }, [ currentSongId ]);
 
-    // `closed` / `dispose`: the preview stops with the page.
+    // The preview stops with the page.
     useEffect(() => () => stopSongDiskPreview(), []);
 
     const lengthCaption = !offer
@@ -146,12 +121,12 @@ export const CatalogSongDiskProductViewWidgetView = ({ page }: CatalogWidgetProp
 
     if (extra) added.push(extra);
 
-    // `init()` fails for a page with no offers: the container stays as the layout has it.
+    // A page with no offers leaves the container as the layout has it.
     useCatalogWidgetView(page.offers.length
         ? {
                 bindings: {
                     '': { added },
-                    // `setPreviewImage`: the bitmap cleared and the still image centred in it; the page's image until the first product.
+                    // The still image, or the page's image until the first product.
                     ctlg_teaserimg_1: offer
                         ? {
                                 asset: '',

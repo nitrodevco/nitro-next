@@ -1,20 +1,20 @@
 import { defaultFilterVert, Filter, GlProgram, GpuProgram } from 'pixi.js';
 
 /**
- * Flash `RoomObjectSpriteVisualization.extractDarknessToAlpha`, which `getImage` ran over an `add`
- * layer's bitmap when the image had no background colour. Additive art is drawn on black, and black
- * adds nothing to a room; over an image's transparent pixels it would be a black box. So every pixel
- * whose HSL lightness is at most 128 (of 255) keeps its hue and saturation, is lifted to lightness
- * 128, and loses alpha in proportion: `alpha * lightness / 128`. Brighter pixels are left as they are.
+ * Flash's `extractDarknessToAlpha`, which `getImage` ran over an `add` layer's bitmap when the image
+ * had no background colour. Additive art is drawn on black, which adds nothing to a room but would
+ * be a black box over an image's transparent pixels. So every pixel whose HSL lightness is at most
+ * 128 (of 255) keeps its hue and saturation, is lifted to lightness 128, and loses alpha in
+ * proportion: `alpha * lightness / 128`. Brighter pixels are left as they are.
  *
- * Flash worked on straight 8-bit ARGB through `ColorConverter.rgbToHSL` / `hslToRGB`, which round
- * each component to a byte; the shader rounds where they did. Pixi textures are premultiplied, so
- * it un-premultiplies first and premultiplies the result again.
+ * Flash rounded each HSL and RGB component to a byte, and the shader rounds where it did. Pixi
+ * textures are premultiplied, so the shader un-premultiplies first and premultiplies the result
+ * again.
  *
- * Flash then drew the result with the sprite's `ColorTransform` - colour and alpha multipliers on
- * the converted pixels - so the multipliers are applied here, after the conversion
- * (`setColorTransform`), and the sprite itself is drawn untinted and opaque. The filter draws its
- * result additively, as Flash's `draw` did with the sprite's blend mode.
+ * Flash then drew the result with the sprite's `ColorTransform`, so the multipliers are applied
+ * here, after the conversion (`setColorTransform`), and the sprite itself is drawn untinted and
+ * opaque. The filter draws its result additively, as Flash's `draw` did with the sprite's blend
+ * mode.
  */
 const FRAGMENT = `
 in vec2 vTextureCoord;

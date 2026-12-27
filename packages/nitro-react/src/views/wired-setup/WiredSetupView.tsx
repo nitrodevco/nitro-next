@@ -1,44 +1,17 @@
 /**
- * The wired setup dialog - the frame `UserDefinedRoomEventsCtrl.createWindow` builds with a
- * `WiredUIBuilder`, in the order it adds the parts:
+ * The wired setup dialog (`UserDefinedRoomEventsCtrl.createWindow`).
  *
- * 1. `createHeader` - the furni's name (`getElementName`), the header button the element's class
- *    asks for (snapshot / view in menu / logs / api docs) and its source type selector;
- * 2. `createInputs` - the element's own view (`buildInputs`), when it has one;
- * 3. `createSelectorOptions` - a selector's "filter" and "invert" checkboxes;
- * 4. `createFurniPicks` - the "pick furni" caption with its `[count/limit]`, while room clicks
- *    pick furni and the instructions are not hidden;
- * 5. `createDelaySection` - an action's delay (`ActionDelaySection` since WIN63-202610121624:
- *    standard 0 to 120 pulses or precise 0 to 1200 steps of 0.05 s, saved negative);
- * 6. `createAdvancedSections` - the quantifier and the input sources, in advanced mode;
- * 7. `createFooter` - "ready" and "cancel".
- *
- * Flash's builder hands the frame one flat array: the header, every preset the element's
- * `buildInputs` added, the parts 3 to 6, the footer. `FramePreset.createListView` follows every
- * one but the footer with a `sectionSpacing` spacer (the one after the advanced settings takes
- * their background, `blendSpacer`), in a list with no spacing of its own; it makes the frame
- * `widthModifier` times the style's frame template wide and its height whatever the list needs,
- * and puts the quick menu behind the frame's menu button. An element with `allowScrolling`
- * scrolls everything after the header's spacer up to the footer between a sticky header and
- * footer, the whole list at most `screenResolutionY / 1.8` high (`WiredUIBuilder.build`).
- *
- * `InnerBorderFramePreset` (the light volter styles) sets everything between the header and the
- * footer on the style's inner border (padded 9, 8, 9, 8, the style's background behind it), the
- * three `genericHorizontalSpacing` apart; there the first element hides its splitter and has no
- * spacer after it, while every later one is followed by one, the last included. The footer's
- * splitter is hidden, the scroll parameters are dropped and there is no quick menu.
- *
- * The elements between the header and the footer are a `WiredFrameList`, and every one of them
- * places itself: each top-level section of an element's view (`WiredSection` and everything
- * built on it, `WiredSplitter`, `WiredAlignCenter`) and each of the parts 3 to 6 is a
- * `WiredFrameListItem`, which registers the box it renders into, learns from the list whether it
- * is the first, and draws its own spacer (and, for a section, its own splitter) by that. An
- * element view keeps returning its sections as one fragment; a section it hides
- * (`WiredUIPreset.visible = false`) takes `visible` rather than leaving the tree, since Flash keeps
- * its index and its spacer.
- *
- * The dialog opens centered the first time and where it was left after that (`savePosition` /
- * `restorePositionAndActivate`); it is mounted per edit, so a paste or a reset starts it afresh.
+ * - An action's delay is 0 to 120 pulses, or precise: 0 to 1200 steps of 0.05 s, saved as a negative
+ *   number.
+ * - Each part between header and footer is a `WiredFrameListItem`, which draws its spacer and
+ *   splitter by whether it is first. A view hides a section with `visible`, not by removing it,
+ *   since Flash keeps its index and spacer.
+ * - With `allowScrolling`, the part between header and footer scrolls; the whole list is at most
+ *   `screenResolutionY / 1.8` high.
+ * - The light volter styles put the elements on an inner border: the first has no splitter or spacer
+ *   after it, every later one does. There is no footer splitter, scrolling or quick menu.
+ * - It opens centred the first time, then where it was left. It is mounted per edit, so a paste or
+ *   reset starts afresh.
  */
 import { Container } from 'pixi.js';
 import { ReactNode, useCallback, useState } from 'react';
@@ -66,17 +39,14 @@ import { WiredSetupHeader, WiredSetupHeaderSourceTypeSelector } from './WiredSet
 import { WiredSetupInputSourceControl, WiredSetupInputSourcePicks } from './WiredSetupInputSourceSection';
 import { WiredSetupQuickMenu, WiredSetupQuickMenuItem } from './WiredSetupQuickMenu';
 
-/** `InnerBorderFramePreset`'s padding around the inner border's content. */
 const INNER_BORDER_PADDING = { left: 9, top: 8, right: 9, bottom: 8 };
 
-/** `WiredUIBuilder.build` - a scrolling dialog is at most this share of the screen's height. */
+/** A scrolling dialog is at most the screen's height divided by this. */
 const SCROLL_SCREEN_SHARE = 1.8;
 
 /**
- * Where the skin's menu button (`header_button_menu`) has its bottom left corner, from the frame's
- * top left: `MenuPreset.requestOpen` opens the menu there (the button's global position plus its
- * height). `illumina_light_frame_wired` places the 20x20 button at (8, 9); the habbo frame
- * (`habbo_window_layout_frame`) its 15px header at (6, 6), with the button at (1, 0) in it.
+ * Where the bottom left corner of the skin's menu button (`header_button_menu`) is, from the frame's
+ * top left: the menu opens there.
  */
 const MENU_ANCHORS: Record<string, { x: number; y: number }> = {
     102: { x: 8, y: 29 },
@@ -84,7 +54,7 @@ const MENU_ANCHORS: Record<string, { x: number; y: number }> = {
     2: { x: 7, y: 21 },
 };
 
-/** `getElementName` - the furni's localized name, `NAME: <type id>` when the furnidata does not know it. */
+/** The furni's localized name, or `NAME: <type id>` when the furnidata does not know it. */
 const useWiredElementName = (stuffTypeId: number): string => {
     const localizedName = useSystemStore(x => x.floorItems[stuffTypeId]?.localizedName);
 
@@ -107,7 +77,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
     const hasClipboardEntry = useWiredStore(x => !!x.clipboard[wiredClipboardKey(definition.holder, definition.code)]);
     const savedPosition = useWiredStore(x => x.setupPosition);
     const { patchSetup, patchSetupTriggerable, setSetupForm, setSetupPosition } = useWiredSetupActions();
-    // `restorePositionAndActivate` reads the position once, when the edit starts.
+    // The position is read once, when the edit starts.
     const [ initialPosition ] = useState(savedPosition);
     const [ menuOpen, setMenuOpen ] = useState(false);
     const [ contentNode, setContentNode ] = useState<Container | null>(null);
@@ -127,7 +97,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
     const contentWidth = width - frame.marginLeft - frame.marginRight;
     const edit = { triggerable, definition, form, stuffIds1, stuffIds2 };
 
-    // `_inputSourceClaimOwners`: the merged sources a preset draws in its own popup (WIN63-202610121624).
+    // The merged sources a preset draws in its own popup.
     const [ claimedMergedIds, setClaimedMergedIds ] = useState<ReadonlySet<number>>(() => new Set());
     const claim = useCallback((id: number) => {
         setClaimedMergedIds(current => (current.has(id) ? current : new Set([ ...current, id ])));
@@ -168,7 +138,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         },
     };
 
-    // `createHeader`'s button mode, the later classes winning; `onEditStartUpdateCommonUI` shows "view in menu" only for a named variable.
+    // The button's mode, the later classes winning. "View in menu" shows only for a named variable.
     let buttonText: string | undefined;
     let buttonVisible = true;
     let onButton = () => {};
@@ -220,7 +190,6 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         </Box>
     );
 
-    // The elements between the header and the footer, each a `WiredFrameListItem` placing itself in the frame's list.
     const elements = (
         <>
             {View && (
@@ -293,7 +262,6 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
 
     const noPicks = (stuffIds1.length + stuffIds2.length) === 0;
 
-    // `FramePreset.createMenuPreset`, disabled as `updateButtonDisabledStates` has it.
     const menuItems: (WiredSetupQuickMenuItem | null)[] = [
         { name: '${wiredfurni.params.menu.copy}', onClick: copyWiredToClipboard, tooltip: '${wiredfurni.params.menu.copy_paste.tooltip}', disabled: !hasWritePermission },
         { name: '${wiredfurni.params.menu.paste}', onClick: () => pasteWiredFromClipboard(send), tooltip: '${wiredfurni.params.menu.copy_paste.tooltip}', disabled: !hasWritePermission || !hasClipboardEntry },
@@ -310,11 +278,12 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
 
     if ((definition.holder === 'action') && (definition.code === ActionTypeCodes.RESET)) menuItems.push(null, { name: 'Erase from existence', onClick: () => eraseWiredFromExistence(send) });
 
-    // `FramePreset.createListView` with `ListScrollParams`: the scroll list gets what the screen share leaves after the header and the footer, each with its spacer.
+    // The scroll list gets what the screen share leaves after the header and the footer, each with
+    // its spacer.
     const maxMiddleHeight = Math.max(0, Math.floor(screenHeight / SCROLL_SCREEN_SHARE) - (Math.ceil(headerSize.height) + style.sectionSpacing) - (Math.ceil(footerSize.height) + style.sectionSpacing));
-    // `InnerBorderFramePreset` hands `FramePreset` no `ListScrollParams`, so an inner border dialog never scrolls.
-    // The scroll list is there from the build on, whatever the content's height (`WiredUIBuilder.build`): wrapping the
-    // elements only once they overflow remounts them, and a section that was just expanded folds again.
+    // An inner border dialog never scrolls. The scroll list is there from the start, whatever the
+    // content's height: wrapping the elements only once they overflow remounts them, and a section
+    // that was just expanded folds again.
     const scrolls = !style.useInnerBorder && (definition.allowScrolling ?? false);
 
     let middleNodes: ReactNode = (
@@ -322,7 +291,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
             ref={setMiddleNode}
             layout={{ flexDirection: 'column', alignItems: 'stretch', flexShrink: 0 }}
         >
-            {/* `FramePreset`: the header's spacer - inside the scroll list when it scrolls, where `createListView` unshifts it. */}
+            {/* The header's spacer. When the dialog scrolls it is inside the scroll list. */}
             {!style.useInnerBorder && <WiredSpacer height={style.sectionSpacing} />}
             <WiredFrameList
                 innerBorder={style.useInnerBorder}
@@ -333,14 +302,13 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         </Box>
     );
 
-    // `ScrollListPreset.fixHeight`: as high as the content (`ListScrollParams` minHeight 0), at most the screen share.
-    // Sized by its content until it overflows, so the content is laid out (and measured) before the cap applies.
+    // As high as the content, at most the screen share. It is sized by its content until it
+    // overflows, so the content is laid out and measured before the cap applies.
     if (scrolls) middleNodes = <ScrollArea layout={{ flex: 0, flexShrink: 0, height: (middleSize.height > maxMiddleHeight) ? maxMiddleHeight : 'auto' }}>{middleNodes}</ScrollArea>;
 
     let body: ReactNode;
 
     if (style.useInnerBorder) {
-        // `InnerBorderFramePreset`: the header, the elements on the inner border, then the footer, in a list with the default spacing.
         body = (
             <Box layout={{ flexDirection: 'column', alignItems: 'stretch', gap: style.genericHorizontalSpacing }}>
                 {header}
@@ -362,7 +330,6 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
             </Box>
         );
     } else {
-        // `FramePreset`: the header, its spacer and the elements (each followed by its own spacer), then the footer.
         body = (
             <Box layout={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 {header}
@@ -372,7 +339,6 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         );
     }
 
-    // `FramePreset.fixHeight`: the list's height plus the template's top and bottom margins.
     const height = Math.ceil(contentSize.height) + frame.marginTop + frame.marginBottom;
     const hasMenu = !style.useInnerBorder;
 
@@ -403,9 +369,9 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
             >
                 <Box
                     ref={setContentNode}
-                    // Absolute, because the frame's height is this box's: in flow it would be sized
-                    // against the content area's own height, which is the frame's less the margins -
-                    // the window would open at its minimum, measure 0 and never grow (see `Frame`'s
+                    // Absolute, because the frame's height is this box's. In flow it would be sized
+                    // against the content area's height, which is the frame's less the margins: the
+                    // window would open at its minimum, measure 0 and never grow (see `Frame`'s
                     // `marginsLayout`). Yoga sizes an absolute child by its own content instead.
                     layout={{ position: 'absolute', left: 0, top: 0, flexDirection: 'column', alignItems: 'stretch', width: contentWidth, flexShrink: 0 }}
                 >

@@ -1,11 +1,8 @@
 /**
- * The inventory's pets as Habbo's build 128 has them (`inventory/pets/PetsModel`, unchanged from
- * build 116): one list request at a time, where a pet is - the server's word for a session that
- * announced `pet_inventory_locations`, the model's own for a pet the room session has - and a pet's
- * holiday (build 116's retirement), confirmed in `PetsView`'s `pet_holiday_confirm`. Without the
- * feature the list is the inventory alone, as before build 116.
- *
- * Runs the real slice and command modules with the room, the dialogs and the packets stubbed.
+ * The inventory's pets: one list request at a time, where a pet is (the server's word for a session
+ * that announced `pet_inventory_locations`, the model's own for a pet the room session has), and a
+ * pet's holiday (retirement), confirmed in `pet_holiday_confirm`. Without the feature the list is
+ * the inventory alone. The room, dialogs and packets are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

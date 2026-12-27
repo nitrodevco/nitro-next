@@ -1,37 +1,17 @@
 /**
- * The room info bubble the navigator's blue info button opens - `RoomInfoPopup.as` over the
- * `habbo-new-navigator/room_info_popup_bubble_xml` window template, with a `property_xml` per room
- * property in `properties` (`addProperty`) and `tag_xml`'s `tag_region` per tag in `tag_list`
- * (`getNewTagItem`).
+ * The room info bubble the navigator's info button opens (`RoomInfoPopup`,
+ * `room_info_popup_bubble_xml`).
  *
- * `populate()` decides what shows:
- * - the owner link when the room shows its owner (`showOwner`), the group link, the group's badge
- *   over the thumbnail and its mode icons when it has a group (`groupBadgeCode != ""`); the row
- *   holding both links only when one of them shows. The mode icons come from the cached group
- *   details (`getCachedGroupDetails`): owner or admin, the group type, and the decorate icon when
- *   members may decorate;
- * - the event box while a room ad runs (`roomAdExpiresInMin > 0`), with its time left as
- *   `FriendlyTime.getFriendlyTime`;
- * - the properties: trading (`RoomTradingLevelEnum.getLocalizationKey`), the ranking only with
- *   `room.ranking.enabled`, and the user limit;
- * - the thumbnail: `newnavigator_default_room`, or with the `NAVIGATOR_ROOM_THUMBNAIL_CAMERA` perk
- *   the room's official picture (`image.library.url`, or `navigator.thumbnail.url_base` +
- *   `<flatId>.png` under `new.navigator.official.room.thumbnails.in.amazon`) or its camera
- *   thumbnail (`navigator.thumbnail.url_base` + `<flatId>.png`);
- * - the settings entry only in the user's own room (`ownerName == sessionData.userName`).
- *
- * The favourite toggle adds and removes, the home toggle only ever sets, and both keep the answer
- * locally until the server's says otherwise (`roomIsFavorite` / `roomIsHome` over
- * `legacyNavigator`) - the favourite for as long as the bubble shows this room, the home until
- * `NavigatorSettingsMessage` names a home room (`refreshHomeState`). Every other link closes the
- * bubble (`destroy()`): the owner's profile, the group's info, a tag search, the room settings.
- *
- * `NavigatorView.update` closes it once it has been up for 4 s, on the first second-tick the mouse
- * is not over it; there is no outside-click close.
- *
- * - the report entry (`report_container` / `report_region`) under `room.report.enabled` and not in
- *   the user's own room: `reportRegionProcedure` reports the room (`habboHelp.reportRoom`) and
- *   closes the popup.
+ * - The favourite toggle adds and removes, the home toggle only ever sets, and both keep the answer
+ *   locally until the server's says otherwise. Every other link closes the bubble.
+ * - `NavigatorView` closes it once it has been up for 4 s and the mouse is not over it; there is no
+ *   outside-click close.
+ * - The settings entry shows only in the user's own room; the report entry only outside it, with
+ *   `room.report.enabled`.
+ * - The thumbnail is `newnavigator_default_room`. With the `NAVIGATOR_ROOM_THUMBNAIL_CAMERA` perk it
+ *   is the official picture (`image.library.url`, or `navigator.thumbnail.url_base` + `<flatId>.png`
+ *   under `new.navigator.official.room.thumbnails.in.amazon`) or the camera thumbnail
+ *   (`navigator.thumbnail.url_base` + `<flatId>.png`).
  */
 import { RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 import { IRoomInfo } from '@nitrodevco/nitro-packets';
@@ -49,17 +29,14 @@ import { PerkCodes, useOwnPerkAllowed, useUserStore } from '#base/context/user';
 import { Box, ClientPointToStage, findTemplateChild, FloatingPopup, TemplateBindings, TemplateItem, TemplateWindow, useLatest, useLayoutSize, useTemplate } from '#base/theme';
 import { GetFriendlyTime } from '#base/utils';
 
-/**
- * `room_info_popup_bubble`'s layout height: `showAt` centres the bubble on `y` by half its height once
- * `populate()` has fitted it to what it shows - this until the bubble has been laid out.
- */
+/** The bubble's layout height, used to centre it until it has been laid out. */
 const POPUP_HEIGHT = 350;
 
-/** `NavigatorView.showRoomInfoBubbleAt` sets the close countdown to 4000; `update` runs every 1000 ms. */
+/** How long the bubble stays up before the mouse being outside it closes it. */
 const POPUP_CLOSE_DELAY_MS = 4000;
 const POPUP_UPDATE_INTERVAL_MS = 1000;
 
-/** `RoomTradingLevelEnum.getLocalizationKey` - an unknown level has no text. Held to the Flash switch by `drift/constants.py`. */
+/** An unknown level has no text. Held to the Flash switch by `drift/constants.py`. */
 const TRADING_LEVEL_KEYS: Record<number, string> = {
     [RoomTradeModeEnum.Disabled]: 'trading.mode.not.allowed',
     [RoomTradeModeEnum.RoomOwnerAndRights]: 'trading.mode.controller',
@@ -68,18 +45,17 @@ const TRADING_LEVEL_KEYS: Record<number, string> = {
 
 export interface NavigatorRoomInfoPopupProps {
     room: IRoomInfo;
-    /** `showAt(true, x, y)`: the pointer's side of the bubble, and the height it is centred on - screen coordinates. */
+    /** The pointer's side of the bubble and the height it is centred on, in screen coordinates. */
     x: number;
     y: number;
-    /** Changes with every `showRoomInfoBubbleAt`, which restarts the close countdown. */
+    /** Changes every time the bubble is shown, which restarts the close countdown. */
     serial: number;
     onClose: () => void;
 }
 
 /**
- * `NavigatorView.update`: once the countdown has run out, the first tick the mouse is outside the
- * bubble closes it. The mouse is tracked from here; before it moves it is where it was when the
- * info button was pressed, which is outside the bubble.
+ * Once the countdown has run out, closes the bubble on the first tick the mouse is outside it. Until
+ * the mouse moves it counts as where the info button was pressed, which is outside the bubble.
  */
 const useCloseWhenMouseLeaves = (bubble: RefObject<PixiContainer | null>, serial: number, onClose: () => void) => {
     const onCloseRef = useLatest(onClose);
@@ -138,11 +114,12 @@ export const NavigatorRoomInfoPopup = ({ room, x, y, serial, onClose }: Navigato
     const { showWindow } = useWindowActions();
     const { send } = useWebSocketContext();
     const t = useTranslation();
-    // `roomIsFavorite` / `roomIsHome` set by the toggles; `setData` of another room drops both.
-    // The bubble stays mounted across rooms, as Flash reuses its window, so its laid-out height
-    // carries over and it does not rebuild and flash on every row hovered.
+    // Set by the toggles; another room drops both. The bubble stays mounted across rooms, as Flash
+    // reuses its window, so its laid-out height carries over and it does not rebuild and flash on
+    // every row hovered.
     const [ favouriteOverride, setFavouriteOverride ] = useState<boolean>();
-    // `refreshHomeState` drops the home answer when `NavigatorSettingsMessage` lands: kept only while the home room it was set over is still the one the store has.
+    // Kept only while the home room it was set over is still the store's, so
+    // `NavigatorSettingsMessage` drops it.
     const [ homeOverride, setHomeOverride ] = useState<{ isHome: boolean; over: number }>();
     const [ overridesRoomId, setOverridesRoomId ] = useState(room.roomId);
 
@@ -237,8 +214,7 @@ export const NavigatorRoomInfoPopup = ({ room, x, y, serial, onClose }: Navigato
         settings_container: { visible: isOwnRoom },
         settings_region: {
             onPointerTap: () => {
-                // `RoomSettingsCtrl.startRoomSettingsEditFromNavigator(flatId, habboGroupId)`;
-                // the parser's -1 for "no group" is Flash's 0.
+                // The parser's -1 for "no group" is Flash's 0.
                 showWindow('room_settings', { roomId: room.roomId, groupId: Math.max(0, room.groupId) });
                 onClose();
             },

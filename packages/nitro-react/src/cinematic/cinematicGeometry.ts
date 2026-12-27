@@ -29,7 +29,7 @@ const isFigure = (visualization: object): visualization is FigureVisualization =
 
 /**
  * An object's bounds around its screen location: an avatar's figure without its bubbles and shadow
- * (`figureBounds`; moved with its effect, `unk_678ea6`), anything else's whole bounding rectangle.
+ * (`figureBounds`, moved with its effect), anything else's whole bounding rectangle.
  */
 export const cinematicFigureBounds = (visualization: IRoomObjectVisualization, withEffect: boolean = false): CinematicRect => {
     if (isFigure(visualization)) return withEffect ? visualization.figureBoundsWithEffect : visualization.figureBounds;

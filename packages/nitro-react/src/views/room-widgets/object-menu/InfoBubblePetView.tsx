@@ -49,26 +49,21 @@ export interface InfoBubblePetViewProps {
     canPassHandItem: boolean;
     /** Its owner may start breeding it: a plant with a partner in the room, or a pet the nests are on for. */
     canStartBreeding: boolean;
-    /** `showInspectButton` - the wired menu's inspection of this pet, last in both pet menus. */
+    /** The wired menu's inspection of this pet, last in both pet menus. */
     showWiredInspect: boolean;
-    /** `OwnPetMenuView`'s `train`, in every own-pet mode but the monsterplant's. */
+    /** `train`, in every own-pet mode but the monsterplant's. */
     canTrain: boolean;
     onAction: (action: PetMenuAction) => void;
     onClose: () => void;
 }
 
 /**
- * The menu behind a pet, drawn from its `pet_menu` / `own_pet_menu` template - its owner gets
- * `own_pet_menu`, anyone else `pet_menu`. Which rows of `buttons` show depends on what the pet is -
- * a horse is mounted and saddled, a monsterplant is harvested and revived - which is what
- * `OwnPetMenuView`'s modes decided. A permission row's checkbox shows the permission.
+ * The menu over a pet: `own_pet_menu` for its owner, `pet_menu` for anyone else. The rows depend on
+ * what the pet is, and a permission row's checkbox shows the permission.
  *
- * A horse's rows follow both views' `setup` modes: a saddled horse nobody rides (mode 1) offers
- * `mount` - to anyone else only with `sharedhorseriding.enabled`, which also gives its owner
- * `toggle_riding_permission` - and a ridden one (mode 2) `dismount`, on the same terms, with no
- * `train`.
- *
- * `train` opens the training window (`openTrainingView` -> `PetCommandTool`, `PetTrainingView`).
+ * A saddled horse nobody rides offers `mount`, and a ridden one `dismount` with no `train`. Anyone
+ * but the owner gets either only with `sharedhorseriding.enabled`, which also gives the owner
+ * `toggle_riding_permission`.
  */
 export const InfoBubblePetView = ({
     name,

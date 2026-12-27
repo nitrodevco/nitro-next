@@ -1,8 +1,4 @@
-/**
- * The purchase confirmation `HabboCatalog.showPurchaseConfirmation` opens for a collectibles
- * `MintTokenPurchaseOffer` or `NftStorePurchaseOffer`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The purchase confirmation of a collectibles mint token or NFT store offer. */
 import { NftStorePurchaseComposer, PurchaseMintTokenComposer } from '@nitrodevco/nitro-packets';
 
 import { COLLECTIBLE_PREVIEW_NONE, CollectiblesPurchaseOffer, collectiblesStore, wrapBaseItem } from '#base/context/collectibles';
@@ -11,10 +7,7 @@ import { systemStore, translate as t } from '#base/context/system';
 
 import { getCollectibleProductName, notifyCollectibles, previewImage } from './collectiblesCommands';
 
-/**
- * `HabboCatalog.showPurchaseConfirmation` -> `PurchaseConfirmationDialog.showOffer`: a shop offer's
- * `nft_image` widget previews its product; a token pack shows the `minting_token_large` icon.
- */
+/** A shop offer previews its product; a token pack shows the `minting_token_large` icon. */
 export const showCollectiblesPurchaseConfirmation = (offer: CollectiblesPurchaseOffer, wallet: string) => {
     const { purchasePreviewEasterEgg, patchCollectiblesPurchase } = collectiblesStore.getState();
 
@@ -22,13 +15,12 @@ export const showCollectiblesPurchaseConfirmation = (offer: CollectiblesPurchase
 
     if (offer.kind !== 'nft') return;
 
-    // `nft_image`'s own `ProductImageWidget.previewImage`.
     const { preview, easterEgg } = previewImage(wrapBaseItem(offer.offer.productInfo), purchasePreviewEasterEgg);
 
     patchCollectiblesPurchase({ purchasePreview: preview, purchasePreviewEasterEgg: easterEgg });
 };
 
-/** `onBuyButtonClick`: `purchaseMintTokens` or `purchaseNftOffer`, into the wallet the dialog was opened for. */
+/** Into the wallet the dialog was opened for. */
 export const confirmCollectiblesPurchase = (send: Send) => {
     const { purchaseOffer, purchaseWallet, patchCollectiblesPurchase } = collectiblesStore.getState();
 
@@ -40,13 +32,9 @@ export const confirmCollectiblesPurchase = (send: Send) => {
     else send(new NftStorePurchaseComposer({ productCode: purchaseOffer.offer.productCode, walletAddress: purchaseWallet }));
 };
 
-/** `onClose` / `dispose`. */
 export const closeCollectiblesPurchase = () => collectiblesStore.getState().patchCollectiblesPurchase({ purchaseOffer: null, purchasing: false, purchasePreview: COLLECTIBLE_PREVIEW_NONE });
 
-/**
- * `HabboCatalog.onNftStorePurchase`: an error alert, or the "purchased" bubble naming the product
- * the dialog's `nft_image` shows; the dialog goes either way.
- */
+/** An error alert, or the "purchased" bubble naming the previewed product; the dialog goes either way. */
 export const onNftStorePurchase = (result: number) => {
     const { purchaseOffer } = collectiblesStore.getState();
     const { showAlert, interpolate } = systemStore.getState();
@@ -60,7 +48,7 @@ export const onNftStorePurchase = (result: number) => {
     closeCollectiblesPurchase();
 };
 
-/** `HabboCatalog.onPurchaseOK` / `onPurchaseError`: the confirmation dialog is disposed, whichever offer it carries. */
+/** The dialog is disposed, whichever offer it carries. */
 export const onCollectiblesPurchaseAnswered = () => {
     if (collectiblesStore.getState().purchaseOffer) closeCollectiblesPurchase();
 };

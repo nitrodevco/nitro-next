@@ -11,24 +11,12 @@ import { useBadgeDetails } from '#base/views/shared/useBadgeDetails';
 import { arrangeInfostandButtons } from './infostandButtons';
 
 /**
- * The bot panel. An ordinary bot is `InfoStandBotView` on `habbo-room-ui-com/bot_view` - its name,
- * its look with the bot badge, its motto and what it is holding. A rentable bot is
- * `InfoStandRentableBotView` on `habbo-room-ui-com/rentable_bot_view` - the look on the bot info
- * backdrop, what it holds, its description and owner, and the move / rotate / pick up buttons under
- * the panel. Both are drawn from their templates; the code's sizing is the `arrange`.
+ * The bot panel: `bot_view` for an ordinary bot (`InfoStandBotView`), `rentable_bot_view` for a
+ * rentable one (`InfoStandRentableBotView`), with move, rotate and pick up buttons under it.
  *
- * `avatar_image` is an `AvatarImageWidget` the templates do not draw: the cropped figure facing
- * southwest is put in it, and `refresh` sizes the widget to the bitmap - its `hCenter | vCenter`
- * params then centre it in `grey_bg` (or the backdrop region), as the layout's 34 x 84 rect is.
- *
- * `bot_view`'s `badge_0` is the bot badge (`update` -> `updateBadges([ "BOT" ])`); hovering it is
- * `showBadgeInfo`, which builds `badge_details` and places it left of the badge (`BadgeDetailsPopup`).
- * Up to build 135 the code looked its `name` and `description` up with `getChildByName`, which finds
- * only direct children - both are inside `details_list` - so the window stayed its layout's empty 25
- * high border; build 136 finds them (`findChildByName`), hides an empty description and makes the
- * window `details_list.y + details_list.height + 6` high, as the user's details. `rentable_bot_view`'s
- * `badge` has no hover. `motto_text` is an `input`
- * the code never reads; it is drawn read-only. `home_icon` is a bitmap nothing fills.
+ * The templates do not draw `avatar_image`: the cropped figure, facing southwest, is put in it, and
+ * the widget is sized to the bitmap, which centres it. Hovering the bot badge shows its details; the
+ * rentable bot's badge has no hover. `motto_text` is drawn read-only.
  */
 export interface InfostandBotViewProps {
     objectData: ISimpleRoomObjectData;
@@ -43,7 +31,7 @@ export interface InfostandBotViewProps {
     ownerName: string;
     /** What it is holding, if anything. */
     carryItem: number;
-    /** `InfoStandRentableBotView.update`: move and rotate for anyone with rights, pick up for its owner. */
+    /** Move and rotate for anyone with rights, pick up for its owner. */
     canMove?: boolean;
     canPickUp?: boolean;
     onMove?: () => void;
@@ -52,21 +40,21 @@ export interface InfostandBotViewProps {
     onClose: () => void;
 }
 
-/** `InfoStandWidgetHandler.handleGetBotInfoMessage` / `handleGetRentableBotInfoMessage`: every bot's one badge. */
+/** Every bot's one badge. */
 const BOT_BADGE = 'BOT';
 
-/** `InfoStandBotView.setMotto`: the field `textHeight + 5` high within these, its container 3 taller. */
+/** The motto field is `textHeight + 5` high, no lower than this, and its container 3 taller. */
 const MIN_MOTTO_HEIGHT = 23;
 const MAX_MOTTO_HEIGHT = 50;
 const MOTTO_TEXT_OFFSET = 3;
 
-/** `setCarryItem`: the hand item text `textHeight + 5` high. */
+/** The hand item text is this much taller than its text. */
 const TEXT_PADDING = 5;
 
-/** `updateWindow`: the border is the element list's height plus 20. */
+/** The border is this much taller than the element list. */
 const BORDER_PADDING = 20;
 
-/** `button_list`'s `CMD_BUTTON_REGION`s in the layout's order, each holding its `CMD_BUTTON` of the same name. */
+/** In the layout's order; each region holds the button of the same name. */
 const BUTTON_REGIONS = [ 'whisper', 'ignore', 'unignore', 'move', 'rotate', 'pick' ] as const;
 
 export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerName, carryItem, canMove = false, canPickUp = false, onMove, onRotate, onPickUp, onClose }: InfostandBotViewProps) => {
@@ -76,7 +64,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
     const badgeDetails = useBadgeDetails();
     const [ badgeAnchor, setBadgeAnchor ] = useState<GlobalRect | null>(null);
 
-    // `setCarryItem`: the text and its spacer shown only for a real hand item.
     const carriesItem = isHandItem(carryItem);
     const handItemText = carriesItem ? t('infostand.text.handitem', '', { item: t(`handitem${carryItem}`, `handitem${carryItem}`) }) : '';
     const botBadge = badgeUrl(BOT_BADGE);
@@ -89,7 +76,7 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
         />
     );
 
-    /** `AvatarImageWidget.refresh`: the widget as big as its bitmap, which re-centres it. */
+    /** Sizes the widget to its bitmap, which re-centres it. */
     const fitAvatar = ({ find }: TemplateWindows) => {
         const widget = find('avatar_image');
 
@@ -99,7 +86,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
         widget.setHeight(avatar.height);
     };
 
-    /** `updateWindow`'s common part: the list as tall as its items, the border 20 taller. */
     const fitBorder = ({ find }: TemplateWindows) => {
         const border = find('info_border');
         const list = find('info_border/infostand_element_list');
@@ -112,7 +98,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
         return border;
     };
 
-    /** `setCarryItem`: the hand item text as tall as its text. */
     const fitHandItem = ({ find }: TemplateWindows, key: string) => {
         const text = find(key);
 
@@ -139,7 +124,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
 
             fitAvatar(windows);
 
-            // `setMotto`.
             const mottoText = find('motto_container/motto_text');
 
             if (mottoText) {
@@ -149,7 +133,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
 
             fitHandItem(windows, 'handitem_txt');
 
-            // `updateWindow`: the window as wide as the border, as tall as its items.
             const border = fitBorder(windows);
             const window = root();
 
@@ -179,7 +162,7 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
         );
     }
 
-    // `update`: whisper and ignore never show for a bot; move and rotate by rights, pick up by ownership.
+    // Whisper and ignore never show for a bot.
     const shown: Record<typeof BUTTON_REGIONS[number], boolean> = { whisper: false, ignore: false, unignore: false, move: canMove, rotate: canMove, pick: canPickUp };
     const presses: Partial<Record<typeof BUTTON_REGIONS[number], (() => void) | undefined>> = { move: onMove, rotate: onRotate, pick: onPickUp };
 
@@ -197,7 +180,6 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
     for (const key of BUTTON_REGIONS) {
         bindings[`button_list/${key}`] = { visible: shown[key] };
 
-        // `onButtonClicked`, by the clicked button's name.
         const press = presses[key];
 
         if (press) bindings[`button_list/${key}/${key}`] = { onPointerTap: () => press() };
@@ -212,13 +194,12 @@ export const InfostandBotView = ({ rentable, name, motto, figure, gender, ownerN
         const buttons = find('button_list');
 
         if (buttons) {
-            // `createWindow` and `arrangeButtons`: the shown regions, last first.
+            // The shown regions are arranged last first.
             arrangeInfostandButtons(buttons, find, [ ...BUTTON_REGIONS ].reverse(), key => `button_list/${key}/${key}`);
         }
 
-        // `updateWindow`: the window as wide as the wider of the border and the buttons, the narrower
-        // one pushed to its right edge. `arrangeButtons` keeps the list `BUTTONS_MAX_WIDTH` wide, so
-        // its `visible = width > 0` always holds.
+        // The window is as wide as the wider of the border and the buttons, the narrower one pushed
+        // to its right edge.
         const border = fitBorder(windows);
         const window = root();
 

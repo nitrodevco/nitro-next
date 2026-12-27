@@ -1,15 +1,8 @@
 /**
- * The sanction status window - `SanctionInfo` over `habbo-help-com/sanction_info_xml`
- * (`getXmlWindow("sanction_info")`, `center()`ed), opened by `HabboHelp.onMySanctionStatusMessageEvent`
- * with the `SanctionStatusEvent` that answers the help window's "My sanction status".
- *
- * `openWindow` empties `main_contents_list` and fills it with clones of its `sanction_info` text, each
- * as high as its text plus 10, with a clone of `divider` between two: one per sanction that has a
- * description (`buildSanctionDescriptions`), every one but the last ending in an empty line, or a
- * single `settings.help.sanction_information.description` when there is none. A gradual sanction
- * adds the probation reminder, the days of probation left and the next sanction
- * (`appendGradualSanctionDetails`). `faq_link` opens `cfh.faq.url`; `ok_button` and the frame's
- * close dispose the window.
+ * The sanction status window (`SanctionInfo`, `sanction_info_xml`), opened with the answer to the
+ * help window's "My sanction status". It lists one text per sanction that has a description, or a
+ * single text when there is none. A gradual sanction adds the probation reminder, the days of
+ * probation left and the next sanction.
  */
 import { ISanctionStatusEntry, ISanctionStatusType } from '@nitrodevco/nitro-packets';
 
@@ -19,12 +12,11 @@ import { openHabboMainPage } from '#base/utils';
 
 const TEMPLATE = 'habbo-help-com/sanction_info_xml';
 
-/** `openWindow`: a description's text is its lines plus this. */
+/** Added to a description text's lines for its height. */
 const TEXT_PADDING = 10;
 
 type Translate = ReturnType<typeof useTranslation>;
 
-/** `getNextSanctionDescription`. */
 const nextSanctionDescription = (t: Translate, type: ISanctionStatusType): string => {
     if (!type.name) return '';
 
@@ -42,7 +34,6 @@ const nextSanctionDescription = (t: Translate, type: ISanctionStatusType): strin
     }
 };
 
-/** `appendGradualSanctionDetails`. */
 const gradualSanctionDetails = (t: Translate, sanction: ISanctionStatusEntry): string[] => {
     const onProbation = sanction.probationHoursLeft > 0;
     const nextName = sanction.nextSanctionType.name;
@@ -51,7 +42,6 @@ const gradualSanctionDetails = (t: Translate, sanction: ISanctionStatusEntry): s
 
     const lines = [ '', t('help.sanction.probation.reminder') ];
 
-    // `getProbationDaysLeft`.
     if (onProbation) lines.push(`${t('help.sanction.probation.days.left')} ${Math.ceil(sanction.probationHoursLeft / 24)}`);
 
     if (nextName) lines.push('', nextSanctionDescription(t, sanction.nextSanctionType), '');
@@ -59,7 +49,6 @@ const gradualSanctionDetails = (t: Translate, sanction: ISanctionStatusEntry): s
     return lines;
 };
 
-/** `buildSanctionDescriptions`: one text per sanction that has a description. */
 const sanctionDescriptions = (t: Translate, sanctions: readonly ISanctionStatusEntry[]): string[] => sanctions
     .filter(sanction => sanction.description)
     .map(sanction => [ sanction.description, ...(sanction.gradual ? gradualSanctionDetails(t, sanction) : []) ].join('\n'));
@@ -77,7 +66,6 @@ export const SanctionInfoView = ({ sanctions, onClose }: SanctionInfoViewProps) 
     const descriptions = sanctionDescriptions(t, sanctions);
     const texts = descriptions.length ? descriptions.map((text, index) => ((index < descriptions.length - 1) ? `${text}\n` : text)) : [ t('settings.help.sanction_information.description') ];
 
-    /** The text clone's height: its lines plus 10. */
     const fitText = ({ root }: TemplateWindows) => {
         const text = root();
 

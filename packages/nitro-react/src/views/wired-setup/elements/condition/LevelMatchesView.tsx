@@ -1,7 +1,3 @@
-/**
- * `conditions/LevelMatches.buildInputs` - the `level_selection` slider (1 to 30, with its number
- * input), then the `comparison_selection` section.
- */
 import { LEVEL_MATCHES_MAX, LEVEL_MATCHES_MIN, LevelMatchesConditionForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

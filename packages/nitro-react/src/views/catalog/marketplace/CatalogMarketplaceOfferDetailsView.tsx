@@ -10,7 +10,7 @@ import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOver
 import { CatalogMarketplaceOfferImageView } from './CatalogMarketplaceOfferImageView';
 import { getMarketplaceChartTexture, isMarketplaceChartAvailable } from './marketplaceChart';
 
-/** `chart_bitmap`'s size - what `MarketplaceChart.draw` is asked for. */
+/** The size the chart is drawn at. */
 const CHART_WIDTH = 320;
 const CHART_HEIGHT = 200;
 
@@ -28,32 +28,22 @@ export interface CatalogMarketplaceOfferDetailsViewProps {
 }
 
 /**
- * `marketplace_offer_details` - the window `MarketPlaceCatalogWidget.showDetails` builds and adds to
- * the widget's container (`createWindow` + `addChild`) over the hidden main view: the offer's name
- * and description, its icon (with the extra data), the price (`offer_details.price`) and average
- * price (`offer_details.average_price`, the configuration's day count, " - " for no average) texts,
- * `buy` (disabled while safety locked), `back`, and the `price_development` / `trade_volume`
- * selector with its first button selected. A limited item shows the `unique_item_overlay_widget`
- * (`limited_item_overlay_preview`: its serial over the series size), an item with a rarity level
- * the `rarity_item_overlay_widget` (`rarity_item_overlay_grid`, as the layout names it, not the
- * preview widget); both are window-manager widgets, injected.
- *
- * `updateStats` fills the `chart_bitmap` (`MarketplaceChart.draw`, a code-drawn bitmap injected into
- * it), its `chart_title` (`offer_details.chart_title.<chart>` with the history's day count, or
- * `...not_available`) and the offer count once `MarketplaceItemStats` for this furni arrives, and
- * again when the selector changes. Until then the texts keep the layout's captions (`${lorem.title}`,
- * the offer count's own `%count%`) and the chart stays empty.
+ * The offer details window (`marketplace_offer_details`), over the hidden main view. A rarity item's
+ * overlay is `rarity_item_overlay_grid`, as the layout names it, not the preview widget. Until the
+ * furni's `MarketplaceItemStats` arrive the texts keep the layout's captions and the chart stays
+ * empty.
  */
 export const CatalogMarketplaceOfferDetailsView = ({ offer, safetyLocked, onBack, onBuy }: CatalogMarketplaceOfferDetailsViewProps) => {
     const t = useTranslation();
     const wallItems = useSystemStore(x => x.wallItems);
     const averagePricePeriod = useCatalogStore(x => x.marketplaceAveragePricePeriod);
     const itemStats = useCatalogStore(x => x.marketplaceItemStats);
-    // `showDetails` selects the selector's first button.
+    // The selector starts on its first button.
     const [ chart, setChart ] = useState<ChartName>('price_development');
     const { name, description } = getMarketplaceOfferTexts(offer, wallItems, t);
 
-    // `set itemStats` keeps only the stats of the furni last asked about; those are this offer's.
+    // Only the stats of the furni last asked about are kept, so they must be checked against this
+    // offer.
     const stats = (itemStats && (itemStats.furniCategoryId === resolveMarketplaceStatsCategory(offer)) && (itemStats.furniTypeId === offer.furniId)) ? itemStats : undefined;
     const chartValues = stats ? ((chart === 'price_development') ? stats.averagePrices : stats.soldAmounts) : undefined;
     const chartTexture = (stats && chartValues) ? getMarketplaceChartTexture(CHART_WIDTH, CHART_HEIGHT, stats.dayOffsets, chartValues) : undefined;

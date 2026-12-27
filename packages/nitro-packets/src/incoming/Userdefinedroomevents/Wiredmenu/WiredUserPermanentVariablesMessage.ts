@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredUserPermanentVariablesList } from './Data/IWiredUserPermanentVariablesList';
@@ -8,7 +8,7 @@ export type WiredUserPermanentVariablesMessageType = {
     list: IWiredUserPermanentVariablesList;
 };
 
-/** The answer to `WiredGetUserPermanentVariablesComposer`. Flash parser `_-a2Q._-m1s`, shown by `VariableManagementDetailView`. */
+/** The answer to `WiredGetUserPermanentVariablesComposer`. */
 export class WiredUserPermanentVariablesMessage implements IIncomingPacket<WiredUserPermanentVariablesMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredUserPermanentVariablesMessageType {
         const list = WiredUserPermanentVariablesListParser(wrapper);

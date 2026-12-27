@@ -1,11 +1,10 @@
 /**
- * `addons/levelupper/AbstractLevelUpConfig` - a level-up curve: which level an amount of xp is,
- * how much xp a level needs and the progress in between. `§_-3p§` (the variable level-up addon)
- * builds one from its form to preview the xp its first levels need; the server runs the same
- * curves on the variable.
+ * A level-up curve: which level an amount of xp is, how much xp a level needs and the progress in
+ * between. The variable level-up add-on builds one from its form to preview the xp its first levels
+ * need; the server runs the same curves on the variable.
  *
- * Flash's `int(...)` is `ToInt32` - the curves truncate and wrap exactly as `toInt`
- * (`wired/common/WiredUtil`) does: towards zero, to 32 bits, `NaN` and infinities to 0.
+ * Flash's `int(...)` is `ToInt32`: the curves truncate and wrap exactly as `toInt`
+ * (`wired/common/WiredUtil`) does, towards zero, to 32 bits, `NaN` and infinities to 0.
  */
 
 export abstract class AbstractLevelUpConfig {
@@ -19,7 +18,7 @@ export abstract class AbstractLevelUpConfig {
     public abstract xpRemaining(xp: number): number;
     public abstract isMaxed(xp: number): boolean;
 
-    /** `boundedValue` - xp clamped to 0 and `maxXp`. */
+    /** `xp` clamped to 0 and `maxXp`. */
     public boundedValue(xp: number): number {
         if (xp < 0) return 0;
 

@@ -1,12 +1,10 @@
 /**
- * `addons/variablefx/model/§_-Z2j§` - the whole configuration of a Variable FX addon box while it
- * is edited: what the four presets show and what `readIntParamsFromForm` /
- * `readVariableIdsFromForm` / `readStringParamFromForm` write. Flash keeps one mutable instance and
- * calls `sanitize()` on it after every change; here the state is a plain object and
- * `sanitizeVariableFxState` returns the sanitised copy.
+ * The whole configuration of a Variable FX add-on box while it is edited: what the four presets show
+ * and what is written to the box. The state is a plain object and `sanitizeVariableFxState` returns
+ * the sanitised copy.
  *
- * `toRuntimeConfig` turns it into the renderer's `VariableFxConfigData`, which the live preview
- * draws exactly as the room would.
+ * `variableFxRuntimeConfig` turns it into the renderer's `VariableFxConfigData`, which the live
+ * preview draws exactly as the room would.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 import { VariableFxConfigData } from '@nitrodevco/nitro-renderer';
@@ -18,14 +16,13 @@ import { VariableFxAudience, VariableFxIconAlignment } from './VariableFxEditorE
 import { getVariableFxCategory, getVariableFxStyle, getVariableFxSubRendererOptions, variableFxCategoryUsesValueRange, variableFxOptionIn, variableFxRendererSupportsSegments } from './VariableFxEditorMetadata';
 import type { VariableFxStyleDefinition } from './VariableFxStyleDefinition';
 
-/** The levelling progress and number display categories, which `sanitize` treats apart. */
+/** The categories that sanitising treats apart. */
 export const VARIABLE_FX_CATEGORY_LEVELLING_PROGRESS = 2;
 export const VARIABLE_FX_CATEGORY_NUMBER_DISPLAY = 5;
 
 /** `level_with_progress`, whose bar is drawn by the sub renderer. */
 export const VARIABLE_FX_RENDERER_LEVEL_WITH_PROGRESS = 20;
 
-/** `sanitize`'s ranges. */
 export const VARIABLE_FX_UPDATE_MASK_MAX = 15;
 export const VARIABLE_FX_SHOW_DURATION_MIN = 1500;
 export const VARIABLE_FX_SHOW_DURATION_MAX = 20000;
@@ -39,14 +36,13 @@ export interface VariableFxState {
     visibility: number;
     /** `VariableFxShowMode`. */
     showMode: number;
-    /** `§_-Z2f§` - the "show when the variable changes" checkbox mask (`update_mask.1`..`4`). */
+    /** The "show when the variable changes" checkbox mask (`update_mask.1`..`4`). */
     updateMask: number;
     showOnMouseHover: boolean;
     /** Milliseconds, 1500 to 20000. */
     showDuration: number;
     styleId: number;
     colorId: number;
-    /** `§_-22S§`. */
     widthId: number;
     rendererId: number;
     defaultMinValue: number;
@@ -56,10 +52,9 @@ export interface VariableFxState {
     overrideMinTarget: number;
     overrideMaxTarget: number;
     segments: number;
-    /** `stackOrder` (WIN63-202610121624) - "Order in FX stack"; higher values draw lower in the object's stack. */
+    /** "Order in FX stack"; higher values draw lower in the object's stack. */
     stackOrder: number;
     subRendererId: number;
-    /** `§_-N1C§` - `VariableFxIconAlignment`. */
     iconAlignment: number;
     icon: string;
     overrideMinVariableId: string;
@@ -68,7 +63,7 @@ export interface VariableFxState {
     audienceVariableValue: number;
 }
 
-/** `new §_-Z2j§()` - every field at its AS3 default. */
+/** Every field at its AS3 default. */
 export const createVariableFxState = (categoryId: number): VariableFxState => ({
     categoryId,
     sourceType: 0,
@@ -98,11 +93,10 @@ export const createVariableFxState = (categoryId: number): VariableFxState => ({
     audienceVariableValue: 0,
 });
 
-/** `sanitizeIconAlignment` - right and double are kept, anything else is left. */
+/** Right and double are kept, anything else is left. */
 const sanitizeIconAlignment = (alignment: number): number =>
     ((alignment === VariableFxIconAlignment.RIGHT) || (alignment === VariableFxIconAlignment.DOUBLE)) ? alignment : VariableFxIconAlignment.LEFT;
 
-/** `iconAlignmentRuntimeValue`. */
 const iconAlignmentRuntimeValue = (alignment: number): string => {
     switch (sanitizeIconAlignment(alignment)) {
         case VariableFxIconAlignment.RIGHT: return 'right';
@@ -115,14 +109,12 @@ const iconAlignmentRuntimeValue = (alignment: number): string => {
 export const isVariableFxVariableAudience = (visibility: number): boolean =>
     (visibility === VariableFxAudience.HAS_VARIABLE) || (visibility === VariableFxAudience.HAS_VARIABLE_VALUE);
 
-/** `segmentRendererId` - the renderer whose segments count: the sub renderer of a level-with-progress style. */
+/** The renderer whose segments count: the sub renderer of a level-with-progress style. */
 export const variableFxSegmentRendererId = (state: VariableFxState): number =>
     ((state.categoryId === VARIABLE_FX_CATEGORY_LEVELLING_PROGRESS) && (state.rendererId === VARIABLE_FX_RENDERER_LEVEL_WITH_PROGRESS)) ? state.subRendererId : state.rendererId;
 
-/** `currentStyle()`. */
 export const variableFxCurrentStyle = (state: VariableFxState): VariableFxStyleDefinition => getVariableFxStyle(state.categoryId, state.styleId);
 
-/** `sanitize()`. */
 export const sanitizeVariableFxState = (input: VariableFxState): VariableFxState => {
     const state = { ...input };
 
@@ -154,7 +146,7 @@ export const sanitizeVariableFxState = (input: VariableFxState): VariableFxState
 
         state.defaultMinValue = 0;
         state.defaultMaxValue = 100;
-        // Flash's `optionIn(options, id, options[0])` with an empty list falls back to `null.id` and throws; no levelling style has none.
+        // Flash throws on an empty list here; no levelling style has none.
         state.subRendererId = (subRenderers.length > 0) ? variableFxOptionIn(subRenderers, state.subRendererId, subRenderers[0]).id : state.subRendererId;
     } else if (variableFxCategoryUsesValueRange(state.categoryId) && (state.defaultMaxValue <= state.defaultMinValue)) {
         state.defaultMaxValue = (state.defaultMinValue < 100) ? 100 : (state.defaultMinValue + 1);

@@ -1,8 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.sections.UsageInfoSection` - a collapsible section of help text:
- * the text wraps in the style's `softTextColor`, under the title `wiredfurni.params.general_box_info`
- * unless one is given. It starts expanded, or folded with `collapsed`
- * (`SectionParam.COLLAPSED` / `SectionParam.§_-MG§`).
+ * A collapsible section of help text in the style's `softTextColor` (`UsageInfoSection`). It starts
+ * expanded, or folded with `collapsed`.
  */
 import { useTranslation } from '#base/context/system';
 
@@ -11,11 +9,11 @@ import { useWiredStyle } from './WiredStyleContext';
 import { WiredText } from './WiredText';
 
 export interface WiredUsageInfoSectionProps {
-    /** The text - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     text: string;
-    /** The constructor's `param5`: starts folded. Default `false`. */
+    /** Starts folded. Default `false`. */
     collapsed?: boolean;
-    /** `param6` - a literal or `${key}`. Default: `wiredfurni.params.general_box_info`. */
+    /** A literal or `${key}`. Default: `wiredfurni.params.general_box_info`. */
     title?: string;
 }
 

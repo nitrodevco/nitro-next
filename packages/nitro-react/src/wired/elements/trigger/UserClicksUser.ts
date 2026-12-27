@@ -1,5 +1,5 @@
 /**
- * `triggerconfs/UserClicksUser` (USER_CLICKS_USER) - fires when a user clicks another user.
+ * Fires when a user clicks another user (`UserClicksUser`).
  *
  * Int params: one 0/1 flag per checkbox, `[ block menu open, do not rotate ]`.
  */

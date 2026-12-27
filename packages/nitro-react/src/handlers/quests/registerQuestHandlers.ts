@@ -1,14 +1,6 @@
 /**
- * The quest list's packets - Flash's `quest/IncomingMessages`: `onQuests` (`QuestsListEvent` to
- * `QuestsList.onQuests`) and `onRoomExit` (`QuestsList.onRoomExit` closes it), and `onQuest`,
- * `onQuestCancelled` and `onQuestCompleted` as `QuestController` hands them to the trackers, the
- * details and the completed dialog. Also `CitizenshipVipQuestsPromoExtension`'s one message event,
- * which docks the toolbar's VIP quests promo.
- *
- * `RoomCompetitionController.onRoomEnter` asks for the room's competition on every room entry
- * (`RoomEntryInfoMessageEvent`), unless the new identity hides the UI (`new.identity` not 0 with
- * `new.identity.hide.ui`); `onSubscriptionUserInfoEvent` asks again when a VIP subscription answer
- * has response type 2.
+ * The quest list's packets (`quest/IncomingMessages`), and the event that docks the toolbar's VIP
+ * quests promo.
  */
 import { CitizenshipVipOfferPromoEnabledMessage, CloseConnectionMessage, QuestCancelledMessage, QuestCompletedMessage, QuestMessage, QuestsMessage, RoomCompetitionInitComposer, RoomEntryInfoMessage, ScrSendUserInfoMessage } from '@nitrodevco/nitro-packets';
 

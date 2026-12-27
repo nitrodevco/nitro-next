@@ -9,21 +9,19 @@ import { tooltipOf } from '../templateValues';
 import { TemplateFace } from './TemplateFace';
 
 /**
- * The checkbox and radio button styles whose `habbo_element_description` entry has a `window_layout`
- * with a `_CAPTION_TEXT` field (`CheckBoxController.set caption` writes the caption there): the
- * illumina switch (100) and basic checkbox (101), and the illumina radio button (100). The Habbo
- * styles (0-2) are only their skin, so their caption is not drawn.
+ * The checkbox and radio styles whose window layout has a caption field. The Habbo styles (0-2) are
+ * only their skin, so their caption is not drawn.
  */
 const CAPTIONED_CHECKBOX_STYLES = new Set([ 100, 101 ]);
 const CAPTIONED_RADIO_STYLES = new Set([ 100 ]);
 
-/** A drop menu's entries: the code's, or the layout's `item_array` (`DropMenuController` populates from it). */
+/** The code's entries, else the layout's `item_array`. */
 const optionsOf = (element: TemplateElement, binding: TemplateBinding | undefined): readonly string[] | undefined => binding?.options
     ?? (Array.isArray(element.vars.item_array) ? element.vars.item_array.filter((item): item is string => typeof item === 'string') : undefined);
 
 /**
- * `ISelectableWindow`: selected and disabled as its code sets them; a click is its code's to
- * handle (`WE_SELECT` / `WE_UNSELECT`), which decides whether it changes.
+ * Selected and disabled are as the code sets them; its code handles a click and decides whether it
+ * changes.
  */
 const checkBoxFace: TemplateFace = ({ element, binding, variant, text }) => (
     <CheckBox
@@ -55,9 +53,9 @@ const dropMenuFace: TemplateFace = ({ element, context, binding, variant, tintCo
 
     return options
         ? (
-                // `DropMenuController`: the entries its code populates, the selected one its caption - unless
-                // its code sets the caption after selecting (a long entry cut short, `CollectionsTab.activeWallet`).
-                // A colour its code sets tints it (`walletSelection.color`).
+                // The selected entry is the caption, unless the code sets one after selecting (a
+                // long entry cut short, `CollectionsTab.activeWallet`). A colour the code sets tints
+                // it.
                 <Dropmenu
                     variant={variant}
                     tintColor={binding?.color !== undefined ? tintColor : undefined}
@@ -84,7 +82,7 @@ const dropMenuFace: TemplateFace = ({ element, context, binding, variant, tintCo
             );
 };
 
-/** The windows that hold a choice: the selectables (`ISelectableWindow`) and the drop menus. */
+/** Selectables and drop menus. */
 export const CHOICE_FACES: Readonly<Record<string, TemplateFace>> = {
     checkbox: checkBoxFace,
     radiobutton: radioButtonFace,

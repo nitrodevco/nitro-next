@@ -4,21 +4,17 @@ import { createStore } from 'zustand';
 
 import { buildFigureString, faceOnlyFigureString, FigureParts, normalizeGender, parseFigureString } from './figureString';
 
-/**
- * How many wardrobe slots there are - `WardrobeModel.availableSlots`, which reads the hotel's
- * `avatareditor.wardrobe.slots` and falls back to 10.
- */
+/** The config key for the number of wardrobe slots, 10 without it. */
 export const WARDROBE_SLOTS_KEY = 'avatareditor.wardrobe.slots';
 export const DEFAULT_WARDROBE_SLOTS = 10;
 
-/** One wardrobe slot as the server sends it (`WardrobeMessage`). */
 export type AvatarEditorWardrobeOutfit = {
     figure: string;
     gender: AvatarGenderType;
 } | null;
 
 /**
- * What belongs to the main editor (Flash instance 0) rather than to the one window there is: the look it edits and where it
+ * What belongs to the main editor rather than to the one window: the look it edits and where it
  * stands, set aside while a booth borrows the window.
  */
 type MainEditorState = Pick<State, 'activeCategory' | 'activeSubType' | 'parts' | 'gender' | 'savedFigure' | 'savedGender' | 'selectedNftOutfitId' | 'nftRollbackFigure' | 'nftRollbackGender'> & { figure: string };
@@ -29,7 +25,7 @@ type State = {
     /** The figure being edited, per set type. */
     parts: FigureParts;
     gender: AvatarGenderType;
-    /** The figure/gender the editor opened with - the reset target. */
+    /** The figure and gender the editor opened with: the reset target. */
     savedFigure: string;
     savedGender: AvatarGenderType;
     /** Sellable figure set ids the user owns (`FigureSetIdsEventMessage`). */
@@ -38,43 +34,36 @@ type State = {
     /** Wardrobe slots, 1-based server slots stored 0-based; `null` = empty slot. */
     wardrobe: AvatarEditorWardrobeOutfit[];
     wardrobeVisible: boolean;
-    /** `NftAvatarsModel.nftAvatars`: the user's NFT outfits (`UserNftWardrobeMessage`). */
+    /** The user's NFT outfits (`UserNftWardrobeMessage`). */
     nftOutfits: INftWardrobeItem[];
-    /** `HotLooksModel`: the hotel's hot looks (`HotLooksMessage`), each with its gender (`M` / `F`). */
+    /** The hotel's hot looks (`HotLooksMessage`), each with its gender (`M` / `F`). */
     hotLooks: AvatarEditorWardrobeOutfit[];
-    /** `HabboAvatarEditor._setNftOutfit`: the NFT outfit picked in the editor, which a save wears. */
+    /** The NFT outfit picked in the editor, which a save wears. */
     selectedNftOutfitId: string | null;
-    /** `HabboAvatarEditor.setNftOutfit`: the look before the NFT outfit was picked, put back away from the NFT tab (`loadRollbackFigure`). */
+    /** The look before the NFT outfit was picked, put back away from the NFT tab. */
     nftRollbackFigure: string;
     nftRollbackGender: string;
     /**
-     * `UserNftWardrobeSelectionMessage`: the worn NFT outfit's token id (`null` until the server says,
-     * and again after a save - `hasNftOutfit`), and the look to show away from the NFT tab.
+     * The worn NFT outfit's token id (`null` until the server says, and again after a save), and the
+     * look to show away from the NFT tab (`UserNftWardrobeSelectionMessage`).
      */
     nftCurrentTokenId: string | null;
     nftFallbackFigure: string;
     nftFallbackGender: string;
     /**
-     * `FigureData.avatarEffectType`: the effect the preview avatar wears and the effects tab has
-     * picked, -1 for none. The editor opens on the effect last worn (`getLastActivatedEffect`); a
-     * pick and the server's effect messages change it (`AvatarEditorMessageHandler`).
+     * The effect the preview avatar wears and the effects tab has picked, -1 for none. The editor
+     * opens on the effect last worn; a pick and the server's effect messages change it.
      */
     avatarEffectType: number;
-    /** `HabboAvatarEditor.§_-91a§`: an effect was picked since the last save, so the save wears it. */
+    /** An effect was picked since the last save, so the save wears it. */
     avatarEffectPicked: boolean;
-    /**
-     * `HabboAvatarEditor.init` ran for the main editor: it is only hidden on close
-     * (`HabboAvatarEditorManager.close` case 0), so its requests go once a session.
-     */
+    /** The main editor was initialised: it is only hidden on close, so its requests go once a session. */
     initialised: boolean;
-    /**
-     * The look being edited is a booth's (`FurnitureClothingChangeWidgetHandler` opens editor instance 1, which
-     * `HabboAvatarEditorManager.close` disposes), not the main editor's.
-     */
+    /** The look being edited is a clothing booth's, not the main editor's. */
     boothLook: boolean;
     /**
-     * The main editor as the booth found it (instance 0 is only hidden meanwhile, so its unsaved look is still there when it
-     * opens again); `null` when it had never opened - Flash has no instance 0 yet, so it starts on the user's look.
+     * The main editor as the booth found it, so its unsaved look is still there when it opens again;
+     * `null` when it had never opened, so it starts on the user's look.
      */
     mainEditor: MainEditorState | null;
 };
@@ -98,19 +87,19 @@ type Actions = {
     setNftOutfits: (nftOutfits: INftWardrobeItem[]) => void;
     setHotLooks: (hotLooks: AvatarEditorWardrobeOutfit[]) => void;
     setSelectedNftOutfitId: (selectedNftOutfitId: string | null) => void;
-    /** `HabboAvatarEditor.setNftOutfit`: picks the outfit and keeps the current look to roll back to. */
+    /** Picks the outfit and keeps the current look to roll back to. */
     setNftOutfit: (id: string) => void;
     setNftSelection: (currentTokenId: string | null, fallbackFigure?: string, fallbackGender?: string) => void;
-    /** `figureData.avatarEffectType = type` - what the server's effect messages and opening the editor set. */
+    /** Set by the server's effect messages and by opening the editor. */
     setAvatarEffectType: (avatarEffectType: number) => void;
-    /** `HabboAvatarEditor.setAvatarEffectType`: the effects tab's pick, which the next save wears. */
+    /** The effects tab's pick, which the next save wears. */
     pickAvatarEffectType: (avatarEffectType: number) => void;
-    /** `saveCurrentSelection`: the pick is worn, so the next save leaves effects alone. */
+    /** The pick is worn, so the next save leaves effects alone. */
     clearAvatarEffectPicked: () => void;
     setInitialised: () => void;
-    /** A booth borrows the window: the main editor's own state is set aside (once, however many booth looks follow). */
+    /** Sets the main editor's own state aside for a booth, once however many booth looks follow. */
     lendToBooth: () => void;
-    /** The main editor has the window again: its state comes back. False when it had never opened before the booth. */
+    /** Brings the main editor's state back. False when it had never opened before the booth. */
     returnFromBooth: () => boolean;
 };
 
@@ -151,7 +140,7 @@ const initialState: State = {
 };
 
 export type AvatarEditorStore = State & Actions & {
-    /** The current figure string - derived on every parts change so selectors stay shallow. */
+    /** The current figure string, derived on every parts change so selectors stay shallow. */
     figure: string;
 };
 

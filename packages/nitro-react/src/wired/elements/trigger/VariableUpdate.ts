@@ -1,21 +1,22 @@
 /**
- * `triggerconfs/VariableUpdate` (VARIABLE_UPDATE) - fires when the chosen variable is created,
- * changed or deleted.
+ * Fires when the chosen variable is created, changed or deleted (`VariableUpdate`).
  *
- * Variable ids: `[ variable ]` - any variable that `canInterceptChanges`, of the furni, user or
- * global target picked in the section header (`§_-c1v§`: the element is the selector's listener
- * and its `sourceType` setter retargets the picker).
- * Int params: `[ created, changed, deleted, change mask, origin mask ]` - the three option flags
- * (0/1), the "changed" option's sub-options as a bit mask (ids 0 to 2), and the change origins as
- * a bit mask (ids 0 to 3), sent as -1 when every origin that is not disabled is checked
- * (`CheckboxGroupPreset.isAllSelected`), and since WIN63-202610121624 the variable selection mode
- * (`variables.trigger_mode`: 0 the picked variable, 1 the variable boxes picked as furni, which
- * greys the variable section out; `forceFurniSelection` is always on). The origins and the mode
- * read as optional: -1 and 0 when a box saved before them stops short.
+ * Variable ids: `[ variable ]`, any variable that `canInterceptChanges`, of the furni, user or
+ * global target picked in the section header (which retargets the picker).
  *
- * `onChangeVariable` enables the options by what the selected variable allows; the disabled
- * state feeds `isAllSelected`, so the form keeps the selected variable
- * (`variableUpdateOriginDisabled`).
+ * Int params: `[ created, changed, deleted, change mask, origin mask, mode ]`:
+ * - the three option flags (0/1);
+ * - the "changed" option's sub-options as a bit mask (ids 0 to 2);
+ * - the change origins as a bit mask (ids 0 to 3), sent as -1 when every origin that is not disabled
+ *   is checked;
+ * - the variable selection mode (`variables.trigger_mode`): 0 the picked variable, 1 the variable
+ *   boxes picked as furni, which greys the variable section out (`forceFurniSelection` is always
+ *   on).
+ *
+ * The origins and the mode read as optional: -1 and 0 when a box saved before them stops short.
+ *
+ * The selected variable decides which options and origins are disabled, and the disabled origins
+ * count as checked for that -1, so the form keeps the selected variable.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { isWiredVariablePersisted, VariableType, WiredVariableAvailability, WiredVariableTarget } from '@nitrodevco/nitro-packets';
@@ -27,42 +28,36 @@ import { WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, WiredElementDefinition } from '.
 import { getWiredBoolean, getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { TriggerConfCodes } from './triggerCodes';
 
-/** `SourceTypeSelectorParam([ §_-Y2L§, USER_SOURCE, VariableExtraSourceTypes.GLOBAL_SOURCE ], this)`. */
 export const VARIABLE_UPDATE_SOURCE_TYPES = [ WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, WiredVariableTarget.Global ];
 
-/** The option checkboxes' ids: `variables.trigger_options.0/1/2` (`CREATED_INDEX`, `§_-ZM§`, `DELETED_INDEX`). */
+/** The option checkboxes' ids: created, changed, deleted (`variables.trigger_options.0/1/2`). */
 export const VARIABLE_UPDATE_OPTION_IDS = [ 0, 1, 2 ];
 /** The "changed" option's sub-options, `variables.trigger_options.1.0/1/2`. */
 export const VARIABLE_UPDATE_CHANGE_IDS = [ 0, 1, 2 ];
-/** `CHANGE_ORIGIN_OPTIONS` - `variables.trigger_origin.0` to `.3`. */
+/** `variables.trigger_origin.0` to `.3`. */
 export const VARIABLE_UPDATE_ORIGIN_IDS = [ 0, 1, 2, 3 ];
-/** `CHANGE_ORIGIN_INFO_INDEXES` - the origins with an info text under them. */
+/** The origins with an info text under them. */
 export const VARIABLE_UPDATE_ORIGIN_INFO_IDS = [ 2, 3 ];
 
 const ALL_ORIGINS = -1;
 
-/** `variableSelectionFilter`. */
 export const variableUpdateFilter = (variable: IWiredVariable): boolean => variable.canInterceptChanges && !variable.requiresExecutionContext;
 
-/** `SINGLE_VARIABLE_MODE` / `PICKED_VARIABLE_BOXES_MODE`. */
 export const VARIABLE_UPDATE_SINGLE_VARIABLE_MODE = 0;
 export const VARIABLE_UPDATE_PICKED_VARIABLE_BOXES_MODE = 1;
 
 export interface VariableUpdateTriggerForm {
     picker: WiredVariablePickerState;
-    /** `_picker.selected` as `onChangeVariable` last saw it. */
+    /** The picker's selected variable, as last seen. */
     variable: IWiredVariable | null;
-    /** `_optionGroup` - created, changed, deleted. */
+    /** Created, changed, deleted. */
     options: boolean[];
-    /** `_subOptionGroup.mask`. */
     changeMask: number;
-    /** `_changeOriginGroup.mask`. */
     originMask: number;
-    /** `_variableSelectionMode.selected`. */
     mode: number;
 }
 
-/** `onChangeVariable` - which of the three options are disabled for the variable. */
+/** Which of the three options are disabled for the variable. */
 export const variableUpdateOptionDisabled = (variable: IWiredVariable | null): boolean[] => {
     const canCreateAndDelete = !variable || variable.canCreateAndDelete;
     const isSubOrUnknown = !!variable && ((Number(variable.variableType) === Number(VariableType.UNKNOWN_2)) || (Number(variable.availabilityType) === Number(WiredVariableAvailability.Unknown21)));
@@ -76,7 +71,7 @@ export const variableUpdateOptionDisabled = (variable: IWiredVariable | null): b
     ];
 };
 
-/** `onChangeVariable` - which change origins are disabled for the variable (only 1 and 3 ever are). */
+/** Which change origins are disabled for the variable (only 1 and 3 ever are). */
 export const variableUpdateOriginDisabled = (variable: IWiredVariable | null): boolean[] => {
     const isGlobal = !!variable && (Number(variable.variableTarget) === Number(WiredVariableTarget.Global));
     const isShared = isGlobal && ((Number(variable.availabilityType) === Number(WiredVariableAvailability.Shared)) || (Number(variable.availabilityType) === Number(WiredVariableAvailability.Reference)));

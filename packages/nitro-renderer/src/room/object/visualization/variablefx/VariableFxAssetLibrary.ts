@@ -17,15 +17,13 @@ const BUNDLE_NAME = 'habbo-room-object-visualization-lib';
 const TABLES_FILE = 'variable-fx-tables';
 
 /**
- * The Flash client embedded every `variablefx_*` bitmap (and the icon/renderer XML tables) in
- * its room visualization library, and so do we: `habbo-room-object-visualization-lib`'s bundle -
- * what the room engine draws, as against the UI's own art: the bitmaps packed into a
- * sheet the shared `AssetManager` decodes and uploads once, and the two tables beside them as
- * JSON. The renderers compose on the CPU, so each asset is still cut out into its own canvas on
- * first use - out of the decoded sheet rather than a separately fetched atlas image.
+ * The `variablefx_*` bitmaps and the icon and renderer tables, from the bundle of
+ * `habbo-room-object-visualization-lib` (what the room engine draws, as against the UI's own art).
+ * The bitmaps are packed into a sheet the shared `AssetManager` decodes and uploads once, with the
+ * two tables beside them as JSON. The renderers compose on the CPU, so each asset is cut out of the
+ * sheet into its own canvas on first use.
  *
- * The bitmaps keep the names the SWF gave them (`variablefx_*`), which is what the renderers ask
- * for, so a lookup here is the asset name unchanged.
+ * The bitmaps keep the names the SWF gave them, which are what the renderers ask for.
  */
 export class VariableFxAssetLibrary implements IVariableFxAssetProvider {
     private _bitmaps: Map<string, VariableFxBitmap> = new Map();

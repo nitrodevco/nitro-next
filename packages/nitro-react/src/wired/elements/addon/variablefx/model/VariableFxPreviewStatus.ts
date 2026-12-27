@@ -1,12 +1,11 @@
 /**
- * `addons/variablefx/model/VariableFxPreviewStatus` - the made-up value the editor's live preview
- * shows, and what the "randomize" button does to it: a new value somewhere in the range (at
- * least a fifth of the bar away from the last one), and for the levelling category a level up, a
- * level down or a jump, with the range narrowed to that level (`LinearLevelUpper(100, 25)`: 100 xp
- * per level, 25 levels). A dynamic team colour gets a random team colour; the stacked hearts
+ * The made-up value the editor's live preview shows, and what the "randomize" button does to it: a
+ * new value somewhere in the range (at least a fifth of the bar away from the last one), and for the
+ * levelling category a level up, a level down or a jump, with the range narrowed to that level (100
+ * xp per level, 25 levels). A dynamic team colour gets a random team colour; the stacked hearts
  * renderer always previews 9 (medium) or 15 hearts.
  *
- * The status is mutable, as Flash's is: one instance lives as long as the preview.
+ * The status is mutable, as in Flash: one instance lives as long as the preview.
  */
 import { VariableFxServerTables, VariableFxStatusData } from '@nitrodevco/nitro-renderer';
 
@@ -17,7 +16,6 @@ import { LinearLevelUpper } from '../../levelupper/LinearLevelUpper';
 import { VARIABLE_FX_CATEGORY_LEVELLING_PROGRESS, variableFxCurrentStyle, VariableFxState } from './VariableFxState';
 
 const MAX_LEVEL = 25;
-/** `§_-T2X§` - xp per level. */
 const XP_PER_LEVEL = 100;
 const TEAM_COLORS = [ '#df291e', '#36b24a', '#3b7de3', '#ffd83d' ];
 const LEVEL_UPPER = new LinearLevelUpper(XP_PER_LEVEL, MAX_LEVEL);
@@ -28,17 +26,16 @@ const CATEGORY_HEALTH_POINTS = 0;
 const RENDERER_STACKED_HEALTH_POINTS = 12;
 
 export class VariableFxPreviewStatus {
-    /** `§_-S1k§` - the previewed value. */
+    /** The previewed value. */
     private _value: number = 50;
-    /** `§_-Wd§` - where it sits in the range, 0 to 1. */
+    /** Where the value sits in the range, 0 to 1. */
     private _progress: number = 0.5;
     private _delegatedColor: string = DEFAULT_DELEGATED_COLOR;
-    /** `§_-fg§` - randomized at least once: the status extras come from here, not the style's defaults. */
+    /** Randomized at least once: the status extras come from here, not the style's defaults. */
     private _randomized: boolean = false;
     private _overrideMinValue: number | null = null;
     private _overrideMaxValue: number | null = null;
 
-    /** `randomize(state)` - the button. */
     public randomize(state: VariableFxState): void {
         if (state.colorId === VariableFxServerTables.resolveColorId('DYNAMIC_TEAM_COLOR')) this._delegatedColor = TEAM_COLORS[Math.floor(Math.random() * TEAM_COLORS.length)];
 
@@ -50,7 +47,7 @@ export class VariableFxPreviewStatus {
         this._randomized = true;
     }
 
-    /** `toStatusData(state)` - the status the preview's visualizer is given. */
+    /** The status the preview's visualizer is given. */
     public toStatusData(state: VariableFxState | null = null): VariableFxStatusData {
         const extra = new Map<string, string>();
 

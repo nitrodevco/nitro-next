@@ -4,10 +4,10 @@ import { StateCreator } from 'zustand';
 import { friendBarAfterFragment, friendBarAfterNotification, friendBarAfterUpdates, FriendBarNotification } from './friendBarOrder';
 
 /**
- * The friend list as the server sends it - limits, categories, friends and requests - and the
- * search tab's last results (Flash's `AvatarSearchResults`; which of them were asked to be
- * friends is `UserSocialSlice.sentFriendRequestIds`, the same record the infostand reads). On the
- * user store rather than the friend list window's, because the room widgets read it too.
+ * The friend list as the server sends it, and the search tab's last results. Which of those were
+ * asked to be friends is `UserSocialSlice.sentFriendRequestIds`, the same record the infostand
+ * reads. On the user store rather than the friend list window's, because the room widgets read it
+ * too.
  */
 type State = {
     userFriendLimit: number;
@@ -16,29 +16,28 @@ type State = {
     categories: IMessengerCategory[];
     friends: Record<number, IMessengerFriend>;
     requests: Record<number, IFriendRequest>;
-    /** The friend bar's friends - the online ones, in `HabboFriendBarData`'s order (`friendBarOrder`). */
+    /** The online friends the friend bar shows, in `friendBarOrder`'s order. */
     friendBarIds: number[];
-    /** Each bar friend's notifications (`IFriendEntity.notifications`), in the order they came. */
+    /** Each bar friend's notifications, in the order they came. */
     friendBarNotifications: Record<number, FriendBarNotification[]>;
-    /** `AvatarSearchResults.friends` / `others`: the last `HabboSearchResultMessage`. */
+    /** The last search's results. */
     searchFriends: IMessengerSearchResult[];
     searchOthers: IMessengerSearchResult[];
-    /** `SearchView.refreshList` has run: before the first answer the list holds no rows at all. */
+    /** Before the first answer the search list holds no rows at all. */
     searchResultsReceived: boolean;
     /**
-     * `§_-fK§.§_-ku§` set (`friendlist/§_-fK§`, the requests tab): its list has been built once
-     * (`fillList`), after which every tab click lets the answered requests go (`tabClicked`).
-     * Flash never clears it.
+     * Set once the requests tab has built its list; after that every tab click lets the answered
+     * requests go. Flash never clears it.
      */
     friendRequestsListShown: boolean;
     /**
-     * `FriendListTab.newMessageArrived` of the friends and requests tabs: the tab's header drawn
-     * highlighted (`hdr_hilite`) until the tab is opened. Kept while the window is closed.
+     * The friends and requests tabs whose header is drawn highlighted until the tab is opened. Kept
+     * while the window is closed.
      */
     friendListTabsHighlighted: FriendListHighlightedTabs;
 };
 
-/** The friend list tabs that can be highlighted, by their window param. */
+/** Keyed by the tab's window param. */
 export type FriendListHighlightedTabs = { friends: boolean; requests: boolean };
 
 type Actions = {
@@ -47,21 +46,19 @@ type Actions = {
     processFriends: (friends: IMessengerFriend[]) => void;
     processFriendUpdates: (updates: IMessengerUpdate[]) => void;
     processFriendRequests: (requests: IFriendRequest[]) => void;
-    /** `HabboFriendList.onFriendRequests`: `clearAndUpdateView(false)`, then every request in the list, open. */
+    /** Replaces the list with these requests, all open. */
     replaceFriendRequests: (requests: IFriendRequest[]) => void;
-    /** `FriendRequest.state`: an answered request stays in the list, drawn with its outcome, until the tab is clicked. */
+    /** An answered request stays in the list, drawn with its outcome, until the tab is clicked. */
     setFriendRequestsState: (requesterIds: number[], state: FriendRequestStateType) => void;
-    /** `§_-fK§.tabClicked` -> `clearAndUpdateView(true)`: the answered requests go. */
+    /** Drops the answered requests. */
     clearAnsweredFriendRequests: () => void;
-    /** `§_-fK§.fillList`: the requests tab has been opened. */
+    /** The requests tab has been opened. */
     markFriendRequestsListShown: () => void;
-    /** `FriendListTab.setNewMessageArrived`, or `setSelected(true)` clearing it. */
     setFriendListTabHighlighted: (tab: keyof FriendListHighlightedTabs, highlighted: boolean) => void;
-    /** `HabboFriendBarData.makeNotification` for a `FriendNotificationMessage` (see `friendBarAfterNotification`). */
+    /** For a `FriendNotificationMessage`, see `friendBarAfterNotification`. */
     addFriendBarNotification: (friendId: number, typeCode: number, message: string) => void;
-    /** `NewFriendEntityTab.deselect`: the shown-once notifications go once the tab closes. */
+    /** The shown-once notifications go once the tab closes. */
     clearViewedFriendBarNotifications: (friendId: number) => void;
-    /** `AvatarSearchResults.searchReceived`. */
     setSearchResults: (friends: IMessengerSearchResult[], others: IMessengerSearchResult[]) => void;
 };
 

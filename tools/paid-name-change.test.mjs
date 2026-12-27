@@ -1,18 +1,11 @@
 /**
- * The paid name change of Habbo's build 128 (`_unmatched/UnknownClass_b2d590`): its five packets on
- * the wire, unchanged from build 116 (the port's headers 7730 to 7732, the same id both ways), and
- * the controller's life over the real slice and commands (`paidNameChangeCommands`) - the window
- * opening empty on the name form and watching the user store until it closes, a check refused while
- * a change is blocked and the one answer it takes (a reserved name or the own name in other case
- * available, a change not allowed never), the change with its one confirmation, checked again on its
- * OK, and its result, the release by id with its confirmation and the list that ends it, and what
- * closing keeps.
+ * The paid name change: its five packets on the wire (the port's headers 7730 to 7732, the same id
+ * both ways), and the window's life over the real slice and commands (`paidNameChangeCommands`):
+ * checking a name, the change and the release of a reserved name with their confirmations, and what
+ * closing keeps. The stores, dialogs and packets are stubbed.
  *
- * What a change requires and when an answer makes a name available are
- * `packages/nitro-react/test/paidNameChange.test.ts`'s; "Currently <name>" over the field is the
- * view's (`PaidNameChangeView`).
- *
- * Runs the real modules with the stores, the dialogs and the packets stubbed.
+ * What a change requires and when an answer makes a name available are tested in
+ * `packages/nitro-react/test/paidNameChange.test.ts`.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -91,8 +84,8 @@ const utils = load('nitro-react/src/utils/paidNameChange');
 
 /**
  * The hotel's texts: its own for the own name, the parameter filled, and the catalogue's name for
- * diamonds; one that comes back as its own placeholder, for which build 128's English shows, as it
- * does for every key the hotel lacks.
+ * diamonds. One that comes back as its own placeholder shows the English fallback, as every key the
+ * hotel lacks does.
  */
 const TEXTS = {
     'hotel_merge.name_change.current': 'You are already called %name%.',

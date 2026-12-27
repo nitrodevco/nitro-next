@@ -1,9 +1,9 @@
-// Body filled by hand from the 2026 client's own parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * How a question is answered, as `PollContentDialog` switched on it. Only the two choice kinds
- * carry a list of answers; the two text kinds differ only in how much room the field is given.
+ * How a question is answered. Only the two choice kinds carry a list of answers; the two text kinds
+ * differ only in how much room the field is given.
  */
 export enum PollQuestionType {
     SingleChoice = 1,

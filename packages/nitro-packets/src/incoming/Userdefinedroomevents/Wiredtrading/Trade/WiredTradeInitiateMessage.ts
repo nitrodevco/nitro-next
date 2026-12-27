@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ITradeRequirement } from '../Data/ITradeRequirement';
@@ -13,7 +13,7 @@ export type WiredTradeInitiateMessageType = {
     timeoutSeconds: number;
 };
 
-/** A wired box opens a trade with the user. Flash parser `wiredtrading.trade._-It`, handled by `WiredTradingModel`. */
+/** A wired box opens a trade with the user. */
 export class WiredTradeInitiateMessage implements IIncomingPacket<WiredTradeInitiateMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredTradeInitiateMessageType {
         const requirement = TradeRequirementParser(wrapper);

@@ -7,8 +7,8 @@ let renderer: Renderer;
 // Every texture samples its nearest pixel, as Flash's bitmaps drew with `smoothing = false`. Set as
 // the module loads, not with the renderer: a source keeps the mode it was created with, and the
 // avatar libraries (`hh_human_body`, `hh_human_item`, `habbo-avatar-render-lib`) start loading
-// before the client's renderer is up - when they won the race, the avatar shadow, drawn straight
-// from `hh_human_body` in the room, was smoothed at every zoom past 1.
+// before the client's renderer is up. When they won the race, the avatar shadow, drawn straight from
+// `hh_human_body` in the room, was smoothed at every zoom past 1.
 TextureSource.defaultOptions.scaleMode = 'nearest';
 
 const ApplyTextureDefaults = () => {
@@ -17,12 +17,11 @@ const ApplyTextureDefaults = () => {
 };
 
 /**
- * `destroyEvents` defaults to `true` for nitro-imager's headless usage (`PrepareRenderer({})` -
- * no canvas is ever attached to a page, so there's nothing for Pixi's EventSystem to listen on
- * and it's just wasted setup). A caller that attaches this renderer to a real, interactive
- * canvas passes `destroyEvents: false`: nothing re-attaches events once destroyed, so losing
- * them here is permanent. The client itself takes neither path - `PixiApplicationRoot` hands
- * @pixi/react's own Application-owned renderer to `SetRenderer` below, which leaves events alone.
+ * `destroyEvents` defaults to `true` for nitro-imager's headless use: no canvas is ever attached to
+ * a page, so Pixi's EventSystem is wasted setup. A caller that attaches this renderer to an
+ * interactive canvas passes `false`, as nothing re-attaches events once destroyed. The client takes
+ * neither path: `PixiApplicationRoot` hands @pixi/react's own renderer to `SetRenderer`, which
+ * leaves events alone.
  */
 export const PrepareRenderer = async (options: Partial<AutoDetectOptions>, { destroyEvents = true }: { destroyEvents?: boolean } = {}): Promise<Renderer> => {
     ApplyTextureDefaults();
@@ -35,11 +34,10 @@ export const PrepareRenderer = async (options: Partial<AutoDetectOptions>, { des
 };
 
 /**
- * Adopts an already-created renderer (e.g. one owned by a @pixi/react <Application>)
- * as the shared renderer instead of creating a new one via PrepareRenderer. Used so the
- * room and UI can render through a single Renderer/GPU context and share textures without
- * re-uploading them. Unlike PrepareRenderer, this does NOT destroy renderer.events, since a
- * shared renderer needs Pixi's event system alive for UI interactivity.
+ * Adopts an already-created renderer (e.g. one owned by a @pixi/react <Application>) as the shared
+ * one, so the room and UI render through a single GPU context and share textures without
+ * re-uploading them. Unlike `PrepareRenderer`, it does not destroy `renderer.events`, which the UI
+ * needs for interactivity.
  */
 export const SetRenderer = (r: Renderer) => {
     ApplyTextureDefaults();

@@ -1,31 +1,19 @@
 /**
- * The room ad being bought - Flash's `HabboCatalog.roomAdPurchaseData` (`purchase/RoomAdPurchaseData`)
- * - and the last `RoomAdPurchaseInfoEvent` the room ads page asked for.
+ * The room ad being bought (`RoomAdPurchaseData`) and the last `RoomAdPurchaseInfoEvent` the room
+ * ads page asked for.
  *
- * `RoomAdsCatalogWidget` fills the purchase data as the user types and picks (name, description,
- * room, category, the offer it selected), `PurchaseCatalogWidget` checks it before a
- * `ROOM_INITIATE_PURCHASE` buy, and `HabboCatalog.purchaseProduct` sends `PurchaseRoomAdMessageComposer`
- * instead of a plain purchase when the offer bought is the one it names
- * (`commands/catalog/catalogRoomAdCommands`). Flash's data object is shared and written in place; here
- * every write is `updateRoomAdPurchaseData`, which creates it the way each Flash writer does
- * (`if (roomAdPurchaseData == null) roomAdPurchaseData = new RoomAdPurchaseData()`).
- *
- * `roomAdPurchaseInfo` is the answer the widget waits for: Flash's widget adds its own
- * `RoomAdPurchaseInfoEvent` listener while it lives; here the handler stores the answer and the
- * widget acts when it changes. `getRoomAdsPurchaseInfo` clears it before asking, so the widget
- * only ever acts on the answer to its own request.
- *
- * Neither is touched by `resetCatalog`: `HabboCatalog.reset` leaves them alone.
+ * The room ads widget fills the data as the user types and picks, and a purchase of the offer it
+ * names is sent as `PurchaseRoomAdMessageComposer`. Every write goes through
+ * `updateRoomAdPurchaseData`, which creates the data when there is none. `getRoomAdsPurchaseInfo`
+ * clears `roomAdPurchaseInfo` before asking, so the widget only acts on the answer to its own
+ * request. `resetCatalog` leaves both alone, as Flash's reset does.
  *
  * The extension fields (`extended`, `extendedFlatId`, `roomName`, `expirationTime`) are filled only
- * by `HabboCatalog.openRoomAdCatalogPageInExtendedMode`, which the room event card's extend link
- * calls (`RoomEventInfoCtrl.onExtend`): the catalogue opens with a `roomAdExtension` window param,
- * and `applyRoomAdExtension` writes a new purchase data from it.
+ * when the room event card's extend link opens the catalogue with a `roomAdExtension` window param.
  */
 import type { IRoomEntryData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** Flash's `RoomAdPurchaseData`, field for field. */
 export interface CatalogRoomAdPurchaseData {
     readonly name: string | undefined;
     readonly description: string;
@@ -38,7 +26,7 @@ export interface CatalogRoomAdPurchaseData {
     readonly categoryId: number;
 }
 
-/** A new `RoomAdPurchaseData`: the fields' AS3 defaults, with `_description = ""` and the category's `-1`. */
+/** The AS3 defaults. */
 export const CATALOG_ROOM_AD_PURCHASE_DATA_DEFAULTS: CatalogRoomAdPurchaseData = {
     name: undefined,
     description: '',
@@ -51,10 +39,7 @@ export const CATALOG_ROOM_AD_PURCHASE_DATA_DEFAULTS: CatalogRoomAdPurchaseData =
     categoryId: -1,
 };
 
-/**
- * What `openRoomAdCatalogPageInExtendedMode(page, name, description, roomName, expirationTime,
- * categoryId)` is handed, and the room it is in (`_roomEngine.activeRoomId`).
- */
+/** What extending a room ad is given, and the room it is in. */
 export interface CatalogRoomAdExtension {
     readonly name: string;
     readonly description: string;
@@ -64,7 +49,7 @@ export interface CatalogRoomAdExtension {
     readonly flatId: number;
 }
 
-/** `RoomAdPurchaseInfoEventParser`: whether the user is VIP, and the rooms they may advertise. */
+/** Whether the user is VIP, and the rooms they may advertise. */
 export interface CatalogRoomAdPurchaseInfo {
     readonly isVip: boolean;
     readonly rooms: readonly IRoomEntryData[];
@@ -77,9 +62,9 @@ type State = {
 
 type Actions = {
     setRoomAdPurchaseData: (roomAdPurchaseData: CatalogRoomAdPurchaseData | undefined) => void;
-    /** Writes fields of the purchase data, creating it first when there is none. */
+    /** Creates the purchase data first when there is none. */
     updateRoomAdPurchaseData: (fields: Partial<CatalogRoomAdPurchaseData>) => void;
-    /** `RoomAdPurchaseData.clear()`: everything but the offer id and the expiration time goes back. */
+    /** Everything but the offer id and the expiration time goes back to its default. */
     clearRoomAdPurchaseData: () => void;
     setRoomAdPurchaseInfo: (roomAdPurchaseInfo: CatalogRoomAdPurchaseInfo | undefined) => void;
 };

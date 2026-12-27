@@ -1,6 +1,6 @@
 /**
- * `selectors/FurniByType` (FURNI_BY_TYPE) - selects the furni of the same type as those of its
- * source, optionally only those in the same state.
+ * Selects the furni of the same type as those of its source, optionally only those in the same state
+ * (`FURNI_BY_TYPE`).
  *
  * Int params: `[ state match ]` (0/1).
  */

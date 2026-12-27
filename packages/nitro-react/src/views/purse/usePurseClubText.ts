@@ -3,8 +3,8 @@ import { getPurseHasClubLeft, useOwnClubSubscription } from '#base/context/user'
 import { GetFriendlyTime } from '#base/utils';
 
 /**
- * The club button's caption - `PurseClubArea.onClubChanged`: the join text without club left,
- * otherwise the time left as a short friendly time, in minutes once under a day.
+ * The club button's caption: the join text without club left, otherwise the time left as a short
+ * friendly time, in minutes once under a day.
  */
 export const usePurseClubText = () => {
     const subscription = useOwnClubSubscription();

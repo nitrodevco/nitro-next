@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_f7d470`: a cinematic speech ended.
- * The header is the port's own (7781).
- */
+/** A cinematic speech ended. The header is the port's own (7781). */
 export type WiredCinematicSpeechDoneComposerType = {
     roomId: number;
     speechId: number;

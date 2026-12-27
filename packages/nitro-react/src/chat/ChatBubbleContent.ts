@@ -1,7 +1,6 @@
 /**
- * What goes into a chat bubble, as the Flash `ChatBubbleFactory` and `PooledChatBubble.recreate`
- * worked it out: the text of the special chat types and the html the text field is given. The size
- * and place of every part are nitro-theme's `computeChatBubbleLayout`.
+ * The text of the special chat types and the html a chat bubble's text field is given. The size and
+ * place of every part are nitro-theme's `computeChatBubbleLayout`.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { IChatLink } from '@nitrodevco/nitro-packets';
@@ -16,19 +15,18 @@ import { IChatStyle } from './ChatStyle';
 export type ChatLocalizer = (key: string, defaultValue?: string, replacements?: Record<string, string>) => string;
 
 /**
- * `PooledChatBubble.createScaledTextFormat`: the style's text size times the chat font size scale,
- * 12 when the style has none, never under 1. Nothing else in the format is scaled - not the
- * leading, the margins or the wrap width. A fractional result (13.8, 15.6) is kept as it is:
- * the exact renderer takes whole sizes only, so such a bubble draws in the browser's text, as it
- * does in Sulake's own JavaScript client (`TextField` hands the size on unrounded).
+ * The style's text size times the chat font size scale, 12 when the style has none, never under 1.
+ * Nothing else in the format is scaled. A fractional result (13.8, 15.6) is kept as it is: the exact
+ * renderer takes whole sizes only, so such a bubble draws in the browser's text, as it does in
+ * Habbo's JavaScript client.
  */
 export const scaleChatFontSize = (fontSize: number | undefined, fontSizeScale: number): number => Math.max(1, (fontSize ?? 12) * fontSizeScale);
 
-/** `ChatBubbleFactory.applySpecialChatContent`: the one special system chat type with content, and what it says. */
+/** The one special system chat type with content. */
 const SPECIAL_SYSTEM_CHAT_67 = 67;
 const SPECIAL_SYSTEM_CHAT_67_TEXT = '<b>6666666...  77777777777777...</b>';
 
-/** The Flash factory's text rewrites: the special chat types become a localised sentence about the speaker. */
+/** The special chat types become a localised sentence about the speaker. */
 export const resolveChatBubbleText = (data: ChatBubbleData, userName: string, localize: ChatLocalizer): string => {
     switch (data.chatType) {
         case RoomChatTypeEnum.Respect:
@@ -42,10 +40,10 @@ export const resolveChatBubbleText = (data: ChatBubbleData, userName: string, lo
 
             return localize('widget.chatbubble.handitem', '', { username: userName, handitem: handItem });
         }
-        // `:ping`'s round trip in ms, -1 before the first answer - not localised in Flash either.
+        // `:ping`'s round trip in ms, -1 before the first answer. Not localised in Flash either.
         case RoomChatTypeEnum.Ping:
             return (data.extraParam >= 0) ? `Ping: ${data.extraParam} ms` : 'Ping: measuring...';
-        // `applySpecialChatContent`: only special system type 67 says anything, and in plain text; any other is empty.
+        // Only special system type 67 says anything, in plain text; any other is empty.
         case RoomChatTypeEnum.SpecialSystem:
             return (data.extraParam === SPECIAL_SYSTEM_CHAT_67) ? SPECIAL_SYSTEM_CHAT_67_TEXT : '';
         case RoomChatTypeEnum.MuteRemaining: {
@@ -65,20 +63,21 @@ export interface ChatBubbleMarkup {
     markup: string;
     /** Italic (respects, hand items ...) text is drawn at 60% alpha. */
     alpha: number;
-    /** `ChatItem.tableTabMarkupEnabled`: a notification style's text with `[a]` columns, for `ChatTabLayout`. */
+    /** A notification style's text with `[a]` columns, for `ChatTabLayout`. */
     tableTabs: boolean;
 }
 
 /**
- * `HabboFreeFlowChat.fixHtml` then `PooledChatBubble.recreate`'s html: angle brackets and
- * numeric entities escaped unless the style allows html, `[b]`/`[red]` markup for notification
- * styles, the `@colour@` prefix, then the `<b>name: </b>` prefix (left out when the line hides its
- * speaker's name - `ChatItem.hideUsername`), bold shouts, italic system lines and links in place of `{n}`.
+ * Angle brackets and numeric entities are escaped unless the style allows html. Then come
+ * `[b]`/`[red]` markup for notification styles, the `@colour@` prefix, the `<b>name: </b>` prefix
+ * (left out when the line hides its speaker's name), bold shouts, italic system lines and links in
+ * place of `{n}`.
  */
 export const buildChatBubbleMarkup = (text: string, userName: string, chatType: RoomChatTypeEnum, style: IChatStyle, links: IChatLink[], hideUsername: boolean = false): ChatBubbleMarkup => {
     if (!style.allowHTML) {
         text = escapeChatMarkup(text);
-        // Flash's second pattern is `&#x[0-9]+;` - hex digits past 9 survive it.
+        // The second pattern takes decimal digits only, as Flash's does, so hex digits past 9
+        // survive it.
         text = text.replace(/&#[0-9]+;/g, '').replace(/&#x[0-9]+;/g, '');
     }
 
@@ -102,7 +101,6 @@ export const buildChatBubbleMarkup = (text: string, userName: string, chatType: 
 
     for (let i = 0; i < links.length; i++) {
         const url = tableTabs ? escapeChatTableTabMarker(links[i].url) : links[i].url;
-        // `<a href="url">url</a>`, in the style's link colour, underlined.
         const anchor = `<a href="${url}"><font color="${toCssHexColor(style.linkColor)}"><u>${url}</u></font></a>`;
 
         markup = markup.replace(`{${i}}`, anchor);
@@ -112,7 +110,7 @@ export const buildChatBubbleMarkup = (text: string, userName: string, chatType: 
 };
 
 /**
- * The wired speech visibility mark (build 140's `UnknownDisplayObject_b03ae7`): a small light over the
- * bubble's top left corner on a line only some of the room can read, in the colour the box was set to.
+ * The wired speech visibility mark: a small light over the bubble's top left corner on a line only
+ * some of the room can read, in the colour the box was set to.
  */
 export const SPEECH_VISIBILITY_COLORS: readonly number[] = [ 0x64b5f6, 0x66cdaa, 0xf3c447, 0xb39ddb, 0xef8f8f, 0xf3a261, 0xdd88bc, 0x4fcbd3, 0xe5e9ef ];

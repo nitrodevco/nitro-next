@@ -1,35 +1,21 @@
 /**
- * The HC centre - Flash's `ClubCenterView` (with `HabboClubCenter` around it), the centred
- * `club_center_xml` window.
+ * The HC centre (`ClubCenterView`), the centred `club_center_xml` window.
+ * - Without `hccenter.activity.enabled` the payday block, its post-it and the breakdown link are
+ *   removed.
+ * - `btn_earn` shows while the offer centre has a video offer. Without the provider scripts on the
+ *   page no offer arrives and it stays hidden, as in Flash.
+ * - The avatar is drawn at twice its size from the preview's corner, reaching past the widget's
+ *   90x130, as in Flash.
+ * - Until the data is in only the status title is filled, and the gift block keeps its place, as the
+ *   window is centred at that size.
+ * - The post-it's amount and breakdown link show only when the month's and the streak's rewards add
+ *   up to more than 0.
+ * - The `hcpayday` and `habboclub` info links are only logged, as the port has no habbo pages window
+ *   (`HabboHelp`).
+ * - `special_amount_icon`'s `asset_uri` is `hc_center_icon_credits`, the embedded file of the
+ *   published `hc_center_hc_center_icon_credits`, which is the bitmap drawn.
  *
- * Built: without `hccenter.activity.enabled` the payday block, its post-it and the breakdown link
- * are removed; with it the post-it's amount, its icon, the breakdown link and the payday time wait
- * hidden for the data. `btn_earn` shows while the offer centre has a video offer
- * (`indicateVideoAvailable` -> `setVideoOfferButtonVisibility`), disabled while that video is
- * playing (`showingVideo`); a click plays it (`onInput`'s `btn_earn` -> `offerCenter.showVideo`).
- * Without the provider scripts on the page no offer arrives and it stays hidden, as in Flash. The
- * button's colour alpha (0 enabled, 51 disabled) is not mirrored. The avatar is the full
- * figure facing 4, cropped to its own bounds (`getCroppedImage`), in the `avatar` room previewer
- * at twice its size from its corner (`RoomPreviewerWidget.showPreview` scales the bitmap by 2 and
- * nothing offsets it) - reaching past the widget's 90x130, as Flash's display object does.
- *
- * `dataReceived` decides what they say. The status title is `hccenter.status.<resolveClubStatus>`;
- * until the data is in nothing else is filled, and the gift block keeps its place, as the constructor
- * centres the window at that size (only a `dataReceived` without data hides it, and `populate`
- * runs on data). Then the status
- * info fills `%timeleft%` (the purse's minutes until expiration), `%joindate%` and
- * `%streakduration%` (`FriendlyTime.getShortFriendlyTime`), the badge is the club badge
- * `BadgeResolver` found, the payday time is `hccenter.special.time.soon` under an hour, and the
- * post-it's amount and breakdown link show only when the month's and the streak's rewards add up
- * to more than 0. An active member with gifts waiting gets "redeem" and `hccenter.unclaimedgifts`,
- * everyone else "view" and `hccenter.gift.info`; "buy" says "extend" while active.
- *
- * The breakdown link opens `ClubSpecialInfoBubbleView` beside the post-it (`CatalogClubCenterBreakdownView`).
- * The buy and gift buttons open the catalogue at `hc_membership` and `club_gifts`, the info links the
- * `habbopages/hcpayday` and `habbopages/habboclub` links - which `openClientLink` only logs, as the
- * port has no habbo pages window (`HabboHelp`) to answer them. `special_amount_icon`'s `asset_uri`
- * is `hc_center_icon_credits`, the embedded file of the published `hc_center_hc_center_icon_credits`,
- * which is the bitmap drawn.
+ * Not ported: the video button's colour alpha (0 enabled, 51 disabled).
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useRef, useState } from 'react';
@@ -46,14 +32,13 @@ import { CLUB_STATUS_ACTIVE, GetFriendlyTime, replaceFirst, resolveClubStatus } 
 import { catalogTemplateId } from '../page/catalogTemplates';
 import { CatalogClubCenterBreakdownView, ClubCenterBreakdownPlacement } from './CatalogClubCenterBreakdownView';
 
-/** `ClubSpecialInfoBubbleView.MARGIN` and its window's size (`club_center_special_info_xml`). */
+/** The bubble's margin and its window's size. */
 const BREAKDOWN_MARGIN = 8;
 const BREAKDOWN_WIDTH = 374;
 const BREAKDOWN_HEIGHT = 146;
 /**
- * `special_content_postit`'s size, and where in it `special_breakdown_link` keeps its right edge
- * and its top (the link sizes to its text from the right): the post-it, `getSpecialCalloutAnchor`,
- * is found from the clicked link.
+ * The post-it's size, and where in it `special_breakdown_link` keeps its right edge and its top (the
+ * link sizes to its text from the right): the post-it is found from the clicked link.
  */
 const POSTIT_WIDTH = 222;
 const POSTIT_HEIGHT = 150;
@@ -76,14 +61,14 @@ export const CatalogClubCenterView = () => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const [ breakdown, setBreakdown ] = useState<ClubCenterBreakdownPlacement | undefined>(undefined);
-    // `createAvatarImage(figure, "h")`, `setDirection("full", 4)`, `getCroppedImage("full")`: the figure cut to its own bounds.
+    // The figure cut to its own bounds.
     const avatar = useAvatarImageTexture(figure, gender, { direction: 4, cropped: true });
 
     const { openedAt } = useWindowParams('club_center');
     const created = useRef(false);
 
-    // `showClubCenter` for each `habboUI/open/hccenter`: an open club centre is not built again,
-    // but its data is asked for again when old (bought something, opened it from the purse again).
+    // An open club centre is not built again, but its data is asked for again when old (bought
+    // something, or opened from the purse again).
     useEffect(() => {
         showClubCenter(send, store, performance.now(), !created.current);
 
@@ -113,7 +98,7 @@ export const CatalogClubCenterView = () => {
     const giftsWaiting = isActive && (giftsAvailable > 0);
     const giftInfo = giftsWaiting ? replaceFirst(t('hccenter.unclaimedgifts', 'hccenter.unclaimedgifts'), '%unclaimedgifts%', giftsAvailable) : t('hccenter.gift.info', 'hccenter.gift.info');
 
-    /** `showPaydayBreakdownView`: away with it when it is up, otherwise `positionWindow` beside the post-it. */
+    /** Hides the breakdown when it is up, else places it beside the post-it. */
     const toggleBreakdown = (event: FederatedPointerEvent) => {
         if (breakdown) {
             setBreakdown(undefined);
@@ -140,7 +125,7 @@ export const CatalogClubCenterView = () => {
                 id={catalogTemplateId('club_center_xml')}
                 frame={{ id: 'hc_center', centered: true, rememberPosition: false, onClose: () => removeClubCenter(store) }}
                 bindings={{
-                    // The constructor: what `hccenter.activity.enabled` removes, or hides until the data is in.
+                    // What `hccenter.activity.enabled` removes, or hides until the data is in.
                     special_content: { visible: kickbackEnabled },
                     special_content_postit: { visible: kickbackEnabled },
                     special_breakdown_link: { visible: showAmount, onPointerTap: toggleBreakdown },
@@ -148,7 +133,6 @@ export const CatalogClubCenterView = () => {
                     special_amount_title: { visible: showAmount },
                     special_amount_content: { visible: showAmount, caption: showAmount ? replaceFirst(t('hccenter.special.sum', 'hccenter.special.sum'), '%credits%', paydaySum) : '' },
                     special_time_content: { visible: !!kickback && kickbackEnabled, caption: paydayTime },
-                    // `ClubCenterView.setVideoOfferButtonVisibility`; `onInput`'s `btn_earn` -> `IOfferCenter.showVideo`.
                     btn_earn: { visible: videoAvailable, disabled: showingVideo, onPointerTap: showOfferVideo },
                     avatar: {
                         children: avatar.texture && (
@@ -160,7 +144,6 @@ export const CatalogClubCenterView = () => {
                         ),
                     },
 
-                    // `dataReceived`.
                     status_title: { caption: `\${hccenter.status.${status}}` },
                     status_info: { caption: statusInfo },
                     hc_badge: { asset: (kickback && badgeId) ? badgeUrl(badgeId) : '' },
@@ -168,7 +151,6 @@ export const CatalogClubCenterView = () => {
                     gift_info: { caption: giftInfo },
                     btn_buy: { caption: isActive ? '${hccenter.btn.extend}' : '${hccenter.btn.buy}', onPointerTap: () => openClubCatalogPage('hc_membership') },
 
-                    // `onInput`.
                     special_infolink: { onPointerTap: () => openClubHelpPage(send, 'hcpayday') },
                     general_infolink: { onPointerTap: () => openClubHelpPage(send, 'habboclub') },
                 }}

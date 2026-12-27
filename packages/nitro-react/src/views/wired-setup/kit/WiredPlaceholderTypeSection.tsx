@@ -1,29 +1,24 @@
 /**
- * `uibuilder/presets/sections/applications/PlaceholderTypeSection` - whether a placeholder shows
- * one entry or all of them joined (`texts.placeholder_type[.<variant>].1` / `.2`); the second
- * option carries the delimiter, a 5 character, 55px named input (`texts.select_delimiter`).
- * `variant` is `createPlaceholderTypeSection`'s argument (`user`, `furni`, or none).
+ * Whether a placeholder shows one entry or all of them joined (`PlaceholderTypeSection`); the second
+ * option carries the delimiter input. `variant` picks the captions (`user`, `furni`, or none).
  *
- * Controlled: `showMultiple` is `isShowMultiple` (radio 1) and `delimiter` the input's text; the
- * delimiter is kept while the single option is selected and only dropped when the box reads it
- * (`placeholderDelimiter`). `multipleDisabled` is `get(1).disabled` - the variable placeholder sets
- * it for a global or context variable and clears `showMultiple` in the same update.
+ * Controlled: the delimiter is kept while the single option is selected and only dropped when the
+ * box reads it (`placeholderDelimiter`). The variable placeholder sets `multipleDisabled` for a
+ * global or context variable and clears `showMultiple` in the same update.
  */
 import { WiredNamedTextInput } from './WiredNamedTextInput';
 import { WiredRadioGroup } from './WiredRadioGroup';
 import { WiredSection } from './WiredSection';
 
-/** `TextInputParam("", 5, null, 55)`. */
 const DELIMITER_MAX_CHARACTERS = 5;
 const DELIMITER_WIDTH = 55;
 
 export interface WiredPlaceholderTypeSectionProps {
-    /** `param4` - `user`, `furni`, or none for the plain captions. */
+    /** `user`, `furni`, or none for the plain captions. */
     variant?: string | null;
     showMultiple: boolean;
     delimiter: string;
     onChange: (showMultiple: boolean, delimiter: string) => void;
-    /** `get(1).disabled`. */
     multipleDisabled?: boolean;
 }
 

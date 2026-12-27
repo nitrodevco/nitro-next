@@ -8,11 +8,9 @@ import { loadTexture } from '#base/theme';
 type BadgeTextures = { texture: Texture; small: Texture | undefined };
 
 /**
- * Each badge's texture and its half-size copy, by url, shared by every furni showing it - a room
- * full of the same guild furni fetches and scales once. One entry per badge seen, as Flash's badge
- * image manager kept them; the full-size texture is `loadTexture`'s, which caches it for the UI anyway.
- * The half-size copy used to be redrawn per furni and was left behind when the furni's collection
- * was purged (a collection does not destroy what was added to it).
+ * Each badge's texture and its half-size copy, by url, shared by every furni showing it, so a room
+ * full of the same guild furni fetches and scales once. One entry per badge seen, as in Flash; the
+ * full-size texture is `loadTexture`'s.
  */
 const badgeTextures = new Map<string, Promise<BadgeTextures | undefined>>();
 
@@ -37,18 +35,16 @@ const loadBadgeTextures = (url: string): Promise<BadgeTextures | undefined> => {
 };
 
 /**
- * A furni can exist before its own asset bundle has finished downloading, and a badge can only
- * be registered on a collection that is already there - `addAssetToCollection` quietly returns
- * nothing otherwise. The badge is asked for once, when the furni's data arrives, so a miss here
- * would be permanent; these are the few attempts it gets while the bundle lands.
+ * A furni can exist before its asset bundle has downloaded, and a badge can only be registered on a
+ * collection that is already there (`addAssetToCollection` returns nothing otherwise). The badge is
+ * asked for only once, so a miss would be permanent: these are its attempts while the bundle lands.
  */
 const COLLECTION_RETRIES = 4;
 const COLLECTION_RETRY_DELAY = 500;
 
 /**
- * The half-size copy the zoomed-out layer draws. Flash kept a separate small bitmap per badge
- * (`getBadgeSmallImage`); here the full-size one is redrawn at half scale, which is the same
- * thing and saves a second download.
+ * The half-size copy the zoomed-out layer draws, redrawn from the full-size one, which saves a
+ * second download.
  */
 const createSmallTexture = (texture: Texture): Texture | undefined => {
     try {
@@ -71,20 +67,17 @@ const createSmallTexture = (texture: Texture): Texture | undefined => {
 };
 
 /**
- * Badges on furniture - a badge display, a guild-customised sofa - are not part of the furni's
- * own asset bundle: the logic asks for one by code and something has to fetch it, register it
- * on the furni's asset collection and tell the logic what it ended up being called. That is all
- * this does, and it is what `RoomEngine.requestBadgeImageAsset` did. One the collection holds already
- * never gets here: the engine answers it (`RoomEventHandler.showLoadedBadge`).
+ * Badges on furniture are not part of the furni's own asset bundle: the logic asks for one by code,
+ * and this fetches it, registers it on the furni's asset collection and tells the logic its name.
+ * One the collection holds already never gets here.
  *
- * The furni is told twice, as Flash told it: once with `loading_icon` so the visualization has
- * something to hold while the download runs, and again with the real asset name once it is in
- * the collection. The logic ignores the first of those, which is why that name is not
- * registered anywhere.
+ * The furni is told twice, as in Flash: first with `loading_icon`, so the visualization has
+ * something to hold while the download runs (the logic ignores it, so it is not registered), then
+ * with the real name.
  *
- * Flash answered it for any room, the room previewers included (`requestBadgeImageAsset` reads
- * room 0's `temporary_room`), so a badge display shows its badge in the catalogue and inventory
- * previews too - which is why the room is passed in rather than read from the room store.
+ * Flash answers for any room, the previewers included, so a badge display shows its badge in the
+ * catalogue and inventory previews too. That is why the room is passed in rather than read from the
+ * room store.
  */
 export const useRoomBadgeAssetHandler = (room: IRoom | undefined) => {
     const badgeUrl = useConfigValue<string>('badge.asset.url') ?? '';

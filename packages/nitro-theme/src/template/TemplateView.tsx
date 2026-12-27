@@ -1,21 +1,11 @@
 /**
- * A Flash window template drawn with the theme: the `<layout>` a `WindowParser` builds, as data
- * (`TemplateElement`), each element the theme component its type is - a `frame` a `Frame`, a `button` a
- * `Button`, a `text` a `ThemeText`, a `static_bitmap` a `ThemeImage` - at the rect the template gives
- * it, its `style` the variant, its `color` the tint.
+ * A Flash window `<layout>` (as `layoutToTemplate` converts it) drawn with the theme: each element
+ * the component for its type, at its template rect, with `style` as the variant and `color` as the
+ * tint.
  *
- * A template's one root window is drawn at its origin: its own `x`/`y` are where the designer left it
- * on screen, and the window's code places it.
- *
- * It draws a template at its own size, which is where every element's rect is exact: the scale
- * params (`relative_*_scale_*`) only say where an element goes when its parent is resized, and a
- * template drawn as it stands is not. What a window's code does with its named elements
- * (`findChildByName`) comes in as `bindings` (`templateBindings`): a caption, whether it shows, a
- * click. Its texts (`${key}`) are read through `resolveText`, and its bitmaps (`asset_uri`) through
- * `imageUrl`.
- *
- * Takes a template converted by `layoutToTemplate`: the published one, or the layout Nitro Studio's
- * template editor has open.
+ * The one root window is drawn at its origin and the window's code places it, as its `x`/`y` are
+ * only where the designer left it. It draws at its own size, so the `relative_*_scale_*` params only
+ * apply when a parent is resized. The window's code reaches named elements through `bindings`.
  */
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
@@ -45,8 +35,8 @@ export interface TemplateViewProps {
     /** What the window's code does with its named elements. */
     bindings?: TemplateBindings;
     /**
-     * Not Flash's: what each clone of a list is drawn with in place of its item's own `bindings` -
-     * extensions' item bindings over the code's (`TemplateWindow` passes it while any is added).
+     * Not Flash's: what each clone of a list is drawn with in place of its item's own `bindings`
+     * (extensions' item bindings over the code's).
      */
     itemBindings?: TemplateItemBindings;
     /** Draws the `visible="false"` elements too, faded. */
@@ -54,24 +44,21 @@ export interface TemplateViewProps {
     /** Gives each frame an id of its own, for the window layer. */
     idPrefix?: string;
     /**
-     * The window's size, when its code or its scaler sets one: the root window is resized to it and
-     * its children follow by their relative scale. Its layout size otherwise.
+     * The window's size when its code or scaler sets one; the root window is resized to it. Its
+     * layout size otherwise.
      */
     width?: number;
     height?: number;
     /**
-     * What the window's code does once the layout is built: moves and sizes windows by what it measures,
-     * through the window model (`LayoutWindow.setRectangle`, `textWidth`). Runs on every layout.
+     * What the window's code does once the layout is built: moves and sizes windows by what it
+     * measures. Runs on every layout.
      */
     arrange?: (windows: TemplateWindows) => void;
     /**
-     * How the window manager opens the root frame, when the template is a window of its own
-     * (`buildFromXML(xml, 1)`): its id on the desktop, where it opens, and what its close button
-     * does (`findChildByTag("close").procedure`). It is dragged like any window. Without it, a root
-     * frame is drawn where the template is, fixed. Its `onHelp` is the window manager's
-     * `helpButtonAction` (`openHelpPage`), which `buildFromXML` gives the root frame. Its
-     * `onPointerTap` is the window's `procedure` hearing a `WME_CLICK` anywhere in it, after the
-     * window clicked has had it (a bubble closed by a click elsewhere in the window).
+     * How the window manager opens the root frame when the template is its own window: its desktop
+     * id, position, and close, help and click handlers. It is dragged like any window; without this,
+     * a root frame is drawn fixed where the template is. `onPointerTap` hears a click anywhere in
+     * the window, after the window clicked.
      */
     frame?: TemplateFrameOptions;
     /**
@@ -83,9 +70,8 @@ export interface TemplateViewProps {
 
 export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<FrameProps, 'defaultPosition' | 'centered' | 'onPositionChange' | 'onClose' | 'resizeDirection' | 'rememberPosition' | 'themePosition' | 'rememberSize' | 'closeButtonVisible' | 'closeButtonVariant' | 'onHelp' | 'onPointerTap' | 'onPointerDown' | 'headerChildren'> & {
     /**
-     * The frame is a modal dialog's (`buildModalDialogFromXML`), drawn inside a `ModalDialog`: it stays
-     * in the modal's layer, which centres it, rather than going onto the window desktop under the
-     * modal's backdrop. Its close and its drag work as a window's.
+     * A modal dialog's frame, drawn inside a `ModalDialog`: it stays in the modal's layer, which
+     * centres it, instead of going onto the desktop under the backdrop.
      */
     modal?: boolean;
     /**
@@ -94,9 +80,8 @@ export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<Frame
      */
     draggable?: boolean;
     /**
-     * The user resized the window with its scaler (`WE_RESIZED` reaching the window's procedure), or
-     * a size kept from before was put back: the code that sizes what the window holds hears it, as
-     * `FriendListView.onWindow` turns the window's height into its tab's.
+     * The user resized the window with its scaler, or a saved size was restored, so the code sizing
+     * its contents can follow.
      */
     onResize?: (size: FrameSize | null) => void;
 };
@@ -106,17 +91,16 @@ export type { TemplateItem, TemplateWindows } from './templateBindings';
 /**
  * A template drawn with the theme, at its own size.
  *
- * `bindings` may be a new object every render - an inline literal is the expected use. Its keys are
- * resolved to elements once per set of keys (`resolveTemplateNames`), and only the elements whose
- * binding draws differently redraw (`TemplateBindingStore`). `resolveText` and `imageUrl` should be
- * stable: a new one redraws every element, which is what a change of language needs.
+ * `bindings` may be a new object every render; only elements whose binding draws differently redraw.
+ * `resolveText` and `imageUrl` should be stable, as a new one redraws every element (what a language
+ * change needs).
  */
 export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBindings, showHidden = false, idPrefix = 'template-', width, height, arrange, frame, rootOverride }: TemplateViewProps) => {
     const [ store ] = useState(() => new TemplateBindingStore());
     // The size the user dragged the window to; the template is laid out at it.
     const [ frameSize, setFrameSize ] = useState<FrameSize | null>(null);
-    // A template's one root window is drawn at its origin; the copy is made once, so it stays the
-    // element bindings resolve to and a memoised view keeps.
+    // The root drawn at its origin; copied once so it stays the element bindings resolve to and
+    // memoised views keep.
     const sources = useMemo(() => (template.elements.length === 1 ? [ { ...template.elements[0], x: 0, y: 0 } ] : template.elements), [ template ]);
     // The clones the code adds, made into elements of their own; the rest are the template's.
     const [ expander ] = useState(() => new TemplateExpander());
@@ -164,8 +148,8 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
         },
         root: () => windowOf(scope[0]),
     });
-    // Each clone as its code sets it up, before its own clones are added to it; once the layout is
-    // built, the window's own code.
+    // Each clone's setup runs before its own clones are added to it; the window's own code runs once
+    // the layout is built.
     const setups = new Map(arranges.map(({ scope, arrange: setup }) => [ scope, (windowOf: (element: TemplateElement) => LayoutWindow | undefined) => setup(windowsIn([ scope ], windowOf)) ]));
     const arrangeAll: TemplateArrange | undefined = arrange ? windowOf => arrange(windowsIn(elements, windowOf)) : undefined;
 
@@ -197,8 +181,8 @@ export const TemplateView = ({ template, resolveText, imageUrl, bindings, itemBi
     // The root window is where its code puts it: drawn at its origin whatever its resize alignment did.
     if (rootRect) rects.set(elements[0], { ...rootRect, x: 0, y: 0 });
 
-    // During render, so the elements that draw in this pass read this render's state; the ones
-    // memoised past it are told in the layout effect, before the frame is shown.
+    // Updated during render so elements drawing in this pass read this render's state; memoised ones
+    // are told in the layout effect, before the frame shows.
     store.update(byElement, rects);
 
     useLayoutEffect(() => store.commit());

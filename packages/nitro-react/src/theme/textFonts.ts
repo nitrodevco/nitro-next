@@ -1,17 +1,15 @@
 /**
- * Not Flash's: `text.fonts`, the hotel variable a theme gives the client font files with -
- * `{ "<family>": "<url>" }`, the object or the object as JSON text; Turbo merges each plugin's entries
- * in, a file of its `wwwroot/src/` named by its path. Each is added to `document.fonts` as that family
- * before the first text is drawn, so a text style's `fontFamily` (`text.styles.overrides`) or a
- * layout's `font_face` names it. The exact renderer draws only the faces the client ships, so a text
- * in one of these is browser text, in the theme's face.
+ * Not in Flash: `text.fonts`, the hotel variable a theme gives the client font files with, as `{
+ * "<family>": "<url>" }` (the object or JSON text). Turbo merges each plugin's entries in, a file of
+ * its `wwwroot/src/` named by its path. Each family is added to `document.fonts` before the first
+ * text is drawn, so a text style's `fontFamily` or a layout's `font_face` can name it. The exact
+ * renderer draws only the faces the client ships, so such text is browser text, in the theme's face.
  *
- * A file that does not load is said on the console with its address (whatever `log.error` is), and
- * its texts take the browser's default face.
+ * A file that does not load is reported on the console with its address (whatever `log.error` is),
+ * and its texts take the browser's default face.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 
-/** The variable's key. */
 export const TEXT_FONTS_KEY = 'text.fonts';
 
 /** The longest the client waits on the fonts before its first text: a slow file draws in its face once it lands. */
@@ -59,9 +57,9 @@ const addOne = async (family: string, url: string) => {
 };
 
 /**
- * Makes the page's theme fonts the ones `value` names: each family loaded from its url (one already
- * there from another url is replaced), each one added before and not named now taken away. Resolves
- * once every one has loaded or failed, or after `FONT_WAIT_MS`; never rejects.
+ * Makes the page's theme fonts the ones `value` names: loads each family from its url (replacing one
+ * from another url) and removes those no longer named. Resolves once every one has loaded or failed,
+ * or after `FONT_WAIT_MS`; never rejects.
  */
 export const loadTextFonts = (value: unknown): Promise<void> => {
     if (typeof document === 'undefined') return Promise.resolve();

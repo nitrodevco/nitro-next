@@ -1,11 +1,6 @@
 /**
- * `OfferView.startUpdateTimer` / `updateRemainingTime` for the targeted offer dialog and its
- * minimized view: once a second, the seconds the offer has left - and when they reach 0 the view
- * goes (`OfferController.destroyView`). Flash starts the timer only for an offer that expires
- * (`expirationTime != 0`); for one that does not, this returns `null` and destroys nothing.
- *
- * The purchase confirmation extends `OfferView` too but never starts the timer, so it does not
- * use this.
+ * The seconds a targeted offer has left, updated once a second; at 0 the view goes. `null` for an
+ * offer that does not expire, which destroys nothing.
  */
 import { useEffect } from 'react';
 

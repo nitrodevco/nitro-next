@@ -4,8 +4,7 @@ import { ObjectFurnitureLabelUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
 /**
- * Port of Flash `FurnitureLabelDataLogic` (WIN63-202610121624), the logic `RoomObjectFactory`
- * builds for `furniture_label`: a label update becomes the furni's `furniture_label_data`, none
+ * The logic for `furniture_label`: a label update becomes the furni's `furniture_label_data`, none
  * when it has no text.
  */
 export class FurnitureLabelDataLogic extends FurnitureLogic {

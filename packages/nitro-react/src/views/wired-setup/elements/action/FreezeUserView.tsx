@@ -1,7 +1,3 @@
-/**
- * `actiontypes/FreezeUser.buildInputs` - the effect dropdown (`freeze.effect.0` to `.4`) over the
- * "cancel on teleport" checkbox, in one `freeze.effect_selection` section.
- */
 import { FREEZE_USER_EFFECTS, FreezeUserActionForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

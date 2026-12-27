@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredVariable } from './IWiredVariable';
 
 /**
- * Flash `wiredcontext/variables/WiredVariable`: the text connector map sits behind a flag.
- * WIN63-202610121624 adds `requiresExecutionContext` after `isInvisible`, and a fallback text
- * behind its own flag after the map's pairs (order from the class's p-code).
+ * The text connector map sits behind a flag. `requiresExecutionContext` follows `isInvisible`, and a
+ * fallback text sits behind its own flag after the map's pairs (order from the class's p-code).
  */
 export const WiredVariableParser = (wrapper: IMessageDataWrapper): IWiredVariable => {
     let textConnector: Map<number, string> | undefined;

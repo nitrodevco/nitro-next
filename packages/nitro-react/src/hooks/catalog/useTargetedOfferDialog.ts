@@ -1,34 +1,15 @@
 /**
- * The view model of Flash's `TargetedOfferDialogView`, shared by both layouts it builds
- * (`targeted_offer_dialog.xml` and `targeted_offer_dialog_variation.xml`): what `buildWindow`,
- * `setTimeLeft`, `updatePriceText`, `updateButtonStates` and `onQuantityInputEvent` write into the
- * window, and what `onInput` does. A layout without an element simply does not draw its field,
- * as `findChildByName` found nothing there.
- *
- * - The frame's title and `txt_title` are the offer's title, `txt_description` its description,
- *   `txt_price_label` `targeted.offer.price.label`.
- * - `bmp_illustration`: `image.library.url` + `targeted.offer.override.preview_image.<id>`, else the
+ * The view model of the targeted offer dialog (`TargetedOfferDialogView`), shared by both its
+ * layouts. A layout without an element simply does not draw its field.
+ * - The illustration is `image.library.url` + `targeted.offer.override.preview_image.<id>`, else the
  *   offer's `imageUrl`, else `targetedoffers/offer_default.png`.
- * - `cnt_time_left` is hidden for an offer that never expires. Otherwise `targeted.offer.timeleft`
- *   is split around `%timeleft%` into `txt_time_left_label_1` (up to the character before it) and
- *   `_label_2` (after it), with the time between.
- * - The price texts are the quantity times the offer's prices; `activityPoints_icon` is
- *   `getIconStyleFor` of the offer's activity point type, or of 5 (diamonds) when it costs none -
- *   `renderPrice` from `getPriceMap`. (The AS3 `renderPrice` reads the map's `credit` entry without
- *   a null check, so an offer with no credit price throws there and the rest of `buildWindow`
- *   never runs; the port draws it.)
- * - `updateButtonStates`: `txt_status` keeps the layout's caption, `${targeted.offer.not.enough.credits}`,
- *   until the purse covers the quantity, then is emptied; `btn_get_credits` shows only while it
- *   does not; `cnt_quantity` only for an offer with more than one left; `btn_buy` is enabled when
- *   the purse covers it and the quantity is 1..`purchaseLimit`. The purse is `userStore`, so the
- *   `catalog_purse_update` re-run is every render.
- * - `quantity_input` (restricted to digits): a 0 that is not an empty field, more than 999 or more
- *   than the offer's limit puts the field back to the last accepted quantity; anything else is
- *   accepted. An empty field is `parseInt("")` - `NaN` - which Flash accepts too: the prices read
- *   `NaN` and buy is disabled until a number is typed. (Sulake's JavaScript build resets an empty
- *   field instead; the AS3 decides.)
- * - The header close minimizes the offer, `btn_get_credits` is `purchaseCredits`, `btn_buy` opens
- *   the confirmation with the quantity.
+ * - The time left is hidden for an offer that never expires. `targeted.offer.timeleft` is split
+ *   around `%timeleft%` into the two labels.
+ * - An offer with no credit price is drawn, though the AS3 throws there and never builds the rest of
+ *   the window.
+ * - A quantity of 0, more than 999 or more than the offer's limit goes back to the last accepted
+ *   one. An empty field is accepted as `NaN`, as in the AS3: the prices read `NaN` and buy is
+ *   disabled until a number is typed.
  */
 import { useState } from 'react';
 
@@ -42,16 +23,15 @@ import { getTargetedOfferTimeLeft } from '#base/utils';
 import { useTargetedOfferLocalization } from './useTargetedOfferLocalization';
 import { useTargetedOfferTimer } from './useTargetedOfferTimer';
 
-/** `TargetedOfferDialogView.IMAGE_DEFAULT_URL`. */
 const IMAGE_DEFAULT_URL = 'targetedoffers/offer_default.png';
 
-/** `renderPrice`'s icon when the offer costs no activity points: diamonds. */
+/** The icon when the offer costs no activity points: diamonds. */
 const DEFAULT_ACTIVITY_POINT_TYPE = 5;
 
-/** `onQuantityInputEvent`'s ceiling, whatever the offer's limit. */
+/** The most that can be typed, whatever the offer's limit. */
 const QUANTITY_MAX = 999;
 
-/** The three texts of `cnt_time_left`, `null` when it is hidden. */
+/** `null` on the view model when the time left is hidden. */
 export interface TargetedOfferDialogTimeLeft {
     label1: string;
     time: string;
@@ -67,7 +47,7 @@ export interface TargetedOfferDialogModel {
     activityPointType: number;
     illustrationUrl: string;
     timeLeft: TargetedOfferDialogTimeLeft | null;
-    /** `txt_status`: empty once the purse covers the quantity. */
+    /** Empty once the purse covers the quantity. */
     statusText: string;
     quantityVisible: boolean;
     quantityCaption: string;

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredLogPage } from './Data/IWiredLogPage';
@@ -8,7 +8,7 @@ export type WiredRoomLogsMessageType = {
     page: IWiredLogPage;
 };
 
-/** The answer to `WiredGetRoomLogsComposer`. Flash `WiredRoomLogsMessageParser`, shown by the monitor tab's `WiredRoomLogListView`. */
+/** The answer to `WiredGetRoomLogsComposer`. */
 export class WiredRoomLogsMessage implements IIncomingPacket<WiredRoomLogsMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredRoomLogsMessageType {
         const page = WiredLogPageParser(wrapper);

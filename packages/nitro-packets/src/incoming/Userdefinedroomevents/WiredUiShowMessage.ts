@@ -1,12 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredUi, WiredUiParser } from './Data/WiredUiParser';
 
-/**
- * Build 140's `UnknownMessageEvent_4775d9` (parser `UnknownClass_39ab65`): a wired opens a window for the user.
- * The header is the port's own (7773).
- */
+/** A wired opens a window for the user. The header is the port's own (7773). */
 export type WiredUiShowMessageType = {
     ui: IWiredUi;
 };

@@ -1,8 +1,7 @@
 /**
- * `actiontypes/ControlClock` (`wf_act_control_clock`) - starts, stops, pauses, resumes or resets
- * the selected game clocks.
+ * Starts, stops, pauses, resumes or resets the selected game clocks (`wf_act_control_clock`).
  *
- * Int params: `[ command ]` - 0 to 4, each captioned `wiredfurni.params.clock_control.<n>`.
+ * Int params: `[ command ]`, 0 to 4, each captioned `wiredfurni.params.clock_control.<n>`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

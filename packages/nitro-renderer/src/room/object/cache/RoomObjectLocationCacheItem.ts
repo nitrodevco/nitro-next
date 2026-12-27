@@ -1,15 +1,14 @@
 import { IRoomGeometry, IRoomObject, IVector3D, RoomObjectVariableEnum, Vector3d } from '@nitrodevco/nitro-api';
 
 /**
- * `RoomObjectLocationCacheItem`: an object's screen location, worked out again only when the
- * object or the geometry changed. Its depth is taken from the tile the object stands on - the
- * location rounded to whole tiles - unless the object's model sets the accurate-z variable, when
- * the exact location's depth is kept. Wall items set it (`RoomEngine.addObjectWallItem`), so one
- * sorts by where it hangs rather than by the tile below.
+ * An object's screen location, worked out again only when the object or the geometry changed. Its
+ * depth is taken from the tile the object stands on (the location rounded to whole tiles), unless
+ * the object's model sets the accurate-z variable, when the exact location's depth is kept. Wall
+ * items set it, so one sorts by where it hangs rather than by the tile below.
  *
- * The screen x and y are left unrounded, as the 2026 client leaves them: `renderObject` snaps
- * each sprite once, against the display's offset and scale (`snapRoomSpriteCoordinate`), and a
- * position rounded here first would be rounded twice at every zoom but 1.
+ * The screen x and y are left unrounded, as in Flash: `renderObject` snaps each sprite once, against
+ * the display's offset and scale (`snapRoomSpriteCoordinate`), and a position rounded here first
+ * would be rounded twice at every zoom but 1.
  */
 export class RoomObjectLocationCacheItem {
     private _accurateZVariable: RoomObjectVariableEnum | undefined;

@@ -1,8 +1,4 @@
-/**
- * `conditions/ClockTimeMatches.buildInputs` - the `comparison_selection` section, then the
- * `clock_minutes_elapsed` slider (0 to 99) and the `clock_seconds_elapsed` slider (0 to 119 half
- * seconds, `SliderValuePulses`), both without number inputs.
- */
+/** The seconds slider counts half seconds. */
 import { CLOCK_TIME_MATCHES_MAX_MINUTES, CLOCK_TIME_MATCHES_MAX_PULSES, ClockTimeMatchesConditionForm, SLIDER_CONVERTER_ECHO, SLIDER_CONVERTER_PULSES, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

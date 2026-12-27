@@ -1,7 +1,4 @@
-/**
- * The name bubble shown while hovering an object - `AvatarInfoWidget`'s name-only view; it
- * fades after a few seconds.
- */
+/** The name bubble shown while hovering an object; it fades after a few seconds. */
 import { ISimpleRoomObjectData } from '@nitrodevco/nitro-api';
 import { Container as PixiContainer } from 'pixi.js';
 

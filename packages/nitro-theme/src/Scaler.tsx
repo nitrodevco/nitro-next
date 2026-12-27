@@ -10,8 +10,8 @@ import { expandSides, ThemeProps, ThemeVariant } from './utils';
 export type ScalerVariant = ThemeVariant;
 
 /**
- * Over the content area (20), because `_FRAME_SCALER` is the last child of every frame's
- * window layout - the content's own background drew over the corner otherwise.
+ * Above the content area (20): `_FRAME_SCALER` is the last child of every frame's window layout, and
+ * the content's own background drew over the corner otherwise.
  */
 const SCALER_Z_INDEX = 30;
 
@@ -29,8 +29,8 @@ export interface ScalerProps extends ThemeProps<ScalerVariant> {
 }
 
 /**
- * Flash's `ScalerController` (`scaler`): a frame's resize corner, its skin at its own size over the
- * content, with the resize cursor of its direction; `Frame` hands it the drag (`useFrameResize`).
+ * A frame's resize corner, its skin at its own size over the content, with the resize cursor of its
+ * direction. `Frame` hands it the drag (`useFrameResize`).
  */
 export const Scaler: ForwardRefExoticComponent<ScalerProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, ScalerProps>(
     ({

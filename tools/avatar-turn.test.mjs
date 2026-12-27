@@ -1,10 +1,7 @@
 /**
- * Build 116's drag to turn (`RoomDesktop.unk_5d91aa`, the tracker `UnknownClass_e10df4`): the
- * tracker's direction maths and the tile the turn faces (`utils/avatarTurn.ts`), and the press, drag
- * and release over the real commands (`commands/room/roomAvatarTurnCommands.ts`) - who may start a
- * turn, the local preview, the turn sent on a release on the room and undone on any other end.
- *
- * Runs the real modules with the room, the store and the packet stubbed.
+ * The drag that turns your avatar: the direction maths (`utils/avatarTurn.ts`) and the press, drag
+ * and release over the real commands (`commands/room/roomAvatarTurnCommands.ts`), with the room, the
+ * store and the packet stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

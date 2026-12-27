@@ -6,10 +6,9 @@ import type { TemplateRect } from './templateLayoutTypes';
 import { WindowParam as P } from './WindowParam';
 
 /**
- * `ItemGridController` (`itemgrid`, `itemgrid_vertical`): a horizontal item list of vertical item
- * lists, its columns - fitted to their items (`scale_to_fit_items`) - its items filled in row by row.
- * The first row makes a column for each item while the next still fits the grid's width; after it,
- * item `n` goes into column `n % columns`.
+ * `ItemGridController` (`itemgrid`, `itemgrid_vertical`): a horizontal list of vertical column
+ * lists, filled row by row. The first row adds a column per item while the next still fits the
+ * width; after that item `n` goes into column `n % columns`.
  */
 export class GridWindow extends ListWindow {
     private _rebuilding = false;
@@ -19,14 +18,14 @@ export class GridWindow extends ListWindow {
         super(element, rect, param, parent, { horizontal: true, scaleToFit: true, reflectsHeight: true, spacing });
     }
 
-    /** `ItemGridController.verticalSpacing`: the columns' own spacing, the rows' gap, from then on over `spacing`. */
+    /** The rows' gap, used over `spacing` once set. */
     public set verticalSpacing(spacing: number) {
         this._verticalSpacing = spacing;
 
         for (const column of this.columns) column.spacing = spacing;
     }
 
-    /** `ItemGridController.update`: resized, the grid is rebuilt at its new width (`shouldRebuildGridOnResize`, on by default). */
+    /** A resized grid is rebuilt at its new width (`shouldRebuildGridOnResize`, on by default). */
     public override update(source: LayoutWindow, type: WindowEventType, related?: LayoutWindow): void {
         super.update(source, type, related);
 
@@ -34,8 +33,8 @@ export class GridWindow extends ListWindow {
     }
 
     /**
-     * `rebuildGridStructure`: the items taken out a row at a time - the first of each column in turn,
-     * which is the order they were added in - the columns dropped, and the items added again.
+     * Takes the items out a row at a time (the order they were added), drops the columns and adds
+     * them again.
      */
     private rebuildGridStructure(): void {
         const columns = this.columns;
@@ -63,9 +62,8 @@ export class GridWindow extends ListWindow {
     }
 
     /**
-     * `ItemGridIterator`: an XML child is added at the end - `addGridItemAt` (`offsetGridItemsForwards`): placed as
-     * `addGridItem` places it, then each column re-arranged and sized to its items, and the grid's
-     * container to its tallest column.
+     * An XML child is added at the end, then each column is re-arranged and sized, and the container
+     * sized to the tallest.
      */
     public override push(child: LayoutWindow): void {
         this.addGridItem(child);
@@ -85,7 +83,6 @@ export class GridWindow extends ListWindow {
         return this.container.children.filter((child): child is ListWindow => child instanceof ListWindow);
     }
 
-    /** `ItemGridController.addGridItem` (`resolveColumnForNextItem`). */
     public addGridItem(item: LayoutWindow): void {
         const columns = this.columns;
 
@@ -119,7 +116,7 @@ export class GridWindow extends ListWindow {
         if (item.y + item.height > target.height) target.setHeight(item.y + item.height);
     }
 
-    /** `ItemGridController.addColumnForItem`: a column, sized to its first item, spaced by the grid's `verticalSpacing` if set, else its `spacing`. */
+    /** A new column, sized to its first item, spaced by `verticalSpacing` if set, else `spacing`. */
     private addColumn(item: LayoutWindow): void {
         const column = new ListWindow(undefined, { x: 0, y: 0, width: Math.max(item.width, 0), height: Math.max(item.height, 0) }, P.parentGraphics, undefined, { spacing: this._verticalSpacing ?? this._spacing });
 

@@ -1,13 +1,13 @@
 ﻿import { RoomObjectEvent } from './RoomObjectEvent';
 
 /**
- * A furniture logic asking the UI to open (or close) the widget for its object. Mirrors
- * `com.sulake.habbo.room.events.RoomObjectWidgetRequestEvent`, values included (`ROWRE__CREDITFURNI`
- * and `ROWRE__STICKIE` carry Flash's double underscore); checked by `scripts/drift/enums.py`.
+ * A furniture logic asking the UI to open (or close) the widget for its object. The values are
+ * Flash's (`ROWRE__CREDITFURNI` and `ROWRE__STICKIE` carry its double underscore), checked by
+ * `scripts/drift/enums.py`.
  *
  * A widget Flash opens with `OPEN_WIDGET` and the logic's `widget` name (a `RoomWidgetEnum` value)
- * has no member here. Every member is handled by `furnitureWidgetRegistry` or `useRoomWidgetRequestHandler`, or is listed in
- * `known.WIDGET_REQUESTS_UNHANDLED` with the reason.
+ * has no member here. Every member is handled by `furnitureWidgetRegistry` or
+ * `useRoomWidgetRequestHandler`, or is listed in `known.WIDGET_REQUESTS_UNHANDLED` with the reason.
  */
 export class RoomObjectWidgetRequestEvent extends RoomObjectEvent {
     public static OPEN_WIDGET: string = 'ROWRE_OPEN_WIDGET' as const;
@@ -33,7 +33,6 @@ export class RoomObjectWidgetRequestEvent extends RoomObjectEvent {
 
     public static PURCHASABLE_CLOTHING_CONFIRMATION_DIALOG: string = 'ROWRE_PURCHASABLE_CLOTHING_CONFIRMATION_DIALOG' as const;
     public static BACKGROUND_COLOR: string = 'ROWRE_BACKGROUND_COLOR' as const;
-    /** Flash's obfuscated `§_-Bn§`. */
     public static AREA_HIDE: string = 'ROWRE_HIDE_AREA' as const;
     public static MYSTERYBOX_OPEN_DIALOG: string = 'ROWRE_MYSTERYBOX_OPEN_DIALOG' as const;
     public static EFFECTBOX_OPEN_DIALOG: string = 'ROWRE_EFFECTBOX_OPEN_DIALOG' as const;

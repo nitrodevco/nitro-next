@@ -11,7 +11,6 @@ import { useWiredShowInspectButton } from '#base/context/wired';
 import { TRADE_REASON_ROOM, TRADE_REASON_SHUTDOWN, useRoomUserData } from '#base/hooks';
 import { isHandItem } from '#base/utils';
 
-/** `AvatarMenuView` modes. */
 export const MODE_ACTIONS = 1;
 export const MODE_MODERATE = 2;
 export const MODE_BAN = 4;
@@ -33,15 +32,14 @@ export type MenuButton = {
     key: string;
     caption: string;
     visible: boolean;
-    /** Keeps the menu up after the press; everything else closes it, as Flash did. */
+    /** The menu stays up after the press; every other press closes it, as in Flash. */
     staysOpen?: boolean;
     onPress: () => void;
 };
 
 /**
- * What `AvatarMenuView` shows over another user and what each button does: its modes, every row's
- * `updateButtons` condition and action, the trade button's tooltip. `undefined` while the user has
- * no data or a game is being played. `InfoBubbleAvatarView` draws it on the menu's template.
+ * What the menu over another user shows and what each button does. `undefined` while the user has no
+ * data or a game is being played.
  */
 export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => void) => {
     const { objectId } = objectData;
@@ -57,7 +55,7 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
     const isAmbassador = useOwnIsAmbassador();
     const isPlayingGame = useRoomIsPlayingGame();
     const citizenshipTrack = useConfigBoolean('talent.track.citizenship.enabled');
-    // `AvatarMenuView`: the config flag, and not while the room's configuration items block hand item control.
+    // Set while the room's configuration items block hand item control.
     const isHanditemControlBlocked = useRoomStore(x => x.isHanditemControlBlocked);
     const handItemGiveEnabled = (useConfigBoolean('handitem.give.enabled')) && !isHanditemControlBlocked;
     const relationshipsEnabled = useConfigBoolean('relationship.status.enabled');
@@ -72,7 +70,7 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
     const { webId, isBlocked } = info;
     const canGiveRights = info.amIOwner && (info.targetControllerLevel < RoomControllerLevelEnum.Guest);
     const canRemoveRights = info.amIOwner && (info.targetControllerLevel === RoomControllerLevelEnum.Guest);
-    // `AvatarInfoWidgetHandler.canBeBanned` (build 140): in a group's room, its owner or an admin, over someone not in it.
+    // In a group's room, its owner or an admin, over someone not in it.
     const canInviteToGroup = info.isGuildRoom && !info.isOwnUser && !isBlocked && (roomGroupStatus === ROOM_GROUP_STATUS_NONE)
         && ((ownRoomGroupStatus === ROOM_GROUP_STATUS_OWNER) || (ownRoomGroupStatus === ROOM_GROUP_STATUS_ADMIN));
     const canModerate = canInviteToGroup || info.canBeKicked || info.canBeBanned || info.canBeMuted || canGiveRights || canRemoveRights;
@@ -93,12 +91,11 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
             action('relationship', t('infostand.link.relationship'), relationshipsEnabled && info.isFriend && !isBlocked, toMode(MODE_RELATIONSHIP), true),
             action('unignore', t('infostand.button.unignore'), info.isIgnored && !isBlocked, () => unignoreUser(send, webId)),
             action('ignore', t('infostand.button.ignore'), !info.isIgnored && !isBlocked, () => ignoreUser(send, webId)),
-            // `RWUAM_REPORT_CFH_OTHER`: `HabboHelp.reportUser`, the report flow on this user's chat lines.
+            // Opens the report flow on this user's chat lines.
             action('report', t('infostand.button.report'), reportShown && !isBlocked, () => reportUser(webId)),
             action('moderate', t('infostand.link.moderate'), canModerate, toMode(MODE_MODERATE), true),
             action('pass_handitem', t('avatar.widget.pass_hand_item'), handItemGiveEnabled && isHandItem(ownCarryItem), () => passCarryItem(send, webId)),
             action('ambassador', t('infostand.link.ambassador'), isAmbassador, toMode(MODE_AMBASSADOR), true),
-            // `RWUAM_WIRED_INSPECT`: the wired menu's inspection of this user.
             action('wired_inspect', t('infostand.button.wired_inspect'), showWiredInspect, () => openClientLink(send, `wiredmenu/open/inspection/1/${objectId}`)),
         ],
         [MODE_MODERATE]: [
@@ -145,19 +142,17 @@ export const useAvatarMenu = (objectData: ISimpleRoomObjectData, onClose: () => 
         if (!button.staysOpen) onClose();
     };
 
-    /** A relationship cell's press: the status set, the menu closed. */
     const pressRelationship = (relationship: number) => {
         setRelationship(send, webId, relationship);
         onClose();
     };
 
-    /** The name's press: their profile, the menu closed. */
     const openTheirProfile = () => {
         openProfile(send, webId);
         onClose();
     };
 
-    // `updateButtons`: the trade button's tooltip says why trading is off.
+    // The trade button's tooltip says why trading is off.
     const tradeTooltip = (info.canTradeReason === TRADE_REASON_SHUTDOWN)
         ? t('infostand.button.trade.tooltip.shutdown')
         : ((info.canTradeReason === TRADE_REASON_ROOM) ? t('infostand.button.trade.tooltip.tradingroom') : undefined);

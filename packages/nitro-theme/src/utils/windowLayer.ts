@@ -1,16 +1,11 @@
 /**
- * The state behind `WindowLayer`: the one container that is window context 1's desktop -
- * `HabboWindowManagerComponent.getDesktop(1)`, what `buildFromXML(xml, 1)` adds a window to.
+ * The state behind `WindowLayer`, window context 1's desktop
+ * (`HabboWindowManagerComponent.getDesktop(1)`).
  *
- * Flash puts a window on its context's desktop wherever the code that built it sits: the room
- * info window `RoomInfoViewCtrl` builds from inside the room (`getXmlWindow('iro_room_details_framed')`,
- * context 1) is a child of the same desktop as the navigator and the catalog, so `activate()`
- * orders all of them together. A `Frame` is where React mounts it, and a frame mounted over the
- * room canvas is a sibling of the whole window layer rather than of the windows inside it: the
- * z-index `useFrameDrag` counts up for it sorts against nothing (the stage does not sort its
- * children), and no press can move it through the other windows. So a frame that is not already
- * on a desktop moves its container into this layer after mount, the way `ModalDialog` and
- * `FloatingPopup` move theirs.
+ * Flash puts a window on its context's desktop wherever it was built, so `activate()` orders them
+ * all together. A `Frame` is where React mounts it, and one mounted over the room canvas cannot be
+ * raised past other windows (the stage does not sort by z-index). So a frame not already on a
+ * desktop moves its container into this layer after mount, as `ModalDialog` and `FloatingPopup` do.
  */
 import { Container } from 'pixi.js';
 import { createContext } from 'react';
@@ -19,7 +14,7 @@ let windowLayer: Container | null = null;
 
 const listeners = new Set<() => void>();
 
-/** For `useSyncExternalStore`: told whenever the layer is mounted or torn down. */
+/** Told when the layer is mounted or torn down. */
 export const subscribeWindowLayer = (listener: () => void) => {
     listeners.add(listener);
 
@@ -37,7 +32,7 @@ export const setWindowLayer = (node: Container | null) => {
 };
 
 /**
- * True inside anything that already places a window of its own: the layer itself, and every
- * `Frame` (a frame nested in another one is part of that window, not a window of its own).
+ * True in anything that already places its own window: the layer and every `Frame` (a nested frame
+ * is part of its window).
  */
 export const WindowPlacedContext = createContext(false);

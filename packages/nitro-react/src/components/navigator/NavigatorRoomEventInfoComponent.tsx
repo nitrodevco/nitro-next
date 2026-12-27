@@ -10,22 +10,17 @@ import { Box } from '#base/theme';
 import { NavigatorRoomEventInfoView } from '#base/views/navigator/NavigatorRoomEventInfoView';
 
 /**
- * Whether the room event card is docked, and what its links do - `RoomEventInfoCtrl.refresh`'s
- * gating. It needs `eventinfo.enabled`, and is kept off under the new identity's hidden UI
- * (`new.identity` not 0 with `new.identity.hide.ui`); it needs a room session; and it shows only
- * while an event runs or for whoever may make one - the room's owner (`currentRoomOwner`), an event
- * moderator (`eventMod`) or a room controller (`roomControllerLevel == 1`), and since build 140 an
- * admin of the room's group, who may make an event but not change one.
+ * Whether the room event card is docked, and what its links do. It needs `eventinfo.enabled` and a
+ * room session, and is kept off under the new identity's hidden UI (`new.identity` not 0 with
+ * `new.identity.hide.ui`). It shows only while an event runs or for whoever may make one: the room's
+ * owner, an event moderator, a room controller (`roomControllerLevel == 1`) or an admin of the
+ * room's group, who may make an event but not change one.
  *
- * Pressing the card folds or unfolds a running event, or, with none, opens the room ads page
- * (`openCatalogRoomAdsPage`). The edit link toggles the event's settings window
- * (`roomEventViewCtrl.show`); the extend link opens the room ads page to extend the event
- * (`openCatalogRoomAdsExtendPage`, with the entered room's name).
+ * Pressing the card folds or unfolds a running event, or, with none, opens the room ads page. The
+ * edit link toggles the event's settings window; the extend link opens the room ads page to extend
+ * the event.
  *
- * Flash docks it in front of the quest timer and tracker (`attachExtension("room_event_info", ..., -1,
- * ["next_quest_timer", "quest_tracker"])`: `ExtensionView.resolveIndex` inserts it before the first
- * of those windows docked), so it is over the quest trackers; the group banner goes before it, so
- * it is under the banner, 2 below what is over it (`extension_grid`'s spacing).
+ * It docks over the quest trackers and under the group banner.
  */
 export const NavigatorRoomEventInfoComponent = () => {
     const roomEventData = useNavigatorStore(x => x.roomEventData);
@@ -52,8 +47,9 @@ export const NavigatorRoomEventInfoComponent = () => {
     if (!enabled || !inRoom || (!hasEvent && !canCreate)) return null;
 
     return (
-        // `extension_grid` is 192 wide and lays its windows out from its left edge, so the 195 wide card (its
-        // last 3 px are the background's shadow) starts where the trackers do and overhangs them on the right.
+        // `extension_grid` is 192 wide and lays its windows out from its left edge, so the 195 wide
+        // card (its last 3 px are the background's shadow) starts where the trackers do and
+        // overhangs them on the right.
         <Box layout={{ position: 'relative', marginTop: 2, flexShrink: 0, width: 192 }}>
             <NavigatorRoomEventInfoView
                 eventName={roomEventData?.eventName}

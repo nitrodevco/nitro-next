@@ -1,19 +1,19 @@
 /**
- * The window manager's drop-down with sub menus - build 116's `UnknownClass_7dd027`, drawn from its
- * `hierarchical_dropdown` layout. The AS3 build has none.
+ * The window manager's drop-down with sub menus (layout `hierarchical_dropdown`), from Habbo's
+ * JavaScript client.
  *
- * - Closed, `selection_label` names the picked option with the branches it is in (`Ranch > Corn`).
- *   A click opens its first column under it, a second one closes it.
- * - A column (`UnknownClass_87fcd7`) is a clone of `column_template` on the desktop, a clone of
- *   `row_template` per option (`UnknownClass_cad0ce`): the rows shaded in turn, the picked one blue,
- *   the last one the pointer was on grey, a branch with an arrow. It scrolls past 300px.
- * - The pointer on a branch opens its column beside the row and closes any other; on any other row
- *   it closes those past its own column. A row keeps its hover while the pointer is in its sub menu,
- *   and scrolling its column lets it go, sub menu and all (`unk_1699d3`).
+ * - Closed, `selection_label` names the picked option with its branches (`Ranch > Corn`). A click
+ *   toggles the first column.
+ * - A column clones `column_template` on the desktop, with a `row_template` per option: rows shaded
+ *   in turn, the picked one blue, the last one the pointer was on grey, a branch with an arrow. It
+ *   scrolls past 300px.
+ * - The pointer on a branch opens its column beside the row and closes any other; on another row it
+ *   closes those past its own column. A row keeps its hover while the pointer is in its sub menu,
+ *   and scrolling its column drops it, sub menu and all.
  * - A press outside the drop-down and its columns, Escape or a resized desktop closes it.
  *
- * Controlled: `value` is the picked option's, `onSelect` is called with each pick's. The columns open
- * with the options of that moment, as `unk_977333` closes the list it fills anew.
+ * Controlled: `value` is the picked option's, `onSelect` gets each pick's. The columns open with the
+ * options of that moment.
  */
 import { GetRenderer } from '@nitrodevco/nitro-renderer';
 import { Box, ClientPointToStage, findLayoutChildByName, findTemplateChild, FloatingPopup, GetDesktopSize, getGlobalRect, getLayoutListItems, LayoutWindow, Template, TemplateItem, TemplateWindows, useLatest, useLayoutSize } from '@nitrodevco/nitro-theme';
@@ -29,11 +29,10 @@ const TEMPLATE = 'habbo-window-manager-com/hierarchical_dropdown_xml';
 const COLUMN = 'column_template';
 const ROW = 'row_template';
 
-/** `UnknownClass_cad0ce.updateColor`. */
 const ROW_HOVERED_COLOR = 0xFFE0E0E0;
 const ROW_SELECTED_COLOR = 0xFFB8E2FC;
 const ROW_COLORS = [ 0xFFEFEFEF, 0xFFFAFAFA ];
-/** `UnknownClass_cad0ce.resizeToWidth`: what a row keeps free of its label, and its arrow's distance from its right edge. */
+/** What a row keeps free of its label, and its arrow's distance from the right edge. */
 const ROW_LABEL_SPACE = 30;
 const ROW_ARROW_RIGHT = 16;
 
@@ -48,10 +47,10 @@ interface OpenColumn {
 
 const rectContains = (rect: HierarchicalRect, point: { x: number; y: number }) => (point.x >= rect.x) && (point.x < (rect.x + rect.width)) && (point.y >= rect.y) && (point.y < (rect.y + rect.height));
 
-/** The scrollable list's `scrollableWindow`, narrowed while its scrollbar shows. */
+/** The list, narrowed while its scrollbar shows. */
 const innerList = (list: LayoutWindow): LayoutWindow | undefined => (('list' in list) ? list.list as LayoutWindow | undefined : undefined);
 
-/** `UnknownClass_87fcd7.show`: the list inside the column's border, its rows as wide as it scrolls. */
+/** The list inside the column's border, its rows as wide as it scrolls. */
 const arrangeColumn = ({ find, root }: TemplateWindows) => {
     const column = root();
     const nodes = find('nodes');
@@ -138,7 +137,7 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
     const template = useTemplate(TEMPLATE);
     const [ anchor, setAnchor ] = useState<Container | null>(null);
     const width = Math.floor(useLayoutSize(anchor).width);
-    // `_columns`, from the first one to the deepest; none while closed.
+    // From the first column to the deepest; none while closed.
     const [ columns, setColumns ] = useState<readonly OpenColumn[]>([]);
     const columnsRef = useLatest(columns);
     const open = columns.length > 0;
@@ -152,7 +151,7 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
         setColumns([ { key: '', options, rect: placeHierarchicalRoot(getGlobalRect(anchor), options.length, rowHeight, GetDesktopSize()) } ]);
     };
 
-    /** `hover` and `expand`: the row's sub menu in place of whatever was open past its column. */
+    /** The row's sub menu replaces whatever was open past its column. */
     const hover = (depth: number, index: number, event: FederatedPointerEvent) => {
         const column = columns[depth];
 
@@ -170,7 +169,7 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
         setColumns(shown);
     };
 
-    /** `choose`: a branch only opens. */
+    /** A branch only opens. */
     const choose = (depth: number, option: HierarchicalOption, index: number, event: FederatedPointerEvent) => {
         if (option.children) return hover(depth, index, event);
 
@@ -178,13 +177,12 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
         onSelect(option.value);
     };
 
-    /** `unk_1699d3`. */
     const letGo = (depth: number) => setColumns(current => ((current[depth]?.hovered === undefined) ? current : [ ...current.slice(0, depth), { ...current[depth], hovered: undefined } ]));
 
     useEffect(() => {
         if (!open) return;
 
-        // `_onMouseDown`: each window is tested on its own, so a press between two columns is outside.
+        // Each window is tested on its own, so a press between two columns is outside.
         const onPointerDown = (event: PointerEvent) => {
             const { canvas } = GetRenderer();
 
@@ -198,7 +196,6 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
             setColumns([]);
         };
 
-        // `unk_ebde77`.
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key !== 'Escape') return;
 
@@ -206,7 +203,6 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
             setColumns([]);
         };
 
-        // `unk_fdda84` on the desktop's `WE_RESIZED`.
         const onResize = () => setColumns([]);
 
         window.addEventListener('pointerdown', onPointerDown);

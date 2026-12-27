@@ -1,6 +1,6 @@
 /**
- * The template patches, bindings and arranges extensions have added (`templatePatches.ts` adds and
- * takes them out), as lists a component reads as snapshots: each is a new list whenever it changes.
+ * The template patches, bindings and arranges extensions have added, as lists a component reads as
+ * snapshots: each is a new list whenever it changes.
  */
 import { setFramePatchLooks, TemplatePatch } from '@nitrodevco/nitro-theme';
 import { useSyncExternalStore } from 'react';
@@ -14,11 +14,14 @@ let bindings: readonly ExtensionBinding[] = [];
 let arranges: readonly ExtensionArrange[] = [];
 const listeners = new Set<() => void>();
 
-/** Says the lists changed: what was noted of owners now gone is dropped, `Frame` is given the patches' looks, and readers redraw. */
+/**
+ * Call when the lists change: forgets gone owners' notes, gives `Frame` the patches' looks and
+ * redraws readers.
+ */
 export const templatePatchesChanged = () => {
     forgetTemplatePatchOwners(new Set([ ...patches, ...bindings, ...arranges ].map(entry => entry.owner)));
 
-    // Patches naming a frame of Nitro's own by its id (no `/`: not a template), for `Frame` to read.
+    // Patches naming a frame of Nitro's own by its id (no `/`, so not a template).
     const list = patches;
 
     setFramePatchLooks(list.length ? frameId => frameLookOf(list, frameId) : undefined);
@@ -49,8 +52,7 @@ export const setArranges = (list: readonly ExtensionArrange[]) => {
     arranges = list;
 };
 
-/** The patches added, as a value a component reads: a new list whenever one is added or taken out. */
 export const useTemplatePatchList = () => useSyncExternalStore(subscribeTemplatePatches, getPatches);
 
-/** The patches added now: for the inspector, which lists those naming the element it shows. */
+/** For the inspector. */
 export const templatePatchList = (): readonly TemplatePatch[] => patches;

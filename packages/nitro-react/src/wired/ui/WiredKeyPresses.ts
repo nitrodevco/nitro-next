@@ -1,7 +1,6 @@
 /**
- * The keys held down on wired's on-screen keyboard, with the mouse or on the user's own keyboard, and the
- * inputs they send - the press and repeat half of build 140's `UnknownClass_3ae1e1` with the held state of
- * its keys (`UnknownClass_133dd9`). No timer of its own: whoever owns it calls `repeat` while `isHolding`.
+ * The keys held down on wired's on-screen keyboard, with the mouse or on the user's own keyboard,
+ * and the inputs they send. No timer of its own: whoever owns it calls `repeat` while `isHolding`.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 

@@ -1,8 +1,7 @@
 /**
- * Not Flash's: Turbo's named plugin messages (`client.messages`, Turbo's `docs/plugin-messages.md`).
- * The server names each message with the header it gave it and its schema; this keeps that map,
- * reads every listed header into an object by its schema and hands it to the modules listening by
- * name, and writes a module's object to the message's header. Modules never see a header.
+ * Not in Flash. Turbo's named plugin messages (`client.messages`, Turbo's
+ * `docs/plugin-messages.md`). The server gives each name a header and a schema; modules listen and
+ * send by name and never see a header.
  */
 import { IMessageDataWrapper, NitroLogger } from '@nitrodevco/nitro-api';
 import type { ITurboPluginMessage } from '@nitrodevco/nitro-packets';
@@ -23,7 +22,7 @@ let listed: Map<string, Registered> | undefined;
 const listeners = new Map<string, Set<Listener>>();
 const warned = new Set<string>();
 
-/** Once per name and kind, so a module sending every frame does not flood the log. */
+/** Warns once per name and kind, so a module sending every frame does not flood the log. */
 const warnOnce = (key: string, message: string) => {
     if (warned.has(key)) return;
 
@@ -83,10 +82,7 @@ const register = (socket: WebSocketConnection, name: string, header: number, fie
     };
 };
 
-/**
- * Takes the server's whole set (`TurboPluginMessagesMessage`), replacing the last: the messages,
- * and the names and headers of the packets plugins read and write by hand.
- */
+/** Takes the server's whole set (`TurboPluginMessagesMessage`), replacing the last. */
 export const syncPluginMessages = (socket: WebSocketConnection, messages: ITurboPluginMessage[]) => {
     stopPluginMessages();
 
@@ -133,8 +129,8 @@ export const stopPluginMessages = () => {
 };
 
 /**
- * Listens for a message by name. A name the server's map does not list warns once; the listener is
- * kept all the same, as a plugin loading on the server sends its module before its messages' map.
+ * A name the server's map does not list warns once, but the listener is kept: a plugin loading on
+ * the server sends its module before its messages' map.
  */
 export const subscribePluginMessage = (owner: string, name: string, listener: Listener): (() => void) => {
     if (listed && !listed.has(name)) warnOnce(`on:${name}`, `${owner}: the server lists no plugin message ${name} yet; nothing will arrive until it does.`);
@@ -153,8 +149,8 @@ export const subscribePluginMessage = (owner: string, name: string, listener: Li
 };
 
 /**
- * Sends a message by name, written from its schema; a name the server did not list, or a message that
- * carries a packet (only the server sends one), warns and sends nothing.
+ * A name the server did not list, or a message that carries a packet (only the server sends one),
+ * warns and sends nothing.
  */
 export const sendPluginMessage = (owner: string, name: string, value: Record<string, unknown>) => {
     const registered = listed?.get(name);

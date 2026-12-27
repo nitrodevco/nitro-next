@@ -7,61 +7,49 @@ import { Box, FloatingPopup, Region, TemplateBindings, TemplateItem, TemplateWin
 import { UnseenItemCounterView } from '#base/views/shared/UnseenItemCounterView';
 
 /**
- * The habbicon picker both Flash pickers are: the chat bar's `HabbiconSelector`
- * (`habbiconselector_menu`) and the messenger's `MessengerHabbiconPicker`
- * (`messenger_habbicon_picker`). Their code is the same but for the template, the sizes, the slot
- * colours and fades, and what a slot shows while its preview is missing (`HabbiconPickerLook`). The
- * messenger keeps its search between openings (its window is made once); the chat bar's starts empty.
- *
- * Only the habbicons the user owns are offered (`createEntry`: state 2 or 3, 3 a favourite), named by
- * `habbicon_<name key>_name`. `refreshSections` makes the sections: favourites, the recently used,
- * then one per shop set holding owned habbicons (its reward included) once the shop data is in. A
- * search replaces them with one "search results" section over every owned habbicon whose name holds
- * the text (`addSearchResultsSection`). Each section is its title over a five-column grid of slots,
- * the empty ones in their own colour; a slot shows its preview, lights under the pointer, carries a
- * "1" while the habbicon is unseen, and its name as a tooltip. The list grows the picker up to its
- * maximum height (`updateHeight`), and `empty_view` shows when there is nothing.
+ * The habbicon picker of the chat bar (`HabbiconSelector`) and of the messenger
+ * (`MessengerHabbiconPicker`), which differ in what `HabbiconPickerLook` holds. Only owned habbicons
+ * are offered. The messenger keeps its search between openings; the chat bar's starts empty.
  *
  * The recently used section is taken as the picker opens: Flash holds back a pick's reorder while it
- * is up (`onRecentHabbiconsUpdated`), so shift-picking does not move the slots under the pointer.
+ * is up, so shift-picking does not move the slots under the pointer.
  */
 export interface HabbiconPickerLook {
     template: string;
     width: number;
-    /** `MENU_MIN_HEIGHT` / `MENU_MAX_HEIGHT` / `TOP_BAR_HEIGHT` / `BOTTOM_PADDING`. */
+    /** The picker's height limits and paddings. */
     minHeight: number;
     maxHeight: number;
     topBarHeight: number;
     bottomPadding: number;
-    /** `GRID_COLUMNS`, `SLOT_SIZE`, `SLOT_SPACING`. */
+    /** The slot grid's measures. */
     columns: number;
     slotSize: number;
     slotSpacing: number;
-    /** `SLOT_FILLED_COLOR`, `SLOT_EMPTY_COLOR`, `SLOT_FILLED_HOVER_COLOR`. */
+    /** The slot colours. */
     filledColor: number;
     emptyColor: number;
     hoverColor: number;
-    /** The slot background's `blend`, filled and empty (`MessengerHabbiconPickerTileView`: 0.85 and 0.4). */
+    /** The slot background's `blend`, filled and empty. */
     filledBlend: number;
     emptyBlend: number;
     /**
-     * A slot whose preview is not in: the chat bar's draws `seededColor` (`createHabbiconBitmap`),
-     * the messenger's a transparent 40x40 (`TileView.refreshBitmap`).
+     * A slot whose preview is not in draws a seeded colour (chat bar), else it is transparent
+     * (messenger).
      */
     seededPlaceholder: boolean;
 }
 
-/** `updateHeight`'s floor for the section list. */
+/** The least height of the section list. */
 const SECTION_LIST_MIN_HEIGHT = 46;
-/** `createSectionWindow`: a section is its 20 high title, its grid and 2 under it. */
+/** A section is its title, its grid and 2 under it. */
 const SECTION_TITLE_HEIGHT = 20;
 const SECTION_BOTTOM = 2;
 /** `habbicon_section_list`'s `spacing`. */
 const SECTION_SPACING = 4;
-/** `createHabbiconBitmap`'s stand-in when there is no preview. */
+/** The size of the stand-in for a missing preview. */
 const PLACEHOLDER_SIZE = 40;
 
-/** `HabbiconSelectorEntry` / `MessengerHabbiconPickerEntry`. */
 interface PickerEntry {
     habbiconId: number;
     name: string;
@@ -69,17 +57,15 @@ interface PickerEntry {
     favorite: boolean;
 }
 
-/** `HabbiconSelectorSection` / `MessengerHabbiconPickerSection`. */
 interface PickerSection {
     key: string;
     title: string;
     entries: PickerEntry[];
 }
 
-/** `seededColor`. */
 const seededColor = (seed: number): string => [ '#f9cf2f', '#f39a2f', '#ef7e2f', '#8ecb3f', '#4dc0e8', '#c383f5' ][seed % 6];
 
-/** `sortEntries`: favourites first, then by name, then by id. */
+/** Favourites first, then by name, then by id. */
 const sortEntries = (entries: PickerEntry[]) => entries.sort((a, b) => {
     if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
     if (a.name < b.name) return -1;
@@ -90,10 +76,10 @@ const sortEntries = (entries: PickerEntry[]) => entries.sort((a, b) => {
 
 export interface HabbiconPickerViewProps {
     look: HabbiconPickerLook;
-    /** Where the picker's left edge goes, and the y its bottom sits on: it grows upwards. */
+    /** Where the picker's left edge goes, and the y of its bottom: it grows upwards. */
     x: number;
     bottom: number;
-    /** A habbicon picked; the shift key keeps the picker up. */
+    /** Picking a habbicon; the shift key keeps the picker up. */
     onPick: (habbiconId: number, keepOpen: boolean) => void;
     onOpenHub: () => void;
     onClose: () => void;
@@ -121,7 +107,6 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
     const gridHeight = (rows: number) => (rows * look.slotSize) + ((rows - 1) * look.slotSpacing);
     const sectionHeight = (count: number) => SECTION_TITLE_HEIGHT + gridHeight(Math.max(1, Math.ceil(count / look.columns))) + SECTION_BOTTOM;
 
-    // `resolveEntryName`.
     const entryName = (habbiconId: number) => {
         const key = nameKeys[habbiconId];
 
@@ -166,7 +151,6 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
         }
     }
 
-    // `updateHeight`.
     const contentHeight = sections.reduce((total, section) => total + sectionHeight(section.entries.length), 0) + (Math.max(0, sections.length - 1) * SECTION_SPACING);
     const listHeight = Math.min(Math.max(SECTION_LIST_MIN_HEIGHT, contentHeight + 2), look.maxHeight - look.topBarHeight - look.bottomPadding);
     const menuHeight = Math.max(look.minHeight, look.topBarHeight + listHeight + look.bottomPadding);
@@ -232,13 +216,13 @@ export const HabbiconPickerView = ({ look, x, bottom, onPick, onOpenHub, onClose
         habbicon_search_input: {
             caption: query,
             onChange: setQuery,
-            // `onSearchKeyDown`: Esc empties a search that has text.
+            // Esc empties a search that has text.
             onKeyDown: (key) => {
                 if ((key === 'Escape') && query.length) setQuery('');
             },
             focused: true,
         },
-        // `setSearchState`: the placeholder without a search, the clear button with one.
+        // The placeholder shows without a search, the clear button with one.
         habbicon_search_placeholder: { visible: !searching },
         habbicon_search_clear_button: { visible: searching, onPointerTap: () => setQuery('') },
         habbicon_open_hub_button: { onPointerTap: onOpenHub },

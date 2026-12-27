@@ -1,8 +1,6 @@
 /**
- * Build 137's room music (`HabboMusicController`, `SoundMachinePlayListController`,
- * `JukeboxPlayListController`): the jukeboxes and the sound machines each have their own
- * controller, one sound machine plays at a time - the last one switched on - and a list that names
- * another machine is not read.
+ * Room music: the jukeboxes and the sound machines each have their own controller, one sound machine
+ * plays at a time (the last one switched on), and a list that names another machine is not read.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

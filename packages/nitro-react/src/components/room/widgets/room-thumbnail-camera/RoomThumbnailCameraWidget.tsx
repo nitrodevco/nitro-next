@@ -1,16 +1,13 @@
 /**
- * Flash's `RoomThumbnailCameraWidget`: `habbo-room-ui-com/iro_room_thumbnail_camera_xml`, centred,
- * opened by `roomThumbnailCamera/open` (`startRoomThumbnailCamera`).
+ * The camera that takes the room's thumbnail (`RoomThumbnailCameraWidget`), opened by
+ * `roomThumbnailCamera/open`.
  *
- * - `update` (an update receiver at priority 10): `viewfinder` shows the room under it, every frame -
- *   the room stage drawn into it from the viewfinder's own place on screen
- *   (`snapshotRoomCanvasToBitmap`), over the room's background colour.
- * - `button_capture`: the shutter sound, then the render data of the room under the viewfinder
- *   (`RoomThumbnailCameraWidgetHandler.collectPhotoData` -> `RoomEngine.getRenderRoomMessage`,
- *   `SpriteDataCollector`) is sent as `RenderRoomThumbnailMessageComposer`; both buttons are disabled
- *   and the viewfinder stops. `ThumbnailStatusMessage` takes the window down (`onThumbnailStatus`).
- * - `button_cancel` and the close button take it down; so does leaving the room (`onRoomDisposed`) and
- *   zooming out or turning the room over (`onRoomZoomed`).
+ * - The viewfinder shows the room under it, drawn every frame from its own place on screen, over the
+ *   room's background colour.
+ * - Capture plays the shutter sound and sends the render data of the room under the viewfinder; the
+ *   buttons are disabled and the viewfinder stops until `ThumbnailStatusMessage` takes the window
+ *   down.
+ * - Leaving the room, zooming out and turning the room over also take it down.
  */
 import { RenderRoomThumbnailComposer } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -47,7 +44,6 @@ const RoomThumbnailCameraView = () => {
     const [ sent, setSent ] = useState(false);
     const { texture, viewfinder, collect } = useRoomViewfinder(VIEWFINDER_SIZE, VIEWFINDER_SIZE, !sent, close);
 
-    /** `windowProcedure`'s `button_capture`. */
     const capture = async () => {
         GetSoundManager().playSound(HabboSoundTypesEnum.CAMERA_SHUTTER);
 

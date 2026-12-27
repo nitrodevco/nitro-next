@@ -1,18 +1,13 @@
 /**
- * The room's wired log - `WiredRoomLogListView` on `logs_overview_xml`, a `PagedTableView`: a text
- * filter, the source and level menus, auto refresh every 2.5 s (on by default), and the log a page
- * of 50 at a time, each line coloured by its level (`WiredRoomLogListTableObject`).
+ * The room's wired log (`WiredRoomLogListView`): a text filter, the source and level menus, auto
+ * refresh every 2.5 s (on by default), and the log, 50 lines a page, coloured by level.
  *
- * Paging keeps the page's own filters; changing a filter asks for page 1 with the new ones,
- * provided the request limiter (190 ms, no same-page timeout) lets it through - a menu choice it
- * refuses does not happen at all (`WE_SELECT` prevented). A page that the user asked for puts
- * its filters back into the controls and scrolls to the top; an auto refresh leaves both alone.
+ * Paging keeps the page's own filters. Changing a filter asks for page 1 with the new ones only if
+ * the request limiter (190 ms, no same-page timeout) lets it through; a menu choice it refuses does
+ * not happen at all. A page the user asked for puts its filters back into the controls and scrolls
+ * to the top; an auto refresh leaves both alone.
  *
- * The window is the Flash template itself: the code fills `filter_input`, `auto_refresh_cbx` and
- * the two menus, puts the table into `table_view` and pages through the layout's own `footer`
- * (`useWiredPagedTableTemplate`).
- *
- * The reference server (turbo-cloud) does not answer `WiredGetRoomLogs`.
+ * The turbo-cloud server does not answer `WiredGetRoomLogs`.
  */
 import type { IWiredLogEntry, IWiredLogPage } from '@nitrodevco/nitro-packets';
 import { useEffect, useRef, useState } from 'react';
@@ -29,10 +24,9 @@ import { useWiredPagedTableTemplate } from '../wired-common/useWiredPagedTableSt
 import { useWiredPageRequests } from '../wired-common/useWiredPageRequests';
 import { calculateLastPage } from '../wired-common/wiredPaging';
 
-/** `WiredRoomLogListView.REQUEST_PAGE_RATELIMIT` / `REFRESH_TIME`. */
 const REQUEST_PAGE_RATELIMIT = 190;
 const REFRESH_TIME_MS = 2500;
-/** `WiredRoomLogListTableObject.COLORS`, by log level: info, warn, error, debug. */
+/** By log level: info, warn, error, debug. */
 const LEVEL_COLORS = [ 4607, 11757568, 14362624, 10158534 ].map(uintToHexColor);
 
 export interface WiredRoomLogsViewProps {
@@ -56,7 +50,7 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
     const nextFilters = useRef<Omit<WiredRoomLogsRequest, 'page'> | null>(null);
     const silentRequest = useRef(false);
 
-    // `displayNewPage(!forced)`: a page the user asked for resets the controls and the scroll.
+    // A page the user asked for resets the controls and the scroll.
     if (shownPage !== page) {
         setShownPage(page);
 
@@ -78,7 +72,7 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
         pageKey: page,
         ratelimit: REQUEST_PAGE_RATELIMIT,
         samePageTimeout: false,
-        // `requestPageWithFilters`: the page's filters unless new ones were chosen.
+        // The page's filters unless new ones were chosen.
         onRequestPage: (requested) => {
             const filters = nextFilters.current ?? { logSourceFilter: page.logSourceFilter, logLevelFilter: page.logLevelFilter, query: page.query ?? '' };
 
@@ -86,7 +80,7 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
         },
     });
 
-    // `updateFilters` - the auto refresh starts over, and page 1 is asked for with what the controls say.
+    // Starts the auto refresh over and asks for page 1 with what the controls say.
     const updateFilters = (changes: Partial<{ source: number; level: number; query: string }> = {}) => {
         if (!requests.canRequestNewPage(false)) return;
 
@@ -100,7 +94,8 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
     // The timer below outlives renders; it asks through the limiter of the latest one.
     const requestsRef = useLatest(requests);
 
-    // `onAutoRefresh` - the page on screen with its own filters, quietly. A filter change starts the timer over.
+    // Auto refresh asks for the page on screen with its own filters, quietly. A filter change starts
+    // the timer over.
     useEffect(() => {
         if (!autoRefresh) return;
 
@@ -120,7 +115,6 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
         { id: 'message', title: t('wiredmenu.logs_overview.col.message', 'wiredmenu.logs_overview.col.message'), widthFactor: 0.64 },
     ];
 
-    // `WiredRoomLogListTableObject.getTableCell`.
     const getCell = (entry: IWiredLogEntry, columnId: string): TableCell => {
         const textColor = LEVEL_COLORS[entry.logLevel];
 
@@ -159,7 +153,7 @@ export const WiredRoomLogsView = ({ page, pageRequested }: WiredRoomLogsViewProp
                 log_source_menu: {
                     options: sourceItems,
                     selection: source + 1,
-                    // `WE_SELECT` is prevented while the limiter refuses a new page: the menu keeps its choice.
+                    // The menu keeps its choice while the limiter refuses a new page.
                     onSelect: (index) => {
                         if (!requests.canRequestNewPage(false)) return;
 

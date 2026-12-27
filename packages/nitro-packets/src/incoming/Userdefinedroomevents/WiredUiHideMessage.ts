@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownMessageEvent_a22388`: takes a wired window down.
- * The header is the port's own (7774).
- */
+/** Takes a wired window down. The header is the port's own (7774). */
 export type WiredUiHideMessageType = {
     furniId: number;
 };

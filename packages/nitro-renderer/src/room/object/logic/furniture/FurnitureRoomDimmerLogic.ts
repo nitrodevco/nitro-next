@@ -3,10 +3,6 @@ import { IRoomObjectUpdateMessage, RoomObjectDimmerStateUpdateEvent, RoomObjectV
 import { ObjectDataUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
-/**
- * Port of Flash's obfuscated `§_-31Z§`, the logic `RoomObjectFactory` builds for
- * `furniture_roomdimmer`.
- */
 export class FurnitureRoomDimmerLogic extends FurnitureLogic {
     private _roomColorUpdated: boolean = false;
 
@@ -100,7 +96,7 @@ export class FurnitureRoomDimmerLogic extends FurnitureLogic {
                 brightness = 0xff;
             }
 
-            // Build 116: a sixth part, `true` while the dimmer is on and keeps the furniture lights unchanged.
+            // The sixth part: `true` keeps the furniture lights unchanged while the dimmer is on.
             const keepLights = (state > 0) && (parts[5]?.toLowerCase() === 'true');
 
             this.handleRoomObjectEvent(

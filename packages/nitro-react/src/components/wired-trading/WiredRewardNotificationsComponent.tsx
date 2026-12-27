@@ -1,7 +1,4 @@
-/**
- * Mounts the open reward popups - `RewardNotificationController.§_-C15§`, oldest first, each
- * `RewardNotificationView` showing the reward it was opened for.
- */
+/** Mounts the open reward popups, oldest first (`RewardNotificationView`). */
 import { useWiredRewardActions, useWiredTradingStore } from '#base/context/wired-trading';
 import { WiredRewardNotificationView } from '#base/views/wired-trading/rewards/WiredRewardNotificationView';
 

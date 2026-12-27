@@ -1,9 +1,9 @@
 /**
- * Not Flash's: the channels client modules share data over (`api.channels`) instead of encoding it in
- * a link. A channel is a key; a module publishes a value on it and every module subscribed to it is
- * handed the value and who published it. The last value of each key is kept, so a module that
- * subscribes later - one loaded after the publisher - is handed it at once. When a module stops, its
- * subscriptions go, and each value it left on a key is cleared: subscribers are handed `undefined`,
+ * Not Flash's: the channels client modules share data over (`api.channels`) instead of encoding it
+ * in a link. A channel is a key; a module publishes a value on it and every module subscribed to it
+ * is handed the value and who published it. The last value of each key is kept, so a module that
+ * subscribes later (one loaded after the publisher) is handed it at once. When a module stops, its
+ * subscriptions go, and each value it left on a key is cleared (subscribers are handed `undefined`),
  * so nothing holds on to data its owner took away.
  *
  * Values are passed as they are (one page, one realm): publish plain data, and a new object for a
@@ -22,7 +22,10 @@ interface Subscription {
 export interface ClientModuleChannels {
     /** Hands `value` to the key's subscribers and keeps it as the key's value. */
     publish: (owner: string, key: string, value: unknown) => void;
-    /** `handler` for each value published on `key` from now on - and at once for the key's value, when it has one. */
+    /**
+     * `handler` for each value published on `key` from now on, and at once for the key's value, when
+     * it has one.
+     */
     subscribe: (owner: string, key: string, handler: ClientModuleChannelHandler) => () => void;
     /** The key's value, `undefined` when none is kept. */
     get: (key: string) => unknown;

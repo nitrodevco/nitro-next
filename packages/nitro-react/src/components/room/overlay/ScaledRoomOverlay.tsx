@@ -1,24 +1,13 @@
 /**
- * A window drawn over the room at the room's zoom - Flash `ScaledWindow` as of WIN63-202610131318
- * (`com/sulake/habbo/window/utils/ScaledWindow.as`, class `core.window.utils.ScaledWindow`), which the
- * WIRED leaderboard panel and, since that build, the furniture labels are drawn in.
+ * A window drawn over the room at the room's zoom (`ScaledWindow`), used by the WIRED leaderboard
+ * panel and the furniture labels. The content is a Pixi container scaled by the zoom, so Pixi routes
+ * the pointer through the scale itself. On top of that:
+ * - `scale` follows the room on every room frame: `geometry.scale / 64 * |canvas scale|`.
+ * - `draggable`: while set, the whole window is dragged and its content takes no input.
+ * - A scrollbar lift dragged inside it follows the pointer in the content's own pixels.
  *
- * Flash draws the content's graphic context into a sprite scaled by `scale` and puts a region of
- * `ceil(content * scale)` in the window tree that forwards the pointer to the content at
- * `local / scale` (`updateSize` 144-151, `onWindowEvent` 153-215). Here the content is a Pixi
- * container scaled the same way: Pixi hit-tests and routes the pointer through the scale itself, so
- * only what Flash adds on top is kept:
- * - `scale` follows the room on every room frame: `geometry.scale / 64 * |canvas scale|`
- *   (`VariableLeaderboardLocationProjector.getScale` 164-168; `FurnitureLabelView.updatePosition` 169).
- * - `draggable` (118-132): while set, the whole window is dragged and its content takes no input
- *   (`findTarget` is skipped, 168); every move is reported as `WE_RELOCATED` is (`onDragged`).
- * - A scrollbar lift dragged inside it follows the pointer in the content's own pixels (1318,
- *   `beginScrollbarDrag` 217-249): the theme's scroll controller converts the pointer by the lift's
- *   world scale.
- *
- * Users mount it among the room widgets before the others, as Flash puts the leaderboard and the
- * labels in the desktop's `background_widgets` container under the rest of the room UI
- * (`DesktopLayoutManager.as` 95).
+ * Users mount it among the room widgets before the others, so the leaderboard and the labels are
+ * under the rest of the room UI.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
@@ -30,17 +19,15 @@ import { getRoomOverlayScale } from './getRoomOverlayScale';
 
 export type ScaledRoomOverlayProps = {
     /**
-     * Where the window's top-left goes, given its size on screen (content size times `scale`)
-     * and the scale; null hides it. Called after every room frame. Flash rounds the result
-     * (`VariableLeaderboardView.setAnchor` 435-436, `FurnitureLabelView.updatePosition`), and so
-     * does this.
+     * Where the window's top-left goes, given its size on screen (content size times `scale`) and
+     * the scale; null hides it. Called after every room frame. The result is rounded, as in Flash.
      */
     place: (width: number, height: number, scale: number) => { x: number; y: number } | null;
-    /** `ScaledWindow.draggable`: drag the whole window; its content takes no input meanwhile. */
+    /** Drag the whole window; its content takes no input meanwhile. */
     draggable?: boolean;
-    /** Each drag step's new top-left and on-screen size, as `WE_RELOCATED` reports it. */
+    /** Each drag step's new top-left and on-screen size. */
     onDragged?: (x: number, y: number, width: number, height: number) => void;
-    /** `blend`, e.g. 0.35 for a leaderboard that is not the one being edited. */
+    /** Opacity, e.g. 0.35 for a leaderboard that is not the one being edited. */
     alpha?: number;
     children?: ReactNode;
 };
@@ -93,7 +80,7 @@ export const ScaledRoomOverlay = ({ place, draggable = false, onDragged, alpha =
     const pointerDrag = useWindowPointerDrag();
     const { stop: stopPointerDrag } = pointerDrag;
 
-    // `draggable = false` ends a drag under way (`ScaledWindow.draggable` 118-132).
+    // Turning `draggable` off ends a drag under way.
     useEffect(() => {
         if (draggable) return;
 

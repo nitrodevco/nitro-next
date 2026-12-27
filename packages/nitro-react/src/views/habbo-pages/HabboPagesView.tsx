@@ -1,11 +1,10 @@
 /**
- * The habbo pages viewer's window - `HabboPagesViewer`: `habbopedia_xml`, built where its layout puts it,
- * with the last page downloaded (`openHabboPage`): its caption the frame's, its html `content`'s, in
- * the viewer's style sheet. A new page is drawn afresh, scrolled back to the top (`onChanged`:
- * `scrollV = 0`); the window keeps its place. The header's close hides it.
+ * The habbo pages viewer (`HabboPagesViewer`): `habbopedia_xml` showing the last page downloaded, in
+ * the viewer's style sheet. A new page is drawn afresh, scrolled back to the top; the window keeps
+ * its place.
  *
- * A link in a page goes to the in-client link router as `HTMLTextController` hands it to the link
- * trackers; a web address (inferred: not one of the trackers' patterns) opens as a web page.
+ * A link in a page goes to the in-client link router; a web address opens as a web page (inferred:
+ * it is not one of the link trackers' patterns).
  */
 import { openClientLink } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -13,7 +12,7 @@ import { useIsWindowVisible, useWindowActions, useWindowParams } from '#base/con
 import { parseFlashStyleSheet, TemplateWindow, useTemplateFrame } from '#base/theme';
 import { openWebPage } from '#base/utils';
 
-/** `habbopedia_css`, the style sheet `HabboPagesViewer` embeds (`createStyleSheet`). */
+/** The style sheet the viewer embeds, `habbopedia_css`. */
 const HABBOPEDIA_STYLE_SHEET = parseFlashStyleSheet(`
 h1 { font-weight: bold; font-size: 23px; color: #fc6204; }
 h2 { font-weight: bold; font-size: 19px; color: #fc6204; }
@@ -25,7 +24,7 @@ a { font-weight: bold; color: #fc6204; text-decoration: underline; }
 .padding-bottom { font-size: 1px; leading: 5px; }
 `);
 
-/** The frame's `x` / `y` in `habbopedia_xml`, where `buildFromXML` puts the window. */
+/** The frame's position in `habbopedia_xml`. */
 const DEFAULT_POSITION = { x: 22, y: 40 };
 
 export const HabboPagesView = () => {

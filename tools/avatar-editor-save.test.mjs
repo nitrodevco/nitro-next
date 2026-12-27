@@ -1,6 +1,5 @@
 /**
- * The avatar editor's "Save changes": `AvatarEditorView.windowEventProc` saves the look with
- * `saveCurrentSelection()` and then closes the editor (`manager.close`). The save is a React
+ * The avatar editor's "Save changes" saves the look and then closes the editor. The save is a React
  * hook (`useAvatarEditorSave`), so this reads its source to check the order.
  */
 import assert from 'node:assert/strict';

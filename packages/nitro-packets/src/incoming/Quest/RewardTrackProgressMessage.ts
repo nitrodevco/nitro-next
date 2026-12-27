@@ -1,4 +1,4 @@
-// From the AS3 parser (`_-3C` in this build): a task's new progress count and the track's points.
+// A task's new progress count and the track's points.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type RewardTrackProgressMessageType = {

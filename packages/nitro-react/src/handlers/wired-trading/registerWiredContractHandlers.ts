@@ -1,12 +1,10 @@
 /**
- * Wired contracts - Flash `WiredContractController.onOpenContract`, `onContractContents` and
- * `onContractUpdateResult`. The server asks for a contract to be opened, the client asks for its
- * contents, and the window for the contract's type opens with them; a save is answered with a
- * result that closes the window or explains the failure.
+ * Wired contracts: the server asks for one to be opened, the client asks for its contents, and the
+ * window for its type opens with them. A save is answered with a result that closes the window or
+ * explains the failure.
  *
- * A contract whose definition lacks what its type needs (a payment or trade contract without
- * "you give" rules, a trade or reward contract without a "you get" rule) opens nothing, as each
- * Flash window's `show` refuses it.
+ * A contract that lacks what its type needs (a payment or trade contract without "you give" rules, a
+ * trade or reward contract without a "you get" rule) opens nothing, as in Flash.
  *
  * The reference server (turbo-cloud) sends none of the contract packets; this follows Flash.
  */

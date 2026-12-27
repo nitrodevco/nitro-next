@@ -1,9 +1,9 @@
 /**
- * The effect dropdown build 140's "give effect" action (`UnknownDefaultActionType_84d688`) and "wears
- * effect" condition (`UnknownDefaultConditionType_e4c7cb`) share. Both save `[ effect id, taken from the
- * effect furniture ]`, the id 0 in the second case; the effects on offer come with the box
- * (`wiredContext.effectIds`). "Use selected effect furniture" stands right after "none". A saved effect
- * that is not on offer shows as no selection and saves as the drop-down's -1.
+ * The effect dropdown that the "give effect" action and the "wears effect" condition share. Both
+ * save `[ effect id, taken from the effect furniture ]`, with id 0 when it is taken from the
+ * furniture. The effects on offer come with the box (`wiredContext.effectIds`). "Use selected effect
+ * furniture" stands right after "none". A saved effect that is not on offer shows as no selection
+ * and saves as the drop-down's -1.
  */
 import { WIRED_SOURCE_FURNI, type WiredElementDefinition } from '../WiredElement';
 import { getWiredBoolean, getWiredInt, type WiredTriggerable } from '../WiredTriggerable';

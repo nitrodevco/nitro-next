@@ -6,8 +6,8 @@ export type TurboStarterRoomCameraMessageType = {
 };
 
 /**
- * Not Habbo's: Turbo's `starter.rooms` extension - open the starter room camera (`:starterroom add`
- * or `picture`). See Turbo's `docs/client-capabilities.md`.
+ * Not Habbo's: Turbo's `starter.rooms` extension, which opens the starter room camera (`:starterroom
+ * add` or `picture`). See Turbo's `docs/client-capabilities.md`.
  */
 export class TurboStarterRoomCameraMessage implements IIncomingPacket<TurboStarterRoomCameraMessageType> {
     public parse(wrapper: IMessageDataWrapper): TurboStarterRoomCameraMessageType {

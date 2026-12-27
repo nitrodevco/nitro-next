@@ -1,35 +1,23 @@
 /**
- * What the client's one renderer does when the GPU is taken from it - a GPU process crash, a driver
- * reset, the GPU removed or the browser reclaiming it: a lost WebGPU device (its `lost` promise) or
- * a lost WebGL context (`webglcontextlost`).
+ * Handles the client renderer losing the GPU (a lost WebGPU device or WebGL context).
  *
- * Pixi restores either itself (`GpuDeviceSystem` asks for a new adapter and device, `GlContextSystem`
- * prevents the event's default so the browser gives the context back) and emits `contextChange`,
- * which re-creates every buffer, texture and pipeline. It cannot give back what was only ever drawn
- * on the GPU: every render texture comes back empty - the room's planes and avatars, the generated
- * text and icons - and the client never draws them again, so a restored client shows a black room.
- * And under WebGPU, until a new device is there every frame still draws with the lost one: the first
- * new buffer one makes (a sprite batch, a window) is created `mappedAtCreation`, gets no mapping and
- * throws (Chrome: "createBuffer failed, size (n) is too large for the implementation when
- * mappedAtCreation == true"). The throw escapes the ticker's frame, and `Ticker._tick` only asks for
- * the next frame after `update` returned, so it stops the shared ticker - the room and the UI with
- * it - for good. When no adapter is returned any more (after repeated GPU crashes the browser stops
- * offering WebGPU to the page) Pixi only warns, and that is every frame from then on.
+ * Pixi restores either and re-creates buffers, textures and pipelines, but what was only drawn on
+ * the GPU (render textures: room planes, avatars, generated text and icons) comes back empty and is
+ * never redrawn, so the room is black. Under WebGPU, frames drawn on the lost device throw on the
+ * first new buffer, which stops the shared ticker for good; after repeated crashes no adapter
+ * returns at all.
  *
- * So from the moment the WebGPU device is lost until `contextChange` brings a new one, the renderer
- * draws nothing (`render` returns at once, for the stage and for render-to-texture alike) and the
- * ticker keeps running; and each loss calls `onLost`, for the app to start again. A lost
- * WebGL context's calls do nothing rather than throw, so it needs only the latter.
- *
- * `onLost` is told what the browser said of the loss and which GPU it was, read when the guard was
- * installed: a lost context answers no more questions.
+ * So from device loss until `contextChange` brings a new one, `render` does nothing and the ticker
+ * keeps running. A lost WebGL context's calls do not throw. Each loss calls `onLost`, for the app to
+ * start again, with what the browser said and the GPU name read at install, as a lost context
+ * answers nothing.
  */
 import { Renderer, RendererType, WebGLRenderer, WebGPURenderer } from 'pixi.js';
 
-/** A lost GPU: the GPU's name, the browser's reason (WebGPU: `unknown` or `destroyed`) and message. */
+/** The reason is `unknown` or `destroyed` under WebGPU. */
 export type GpuLoss = { gpu?: string; reason?: string; message?: string };
 
-/** The WebGL context's GPU as the driver names it (`WEBGL_debug_renderer_info`), else as the browser does. */
+/** From `WEBGL_debug_renderer_info`, else the browser's name. */
 const glGpuName = (gl: WebGLRenderingContext | WebGL2RenderingContext): string | undefined => {
     try {
         const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -40,14 +28,13 @@ const glGpuName = (gl: WebGLRenderingContext | WebGL2RenderingContext): string |
     }
 };
 
-/** The WebGPU adapter's GPU: its vendor, architecture, device and description, as far as the browser says. */
+/** As far as the browser says. */
 const gpuAdapterName = (adapter: GPUAdapter | undefined): string | undefined => {
     const info = adapter?.info;
 
     return info ? ([ info.vendor, info.architecture, info.device, info.description ].filter(Boolean).join(' ') || undefined) : undefined;
 };
 
-/** Installs the guard on `renderer`. */
 export const guardGpuLoss = (renderer: Renderer, onLost?: (loss: GpuLoss) => void): void => {
     const report = (loss: GpuLoss) => onLost?.(loss);
 
@@ -56,7 +43,7 @@ export const guardGpuLoss = (renderer: Renderer, onLost?: (loss: GpuLoss) => voi
         const canvas = glRenderer.canvas;
         const gpu = glGpuName(glRenderer.gl);
         const handleContextLost = (event: Event) => {
-            // `GlContextSystem.forceContextLoss`: a loss asked for, which Pixi restores at once.
+            // A requested loss, which Pixi restores at once.
             if ((glRenderer.context as unknown as { _contextLossForced?: boolean })._contextLossForced) return;
 
             report({ gpu, message: (event as WebGLContextEvent).statusMessage || undefined });

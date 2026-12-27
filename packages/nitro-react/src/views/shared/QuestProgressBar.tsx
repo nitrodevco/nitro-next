@@ -1,41 +1,36 @@
 /**
- * AS3 quest `ProgressBar`: the `habbo-quest-engine-com/ProgressBar` template its constructor adds to the
- * window it is given (`getXmlWindow("ProgressBar")`), at `location`, `_progressBarWidth + 10` wide.
- * `updateView` is the `arrange`: the track stretched to the width, the fill to the amount - animated
- * towards it and faded in as it goes - and the text centred over the track.
+ * The quest `ProgressBar` (template `habbo-quest-engine-com/ProgressBar`): the track, a fill that
+ * animates towards the amount and fades in as it goes, and the text centred over the track.
  */
 import { useEffect, useRef, useState } from 'react';
 
 import { Box, TemplateWindow, TemplateWindows, useLatest } from '#base/theme';
 
 interface QuestProgressBarProps {
-    /** `location`, in the window the bar is added to. */
+    /** Where the bar goes in the window it is added to. */
     x: number;
     y: number;
-    /** `_progressBarWidth`. */
+    /** The track's width. */
     width: number;
-    /** `refresh` arguments: current and maximum amount, the level key and `scoreAtStartOfLevel`. */
+    /** The current and maximum amount, the level key and the score at the start of the level. */
     current: number;
     max: number;
     levelKey: number;
     scoreAtStartOfLevel: number;
-    /** `_progressKey`'s text with the progress and limit `updateView` registers. */
+    /** The text for the progress and limit. */
     caption: (progress: number, limit: number) => string;
-    /** `set visible`: the bar's `progress_bar_cont`. */
     visible?: boolean;
-    /** `_hasFrame`: the track (`bar_l` / `bar_c` / `bar_r`) under the fill - the quest tracker's bar has none. */
+    /** The track under the fill; the quest tracker's bar has none. */
     hasFrame?: boolean;
-    /** `isUpdating` gone false: the fill has reached the amount (`DailyTaskView.update` waits for it). */
+    /** Called once the fill has reached the amount. */
     onSettled?: () => void;
 }
 
-/** `ProgressBar.getProgressWidth`. */
 const progressWidth = (width: number, amount: number, max: number) => (max > 0 ? Math.max(0, Math.round((width * amount) / max)) : 0);
 
-/** `ProgressBar.PROGRESS_TEXT_X_OFFSET`. */
 const PROGRESS_TEXT_X_OFFSET = 3;
 
-/** `ProgressBar.CONTAINER_SPACING`: the container is this much wider than the track. */
+/** The container is this much wider than the track. */
 const CONTAINER_SPACING = 10;
 
 export const QuestProgressBar = ({ x, y, width, current, max, levelKey, scoreAtStartOfLevel, caption, visible = true, hasFrame = true, onSettled }: QuestProgressBarProps) => {
@@ -48,7 +43,7 @@ export const QuestProgressBar = ({ x, y, width, current, max, levelKey, scoreAtS
     const onSettledRef = useLatest(onSettled);
 
     useEffect(() => {
-        // `refresh`: a new level or maximum jumps to the target; otherwise the bar animates from where it is.
+        // A new level or maximum jumps to the target; otherwise the bar animates from where it is.
         const reset = previous.current.levelKey !== levelKey || previous.current.max !== max;
 
         previous.current = { levelKey, max };
@@ -67,7 +62,6 @@ export const QuestProgressBar = ({ x, y, width, current, max, levelKey, scoreAtS
         let last = performance.now();
         let currentWidth = shownRef.current;
         const step = (now: number) => {
-            // `updateView`: `max(1, dt / 32 * round(sqrt(|distance|)))` pixels a frame.
             const distance = target - currentWidth;
             const pixels = Math.max(1, ((now - last) / 32) * Math.round(Math.sqrt(Math.abs(distance))));
 

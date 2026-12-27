@@ -1,9 +1,6 @@
 import { useFriendsStoreApi } from '../useFriendsStoreApi';
 
-/**
- * Zustand actions are created once and never change, so they are read off the store rather than
- * subscribed to: a component using these re-renders for nothing.
- */
+/** Actions never change, so they are read off the store: subscribing would re-render for nothing. */
 export const useFriendsActions = () => {
     const state = useFriendsStoreApi().getState();
 

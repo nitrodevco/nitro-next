@@ -1,9 +1,9 @@
-// Body filled by hand from the AS3 parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IPetData, PetDataParser } from '../../Data/PetDataParser';
 
-/** Flash `PetReceivedMessageEvent`'s parser: whether the pet was bought as a gift, then the pet (`PetData`). */
+/** Whether the pet was bought as a gift, then the pet. */
 export type PetReceivedMessageType = {
     boughtAsGift: boolean;
     pet: IPetData;

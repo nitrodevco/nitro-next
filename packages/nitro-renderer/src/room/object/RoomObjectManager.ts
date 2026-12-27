@@ -2,7 +2,6 @@ import { AdvancedMap, IAdvancedMap, IRoomObjectController, IRoomObjectManager } 
 
 import { RoomObject } from './RoomObject';
 
-/** Port of Flash `RoomObjectManager`. */
 export class RoomObjectManager implements IRoomObjectManager {
     private _objects: IAdvancedMap<number, IRoomObjectController> = new AdvancedMap();
     private _objectsPerType: IAdvancedMap<string, IAdvancedMap<number, IRoomObjectController>> = new AdvancedMap();

@@ -1,14 +1,4 @@
-/**
- * `actiontypes/GiveReward.buildInputs` - four sections, captioned with Flash's English literals:
- * - "Reward limit": the `wiredfurni.params.prizelimit` checkbox (its `%amount%` emptied) continued
- *   by the limit input (1 to 1000, 60 wide), over a red warning shown only while the box is
- *   unticked (`updatePrizeLimitState`);
- * - "How often can a user be rewarded": the interval radio in two columns over the "n =" input
- *   (4 digits, 60 wide), disabled while "Once" is selected (`onRewardIntervalChange`);
- * - "Unique Rewards": the checkbox with its explanation under it; ticking it disables the
- *   probabilities (`setProbabilityVisibility`);
- * - "Rewards": the reward list, with the "Add reward" link in the header (one more row, up to 20).
- */
+/** The section captions are English literals, as in Flash. */
 import { clampDisplayedRewards, GIVE_REWARD_INTERVAL_MAX_CHARACTERS, GIVE_REWARD_INTERVAL_RESTRICT, GIVE_REWARD_LIMIT_MAX, GIVE_REWARD_MAX_REWARDS, GiveRewardActionForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';
@@ -21,9 +11,7 @@ import { WiredSimpleList } from '../../kit/WiredSimpleList';
 import { WiredText } from '../../kit/WiredText';
 import { WiredTextualButton } from '../../kit/WiredTextualButton';
 
-/** `NumberInputParam(1, 1, 1000, 60)` and `TextInputParam("1", 4, null, 60, "0-9")`: both fields are 60 wide. */
 const INPUT_WIDTH = 60;
-/** The warning's `TextParam.textColor`, 13369344. */
 const WARNING_COLOR = '#cc0000';
 
 const INTERVAL_OPTIONS = [
@@ -33,7 +21,6 @@ const INTERVAL_OPTIONS = [
     { id: 3, label: '1 / n Mins' },
 ];
 
-/** `createRadioGroup(..., onRewardIntervalChange, 2)`. */
 const INTERVAL_COLUMNS = 2;
 
 export const GiveRewardView: WiredElementView<GiveRewardActionForm> = ({ form, setForm, ctx }) => (

@@ -4,10 +4,10 @@ import { ImagerConfig } from '../config';
 import { BadgePartTable, isUrl } from './BadgePartTable';
 import { BADGE_TOKEN_LENGTH, BadgeLayer, parseGroupBadgeCode } from './groupBadgeCode';
 
-/** `BadgeEditorPartItem.IMAGE_WIDTH` / `IMAGE_HEIGHT`: the badge, and every layer's composite. */
+/** The size of the badge, and of every layer's composite. */
 export const BADGE_SIZE = 39;
 
-/** `BadgeEditorPartItem.CELL_WIDTH` / `CELL_HEIGHT`: one cell of the 3x3 position grid. */
+/** One cell of the 3x3 position grid. */
 const BADGE_CELL = 13;
 
 /** How long, in ms, a part bitmap that failed to load is left before it is asked for again. */
@@ -20,11 +20,10 @@ export interface GroupBadgeRender {
 }
 
 /**
- * Draws group badges from their codes, the way the Habbo client's badge editor composes its
- * preview (`BadgeEditorPartItem.getComposite`, `BadgeEditorCtrl` stacking the layers): each
- * layer's part is copied into a 39x39 bitmap at its grid cell, tinted by a `ColorTransform`
- * whose multipliers are the colour's channels, the part's mask laid over it untinted, and the
- * layers stacked base first. Plain 2D canvas work - no renderer is involved.
+ * Draws group badges from their codes as the Habbo client's badge editor composes its preview: each
+ * layer's part copied into a 39x39 bitmap at its grid cell and tinted by the colour's channels, the
+ * part's mask laid over it untinted, and the layers stacked base first. Plain 2D canvas work, with
+ * no renderer.
  */
 export class GroupBadgeImager {
     private _table: BadgePartTable;
@@ -113,7 +112,7 @@ export class GroupBadgeImager {
         if (this._refreshTimer) clearInterval(this._refreshTimer);
     }
 
-    /** `BadgeEditorPartItem.getComposite`: one layer, as its own 39x39 bitmap. */
+    /** One layer, as its own 39x39 bitmap. */
     private async renderLayer(table: BadgePartTable, layer: BadgeLayer): Promise<Canvas | undefined> {
         const part = table.getPart(layer.kind, layer.partId);
         const color = table.getColor(layer.colorId);
@@ -175,8 +174,8 @@ export class GroupBadgeImager {
 }
 
 /**
- * `BadgeEditorPartItem.getPosition`: where a part sits in the badge for a grid cell - centred on
- * the cell, then pushed back inside the badge, then floored.
+ * Where a part sits in the badge for a grid cell: centred on the cell, pushed back inside the badge,
+ * then floored.
  */
 export const badgePartPosition = (position: number, width: number, height: number): { x: number; y: number } => {
     const gridX = position % 3;
@@ -194,9 +193,9 @@ export const badgePartPosition = (position: number, width: number, height: numbe
 };
 
 /**
- * `BitmapData.colorTransform` with only the three colour multipliers set, over the whole bitmap:
- * each channel scaled by the colour's own over 255, alpha untouched. Done on the unpremultiplied
- * pixels, as Flash's is, rather than with a blend mode that would also darken the edges.
+ * Scales each colour channel by the colour's own over 255 and leaves alpha, over the whole bitmap.
+ * Done on the unpremultiplied pixels, as Flash does, rather than with a blend mode that would also
+ * darken the edges.
  */
 const tint = (context: ReturnType<Canvas['getContext']>, color: number): void => {
     const red = ((color >> 16) & 0xff) / 0xff;

@@ -1,7 +1,4 @@
-/**
- * One collectible a user wears - an entry of the block Habbo's build 116 reads with `Ere`
- * (`UsersMessageParser`, `UserChangeMessageParser`).
- */
+/** One collectible a user wears. */
 export interface IAvatarCollectible {
     /** The figure set worn, which a `figure_purchasable_set` furni names in its custom params. */
     figureSetId: number;
@@ -11,7 +8,7 @@ export interface IAvatarCollectible {
     seriesSize: number;
 }
 
-/** What a user wears that is a collectible - build 116's `UserData.collectibles`. */
+/** What a user wears that is a collectible. */
 export interface IAvatarCollectibles {
     /** The id of the NFT avatar worn, empty for none. */
     nftAvatarId: string;

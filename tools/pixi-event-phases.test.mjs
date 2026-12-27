@@ -1,10 +1,9 @@
 /**
  * The patched Pixi `EventBoundary.notifyTarget` (`.yarn/patches/pixi.js-*.patch`): an `on<type>`
- * property - what every JSX `onPointerTap` / `onPointerDown` / `onWheel` becomes through
- * `@pixi/react` - ran on each ancestor in the capture phase as well as the bubble. A parent's tap ran
- * before and after its child's, a child's `stopPropagation()` never kept the parent's from running,
- * and of two nested scroll panes only the outer scrolled. It now runs at the target and while
- * bubbling only, as `.on()` listeners always did; `<type>capture` listeners still run on the way down.
+ * property (what JSX `onPointerTap`, `onWheel` and the like become through `@pixi/react`) ran on
+ * each ancestor in the capture phase as well as the bubble, so a child's `stopPropagation()` never
+ * kept the parent's from running. It now runs at the target and while bubbling only, as `.on()`
+ * listeners always did; `<type>capture` listeners still run on the way down.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

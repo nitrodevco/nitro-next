@@ -5,9 +5,8 @@ import { TextureUtils } from '../../../../utils';
 import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization';
 
 /**
- * Port of Flash `IsometricImageFurniVisualization` (obfuscated `§_-W2y§`): a furni whose
- * `THUMBNAIL` layer shows a picture from elsewhere - a photo, a YouTube still, a guild badge -
- * skewed onto the furni's face. The picture is transformed once per size (64 and 32) into an
+ * A furni whose `THUMBNAIL` layer shows a picture from elsewhere (a photo, a YouTube still, a guild
+ * badge), skewed onto the furni's face. The picture is transformed once per size (64 and 32) into an
  * asset named for the object (`<type>_<id>_thumb_<size>`), which the thumbnail layer then draws.
  */
 export class IsometricImageFurniVisualization extends AnimatedFurnitureVisualization {
@@ -23,7 +22,7 @@ export class IsometricImageFurniVisualization extends AnimatedFurnitureVisualiza
 
     /**
      * The thumbnails are rendered per object into the type's shared collection, which outlives the
-     * object (every photo of a room shares it): left there, each one stayed until the type was purged.
+     * object: left there, each one stayed until the type was purged.
      */
     public override dispose(): void {
         if (this.asset) {
@@ -38,7 +37,7 @@ export class IsometricImageFurniVisualization extends AnimatedFurnitureVisualiza
         return !(this._thumbnailImageNormal == null);
     }
 
-    /** Flash `setThumbnailImages`: the small picture is the normal one unless one is given. */
+    /** The small picture is the normal one unless one is given. */
     protected setThumbnailImages(texture: Texture | undefined, small: Texture | undefined = undefined): void {
         this._thumbnailImageNormal = texture;
         this._thumbnailImageSmall = small ?? texture;
@@ -96,10 +95,10 @@ export class IsometricImageFurniVisualization extends AnimatedFurnitureVisualiza
     }
 
     /**
-     * Flash `generateTransformedThumbnail`: the picture scaled to the layer's width and skewed to
-     * the furni's direction, into a bitmap the size of the layer's asset. With an outline
-     * (`hasOutline`) the bitmap is 2px larger and the picture is drawn four times in black -
-     * one pixel left, up, down and right of where it finally goes - under itself.
+     * The picture scaled to the layer's width and skewed to the furni's direction, into a bitmap the
+     * size of the layer's asset. With `hasOutline` the bitmap is 2px larger, and the picture is
+     * drawn under itself four times in black, one pixel left, up, down and right of where it finally
+     * goes.
      */
     protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture {
         const scale = 1.1;

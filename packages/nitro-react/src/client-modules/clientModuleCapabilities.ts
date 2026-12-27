@@ -1,29 +1,28 @@
 /**
- * Not Flash's: the Turbo extensions client modules add to the client's own (`api.capabilities`).
- * The client asks for its own extensions once it has the user object (`TurboClientCapabilitiesComposer`),
- * before any module runs - modules come with the answer. A module that names an extension of its
- * plugin's (`ICapabilityComposer` on the server) makes the client ask again, with the client's own
- * list and every module's: the server keeps the last list it was sent, so a stopped module's names
- * leave it the same way.
+ * Not Flash's: the Turbo extensions client modules add to the client's own (`api.capabilities`). The
+ * client asks for its own extensions once it has the user object
+ * (`TurboClientCapabilitiesComposer`), before any module runs, since modules come with the answer. A
+ * module that names an extension of its plugin's (`ICapabilityComposer` on the server) makes the
+ * client ask again, with the client's own list and every module's: the server keeps the last list it
+ * was sent, so a stopped module's names leave it the same way.
  *
  * Asking again is done once per change, after the modules being started or stopped have all run
- * (`hold`), or on the next turn for a module that names one later. The server answers each request in
- * full - the extensions it accepted and what each carries - so a list that did not change is never
+ * (`hold`), or on the next turn for a module that names one later. The server answers each request
+ * in full (the extensions it accepted and what each carries), so a list that did not change is never
  * sent twice. Kept free of runtime imports, so a test can run it under Node.
  */
 import type { ITurboCapability } from '@nitrodevco/nitro-packets';
 
 export interface ClientModuleCapabilities {
     /**
-     * The client asks for its extensions: `core` and what the modules named, sent through `send` now
-     * and again each time the modules' names change, until `stop`.
+     * Sends `core` and what the modules named through `send`, now and again each time the modules'
+     * names change, until `stop`.
      */
     start: (send: (capabilities: ITurboCapability[]) => void, core: readonly ITurboCapability[]) => void;
     /** The connection is gone: nothing is sent until the next `start`. */
     stop: () => void;
     /** `owner` names `name` at `version`; returns its removal. A name of the client's own is refused (`false`). */
     declare: (owner: string, name: string, version: number) => (() => void) | false;
-    /** A module stopped: its names go. */
     removeOwner: (owner: string) => void;
     /** Holds asking again until every returned release is called: modules are being started or stopped. */
     hold: () => () => void;

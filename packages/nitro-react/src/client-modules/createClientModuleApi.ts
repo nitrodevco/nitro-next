@@ -1,7 +1,6 @@
 /**
- * Not Flash's: builds the `ClientModuleApi` one client module is activated with, and keeps what the
- * module added through it, so that `dispose` takes every packet, listener and entry out again when
- * the module stops.
+ * Not in Flash. The `ClientModuleApi` one client module is activated with. `dispose` removes
+ * everything the module added through it.
  */
 import { IMessageDataWrapper, NitroLogger } from '@nitrodevco/nitro-api';
 import { ownedElementName } from '@nitrodevco/nitro-theme';
@@ -39,13 +38,13 @@ let nextNotificationId = 1;
 let nextHotelViewLayerKey = 1;
 let nextHotelViewWidgetKey = 1;
 
-/** Every module's channels (`api.channels`): one set for the page, so modules meet on them. */
+/** One set for the page, so modules meet on them. */
 export const clientModuleChannels = createClientModuleChannels((owner, key, error) => NitroLogger.error('ClientModules', `${owner}: a handler of channel ${key} threw`, error));
 
-/** The Turbo extensions the modules add to the client's own (`api.capabilities`): one list for the connection. */
+/** The Turbo extensions the modules add to the client's own: one list for the connection. */
 export const clientModuleCapabilities = createClientModuleCapabilities(flush => setTimeout(flush, 0));
 
-/** The pointer events over the room that the room did not use (`api.room.onUnhandledPointer`), which `RoomCanvas` offers. */
+/** The pointer events over the room that the room did not use, which `RoomCanvas` offers. */
 export const clientModuleRoomPointer = createClientModuleRoomPointer((owner, error) => NitroLogger.error('ClientModules', `${owner}: an unhandled pointer listener threw`, error));
 
 export const createClientModuleApi = (connection: WebSocketConnection, moduleKey: string, baseUrl: string): { api: ClientModuleApi; dispose: () => void } => {
@@ -288,7 +287,8 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
             get: (key, fallback = '', replacements) => {
                 const { localizations, getLocalizationValue } = systemStore.getState();
 
-                // `getLocalizationValue` answers a missing key with parameters as the key itself, as Flash does; a module's fallback is filled instead.
+                // As in Flash, `getLocalizationValue` answers a missing key with parameters as the
+                // key itself; a module's fallback is filled instead.
                 if ((localizations[key] === undefined) && replacements) return Object.entries(replacements).reduce((text, [ name, value ]) => text.replaceAll(`%${name}%`, value), fallback);
 
                 return getLocalizationValue(key, fallback, replacements);
@@ -305,7 +305,7 @@ export const createClientModuleApi = (connection: WebSocketConnection, moduleKey
 
                 return track(() => clientModulesStore.getState().removeAvatarOverlay(key));
             },
-            // `HabboLandingView.onToolbarClick` HTIE_ICON_RECEPTION, as the toolbar's icon does it.
+            // As the toolbar's reception icon does it.
             leave: () => {
                 if (!getRoom()) return;
 

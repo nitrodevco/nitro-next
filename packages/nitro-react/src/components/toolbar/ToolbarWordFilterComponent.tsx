@@ -1,7 +1,4 @@
-/**
- * Mounts the toolbar's word filter window (`WordFilterSettingsView`) while it is up - opened from
- * the settings list under the purse; its back button closes it (`disposeWindow`).
- */
+/** Mounts the word filter window, opened from the settings list under the purse. */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { ToolbarWordFilterView } from '#base/views/toolbar/ToolbarWordFilterView';
 

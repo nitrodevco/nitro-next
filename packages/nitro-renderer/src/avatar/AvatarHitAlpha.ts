@@ -15,14 +15,13 @@ interface HitAlphaLayer {
 }
 
 /**
- * The alpha of an avatar frame, built on the CPU from the parts it was drawn from - what Habbo's JS
- * port does for its avatar render textures (`AvatarImageCache` ORs the part masks at their
- * offsets) instead of reading the composed texture back from the GPU, which stalls until the GPU
- * has finished and was done again for every new frame pointed at.
+ * The alpha of an avatar frame, built on the CPU from the parts it was drawn from, as Habbo's
+ * JavaScript client does, instead of reading the composed texture back from the GPU, which stalls
+ * until the GPU has finished and was done again for every new frame pointed at.
  *
- * `capture` records the parts' textures and transforms as the frame is drawn - cheap, and nothing
- * is composed unless a hit test asks for it (`compose`). A part's own alpha comes from the hit
- * test's frame cache, which reads the decoded sheet, so a composed frame touches no GPU memory.
+ * `capture` records the parts' textures and transforms as the frame is drawn. That is cheap, and
+ * nothing is composed unless a hit test asks for it (`compose`). A part's own alpha comes from the
+ * hit test's frame cache, which reads the decoded sheet, so a composed frame touches no GPU memory.
  * The effect's image filter on the set is left out: it colours the figure but leaves its shape.
  */
 export class AvatarHitAlpha {

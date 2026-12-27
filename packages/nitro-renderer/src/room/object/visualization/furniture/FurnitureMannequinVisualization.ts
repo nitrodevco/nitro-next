@@ -6,37 +6,37 @@ import { AvatarFurnitureVisualizationData } from './AvatarFurnitureVisualization
 import { FurnitureVisualization } from './FurnitureVisualization';
 
 /**
- * Flash `FurnitureMannequinVisualization`: the layer tagged `avatar_image` draws the outfit the
- * mannequin's stuff data carries, worn by the bare mannequin body (`hd-99999-99998`). The avatar is
- * rendered once per scale, figure and direction, copied into the furniture's own asset collection
- * under a name of its own (`getAvatarAssetName` plus a build number) and the avatar image thrown away - `addAvatarAsset`,
- * which is Flash's `getImage("full", true)` (a clone) then `addAsset`. The sprite stands on that
- * asset's bottom centre (`getSpriteXOffset` / `getSpriteYOffset`), not on the layer's offsets.
+ * The layer tagged `avatar_image` draws the outfit the mannequin's stuff data carries, worn by the
+ * bare mannequin body (`hd-99999-99998`). The avatar is rendered once per scale, figure and
+ * direction, cloned into the furniture's own asset collection under a name of its own, and thrown
+ * away. The sprite stands on that asset's bottom centre, not on the layer's offsets.
  *
- * While the outfit's libraries download, the layer shows the mannequin body alone - one image per
- * scale shared by every mannequin (`getCustomPlaceholder`) - rather than the grey avatar placeholder;
- * `resetFigure` (Flash `avatarImageReady`) draws the outfit once they land.
+ * While the outfit's libraries download, the layer shows the mannequin body alone, one image per
+ * scale shared by every mannequin, rather than the grey avatar placeholder.
  *
- * An asset that is replaced (the placeholder when the outfit lands, the last direction's on a turn) is
- * not destroyed at once: `resetFigure` arrives from a download between updates, and the room canvas
- * renders every frame while this visualization updates only every `UPDATE_TIME_INCREASER` ms, so the
- * canvas's sprite would still draw the destroyed texture - Pixi throws on it and the ticker stops.
- * Each build gets a name of its own, and the one it replaces is disposed `RETIRED_ASSET_UPDATES`
- * updates later, once the sprites have been given the new one.
+ * A replaced asset is not destroyed at once: `resetFigure` arrives from a download between updates,
+ * and the room canvas renders every frame while this updates only every `UPDATE_TIME_INCREASER` ms,
+ * so a sprite would still draw the destroyed texture, Pixi would throw and the ticker stop. Each
+ * build gets its own name, and the one it replaces is disposed `RETIRED_ASSET_UPDATES` updates
+ * later.
  *
- * Two differences from Flash, both about when the asset is rebuilt. Flash rebuilds on a change of
- * scale or model only, so a turned mannequin keeps the bundle's own `avatar_image` art until the
- * server's data update for the turn arrives; here a direction with no asset yet builds one in
- * `updateObject`. And Flash's `avatarImageReady` compares the figure it is told with its own, which
- * misses when `validateAvatarFigure` has added a mandatory part to the string the download manager
- * keys on; the listener here is this visualization's own, so any call is for its figure.
+ * Unlike Flash:
+ * - A direction with no asset yet is built in `updateObject`. Flash rebuilds on a change of scale or
+ *   model only, so a turned mannequin keeps the bundle's own `avatar_image` art until the server's
+ *   data update for the turn arrives.
+ * - The listener is this visualization's own, so any call is for its figure. Flash compares the
+ *   figure it is told with its own, which misses when `validateAvatarFigure` has added a mandatory
+ *   part.
  */
 export class FurnitureMannequinVisualization extends FurnitureVisualization implements IAvatarImageListener {
     private static AVATAR_IMAGE_SPRITE_TAG: string = 'avatar_image';
     private static MANNEQUIN_BODY: string = 'hd-99999-99998';
     /** Flash passes no listener for the shared placeholder: the body is in the mandatory `hh_human_body`. */
     private static NO_LISTENER: IAvatarImageListener = { resetFigure: () => undefined };
-    /** Updates a replaced asset outlives its replacement: the first gives the sprites the new one. */
+    /**
+     * A replaced asset outlives its replacement by this many updates: the first gives the sprites
+     * the new one.
+     */
     private static RETIRED_ASSET_UPDATES: number = 2;
 
     private static _customPlaceholders: Map<number, IAvatarImage> | undefined = undefined;
@@ -46,7 +46,7 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
     private _gender: AvatarGenderType | undefined = undefined;
     private _mannequinScale: RoomGeometryScaleType = RoomGeometryScaleType.None;
     private _needsUpdate: boolean = false;
-    /** `getAvatarAssetName` of what the current asset draws; the asset itself is `_dynamicAssetName`. */
+    /** What the current asset draws (`getAvatarAssetName`); the asset itself is `_dynamicAssetName`. */
     private _dynamicAssetKey: string | undefined = undefined;
     private _dynamicAssetName: string | undefined = undefined;
     private _dynamicAssetVersion: number = 0;
@@ -92,7 +92,7 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
         }
     }
 
-    /** The mannequin's outfit as the camera's server render draws it (`SpriteDataCollector.addMannequinSprites`). */
+    /** The mannequin's outfit as the camera's server render draws it. */
     public override getSpriteList(): RoomObjectSpriteData[] {
         const avatarImage = this._figure ? this.data.createAvatarImage(this._figure, this._mannequinScale, this._gender, this) : undefined;
 
@@ -171,8 +171,8 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
 
         if (!texture) return;
 
-        // Flash leaves the placeholder's asset out of `_dynamicAssetName`; it is tracked here too, and
-        // retired rather than disposed while a sprite may still draw it
+        // Flash leaves the placeholder's asset out of `_dynamicAssetName`. It is tracked here too,
+        // and retired rather than disposed while a sprite may still draw it.
         if (this._dynamicAssetName) this._retiredAssets.push({ name: this._dynamicAssetName, updates: 0 });
 
         const assetName = `${assetKey}_${++this._dynamicAssetVersion}`;
@@ -185,8 +185,8 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
     }
 
     /**
-     * Flash's `getImage("full", true)`: a copy the collection owns, since `disposeAsset` destroys an
-     * asset's texture and the avatar image's own goes back to the texture pool when it is disposed.
+     * A copy the collection owns, since `disposeAsset` destroys an asset's texture and the avatar
+     * image's own goes back to the texture pool when it is disposed.
      */
     private static copyImage(image: Texture | undefined): Texture | undefined {
         if (!image || !image.width || !image.height) return undefined;
@@ -194,7 +194,8 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
         const sprite = new Sprite(image);
         const copy = TextureUtils.createAndWriteRenderTexture(image.width, image.height, sprite);
 
-        // a drawn container keeps a render group, and the renderer its batchers, until it is destroyed
+        // A drawn container keeps a render group, and the renderer its batchers, until it is
+        // destroyed.
         sprite.destroy();
 
         return copy;
@@ -211,9 +212,9 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
 
     /**
      * Disposes a removed mannequin's outfit assets a few frames on: the room canvas may draw the
-     * removed object's sprites once more before it drops them (a preview rebuilding the object when
-     * its data is taken away did), and a destroyed texture drawn makes Pixi throw and the ticker stop.
-     * The collection is the furniture type's, which outlives the object.
+     * removed object's sprites once more (a preview rebuilding the object did), and drawing a
+     * destroyed texture makes Pixi throw and the ticker stop. The collection is the furniture
+     * type's, which outlives the object.
      */
     private static disposeAfterFrames(asset: IGraphicAssetCollection, names: string[]): void {
         if (!names.length) return;
@@ -283,7 +284,6 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
         return `mannequin_${this._figure}_${this._mannequinScale}_${this.direction}_${this.object.id}`;
     }
 
-    /** Flash `avatarImageReady`. */
     public resetFigure(_figure: string): void {
         this.addAvatarAsset(true);
     }

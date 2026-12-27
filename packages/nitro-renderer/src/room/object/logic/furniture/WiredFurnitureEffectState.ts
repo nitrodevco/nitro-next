@@ -1,16 +1,15 @@
 import { IRoomObjectModel, RoomObjectVariableEnum, WiredFurnitureHighlightData, WiredFurnitureTransparencyData } from '@nitrodevco/nitro-api';
 
-/** `EASING_DURATION`: a transparency or highlight change eases over half a second. */
+/** A transparency or highlight change eases over half a second. */
 const EASING_DURATION = 500;
-/** `PULSE_PERIOD`: a pulsing highlight's cycle. */
+/** A pulsing highlight's cycle, in milliseconds. */
 const PULSE_PERIOD = 1000;
 
 /**
- * Port of Flash `room/object/logic/furniture/WiredFurnitureEffectState` (WIN63-202610201032): the WIRED
- * Set Visibility and Set Highlight state of one room object, shared by `FurnitureLogic`, `AvatarLogic`
- * and `PetLogic`. It eases between values and publishes what the visualizations read to the object's
- * model (`furniture_wired_transparency`, `..._click_through`, `..._highlight_type` / `_strength` / `_color`),
- * each only when it changed.
+ * The WIRED Set Visibility and Set Highlight state of one room object, shared by `FurnitureLogic`,
+ * `AvatarLogic` and `PetLogic`. It eases between values and publishes what the visualizations read
+ * to the object's model (`furniture_wired_transparency`, `..._click_through`, `..._highlight_type` /
+ * `_strength` / `_color`), each only when it changed.
  */
 export class WiredFurnitureEffectState {
     private _hasTransparency: boolean = false;
@@ -40,7 +39,7 @@ export class WiredFurnitureEffectState {
     private _publishedHighlightStrength: number = NaN;
     private _publishedHighlightColor: number = -1;
 
-    /** `ease`: 2 ease in, 3 ease out, 4 ease in-out, anything else linear. */
+    /** 2 ease in, 3 ease out, 4 ease in-out, anything else linear. */
     private static ease(progress: number, mode: number): number {
         switch (mode) {
             case 2:

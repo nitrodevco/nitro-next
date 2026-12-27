@@ -1,7 +1,4 @@
-/**
- * Mounts the sandbox self donation tool (`SelfDonationTool`) while its window is up - opened by a
- * `selfdonation/open` link on a sandbox hotel (`openWiredSelfDonation`).
- */
+/** Mounts the sandbox self donation tool, which a `selfdonation/open` link opens on a sandbox hotel. */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { WiredSelfDonationView } from '#base/views/wired-trading/self-donation/WiredSelfDonationView';
 

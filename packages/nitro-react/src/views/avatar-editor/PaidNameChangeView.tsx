@@ -1,30 +1,20 @@
 /**
- * Build 128's paid name change window - `_unmatched/UnknownClass_b2d590.open` and `refresh`:
- * `habbo-avatar-editor-com/avatar_editor_paid_name_change`, centred, under
- * `tutorial.name_change.title.main`, every text through build 128's `localize` (the English it
- * passes for a key the hotel lacks). What its buttons do is `paidNameChangeCommands`; the own
- * profile's `change_own_name` opens it.
+ * The paid name change window (`avatar_editor_paid_name_change`). What its buttons do is
+ * `paidNameChangeCommands`; the own profile's `change_own_name` opens it. A text the hotel lacks
+ * falls back on the English passed for it.
  *
- * It shows one of three faces, beside the preview (`PaidNameChangePreview`) on all but the last:
+ * It shows one of three faces, with the preview (`PaidNameChangePreview`) beside all but the last:
+ * - the name form, while nothing blocks a change or what it needs is still to arrive: the name is
+ *   checked (`check_name`), then reviewed (`purchase_name`);
+ * - the requirements, while a change is blocked;
+ * - the reserved names, from `manage_reserved` or `show_reserved` until `back_reservations`.
  *
- * - the name form, while nothing blocks a change or what it needs is still to arrive: `new_name`
- *   starts empty under "Currently <name>", at most `register.name.max_length` long, and `name_rules`
- *   opens the rules as a tip (`PaidNameChangeRulesTip`, `showInstructions`); `costs` shows the price,
- *   `name_status` the message, else that the requirements are being checked or the cooldown; the
- *   name is checked (`check_name`), then reviewed (`purchase_name`, `available_icon`) - enabled as
- *   `refresh` enables them (`paidNameChangeControls`). The window is 480 wide and grows with the
- *   status (`paidNameChangeWindow`).
- * - the requirements, 500 wide, while a change is blocked (`paidNameChangeRequirementsPanel`), the
- *   funds row showing `costs`.
- * - the reserved names, from `manage_reserved` or `show_reserved` until `back_reservations`
- *   (`paidNameChangeReservationsList`), each with its `free_name`.
- *
- * The preview's name is the trimmed field - the user's own while it is empty or a change is blocked -
- * as the room's chat bubble in the user's chat style (`RoomUI.unk_040816`: the normal style where
- * `custom.chat.styles.enabled` is off) unless the user is spectating a room - from build 136 outside
- * a room too, with their own figure - else in `name_balloon`. Build 128 also takes a chat style picked in the chat input and not sent yet
- * (`ChatStyleSelector.unk_b0dd5e`), which the chat input keeps to itself here, and the normal style in
- * a game session, which the port has none of.
+ * The preview's name is the trimmed field, or the user's own while it is empty or a change is
+ * blocked. It is said as the room's chat bubble in the user's chat style (the normal style where
+ * `custom.chat.styles.enabled` is off) unless the user is spectating a room, else it is in
+ * `name_balloon`. Habbo's JavaScript client also takes a chat style picked in the chat input and not
+ * sent yet, which the chat input keeps to itself here, and the normal style in a game session, which
+ * the port has none of.
  */
 import { CHAT_STYLE_DEFAULT_ID } from '@nitrodevco/nitro-theme/chat';
 import { useMemo, useState } from 'react';
@@ -44,15 +34,15 @@ import { arrangePaidNameChangeReservations, paidNameChangeReservationBindings, p
 import { PaidNameChangeRulesTip } from './PaidNameChangeRulesTip';
 import { arrangePaidNameChangeForm, arrangePaidNameChangePreviewName, arrangePaidNameChangeRules, PAID_NAME_CHANGE_TEMPLATE, paidNameChangeCostBindings, paidNameChangeInstructions, paidNameChangeStatusText } from './paidNameChangeWindow';
 
-/** `refresh`: the window's width with the requirements panel, and with either other face. */
+/** The window's width with the requirements panel, and with either other face. */
 const REQUIREMENTS_WIDTH = 500;
 const FORM_WIDTH = 480;
 
-/** `refresh`: the window is 50 taller than the reserved names face (`unk_e62586?.height ?? 220`). */
+/** The window is this much taller than the reserved names face. */
 const RESERVATIONS_CHROME = 50;
 const RESERVATIONS_HEIGHT = 220;
 
-/** `UnknownClass_d4f944.render`: `costs` in the funds row, 28 in and 1 down. */
+/** `costs` in the funds row. */
 const FUNDS_COSTS_LAYOUT = { position: 'absolute', left: 28, top: 1 } as const;
 
 export const PaidNameChangeView = () => (useIsWindowVisible('paid_name_change') ? <PaidNameChangeWindow /> : null);
@@ -76,15 +66,15 @@ const PaidNameChangeWindow = () => {
     const localizations = useSystemStore(x => x.localizations);
     const t = useTranslation();
     const { send } = useWebSocketContext();
-    // `unk_9b3a8d.visible`: the name rules up, pointing at `name_rules` where it was pressed.
+    // The name rules tip when up, pointing at `name_rules` where it was pressed.
     const [ tip, setTip ] = useState<GlobalRect | null>(null);
     const tipGuard = useReopenGuard();
-    // `onWindowEvent`'s `WE_RELOCATED` on the window hides the rules.
+    // Moving the window hides the rules.
     const frame = useTemplateFrame({ id: PAID_NAME_CHANGE_FRAME_ID, centered: true, rememberPosition: false, onClose: closePaidNameChange, onPositionChange: () => setTip(null) });
     const localize = useMemo(() => createPaidNameChangeLocalizer(localizations, t), [ localizations, t ]);
     const styleId = customChatStyles ? preferredChatStyle : CHAT_STYLE_DEFAULT_ID;
     const chatStyle = useChatStyle(styleId);
-    // `RoomUI.unk_80cb9a`: none for a spectator - and from build 136 one outside a room too.
+    // No bubble for a spectator; outside a room there is one too.
     const bubbleShown = (!room || !spectating) && !!chatStyle;
 
     const { configInteger, configString } = configReader(config);
@@ -96,22 +86,23 @@ const PaidNameChangeWindow = () => {
     const { blocker } = requirements;
     const blocked = blocker !== undefined;
     const loading = blocker === 'loading';
-    // `refresh`: the requirements while a change is blocked by what has arrived, unless the reserved names show.
+    // The requirements show while something that has arrived blocks a change, unless the reserved
+    // names show.
     const notice = (!reservations && blocked && !loading) ? blocker : undefined;
     const formShown = !notice && !reservations;
     const controls = paidNameChangeControls(state.kind, blocked, reservedCount, input.trim().length, minLength);
-    // `getActivityPointName`: the text of the key `activitypoint.name.<type>` names.
+    // The text of the key `activitypoint.name.<type>` names.
     const pointsKey = offer ? configString(`activitypoint.name.${offer.activityPointType}`) : '';
     const price = getPaidNameChangePrice(offer, t(pointsKey, pointsKey), localize);
     const instructions = paidNameChangeInstructions(localize, minLength, maxLength, configString('register.allowed.characters'));
     const rulesTitle = localize('avatareditor.name.rules', 'Name rules');
     const reservedNamesCaption = localize('avatareditor.name.reserved_names', 'Reserved names');
-    // `refresh`'s `_preview.name`: none while a change is blocked; the preview falls back on the user's own.
+    // None while a change is blocked; the preview falls back on the user's own.
     const previewName = (blocked ? '' : input.trim()) || userName;
     const costBindings = paidNameChangeCostBindings(offer, price);
     const requirementBindings = paidNameChangeRequirementBindings(requirements, offer, reservedCount, price.total, localize);
 
-    // `refresh`'s `unk_4ad008`: a change blocked hides the rules.
+    // A blocked change hides the rules.
     if (tip && blocked) setTip(null);
 
     const hideTip = () => {
@@ -119,20 +110,20 @@ const PaidNameChangeWindow = () => {
         setTip(null);
     };
 
-    // `unk_e31886`: the rules shown, or hidden when up - a press that has just hidden them from outside leaves them hidden.
+    // Shows the rules, or hides them when up. A press that has just hidden them from outside leaves
+    // them hidden.
     const toggleTip = (anchor: GlobalRect) => {
         if (tipGuard.justClosed()) return;
 
         setTip(tip ? null : anchor);
     };
 
-    // `unk_08653d`: the rules go, and the window turns to the reserved names or back.
+    // The rules go, and the window turns to the reserved names or back.
     const showReservations = (shown: boolean) => {
         setTip(null);
         showPaidNameChangeReservations(shown);
     };
 
-    // `open`'s placing of `name_rules`, the preview's balloon, the reserved names' `render`, then `refresh`'s face.
     const arrange = (windows: TemplateWindows) => {
         const window = windows.root();
 

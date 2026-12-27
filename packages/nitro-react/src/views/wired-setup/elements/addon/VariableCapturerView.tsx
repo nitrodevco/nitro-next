@@ -1,8 +1,3 @@
-/**
- * `addons/§_-M29§.buildInputs` - the capture's name (`#` prefix), the context variable it writes
- * (no source type selector) and the input mode (a number, or a text the variable's text
- * connector knows).
- */
 import { changeVariablePlaceholderVariable, getWiredRoomVariables, VariableCapturerAddonForm, variableCapturerFilter, WiredElementView } from '#base/wired';
 
 import { WiredChooseVariableSection } from '../../kit/WiredChooseVariableSection';

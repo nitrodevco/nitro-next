@@ -1,10 +1,10 @@
 /**
- * `conditions/TimeMatches` (`wf_cnd_match_time`) - the time of day matches: each of hour, minute
- * and second is skipped, one exact value or a range. Extends `§_-02a§` (`TimezoneCondition`).
+ * The time of day matches: each of hour, minute and second is skipped, one exact value or a range
+ * (`wf_cnd_match_time`).
  *
- * Int params: `[ second used, minute used, hour used, second min, second max, minute min,
- * minute max, hour min, hour max ]` - a field that is not used saves its min and max as 0. String
- * param: the time zone.
+ * Int params: `[ second used, minute used, hour used, second min, second max, minute min, minute
+ * max, hour min, hour max ]`. A field that is not used saves its min and max as 0. String param: the
+ * time zone.
  */
 import { chronoRangeFilterFromState, ChronoRangeFilterState, chronoRangeStateFromFilter, createChronoFieldRangeFilter } from '../../common/ChronoFieldRangeFilter';
 import type { WiredElementDefinition } from '../../WiredElement';
@@ -12,7 +12,7 @@ import { getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 import { createTimezoneConditionForm, readTimezoneConditionString, rememberTimezoneConditionRead, TimezoneConditionForm } from './TimezoneCondition';
 
-/** `createChronoRangeFilter(skip, exact, range, 0, 0, max, 25)` - every field defaults to 0. */
+/** Every field defaults to 0. */
 export const TIME_MATCHES_DEFAULT = 0;
 export const TIME_MATCHES_MAX_HOUR = 23;
 export const TIME_MATCHES_MAX_MINUTE = 59;
@@ -25,7 +25,6 @@ export interface TimeMatchesConditionForm extends TimezoneConditionForm {
     second: ChronoRangeFilterState;
 }
 
-/** `applyFilter(new ChronoFieldRangeFilter(name, used == 1, min, max, 0))`. */
 const applyFilter = (name: string, used: number, min: number, max: number): ChronoRangeFilterState =>
     chronoRangeStateFromFilter(createChronoFieldRangeFilter(name, used === 1, min, max, 0), TIME_MATCHES_DEFAULT);
 

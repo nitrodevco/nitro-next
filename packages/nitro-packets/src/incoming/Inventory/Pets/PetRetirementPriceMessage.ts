@@ -1,10 +1,7 @@
-// Body filled by hand from build 116's parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Build 116's `UnknownMessageEvent_d6ead1`, the answer to `GetPetRetirementPriceComposer`: what
- * sending a pet to retirement costs, in credits (`PetsModel.unk_de7231`). 0 is free.
- */
+/** The answer to `GetPetRetirementPriceComposer`: what retiring a pet costs, in credits. 0 is free. */
 export type PetRetirementPriceMessageType = {
     credits: number;
 };

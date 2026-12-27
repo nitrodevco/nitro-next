@@ -1,10 +1,8 @@
 /**
- * Not Flash's: the packets of Turbo's plugins that are read and written by hand (Turbo's
- * `docs/plugin-packets.md`). A plugin's packet has a name and no fixed header: the server gives it
- * one as the plugin loads and lists it beside the plugins' messages (`TurboPluginMessagesMessage`,
- * an entry with no schema). This keeps every parser and composer claimed by name - a client
- * module's (`api.packets`) and the client's own extensions' - and puts each at its header whenever
- * the server's list arrives or changes, so nothing in the client names a plugin packet by number.
+ * Not in Flash. The packets of Turbo's plugins that are read and written by hand (Turbo's
+ * `docs/plugin-packets.md`). Each has a name and no fixed header: the server assigns one as the
+ * plugin loads and lists it in `TurboPluginMessagesMessage` (an entry with no schema). Parsers and
+ * composers are claimed by name and move to their header whenever the list changes.
  */
 import { IncomingPacketConstructor, IOutgoingPacket, NitroLogger, OutgoingPacketConstructor } from '@nitrodevco/nitro-api';
 
@@ -83,24 +81,24 @@ const claim = (entry: Claim): (() => void) | undefined => {
 };
 
 /**
- * Reads the plugin packet `name` with `ctor` and hands each to `listener`, from whenever the server
- * lists the name. Returns its removal - `undefined` when the name already has a parser.
+ * Works from whenever the server lists the name. Returns its removal, or `undefined` when the name
+ * already has a parser.
  */
 export const claimPluginParser = <T extends object>(name: string, ctor: IncomingPacketConstructor<T>, listener: (data: T) => void) =>
     claim({ name, direction: 'incoming', ctor, listener });
 
 /**
- * Sends `ctor` as the plugin packet `name`, from whenever the server lists the name: sent through
- * the connection before that it is dropped as a composer with no header, through `sendPluginPacket`
- * it waits. Returns its removal - `undefined` when the name already has a composer.
+ * Sent through the connection before the server lists the name, it is dropped as a composer with no
+ * header; through `sendPluginPacket` it waits. Returns its removal, or `undefined` when the name
+ * already has a composer.
  */
 export const claimPluginComposer = <T extends object>(name: string, ctor: OutgoingPacketConstructor<T>) =>
     claim({ name, direction: 'outgoing', ctor });
 
 /**
- * Sends a packet of the composer claimed for `name`. Before the server has listed the name it is
- * kept (the last few) and goes out when the list arrives: an extension the server accepted may have
- * something to say between that answer and the list that follows it.
+ * Before the server has listed the name, the last few packets are kept and go out when the list
+ * arrives: an extension the server accepted may have something to say between that answer and the
+ * list that follows it.
  */
 export const sendPluginPacket = (name: string, packet: IOutgoingPacket<object>) => {
     const entry = claims.get(key('outgoing', name));

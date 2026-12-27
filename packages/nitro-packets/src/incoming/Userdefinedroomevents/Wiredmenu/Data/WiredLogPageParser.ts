@@ -1,10 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IWiredLogPage } from './IWiredLogPage';
 import { WiredLogEntryParser } from './WiredLogEntryParser';
 
-/** Flash `WiredLogPage`: each of the three filters sits behind its own flag, and the two numeric ones are bytes. */
+/** Each of the three filters sits behind its own flag, and the two numeric ones are bytes. */
 export const WiredLogPageParser = (wrapper: IMessageDataWrapper): IWiredLogPage => {
     const totalEntries = wrapper.readInt();
     const currentPage = wrapper.readInt();

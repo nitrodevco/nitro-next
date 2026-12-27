@@ -2,11 +2,7 @@ import type { TemplateElement } from '../templateData';
 import { int } from './layoutValues';
 import type { TemplateLayoutInput } from './templateLayoutTypes';
 
-/**
- * A text window's margins (`TextLabelController.margins`, `TextController`'s): its `margins` map
- * (`setTextMarginMap`) and its `margin_left` / `_top` / `_right` / `_bottom` properties, each side
- * as `int(...)`.
- */
+/** A text window's margins: its `margins` map and `margin_*` properties, each side as `int(...)`. */
 export const templateTextMargins = (element: TemplateElement): { left: number; top: number; right: number; bottom: number } => {
     const margins = element.vars.margins;
     const side = (key: 'left' | 'top' | 'right' | 'bottom') => {

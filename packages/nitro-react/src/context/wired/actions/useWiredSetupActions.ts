@@ -1,7 +1,6 @@
 /**
- * `WiredSetupSlice`'s actions - the wired box being edited, as `UserDefinedRoomEventsCtrl` kept it:
- * opening and closing it, its form, update mode, position and pending listeners. Read off the store
- * once: a component using these re-renders for nothing.
+ * `WiredSetupSlice`'s actions, for the wired box being edited. Read off the store once, so using
+ * these causes no re-renders.
  */
 import { wiredStore } from '../store/WiredStore';
 

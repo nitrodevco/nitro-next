@@ -4,28 +4,12 @@ import { useTranslation } from '#base/context/system';
 import { LayoutImage, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture } from '#base/theme';
 
 /**
- * A wrapped gift - `PresentFurniWidget.showInterface`, which builds
- * `habbo-room-ui-com/packagecard_new` and centres it:
+ * A wrapped gift (`PresentFurniWidget`, `packagecard_new`): the note, the sender's head or
+ * `gift_incognito`, and open and give gift buttons when the widget offers them. A trusted sender
+ * gets the staff card, anyone else a warning banner. A trusted gift from no one shows `staff_image`
+ * instead of a head.
  *
- * - the frame's caption `widget.furni.present.window.title_from` for a known sender;
- * - an untrusted sender's `warning`: `warning_foreground_border` coloured 0xB1004C, `warning_icon`
- *   the alert icon at (22, 12) 26x26, and `warning_text` `gift.untrusted.banner.text`;
- * - `gift_card` the staff card for a trusted sender;
- * - the head in `avatar_image` (`updateAvatarImageContainer`): the sender's
- *   (`getCroppedImage("head")`), or `gift_incognito` for an unknown one, centred across
- *   `avatar_image_container` and at a half (untrusted) or two thirds (trusted) of its height. A
- *   trusted gift from no one shows no head, and `staff_image` centred instead; an untrusted one
- *   drops `staff_image`;
- * - `message_text` the note and `message_from` the sender, hidden for an unknown one;
- * - in `button_list`, `open_gift_button` and `give_gift_button` (`widget.furni.present.give_gift`),
- *   each only when the widget offers it.
- *
- * Then `element_list` goes `spacing` in, the frame fits its content (`resizeToFitContent`) and the
- * list's container is made as high as the list's bottom. The opened gift is its own card,
- * `FurniturePresentOpenedView`.
- *
- * Left out: the sender's name and head opening their profile (`onSenderNameClick` /
- * `onSenderImageClick`) - the port has no extended profile to show - and the hotel's own gift card
+ * Not ported: opening the sender's profile from their name or head, and the hotel's own gift card
  * art (`catalog.gift_wrapping_new.gift_card`).
  */
 export interface FurniturePresentViewProps {
@@ -44,12 +28,12 @@ export interface FurniturePresentViewProps {
     onClose: () => void;
 }
 
-/** `element_list`'s `spacing`, which `showInterface` also moves it in by. */
+/** `element_list`'s `spacing`, which the list also moves in by. */
 const LIST_SPACING = 10;
-/** `showInterface`: the banner's colour and icon for a sender who is not trusted. */
+/** The banner's colour and icon for a sender who is not trusted. */
 const UNTRUSTED_BANNER_COLOR = 0xb1004c;
 const UNTRUSTED_ICON = { x: 22, y: 12, width: 26, height: 26 };
-/** `gift_incognito`'s size: `updateUnknownSenderAvatarImage` puts it where the head goes. */
+/** `gift_incognito`'s size; it goes where the head does. */
 const INCOGNITO_SIZE = { width: 37, height: 48 };
 
 export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, trustedSender, canOpen, canGiveGift, onOpen, onGiveGift, onClose }: FurniturePresentViewProps) => {
@@ -57,7 +41,6 @@ export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, 
     const knownSender = !!purchaserName.length;
     const head = useAvatarImageTexture((knownSender && purchaserFigure) ? purchaserFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
 
-    // `updateAvatarImageContainer`: what `avatar_image` shows and its size.
     const showsHead = !(trustedSender && !knownSender);
     const image = !showsHead
         ? undefined

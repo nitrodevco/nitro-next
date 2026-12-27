@@ -1,11 +1,9 @@
 /**
  * Mounts the help windows while they are up:
- * - `HelpView`, `TopicsFlowHelpController.toggleWindow`, which the purse's help button reaches
- *   through `HabboToolbar.toggleWindowVisibility("HELP")` and `GuideHelpManager.onHabboToolbarEvent`
- *   (`HTIE_ICON_HELP` -> `toggleNewHelpWindow`), or a report (`reportUser`, `reportRoom`,
+ * - `HelpView`, which the purse's help button opens, or a report (`reportUser`, `reportRoom`,
  *   `reportUserFromIM`) on its own step;
- * - `SanctionInfoView` and `MyReportsView`, opened by the answers to its sanction and reports
- *   status links (`registerHelpHandlers`).
+ * - `SanctionInfoView` and `MyReportsView`, opened by the answers to its sanction and reports status
+ *   links (`registerHelpHandlers`).
  */
 import { useIsWindowVisible, useWindowActions, useWindowParams } from '#base/context/system';
 import { HelpView } from '#base/views/help/HelpView';

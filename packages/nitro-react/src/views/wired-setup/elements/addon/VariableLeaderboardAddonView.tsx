@@ -1,12 +1,8 @@
 /**
- * `addons/leaderboard/VariableLeaderboardAddon.buildInputs` (WIN63-202610131318): the General,
- * Columns, Multi-variable mode (collapsed), Filter (collapsed) and Leaderboard location sections.
- *
- * While the editor is open its leaderboard's location is edited in the room - see
- * `components/room/widgets/variable-leaderboard/VariableLeaderboardWidget`. The editor starts the
- * edit (`onEditInitialized` -> `VariableLeaderboardLocationPreset.beginEdit`), sends its config on
- * every change (`configChanged` -> `updateEditDraft`), takes a dragged location back into the form
- * (`onLocationChanged`) and ends the edit when it closes (`onEditEnd` -> `endLocationEdit`).
+ * The variable leaderboard add-on. While the editor is open, its leaderboard's location is edited in
+ * the room (see `components/room/widgets/variable-leaderboard/VariableLeaderboardWidget`): the
+ * editor starts the edit, sends its config on every change, takes a dragged location back into the
+ * form and ends the edit when it closes.
  */
 import { VARIABLE_LEADERBOARD_PAGE_SIZES, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 import { useEffect, useMemo } from 'react';
@@ -58,13 +54,10 @@ import { WiredText } from '../../kit/WiredText';
 import { WiredTextInput } from '../../kit/WiredTextInput';
 import { WiredValueOrVariableSection } from '../../kit/WiredValueOrVariableSection';
 
-/** `NumberInputParam(0, int.MIN, int.MAX, 32)` - the tile and altitude inputs. */
 const COORDINATE_INPUT_WIDTH = 32;
 
-/** `DropdownParam(..., 82)` - the column width drop-down. */
 const COLUMN_WIDTH_DROPDOWN_WIDTH = 82;
 
-/** `Math.max(80, entries_per_page.width)` - the page size label and its drop-down. */
 const PAGE_SIZE_WIDTH = 80;
 
 export const VariableLeaderboardAddonView: WiredElementView<VariableLeaderboardAddonForm> = ({ form, setForm, triggerable, ctx }) => {
@@ -72,21 +65,19 @@ export const VariableLeaderboardAddonView: WiredElementView<VariableLeaderboardA
     const variables = getWiredRoomVariables(triggerable);
     const draftLocation = useWiredStore(x => x.leaderboardLocationEdit?.draft.location ?? null);
     const config = useMemo(() => leaderboardConfigFromForm(form, ctx.roomVariables), [ form, ctx.roomVariables ]);
-    // `beginEdit`'s `_active`: the edit runs for a readable box with its context.
+    // The edit runs for a readable box with its context.
     const active = !!form.context && !form.invalid;
     const published = isLeaderboardPublished(form.context);
     const warning = leaderboardGeneralWarning(form);
     const filterDisabled = leaderboardFilterDisabled(form, variables);
 
-    // `onEditInitialized` -> `beginLocationEdit`, then `updateEditDraft` on every change.
     useEffect(() => {
         if (active && form.context) updateLeaderboardLocationEdit(form.context, config);
     }, [ active, form.context, config ]);
 
-    // `onEditEnd` -> `endLocationEdit`.
     useEffect(() => endLeaderboardLocationEdit, []);
 
-    // `onLocationChanged`: a drag in the room moved the leaderboard.
+    // A drag in the room moved the leaderboard.
     useEffect(() => {
         if (!active || !draftLocation || sameLeaderboardLocation(draftLocation, form.location)) return;
 

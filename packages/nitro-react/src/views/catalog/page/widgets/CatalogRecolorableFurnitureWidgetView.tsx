@@ -12,16 +12,13 @@ import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 import { catalogAsset, colourCellItem, ColourGridState } from './catalogColourCell';
 
-/** The art `onOfferSelected` hands its colour grid (`CatalogWidgetColoursEvent`). */
 const PALETTE_ART: Omit<ColourGridState, 'colours'> = { backgroundAssetName: 'ctlg_clr_27x22_1', colourAssetName: 'ctlg_clr_27x22_2', chosenColourAssetName: 'ctlg_clr_27x22_3' };
 
 /**
- * The recolorable furniture page's palette (WIN63-202610121624 `RecolorableFurnitureCatalogWidget`,
- * page layout `recolorable_furniture`, container `recolorableFurnitureWidget` with its
- * `palette/colourGrid`). The page selects its first offer once its widgets are in. On each selected
- * offer the palette is the furni class's (`getRecolorableColors`), keeping the colour picked when the
- * new palette has it, else its first; a picked colour becomes every page offer's `r,g,b` extra
- * parameter (each clamped to its own palette), which placement sends, and the preview's map data.
+ * The recolorable furniture page's palette (`RecolorableFurnitureCatalogWidget`). The picked colour
+ * is kept across offers when the new palette has it, else the first. It becomes every page offer's
+ * `r,g,b` extra parameter (each clamped to its own palette), which placement sends, and the
+ * preview's map data.
  */
 export const CatalogRecolorableFurnitureWidgetView = ({ page }: CatalogWidgetProps) => {
     const templates = useTemplateLibrary(CATALOG_LIBRARY);

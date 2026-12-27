@@ -10,26 +10,21 @@ import { ChatFlowSpacer } from './ChatFlowSpacer';
 import { IChatFlowBubble, IChatFlowHost } from './IChatFlowBubble';
 
 /**
- * The Flash `ChatFlowStage` - the FreeFlow simulation itself. New bubbles are born at the chat
- * area line above their speaker, pulled sideways by the gravity of the bubbles already there
- * (but never more than 15px away from the speaker), and every scroll-up cycle the whole flow
- * drifts 19px upward. Twenty relaxation iterations a frame push overlapping bubbles apart:
- * sideways when they only just touch, otherwise the upper one is lifted clear. In line-by-line
- * mode gravity is off, every bubble collides with every other on its row, and an invisible
- * spacer is inserted on each cycle so the rows stay evenly spaced. Bubbles that scroll off the
- * top are recycled on a five-second sweep.
+ * The free flow simulation (`ChatFlowStage`). New bubbles are born at the chat area line above their
+ * speaker and pulled sideways by the gravity of the bubbles already there, and every scroll-up cycle
+ * the whole flow drifts upward. Relaxation passes push overlapping bubbles apart. In line-by-line
+ * mode gravity is off, every bubble collides with every other on its row, and an invisible spacer is
+ * inserted on each cycle so the rows stay evenly spaced.
  */
 export class ChatFlowStage {
     public static readonly SCROLL_UP_STEP = CHAT_FLOW_SCROLL_UP_STEP;
-    /** `_Str_18607` */
     private static readonly CLEAN_UP_INTERVAL = 5000;
-    /** `_Str_14840` */
     private static readonly RELAXATION_ITERATIONS = 20;
-    /** `_Str_18713` - overlaps up to this many px are solved sideways, deeper ones vertically. */
+    /** Overlaps up to this many px are solved sideways, deeper ones vertically. */
     private static readonly MAX_HORIZONTAL_PUSH = 15;
-    /** `_Str_16866` - max px a bubble may be lifted per relaxation iteration. */
+    /** Max px a bubble may be lifted per relaxation iteration. */
     private static readonly MAX_LIFT_PER_ITERATION = 8;
-    /** `_Str_25857` - bubbles narrower than this get the 240px collision footprint. */
+    /** Bubbles narrower than this get the 240px collision footprint. */
     private static readonly LIMITED_WIDE_RECT_THRESHOLD = 240;
 
     private _context: IChatFlowHost | undefined;
@@ -39,7 +34,7 @@ export class ChatFlowStage {
     private readonly _gravity: ChatFlowGravity = new ChatFlowGravity();
     private _bubbles: ChatBubbleSimulationEntity[] = [];
     private _toRemove: ChatBubbleSimulationEntity[] = [];
-    /** Reused across iterations and frames - the relaxation pass allocates nothing once warmed up. */
+    /** Reused across iterations and frames: the relaxation pass allocates nothing once warmed up. */
     private readonly _collisions: ChatBubbleCollisionEvent[] = [];
     private readonly _collisionPool: ChatBubbleCollisionEvent[] = [];
     private _lineByLineMode: boolean = false;
@@ -53,7 +48,7 @@ export class ChatFlowStage {
         this.updateSettings();
     }
 
-    /** Re-reads the room's chat settings (mode + scroll speed) - `_Str_18127`. */
+    /** Re-reads the room's chat settings (mode and scroll speed). */
     public updateSettings(): void {
         const settings = this._context?.chatSettings;
 
@@ -92,7 +87,7 @@ export class ChatFlowStage {
         return this._bubbles.some(entity => !entity.isSpacer);
     }
 
-    /** Places a freshly built bubble and returns where the viewer should show it - `_Str_12872`. */
+    /** Places a freshly built bubble and returns where the viewer should show it. */
     public addBubble(bubble: IChatFlowBubble): Point {
         const context = this._context;
 
@@ -197,7 +192,10 @@ export class ChatFlowStage {
         }
     }
 
-    /** A rendered bubble unmounted on its own (room change, store cleared) - forget its entity without recycling it again. */
+    /**
+     * A rendered bubble unmounted on its own (room change, store cleared): forget its entity without
+     * recycling it again.
+     */
     public removeBubble(bubble: IChatFlowBubble): void {
         const index = this._bubbles.findIndex(entity => entity.bubble === bubble);
 
@@ -215,7 +213,6 @@ export class ChatFlowStage {
         this.cleanUp();
     }
 
-    /** `_Str_19305` - the relaxation loop. */
     private resolveCollisions(): void {
         const bubbles = this._bubbles;
         const collisions = this._collisions;
@@ -225,9 +222,7 @@ export class ChatFlowStage {
 
             for (const entity of bubbles) entity.resetPending();
 
-            // Each unordered pair once, earlier bubble first - the Flash loop visited both orders
-            // and let `hasCollidedWith` discard the mirror, so only the first encounter ever acted.
-            // `intersects` is symmetric, so the mirror check was pure waste.
+            // Each unordered pair once, earlier bubble first, as `intersects` is symmetric.
             for (let i = 0; i < bubbles.length; i++) {
                 const entity = bubbles[i];
 
@@ -290,7 +285,6 @@ export class ChatFlowStage {
         }
     }
 
-    /** `_Str_25140` - one scroll-up cycle. */
     private scrollUp(): void {
         const context = this._context;
 
@@ -318,7 +312,6 @@ export class ChatFlowStage {
         this.resolveCollisions();
     }
 
-    /** `_Str_22963` - drops bubbles that scrolled off the top or were flagged for recycling. */
     private cleanUp(): void {
         for (const entity of this._bubbles) {
             if ((entity.rect.bottom < -10) || entity.readyToRecycle) {

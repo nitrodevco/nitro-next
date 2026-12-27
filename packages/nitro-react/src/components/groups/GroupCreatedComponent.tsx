@@ -1,7 +1,6 @@
 /**
- * Mounts the welcome window a new group opens with - Flash's `GroupCreatedWindowCtrl`, shown by
- * `onGuildCreated` and closed by either of its two buttons, which also ask for the group's details
- * so the details window opens on it.
+ * Mounts the welcome window a new group opens with (`GroupCreatedWindowCtrl`). Either of its two
+ * buttons closes it and asks for the group's details, so the details window opens on it.
  */
 import { requestGroupDetails } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

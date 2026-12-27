@@ -12,7 +12,7 @@ import { rectOf } from './templateRects';
 import { captionOf, flashString, tintOf } from './templateValues';
 import { Flow, TemplateViewContext } from './templateViewContext';
 
-/** The view id of a template's (first) root element - the window, when it is a frame. */
+/** The view id of the first root element. */
 const ROOT_ID = '0';
 
 interface FrameViewInput {
@@ -28,16 +28,15 @@ interface FrameViewInput {
 }
 
 /**
- * A frame is a window: its skin and title, and its children in its content area - placed from there,
- * as the client adds a frame's children to its `_CONTENT` container. The root one opens as the
- * window `frame` describes, when there is one.
+ * A frame: skin and title, with its children placed from its content area, as the client adds them
+ * to `_CONTENT`. The root one opens as the window `frame` describes, if any.
  */
 export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlpha, childrenIn }: FrameViewInput): ReactNode => {
     const window = id === ROOT_ID ? context.frame : undefined;
     const resizeDirection = window?.resizeDirection ?? 'none';
     const [ minWidth, maxWidth, minHeight, maxHeight ] = element.limits ?? [ null, null, null, null ];
-    // The axis the user resizes takes the layout's limits; the other is the template's size, which
-    // the window's code sets (`width` while it hides a pane).
+    // The resized axis takes the layout's limits; the other keeps the template's size, which code
+    // sets (`width` while it hides a pane).
     const axisLayout = (resizes: boolean, size: number, min: number | null, max: number | null) => (resizes
         ? { min: min ?? undefined, max: max ?? undefined }
         : { min: size, max: size });
@@ -50,7 +49,7 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             id={frameId}
             name={element.name}
             patchOverride={patchOverride}
-            // `IFrameWindow.style`, as its code sets it (`BadgeLeaderboardView.setFrameStyle`).
+            // The code's style, if it sets one.
             variant={binding?.style ?? element.style}
             caption={captionOf(element, context, binding)}
             tintColor={tintOf(element, binding)}
@@ -72,9 +71,9 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             // A pane a patch added (`wrap`, named `<owner>:<name>`) closes the window it is part of.
             onClose={window ? window.onClose : (element.name?.includes(':') ? context.frame?.onClose : undefined)}
             closeButtonVisible={window?.closeButtonVisible}
-            // `IFrameWindow`'s `header_button_close` restyled by its code (`MainView`: `style = 102`).
+            // The close button as the code restyles it.
             closeButtonVariant={window?.closeButtonVariant}
-            // `FrameController`'s `help_page` property, or the `helpPage` its code sets: a page shows the header's help button.
+            // A help page shows the header's help button.
             helpPage={binding?.helpPage ?? flashString(element.vars.help_page)}
             onHelp={window?.onHelp}
             onPointerTap={window?.onPointerTap}
@@ -103,7 +102,7 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
                 frameName={element.name}
                 patchOverride={patchOverride}
             >
-                {/* A frameless one crops nothing: its windows escape as they did round it. */}
+                {/* A frameless frame crops nothing, so windows escape as they did round it. */}
                 {childrenIn}
             </FrameContentClip>
         </Frame>
@@ -115,9 +114,10 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             layout={rectOf(rect, flow)}
             alpha={ownAlpha}
         >
-            {/* A window is the desktop's own child, sorted among the others as it is activated: not
-                placed here, so the frame moves its container onto the desktop. A modal's dialog is
-                the modal layer's, where `ModalDialog` has already put it. */}
+            {/*
+             * A window is the desktop's own child, sorted as it is activated, so the frame moves
+             * itself there. A modal's dialog is already in the modal layer (`ModalDialog`).
+             */}
             {(window && !window.modal) ? <WindowPlacedContext.Provider value={false}>{frame}</WindowPlacedContext.Provider> : frame}
         </Box>
     );

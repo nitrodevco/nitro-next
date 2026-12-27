@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The wired preferences, under the names `AccountPreferencesEventMessage` delivers them by. */
@@ -14,11 +14,10 @@ export type WiredSetPreferencesComposerType = {
 };
 
 /**
- * Flash `WiredSetPreferencesMessageComposer`, sent by `WiredMenuController.sendPreferences`. Seven
- * values for five arguments: after `playTestMode` the constructor pushes a literal 0 - the slot
+ * Seven values for five arguments, as in Flash. After `playTestMode` comes a literal 0, the slot
  * `AccountPreferencesEventMessage.variableSyntaxMode` comes back in, which this client has no
- * setting for - and, since build 140 took the setting out, a literal false for
- * `wiredWhisperDisabled`. The server answers with a fresh `AccountPreferencesEventMessage`.
+ * setting for. Then a literal false for `wiredWhisperDisabled`, a setting Habbo took out. The server
+ * answers with a fresh `AccountPreferencesEventMessage`.
  */
 export class WiredSetPreferencesComposer implements IOutgoingPacket<WiredSetPreferencesComposerType> {
     public constructor(private params: WiredSetPreferencesComposerType) { }

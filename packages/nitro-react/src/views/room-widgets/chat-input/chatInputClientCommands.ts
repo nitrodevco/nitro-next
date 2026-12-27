@@ -1,15 +1,12 @@
 /**
- * The `:words` the chat input runs itself, as entries of the command tree so the completion
- * offers them beside the server's (`mergeChatCommands`): the chat modes `RoomChatInputView`
- * reads off the line (`:whisper name`, `:shout`, `:speak`, by their localized names) and the
- * wired commands `runWiredChatCommand` handles, which only a user the wired menu opens for is
- * offered (`ClientGates.WiredMenu`), and the room commands `runRoomChatCommand` handles - the
- * choosers for everyone, the furni management ones for rights (`roomLevel` 1) and `:ejectpets` for
- * the owner (4); each still checks its own rights when it runs.
+ * The `:words` the chat input runs itself, as command tree entries so the completion offers them
+ * beside the server's: the chat modes, the wired commands (only for a user the wired menu opens for)
+ * and the room commands (the choosers for everyone, the furni management ones for rights,
+ * `roomLevel` 1, and `:ejectpets` for the owner, 4). Each still checks its own rights when it runs.
  */
 import { ITurboCommand, ITurboCommandParameter, TurboCommandParameterKind, TurboCommandSuggestType } from '@nitrodevco/nitro-packets';
 
-/** `CommandCategories.GENERAL`'s neighbour for what the client does on its own. */
+/** The category of what the client does on its own. */
 const CATEGORY = 'Client';
 
 const message: ITurboCommandParameter = {

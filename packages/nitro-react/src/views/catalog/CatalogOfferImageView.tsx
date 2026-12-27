@@ -12,10 +12,9 @@ import { pixelEffectIcon, SUBSCRIPTION_PRODUCT_ICON } from './catalogProductIcon
 
 /**
  * The `PRODUCT_IMAGES` pictures the client ships, by picture name. Flash draws a listed offer's
- * picture only when its asset library has it and the product otherwise; the `ctlg_pic_*` pictures
- * are in no bundle of this revision, and `events_confirm_purchase` is a GIF the port's bundles
- * cannot carry, so for every listed offer but the snowwar tokens Flash and the port draw the
- * product.
+ * picture only when its asset library has it, else the product. The `ctlg_pic_*` pictures are in no
+ * bundle of this revision, and `events_confirm_purchase` is a GIF the port's bundles cannot carry,
+ * so for every listed offer but the snowwar tokens both draw the product.
  */
 const SHIPPED_PRODUCT_IMAGES: Record<string, string> = {
     snowwar_tokens_10: LayoutImage('habbo-catalog-com/snowwar_tokens_10.png'),
@@ -24,31 +23,28 @@ const SHIPPED_PRODUCT_IMAGES: Record<string, string> = {
 export interface CatalogOfferImageViewProps {
     offer: IPurchasableOffer;
     stuffData?: IObjectData;
-    /** `showConfirmationDialog`'s `param2`: the pets widgets' pet picture, rendered here and shown instead of the product's. */
+    /** The pets widgets' pet picture, rendered here and shown instead of the product's. */
     previewImage?: PetImageRequest;
 }
 
 /**
- * The product picture of the purchase confirmation - `PurchaseConfirmationDialog.showConfirmationDialog`
- * into `product_image`, centred in its 126x152 bitmap (`setImage`): the offer's `PRODUCT_IMAGES`
- * picture when one ships, else the picture the caller passed (the pets widgets' pet preview),
- * else - for an offer with a product (a game token offer has none, and shows nothing) - by product type - a floor or wall furni rendered by the room engine
- * facing 90 degrees at 64 (`getFurnitureImage` / `getWallItemImage`), an effect's icon, the club
- * icon, a chat style's selector preview, a bot's figure facing 3, or a habbicon's preview.
+ * The product picture of the purchase confirmation. It is the offer's `PRODUCT_IMAGES` picture when
+ * one ships, else `previewImage`, else a picture by product type. An offer with no product (a game
+ * token offer) then shows nothing.
  *
- * Not exact: Flash renders the floor furni with the purchase's stuff data and the bot waving
- * (`wave`, `gest sml`); the port's furni texture takes no stuff data and its avatar texture no
- * actions, so the furni shows its default state and the bot stands.
+ * Not exact: Flash renders the floor furni with the purchase's stuff data and the bot waving; the
+ * port's furni texture takes no stuff data and its avatar texture no actions, so the furni shows its
+ * default state and the bot stands.
  */
 export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImageViewProps) => {
     const { getOfferProduct } = useCatalogOfferActions();
-    // `ProductContainer.firstProduct`: the one product the offer is about.
+    // The one product the offer is about.
     const product = getOfferProduct(offer);
     const shippedImage = SHIPPED_PRODUCT_IMAGES[PRODUCT_IMAGES[offer.localizationId] ?? ''];
     const productType = product?.productType;
     const isFurni = !shippedImage && !previewImage && ((productType === FurnitureTypeEnum.Floor) || (productType === FurnitureTypeEnum.Wall));
 
-    // `getWallItemImage(productClassId, .., extraParam)`: a poster is drawn as its own `poster<id>`.
+    // A poster is drawn as its own `poster<id>`.
     const furniType = (product?.furnitureData && isFurni)
         ? ((productType === FurnitureTypeEnum.Wall) ? GetRoomContentLoader().getFurnitureWallNameForTypeId(product.furnitureData.id, product.extraParam || undefined) : product.furnitureData.className)
         : undefined;

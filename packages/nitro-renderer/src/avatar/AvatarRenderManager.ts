@@ -11,7 +11,6 @@ import { EffectAssetDownloadManager } from './EffectAssetDownloadManager';
 import { FigureDataContainer } from './FigureDataContainer';
 import { PlaceHolderAvatarImage } from './PlaceHolderAvatarImage';
 
-/** Port of Flash `AvatarRenderManager`. */
 export class AvatarRenderManager implements IAvatarRenderManager {
     private static DEFAULT_FIGURE: string = 'hd-99999-99999';
 
@@ -31,7 +30,7 @@ export class AvatarRenderManager implements IAvatarRenderManager {
     constructor() {
         this._structure = new AvatarStructure();
         this._aliasCollection = new AssetAliasCollection();
-        // Flash `onAvatarAssetsLibraryReady` / `onEffectAssetsLibraryReady`: a library's aliases count from the moment it loads
+        // A library's aliases count from the moment it loads.
         this._avatarAssetDownloadManager = new AvatarAssetDownloadManager(this._structure, name => this._aliasCollection.onAvatarAssetsLibraryReady(name));
         this._effectAssetDownloadManager = new EffectAssetDownloadManager(this._structure, name => this._aliasCollection.onAvatarAssetsLibraryReady(name));
         this._placeHolderFigure = undefined;
@@ -39,24 +38,23 @@ export class AvatarRenderManager implements IAvatarRenderManager {
     }
 
     /**
-     * Starts from the hotel's avatar data (`LoadAvatarData`, the avatar render library's bundle): the tables Flash's
-     * render library carried, then the hotel's actions over the built-in set and its animations -
-     * Flash's `initActions` then `updateActions`.
+     * Starts from the hotel's avatar data (`LoadAvatarData`): the tables Flash's render library
+     * carried, then the hotel's actions over the built-in set and its animations.
      */
     public init(data: IAvatarRenderData): void {
         this._structure.initGeometry(data.geometry);
         this._structure.initPartSets(data.partSets);
-        // Flash `initActions`: the baked-in set - the stand and the snowwar postures, which are
-        // Flash code rather than an asset - with the render library's action offsets.
+        // The baked-in set (the stand and the snowwar postures, which are Flash code rather than an
+        // asset) with the render library's action offsets.
         this._structure.updateActions({ actions: HabboAvatarActionsDefault.actions, actionOffsets: data.actionOffsets });
         this._structure.initFigureData(data.figureData);
-        // Flash `registerBuiltInAnimations`: the animations embedded in the client rather than in an effect library
+        // The animations embedded in the client rather than in an effect library.
         this._structure.registerAnimations(data.builtInAnimations);
 
         if (data.actions) this._structure.updateActions(data.actions);
         if (data.animations) this._structure.initAnimation(data.animations);
 
-        // Flash builds the alias collection with `init()`: the aliases of every library already loaded
+        // Takes in the aliases of every library already loaded.
         this._aliasCollection.init();
     }
 
@@ -231,7 +229,7 @@ export class AvatarRenderManager implements IAvatarRenderManager {
         this._structure.init();
     }
 
-    /** Flash `resetAllCaches`: after an asset reset every live figure re-renders from scratch. */
+    /** After an asset reset every live figure re-renders from scratch. */
     public resetAllCaches(): void {
         for (const image of [ ...this._activeImages ]) {
             if (image.disposed) {
@@ -245,7 +243,7 @@ export class AvatarRenderManager implements IAvatarRenderManager {
     }
 
     /**
-     * Keeps a figure's libraries loaded through `purgeAssets` until `releaseFigure`: for what draws
+     * Keeps a figure's libraries loaded through `purgeAssets` until `releaseFigure`, for what draws
      * their textures without an avatar image (the avatar editor's part thumbnails). Flash never
      * unloaded a clothing library, so nothing there could draw one after it went.
      */

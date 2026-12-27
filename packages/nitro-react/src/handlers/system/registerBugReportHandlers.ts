@@ -1,9 +1,8 @@
 /**
  * Not Flash's: the bug report plugin's `bugreport` extension. The server asks for a capture after
- * the user's own `:bugreport` (`TurboBugReportRequestMessage`); the client answers with what it
- * kept (`takeBugReportCapture`). A server that never accepted the extension never asks. Both are
- * the plugin's packets, so they are claimed by name and take the headers the server lists
- * (`pluginPackets`).
+ * the user's own `:bugreport`, and the client answers with what it kept. A server that never
+ * accepted the extension never asks. Both packets are the plugin's, so they are claimed by name and
+ * take the headers the server lists (`pluginPackets`).
  */
 import { TurboBugReportCaptureComposer, TurboBugReportRequestMessage } from '@nitrodevco/nitro-packets';
 

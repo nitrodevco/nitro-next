@@ -4,13 +4,13 @@ import { BLEND_MODES } from 'pixi.js';
 import { FurnitureVisualization } from './FurnitureVisualization';
 
 /**
- * Port of Flash `FurnitureBuilderPlaceholderVisualization` (`furniture_builder_placeholder`): the
- * stand-in Builders Club places for a furni it cannot show, drawn as one tile's layers repeated
- * over the furni's whole `furniture_size_x` by `furniture_size_y` footprint.
+ * The stand-in Builders Club places for a furni it cannot show (`furniture_builder_placeholder`):
+ * one tile's layers repeated over the furni's whole `furniture_size_x` by `furniture_size_y`
+ * footprint.
  *
- * Every layer the room asks about maps back onto the tile's own (`getIndex`), and the copy for
- * tile `n` is shifted along the grid - `n % size_y` along one axis and `n / size_y` along the
- * other. There is no shadow and no additional sprite; the Variable FX overlay still gets its own.
+ * Every layer the room asks about maps back onto the tile's own, and the copy for tile `n` is
+ * shifted along the grid, `n % size_y` along one axis and `n / size_y` along the other. There is no
+ * shadow and no additional sprite; the Variable FX overlay still gets its own.
  */
 export class FurnitureBuilderPlaceholderVisualization extends FurnitureVisualization {
     private _sizeX: number = -1;
@@ -40,7 +40,6 @@ export class FurnitureBuilderPlaceholderVisualization extends FurnitureVisualiza
         this.updateSprites(scale, true, 0);
     }
 
-    /** Flash `updateLayerCount`: the tile's layers once per tile, no shadow. */
     protected override setLayerCount(count: number): void {
         this._layerCount = count;
 
@@ -106,7 +105,7 @@ export class FurnitureBuilderPlaceholderVisualization extends FurnitureVisualiza
         return [ tile % sizeY, Math.trunc(tile / sizeY) ];
     }
 
-    /** Flash `getIndex`: which of the tile's own layers a sprite repeats. */
+    /** Which of the tile's own layers a sprite repeats. */
     private getIndex(scale: RoomGeometryScaleType, layerId: number): number {
         const layerCount = this.data?.getLayerCount(scale);
 

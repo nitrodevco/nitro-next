@@ -10,9 +10,9 @@ export type VariableLeaderboardSnapshotMessageType = {
 };
 
 /**
- * Every published leaderboard in the room (Flash `VariableLeaderboardSnapshotMessageParser`: int n
- * 0..4, n descriptors). The answer to the room open `VariableLeaderboardReplaceSubscription`; Habbo
- * sends it, empty when there is none, on every room entry.
+ * Every published leaderboard in the room, at most 4. The answer to the room open
+ * `VariableLeaderboardReplaceSubscription`; Habbo sends it, empty when there is none, on every room
+ * entry.
  */
 export class VariableLeaderboardSnapshotMessage implements IIncomingPacket<VariableLeaderboardSnapshotMessageType> {
     public parse(wrapper: IMessageDataWrapper): VariableLeaderboardSnapshotMessageType {

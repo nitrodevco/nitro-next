@@ -3,9 +3,9 @@
  * inside/outside distance cut-offs that turn a glyph's distance field into coverage
  * (`AntiAliasType.ADVANCED`). The tables are AIR's own, one set per font hint.
  *
- * Ported from Sulake's own JavaScript build of the Habbo client, where this code reproduces
- * Adobe AIR 51's text rasterizer bit for bit. Every float goes through `Math.fround` exactly
- * where AIR used a 32-bit float - reordering or "simplifying" the arithmetic changes pixels.
+ * Ported from Habbo's JavaScript client, where this code reproduces Adobe AIR 51's text rasterizer
+ * bit for bit. Every float goes through `Math.fround` where AIR used a 32-bit float: reordering or
+ * "simplifying" the arithmetic changes pixels.
  */
 
 import { ColorType, CsmCutoffs, CsmRecord, CsmTable } from './types';

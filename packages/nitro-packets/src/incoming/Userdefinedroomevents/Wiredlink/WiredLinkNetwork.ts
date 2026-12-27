@@ -1,6 +1,6 @@
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One link network of the player's, as the WIRED Link window lists it. Flash `WiredLinkNetwork`. */
+/** One link network of the player's, as the WIRED Link window lists it. */
 export type WiredLinkNetworkType = {
     /** The network's id; `"0"` is no network. */
     id: string;
@@ -11,7 +11,6 @@ export type WiredLinkNetworkType = {
     linkedInCurrentRoom: boolean;
 };
 
-/** Flash `new WiredLinkNetwork(wrapper)`. */
 export const parseWiredLinkNetwork = (wrapper: IMessageDataWrapper): WiredLinkNetworkType => ({
     id: wrapper.readString(),
     name: wrapper.readString(),

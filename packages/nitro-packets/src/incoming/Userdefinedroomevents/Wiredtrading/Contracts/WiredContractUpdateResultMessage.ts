@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type WiredContractUpdateResultMessageType = {
@@ -8,7 +8,7 @@ export type WiredContractUpdateResultMessageType = {
     failCode: string;
 };
 
-/** The answer to `WiredUpdateContractComposer`. Flash parser `_-42y._-b2i`. */
+/** The answer to `WiredUpdateContractComposer`. */
 export class WiredContractUpdateResultMessage implements IIncomingPacket<WiredContractUpdateResultMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredContractUpdateResultMessageType {
         const contractId = wrapper.readInt();

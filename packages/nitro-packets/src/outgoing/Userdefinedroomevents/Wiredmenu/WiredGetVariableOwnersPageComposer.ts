@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredGetVariableOwnersPageComposerType = {
@@ -15,10 +15,8 @@ export type WiredGetVariableOwnersPageComposerType = {
 };
 
 /**
- * Flash `_-Ye.WiredGetVariableOwnersPageComposer`, sent by `WiredMenuOverviewTab` as
- * `(variableId, 1, PAGE_SIZE, 0, -1)` and by `VariableManagementOverviewView` when paging or
- * filtering; answered by `WiredUserVariablesListMessage`. The sort type goes out before the user
- * type, the other way round from how the page reads them back.
+ * Answered by `WiredUserVariablesListMessage`. The sort type goes out before the user type, the
+ * other way round from how the page reads them back.
  */
 export class WiredGetVariableOwnersPageComposer implements IOutgoingPacket<WiredGetVariableOwnersPageComposerType> {
     public constructor(private params: WiredGetVariableOwnersPageComposerType) { }

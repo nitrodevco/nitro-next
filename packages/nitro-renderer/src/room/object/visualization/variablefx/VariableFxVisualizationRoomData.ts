@@ -4,9 +4,8 @@ import { VariableFxRendererRegistry } from './VariableFxRendererRegistry';
 import { VariableFxVisualizationConfigManager } from './VariableFxVisualizationConfigManager';
 
 /**
- * The Variable FX half of Flash's `AvatarVisualizationRoomData` /
- * `FurnitureVisualizationRoomData`, shared by both: the room's FX configs, asset provider and
- * renderer registry.
+ * The Variable FX data a room's avatar and furniture visualizations share: the room's FX configs,
+ * asset provider and renderer registry.
  */
 export class VariableFxVisualizationRoomData implements IVariableFxVisualizationRoomData {
     private _assetProvider: IVariableFxAssetProvider;

@@ -1,7 +1,4 @@
-/**
- * `UnseenItemTracker.getCount(category)` - what `HabboInventory.updateUnseenItemCounts` puts on
- * each inventory tab's counter.
- */
+/** The number of unseen items in a category, shown on each inventory tab's counter. */
 import { getUnseenItemCount } from '../../store/InventoryUnseenSlice';
 import { useInventoryStore } from '../../useInventoryStore';
 

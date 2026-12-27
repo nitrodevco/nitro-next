@@ -1,6 +1,5 @@
 import { IFigureDataColor, IPartColor } from '@nitrodevco/nitro-api';
 
-/** Port of Flash `PartColor`. */
 export class PartColor implements IPartColor {
     private _id: number;
     private _index: number;

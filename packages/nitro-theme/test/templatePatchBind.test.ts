@@ -10,7 +10,7 @@ const element = (tag: string, name: string, children: TemplateElement[] = [], ex
 
 const CATALOG = 'habbo-catalog-com/catalog_ubuntu_with_tabs';
 
-// The catalogue's tab prototype, as the code clones it per top-level page (S2's tab icons).
+// The catalogue's tab prototype, as the code clones it per top-level page.
 const catalog = (): Template => ({
     name: 'catalog',
     width: 400,
@@ -18,7 +18,7 @@ const catalog = (): Template => ({
     elements: [ element('frame', 'catalog', [ element('itemlist_horizontal', 'tab_list', [ element('container', 'tab_button', [ element('text', 'tab_text') ]) ]) ]) ],
 });
 
-// S2's case as data: the icon is added and bound in two patches of one file, the bind first.
+// The icon is added and bound in two patches of one file, the bind first.
 const iconFile: { order: number; ops: TemplatePatchOp[] }[] = [
     { order: 0, ops: [ { element: 'tab_button/icon', bind: { asset: 'icons/tab${item.index}.png', tooltip: '${item.pageName}' }, items: true } ] },
     { order: 0, ops: [ { element: 'tab_button', insert: 'last', add: { tag: 'bitmap', name: 'icon', width: 20, height: 20 } } ] },
@@ -106,8 +106,8 @@ void test('a bind op that no client could bind is refused with what is wrong', (
     assert.match(templateBindProblems({ element: '', bind: { visible: false } }).join(' '), /"override": true/);
 });
 
-// Stranger test S3 (3.2 #5): the root `text` is one, so this passed and drew nothing - the text
-// looked up was "tabicon.${item.index", whose value is its own key: an address that 404s.
+// The root `text` is a known one, so this once passed and drew nothing: the text looked up was
+// `tabicon.${item.index`, whose value is its own key, an address that 404s.
 void test('a bind op with a placeholder inside another is refused', () => {
     const op: TemplateBindOp = { element: 'tab_button/icon', bind: { asset: '${text.tabicon.${item.index}}' }, items: true, override: true };
 

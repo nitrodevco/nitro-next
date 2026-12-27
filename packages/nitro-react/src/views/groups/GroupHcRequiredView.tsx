@@ -1,13 +1,11 @@
 /**
- * The club-required window - `HcRequiredWindowCtrl`: `club_required`, centred. A join or an edit the
- * server turned down for want of a club membership opens it, `info_txt` saying which (`show`). The
- * `join_button` and the "more info" link go to the club centre (`openVipPurchase`); the close button
- * and the cancel link close it.
+ * The club-required window (`club_required`), opened when the server turns down a join or an edit
+ * for want of a club membership.
  */
 import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
 export interface GroupHcRequiredViewProps {
-    /** Which wording `info_txt` carries: joining a club-only group, or managing one. */
+    /** Which wording `info_txt` shows: joining a club-only group, or managing one. */
     reason: 'join' | 'manage';
     onClose: () => void;
     onBuyClub: () => void;

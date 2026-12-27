@@ -3,10 +3,9 @@ import { StateCreator } from 'zustand';
 import { TeleportRelinkTarget } from '#base/utils';
 
 /**
- * The teleport relink dialog while it is up - `UnknownClass_0f9d2a` of Habbo's build 116, which
- * the furni infostand's `relink` button opens on one teleport (`InfoStandWidget.unk_c24306`) and
- * holds until it is answered or closed. It is the room's: leaving the room takes it down
- * (`InfoStandWidget.dispose`), closing the infostand does not.
+ * The teleport relink dialog while it is up, opened by the furni infostand's `relink` button on one
+ * teleport and held until answered or closed. It is the room's: leaving the room takes it down,
+ * closing the infostand does not.
  */
 export interface TeleportRelink {
     /** The teleport the button was pressed on. */
@@ -24,7 +23,7 @@ type State = {
 };
 
 type Actions = {
-    /** `InfoStandWidget.unk_c24306`: opens the dialog on a teleport, unless one is open. */
+    /** Opens the dialog on a teleport, unless one is open. */
     openTeleportRelink: (sourceId: number, targets: TeleportRelinkTarget[]) => void;
     closeTeleportRelink: () => void;
     /** The menu's pick, or a furni of the list selected in the room - not while the answer is awaited. */

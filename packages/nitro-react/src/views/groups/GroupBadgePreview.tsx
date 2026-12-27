@@ -6,9 +6,8 @@ import { BoxLayout, Region } from '#base/theme';
 import { GroupBadgePartImage } from './GroupBadgePartImage';
 
 /**
- * The badge being edited - `habbo-groups-com/badge_editor`'s `guild_badge`, whose five `layer_<n>`
- * images `BadgeEditorCtrl.updatePreviewImage` fills one at a time. Layer 0 draws from `baseParts`,
- * the rest from `layerParts`, and a layer with no part drawn is simply left out.
+ * The badge being edited (`guild_badge` of `badge_editor`). Layer 0 draws from `baseParts`, the rest
+ * from `layerParts`; a layer with no part is left out.
  */
 export interface GroupBadgePreviewProps {
     layers: BadgeLayerOptions[];

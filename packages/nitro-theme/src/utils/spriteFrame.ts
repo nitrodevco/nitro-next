@@ -9,11 +9,8 @@ export interface SpriteFrame {
 }
 
 /**
- * A `frame` defaults a sprite layer's own size to its native crop dimensions rather than
- * an uncropped sprite layer's usual "fill whatever layout box the caller assigns" (which only makes sense for a
- * whole, uncropped texture) - a caller-supplied `layout` still wins for whichever fields it
- * sets. Shared by `SpriteLayer.tsx` and `BackgroundLayer.tsx`, which both size a cropped sprite
- * this way.
+ * A `frame` defaults the sprite layer to its crop size rather than filling its box; the caller's
+ * `layout` still wins. For `SpriteLayer.tsx` and `BackgroundLayer.tsx`.
  */
 export const spriteLayoutFromFrame = (frame: SpriteFrame | undefined, layout: BoxLayout | undefined): BoxLayout | undefined =>
     frame ? { width: frame.width, height: frame.height, ...layout } : layout;

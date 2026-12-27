@@ -29,9 +29,8 @@ const IMAGE_WIDTH = 122;
 const IMAGE_HEIGHT = 130;
 
 /**
- * The seed's furniture at 64 scale, merged into its `preview_image` centred and cut at the box,
- * over the `breed_pets_preview_bg` the bitmap is given first - as `updatePreviewImage` did it,
- * never scaled.
+ * The seed's furniture at 64 scale over `breed_pets_preview_bg`, centred, cut at the box and never
+ * scaled, as in Flash.
  */
 const SeedPicture = ({ className }: { className: string }) => {
     const { texture, width, height } = useFurnitureImageTexture(className.length ? className : undefined, 0, 2, RoomGeometryScaleType.ZoomedIn);
@@ -48,10 +47,7 @@ const SeedPicture = ({ className }: { className: string }) => {
     );
 };
 
-/**
- * A seed's column: what `updateWindow` fills in it. A seed nobody got leaves its column empty -
- * its item list holds nothing, keeping its `width_min` place.
- */
+/** A seed nobody got leaves its column empty, keeping its width. */
 const seedBindings = (seed: BreedingSeed, index: 1 | 2): TemplateBindings => {
     const list = `seed${index}_itemlist`;
 
@@ -67,21 +63,15 @@ const seedBindings = (seed: BreedingSeed, index: 1 | 2): TemplateBindings => {
 };
 
 /**
- * What two bred plants produced - `BreedPetsResultView` on the
- * `habbo-room-ui-com/breed_pets_result_xml` layout: a seed per owner with its rarity, a note when
- * one of them mutated, and the "sorry" wording when only one owner was lucky.
+ * What two bred plants produced (`BreedPetsResultView`, layout `breed_pets_result_xml`): a seed per
+ * owner with its rarity, a note when one mutated, and the "sorry" wording when only one owner was
+ * lucky.
  *
- * `updateWindow` registers each seed's name, owner and rarity level, and hides `info` whatever
- * happens; an owner of a seed sees `description` alone, anyone else `description_sorry`,
- * `info_sorry` and the `button_list` with `close_button`. `arrangeListItems` closes the item
- * lists up over what is hidden and ends in `resizeToFitContent` - the 274-wide `element_list`
- * makes the window 280 wide, not the layout's 275 (the frame has no `width_max`).
+ * Flash also let an owner place or pick up a seed here; the seeds are in the inventory either way.
+ * That row was an owner's only way to close the window besides the header button, so the close row
+ * shows for everyone. Each preview draws its own seed, where Flash drew the first seed's into both.
  *
- * Flash also let each seed be placed or picked up from here (the `preview_buttonlist` an owner
- * sees); the seeds are in the inventory either way, so that row stays hidden. With it goes the
- * only way an owner could close the window besides the header button, so the close row shows for
- * everyone. Flash drew the first seed's furniture into both previews (`updateWindow` asks for
- * `seed1`'s id twice); each preview here draws its own seed.
+ * Not ported: placing and picking up a seed from this window.
  */
 export const BreedingResultView = ({ seeds, luckyUser, onClose }: BreedingResultViewProps) => {
     const sorry = !!luckyUser;
@@ -100,7 +90,7 @@ export const BreedingResultView = ({ seeds, luckyUser, onClose }: BreedingResult
                 'breedpetsresult.widget.text.sorry': { user: luckyUser ?? '' },
             }}
             bindings={{
-                // The layout's caption is cut short (`${breedpetsresult.widget.text `): the key it means.
+                // The layout's caption is cut short; this is the key it means.
                 description: { visible: !sorry, caption: '${breedpetsresult.widget.text}' },
                 description_sorry: { visible: sorry },
                 info: { visible: false },

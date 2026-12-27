@@ -74,13 +74,11 @@ import { bridgeWiredRoomLifecycle, registerWiredEnvironmentHandlers, registerWir
 import { bridgeWiredTradingLifecycle, registerSelfDonationHandlers, registerWiredChestHandlers, registerWiredContractHandlers, registerWiredTradeHandlers, registerWiredTransactionHandlers, registerWiredTransactionNotificationHandlers } from './wired-trading';
 
 /**
- * Every packet handler that lives as long as the connection, registered once. The stores they
- * write to are app-wide singletons, so none of them depends on where in the tree it is mounted.
+ * Every packet handler that lives as long as the connection, registered once. The stores they write
+ * to are app-wide singletons, so none of them depends on where in the tree it is mounted.
  *
- * Room first, then the navigator, then the account: when one packet has several listeners they
- * run in this order, which is the order the old hook tree subscribed them in.
- *
- * Returns one unsubscribe for all of them.
+ * Room first, then the navigator, then the account: when one packet has several listeners they run
+ * in this order.
  */
 export const registerHandlers = (socket: WebSocketConnection) => {
     // The room's content handlers, kept by packet too: a client module's secondary room is fed through them.
@@ -134,12 +132,13 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerRoomRentableSpaceHandlers(socket),
         registerRoomYoutubeHandlers(socket),
         registerNavigatorHandlers(socket),
-        // `RaidProtectionSettingsController`, after the navigator handlers whose current room it checks.
+        // After the navigator handlers, whose current room it checks.
         registerRaidProtectionHandlers(socket),
         registerRoomQueueHandlers(socket),
         // The server's own bubbles and alerts, after the room and navigator listeners that may raise one.
         registerNotificationHandlers(socket),
-        // The MOTD, club gift and safety lock windows. `HabboAlertDialogManager`'s alerts are up before the login (`NitroView`).
+        // The MOTD, club gift and safety lock windows. The alert dialogs are registered before the
+        // login (`NitroView`).
         registerSingularNotificationHandlers(socket),
         registerUserInfoHandlers(socket),
         // Turbo's `client.modules`, after the user info handlers that keep the accepted extensions.
@@ -152,13 +151,10 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerGroupsOverviewHandlers(socket),
         // The group forums' unread count, polled for the me menu.
         registerGroupForumHandlers(socket),
-        // `DailyTasksController`, a component of the quest engine.
         registerDailyTasksHandlers(socket),
-        // `BadgeLeaderboardController`, a component of the groups manager.
         registerBadgeLeaderboardHandlers(socket),
         registerAvatarEffectsHandlers(socket),
         registerAvatarEditorHandlers(socket),
-        // Build 116's paid name change, which the avatar editor manager makes.
         registerPaidNameChangeHandlers(socket),
         registerMessengerHandlers(socket),
         registerFriendBarHandlers(socket),
@@ -169,25 +165,24 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerCatalogVoucherHandlers(socket),
         // The furnidata again when a catalogue publish says it changed, once for both catalogue windows.
         registerFurnitureDataHandlers(socket),
-        // `HabboTracking`'s latency test: a ping every `latencytest.interval` ms, the round trip `:ping` shows.
+        // A ping every `latencytest.interval` ms; `:ping` shows the round trip.
         registerLatencyHandlers(socket),
         // The rest of `HabboTracking`: performance, frame rate and chat lag reports, the room's `ClientPerformance`.
         registerTrackingHandlers(socket),
         registerBugReportHandlers(),
         registerClientErrorHandlers(),
-        // The vault's income rewards (`EarningsController`), after the wallet whose duckets its claims weigh.
+        // The vault's income rewards, after the wallet whose duckets its claims weigh.
         registerEarningsHandlers(socket),
-        // `HabboCatalog`'s session-long parts outside the catalogue window: the special items
-        // display's claim, the snowwar token offers, and the offer centre (built with the club centre).
+        // The catalogue's session-long parts outside its window: the special items display's claim,
+        // the snowwar token offers, and the offer centre (built with the club centre).
         registerSpecialItemsHandlers(socket),
-        // The cursed dragon adoption's claim (`CursedDragonAdoptionController`).
         registerCursedDragonAdoptionHandlers(socket),
         registerGameTokensHandlers(socket),
-        // `HabboGameManager`: the games window, its directory and lobby messages and the account game status.
+        // The games window, its directory and lobby messages and the account game status.
         registerGameCenterHandlers(socket),
         registerOfferCenterHandlers(socket),
         bridgeOfferCenter(),
-        // The targeted offers (`OfferController`): asked for once the user object is in.
+        // The targeted offers: asked for once the user object is in.
         registerTargetedOfferHandlers(socket),
         // The rent and buyout confirmation the infostand and the inventory open.
         registerCatalogRentHandlers(socket),
@@ -215,14 +210,13 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerSelfDonationHandlers(socket),
         bridgeWiredTradingLifecycle(socket),
         registerInventoryFurniHandlers(socket),
-        // Build 116's By Room tab of the inventory (`UnknownClass_8f8603`).
         registerInventoryFurniByRoomHandlers(socket),
         registerInventoryBadgesHandlers(socket),
         registerAchievementHandlers(socket),
         registerAchievementResolutionHandlers(socket),
-        // `RewardTrackController`, a component of the quest engine: the tracks the server sends unasked.
+        // The reward tracks the server sends unasked.
         registerRewardTrackHandlers(socket),
-        // `HabboCampaigns`, a component of the toolbar: the campaign calendar the server sends unasked.
+        // The campaign calendar the server sends unasked.
         registerCampaignHandlers(socket),
         registerQuestHandlers(socket),
         registerInventoryPetsHandlers(socket),
@@ -230,23 +224,22 @@ export const registerHandlers = (socket: WebSocketConnection) => {
         registerInventoryUnseenHandlers(socket),
         // The user-to-user trade, after the furni list whose locks its item lists re-read.
         registerInventoryTradingHandlers(socket),
-        // The inventory's marketplace model (`MarketplaceModel`) and the catalogue's recycler (`RecyclerLogic`,
-        // which the inventory reaches too), with the room session ending that empties the recycler.
+        // The inventory's marketplace and the catalogue's recycler (which the inventory reaches
+        // too), with the room session ending that empties the recycler.
         registerInventoryMarketplaceHandlers(socket),
         registerCatalogRecyclerHandlers(socket),
         bridgeRecyclerRoomSession(),
-        // The habbicon controller (`HabbiconController`, a component `HabboCatalog` attaches for the session).
         registerHabbiconHandlers(socket),
         registerHelpHandlers(socket),
-        // `ElementPointerHandler`: the server's hint arrow (`HintManager`).
+        // The server's hint arrow.
         registerElementPointerHandlers(socket),
-        // `ModerationManager`'s message handler: a moderator's tool.
+        // A moderator's tool.
         registerModerationHandlers(socket),
         // Its call for help queue and room visits.
         registerModerationIssueHandlers(socket),
         // `NewModerationTool`, which every user has: an easter egg, not a moderator's tool.
         registerNewModerationToolHandlers(socket),
-        // The collectibles hub (`CollectiblesController`, attached for the session), after the inventory and wallet it reads.
+        // The collectibles hub, after the inventory and wallet it reads.
         registerCollectiblesHandlers(socket),
         bridgeCollectiblesInventoryAndPurse(socket),
     ];

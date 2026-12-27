@@ -1,8 +1,9 @@
 /**
- * Build 140's `UnknownDefaultTriggerConf_b795cd` - fires when a user joins or leaves a group.
+ * Fires when a user joins or leaves a group.
  *
- * String param: the group id, or empty for the room's own group, picked as `ActorIsGroupMember` picks
- * it (the editing user's groups, asked for when the edit starts). Int params: `[ 0 joins, 1 leaves ]`.
+ * String param: the group id, or empty for the room's own group, picked as `ActorIsGroupMember`
+ * picks it (the editing user's groups, asked for when the edit starts). Int params: `[ 0 joins, 1
+ * leaves ]`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

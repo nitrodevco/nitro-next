@@ -16,11 +16,11 @@ import { VisibleWindows, WindowName, WindowRegistry } from './WindowRegistry';
 type State = {
     config: Record<string, unknown>;
     localizations: Record<string, string>;
-    /** Build 136's `CoreLocalizationManager._acceptEmptyMap3`: the hotel's texts as the boot loaded them (`unk_003f47` reads them). */
+    /** The hotel's texts as the boot loaded them. */
     bootLocalizations: Record<string, string>;
     /**
-     * Build 136's `CoreLocalizationManager.unk_d9885c`: the active `:lang` hotel definition's own
-     * texts (`getRawValue` reads them), and its language code; both undefined while none is active.
+     * The active `:lang` hotel definition's own texts and its language code; both undefined while
+     * none is active.
      */
     languageTexts: Record<string, string> | undefined;
     languageCode: string | undefined;
@@ -28,9 +28,8 @@ type State = {
     floorItems: Record<number, IFurnitureData>;
     wallItems: Record<number, IFurnitureData>;
     /**
-     * Build 136's `SessionDataManager._ownFurnitureDataParser2`: the names the active `:lang`
-     * language's furnidata gives (`current`) and the language they are in (`language`), which every
-     * furnidata entry lays over its own (`withFurnitureName`) - see `furnitureDataCommands`.
+     * The names the active `:lang` language's furnidata gives, and that language. Every furnidata
+     * entry lays them over its own (`withFurnitureName`, `furnitureDataCommands`).
      */
     furnitureNames: FurnitureNames | undefined;
     furnitureNamesLanguage: string | undefined;
@@ -41,26 +40,24 @@ type State = {
     zIndexById: Record<string, number>;
     landingViewVisible: boolean;
     /**
-     * How wide the toolbar's left group (the icons) and right group (the friend bar) are, as
-     * the toolbar last measured them - what Flash's `toolBarAreaWidth` and `friendBarWidth`
-     * answered. The chat bar sits between them when they leave it room. Until the toolbar has
-     * reported, both are wide enough that nothing tries to fit.
+     * Widths of the toolbar's left group (the icons) and right group (the friend bar), as the
+     * toolbar last measured them. The chat bar sits between them when there is room. Until the
+     * toolbar has reported, both are wide enough that nothing tries to fit.
      */
     toolbarAreaWidth: number;
     friendBarWidth: number;
     /**
-     * The toolbar's open sub menu (`ToolbarExtendedMenu`): `me` (`MeMenuNewController`) or
-     * `progression`, `undefined` for none. Here so `toolbar/memenu` can toggle it from outside the bar.
+     * The toolbar's open sub menu, `undefined` for none. Here so `toolbar/memenu` can toggle it from
+     * outside the bar.
      */
     toolbarMenu: ToolbarMenu | undefined;
     /** From `NavigatorSettingsMessage`; 0 until it arrives or when no home room is set. */
     homeRoomId: number;
     /**
-     * The Flash room session lifecycle, driven from outside the room context: `start` is
-     * RSE_STARTED (a session was created and its OpenFlatConnection sent, or skipped for a
-     * server-opened connection) - the room instance is created and the hotel view hidden right
-     * away; `end` is RSE_ENDED (the session was disposed client-side). `sequence` makes a
-     * repeated request for the same room id observable.
+     * Room session requests from outside the room context. `start`: the session was created and its
+     * `OpenFlatConnection` sent (or skipped for a server-opened connection), so the room instance is
+     * created and the hotel view hidden right away. `end`: the session was disposed client-side.
+     * `sequence` makes a repeated request for the same room id observable.
      */
     roomSessionRequest: RoomSessionRequest | undefined;
 };
@@ -78,26 +75,23 @@ type Actions = {
     setConfigValue: <T = unknown>(key: string, value: T) => void;
     getLocalizationValue: (key: string, defaultValue?: string, replacements?: Record<string, string>) => string;
     /**
-     * Build 136's `CoreLocalizationManager.getRawValue`: the key's text in the active `:lang`
-     * definition's own texts, `defaultValue` when they lack it; while none is active, the text shown
-     * (`getLocalization`).
+     * The key's text in the active `:lang` definition, `defaultValue` when it lacks the key. While
+     * no definition is active, the text shown.
      */
     getRawLocalizationValue: (key: string, defaultValue?: string) => string;
-    /** Build 136's `CoreLocalizationManager.unk_003f47`: the key's text in the boot's hotel texts, else `defaultValue`. */
+    /** The key's text in the boot's hotel texts, else `defaultValue`. */
     getBootLocalizationValue: (key: string, defaultValue?: string) => string;
     interpolate: (text: string) => string;
     setLocalization: (localization: Record<string, string>) => void;
     setBootLocalizations: (localizations: Record<string, string>) => void;
-    /** A `:lang` definition's texts arrived: they and its language code are the active one's. */
+    /** A `:lang` definition's texts arrived; they become the active ones. */
     setLanguageTexts: (languageCode: string, texts: Record<string, string>) => void;
     /**
-     * Build 136's `SessionDataManager.unk_08e88f`: the names and language every furnidata entry
-     * takes from now on, and each name that changes in the texts (`roomItem.name.<id>`,
-     * `wallItem.name.<id>`, `updateLocalization`). True when a name, whether one is translated, or
-     * whether names are in Turkish changed (`SESSION_DATA_FURNITURE_NAMES_CHANGED`).
+     * Sets the names and language every furnidata entry takes from now on, and puts each changed
+     * name in the texts (`roomItem.name.<id>`, `wallItem.name.<id>`). True when a name, whether one
+     * is translated, or whether names are in Turkish changed.
      */
     setFurnitureNames: (names: FurnitureNames | undefined, language: string | undefined) => boolean;
-    /** `HabboLocalizationManager.setBadgePointLimit`, for every badge `BadgePointLimitsMessage` names. */
     setBadgePointLimits: (limits: Record<string, number>) => void;
     setLocalizationForFurniture: (furniture: IFurnitureData[]) => void;
     parseFloorItems: (data: IFurnitureType[]) => void;
@@ -112,7 +106,6 @@ type Actions = {
     setLandingViewVisible: (landingViewVisible: boolean) => void;
     setToolbarWidths: (toolbarAreaWidth: number, friendBarWidth: number) => void;
     setToolbarMenu: (toolbarMenu: ToolbarMenu | undefined) => void;
-    /** `AbstractSubMenuController.toggleVisibility`: opens the menu, or closes it when it is the one open. */
     toggleToolbarMenu: (toolbarMenu: ToolbarMenu) => void;
     setHomeRoomId: (homeRoomId: number) => void;
     startRoomSession: (roomId: number) => void;
@@ -129,7 +122,7 @@ const areWindowParamsEqual = (current: object, params: object) => {
     return entries.every(([ key, value ]) => value === (params as Record<string, unknown>)[key]);
 };
 
-/** `RoomChatInputWidget.getToolBarWidth`: what a toolbar that is not there yet is taken to be. */
+/** What a toolbar not yet measured is taken to be. */
 const UNMEASURED_TOOLBAR_WIDTH = 1000;
 
 const initialState: State = {
@@ -158,9 +151,9 @@ const initialState: State = {
 
 /**
  * One furnidata entry as the client keeps it. A floor item's class name may carry its colour index
- * (`name*3`) and it has part colours (hex, with or without a leading `#`), a size, custom params,
- * the room-use flags and a height; a wall item has none of those. Its name is the `:lang`
- * language's where that names the class (`withFurnitureName`).
+ * (`name*3`), and its part colours are hex with or without a leading `#`. A wall item has no
+ * colours, size, custom params, room-use flags or height. The name is the `:lang` language's where
+ * that names the class.
  */
 const toFurnitureData = (furniture: IFurnitureType, type: FurnitureTypeEnum): IFurnitureData => {
     const floor = (type === FurnitureTypeEnum.Floor);
@@ -220,9 +213,9 @@ const toFurnitureTable = (data: IFurnitureType[], type: FurnitureTypeEnum, names
 };
 
 /**
- * `unk_a75ee4`: a table with every entry's name laid over again; the table itself back when no
- * entry changes. Each name that changes goes into `renamed` under `<prefix>.name.<id>`; `translated`
- * reports whether any entry gained or lost a translated name.
+ * Lays the names over every entry again, returning the same table when no entry changes. Changed
+ * names go into `renamed` under `<prefix>.name.<id>`; `translated` is true when any entry gained or
+ * lost a translated name.
  */
 const renameFurnitureTable = (items: Record<number, IFurnitureData>, prefix: string, names: ReadonlyMap<string, string> | undefined, language: string | undefined, renamed: Record<string, string>) => {
     const table: Record<number, IFurnitureData> = {};
@@ -252,11 +245,9 @@ export const createSystemStore = () => createStore<SystemStore>()((set, get, sto
             return { config: { ...state.config, [key]: value } };
         }),
     /*
-     * `HabboLocalizationManager.getLocalizationWithParams` / `getLocalization`: the text of `key`
-     * with `replacements` filled (`Localization.fillParameterValues`, `fillLocalizationParameters`)
-     * and its `${key}` placeholders resolved (`interpolate`). A key with no text answers
-     * `defaultValue` - unless there are parameters: `registerParameter` creates the missing
-     * localization with the key as its text, so it is the key, filled, that comes back.
+     * The text of `key` with `replacements` and `${key}` placeholders filled. A missing key gives
+     * `defaultValue`, except with parameters: then the key itself is filled and returned, as in
+     * Flash.
      */
     getLocalizationValue: (key: string, defaultValue: string = '', replacements?: Record<string, string>) => {
         const { localizations, getLocalizationValue, interpolate } = get();
@@ -274,9 +265,8 @@ export const createSystemStore = () => createStore<SystemStore>()((set, get, sto
     },
     getBootLocalizationValue: (key: string, defaultValue: string = '') => get().bootLocalizations[key] ?? defaultValue,
     /*
-     * CoreLocalizationManager.interpolate — replace every ${key} it can resolve, then
-     * repeat (max 3 passes) so a value may itself contain placeholders. Stops early when
-     * a pass resolves nothing; unresolved placeholders are left untouched.
+     * Fills `${key}` placeholders one per pass, at most 3 passes, so a value may itself contain
+     * placeholders. Stops at one it cannot resolve, which is left untouched.
      */
     interpolate: (text: string) => {
         if (!text) return text;
@@ -361,7 +351,7 @@ export const createSystemStore = () => createStore<SystemStore>()((set, get, sto
         });
     },
     parseFloorItems: (data: IFurnitureType[]) => set(state => ({ floorItems: toFurnitureTable(data, FurnitureTypeEnum.Floor, state.furnitureNames?.floor, state.furnitureNamesLanguage) })),
-    // A reload replaces the table, as `SessionDataManager.refreshFurniData` clears it: a wall item a publish dropped goes.
+    // A reload replaces the table, so a wall item a publish dropped goes.
     parseWallItems: (data: IFurnitureType[]) => set(state => ({ wallItems: toFurnitureTable(data, FurnitureTypeEnum.Wall, state.furnitureNames?.wall, state.furnitureNamesLanguage) })),
     parseProductData: (data: IProductData[]) => set({ productData: Object.fromEntries(data.map(x => [ x.code, x ])) }),
     toggleWindow: <T extends WindowName>(name: T, params?: WindowRegistry[T]) => set((x) => {
@@ -435,8 +425,7 @@ export const createSystemStore = () => createStore<SystemStore>()((set, get, sto
 }));
 
 /**
- * The one SystemStore for the whole client. It lives as long as the app does, so there is nothing a
- * provider would add: components read it through their hooks, and code outside React - packet
- * handlers, commands - reads and writes it through `getState()`, which is always current.
+ * The one SystemStore, alive as long as the app, so it needs no provider. Components read it through
+ * their hooks; code outside React uses `getState()`, which is always current.
  */
 export const systemStore = createSystemStore();

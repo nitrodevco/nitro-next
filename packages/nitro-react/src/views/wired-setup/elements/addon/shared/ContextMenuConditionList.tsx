@@ -1,9 +1,4 @@
-/**
- * One of a context menu button's two condition lists (build 140's `UnknownWiredUIPreset_cf70a8`): how
- * many of its three it uses in the header, what an empty list means or "all of these", a row per
- * condition - its text, which opens its window, and the remove button - and "add", which opens the
- * window of the new one.
- */
+/** One of a context menu button's two condition lists. A row's text opens its condition's window. */
 import { useState } from 'react';
 
 import { CONTEXT_MENU_LIST_CONDITIONS, type ContextMenuAddonForm, type ContextMenuCondition, contextMenuConditionIndex, contextMenuConditionSummary, resetContextMenuCondition, type WiredElementViewProps } from '#base/wired';

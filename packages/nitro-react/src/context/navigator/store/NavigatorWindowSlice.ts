@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 
-/** The window's place and size, as `NavigatorView` reads them off `_window`. */
+/** The window's place and size. */
 export interface NavigatorWindowGeometry {
     x: number;
     y: number;
@@ -9,9 +9,8 @@ export interface NavigatorWindowGeometry {
 }
 
 /**
- * `NavigatorView`'s `_lastWindowX` ... `_lastLeftPaneHidden` and the time they were last sent
- * (`sendWindowPreferences`). Flash names the flag `_lastLeftPaneHidden` but fills it with
- * `left_pane.visible`, and that is what goes to the server.
+ * What was last sent, and when. The flag is named as if the left pane were hidden but holds whether
+ * it is visible, which is what goes to the server (as in Flash).
  */
 export interface NavigatorSentWindowPreferences extends NavigatorWindowGeometry {
     leftPaneVisible: boolean;
@@ -20,12 +19,12 @@ export interface NavigatorSentWindowPreferences extends NavigatorWindowGeometry 
 
 /** The navigator window: the server's preferences for it, where it is now, and what was last sent back. */
 type State = {
-    /* NewNavigatorPreferencesMessage — HabboNewNavigator.onPreferences */
+    /* From `NewNavigatorPreferencesMessage`. */
     preferences: { windowX: number; windowY: number; windowWidth: number; windowHeight: number; resultsMode: number } | undefined;
     leftPaneHidden: boolean;
-    /** Where the window is now - written by the window while it is up, read by the preference sync. */
+    /** Written by the window while it is up, read by the preference sync. */
     windowGeometry: NavigatorWindowGeometry | undefined;
-    /** What was last sent; `undefined` until the window has been created (`createMainWindow`). */
+    /** `undefined` until the window has been created. */
     sentWindowPreferences: NavigatorSentWindowPreferences | undefined;
     /** The window opened at a theme's first place, not the server's: that is not sent until the player moves it. */
     windowPlacedByTheme: boolean;
@@ -41,7 +40,7 @@ type Actions = {
 
 export const NavigatorWindowSliceInitialState: State = {
     preferences: undefined,
-    // `createMainWindow` hides the left pane; the preferences show it again.
+    // A new window hides the left pane; the preferences show it again.
     leftPaneHidden: true,
     windowGeometry: undefined,
     sentWindowPreferences: undefined,

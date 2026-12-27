@@ -1,22 +1,11 @@
 /**
- * The page in `layoutContainer` - Flash's `CatalogViewer` showing its `CatalogPage`.
+ * The page in `layoutContainer` (`CatalogViewer`, `CatalogPage`): the layout template
+ * `layout_<code>` (`resolveCatalogLayout`), or `old_layout_<code>` when the library has no `layout_`
+ * asset for it, with every widget's view applied. A code with no layout draws nothing.
  *
- * `CatalogPage.createWindow` builds the page's layout from the `habbo-catalog-com` library:
- * `layout_<code>` (`frontpage4` is `frontpage_featured`, a few codes are the manifest's aliases -
- * `resolveCatalogLayout`), or `old_layout_<code>` when the library has no `layout_` asset for it,
- * as the ubuntu windows (tagged `UBUNTU`) ask. A code with no layout draws nothing, as Flash builds
- * no window.
- *
- * `createWidgetsRecursion` then gives every container named after a widget its widget
- * (`CATALOG_WIDGET_VIEWS`); each says what it does to its container (`useCatalogWidgetView`) and the
- * page draws its template with all of it applied. `LocalizationCatalogWidget`, which every page gets,
- * fills the page's texts and images from the page's localization (`PageLocalization`) and makes the
- * layout's links clickable. Once every widget has mounted, `initializeWidgets` closes with
- * `WIDGETS_INITIALIZED` and the viewer selects the page's offer - the one it was opened for, or on
- * reopening the catalogue the one last selected (`CatalogPage.selectedOfferId`).
- *
- * `CatalogViewer.showCatalogPage` gives the page the container's height (`window.height =
- * container.height`); the window's own width stands, and the container follows it.
+ * Once every widget has mounted, `WIDGETS_INITIALIZED` is dispatched and the page's offer selected:
+ * the one it was opened for, or on reopening the catalogue the one last selected. The page takes the
+ * container's height; its own width stands, and the container follows it.
  */
 import { Template, TemplateBindings, TemplateContext, TemplateElement, TemplateWindows } from '@nitrodevco/nitro-theme';
 import { ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -40,9 +29,8 @@ interface WidgetContainer {
 }
 
 /**
- * `createWidgetsRecursion`: every container named after a widget, depth first. A container inside
- * another widget's is found through it (`petsWidget/colourGridWidget`), as a layout may use one
- * widget's name in two places.
+ * Every container named after a widget, depth first. A container inside another widget's is found
+ * through it (`petsWidget/colourGridWidget`), as a layout may use one widget's name in two places.
  */
 const findWidgetContainers = (elements: readonly TemplateElement[], prefix = '', found: WidgetContainer[] = []) => {
     for (const element of elements) {
@@ -81,8 +69,8 @@ const CatalogPageTemplate = ({ page, templateId, template, templates, containers
     const has = (name: string) => !!findTemplateChild(template.elements, name);
     const bindings: TemplateBindings = {};
 
-    // `LocalizationCatalogWidget.initLocalizables`: the page's texts and images into the elements
-    // its layout code names (the window's own header takes `catalog.header.*`).
+    // The page's texts and images go into the elements its layout code names (the window's own
+    // header takes `catalog.header.*`).
     page.localization.textDatas.forEach((text, index) => {
         const name = getTextElementName(index, page.layoutCode);
 
@@ -95,7 +83,6 @@ const CatalogPageTemplate = ({ page, templateId, template, templates, containers
         if (name && image.length && has(name)) mergeBinding(bindings, name, { asset: catalogImageUrl.replace('%name%', image) });
     });
 
-    // `initLinks`.
     for (const name of getCatalogPageLinks(page.layoutCode)) {
         if (has(name)) mergeBinding(bindings, name, { onPointerTap: () => followCatalogPageLink(page, name) });
     }
@@ -119,7 +106,7 @@ const CatalogPageTemplate = ({ page, templateId, template, templates, containers
         const widgetTemplate = (view.template && !container.tags.includes('EMBEDDED')) ? templates[catalogTemplateId(view.template)] : undefined;
 
         if (widgetTemplate) {
-            // `attachWidgetView`: the widget's view replaces what the container holds.
+            // The widget's view replaces what the container holds.
             mergeBinding(bindings, container.path, { items: [ { key: view.template ?? '', from: widgetTemplate, bindings: view.bindings, arrange: view.arrange, context: view.context } ] });
             continue;
         }
@@ -158,12 +145,15 @@ interface CatalogPageLayoutProps {
     height?: number;
 }
 
-/** One built page: its widgets, then its window; a new page mounts both anew, as Flash disposes the old page. */
+/**
+ * One built page: its widgets, then its window. A new page mounts both anew, as Flash disposes the
+ * old page.
+ */
 const CatalogPageLayout = ({ page, templateId, template, templates, height }: CatalogPageLayoutProps) => {
     const [ store ] = useState(() => new CatalogWidgetViewStore());
     const containers = useMemo(() => findWidgetContainers(template.elements), [ template ]);
-    // The widgets inside a container whose widget's `init()` failed are removed with it. Only that set
-    // redraws the widgets: each publishes its view on every render of its own.
+    // The widgets inside a container removed by a failed `init()` go with it. Only that set redraws
+    // the widgets, since each publishes its view on every render of its own.
     const removedPaths = useSyncExternalStore(store.subscribe, store.getRemoved);
     const removed = removedPaths ? removedPaths.split('\n').map(path => `${path}/`) : [];
 

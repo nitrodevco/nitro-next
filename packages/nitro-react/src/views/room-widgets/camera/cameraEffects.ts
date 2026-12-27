@@ -1,12 +1,11 @@
 /**
- * The photo lab's effects - Flash `CameraEffect` and `CameraFxPreloader`: the effects in `initEffects`'
- * order that `camera.available.effects` names, each with the camera achievement level it needs, and
- * how each draws over a picture (`CameraPhotoLab.renderAllEffects`, `createFxButton`).
+ * The photo lab's effects (`CameraEffect`): which there are, what each needs and how each draws over
+ * a picture.
  */
 /** The photo's size: the viewfinder, the lab and the purchase confirmation all work on a 320 x 320 picture. */
 export const CAMERA_IMAGE_SIZE = 320;
 
-/** A camera bitmap of the window manager's library (`habbo-window-manager-com`), as the layouts name it. */
+/** A camera bitmap of `habbo-window-manager-com`, as the layouts name it. */
 export const cameraAsset = (name: string) => `habbo-window-manager-com-${name}`;
 
 export type CameraEffectType = 'colormatrix' | 'composite' | 'frame';
@@ -15,14 +14,13 @@ export interface CameraEffectDefinition {
     name: string;
     type: CameraEffectType;
     matrix?: number[];
-    /** Flash's `BlendMode`. */
+    /** A Flash `BlendMode` name. */
     blendmode?: string;
     achievementLevel: number;
 }
 
 const effect = (name: string, type: CameraEffectType, matrix: number[] | null, blendmode: string | null, achievementLevel = 0): CameraEffectDefinition => ({ name, type, matrix: matrix ?? undefined, blendmode: blendmode ?? undefined, achievementLevel });
 
-/** `CameraEffect.initEffects`. */
 const ALL_EFFECTS: CameraEffectDefinition[] = [
     effect('dark_sepia', 'colormatrix', [ 0.4, 0.4, 0.1, 0, 110, 0.3, 0.4, 0.1, 0, 30, 0.3, 0.2, 0.1, 0, 0, 0, 0, 0, 1, 0 ], null),
     effect('increase_saturation', 'colormatrix', [ 2, -0.5, -0.5, 0, 0, -0.5, 2, -0.5, 0, 0, -0.5, -0.5, 2, 0, 0, 0, 0, 0, 1, 0 ], null),
@@ -66,14 +64,14 @@ const ALL_EFFECTS: CameraEffectDefinition[] = [
     effect('green', 'colormatrix', [ 0.5, 0.5, 0.5, 0, -170, 0.5, 0.5, 0.5, 0, 0, 0.5, 0.5, 0.5, 0, -170, 0, 0, 0, 1, 0 ], null, 999),
 ];
 
-/** `getEffects`: the ones `camera.available.effects` (comma separated) names, in `initEffects`' order. */
+/** The ones `camera.available.effects` (comma separated) names, in the list's order. */
 export const getAvailableEffects = (available: string | undefined) => {
     const names = (available ?? '').split(',').map(name => name.trim());
 
     return ALL_EFFECTS.filter(entry => names.includes(entry.name));
 };
 
-/** `CameraFxPreloader`: the composite and frame pictures, `<image.library.url>Habbo-Stories/<name>.png`, loaded once. */
+/** `<image.library.url>Habbo-Stories/<name>.png`, loaded once. */
 const images = new Map<string, Promise<HTMLImageElement | undefined>>();
 
 export const loadEffectImage = (libraryUrl: string, name: string) => {
@@ -85,7 +83,7 @@ export const loadEffectImage = (libraryUrl: string, name: string) => {
 
             element.crossOrigin = 'anonymous';
             element.onload = () => resolve(element);
-            // `loadFailed`: the effect has no picture, and no button.
+            // An effect whose picture fails to load gets no button.
             element.onerror = () => resolve(undefined);
             element.src = `${libraryUrl}Habbo-Stories/${name}.png`;
         });
@@ -105,7 +103,7 @@ const COMPOSITE_OPERATION: Record<string, GlobalCompositeOperation> = {
     screen: 'screen',
 };
 
-/** `ColorMatrixFilter` over the canvas: each channel a weighted sum of R, G, B, A plus an offset. */
+/** Each channel a weighted sum of R, G, B, A plus an offset. */
 const applyColorMatrix = (canvas: HTMLCanvasElement, matrix: number[]) => {
     const context = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -131,7 +129,7 @@ const applyColorMatrix = (canvas: HTMLCanvasElement, matrix: number[]) => {
 
 const IDENTITY = [ 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0 ];
 
-/** `getColorMatrixFilter`: the matrix mixed with the identity by the strength (the whole matrix for a button). */
+/** The matrix mixed with the identity by the strength (the whole matrix for a button). */
 const strengthMatrix = (matrix: number[], strength: number) => matrix.map((value, index) => (value * strength) + (IDENTITY[index] * (1 - strength)));
 
 export const cloneCanvas = (source: HTMLCanvasElement) => {
@@ -144,7 +142,7 @@ export const cloneCanvas = (source: HTMLCanvasElement) => {
     return canvas;
 };
 
-/** One effect drawn over the canvas at a strength (0..1); a frame is drawn as it is. */
+/** `strength` is 0..1; a frame is drawn as it is. */
 export const drawEffect = (canvas: HTMLCanvasElement, definition: CameraEffectDefinition, strength: number, image: HTMLImageElement | undefined) => {
     const context = canvas.getContext('2d');
 
@@ -170,7 +168,7 @@ export const drawEffect = (canvas: HTMLCanvasElement, definition: CameraEffectDe
     }
 };
 
-/** `renderAllEffects`'s zoom: the middle half of the picture at twice its size. */
+/** The middle half of the picture at twice its size. */
 export const zoomCanvas = (source: HTMLCanvasElement) => {
     const canvas = document.createElement('canvas');
 

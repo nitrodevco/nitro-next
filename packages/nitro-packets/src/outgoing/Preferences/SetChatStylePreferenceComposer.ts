@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * `HabboFreeFlowChat.preferedChatStyle` / `chatFontSizeMode` setters: both send the pair, the
- * bubble style the user's messages go out in and the chat font size mode (0-4).
+ * The bubble style the user's messages go out in and the chat font size mode (0-4). A change to
+ * either sends both.
  */
 export type SetChatStylePreferenceComposerType = {
     preferredChatStyle: number;

@@ -1,10 +1,6 @@
 /**
- * Caret and selection geometry of a text field, read off the same layout the block renderer
- * draws - so the caret sits exactly between the glyphs it is drawn next to, on the line they are
- * on. Coordinates are in the rendered bitmap's own space, gutter included.
- *
- * The field's lines are laid out once (`flashTextFieldLines`); the caret, the selection, the place a
- * press lands on and the line keys all read those.
+ * Caret and selection geometry of a text field, read off the layout the block renderer draws, so the
+ * caret sits exactly between the glyphs. Coordinates are in the bitmap's space, gutter included.
  */
 import { FLASH_TEXT_GUTTER, FlashTextLayoutOptions, flashTextLineHeight, flashTextLineTops, layoutFlashTextBlock } from './flashTextBlock';
 import { FlashTextFormat } from './flashTextFormat';
@@ -117,8 +113,8 @@ export const textFieldIndexAt = (lines: readonly TextFieldLine[], x: number, y: 
 };
 
 /**
- * Where Up (`-1`) and Down (`1`) take the caret: to the gap nearest its x on the next line that way, and from
- * the first or the last line to that line's own start or end.
+ * Where Up (`-1`) and Down (`1`) take the caret: the gap nearest its x on the next line that way,
+ * or, from the first or last line, that line's start or end.
  */
 export const textFieldIndexOnNextLine = (lines: readonly TextFieldLine[], index: number, step: -1 | 1): number => {
     const lineIndex = textFieldLineAt(lines, index);
@@ -129,8 +125,8 @@ export const textFieldIndexOnNextLine = (lines: readonly TextFieldLine[], index:
 };
 
 /**
- * `TextField`'s scroll along one axis once the caret, `from` to `to`, has moved: as it was while the caret is
- * in view, else moved by as little as shows it, and never past the text's `end`.
+ * `TextField`'s scroll on one axis after the caret (`from` to `to`) moves: unchanged while the caret
+ * is in view, else moved as little as shows it, and never past `end`.
  */
 export const textFieldScroll = (offset: number, from: number, to: number, view: number, end: number): number => {
     if (view <= 0) return 0;

@@ -1,6 +1,6 @@
 import { wiredStore } from './store/WiredStore';
 
-/** Whether `tabId` is being viewed: the WIRED menu is up and the tab is the active one (`isViewing`). */
+/** Whether the WIRED menu is up with `tabId` as its active tab. */
 export const isViewingWiredMenuTab = (tabId: string): boolean => {
     const { menuViewing, menuActiveTab } = wiredStore.getState();
 

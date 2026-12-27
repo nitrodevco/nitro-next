@@ -1,12 +1,9 @@
 /**
- * The sandbox self donation tool - Flash `roomevents/misc/SelfDonationToolView`, an ubuntu wired
- * window 420 wide titled `selfdonation.title` ("Sandbox donation tool"): the amount (1-500, 80
- * wide), the furni type selection, and the footer - its "ready" captioned `selfdonation.donate`
- * and its splitter shown, all three in one list. Every text has Flash's English fallback, since
- * a sandbox hotel may not carry the keys.
+ * The sandbox self donation tool (`SelfDonationToolView`): the amount, the furni type selection, and
+ * "Donate", which validates and sends; the answer is an alert. Every text has Flash's English
+ * fallback, since a sandbox hotel may not carry the keys.
  *
- * `showTool` starts from 1 and an empty search; "Donate" validates and sends
- * (`SelfDonationTool.onDonate`); the answer is an alert.
+ * It opens with an amount of 1 and an empty search.
  */
 import type { IChestItemType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';

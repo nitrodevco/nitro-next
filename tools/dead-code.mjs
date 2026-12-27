@@ -1,25 +1,24 @@
 /**
- * Code in nitro-react nothing can reach - [Client code conventions](../docs/client-conventions.md):
- * "a file nothing imports ... is deleted, not kept for later".
+ * Finds code in nitro-react that nothing can reach ([Client code
+ * conventions](../docs/client-conventions.md): "a file nothing imports ... is deleted, not kept for
+ * later").
  *
- * - A module nothing imports: `WiredWindowWrapper.tsx` sat in the wired kit with no user.
+ * - A module nothing imports.
  * - An export nothing else names. A barrel re-exports everything, so a module can be "imported"
- *   through its barrel while no file uses what it exports - ten files and a dozen functions sat like
- *   that. Left out: UPPER_CASE constants (a Flash class is mirrored whole, readers or not) and types.
- *   An action hook is not exempt: a slice has one only where a component calls its actions - 26 sat
- *   unimported. The tool tests count as users.
+ *   through its barrel while no file uses what it exports. UPPER_CASE constants (a Flash class is
+ *   mirrored whole, readers or not) and types are left out. An action hook is not exempt: a slice
+ *   has one only where a component calls its actions. The tool tests count as users.
  * - A window nothing opens: every `WindowRegistry` name needs a `showWindow('<name>')` /
  *   `toggleWindow('<name>')` somewhere, or a `useWindowVisibility('<name>')` whose `show` / `toggle`
- *   is used. The messenger window was mounted and registered, and nothing ever opened it, so its
- *   placeholder view could never draw; `layout_browser` was registered with no window at all.
+ *   is used.
  *
- * Barrels (`index.ts`), the entry point, type declarations and `*.check.ts` files (type assertions only
- * `tsc` reads, as `clientModuleSdk.check.ts`) are not modules anything names by path.
+ * Barrels (`index.ts`), the entry point, type declarations and `*.check.ts` files (type assertions
+ * only `tsc` reads) are not modules anything names by path.
  *
  *   node tools/dead-code.mjs
  *
- * Prints `ok` or one `DRIFT` line per finding (the format of the local drift checks) and exits 1 when
- * it found anything.
+ * Prints `ok` or one `DRIFT` line per finding (the format of the local drift checks) and exits 1
+ * when it found anything.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

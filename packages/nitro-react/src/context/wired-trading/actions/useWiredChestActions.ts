@@ -1,7 +1,7 @@
 /**
- * The chest slice's actions a window may call itself - which of the chest's own windows are up.
- * Opening, closing and anything that talks to the server go through `wiredTradingCommands`.
- * Read off the store once: a component using these re-renders for nothing.
+ * The chest actions a window may call itself: which of the chest's own windows are up. Opening,
+ * closing and anything that talks to the server go through `wiredTradingCommands`. Read off the
+ * store once, so using these causes no re-renders.
  */
 import { wiredTradingStore } from '../store/WiredTradingStore';
 

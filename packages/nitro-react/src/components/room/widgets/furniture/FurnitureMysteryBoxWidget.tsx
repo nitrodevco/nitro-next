@@ -34,7 +34,7 @@ export const FurnitureMysteryBoxWidget = () => {
     if (!request || !data) return null;
 
     if (data.prize) {
-        // `showRewardWindow` draws a floor (`s`) or wall (`i`) prize from the room engine by its class id.
+        // A floor (`s`) or wall (`i`) prize is drawn from the room engine by its class id.
         const product = getFurnitureDataForProductType({ floorItems, wallItems }, data.prize.contentType, data.prize.classId);
 
         return (
@@ -47,7 +47,8 @@ export const FurnitureMysteryBoxWidget = () => {
     }
 
     const isOwner = (!!furnitureData?.ownerId && (furnitureData.ownerId === userId));
-    // `showWaitWindow`: the owner's box colour or the other's key colour - the pair share one - when the session has it.
+    // The owner's box colour or the other's key colour (the pair share one), when the session has
+    // it.
     const colour = isOwner ? boxColor : keyColor;
 
     return (

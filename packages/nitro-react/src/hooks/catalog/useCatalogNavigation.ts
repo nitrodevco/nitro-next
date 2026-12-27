@@ -1,8 +1,6 @@
 /**
- * The catalogue navigation - Flash's `CatalogNavigator` (`showNodeContent`, `openCategoryForNode`,
- * `activateNode`) and `HabboCatalog.openCatalogPage*`: which nodes are open, which page is loaded,
- * and how a link or a request finds its page. A page link on an open catalogue forces the page to
- * be rebuilt (`openCatalogPageById` -> `catalogViewer.setForceRefresh()`).
+ * Catalogue navigation: which nodes are open, which page is loaded and how a link or a request finds
+ * its page. A page link on an open catalogue forces the page to be rebuilt.
  */
 import { CatalogRequestedPageUtilities, ICatalogNode } from '@nitrodevco/nitro-api';
 
@@ -26,9 +24,8 @@ export const useCatalogNavigation = () => {
     const { send } = useWebSocketContext();
 
     /**
-     * `CatalogNavigator.getPathToNodeWithLayout`: from a tab, the way down to the first visible
-     * page that has a layout - through folders (page id -1) if need be; since build 116 a private
-     * marketplace page is one. Empty when there is none.
+     * From a tab, the way down to the first visible page that has a layout, through folders (page id
+     * -1) if need be. A private marketplace page counts. Empty when there is none.
      */
     const getPathToNodeWithLayout = (node: ICatalogNode): ICatalogNode[] => {
         for (const child of node.children) {
@@ -47,9 +44,9 @@ export const useCatalogNavigation = () => {
     };
 
     const activateNode = (targetNode: ICatalogNode, offerId: number = -1) => {
-        // `CatalogNavigator.showNodeContent`: a tab opens the first page under it that has a
-        // layout, and its own page only when there is none. A tab is a child of the index root,
-        // which is the node with no parent - the name is the server's and is not relied on.
+        // A tab opens the first page under it that has a layout, and its own page only when there is
+        // none. A tab is a child of the index root, which is the node with no parent; the root's
+        // name is the server's and is not relied on.
         if (targetNode.parent && !targetNode.parent.parent) {
             const path = getPathToNodeWithLayout(targetNode);
 
@@ -61,14 +58,10 @@ export const useCatalogNavigation = () => {
         let node: ICatalogNode | undefined = targetNode;
 
         /*
-         * `CatalogNavigator.openCategoryForNode`: the walk up stops at the tab - the node whose
-         * parent is the index root - so `nodes[0]` is always the tab whose children the list
-         * draws (`showNodeContent` adds `param1.children`, never `param1`). Flash stops on
-         * `_loc2_.parent == null || _loc2_.parent.pageName == "root"`, and only the structural
-         * half of that is portable: the index root's page name is whatever the server has in the
-         * row, and the index packet marks it no other way. Stopping on the name instead pushed
-         * the index itself onto the path wherever the server does not call its root `root`, and
-         * the list then drew every tab where it should draw the open tab's children.
+         * The walk up stops at the tab, the node whose parent is the index root, so `nodes[0]` is
+         * always the tab whose children the list draws. Flash also stops at a parent named `root`,
+         * which is left out: the name is whatever the server has, and where it is another the index
+         * itself would go on the path and the list would draw every tab.
          */
         while (node && node.parent) {
             nodes.push(node);
@@ -79,11 +72,9 @@ export const useCatalogNavigation = () => {
         nodes.reverse();
 
         /*
-         * `CatalogNavigation.activateNode`: the nodes that were on the old path and are not on
-         * the new one fold up, everything on the new path unfolds, and clicking the page that
-         * is already open toggles its own folder. All of it is store state, never a flag on
-         * the node - the tree is shared data, and a view re-renders on the store, not on a
-         * mutation it cannot see.
+         * Nodes on the old path but not the new one fold up, the new path unfolds, and clicking the
+         * page already open toggles its folder. All store state, never a flag on the node: the tree
+         * is shared data, and a view re-renders on the store, not on a mutation it cannot see.
          */
         const wasActive = activeNodes.includes(targetNode);
         const wasOpen = openNodes.includes(targetNode);
@@ -97,16 +88,14 @@ export const useCatalogNavigation = () => {
         setActiveNodes(nodes);
         setOpenNodes([ ...open ]);
 
-        // Build 116 opens a private marketplace page as one of the server's.
+        // A private marketplace page loads as one of the server's does.
         if ((targetNode.pageId > -1) || isPrivateMarketplacePageId(targetNode.pageId)) loadCatalogPage(send, store, targetNode.pageId, offerId);
     };
 
     /**
-     * `CatalogNavigator.showNodeContent`: a node with children shows the way down to its first
-     * page with a layout (each node on it activated, the page always), else its own page. A tab
-     * selected (`TopViewSelector.selectTabButton`) and the front page come through here. A node
-     * without children is activated too: the open tab and the header are store state here, not
-     * the tab bar's selection.
+     * A node with children shows the way down to its first page with a layout (each node on it
+     * activated, the page always), else its own page. A node without children is activated too: the
+     * open tab and the header are store state here, not the tab bar's selection.
      */
     const showNodeContent = (node: ICatalogNode | undefined) => {
         if (!node || !node.visible) return;
@@ -125,10 +114,9 @@ export const useCatalogNavigation = () => {
     };
 
     /**
-     * `CatalogNavigator.openNavigatorAtNode` -> `openCategoryForNode`: the node's tab is selected,
-     * which shows its content (`selectTabByIndex`), its content is shown again, and the node is
-     * activated. So every link into an open catalogue asks for the tab's first page twice between
-     * the two requests of the page itself (official, lab28 + catlab 2026-10-26, 5/5).
+     * Selects the node's tab, which shows its content, shows the content again and activates the
+     * node. So a link into an open catalogue asks for the tab's first page twice between the two
+     * requests of the page itself, as on the live Habbo.
      */
     const openNavigatorAtNode = (node: ICatalogNode) => {
         let category = node.parent;
@@ -141,7 +129,6 @@ export const useCatalogNavigation = () => {
         activateNode(node);
     };
 
-    /** `CatalogNavigator.openPageById(pageId, offerId)`: the page, with the offer on it picked when one is given. */
     const openPageById = (pageId: number, offerId: number = -1) => {
         if (!isWindowVisible) {
             setRequestedPage({ ...CatalogRequestedPageUtilities.getForPageId(pageId), ...((offerId > -1) ? { offerId } : {}) });
@@ -160,7 +147,6 @@ export const useCatalogNavigation = () => {
         }
     };
 
-    /** `CatalogNavigator.loadFrontPage` -> `getFirstNavigable`: the first visible node under the index, depth first. */
     const getFirstNavigable = (node: ICatalogNode): ICatalogNode | undefined => {
         if (node.visible && (node !== rootNode)) return node;
 
@@ -173,17 +159,15 @@ export const useCatalogNavigation = () => {
         return undefined;
     };
 
-    /** `CatalogNavigator.loadFrontPage`: the content of the first visible node under the index. */
     const loadFrontPage = () => {
         if (rootNode) showNodeContent(getFirstNavigable(rootNode));
     };
 
     /**
-     * `CatalogNavigator.showIndex`, when an index comes in: the first tab is selected, which shows
-     * its content - the first visible root node, or in a catalogue without tabs (the builders club)
-     * the first root node. `onCatalogIndex` then loads the front page as well, so official asks for
-     * the front page twice on the first opening of a login (lab33 + catlab 2026-10-26, 2/2), and the
-     * builders club for its first page twice (catlab Q3).
+     * When an index comes in, the first tab is selected: the first visible root node, or in a
+     * catalogue without tabs (the builders club) the first root node. The front page is loaded after
+     * that as well, so as on the live Habbo the first opening of a login asks for it twice (the
+     * builders club for its first page twice).
      */
     const showIndex = () => {
         if (!rootNode) return;
@@ -192,8 +176,8 @@ export const useCatalogNavigation = () => {
     };
 
     /**
-     * `CatalogNavigator.openPage`: a visible page opens; otherwise the front page does, and a page
-     * that exists but is hidden raises `CATALOG_INVISIBLE_PAGE_VISITED` first.
+     * A visible page opens; otherwise the front page does, and a page that exists but is hidden
+     * raises `CATALOG_INVISIBLE_PAGE_VISITED` first.
      */
     const openPageByName = (pageName: string) => {
         if (!isWindowVisible) {

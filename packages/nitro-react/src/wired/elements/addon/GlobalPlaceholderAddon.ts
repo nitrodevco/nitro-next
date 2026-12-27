@@ -1,20 +1,19 @@
 /**
- * `addons/GlobalPlaceholderAddon` (GLOBAL_PLACEHOLDER) - a `$(name)` placeholder with a fixed
- * text: typed (`from_value`, up to 100 characters) or taken from a placeholder another room
- * shares (`from_another_room`: a room, then one of its placeholders), the rooms and their
- * placeholders coming with the box (`wiredContext.referencePlaceholderList`).
+ * A `$(name)` placeholder with a fixed text (`GLOBAL_PLACEHOLDER`): typed (`from_value`, up to 100
+ * characters) or taken from a placeholder another room shares (`from_another_room`: a room, then one
+ * of its placeholders). The rooms and their placeholders come with the box
+ * (`wiredContext.referencePlaceholderList`).
  *
- * Int params: `[ mode, 0, room id ]` - the room id is 0 for a typed value. String param: the name,
+ * Int params: `[ mode, 0, room id ]`, the room id being 0 for a typed value. String param: the name,
  * `\t`, then the typed text or the shared placeholder's name.
  *
- * Without a shared placeholder list the "another room" option is disabled, and so is the typed
- * one when the box was saved with another room (`onEditStart`). Picking a shared placeholder
- * names this one after it while the name is empty or still the previous pick's name
- * (`onPlaceholderSelected`). A room pick rebuilds the placeholder drop-down with nothing selected
- * (`initPlaceholdersForRoom`).
+ * Without a shared placeholder list the "another room" option is disabled, and so is the typed one
+ * when the box was saved with another room. Picking a shared placeholder names this one after it
+ * while the name is empty or still the previous pick's name. A room pick rebuilds the placeholder
+ * drop-down with nothing selected.
  *
- * Flash sorts the rooms with a comparator typed for strings, which compares every option as the
- * same `[object ExpandableDropdownOption]` text and so leaves them in the order they came.
+ * The rooms keep the order they came in: Flash's sort compares every option as the same text and so
+ * does not reorder them.
  */
 import type { ISharedGlobalPlaceholderList } from '@nitrodevco/nitro-packets';
 
@@ -25,32 +24,30 @@ import { getWiredInt, getWiredString, type WiredTriggerable } from '../../WiredT
 import { AddonCodes } from './addonCodes';
 import { readWiredDropdownSelectedId, reinitWiredDropdownSelection } from './addonShared';
 
-/** The radio's ids. */
 export const GLOBAL_PLACEHOLDER_FROM_VALUE = 0;
 export const GLOBAL_PLACEHOLDER_FROM_ANOTHER_ROOM = 1;
-/** `TextInputParam("", 100)`. */
 export const GLOBAL_PLACEHOLDER_VALUE_MAX_LENGTH = 100;
 
 export interface GlobalPlaceholderAddonForm {
     name: string;
-    /** `§_-u1p§` - `GLOBAL_PLACEHOLDER_FROM_VALUE` or `_FROM_ANOTHER_ROOM`. */
+    /** `GLOBAL_PLACEHOLDER_FROM_VALUE` or `_FROM_ANOTHER_ROOM`. */
     mode: number;
-    /** `§_-GH§` - the typed text. */
+    /** The typed text. */
     value: string;
-    /** `setOptionDisabled(0, ...)` / `(1, ...)`, fixed when the edit starts. */
+    /** Fixed when the edit starts. */
     valueOptionDisabled: boolean;
     anotherRoomOptionDisabled: boolean;
     roomOptions: WiredDropdownOption[];
-    /** The room drop-down's selection - a room id. */
+    /** A room id. */
     roomId: number;
-    /** The placeholder drop-down's options, ids being their index. */
+    /** Ids are the options' indexes. */
     placeholderOptions: WiredDropdownOption[];
     placeholderId: number;
-    /** `§_-T2V§` - the name of the shared placeholder picked last, `null` before one is. */
+    /** The name of the shared placeholder picked last, `null` before one is. */
     previousPlaceholderName: string | null;
 }
 
-/** `findRooms` - every room with a shared placeholder, once. */
+/** Every room with a shared placeholder, once. */
 export const globalPlaceholderRooms = (list: ISharedGlobalPlaceholderList | undefined): WiredDropdownOption[] => {
     const rooms: WiredDropdownOption[] = [];
 
@@ -61,7 +58,7 @@ export const globalPlaceholderRooms = (list: ISharedGlobalPlaceholderList | unde
     return rooms;
 };
 
-/** `initPlaceholdersForRoom` - the room's placeholders, and the index of the one named `selectedName`. */
+/** The room's placeholders, and the index of the one named `selectedName`. */
 const placeholdersForRoom = (list: ISharedGlobalPlaceholderList | undefined, roomId: number, selectedName: string | null): { options: WiredDropdownOption[]; selected: number } => {
     const options: WiredDropdownOption[] = [];
     let selected = -1;
@@ -77,14 +74,12 @@ const placeholdersForRoom = (list: ISharedGlobalPlaceholderList | undefined, roo
     return { options, selected: reinitWiredDropdownSelection(options.map(option => option.id), selected) };
 };
 
-/** The room drop-down's change callback. */
 export const selectGlobalPlaceholderRoom = (form: GlobalPlaceholderAddonForm, list: ISharedGlobalPlaceholderList | undefined, roomId: number): GlobalPlaceholderAddonForm => {
     const { options, selected } = placeholdersForRoom(list, roomId, null);
 
     return { ...form, roomId, placeholderOptions: options, placeholderId: selected };
 };
 
-/** `onPlaceholderSelected`. */
 export const selectGlobalPlaceholder = (form: GlobalPlaceholderAddonForm, placeholderId: number): GlobalPlaceholderAddonForm => {
     const pickedName = form.placeholderOptions.find(option => option.id === placeholderId)?.label ?? null;
     const renames = (form.name.length === 0) || ((form.previousPlaceholderName !== null) && (form.previousPlaceholderName === form.name));

@@ -1,21 +1,20 @@
 /**
  * The skin map: writes `skins.json` (`buildSkinMap` in nitro-theme `template/templateSkins.ts`) from
- * the published template bundles - every frame, border, button ... skin of the window manager
- * library's theme, the theme sheet sprites it draws with their sizes and nine-slice, and the template
- * windows (and their elements) that draw it. The client's build runs it (`vite.config.ts`'s `skinMap`, the
- * output's `skins.json`) and its development server on the first request; run it again when other
- * bundles are published. The extension inspector and the development build's overlay check read it.
+ * the published template bundles: every skin of the window manager library's theme, the theme sheet
+ * sprites it draws with their sizes and nine-slice, and the template windows and elements that draw
+ * it. The client's build runs it (`vite.config.ts`'s `skinMap`) and its development server on the
+ * first request; run it again when other bundles are published. The extension inspector and the
+ * development build's overlay check read it.
  *
- * Beside it, `template-index.json`: every template window with its element tree - each element's key (what a
- * patch's `element` or a binding names it by), tag, name, style, rect, caption and the text keys it shows -
- * and the frames of the windows Nitro draws itself - and the window map (`tools/window-map.mjs`): the windows a player
- * sees, by area and friendly name, and the parts each draws inside. The admin panel's theme studio (its windows
- * and skins) reads both through the server, so a theme author finds a window's names there rather than in the client.
+ * Beside it, `template-index.json`: every template window's element tree and the frames of the
+ * windows Nitro draws itself, and the window map (`tools/window-map.mjs`). The admin panel's theme
+ * studio reads both through the server, so a theme author finds a window's names there rather than
+ * in the client.
  *
  * The bundles come from `asset.bundles.templates` (`%libname%` the library) of the client's
- * `nitro-config.json`, or `--from`: that url form, or a folder of `<library>.nitro` files. The libraries
- * are the ones the client's source names (`habbo-<x>-com`, `-lib`), or `--libraries a,b`; one the
- * bundles do not have is listed and skipped.
+ * `nitro-config.json`, or `--from`: that url form, or a folder of `<library>.nitro` files. The
+ * libraries are the ones the client's source names (`habbo-<x>-com`, `-lib`), or `--libraries a,b`;
+ * one the bundles do not have is listed and skipped.
  *
  *   node tools/skin-map.mjs                                  (writes packages/nitro-react/dist/skins.json)
  *   node tools/skin-map.mjs --from https://cdn.example.com/bundled/templates/%libname%.nitro

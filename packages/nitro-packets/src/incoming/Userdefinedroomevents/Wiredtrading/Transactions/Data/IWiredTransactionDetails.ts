@@ -1,8 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IWiredTransactionFurniAmount } from './IWiredTransactionFurniAmount';
 import { IWiredTransactionInfo } from './IWiredTransactionInfo';
 
-/** Flash `WiredTransactionDetails`. */
 export interface IWiredTransactionDetails {
     transactionInfo: IWiredTransactionInfo;
     chestIds: number[];

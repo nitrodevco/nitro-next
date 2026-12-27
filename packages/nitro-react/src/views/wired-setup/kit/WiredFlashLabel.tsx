@@ -1,10 +1,7 @@
 /**
- * One text field of the wired kit, drawn from a Flash text format rather than from a
- * `textStyle` key, because the wired templates and `TextParam` combine a style with a bold
- * flag, a font size, an underline and a colour (see `wiredTextFormat`). It renders the way
- * `ThemeText` does - `renderFlashTextCanvas`, the browser's text when the exact renderer cannot
- * take the string - on both render targets. Internal to the kit: views use `WiredText` and
- * `WiredHtml`.
+ * One text field of the wired kit, drawn from a Flash text format rather than a `textStyle` key, as
+ * the wired templates combine a style with bold, size, underline and colour (see `wiredTextFormat`).
+ * Internal to the kit: views use `WiredText` and `WiredHtml`.
  */
 import { useMemo } from 'react';
 

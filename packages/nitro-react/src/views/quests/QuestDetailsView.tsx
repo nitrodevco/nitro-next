@@ -1,15 +1,16 @@
 /**
- * The quest details window: AS3 `quest/QuestDetails` over `habbo-quest-engine-com/QuestDetails` (a
- * bare frame), holding one `QuestEntry` built as the list builds its (`QuestsList.createListEntry`,
- * `refreshEntryDetails`) at (8, 8), with the quest's hint (`hint_txt`, its height the text's + 5)
- * and, under it, one link (`setupLink`): the catalogue for a placing or pet quest type, else the
- * navigator when the campaign has a `.searchtag`, else the quest rooms for a seasonal quest whose
- * campaign has `quests.<seasonal prefix>.roomids` (`getQuestRoomIds`, a text, not a config key). The quest panel grows by the hint and the link, the entry with it, and the
- * window is the entry's height + 56 (`openDetails`). Activate sends `AcceptQuest` in a room and
- * `ActivateQuest` outside one (`onAcceptQuest`) and closes the window; Cancel sends `RejectQuest`.
- * Accepting a quest opened from the seasonal calendar also closes that calendar and goes to a quest room;
- * the calendar is not ported. `update`'s refresh of a quest still waiting is left out: neither the packet
- * nor anything else in Habbo's clients sets a `waitPeriodSeconds`.
+ * The quest details window (`QuestDetails`): a bare frame holding one `QuestEntry`, built as the
+ * quest list builds it, with the quest's hint and one link under it. The link is the catalogue for a
+ * placing or pet quest type, else the navigator when the campaign has a `.searchtag`, else the quest
+ * rooms for a seasonal quest whose campaign has `quests.<seasonal prefix>.roomids` (a text, not a
+ * config key).
+ *
+ * Activate sends `AcceptQuest` in a room and `ActivateQuest` outside one, and closes the window;
+ * Cancel sends `RejectQuest`. Flash's refresh of a quest still waiting is left out, since nothing in
+ * Habbo's clients sets a `waitPeriodSeconds`.
+ *
+ * Not ported: the seasonal calendar, which Flash closes (going to a quest room) when a quest opened
+ * from it is accepted.
  */
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 import { useMemo, useState } from 'react';
@@ -22,13 +23,12 @@ import { configReader, openWebPage } from '#base/utils';
 
 import { campaignKey, EntryContext, QUEST_LIBRARY, questEntry, questKey } from './questEntries';
 
-/** `QuestDetails._SafeStr_XM`: what the frame adds around the entry. */
+/** What the frame adds around the entry. */
 const FRAME_EXTRA_HEIGHT = 56;
-/** `SPACING` / `TEXT_HEIGHT_SPACING`. */
 const SPACING = 5;
-/** `_SafeStr_y1z`: where the entry goes in the frame. */
+/** Where the entry goes in the frame. */
 const ENTRY_POS = 8;
-/** `_SafeStr_i1F`: the quest types whose link is the catalogue. */
+/** The quest types whose link is the catalogue. */
 const CATALOG_LINK_TYPES = [ 'PLACE_ITEM', 'PLACE_FLOOR', 'PLACE_WALLPAPER', 'PET_DRINK', 'PET_EAT' ];
 
 /** The layout's frame. */
@@ -36,7 +36,7 @@ const WINDOW_WIDTH = 493;
 
 type Link = 'catalog' | 'navigator' | 'room' | null;
 
-/** `HabboQuestEngine.goToQuestRooms`: one of the quest room ids at random. */
+/** One of the quest room ids at random. */
 const randomQuestRoomId = (ids: string): number => {
     const list = ids.split(',');
 
@@ -49,32 +49,30 @@ export const QuestDetailsView = ({ quest }: { quest: IQuestMessageData }) => {
     const templates = useTemplateLibrary(QUEST_LIBRARY);
     const { send } = useWebSocketContext();
     const { showWindow } = useWindowActions();
-    // `_window.center()` once, `close` tag -> `onDetailsWindowClose`.
     const frame = useTemplateFrame({ id: 'quest_details', centered: true, onClose: closeQuestDetails });
 
-    // `openDetails` fills the entry once; the seasonal time left is not counted down here.
+    // The entry is filled once; the seasonal time left is not counted down here.
     const [ now ] = useState(() => Date.now());
     const { configString } = configReader(config);
     const hint = t(`${questKey(quest)}.hint`, `${questKey(quest)}.hint`);
-    // `getSeasonalCampaignCodePrefix`.
     const seasonalPrefix = configString('seasonalQuestCalendar.campaignPrefix');
     const isSeasonal = (seasonalPrefix !== '') && (quest.campaignCode.indexOf(seasonalPrefix) === 0);
-    // `getQuestRoomIds`.
     const questRoomIds = t(`quests.${seasonalPrefix}.roomids`, '');
-    // `hasCatalogLink` / `hasNavigatorLink` / `hasRoomLink`, in `setupLink`'s order.
+    // In the order the link is chosen.
     const link: Link = CATALOG_LINK_TYPES.includes(quest.type)
         ? 'catalog'
         : (t(`${campaignKey(quest)}.searchtag`, '') !== '')
                 ? 'navigator'
                 : (isSeasonal && (questRoomIds !== '')) ? 'room' : null;
 
-    // `openDetails`: `hint_txt.height = textHeight + 5`, `link_region` 5 under it, and the quest panel grown by both.
+    // `hint_txt` is 5 taller than its text with `link_region` 5 under it, and the quest panel grows
+    // by both.
     const questTemplate = templates?.[`${QUEST_LIBRARY}/Quest`];
     const hintElement = questTemplate && findTemplateChild(questTemplate.elements, 'hint_txt');
     const hintHeight = useMemo(() => {
         if (!hintElement) return 0;
 
-        // The window's `int` height truncates the exact `textHeight`.
+        // As in Flash, the window's `int` height truncates the exact `textHeight`.
         return Math.trunc((measureTemplateText(hintElement, hint, hintElement.width)?.textHeight ?? 0) + SPACING);
     }, [ hintElement, hint ]);
     const linkElement = questTemplate && findTemplateChild(questTemplate.elements, 'link_region');
@@ -86,7 +84,6 @@ export const QuestDetailsView = ({ quest }: { quest: IQuestMessageData }) => {
     const linkY = hintElement.y + hintHeight + SPACING;
 
     const onLink = () => {
-        // `onLinkProc`: `openCatalog` (the quest's page, else the catalogue), `openNavigator` (the quest's `.searchtag`, else the campaign's), `goToQuestRooms` (one of the quest room ids at random).
         if (link === 'catalog') showWindow('catalog', quest.catalogPageName ? { pageName: quest.catalogPageName } : undefined);
         else if (link === 'navigator') searchNavigator(send, t(`${questKey(quest)}.searchtag`, '') || t(`${campaignKey(quest)}.searchtag`, ''));
         else if (link === 'room') {

@@ -43,9 +43,8 @@ export const withMannequinOutfit = (figure: string, mannequinFigure: string): st
 };
 
 /**
- * What the outfit costs in club levels. Flash asked the render manager the same question over
- * the same six part types, and refused the wear when your own level fell short - so an outfit of
- * free clothes is free to take, whatever club the person who dressed the dummy was in.
+ * What the outfit costs in club levels, over the same six part types. So an outfit of free clothes
+ * is free to take, whatever club the person who dressed the dummy was in.
  */
 export const getMannequinClubLevel = (figure: string, gender: AvatarGenderType): number =>
     GetAvatarRenderManager().getFigureClubLevel(new AvatarFigureContainer(figure), gender, CLOTHING_PART_TYPES);

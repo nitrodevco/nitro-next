@@ -1,6 +1,6 @@
 /**
- * Which of a cutscene's choices looks hovered or pressed - the states build 140's `UnknownClass_220b04` puts
- * a choice in: pressed while the button that went down on it is down and the pointer is over it.
+ * Which of a cutscene's choices looks hovered or pressed: pressed while the button that went down on
+ * it is down and the pointer is over it.
  */
 import { useEffect, useState } from 'react';
 

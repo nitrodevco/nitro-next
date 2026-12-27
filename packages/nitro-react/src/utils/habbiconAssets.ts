@@ -1,24 +1,20 @@
 /**
- * The pure half of `habbicons/assets/HabbiconAssetManager`: where the habbicon assets live
- * (`HabboConfigurationManager.updateHabbiconAssetProperties` + `refreshAssetRoot`), what
- * `habbicons.json` says (`onMetadataLoaded`), and cutting a frame out of a sheet
- * (`extractFrameBitmapFromSheet`). The loading itself is `commands/habbicons/habbiconCommands`.
+ * The pure half of the habbicon assets: where they live, what `habbicons.json` says, and cutting a
+ * frame out of a sheet. Loading is in `commands/habbicons/habbiconCommands`.
  */
 import type { HabbiconAnimationStep, HabbiconDefinition, HabbiconRuntimeFrameDefinition } from '@nitrodevco/nitro-renderer';
 
 import { clamp } from './clamp';
 import { configReader } from './configReader';
 
-/** `HabboConfigurationManager.§_-Z1O§`: the root when the hotel names a hash but no `habbicons.url`. */
+/** The root when the hotel names a hash but no `habbicons.url`. */
 export const HABBICONS_DEFAULT_ASSET_ROOT = 'https://images.habbo.com/habbicons';
 export const HABBICONS_METADATA_FILE = 'habbicons.json';
 export const HABBICONS_SPRITESHEET_FILE = 'habbicons_spritesheet.png';
 export const HABBICONS_COLLECTION_ICONS_SPRITESHEET_FILE = 'collection_icons_spritesheet.png';
-/** `DEFAULT_FRAME_SIZE`. */
 export const HABBICON_DEFAULT_FRAME_SIZE = 40;
-/** `getOutlinedCollectionIconBitmap`: `createOutlinedBitmap(icon, 2, 0xFFFFFFFF)`. */
+/** Width of the white outline round a collection icon. */
 export const HABBICON_COLLECTION_ICON_OUTLINE = 2;
-/** `DEFAULT_COLLECTION_ICON_SIZE`. */
 export const HABBICON_DEFAULT_COLLECTION_ICON_SIZE = 18;
 
 export interface HabbiconSheetRect {
@@ -29,25 +25,25 @@ export interface HabbiconSheetRect {
 }
 
 export interface HabbiconMetadata {
-    /** `§_-P1m§`: each habbicon's preview frame on `habbicons_spritesheet.png`. */
+    /** Each habbicon's preview frame on `habbicons_spritesheet.png`. */
     frames: Record<number, HabbiconSheetRect>;
-    /** `§_-X1h§`: each habbicon's name key (`habbicon_<key>_name`). */
+    /** Each habbicon's name key (`habbicon_<key>_name`). */
     nameKeys: Record<number, string>;
-    /** `§_-E3§`: each set's icon on `collection_icons_spritesheet.png`. */
+    /** Each set's icon on `collection_icons_spritesheet.png`. */
     collectionIcons: Record<number, HabbiconSheetRect>;
-    /** `§_-GE§`: each habbicon's facing and animation (`buildDefinition`), for the room's bubble. */
+    /** Each habbicon's facing and animation, for the room's bubble. */
     definitions: Record<number, HabbiconDefinition>;
 }
 
 /**
  * The asset root with its trailing `/`, or `''` when the hotel configures none.
  *
- * `updateHabbiconAssetProperties`: `habbicons.hash` (the hotel's variable) becomes the asset hash
- * and `habbicons.url` - else `https://images.habbo.com/habbicons` - the root; without it a
- * `habbicons.asset.hash` gets that default root and a `habbicons.asset.root` alone is used as
- * given. (Flash also tries the gamedata resource `habbicons` of the localization manager in
- * between, which the port does not have.) `refreshAssetRoot` then puts the hash into a `{hash}` /
- * `%hash%` in the root, or appends it as a path segment unless the root already ends in it.
+ * The hash is `habbicons.hash` and the root `habbicons.url`, else the default. Without that hash,
+ * `habbicons.asset.hash` gets the default root and `habbicons.asset.root` alone is used as given.
+ * The hash then fills `{hash}` or `%hash%` in the root, or is appended as a path segment unless the
+ * root already ends in it.
+ *
+ * Not ported: the gamedata resource `habbicons` that Flash also tries.
  */
 export const resolveHabbiconAssetRoot = (config: Record<string, unknown>): string => {
     const { configString } = configReader(config);
@@ -75,7 +71,7 @@ export const resolveHabbiconAssetRoot = (config: Record<string, unknown>): strin
     return `${root}/`;
 };
 
-/** `normalizeDimension`: a positive integer, else the default. */
+/** A positive integer, else the default. */
 const normalizeDimension = (value: unknown, fallback: number): number => {
     const dimension = Math.trunc(Number(value));
 
@@ -91,7 +87,7 @@ const rectOf = (entry: Record<string, unknown>, fallback: number): HabbiconSheet
 
 const entriesOf = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter((entry): entry is Record<string, unknown> => !!entry && (typeof entry === 'object') && ((entry as Record<string, unknown>).id !== undefined) && ((entry as Record<string, unknown>).id !== null)) : []);
 
-/** `normalizeDirection`: -1, 0 or 1 by the sign. */
+/** -1, 0 or 1 by the sign. */
 const normalizeDirection = (value: unknown): number => {
     const direction = Math.trunc(Number(value));
 
@@ -103,10 +99,9 @@ const normalizeDirection = (value: unknown): number => {
 const objectsOf = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter((entry): entry is Record<string, unknown> => !!entry && (typeof entry === 'object')) : []);
 
 /**
- * `buildDefinition`: the facing, and - with more than one frame, frame data and steps - the
- * animation: its frames sorted by id, sized like the preview where they give no size
- * (`buildRuntimeFrameDefinitions`), and its enabled steps, each at least 1 ms and divided by
- * `playbackSpeed` (`buildRuntimeAnimationSteps`).
+ * The facing, and with more than one frame, frame data and steps, the animation: frames sorted by
+ * id, sized like the preview where they give no size, and the enabled steps, each at least 1 ms and
+ * divided by `playbackSpeed`.
  */
 const buildHabbiconDefinition = (entry: Record<string, unknown>, previewWidth: number, previewHeight: number): HabbiconDefinition => {
     const frameData = objectsOf(entry.frameData);
@@ -134,7 +129,7 @@ const buildHabbiconDefinition = (entry: Record<string, unknown>, previewWidth: n
     };
 };
 
-/** `onMetadataLoaded`: throws on text that is not JSON, as `JSON.parse` did there. */
+/** Throws on text that is not JSON. */
 export const parseHabbiconMetadata = (text: string): HabbiconMetadata => {
     const data = JSON.parse(text) as Record<string, unknown> | null;
     const metadata: HabbiconMetadata = { frames: {}, nameKeys: {}, collectionIcons: {}, definitions: {} };
@@ -154,8 +149,8 @@ export const parseHabbiconMetadata = (text: string): HabbiconMetadata => {
 };
 
 /**
- * `createValidRectForSheet`: the sheet's `y` counts from the bottom edge first; a rect that does
- * not fit that way is tried as given, and one that fits neither way is no frame.
+ * The sheet's `y` counts from the bottom edge first; a rect that does not fit that way is tried as
+ * given, and one that fits neither way is no frame.
  */
 export const resolveHabbiconSheetRect = (sheetWidth: number, sheetHeight: number, rect: HabbiconSheetRect): HabbiconSheetRect | undefined => {
     const fits = (candidate: HabbiconSheetRect) => (candidate.x >= 0) && (candidate.y >= 0) && ((candidate.x + candidate.width) <= sheetWidth) && ((candidate.y + candidate.height) <= sheetHeight);
@@ -167,10 +162,7 @@ export const resolveHabbiconSheetRect = (sheetWidth: number, sheetHeight: number
     return undefined;
 };
 
-/**
- * `createOutlinedBitmap(bitmap, size, white)`: the picture's white silhouette stamped at every offset
- * within `size` pixels, and the picture over it.
- */
+/** The picture's white silhouette stamped at every offset within `size` pixels, with the picture over it. */
 export const outlineHabbiconBitmap = (source: HTMLCanvasElement, size: number): HTMLCanvasElement => {
     const silhouette = document.createElement('canvas');
     const canvas = document.createElement('canvas');
@@ -201,7 +193,7 @@ export const outlineHabbiconBitmap = (source: HTMLCanvasElement, size: number): 
     return canvas;
 };
 
-/** `extractFrameBitmapFromSheet`: the frame copied onto a canvas of its own. */
+/** The frame copied onto a canvas of its own. */
 export const cutHabbiconFrame = (sheet: ImageBitmap, rect: HabbiconSheetRect): HTMLCanvasElement | undefined => {
     const valid = resolveHabbiconSheetRect(sheet.width, sheet.height, rect);
 
@@ -216,10 +208,7 @@ export const cutHabbiconFrame = (sheet: ImageBitmap, rect: HabbiconSheetRect): H
     return canvas;
 };
 
-/**
- * `HabbiconTileView._colorTransform` - `ColorTransform(.35, .35, .35, .65, 90, 85, 80, 0)` - on a
- * copy of the preview: each channel scaled and offset (clamped to 0-255), the alpha scaled.
- */
+/** A dimmed copy of the preview: each channel scaled and offset (clamped to 0-255), the alpha scaled. */
 export const dimHabbiconPreview = (preview: HTMLCanvasElement): HTMLCanvasElement => {
     const canvas = document.createElement('canvas');
 
@@ -249,8 +238,7 @@ export const dimHabbiconPreview = (preview: HTMLCanvasElement): HTMLCanvasElemen
 };
 
 /**
- * `IlluminaChatBubbleWidget.shouldMirrorHabbicon`: a habbicon that faces one way (`getDirection`
- * not 0) is mirrored unless it faces the way the bubble does - left (-1) for a flipped bubble,
- * right (1, `HABBICON_DIRECTION_RIGHT`) otherwise.
+ * A habbicon that faces one way (direction not 0) is mirrored unless it faces the way the bubble
+ * does: left (-1) for a flipped bubble, right (1) otherwise.
  */
 export const shouldMirrorChatBubbleHabbicon = (direction: number, flipped: boolean): boolean => (direction !== 0) && (direction !== (flipped ? -1 : 1));

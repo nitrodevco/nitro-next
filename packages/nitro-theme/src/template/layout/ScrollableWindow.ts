@@ -8,18 +8,17 @@ import type { CreateLayoutWindow, SkinTemplate, TemplateLayoutInput, TemplateRec
 import { templateParamBits, WindowParam as P } from './WindowParam';
 
 /**
- * `ScrollableItemListWindow` / `ScrollableItemGridWindow`: built from its window layout (`skin`) - an
- * inner list (`_ITEMLIST` / `_ITEMGRID`) and a scrollbar (`_SCROLLBAR`) made at the layout's size,
- * then resized to its own rect, which moves and stretches them by their params. Its XML children go
- * into the inner list. The scrollbar hides while the items fit, giving the list the whole width, and
- * shows - taking its width back - once they do not.
+ * `ScrollableItemListWindow` / `ScrollableItemGridWindow`: an inner list (`_ITEMLIST` / `_ITEMGRID`)
+ * and a `_SCROLLBAR` built at the window layout's (`skin`) size, then resized to its own rect. XML
+ * children go into the inner list. The scrollbar hides while the items fit, giving the list the full
+ * width.
  */
 export class ScrollableWindow extends LayoutWindow {
     private _list: ListWindow | undefined;
     private _scrollbar: LayoutWindow | undefined;
 
     constructor(element: TemplateElement, rect: TemplateRect, param: number, parent: LayoutWindow | undefined, skin: SkinTemplate, input: TemplateLayoutInput, create: CreateLayoutWindow) {
-        // The `WindowController` constructor: at the window layout's size, its parts built in it...
+        // Built at the window layout's size, with its parts.
         super(element, { x: 0, y: 0, width: skin.width, height: skin.height }, param);
 
         for (const part of skin.elements) {
@@ -32,18 +31,17 @@ export class ScrollableWindow extends LayoutWindow {
                 this._list = window;
                 window.container.scrollContent = true;
 
-                // `ScrollableItemGridWindow` / `ScrollableItemListWindow.spacing`: the layout's (or the
-                // code's) spacing is the inner list's.
+                // The layout's (or code's) `spacing` is the inner list's.
                 const spacing = input.spacingOf?.(element) ?? (typeof element.vars.spacing === 'number' ? int(element.vars.spacing) : undefined);
 
                 if (spacing !== undefined) window.spacing = spacing;
 
-                // `set properties` hands `scale_to_fit_items` on the same way (`_itemList.scaleToFitItems`).
-                // Its other forwarded keys - `resize_on_item_update`, `inverse_resize_on_item_update`,
-                // `auto_arrange_items` - are set on no scrollable list in the client's layouts.
+                // `scale_to_fit_items` is handed on too. The other forwarded keys
+                // (`resize_on_item_update`, `inverse_resize_on_item_update`, `auto_arrange_items`)
+                // are set on no scrollable list in the client's layouts.
                 if (element.vars.scale_to_fit_items !== undefined) window.scaleToFitItems = flashBool(element.vars.scale_to_fit_items);
 
-                // `ScrollableItemGridWindow.verticalSpacing` goes on to its grid (`_itemGrid.verticalSpacing`).
+                // `verticalSpacing` goes on to the grid.
                 const verticalSpacing = input.verticalSpacingOf?.(element);
 
                 if ((verticalSpacing !== undefined) && (window instanceof GridWindow)) window.verticalSpacing = verticalSpacing;
@@ -51,7 +49,7 @@ export class ScrollableWindow extends LayoutWindow {
             if (part.tags?.includes('_SCROLLBAR')) this._scrollbar = window;
         }
 
-        // ...then its own rect, the reflect params held off, and it is its previous rect.
+        // Then its own rect, with the reflect params held off; that is also its previous rect.
         const saved = this.param;
 
         this.param = (this.param & ~P.reflect) >>> 0;
@@ -59,12 +57,11 @@ export class ScrollableWindow extends LayoutWindow {
         this.param = saved;
         this.previous = this.rect;
 
-        // Set by the window's code before it adds any items (`createMainWindow`'s
-        // `block_results.autoHideScrollBar = false`), so they go into the list at its final width
-        // rather than being stretched narrower when the scrollbar comes later.
+        // Set by the window's code before it adds items, so they go into the list at its final width
+        // rather than being narrowed later.
         this.autoHideScrollBar = input.autoHideScrollBarOf?.(element) ?? true;
 
-        // `scrollbar.scrollable = list`: disabled with nothing to scroll, so hidden.
+        // With nothing to scroll the scrollbar is disabled, so hidden.
         this.updateScrollbar();
 
         if (parent) {
@@ -85,7 +82,6 @@ export class ScrollableWindow extends LayoutWindow {
         return this._list?.listItems ?? [];
     }
 
-    /** `ScrollableItemListWindow.spacing`: the inner list's. */
     public override setSpacing(spacing: number): void {
         this._list?.setSpacing(spacing);
         this.updateScrollbar();
@@ -99,7 +95,6 @@ export class ScrollableWindow extends LayoutWindow {
         return this._scrollbar?.visible ?? false;
     }
 
-    /** `IScrollableListWindow.iterator`: the inner list's. */
     public override push(child: LayoutWindow): void {
         if (this._list) this._list.push(child);
         else super.push(child);
@@ -107,10 +102,7 @@ export class ScrollableWindow extends LayoutWindow {
         this.updateScrollbar();
     }
 
-    /**
-     * Resized - by its parent, or by the window's code fitting it - its list has re-arranged to the new
-     * size, so the scrollbar is checked again, as Flash's follows its scrollable's `WE_RESIZED`.
-     */
+    /** After a resize the list has re-arranged, so the scrollbar is checked again. */
     public override update(source: LayoutWindow, type: WindowEventType, related?: LayoutWindow): void {
         super.update(source, type, related);
 
@@ -120,10 +112,7 @@ export class ScrollableWindow extends LayoutWindow {
     /** `autoHideScrollBar`: off, the scrollbar keeps its width while the items fit, drawn disabled. */
     public autoHideScrollBar = true;
 
-    /**
-     * `ScrollableItemListWindow.scrollBarEventProc` on the scrollbar's `WE_ENABLED` / `WE_DISABLED`:
-     * it is enabled while the list's content is taller than the list.
-     */
+    /** The scrollbar is enabled while the list's content is taller than the list. */
     public updateScrollbar(): void {
         const list = this._list;
         const scrollbar = this._scrollbar;
@@ -131,8 +120,7 @@ export class ScrollableWindow extends LayoutWindow {
         if (!list || !scrollbar) return;
 
         const overflows = !this.autoHideScrollBar || list.container.height > list.height;
-        // `ScrollableItemListWindow` widens its list into the scrollbar's place while it is hidden;
-        // `ScrollableItemGridWindow` only hides it, the grid keeping its layout width.
+        // A list widens into the hidden scrollbar's place; a grid keeps its layout width.
         const resizesList = !(list instanceof GridWindow);
 
         if (overflows && !scrollbar.visible) {

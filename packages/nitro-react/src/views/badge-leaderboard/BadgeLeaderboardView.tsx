@@ -1,21 +1,4 @@
-/**
- * The badge leaderboard window - `BadgeLeaderboardView` over `habbo-groups-com/badge_leaderboard_view`
- * (`buildFromXML(xml, 1)`, centred on the desktop each time it is shown), driven by
- * `BadgeLeaderboardController`.
- *
- * - `createWindow`: `entry_template` is taken out of `ranking_list` and cloned 10 times, each clone
- *   hidden until a page puts an entry in it; a clone's `region_profile` opens that user's profile.
- * - `updateChrome`: the frame's style by the board (`getFrameStyle`), the hidden drop menu's
- *   entries and selection, the title in its five texts (four shadows and the text), the info
- *   emblem and text, the emblem moved by `getHeaderAssetYOffset` from its layout place, and the
- *   pager's buttons.
- * - `renderEntries`: each row's even or uneven ground by its place on the board, its rank (`--` for
- *   none) on a border gold, silver or bronze for the first three, its name, score and the board's
- *   emblem; the own entry in `own_container`, which shows only when there is one. A row's face is
- *   `HabboFaceFocuser.focusUserFace(head, direction 2)`, set into its `canvas` at the face's size.
- * - `dropdown_region` (or its arrow) opens the hidden drop menu (`openDropdownMenu`); picking an
- *   entry shows that board from page 0.
- */
+/** The badge leaderboard window (`BadgeLeaderboardView`, `badge_leaderboard_view`). */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import type { IBadgeLeaderboardEntryData } from '@nitrodevco/nitro-packets';
 
@@ -51,16 +34,14 @@ const TEMPLATE = 'habbo-groups-com/badge_leaderboard_view';
 /** The window manager's bitmaps, as the layout's `asset_uri`s name them. */
 const asset = (name: string) => `habbo-window-manager-com-${name}`;
 
-/** `titleTexts`. */
 const TITLE_TEXTS = [ 'title_txt_shadow_0', 'title_txt_shadow_1', 'title_txt_shadow_2', 'title_txt_shadow_3', 'title_txt' ];
 
-/** `rank_type_extended_img`'s layout `y` (`§_-P2r§`), which the offset is added to. */
+/** The layout `y` of `rank_type_extended_img`, which the offset is added to. */
 const HEADER_IMAGE_Y = 1;
 
-/** `focusUserFace(image, "head", 2, 1)`. */
 const FACE_DIRECTION = 2;
 
-/** `setFaceBitmap`: the canvas takes the face's size, kept centred where the layout put it (its `align` params). */
+/** The canvas takes the face's size, kept centred where the layout put it. */
 const arrangeCanvas = (path: string) => ({ find }: TemplateWindows) => {
     const canvas = find(path);
 
@@ -70,7 +51,7 @@ const arrangeCanvas = (path: string) => ({ find }: TemplateWindows) => {
     canvas.setHeight(AVATAR_FACE_SIZE);
 };
 
-/** One row's bindings over `entry_template` or `own_container`, by `BadgeLeaderboardEntryView`'s names. */
+/** One row's bindings over `entry_template` or `own_container`. */
 const entryBindings = (prefix: string, rankName: string, entry: IBadgeLeaderboardEntryData, rowAsset: string, onProfile: () => void): TemplateBindings => ({
     [`${prefix}${rankName}`]: { caption: getBadgeLeaderboardRankText(entry.rank) },
     [`${prefix}rank_border`]: { color: getBadgeLeaderboardRankBorderColor(entry.rank) },
@@ -110,7 +91,7 @@ export const BadgeLeaderboardView = () => {
     const entries = pageData?.entries ?? [];
     const ownEntry = pageData?.ownEntry;
 
-    // `createWindow`'s 10 clones of `entry_template`, each hidden while the page has no entry for it.
+    // A row is hidden while the page has no entry for it.
     const rows: TemplateItem[] = Array.from({ length: BADGE_LEADERBOARD_PAGE_SIZE }, (_, index): TemplateItem => {
         const entry = entries[index] as IBadgeLeaderboardEntryData | undefined;
 
@@ -152,7 +133,6 @@ export const BadgeLeaderboardView = () => {
     };
 
     const arrange = (windows: TemplateWindows) => {
-        // `setRankTypeExtendedImageYOffset`.
         windows.find('rank_type_extended_img')?.setY(HEADER_IMAGE_Y + getBadgeLeaderboardHeaderYOffset(type, rarity));
 
         if (ownEntry) arrangeCanvas('own_container/canvas')(windows);

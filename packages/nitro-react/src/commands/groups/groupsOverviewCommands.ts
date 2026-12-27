@@ -1,14 +1,12 @@
 /**
- * The groups window, the invitations to groups and inviting others - build 140's
- * `UnknownComponent_d092c5`, reached by `groups/...` links.
- *
- * - The window lists a category (or a search in it) twenty groups a page; the pages come from
+ * The groups window, the invitations to groups and inviting others, reached by `groups/...` links.
+ * - The window lists a category (or a search in it) twenty groups a page, from
  *   `GroupsOverviewPages`, which asks for a hundred at a time. Anything that may have changed the
- *   list forgets those and asks for the page shown again (`refreshGroupsOverview`).
- * - An invitation that comes in while its room is not silenced pops up, one after another; else it is a
- *   notification that opens the list. Every answer comes back as an action result; the invitation
- *   going away comes back as an update too, whichever is first removes it.
- * - `groups/invite-friends/<id>` asks for the group first: only its owner and its admins may invite.
+ *   list forgets those (`refreshGroupsOverview`).
+ * - An invitation pops up unless its room is silenced, one after another; else it is a notification
+ *   that opens the list. An answered invitation comes back both as an action result and as an
+ *   update; whichever is first removes it.
+ * - `groups/invite-friends/<id>` asks for the group first: only its owner and admins may invite.
  */
 import type { GroupInvitationActionResultMessageType, GroupInvitationModeMessageType, GroupInvitationUpdateMessageType, GroupInviteResultMessageType, GroupsOverviewMessageType, IGroupInvitation, IGroupOverviewEntry, IHabboGroupDetails } from '@nitrodevco/nitro-packets';
 import { CancelGroupInvitationComposer, GetGroupInvitationModeComposer, GetGroupsOverviewComposer, GetHabboGroupDetailsComposer, GROUP_INVITATION_ACTION_CANCEL, GROUP_INVITATION_ACTION_REJECT_ALL, GROUP_INVITATION_REMOVED, GROUPS_OVERVIEW_ADMIN, GROUPS_OVERVIEW_INVITATIONS, InviteFriendToGroupComposer, InviteRoomUserToGroupComposer, RejectAllGroupInvitationsComposer, RespondGroupInvitationComposer, SetGroupInvitationModeComposer } from '@nitrodevco/nitro-packets';
@@ -21,22 +19,22 @@ import { systemStore, translate as t } from '#base/context/system';
 
 import { closeInvitedGroupMembers, removeInvitedGroupMember } from './groupMembersSearchCommands';
 
-/** How long typing pauses before the search is made. */
+/** How long typing pauses, in milliseconds, before the search is made. */
 const SEARCH_DELAY_MS = 300;
-/** The search box's `max_chars`, which the search is cut to as well. */
+/** The search box's `max_chars`; the search is cut to it too. */
 export const GROUPS_OVERVIEW_SEARCH_MAX_LENGTH = 30;
 
 /** `groups.result.<n>`: only a group's owner and admins may invite. */
 const RESULT_NOT_ALLOWED = 3;
-/** `InviteResult`: the user had been invited before, which is as good. */
+/** The user had been invited before, which is as good. */
 const INVITE_RESULT_ALREADY_INVITED = 12;
-/** `groups.settings.mode.<n>` runs to this. */
+/** The last `groups.settings.mode.<n>`. */
 const LAST_INVITATION_MODE = 2;
 
 /** Where a notification about invitations leads. */
 const INVITATIONS_LINK = 'groups/invites';
 
-/** The controller's fields no window shows. */
+/** The session fields no window shows. */
 const createSession = () => ({
     /** The page asked for has not come; what `loading` shows can outlive it while a search is typed. */
     waiting: false,
@@ -76,10 +74,9 @@ const stopSearchTimer = () => {
     session.searchTimer = undefined;
 };
 
-/** `unk_2f9991`: an answer to the invitation, or taking it back, has been sent. */
+/** An answer to the invitation, or taking it back, has been sent. */
 const isInvitationSent = (invitationId: number) => groups().sentGroupInvitationIds.includes(invitationId);
 
-/** `requestPage`: the page the window stands at. */
 const requestPage = (send: Send) => {
     stopSearchTimer();
 
@@ -119,7 +116,7 @@ const requestPage = (send: Send) => {
     });
 };
 
-/** `unk_68aa62`: the list may have changed. A window that is closed, or being searched, asks when it needs it. */
+/** The list may have changed. A window that is closed, or being searched, asks when it needs it. */
 export const refreshGroupsOverview = (send: Send) => {
     if (!overview().visible || (session.searchTimer !== undefined)) {
         pages.invalidate();
@@ -138,14 +135,13 @@ export const refreshGroupsOverview = (send: Send) => {
     requestPage(send);
 };
 
-/** `onGuildMemberships`: the user's groups changed, which only the first three categories list. */
+/** The user's groups changed, which only the first three categories list. */
 export const refreshOwnGroupsOverview = (send: Send) => {
     if (overview().category <= GROUPS_OVERVIEW_ADMIN) refreshGroupsOverview(send);
 };
 
 export const closeGroupsOverview = () => groups().patchGroupsOverview({ visible: false });
 
-/** `unk_3e632d`: a category picked. */
 export const selectGroupsOverviewCategory = (send: Send, category: number) => {
     if (category === overview().category) return;
 
@@ -153,13 +149,13 @@ export const selectGroupsOverviewCategory = (send: Send, category: number) => {
     requestPage(send);
 };
 
-/** `unk_850268`: what is typed is searched for, by the timer or by Enter. */
+/** By the timer or by Enter. */
 export const submitGroupsOverviewSearch = (send: Send) => {
     groups().patchGroupsOverview({ pageIndex: 0 });
     requestPage(send);
 };
 
-/** `unk_daebe0`: the search box was typed in. */
+/** The search box was typed in. */
 export const searchGroupsOverview = (send: Send, text: string) => {
     pages.invalidate();
     session.loaded = false;
@@ -171,7 +167,7 @@ export const searchGroupsOverview = (send: Send, text: string) => {
     session.searchTimer = setTimeout(() => submitGroupsOverviewSearch(send), SEARCH_DELAY_MS);
 };
 
-/** `unk_9e028d`: the page before or after. */
+/** The page before or after. */
 export const stepGroupsOverviewPage = (send: Send, step: number) => {
     const { pageIndex, totalEntries } = overview();
     const target = Math.max(0, Math.min(groupsOverviewPageCount(totalEntries) - 1, pageIndex + step));
@@ -186,12 +182,12 @@ const setInvitationCount = (groupInvitationCount: number) => {
     if (groups().groupInvitationCount !== groupInvitationCount) groups().patchGroupInvitations({ groupInvitationCount });
 };
 
-/** `unk_90139c`: how many invitations wait. */
+/** How many invitations wait. */
 export const onGroupInvitationCount = (count: number) => setInvitationCount(count);
 
 export const onGroupsOverview = (data: GroupsOverviewMessageType) => pages.onResult(data);
 
-/** `unk_b97510`: the next invitation pops up, once the one before it is gone. */
+/** The next invitation pops up once the one before it is gone. */
 const showNextInvitation = () => {
     while (!groups().groupInvitationPopup) {
         const next = session.queue.shift();
@@ -209,13 +205,13 @@ const showNextInvitation = () => {
     }
 };
 
-/** `unk_6132e4`: the popup's "later" and its close button. The invitation stays in the list. */
+/** The popup's "later" and close buttons. The invitation stays in the list. */
 export const postponeGroupInvitation = () => {
     groups().patchGroupInvitations({ groupInvitationPopup: undefined });
     showNextInvitation();
 };
 
-/** `unk_fe6162` / `unk_8fae1e`: the popup's checkbox with its scope - this room's invitations, or all of them, only as notifications. */
+/** The popup's checkbox with its scope: this room's invitations, or all, only as notifications. */
 export const silenceGroupInvitations = (room: boolean, all: boolean) => {
     const popup = groups().groupInvitationPopup;
 
@@ -227,7 +223,7 @@ export const silenceGroupInvitations = (room: boolean, all: boolean) => {
     session.allSilenced = all;
 };
 
-/** `unk_5d0959`: an invitation that came in, at the top of the invitations shown. */
+/** Goes at the top of the invitations shown. */
 const addInvitation = (send: Send, invitationId: number, { group, inviterId, inviterName }: IGroupInvitation) => {
     const { category, visible, search, pageIndex, entries, totalEntries } = overview();
 
@@ -257,7 +253,7 @@ const addInvitation = (send: Send, invitationId: number, { group, inviterId, inv
     groups().patchGroupsOverview({ entries: [ added, ...entries ].slice(0, GROUPS_OVERVIEW_PAGE_SIZE), totalEntries: totalEntries + 1 });
 };
 
-/** `unk_a0f8be`: an invitation is gone, from the popup, the ones behind it and the list. */
+/** Removed from the popup, the ones behind it and the list. */
 const removeInvitation = (send: Send, invitationId: number) => {
     if (session.removedInvitationIds.has(invitationId)) return;
 
@@ -294,7 +290,7 @@ const removeInvitation = (send: Send, invitationId: number) => {
     else refreshGroupsOverview(send);
 };
 
-/** `unk_3be066`: an invitation came in, or went away. */
+/** An invitation came in or went away. */
 export const onGroupInvitationUpdate = (send: Send, { changeType, invitationId, pendingCount, invitation }: GroupInvitationUpdateMessageType) => {
     setInvitationCount(pendingCount);
 
@@ -324,7 +320,7 @@ export const onGroupInvitationUpdate = (send: Send, { changeType, invitationId, 
 
 const markInvitationSent = (invitationId: number) => groups().patchGroupInvitations({ sentGroupInvitationIds: [ ...groups().sentGroupInvitationIds, invitationId ] });
 
-/** `respond`: an invitation accepted or rejected, in the list or the popup. */
+/** In the list or the popup. */
 export const respondGroupInvitation = (send: Send, invitationId: number, accept: boolean) => {
     if (groups().isRejectingAllGroupInvitations || isInvitationSent(invitationId)) return;
 
@@ -332,7 +328,7 @@ export const respondGroupInvitation = (send: Send, invitationId: number, accept:
     send(new RespondGroupInvitationComposer({ invitationId, response: accept ? 0 : 1 }));
 };
 
-/** `cancel`: the group takes an invitation back, from its members window. */
+/** The group takes an invitation back, from its members window. */
 export const cancelGroupInvitation = (send: Send, groupId: number, invitationId: number) => {
     if (isInvitationSent(invitationId)) return;
 
@@ -340,7 +336,7 @@ export const cancelGroupInvitation = (send: Send, groupId: number, invitationId:
     send(new CancelGroupInvitationComposer({ groupId, invitationId }));
 };
 
-/** `unk_525709`: every invitation rejected, once confirmed. */
+/** Once confirmed. */
 export const rejectAllGroupInvitations = (send: Send) => {
     const mayReject = () => (groups().groupInvitationCount > 0) && !groups().isRejectingAllGroupInvitations;
 
@@ -359,7 +355,7 @@ export const rejectAllGroupInvitations = (send: Send) => {
     );
 };
 
-/** `unk_b2d3a4`: what became of an answer, of taking an invitation back or of rejecting them all. */
+/** The result of an answer, of taking an invitation back or of rejecting them all. */
 export const onGroupInvitationActionResult = (send: Send, data: GroupInvitationActionResultMessageType) => {
     const { invitationId, groupId, action, resultCode, stillPending, pendingCount, group } = data;
 
@@ -409,7 +405,7 @@ export const onGroupInvitationActionResult = (send: Send, data: GroupInvitationA
     else notifyResult(resultCode, INVITATIONS_LINK);
 };
 
-/** `unk_2ac15d`: the window for who may invite the user, which asks for it each time it opens. */
+/** The window for who may invite the user, which asks for the mode each time it opens. */
 export const openGroupInvitationSettings = (send: Send) => {
     groups().patchGroupInvitations({ groupInvitationSettingsVisible: true });
     raise(GROUP_INVITATION_SETTINGS_FRAME_ID);
@@ -422,7 +418,7 @@ export const openGroupInvitationSettings = (send: Send) => {
 
 export const closeGroupInvitationSettings = () => groups().patchGroupInvitations({ groupInvitationSettingsVisible: false });
 
-/** `unk_aeb4ff`: another mode picked; the answer says whether it stands. */
+/** The answer says whether the new mode stands. */
 export const setGroupInvitationMode = (send: Send, mode: number) => {
     const { groupInvitationMode, isGroupInvitationModeLoading } = groups();
 
@@ -432,14 +428,13 @@ export const setGroupInvitationMode = (send: Send, mode: number) => {
     send(new SetGroupInvitationModeComposer({ mode }));
 };
 
-/** `unk_898ef7`. */
 export const onGroupInvitationMode = ({ resultCode, mode }: GroupInvitationModeMessageType) => {
     groups().patchGroupInvitations({ isGroupInvitationModeLoading: false, ...((resultCode === 0) ? { groupInvitationMode: mode } : {}) });
 
     if (resultCode !== 0) notifyResult(resultCode);
 };
 
-/** `_manager2`: the friends window for a group; the friends already invited to it may be invited again. */
+/** The friends already invited to the group may be invited again. */
 export const openGroupInviteFriends = (groupId: number, groupName: string) => {
     const { groupInviteStates, groupInviteFriends, patchGroupInvitations } = groups();
 
@@ -452,7 +447,7 @@ export const openGroupInviteFriends = (groupId: number, groupName: string) => {
 
 export const closeGroupInviteFriends = () => groups().patchGroupInvitations({ groupInviteFriends: undefined });
 
-/** `unk_46c47c`: the group `groups/invite-friends/<id>` asked about. */
+/** The answer about the group `groups/invite-friends/<id>` asked about. */
 export const onGroupInviteFriendsDetails = (details: IHabboGroupDetails) => {
     if (!session.inviteFriendsGroupId || (details.groupId !== session.inviteFriendsGroupId)) return;
 
@@ -462,7 +457,6 @@ export const onGroupInviteFriendsDetails = (details: IHabboGroupDetails) => {
     else notifyResult(RESULT_NOT_ALLOWED);
 };
 
-/** `unk_3c59a4`: a friend's invite button. */
 export const inviteFriendToGroup = (send: Send, groupId: number, userId: number) => {
     const { groupInviteStates, patchGroupInvitations } = groups();
     const key = groupInviteKey(groupId, userId);
@@ -473,7 +467,7 @@ export const inviteFriendToGroup = (send: Send, groupId: number, userId: number)
     send(new InviteFriendToGroupComposer({ groupId, userId }));
 };
 
-/** `unk_7bc3c1`: someone in the room invited to the room's group. */
+/** Invites someone in the room to the room's group. */
 const inviteRoomUserToGroup = (send: Send, userId: number) => {
     if ((userId <= 0) || session.invitedRoomUserIds.has(userId)) return;
 
@@ -481,7 +475,7 @@ const inviteRoomUserToGroup = (send: Send, userId: number) => {
     send(new InviteRoomUserToGroupComposer({ userId }));
 };
 
-/** `unk_97d2a5`: what became of inviting a friend, or someone in the room. */
+/** For a friend or someone in the room. */
 export const onGroupInviteResult = ({ groupId, userId, resultCode }: GroupInviteResultMessageType) => {
     session.invitedRoomUserIds.delete(userId);
 
@@ -498,9 +492,9 @@ export const onGroupInviteResult = ({ groupId, userId, resultCode }: GroupInvite
 };
 
 /**
- * `linkReceived`: `groups/open` and `groups/invites` open the window - on the invitations when the
- * link says so or any wait - `groups/invite-friends/<group>` the friends to invite to a group, and
- * `groups/invite-room/<user>` invites someone in the room.
+ * `groups/open` and `groups/invites` open the window (on the invitations when the link says so or
+ * any wait), `groups/invite-friends/<group>` the friends to invite, and `groups/invite-room/<user>`
+ * invites someone in the room.
  */
 export const openGroupsLink = (send: Send, parts: readonly string[]) => {
     const [ , action, argument ] = parts;
@@ -528,7 +522,7 @@ export const openGroupsLink = (send: Send, parts: readonly string[]) => {
     requestPage(send);
 };
 
-/** `onAuthenticated`: nothing of the user logged in before is left. */
+/** On a new login, nothing of the previous user is left. */
 export const resetGroupsOverview = () => {
     if (session.rejectAllDialogId !== undefined) systemStore.getState().closeDialog(session.rejectAllDialogId);
 

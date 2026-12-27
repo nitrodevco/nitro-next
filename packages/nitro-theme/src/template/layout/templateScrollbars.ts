@@ -1,7 +1,7 @@
 import type { TemplateElement } from '../templateData';
 import { SCROLLABLE_TAGS } from './layoutTags';
 
-/** `WindowController.findChildByName` - `findTemplateChild`, kept here so the layout imports nothing outside itself. */
+/** `findTemplateChild`, kept here so the layout imports nothing outside itself. */
 const findChildByName = (children: readonly TemplateElement[], name: string): TemplateElement | undefined => children.find(child => child.name === name)
     ?? children.reduce<TemplateElement | undefined>((found, child) => found ?? findChildByName(child.children, name), undefined);
 
@@ -12,9 +12,8 @@ const ITEM_LIST_TAGS = new Set([ 'itemlist', 'itemlist_vertical', 'itemlist_hori
 const SCROLLABLE_WINDOW_TAGS = new Set([ ...ITEM_LIST_TAGS, ...SCROLLABLE_TAGS, 'text', 'input', 'html', 'formatted_text' ]);
 
 /**
- * The texts a layout's own scrollbar scrolls: a text field, which scrolls its own text (`TextInput`'s
- * `scroll`), and an `html` text (`HTMLTextController`: the habbo pages viewer's `content`), drawn as a
- * viewport over its whole text.
+ * Texts a layout's own scrollbar scrolls: a text field (`input`), which scrolls its own text, and
+ * `html`, drawn as a viewport over its whole text.
  */
 const SCROLLED_TEXT_TAGS = new Set([ 'input', 'html' ]);
 
@@ -25,11 +24,10 @@ export const TEMPLATE_SCROLLBAR_TAGS: Readonly<Record<string, 'vertical' | 'hori
 };
 
 /**
- * Each standalone scrollbar's target, as `ScrollBarController.resolveScrollTarget` finds it: the window
- * its `scrollable` var names - an ancestor of that name, else one under its parent
- * (`findChildByName`) - else its parent, when that scrolls, else the parent's first child that does.
- * An item list or grid, a text field (`input`: `TextController` is an `IScrollableWindow`) or an `html`
- * text is kept as a target; any other text is not scrolled yet, and its scrollbar is linked to nothing.
+ * Each standalone scrollbar's target (`resolveScrollTarget`): the window its `scrollable` var names
+ * (an ancestor, else one under its parent), else its parent if it scrolls, else the parent's first
+ * child that does. Item lists, grids, `input` and `html` are kept; other texts are not scrolled yet,
+ * and their scrollbar links to nothing.
  */
 export const linkTemplateScrollbars = (elements: readonly TemplateElement[]): Map<TemplateElement, TemplateElement> => {
     const links = new Map<TemplateElement, TemplateElement>();

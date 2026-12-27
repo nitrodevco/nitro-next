@@ -5,7 +5,7 @@ export type CallForHelpDisabledNotifyMessageType = {
     infoUrl: string;
 };
 
-/** `CallForHelpDisabledNotifyMessageParser`: reporting is off for this account (a global mute). */
+/** Reporting is off for this account (a global mute). */
 export class CallForHelpDisabledNotifyMessage implements IIncomingPacket<CallForHelpDisabledNotifyMessageType> {
     public parse(wrapper: IMessageDataWrapper): CallForHelpDisabledNotifyMessageType {
         return {

@@ -1,7 +1,6 @@
 ﻿/**
- * Flash's `avatar/enum/AvatarFigurePartType`, with the set types only the figure data names. `mco`
- * and `mcu` are a newer client's (build 93's `AvatarFigurePartType.js`, unnamed there): the AS3
- * decompile predates them.
+ * The figure part types, with the set types only the figure data names. `mco` and `mcu` are a newer
+ * client's: the AS3 decompile predates them.
  */
 export enum AvatarFigurePartType {
     None = '',

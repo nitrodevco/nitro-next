@@ -1,7 +1,4 @@
-/**
- * `actiontypes/§_-817§` (RESET) - resets the room's wired timers. No params and no inputs
- * (`INPUTS_TYPE_NONE`); Flash widens its dialog by 6% (`widthModifier`).
- */
+/** Resets the room's wired timers (`RESET`). No params and no inputs; the dialog is 6% wider. */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';
 

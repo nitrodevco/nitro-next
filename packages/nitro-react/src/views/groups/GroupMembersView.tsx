@@ -1,28 +1,10 @@
 /**
- * The members window - `GuildMembersWindowCtrl`: `guild_members_window`, centred, titled with the
- * group's name (`group.members.title`). The server owns the paging: every filter, type and page
- * change asks for a page and the answer replaces the grid.
+ * The members window (`guild_members_window`). The server owns the paging: every filter, type and
+ * page change asks for a page, and the answer replaces the grid.
  *
- * - `refresh`: the group's badge; each member of the page a `member_entry` in `members_cont`, two to
- *   a row with 5 between (`refreshEntry`); the page's `group.members.pageinfo`, split at `%page%`
- *   round `pagina_number_input`; the page buttons while there is a page that way.
- * - `filter_members_input` is an `InfoText`: it holds `group.members.searchinfo` until it is focused
- *   or the answer names a filter (`populateUserNameFilter`). Typing shows the searching icon.
- * - `populateSearchTypes`: all and admins, and for a manager pending, blocked - where blocking is on -
- *   and, since build 140, invited; a type the viewer cannot pick shows as the first.
- * - `pagina_number_input` takes digits; Enter or a click away goes to its page, clamped
- *   (`navigateToInputPage`).
- *
- * `refreshUserEntry`: the name; the owner's crown; the admin badge (shown where the member is an
- * admin or the viewer may manage - read before the row knows whether it is the viewer's own, so the
- * viewer's row shows it too); for a manager, the action link the member's type names (unblock, owner,
- * remove or give rights, accept), whose hover lights it and previews the admin badge the click would
- * leave (`onActionLinkMouseOver`), and the remove and block crosses, which light while hovered;
- * otherwise the member's join date. Someone invited (build 140) is no member: no admin badge and no
- * link, the date of the invitation, and the remove cross takes it back, disabled while it does. A click on the row opens the member's profile.
- *
- * There is no accept-all button: `GuildMembersWindowCtrl.onAcceptAll` is written but never bound,
- * and `guild_members_window` has no control to bind it to.
+ * As in Flash, the admin badge is decided before the row knows whether it is the viewer's own, so a
+ * viewer who may manage sees it on their own row too. There is no accept-all button, as Flash never
+ * binds one.
  */
 import { GUILD_MEMBER_SEARCH_ADMINS, GUILD_MEMBER_SEARCH_BLOCKED, GUILD_MEMBER_SEARCH_INVITED, GUILD_MEMBER_SEARCH_MEMBERS, GUILD_MEMBER_SEARCH_PENDING, IGuildMemberData, IMemberData, isGuildMemberAdmin, isGuildMemberBlocked, isGuildMemberInvited, isGuildMemberMember, isGuildMemberOwner } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -56,17 +38,17 @@ export interface GroupMembersViewProps {
 /** `GuildMembersWindowCtrl.MEMBER_SPACING`. */
 const MEMBER_SPACING = 5;
 
-/** `setActionLinkState`: the link's resting colour and the one it takes while hovered. */
+/** The action link's resting colour and the next its hovered one. */
 const ACTION_LINK_COLOR = 0x6f6e65;
 const ACTION_LINK_HOVER_COLOR = 0x2aa1fc;
 
-/** Which part of which row the pointer is over: what `WME_OVER` / `WME_OUT` change. */
+/** Which part of which row the pointer is over. */
 interface Hover {
     userId: number;
     part: 'action' | 'remove' | 'block';
 }
 
-/** `setRemoveState`: a cross lit while hovered. */
+/** A cross is lit while hovered. */
 const crossBindings = (region: string, lit: boolean): TemplateBindings => ({
     [`${region}/icon_close_off`]: { visible: !lit },
     [`${region}/icon_close_over`]: { visible: lit },
@@ -93,7 +75,7 @@ export const GroupMembersView = ({
     const groupBadgeUrl = useGroupBadgeImageUrl();
     const entryTemplate = useTemplate('habbo-groups-com/member_entry');
     const frame = useTemplateFrame({ id: 'guild_members_window', centered: true, rememberPosition: false, onClose });
-    // `InfoText`: the hint stays until the field is focused, or the answer names a filter.
+    // The hint stays until the field is focused, or the answer names a filter.
     const [ filterInfo, setFilterInfo ] = useState(true);
     const [ pageInput, setPageInput ] = useState<string | null>(null);
     const [ hover, setHover ] = useState<Hover | null>(null);
@@ -103,7 +85,6 @@ export const GroupMembersView = ({
     const totalPages = groupMemberPageCount(members);
     const limitPage = (pageIndex: number) => limitGroupMemberPage(members, pageIndex);
 
-    // `populateSearchTypes`.
     const searchTypes = [ { type: GUILD_MEMBER_SEARCH_MEMBERS, caption: '${group.members.search.all}' }, { type: GUILD_MEMBER_SEARCH_ADMINS, caption: '${group.members.search.admins}' } ];
 
     if (members.allowedToManage) {
@@ -114,10 +95,10 @@ export const GroupMembersView = ({
         searchTypes.push({ type: GUILD_MEMBER_SEARCH_INVITED, caption: '${group.members.search.invited}' });
     }
 
-    // `refresh`: `group.members.pageinfo` round the page input.
+    // The page text, split round the page input.
     const [ pageTextStart = '', pageTextEnd = '' ] = t('group.members.pageinfo').split('%page%');
 
-    /** `navigateToInputPage`: the typed page, clamped. */
+    /** The typed page, clamped. */
     const goToTypedPage = () => {
         if (pageInput === null) return;
 
@@ -131,7 +112,6 @@ export const GroupMembersView = ({
         onPointerOut: () => setHover(null),
     });
 
-    /** `refreshUserEntry`. */
     const entryBindings = (member: IMemberData): TemplateBindings => {
         const isSelf = member.userId === ownUserId;
         const isOwner = isGuildMemberOwner(member);
@@ -140,7 +120,7 @@ export const GroupMembersView = ({
         const isBlocked = isGuildMemberBlocked(member);
         const isInvited = isGuildMemberInvited(member);
         const manages = !isSelf && members.allowedToManage;
-        // `onActionLinkMouseOver` previews the click's result; an owner's link does nothing.
+        // Hovering previews what the click would leave; an owner's link does nothing.
         const actionHovered = hovered(member, 'action') && !isOwner;
         const admin = actionHovered ? !isAdmin : isAdmin;
         const [ actionKey, underline ] = isBlocked
@@ -191,7 +171,7 @@ export const GroupMembersView = ({
         };
     };
 
-    // `refreshEntry`: two to a row, each at its place in the page.
+    // Two to a row, each at its place in the page.
     const entries: TemplateItem[] = entryTemplate
         ? members.entries.slice(0, members.pageSize).map((member, index) => ({
                 key: String(member.userId),

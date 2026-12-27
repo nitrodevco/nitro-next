@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownMessageEvent_d28114`: how many invitations to groups wait for the user.
- * The header is the port's own (7763).
- */
+/** How many invitations to groups wait for the user. The header is the port's own (7763). */
 export type GroupInvitationCountMessageType = {
     pendingCount: number;
 };

@@ -1,8 +1,7 @@
 /**
- * `utils/wornCollectibles`: build 128's worn collectibles on the user infostand. The clothing
- * `InfoStandUserView.updateBadges2` lists - each entry with a serial above zero that a
- * `figure_purchasable_set` furni names in its custom params, once per name and serial - the cards
- * `UnknownClass_16f02a.open` fills for each badge, and where `open` puts the cards.
+ * `utils/wornCollectibles`: the worn collectibles on the user infostand. The clothing listed (each
+ * entry with a serial above zero that a `figure_purchasable_set` furni names in its custom params,
+ * once per name and serial), the cards filled for each badge, and where the cards are put.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

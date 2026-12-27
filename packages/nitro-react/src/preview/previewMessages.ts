@@ -1,7 +1,7 @@
 /**
  * What the preview host takes in a message: plain JSON from another page, read field by field into
- * the shape the packet's parser gives the client, so a draft can never hand a view what the
- * server could not have sent. Not a Flash port.
+ * the shape the packet's parser gives, so a draft can never hand a view what the server could not
+ * have sent.
  */
 import type { IRewardTrackData, IRewardTrackPrizeData, IRewardTrackTaskData, IRewardTrackTaskLevelData, RewardTracksMessageType } from '@nitrodevco/nitro-packets';
 
@@ -91,7 +91,7 @@ export interface DesignMessage {
      * the catalogue's `page:badge_display`); absent, a window with states shows its first.
      */
     state?: string;
-    /** Habbo's own: no patch file, no frame override, nothing of the draft. */
+    /** No patch file, no frame override, nothing of the draft. */
     base: boolean;
     /** Per owner, the patch file standing in for its own (`{ "patches": [ ... ] }`); an owner not named keeps its file. */
     patches: Record<string, unknown>;

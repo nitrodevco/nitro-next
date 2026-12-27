@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredSaveSuccessEventMessageType = object;
 
-/** The wired box was saved. Empty on purpose: Flash parser `userdefinedroomevents._-B14` reads nothing. */
+/** The wired box was saved. Empty on purpose: the message carries nothing. */
 export class WiredSaveSuccessEventMessage implements IIncomingPacket<WiredSaveSuccessEventMessageType> {
     public parse(): WiredSaveSuccessEventMessageType {
         return {};

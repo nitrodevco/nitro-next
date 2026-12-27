@@ -1,18 +1,18 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ReadLong } from '@nitrodevco/nitro-api';
 
 import { CollectibleItemClaimParser, ICollectibleItemClaim } from './CollectibleItemClaimParser';
 import { CollectibleItemParser, ICollectibleItem } from './CollectibleItemParser';
 
 /**
- * Flash `parser/collectibles/NftCollection` as it is read off the wire: the set's items, its id
- * and name, the wallet's XP in it (`collectionScore`) out of `collectionTotalScore`, the XP
- * completing it adds (`collectionBoostScore`), the bonus and reward items, the bonus claim window
- * (`releasedTime` / `snapshotTime`, milliseconds, -1 for none) and the status, then a claim for
- * each of the two items that is there.
+ * A collection set as it is read off the wire: its items, id and name, the wallet's XP in it
+ * (`collectionScore`) out of `collectionTotalScore`, the XP completing it adds
+ * (`collectionBoostScore`), the bonus and reward items, the bonus claim window (`releasedTime` /
+ * `snapshotTime`, milliseconds, -1 for none) and the status, then a claim for each of the two items
+ * that is there.
  *
- * The Flash class's `collectedItemCount`, claiming states and claim predicates are the client's
- * own bookkeeping, which the collectibles store keeps (`context/collectibles`).
+ * Flash's `collectedItemCount`, claiming states and claim predicates are the client's own
+ * bookkeeping, which the collectibles store keeps (`context/collectibles`).
  */
 export interface INftCollection {
     items: ICollectibleItem[];

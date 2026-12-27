@@ -1,7 +1,6 @@
 /**
  * One tab's container of the hub's layout (`collectible_view.xml`), drawn on its own where the
- * layout places it in the window: `refresh` shows the selected tab's container, which its tab's code
- * (`CollectionsTab`, `ShopTab`, ...) fills by finding its windows inside it.
+ * layout places it in the window.
  */
 import { Box, findTemplateChild, TemplateBindings, TemplateWindow, TemplateWindowProps, useTemplate } from '#base/theme';
 

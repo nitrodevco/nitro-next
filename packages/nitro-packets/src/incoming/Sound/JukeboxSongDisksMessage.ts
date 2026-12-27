@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type JukeboxSongDisk = {
@@ -9,10 +9,7 @@ export type JukeboxSongDisk = {
 export type JukeboxSongDisksMessageType = {
     /** How many disks the jukebox holds at once. */
     maxLength: number;
-    /**
-     * What is in it, in playing order: `JukeboxSongDisksMessageParser` reads disk id then song id,
-     * and `JukeboxPlayListController.onJukeboxSongDisksMessage` builds the playlist from them in turn.
-     */
+    /** What is in it, in playing order (disk id, then song id); the playlist is built from them in turn. */
     songDisks: JukeboxSongDisk[];
 };
 

@@ -14,38 +14,27 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceBoxItem } from './catalogPrice';
 import { usePetNamePurchase } from './usePetNamePurchase';
 
-/** `getPetImage(type, palette, colour, new Vector3d(90, 0, 0), 64, this)`. */
 const PET_IMAGE_DIRECTION = 90;
 
-/** `getPetImage`'s colour when the colour index is past the table: white. */
+/** White, for a colour index past the table. */
 const DEFAULT_PET_COLOR = 0xffffff;
 
 /**
- * The old pet page's widget, the embedded `petsWidget` of `layout_pets.xml` - Flash's
- * `PetsCatalogWidget`, for pet types 0-7. A page whose first offer is a newer pet is
- * `NewPetsCatalogWidget`'s: this one's `init()` fails and `removeWidgets` takes its container off
- * the page with the widgets inside it (`removed`).
+ * The older pets' page widget (`petsWidget` in `layout_pets`), for pet types 0-7. A page whose first
+ * offer is a newer pet is `NewPetsCatalogWidget`'s, and this one takes its container off the page
+ * (`removed`).
  *
- * The page sells one pet (the first offer): the user picks a breed in `type_drop_menu` (the
- * product's sellable palettes, asked for through `getSellablePetPalettes` and kept by the
- * catalogue, listed only when there is more than one), a colour in the colour grid (this widget's
- * fixed per-type table, `PET_AVAILABLE_COLORS`, sent as `CatalogWidgetColoursEvent` - the grid's
- * container is `blend="0"`, which draws into its parent's context, so only its own face is faded
- * and the swatches show), and types a name into
- * `name_input_text`. `ctlg_teaserimg_1` shows the pet at double size, centred, redrawn on every
- * pick (`updateImage`), with the offer's price box against its bottom right corner
- * (`showPriceOnProduct(offer, _window, box, ctlg_teaserimg_1, -6, false, 6)`).
+ * The page sells one pet: the user picks a breed (listed only when there is more than one), a colour
+ * from the fixed per-type table `PET_AVAILABLE_COLORS`, and a name. The colour grid's container is
+ * `blend="0"`, which draws into its parent's context, so only its own face is faded and the swatches
+ * show.
  *
- * The widget takes the buy button over (`CatalogWidgetPurchaseOverrideEvent`): buying first sends
- * the name for approval (`approveName(name, 1)`), and the answer (`CWE_APPROVE_RESULT`) either
- * alerts why the name was refused or opens the purchase confirmation with the extra parameter
- * `name \n paletteId \n RRGGBB`. When the pet's library finishes loading, the widget runs its
- * `WIDGETS_INITIALIZED` again (`imageReady`), as Flash does.
+ * Buying goes through name approval, so the buy button is taken over; the purchase's extra parameter
+ * is `name \n paletteId \n RRGGBB`. When the pet's library has loaded, `WIDGETS_INITIALIZED` runs
+ * again, as in Flash.
  *
- * `ctlg_teaserimg_1` is also a page image slot, which `LocalizationCatalogWidget` fills with the
- * page's catalogue picture; `setPreviewImage` clears the bitmap before drawing the pet, so once the
- * pet is drawn the picture is not. The texts are the page's (`LocalizationCatalogWidget`), set here
- * too because the layout has a second set in `newPetsWidget`.
+ * `ctlg_teaserimg_1` is also a page image slot: once the pet is drawn, the page's picture is not.
+ * The page's texts are set here too, as the layout has a second set in `newPetsWidget`.
  */
 export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
     const firstOffer = page.offers[0];
@@ -67,7 +56,7 @@ export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
     const config = useConfigData();
     const availableColors = PET_AVAILABLE_COLORS[petType] ?? [];
 
-    /** `getPetImage`'s request for these picks, or `undefined` when there is no palette to draw. */
+    /** The pet image request for these picks, or `undefined` when there is no palette to draw. */
     const getPetImageRequest = (palettes: CatalogSellablePetPalette[] | undefined, palette: number, colour: number): PetImageRequest | undefined => {
         if (!palettes || (palette >= palettes.length)) return undefined;
 
@@ -76,7 +65,7 @@ export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         return { typeId: petType, paletteId: palettes[palette].paletteId, color, direction: PET_IMAGE_DIRECTION };
     };
 
-    /** `updateImage`: redraw the pet (a failed render keeps the last one) and show the price box. */
+    /** Redraws the pet and shows the price box. A failed render keeps the last pet. */
     const updateImage = (palettes: CatalogSellablePetPalette[] | undefined, palette: number, colour: number) => {
         if (!firstOffer || (palette < 0)) return;
 
@@ -87,7 +76,7 @@ export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         setPriceShown(true);
     };
 
-    /** `getPurchaseParameters`: the extra parameter, or '' - with the empty name alert when there is no name. */
+    /** The extra parameter, or '' when there is no name, with the empty name alert. */
     const getPurchaseParameters = (): string => {
         if (!name.length) {
             showAlert(t('catalog.alert.purchaseerror.title'), t('catalog.alert.petname.empty'));
@@ -110,7 +99,6 @@ export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         getPetImageRequest: () => getPetImageRequest(availablePalettes, paletteIndex, colourIndex),
     });
 
-    /** `onWidgetsInitialized`: take the buy button, select the page's pet, send the colours. */
     const onWidgetsInitialized = () => {
         overridePurchase();
 
@@ -150,12 +138,12 @@ export const CatalogPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         updateImage(palettes, 0, colourIndex);
     });
 
-    // `init()` -> `updateAvailablePalettes`: a product the catalogue has no palettes for is asked about.
+    // A product the catalogue has no palettes for is asked about.
     useEffect(() => {
         if (initialised && !cachedPalettes) getSellablePetPalettes(send, store, productCode);
     }, [ page ]);
 
-    // `updatePaletteSelections`: the breeds by name, listed only when there is a choice.
+    // The breeds by name, listed only when there is a choice.
     const breeds = (availablePalettes ?? []).map(palette => t(getPetRaceLocalizationKey(petType, palette.breedId), getPetRaceLocalizationKey(petType, palette.breedId)));
 
     const selectBreed = (index: number) => {

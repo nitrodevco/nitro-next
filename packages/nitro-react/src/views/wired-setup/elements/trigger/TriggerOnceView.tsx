@@ -1,6 +1,4 @@
-/**
- * `triggerconfs/TriggerOnce.buildInputs` - the time slider, in half seconds, with its number input.
- */
+/** The slider counts half seconds. */
 import { SLIDER_CONVERTER_PULSES, TRIGGER_ONCE_MAX_PULSES, TRIGGER_ONCE_MIN_PULSES, TriggerSliderForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

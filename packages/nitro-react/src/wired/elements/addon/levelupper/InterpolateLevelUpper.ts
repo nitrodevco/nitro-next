@@ -1,17 +1,15 @@
 /**
- * `addons/levelupper/InterpolateLevelUpper` - a curve through hand-typed points (level -> xp),
- * the levels between two points spread evenly over the xp between them; the last point is the
- * maximum level. Without points everything is level 1.
+ * A curve through hand-typed points (level to xp), the levels between two points spread evenly over
+ * the xp between them; the last point is the maximum level. Without points everything is level 1.
  *
- * Flash keeps the points as a `Map` from xp to level (`generateTree`), in the order they were
- * given - ascending, since `§_-3p§` refuses anything else.
+ * The points are kept as a map from xp to level in the order they were given, which is ascending
+ * because the level-up add-on refuses anything else.
  */
 import { clamp } from '#base/utils/clamp';
 
 import { toInt } from '../../../common/WiredUtil';
 import { AbstractLevelUpConfig } from './AbstractLevelUpConfig';
 
-/** `LevelUpProgressInfo` (a private class of the Flash file). */
 interface LevelUpProgressInfo {
     currentLevel: number;
     nextLevel: number;
@@ -22,11 +20,11 @@ interface LevelUpProgressInfo {
 }
 
 export class InterpolateLevelUpper extends AbstractLevelUpConfig {
-    /** `§_-6O§` - xp -> level. */
+    /** Xp to level. */
     private readonly _tree: Map<number, number>;
     private readonly _maxedProgressInfo: LevelUpProgressInfo;
 
-    /** `levelToXp` - the typed points, level -> xp. */
+    /** The typed points, level to xp. */
     public constructor(levelToXp: Map<number, number>) {
         super();
 

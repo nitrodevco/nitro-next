@@ -1,8 +1,4 @@
-/**
- * `wired_setup.uibuilder.presets.AlignRightWrapperPreset` (`WiredUIPreset.alignRight()`) - a
- * static-width child pushed to the right edge of the width it is given. Flash throws for a child
- * without a static width.
- */
+/** A static-width child pushed to the right edge of the width it is given. */
 import { ReactNode } from 'react';
 
 import { Box } from '#base/theme';

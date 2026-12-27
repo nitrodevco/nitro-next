@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { Byte, IOutgoingPacket, Short } from '@nitrodevco/nitro-api';
 
 import { IWiredContractContents } from '../../../../incoming/Userdefinedroomevents/Wiredtrading/Contracts/Data/IWiredContractContents';
@@ -11,7 +11,6 @@ export type WiredUpdateContractComposerType = IWiredContractContents;
 
 type Value = number | string | boolean | Byte | Short;
 
-/** Flash `TradeRequirementRule.addToComposer`, with `TradeRequirementNode.addToComposer` and `ChestItemType.addToComposer` inside it. */
 const composeRule = (rule: ITradeRequirementRule): Value[] => {
     const data: Value[] = [ rule.nodes.length ];
 
@@ -25,17 +24,14 @@ const composeRule = (rule: ITradeRequirementRule): Value[] => {
 };
 
 /**
- * Flash `_-EC.WiredUpdateContractMessageComposer` takes a ready-made array; what goes into it is
- * `AbstractContract.addContentsToComposer` plus the payment and reward overrides, and mirrors
- * `WiredContractContentsMessage` field for field:
+ * Mirrors `WiredContractContentsMessage` field for field:
+ * - contractId, contractType (short), definition
+ * - payment only: paymentMode (short), receiveText, layoutType
+ * - reward only: rewardCategory (short), showDialog, rewardText
  *
- *   contractId, contractType (short), definition,
- *   [payment] paymentMode (short), receiveText, layoutType
- *   [reward]  rewardCategory (short), showDialog, rewardText
- *
- * The definition is `TradeRequirementRulesDefinition.addToComposer`: a flag and the list of "you
- * give" rules, a flag and the "you get" rule, each rule a node count and its nodes, each node a
- * byte type, an amount and - for furni - the item type. Answered by `WiredContractUpdateResultMessage`.
+ * The definition is a flag and the list of "you give" rules, then a flag and the "you get" rule.
+ * Each rule is a node count and its nodes, each node a byte type, an amount and, for furni, the item
+ * type. Answered by `WiredContractUpdateResultMessage`.
  */
 export class WiredUpdateContractComposer implements IOutgoingPacket<WiredUpdateContractComposerType> {
     public constructor(private params: WiredUpdateContractComposerType) { }

@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IMemberData, MemberDataParser } from '../Data/MemberDataParser';
 
-/** Flash `GuildMemberData` - one page of a group's member list. */
+/** One page of a group's member list. */
 export interface IGuildMemberData {
     groupId: number;
     groupName: string;
@@ -12,7 +12,7 @@ export interface IGuildMemberData {
     /** How many rows the whole search has, which is what the page count is worked out from. */
     totalEntries: number;
     entries: IMemberData[];
-    /** Whether the viewer may kick, block and change rights - `GuildMembersWindowCtrl` gates every action on it. */
+    /** Whether the viewer may kick, block and change rights; the members window gates every action on it. */
     allowedToManage: boolean;
     pageSize: number;
     pageIndex: number;
@@ -25,7 +25,7 @@ export type GuildMembersMessageType = {
     data: IGuildMemberData;
 };
 
-/** The answer to `GetGuildMembersComposer` - `GuildMembersWindowCtrl.onGuildMembers`. */
+/** The answer to `GetGuildMembersComposer`. */
 export class GuildMembersMessage implements IIncomingPacket<GuildMembersMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildMembersMessageType {
         return {

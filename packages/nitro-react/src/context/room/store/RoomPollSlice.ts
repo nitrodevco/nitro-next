@@ -2,9 +2,8 @@ import { PollContentsEventMessageType } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 /**
- * A poll the server has put to the user: first the offer to take part, then its questions once
- * they have said yes. Flash kept one `PollSession` per poll id; only one is ever on screen, so
- * the port keeps the current one.
+ * A poll the server has put to the user: first the offer to take part, then its questions once they
+ * have said yes. Only one is ever on screen, so only the current one is kept.
  */
 export interface RoomPoll {
     id: number;

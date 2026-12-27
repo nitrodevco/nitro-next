@@ -3,7 +3,6 @@ import { IAssetGesture, IAssetPosture, IAssetVisualizationData, RoomGeometryScal
 import { AnimationSizeData, PetSizeData, SizeData } from '../data';
 import { AnimatedFurnitureVisualizationData } from '../furniture';
 
-/** Port of Flash `AnimatedPetVisualizationData`. */
 export class AnimatedPetVisualizationData extends AnimatedFurnitureVisualizationData {
     private _isAllowedToTurnHead: boolean = true;
 
@@ -16,8 +15,8 @@ export class AnimatedPetVisualizationData extends AnimatedFurnitureVisualization
     }
 
     protected override defineVisualizations(visualizations: IAssetVisualizationData[]): boolean {
-        // `AnimatedPetVisualizationData.defineVisualizations`: `graphics.@disableheadturn == "1"`, which the
-        // converter carries onto each visualization as `disableHeadTurn`.
+        // `graphics.@disableheadturn == "1"`, which the converter carries onto each visualization as
+        // `disableHeadTurn`.
         this._isAllowedToTurnHead = !visualizations?.some(visualization => visualization.disableHeadTurn);
 
         return super.defineVisualizations(visualizations);

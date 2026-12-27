@@ -12,8 +12,8 @@ import {
 import { GetAvatarRenderManager } from '#renderer/avatar';
 
 /**
- * Flash `AvatarVisualizationData`: where an avatar visualization gets its image from - the
- * user's own figure, or the generic blocked figure when the user behind it is blocked.
+ * Where an avatar visualization gets its image from: the user's own figure, or the generic blocked
+ * figure when the user behind it is blocked.
  */
 export class AvatarVisualizationData implements IObjectVisualizationData {
     public initialize(_asset: IAssetData | undefined): boolean {

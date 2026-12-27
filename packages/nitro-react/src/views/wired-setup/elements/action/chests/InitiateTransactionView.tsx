@@ -1,9 +1,3 @@
-/**
- * `actiontypes/chests/§_-qN§.buildInputs` (INITIATE_TRANSACTION) - the contract mode radio, the
- * multiplier (`ValueOrVariableSection` of merged section 0, 1 to 500; retitled
- * `multiplier_selection2` for mode 2 and disabled for mode 0, as `onModeChange` does) and the
- * timeout section: a checkbox with the named seconds input (30 to 3600) under it.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { CONTRACT_MODE_MULTIPLIER_2, CONTRACT_MODE_NO_MULTIPLIER, CONTRACT_MULTIPLIER_MAX, CONTRACT_TIMEOUT_MAX, CONTRACT_TIMEOUT_MIN, getMergedSourceOptions, getWiredRoomVariables, initiateTransactionAction, InitiateTransactionActionForm, WiredElementView } from '#base/wired';
 

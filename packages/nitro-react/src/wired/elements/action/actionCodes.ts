@@ -1,7 +1,6 @@
 /**
- * `actiontypes/ActionTypeCodes` mirrored whole - the `code` the server sends in an
- * `ActionDefinition`, values from the `.as` file. Five members are obfuscated in the 2026 dump;
- * their names here come from the element class that returns them, given beside each.
+ * The `code` the server sends in an `ActionDefinition` (`ActionTypeCodes`). Where Flash's member
+ * name is unreadable, the name here comes from the element class that returns the code.
  */
 export const ActionTypeCodes = {
     TOGGLE_FURNI_STATE: 0,
@@ -72,7 +71,7 @@ export const ActionTypeCodes = {
     SET_FURNI_HIGHLIGHT: 62,
     SEND_LINK_MESSAGE: 63,
     SEND_LINK_DATAFRAME: 64,
-    // Build 140's codes: the elements of 65 to 86 are unnamed classes there, the names are the port's.
+    // The names of codes 65 to 86 are the port's own.
     INVITE_TO_GROUP: 65,
     REMOVE_FROM_GROUP: 66,
     SHOW_WIRED_UI: 67,

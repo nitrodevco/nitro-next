@@ -1,18 +1,11 @@
 /**
- * The HC payday breakdown - Flash's `ClubSpecialInfoBubbleView`, the `club_center_special_info_xml`
- * bubble beside the club centre's post-it.
+ * The HC payday breakdown bubble (`ClubSpecialInfoBubbleView`, `club_center_special_info_xml`)
+ * beside the club centre's post-it. Each text fills its first placeholder only, as AS3's
+ * `String.replace` does.
  *
- * The texts: `hccenter.breakdown.creditsspent` (`%credits%`); the factor from
- * `hccenter.breakdown.paydayfactor.percent` (`%percent%` = the percentage as an int, `%multiplier%`
- * the factor), or `hccenter.breakdown.paydayfactor` with the bare factor when the hotel has no
- * percent text; `hccenter.breakdown.streakbonus`; and `hccenter.breakdown.total` - the rewards'
- * sum and, as `%actual%`, the spent credits times the factor plus the streak bonus cut to two
- * decimals. Each fills its first placeholder only, as AS3's `String.replace` does.
- *
- * `positionWindow` placed it (`placement`, from the club centre): right of the post-it, or left of
- * it with the pointer turned right (`direction = "right"`) when the stage has no room on the right.
- * A press anywhere on it closes it (`onInput`'s `WME_DOWN`, the payday link opening its help page
- * first), and so does a click anywhere else (`onStageClick`).
+ * It sits right of the post-it, or left of it with the pointer turned right when the stage has no
+ * room on the right. A press anywhere on it closes it (the payday link opens its help page first),
+ * and so does a click anywhere else.
  */
 import { IScrKickbackData } from '@nitrodevco/nitro-packets';
 
@@ -22,7 +15,7 @@ import { replaceFirst } from '#base/utils';
 
 import { catalogTemplateId } from '../page/catalogTemplates';
 
-/** Where `positionWindow` put the bubble, in stage coordinates, and which way its pointer faces. */
+/** Where the bubble goes, in stage coordinates, and which way its pointer faces. */
 export interface ClubCenterBreakdownPlacement {
     x: number;
     y: number;
@@ -53,12 +46,11 @@ export const CatalogClubCenterBreakdownView = ({ kickback, placement, onPaydayHe
             y={placement.y}
             onOutsideClick={onClose}
         >
-            {/* `onInput`'s `WME_DOWN` on any of its windows: the theme's bubble takes no handler from a binding. */}
+            {/* The theme's bubble takes no handler from a binding, so a `Region` catches the press. */}
             <Region onPointerDown={onClose}>
                 <TemplateWindow
                     id={catalogTemplateId('club_center_special_info_xml')}
                     bindings={{
-                        // `(_window as IBubbleWindow).direction`, from `positionWindow`.
                         '': { direction: placement.pointer },
                         info_creditsspent: { caption: replaceFirst(t('hccenter.breakdown.creditsspent', 'hccenter.breakdown.creditsspent'), '%credits%', kickback.totalCreditsSpent) },
                         info_factor: { caption: factor },

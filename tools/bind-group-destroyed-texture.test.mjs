@@ -1,9 +1,8 @@
 /**
  * The patched Pixi WebGPU bind group system (`.yarn/patches/pixi.js-*.patch`): a texture or sampler
- * destroyed while a shader still binds it made `BindGroupSystem._createBindGroup` throw "[BindGroup]
- * the resource bound as '...' was destroyed while a shader still uses it", which stopped the ticker
- * and left the client black. The slot now binds the empty texture (or its sampler) and warns; slots
- * that take anything else still throw.
+ * destroyed while a shader still binds it would make `BindGroupSystem._createBindGroup` throw, which
+ * stops the ticker and leaves the client black. The slot binds the empty texture (or its sampler)
+ * instead and warns; slots that take anything else still throw.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

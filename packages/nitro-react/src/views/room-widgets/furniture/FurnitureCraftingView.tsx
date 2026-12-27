@@ -5,22 +5,10 @@ import { useTranslation } from '#base/context/system';
 import { ModalDialog, TemplateItem, TemplateWindow, TemplateWindows, useTemplateFrame } from '#base/theme';
 
 /**
- * A crafting table - `CraftingWidget.createMainWindow`, which builds
- * `habbo-room-ui-com/craftingwidget_xml` as a modal dialog (`buildModalDialogFromXML`). Every
- * grid item is a clone of `itemgrid_products`' first item, which the widget takes out of the grid
- * (`itemTemplate`): the furni icon in `bitmap`, its name as the `tooltip` region's caption and, for
- * an inventory furni, how many are left in `number_container` (`FurniThumbnailRendererBase`).
- *
- * - `itemgrid_products`: the recipes; the count hidden (`CraftingRecipeItemRenderer`).
- * - `itemgrid_inventory`: the furni the table takes, at 0.2 blend with none left
- *   (`CraftingInventoryItemRenderer.updateItemCount`).
- * - `itemgrid_mixer`: what is in the mixer, at 0.2 blend for an ingredient not held
- *   (`CraftingMixerItemRenderer.updateItemCount`).
- * - `header_mixer` is the selected recipe's name (`setInfoText`), `info_text1` / `info_text2` /
- *   `furniture_icon` and `btn_craft` what `CraftingInfoController.setState` left; on someone else's
- *   table the button reads `${crafting.btn.notowner}` and stays disabled.
- * - `progress_bar` replaces the button while a craft runs: its `bar` grows to `btn_cancel`'s width
- *   (`CraftingProgressBarController.setProgress`); a press on it cancels.
+ * A crafting table (`CraftingWidget`, `craftingwidget_xml`), a modal dialog with the recipes, the
+ * furni the table takes and the mixer. On someone else's table the craft button reads
+ * `${crafting.btn.notowner}` and stays disabled. `progress_bar` replaces the button while a craft
+ * runs, and a press on it cancels.
  */
 export interface CraftingGridItem {
     key: string;
@@ -42,7 +30,7 @@ export interface FurnitureCraftingViewProps {
     buttonVisible: boolean;
     buttonEnabled: boolean;
     buttonCaption: string;
-    /** Whether the table is the viewer's own - nobody else may craft on it. */
+    /** Whether the table is the viewer's own. Nobody else may craft on it. */
     isOwner: boolean;
     progressVisible: boolean;
     /** 0 to 1. */
@@ -55,10 +43,8 @@ export interface FurnitureCraftingViewProps {
     onClose: () => void;
 }
 
-/** `FurniThumbnailRendererBase.THUMB_BLEND_ITEMS_NOT_AVAILABLE`. */
 const NOT_AVAILABLE_BLEND = 0.2;
 
-/** `requestIconFromRoomEngine`: `getFurnitureIcon` for a floor item, `getWallItemIcon` for a wall one. */
 const iconUrl = (furnitureData: IFurnitureData): string => {
     const engine = GetRoomEngine();
 

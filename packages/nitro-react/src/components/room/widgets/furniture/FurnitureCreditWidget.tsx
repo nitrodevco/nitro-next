@@ -9,11 +9,10 @@ import { isFurnitureOwnedBy } from '#base/utils';
 import { FurnitureCreditView } from '#base/views/room-widgets/furniture/FurnitureCreditView';
 
 /**
- * The credit furni prompt. `FurnitureCreditLogic` reads the value off the furni's data when it
- * initialises, so the dialog needs no packet to open - only to redeem. An NFT credit furni
- * (`FurnitureNftCreditLogic`) opens the same prompt with its own wording, and only while
- * `nft.credit.converting.enabled` is on. Either opens for the furni's owner alone -
- * `FurnitureCreditWidgetHandler.processWidgetMessage`.
+ * The credit furni prompt. The value is read off the furni's data when it initialises, so the dialog
+ * needs no packet to open, only to redeem. An NFT credit furni (`FurnitureNftCreditLogic`) opens the
+ * same prompt with its own wording, and only while `nft.credit.converting.enabled` is on. Either
+ * opens for the furni's owner alone.
  */
 export const FurnitureCreditWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.CREDITFURNI);

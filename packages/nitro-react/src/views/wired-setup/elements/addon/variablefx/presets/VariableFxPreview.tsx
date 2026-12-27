@@ -1,12 +1,9 @@
 /**
- * `addons/variablefx/presets/VariableFxPreviewPreset` - the live preview of a Variable FX addon: a
- * 280 x 96 bitmap (`BitmapViewPreset.setBitmapSize`, content centred) showing the effect drawn by
- * the room's own renderer, animated, at twice its size when that fits.
+ * The live preview of a Variable FX add-on: the effect drawn by the room's own renderer, animated,
+ * at twice its size when that fits.
  *
- * The visualizer runs in the `VariableFxPreviewController` the preview block owns (the block's
- * randomize button and zoom label use it too). This hands it every state; the controller rebuilds
- * only when `refreshKey` changed - the runtime config, which is what Flash calls `refresh(state)`
- * for (`init`, and the visualization and value range presets' changes) - and stops on unmount.
+ * The preview block owns the `VariableFxPreviewController`; this hands it every state, and it
+ * rebuilds only when `refreshKey` changed and stops on unmount.
  */
 import { useEffect, useSyncExternalStore } from 'react';
 

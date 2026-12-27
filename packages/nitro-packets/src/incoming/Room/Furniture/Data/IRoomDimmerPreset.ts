@@ -10,8 +10,8 @@ export interface IRoomDimmerPreset {
     color: number;
     light: number;
     /**
-     * Build 116's "keep furniture lights unchanged": the room is coloured without its lights. The
-     * server sends it only to a client that announced `room_dimmer_lights`; false otherwise.
+     * "Keep furniture lights unchanged": the room is coloured without its lights. The server sends
+     * it only to a client that announced `room_dimmer_lights`; false otherwise.
      */
     keepLights: boolean;
 }

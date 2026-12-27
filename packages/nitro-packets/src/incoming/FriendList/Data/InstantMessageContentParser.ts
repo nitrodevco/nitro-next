@@ -3,7 +3,7 @@ import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 export const INSTANT_MESSAGE_TEXT = 0;
 export const INSTANT_MESSAGE_HABBICON = 1;
 
-/** Flash `InstantMessageContentData`: what a console message carries - text, or a habbicon by id. */
+/** What a console message carries: text, or a habbicon by id. */
 export interface IInstantMessageContent {
     messageType: number;
     messageText: string;

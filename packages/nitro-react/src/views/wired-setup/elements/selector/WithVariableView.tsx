@@ -1,11 +1,3 @@
-/**
- * `selectors/§_-U1w§.buildInputs` (`§_-QE§`, `§_-Tt§`) - four sections: the variable (any
- * variable of the box's target), "select by value" (disabled for a variable without a value -
- * `onVariableSelected`), the comparison radio (six in a row) and the reference value or variable,
- * both disabled unless the variable has a value and "select by value" is checked
- * (`setValueSelectionVisibility`). The reference section draws merged source 0's type picker;
- * picking a type there goes through `setMergedSourceType`, as Flash's `ValueOrVariableSection` does.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredRoomVariables, isWithVariableValueSelectionEnabled, WIRED_COMPARISON_OPERATORS, WiredElementView, WITH_VARIABLE_VALUE_MAX, WITH_VARIABLE_VALUE_MIN, withVariableReferenceSourceOptions, WithVariableSelectorForm } from '#base/wired';
 

@@ -1,10 +1,10 @@
 /**
- * `uibuilder/presets/applications/MessageEditorPreset` (WIN63-202610121624) - the message field
- * of Show Message and the bot talk boxes: the box's text area beside an asset button
- * (`message_editor_popout`) that opens the Message Editor window (`WiredMessageEditorPopup`).
- * Both edit the same text. The window is only there in a style that has the editor's templates
- * (illumina); Flash throws for any other, so there the button opens nothing. It closes with the
- * box's editor (`onEditEnd` -> `hideEditor`), as unmounting does here.
+ * The message field of Show Message and the bot talk boxes (`MessageEditorPreset`): the box's text
+ * area beside a button that opens the Message Editor window (`WiredMessageEditorPopup`). Both edit
+ * the same text.
+ *
+ * The window is only there in a style that has the editor's templates (illumina). Flash throws for
+ * any other, so there the button opens nothing.
  */
 import { useState } from 'react';
 
@@ -17,12 +17,12 @@ import { WiredTextArea } from './WiredTextArea';
 export interface WiredMessageEditorProps {
     value: string;
     onChange: (value: string) => void;
-    /** The box's `TextAreaParam`: height, line and character limits. */
+    /** The box's height, line limit and character limit. */
     height: number;
     maxLines: number;
     maxCharacters: number;
     tooltip?: string;
-    /** `setTextReferences(wiredContext.textPlaceholders)`. */
+    /** The box's text placeholders. */
     placeholderNames: readonly string[];
     /** What the box's preview callbacks answer: style, width and chat type. */
     preview: WiredMessageEditorPreviewSettings;
@@ -35,7 +35,6 @@ export const WiredMessageEditor = ({ value, onChange, height, maxLines, maxChara
 
     return (
         <>
-            {/* `createSimpleListView(false, [ textArea, popout ], true)`. */}
             <WiredSimpleList
                 vertical={false}
                 centerVertically

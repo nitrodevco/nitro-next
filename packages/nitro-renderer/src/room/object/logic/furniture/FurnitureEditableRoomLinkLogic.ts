@@ -2,10 +2,6 @@ import { IAssetData, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent } from
 
 import { FurnitureLogic } from './FurnitureLogic';
 
-/**
- * Port of Flash's obfuscated `§_-M16§`, the logic `RoomObjectFactory` builds for
- * `furniture_editable_room_link`.
- */
 export class FurnitureEditableRoomLinkLogic extends FurnitureLogic {
     private _timers: ReturnType<typeof setInterval>[] = [];
 
@@ -31,8 +27,8 @@ export class FurnitureEditableRoomLinkLogic extends FurnitureLogic {
     public override useObject(): void {
         this.setAutomaticStateIndex(1);
 
-        // Flash starts a repeating `Timer(2500)` on every use and stops none of them, so an earlier
-        // use's timer can end a later one's animation early.
+        // As in Flash, every use starts a repeating timer and stops none, so an earlier use's timer
+        // can end a later one's animation early.
         this._timers.push(setInterval(() => this.setAutomaticStateIndex(0), 2500));
 
         this.handleRoomObjectEvent(

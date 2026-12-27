@@ -26,48 +26,43 @@ export type TextConfig = {
     /** A `#icon` tag under a `dynamicStyle` host: the host's child rule recolours and nudges the text. */
     dynamicRole?: DynamicStyleRole;
     /**
-     * The `TextField` vars a Flash `<text>` layout declares over its style - `antialias_type`,
-     * `grid_fit_type`, `sharpness`, `thickness`, `kerning`. Pixi's `TextStyleOptions` has no room
-     * for them, and without them a field whose layout turns advanced anti-aliasing on over a
-     * Volter style (the chat input's flood warning) cannot render exactly. `font_face`,
-     * `font_size` and `text_color` are `textOptions.fontFamily` / `fontSize` / `fill`.
+     * The `TextField` vars a `<text>` layout declares over its style (`antialias_type`,
+     * `grid_fit_type`, `sharpness`, `thickness`, `kerning`). Pixi's `TextStyleOptions` has no room
+     * for them, and without them such a field cannot render exactly. `font_face`, `font_size` and
+     * `text_color` are `textOptions.fontFamily` / `fontSize` / `fill`.
      */
     flashFormat?: FlashTextFieldOverrides;
     /**
-     * The text is Flash `htmlText` - a `formatted_text` / `html` window, whose
-     * `FormattedTextController` / `HTMLTextController` set `field.htmlText` - and renders its
-     * `<b>`, `<i>`, `<u>`, `<font>`, `<br>` and `<p>` (see `parseFlashTextMarkup`). The browser
-     * fallback keeps each run's bold, italic, underline, colour and size (`nativeMarkup`).
+     * The text is Flash `htmlText` (a `formatted_text` / `html` window) and renders its `<b>`,
+     * `<i>`, `<u>`, `<font>`, `<br>` and `<p>`. The browser fallback keeps each run's bold, italic,
+     * underline, colour and size.
      */
     markup?: boolean;
     /** With `markup`: the field's `TextField.styleSheet` (`parseFlashStyleSheet`). Exact rendering only. */
     styleSheet?: FlashTextStyleSheet;
     /**
-     * With `markup`: a click on an `<a href>`'s glyphs, and only there, calls this with the link -
-     * the href, an `event:` link's without its prefix (`HTMLTextController.immediateClickHandler`'s
-     * `WindowLinkEvent.link`; an in-client link goes on to `openClientLink`). The browser fallback
-     * takes a click on a link's runs alike (`nativeMarkup`'s `links`).
+     * With `markup`: called with the link on a click on an `<a href>`'s glyphs, and only there. An
+     * `event:` link comes without its prefix.
      */
     onLink?: (link: string) => void;
     /**
-     * A Flash `auto_size="none"` field: `TextController.refreshTextImage` forces it to the box
-     * its window has, so the rendered text is cut off at `layout`'s numeric `width` / `height`
-     * instead of overflowing them. Exact rendering only - the browser fallback is not cropped.
+     * A Flash `auto_size="none"` field: the text is cut off at `layout`'s numeric `width` / `height`
+     * instead of overflowing them. Exact rendering only.
      */
     clip?: boolean;
     /** The window's `overflow_replace` truncation - see `FlashTextOverflowReplace`. Exact rendering only. */
     overflowReplace?: FlashTextOverflowReplace;
-    /** `TextCropper.crop` to a field this wide: cut with `...` near its right edge. Exact rendering only. */
+    /** Cut with `...` near the right edge of a field this wide. Exact rendering only. */
     crop?: number;
 } & ThemeLayoutMeta;
 
 /** The resolved config the renderers take: the effect already folded into colour, opacity and offset. */
 type TextRenderConfig = TextConfig & { x?: number; y?: number };
 
-/** `TextStyleOptions.dropShadow` is `boolean | Partial<TextDropShadow>` (Pixi's own native
- *  `pixiText` fills in its defaults internally) - the Flash text renderer needs a complete config
- *  up front, so `true` resolves to `TEXT_DROP_SHADOW`'s defaults and a partial config is
- *  layered on top of them. */
+/**
+ * The Flash text renderer needs a complete drop shadow config, so `true` resolves to
+ * `TEXT_DROP_SHADOW` and a partial one is layered on it.
+ */
 const resolveDropShadow = (dropShadow: TextStyleOptions['dropShadow']): TextDropShadow | undefined => {
     if (!dropShadow) return undefined;
 
@@ -108,10 +103,9 @@ type LinkRect = { x: number; y: number; width: number; height: number; link: num
 const NO_MARKS: { underlines: UnderlineRect[]; links: LinkRect[] } = { underlines: [], links: [] };
 
 /**
- * Where the marked runs of a tagged canvas text are: the underlined ones' lines, one pixel under
- * their baseline (Pixi draws no underline, so `NativeText` draws these over its text), and the
- * boxes of a link's runs, which take its clicks. Each run is placed as Pixi's tagged renderer places
- * it - its pen moved by each run's advance, each line by the text's `align` - so a mark stays on its glyphs.
+ * The marked runs of a tagged canvas text: underlines one pixel under the baseline (Pixi draws
+ * none), and the boxes of link runs, which take clicks. Each run is placed as Pixi's tagged renderer
+ * places it, so a mark stays on its glyphs.
  */
 const markedRunRects = (metrics: CanvasTextMetrics, style: TextStyle): { underlines: UnderlineRect[]; links: LinkRect[] } => {
     const lines = metrics.runsByLine;
@@ -147,37 +141,6 @@ const markedRunRects = (metrics: CanvasTextMetrics, style: TextStyle): { underli
     return { underlines: rects, links };
 };
 
-/**
- * Unlike a CSS `<span>`, which naturally reports its own rendered size to its flex parent,
- * `@pixi/layout`'s Yoga integration only *positions* a `pixiText` leaf within a size
- * Yoga already computed for it (see `@pixi/layout`'s `TextMixin.computeLayoutData`, which does
- * `objectFit`/`objectPosition` math but registers no Yoga measure function); left with no
- * `layout.width`/`height` of its own, a text leaf collapses to 0x0, so a box sized only by its
- * text content (a tab button growing to fit its label, several text rows stacking in a column)
- * gets no width/height to grow around and every row overlaps at the same origin instead of
- * flowing. Measuring the text ourselves via the same synchronous canvas measurement Pixi's own
- * `Text` uses internally, and feeding that in as the leaf's own Yoga size, is what restores
- * that "size grows from content" behavior, the way a browser sizes a span.
- * A caller-supplied `layout.width`/`height` still wins per-axis (e.g. an explicit fixed-size or
- * `wordWrapWidth`-driven label) - this only fills in the axes nobody already sized.
- *
- * `objectFit: 'none'` pins the text to its own natural scale (1:1, never stretched/shrunk to
- * fill whatever box Yoga ends up assigning it - see `@pixi/layout`'s `calculateObjectFit`).
- * Without it, the default `'scale-down'` rescales the glyphs any time Yoga's computed box for
- * this leaf doesn't exactly equal our measured size to the pixel - which happens constantly
- * (flex-shrink squeezing a column of rows shorter than their content, sub-pixel rounding), and
- * reads as text randomly shrinking mid-list rather than letting overflowing text simply overflow.
- *
- * `flexShrink: 0` is the other half of that same parity gap: Yoga's default `flexShrink: 1`
- * (see `Layout.defaultStyle.shared`) has no accompanying min-content floor the way a CSS flex
- * item does (a `<span>` refuses to shrink below the size its own text demands even with
- * `flex-shrink: 1`, per the browser's implicit `min-width/height: auto`) - so a column of text
- * rows taller than its container silently compresses every row instead of overflowing it, and
- * the result is the exact same unreadable overlap `objectFit: 'none'` alone doesn't prevent
- * (a shrunk box, drawn at natural scale, just overlaps its neighbors). Pinning text to its
- * natural size on both axes is what makes it overflow a too-small container instead, matching
- * a `<span>`'s real floor.
- */
 /** An `objectPosition`'s place as a row's flex placement: what puts a box of the text's size where the plain text's `objectPosition` puts its glyphs. */
 const flexPlacement = (position: ReturnType<typeof textObjectPosition>) => {
     const [ horizontal, vertical ] = position.split(' ');
@@ -186,14 +149,23 @@ const flexPlacement = (position: ReturnType<typeof textObjectPosition>) => {
     return { justifyContent: place(horizontal), alignItems: place(vertical) } as const;
 };
 
+/**
+ * `@pixi/layout` registers no Yoga measure function for a `pixiText`, so a leaf with no size of its
+ * own collapses to 0x0 and nothing sized by its text grows. We measure the text as Pixi does and
+ * give that as the leaf's size; a caller's `layout.width`/`height` still wins per axis.
+ *
+ * `objectFit: 'none'` keeps the text at 1:1: the default `'scale-down'` shrinks the glyphs whenever
+ * Yoga's box is not exactly the measured size. `flexShrink: 0` because Yoga has no min-content floor
+ * like CSS: a column too tall for its container would squash its rows into each other instead of
+ * overflowing.
+ */
 const NativeText = ({ text: source, markup, textStyle, textOptions, flashFormat, layout, verticalAlign, visible, alpha, x, y, onLink }: TextRenderConfig) => {
     // Markup the exact renderer could not take: its runs as the canvas text's tags (`nativeMarkup`).
     const rich = useMemo(() => (markup ? nativeMarkup(source) : undefined), [ markup, source ]);
     const text = rich ? rich.text : source;
-    // The layout's `font_face`/`bold`/`italic` vars again, in the face names Pixi's canvas text
-    // knows - `fontFamily` alone would leave a `bold` var out of the fallback. A family none of the
-    // captured faces covers (the floor plan map's `Courier`) is the very reason for falling back,
-    // so it is kept rather than swapped for the style's own face.
+    // The layout's `font_face`/`bold`/`italic` vars in the face names Pixi's canvas text knows;
+    // `fontFamily` alone would leave a `bold` var out. A family no captured face covers (the floor
+    // plan map's `Courier`) is why we fall back at all, so it is kept.
     const style = useMemo(() => {
         const face = flashFaceOverride(textOptions?.fontFamily);
         const keepsFamily = !face && (typeof textOptions?.fontFamily === 'string');
@@ -334,10 +306,9 @@ const flashTextConfig = (textOptions: TextStyleOptions | undefined, flashFormat:
 });
 
 /**
- * Prefers the Flash-exact rendering of this named style (see `theme/font/flash-text`), the
- * call site's `fontFamily`/`fontSize` override folded into its format; falls back to
- * `NativeText`'s canvas text for a face the captured fonts do not have and for a string with a
- * character they do not carry, so no call site ever goes blank.
+ * The Flash-exact rendering of the named style, with the call site's `fontFamily`/`fontSize` folded
+ * into its format. Falls back to canvas text for a face or character the captured fonts do not have,
+ * so no call site goes blank.
  */
 const RenderedText = (props: TextRenderConfig) => {
     const { text, textStyle, textOptions, flashFormat, layout, verticalAlign, visible, alpha, x, y, markup, styleSheet, clip, overflowReplace, crop, onLink } = props;
@@ -365,10 +336,9 @@ const RenderedText = (props: TextRenderConfig) => {
 };
 
 /**
- * A text field. Under a `dynamicStyle` host, a `dynamicRole` text takes the host's child rule
- * the way the client's `TextFieldController` did - it has its own graphic context, so the
- * rule's `ColorTransform` lands on the whole field (its colour brightened or darkened, its
- * alpha scaled) and the `offsetX`/`offsetY` nudge moves it.
+ * A text field. Under a `dynamicStyle` host, a `dynamicRole` text takes the host's child rule as in
+ * Flash: the colour and alpha change lands on the whole field, and the `offsetX`/`offsetY` nudge
+ * moves it.
  */
 export const ThemeText = (props: TextConfig) => {
     const { textStyle, textOptions, alpha, dynamicRole } = props;

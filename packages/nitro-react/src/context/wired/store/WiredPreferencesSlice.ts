@@ -1,16 +1,14 @@
 /**
- * The account's wired preferences and the room's wired permissions, the way
- * `WiredMenuController` keeps them: the preferences arrive in `AccountPreferences` and go back in
- * `WiredSetPreferences`; the permissions arrive in `WiredPermissions` whenever the room's masks
- * or the user's rights change.
+ * The account's wired preferences and the room's wired permissions. The preferences arrive in
+ * `AccountPreferences` and go back in `WiredSetPreferences`; the permissions arrive in
+ * `WiredPermissions` whenever the room's masks or the user's rights change.
  *
- * Neither is cleared on leaving a room - Flash keeps the last `WiredPermissions` until the next
- * one - which is harmless because the owner/staff test in `hasReadPermission` /
- * `hasWritePermission` (see `selectors/`) is always made against the current room.
+ * Neither is cleared on leaving a room (Flash keeps the last `WiredPermissions` until the next one),
+ * which is harmless because the owner/staff test in `hasReadPermission` / `hasWritePermission` (see
+ * `selectors/`) is always made against the current room.
  *
- * `playTestMode` starts `false` whatever the account says: `onAccountPreferences` calls
- * `setPlayTestMode(value)` without its `notify` flag, and that overload only hands the value to
- * the room session - `_playTestMode` itself changes through `:playtest` and the settings tab.
+ * `playTestMode` starts `false` whatever the account says, because Flash only hands the account's
+ * value to the room session; the value here changes through `:playtest` and the settings tab.
  */
 import { StateCreator } from 'zustand';
 
@@ -27,16 +25,14 @@ export interface WiredPreferences {
     wiredInspectButton: boolean;
     playTestMode: boolean;
     showAllNotifications: boolean;
-    /** `WiredMenuController.uiStyle` - the raw preference, `''` included. */
+    /** The raw preference, `''` included. */
     wiredUiStyle: string;
 }
 
 type State = WiredPreferences & {
-    /** `§_-F4§` - the style dialogs open in; follows `wiredUiStyle` only while `wired.ui_picker_enabled` is on. */
+    /** The style dialogs open in; follows `wiredUiStyle` only while `wired.ui_picker_enabled` is on. */
     preferredWiredStyle: string;
-    /** `WiredPermissionsEventMessage.canModify` - `§_-eB§`. */
     wiredCanModify: boolean;
-    /** `WiredPermissionsEventMessage.canRead` - `§_-Pe§`. */
     wiredCanRead: boolean;
 };
 

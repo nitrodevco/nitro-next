@@ -1,6 +1,5 @@
 import { GetTickerTime } from '../../utils';
 
-/** Port of Flash `RoomShakingEffect`. */
 export class RoomShakingEffect {
     public static readonly STATE_NOT_INITIALIZED = 0;
     public static readonly STATE_START_DELAY = 1;

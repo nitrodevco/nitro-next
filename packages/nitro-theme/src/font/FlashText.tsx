@@ -9,7 +9,6 @@ import { flashLinkText, FlashTextCanvas, flashTextLinkAtPoint } from './flash-te
 import { placeOnWholePixels } from './placeOnWholePixels';
 
 export interface FlashTextProps {
-    /** The rasterised text - see `useFlashTextCanvas`. */
     rendered: FlashTextCanvas;
     layout?: BoxLayout;
     visible?: boolean;
@@ -18,37 +17,34 @@ export interface FlashTextProps {
     x?: number;
     y?: number;
     /**
-     * Crops the bitmap to this size from its top-left - a Flash `auto_size="none"` field, which
-     * `TextController.refreshTextImage` forces to its window's box, so text past the box is cut
-     * off rather than drawn over its neighbours. The field's own left/top edge is kept, which is
-     * where Flash anchors a line too wide for its field whatever its alignment.
+     * Crops the bitmap to this size from its top left (a Flash `auto_size="none"` field), so text
+     * past the box is cut off rather than drawn over its neighbours. The field's left/top edge is
+     * kept, which is where Flash anchors a line too wide for its field whatever its alignment.
      */
     clipWidth?: number;
     clipHeight?: number;
     /**
-     * Which part of a line too wide for `clipWidth` stays: a centred or right-aligned field wider than
-     * its window is drawn at `width / 2 - field / 2` or `width - field` (`TextSkinRenderer.draw`), so
-     * its middle or its right end shows. The left end otherwise.
+     * Which part of a line too wide for `clipWidth` stays: a centred field shows its middle and a
+     * right-aligned one its right end, as in Flash. The left end otherwise.
      */
     clipAlign?: 'left' | 'center' | 'right';
     /**
-     * Clip at the box `layout` resolves to on an axis `clipWidth` / `clipHeight` leave open - a
-     * text that spans its parent (`'100%'`, or two insets) - read back once Yoga has sized it.
+     * Clip at the box `layout` resolves to on an axis `clipWidth` / `clipHeight` leave open
+     * (`'100%'`, or two insets), read back once Yoga has sized it.
      */
     clip?: boolean;
     /**
-     * A markup text's link was clicked: the `href` of the `<a>` whose glyphs the click landed on,
-     * with Flash's `event:` prefix taken off (`TextEvent.text`, which `HTMLTextController` hands
-     * on as its `WindowLinkEvent.link`). A click anywhere else on the text is not taken, and the
-     * pointer turns into a hand only over a link.
+     * Called with the `href` of the link whose glyphs were clicked, without Flash's `event:` prefix.
+     * A click elsewhere on the text is not taken, and the pointer turns into a hand only over a
+     * link.
      */
     onLink?: (link: string) => void;
 }
 
 /**
- * Flash-exact text as one sprite. The bitmap is shown 1:1 with nearest-neighbour sampling at whole
- * pixels (`placeOnWholePixels`): the rasterizer already grid-fitted every glyph to whole pixels, and
- * any resampling would undo it.
+ * Flash-exact text as one sprite, shown 1:1 with nearest-neighbour sampling at whole pixels
+ * (`placeOnWholePixels`): every glyph is already grid-fitted to whole pixels, and any resampling
+ * would undo it.
  */
 export const FlashText = ({ rendered, layout, visible, alpha, x, y, clipWidth: ownClipWidth, clipHeight: ownClipHeight, clipAlign = 'left', clip = false, onLink }: FlashTextProps) => {
     const [ node, setNode ] = useState<PixiSprite | null>(null);
@@ -81,10 +77,10 @@ export const FlashText = ({ rendered, layout, visible, alpha, x, y, clipWidth: o
     useEffect(() => () => destroyOwnedTexture(texture), [ texture ]);
 
     /*
-     * `@pixi/layout` places a sprite in its box (`objectPosition`) only when Yoga hands the box a new
-     * layout, and a box the caller sized stays as it is when the text in it changes: a right-aligned
+     * `@pixi/layout` places a sprite in its box (`objectPosition`) only when Yoga hands the box a
+     * new layout, and a box the caller sized stays as it is when its text changes: a right-aligned
      * or centred field kept the offset of the bitmap it showed before (a table cell reused for
-     * another value). The library does this itself for a Pixi text's `text`, not for a texture.
+     * another value). The library redoes this for a Pixi text's `text`, not for a texture.
      */
     useLayoutEffect(() => {
         node?.layout?.forceUpdate();

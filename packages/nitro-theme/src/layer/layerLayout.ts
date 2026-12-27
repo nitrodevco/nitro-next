@@ -1,7 +1,6 @@
 /**
- * How a skin layer is placed in its component's box: by an entity's insets (`insetLayout`), or -
- * for a layer drawn as one display object standing in for the whole component - with the
- * component's own ref, alpha and visibility (`LayerNodeProps`, `leafBoxLayout`).
+ * How a skin layer is placed in its component's box: by insets (`insetLayout`), or as the single
+ * object standing in for the component (`LayerNodeProps`, `leafBoxLayout`).
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { Ref } from 'react';
@@ -19,9 +18,8 @@ export interface LayerInsets {
 }
 
 /**
- * What a layer drawn as a single display object takes when it stands in for its component's own
- * box (a `Border` with nothing inside it is just its skin): the component's ref, alpha and
- * visibility go on the drawn node instead of a container around it.
+ * For a layer drawn as one object standing in for its component's box (an empty `Border`): the
+ * component's ref, alpha and visibility go on the drawn node.
  */
 export interface LayerNodeProps {
     ref?: Ref<PixiContainer>;
@@ -30,13 +28,10 @@ export interface LayerNodeProps {
 }
 
 /**
- * The absolute box of a skin piece placed by its insets, as `BitmapSkinRenderer` places an entity:
- * pinned to an edge, sized, or stretched between two edges.
+ * The absolute box of a skin piece placed by insets: pinned, sized or stretched between two edges.
  *
- * An axis pinned at both ends and given no size is `'auto'`, so Yoga sizes it from the two insets.
- * Left unset it would be `@pixi/layout`'s leaf default, `'intrinsic'` - the sprite's current drawn
- * size, written back as a fixed size on every update - and the piece would keep the size it first
- * drew at while its box grew or shrank around it.
+ * An axis pinned at both ends with no size is `'auto'`, so Yoga sizes it from the insets.
+ * `@pixi/layout`'s leaf default `'intrinsic'` would fix it at the size it first drew.
  */
 export const insetLayout = ({ left, top, right, bottom, width, height }: LayerInsets): BoxLayout => ({
     position: 'absolute',
@@ -49,9 +44,8 @@ export const insetLayout = ({ left, top, right, bottom, width, height }: LayerIn
 });
 
 /**
- * Whether a layer is drawn as exactly one display object filling its box - a nine-slice, a sprite
- * or a full-bleed tile - so it can be its component's box itself (`LayerNodeProps`) rather than
- * a child of one. A tile strip and a composite place pieces inside a box; hsv shades are several.
+ * Whether a layer is exactly one display object filling its box, so it can be the component's box
+ * itself (`LayerNodeProps`).
  */
 export const isSingleNodeLayer = (layer: BackgroundLayerConfig | undefined): layer is BackgroundLayerConfig => {
     if (!layer) return false;
@@ -65,8 +59,7 @@ export const isSingleNodeLayer = (layer: BackgroundLayerConfig | undefined): lay
 };
 
 /**
- * A component's box laid out by a leaf (a sprite, a nine-slice) rather than a container: the size
- * it does not state is `'auto'`, as a container's is, not the leaf default `'intrinsic'` - which
- * would size the box by its texture.
+ * For a box that is a leaf (sprite, nine-slice): unstated sizes are `'auto'`, not `'intrinsic'`,
+ * which would size it by its texture.
  */
 export const leafBoxLayout = (layout: BoxLayout | undefined): BoxLayout => ({ ...layout, width: layout?.width ?? 'auto', height: layout?.height ?? 'auto' });

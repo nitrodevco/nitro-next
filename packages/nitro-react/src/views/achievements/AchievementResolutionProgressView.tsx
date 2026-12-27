@@ -1,7 +1,6 @@
 /**
- * How far a running achievement resolution is: AS3 `quest/AchievementResolutionProgressView` over the
- * `habbo-quest-engine-com/AchievementResolutionProgress` template - the badge to reach with its texts,
- * the bar (`setProgress`), the time left, and the button that starts the furni over.
+ * How far a running achievement resolution is (`AchievementResolutionProgressView`): the badge to
+ * reach, the progress bar, the time left, and the button that starts the furni over.
  */
 import type { AchievementResolutionProgressMessageType } from '@nitrodevco/nitro-packets';
 
@@ -26,7 +25,7 @@ export const AchievementResolutionProgressView = ({ progress }: { progress: Achi
 
     const { requiredLevelBadgeCode, userProgress, totalProgress, endTime, receivedAt } = progress;
     const ratio = Math.min(1, (totalProgress > 0) ? (userProgress / totalProgress) : 0);
-    // `achieved_mid.width`: the layout's times the progress.
+    // The layout's width times the progress.
     const arrange = ({ find }: TemplateWindows) => {
         const bar = find('achieved_mid');
 

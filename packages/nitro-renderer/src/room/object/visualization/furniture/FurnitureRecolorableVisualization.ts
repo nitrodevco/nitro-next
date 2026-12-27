@@ -3,9 +3,8 @@ import { RoomGeometryScaleType, RoomObjectVariableEnum } from '@nitrodevco/nitro
 import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization';
 
 /**
- * Port of Flash's obfuscated `_-M2G` (WIN63-202610121624), the visualization
- * `RoomObjectVisualizationFactory` builds for `furniture_recolorable`: the asset's layers tagged
- * `recolorable` take the model's colour, every other layer its own.
+ * The visualization for `furniture_recolorable`: the asset's layers tagged `recolorable` take the
+ * model's colour, every other layer its own.
  */
 export class FurnitureRecolorableVisualization extends AnimatedFurnitureVisualization {
     public static RECOLORABLE_SPRITE_TAG: string = 'recolorable' as const;

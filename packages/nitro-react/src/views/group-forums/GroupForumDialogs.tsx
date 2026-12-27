@@ -1,7 +1,6 @@
 /**
- * The group forums' two windows of their own: `ComposeMessageView` and `ForumSettingsView`. Each is held by
- * `GroupForumController` (`composeMessageView` / `forumSettingsView`) and not by the forum window, so they
- * stay while it is closed.
+ * The compose and forum settings windows. The forum window does not own them, so they stay while it
+ * is closed.
  */
 import { useGroupStore } from '#base/context/groups';
 

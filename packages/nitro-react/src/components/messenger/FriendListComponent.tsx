@@ -8,9 +8,9 @@ import { FriendListRoomInviteView } from '#base/views/friendlist/dialogs/FriendL
 import { FriendListView } from '#base/views/friendlist/FriendListView';
 
 /**
- * The friend list - `HabboFriendList`: asks for the messenger's init on mount (its answer starts
- * the friend list update timer, in `registerMessengerHandlers`), and while the `friendlist` window
- * is open shows the list with its room invite and remove friend dialogs.
+ * The friend list: asks for the messenger's init on mount (its answer starts the friend list update
+ * timer, in `registerMessengerHandlers`), and while the `friendlist` window is open shows the list
+ * with its room invite and remove friend dialogs.
  */
 export const FriendListComponent = () => {
     const isVisible = useIsWindowVisible('friendlist');

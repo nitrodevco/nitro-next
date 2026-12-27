@@ -1,8 +1,4 @@
-/**
- * `UnknownDefaultActionType_85751c.buildInputs` (build 140, "darkness") - on or off, the light (how
- * dark, how far), its shape and edge, and how it comes. Turning it off greys the light's three
- * sections (`unk_6e754c`).
- */
+/** "Darkness". Turning it off greys the light's three sections. */
 import { setWiredMergedSourceType } from '#base/commands';
 import { DARKNESS_AMOUNT_RANGE, DARKNESS_AMOUNT_SOURCE, DARKNESS_RADIUS_RANGE, DARKNESS_RADIUS_SOURCE, getMergedSourceOptions, getWiredRoomVariables, isDarknessTurnedOff, setDarknessAction, type SetDarknessActionForm, type WiredElementView } from '#base/wired';
 

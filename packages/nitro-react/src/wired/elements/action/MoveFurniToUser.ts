@@ -1,7 +1,7 @@
 /**
- * `actiontypes/§_-Jx§` (MOVE_FURNI_TO_USER) - moves the selected furni to the selected user. No
- * params and no inputs (`INPUTS_TYPE_NONE`): the advanced input sources are always shown, the
- * furni one titled `...furni.title.mv.0` and the user one `...furni.title.mv_user`.
+ * Moves the selected furni to the selected user (`MOVE_FURNI_TO_USER`). No params and no inputs: the
+ * advanced input sources are always shown, the furni one titled `...furni.title.mv.0` and the user
+ * one `...furni.title.mv_user`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';

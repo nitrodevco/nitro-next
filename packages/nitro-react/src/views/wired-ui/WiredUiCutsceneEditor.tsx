@@ -1,7 +1,6 @@
 /**
- * The editor of a wired's cutscene window - build 140's `UnknownWiredUIPreset_9c947b` with a row for each
- * choice (`UnknownWiredUIPreset_252e63`): the question's id and title, and from one to twenty choices, each
- * with its text and the id its trigger goes by, which is its number when it has none.
+ * The editor of a wired's cutscene window: the question's id and title, and from one to twenty
+ * choices, each with its text and the id its trigger goes by, which is its number when it has none.
  */
 import type { IWiredUi, IWiredUiOption } from '@nitrodevco/nitro-packets';
 

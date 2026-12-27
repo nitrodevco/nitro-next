@@ -10,12 +10,8 @@ import { chatlogItems, useChatlogArrange } from './chatlogItems';
 const TEMPLATE = 'habbo-moderation-com/evidence_frame_xml';
 
 /**
- * Flash's `moderation/ChatlogCtrl`, not embedded: the `evidence_frame` window, which asks its chatlog
- * (`GetRoomChatlogMessageComposer(0, roomId)` or `GetUserChatlogMessageComposer(userId)`) and stays
- * hidden until it comes (`onChatlog` sets the caption and shows it). Each record is the list's first
- * item cloned as a header ("Room: name" with its "Room tool" button) and its lines the second
- * (`chatline`): time, chatter (a link to their user info; "Bot / pet" for 0) and message, rows in
- * alternating shades.
+ * The chatlog window of a room or a user (`ChatlogCtrl`, `evidence_frame`). It stays hidden until
+ * the chatlog comes.
  */
 export const ModChatlogView = ({ type, id }: { type: number; id: number }) => {
     const { send } = useWebSocketContext();

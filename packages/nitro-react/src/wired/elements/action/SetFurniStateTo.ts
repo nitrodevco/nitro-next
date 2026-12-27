@@ -1,17 +1,16 @@
 /**
- * `actiontypes/SetFurniStateTo` (`wf_act_match_to_sshot`, code `§_-T10§`) - puts the selected furni
- * back to the snapshot taken of them: their state, direction, position and altitude, each only
- * when ticked.
+ * Puts the selected furni back to the snapshot taken of them: their state, direction, position and
+ * altitude, each only when ticked (`wf_act_match_to_sshot`).
  *
- * Int params: four flags, `[ state, direction, position, altitude ]`. The box has a state
- * snapshot, so the header offers "apply snapshot" and room clicks always pick furni.
+ * Int params: four flags, `[ state, direction, position, altitude ]`. The box has a state snapshot,
+ * so the header offers "apply snapshot" and room clicks always pick furni.
  */
 import { flagsElement, type WiredElementDefinition, type WiredFlagsForm } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';
 
 /**
- * The snapshot parts, in int param order - each captioned `wiredfurni.params.condition.<part>`.
- * `conditions/StatesMatch` checks the same four.
+ * The snapshot parts, in int param order, each captioned `wiredfurni.params.condition.<part>`.
+ * `StatesMatch` checks the same four.
  */
 export const SET_FURNI_STATE_TO_PARTS = [ 'state', 'direction', 'position', 'altitude' ];
 

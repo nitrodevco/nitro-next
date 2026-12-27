@@ -1,8 +1,6 @@
 /**
- * Mounts the contract windows - `WiredContractController` shows the window of the contract's
- * type (`PaymentContract`, `TradeContract`, `RewardContract`) with the contents the server sent,
- * and `AddEditContractElement` over it while a node is being added or edited. A new contract
- * remounts its window, so the form starts from the new contents.
+ * Mounts the contract windows (`WiredContractController`). A new contract remounts its window, so
+ * the form starts from the new contents.
  */
 import { WiredContractType } from '@nitrodevco/nitro-packets';
 

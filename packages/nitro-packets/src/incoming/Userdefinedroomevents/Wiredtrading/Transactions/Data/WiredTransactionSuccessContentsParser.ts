@@ -1,10 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { TradeRequirementRuleParser } from '../../Data/TradeRequirementRuleParser';
 import { IWiredTransactionSuccessContents, WIRED_TRANSACTION_SUCCESS_REWARD } from './IWiredTransactionSuccessContents';
 
-/** Flash `WiredTransactionSuccessContents`: the reward is read only `if (bytesAvailable)`, so a server that sends the bare type still parses. */
+/** The reward is read only if bytes are left, so a server that sends the bare type still parses. */
 export const WiredTransactionSuccessContentsParser = (wrapper: IMessageDataWrapper): IWiredTransactionSuccessContents => {
     const contents: IWiredTransactionSuccessContents = { transactionSuccessTypeId: wrapper.readInt() };
 

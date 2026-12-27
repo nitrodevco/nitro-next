@@ -1,6 +1,6 @@
 /**
- * `chatScreenPoint` - `HabboFreeFlowChat.getScreenPointFromRoomLocation`: a room location on screen
- * from the canvas's middle at its scale, negated in a flipped room, plus the canvas offset.
+ * `chatScreenPoint`: a room location on screen, from the canvas's middle at its scale, negated in a
+ * flipped room, plus the canvas offset.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

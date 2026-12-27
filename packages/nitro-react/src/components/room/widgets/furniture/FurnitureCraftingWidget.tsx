@@ -8,17 +8,17 @@ import { useOwnUserId } from '#base/context/user';
 import { isFurnitureOwnedBy } from '#base/utils';
 import { FurnitureCraftingView } from '#base/views/room-widgets/furniture/FurnitureCraftingView';
 
-/** `CraftingProgressBarController`: a 70 ms timer, 0.02 a tick. */
+/** A timer of this length, 0.02 a tick. */
 const PROGRESS_TICK_MS = 70;
 const PROGRESS_STEP = 0.02;
 
 /**
  * A crafting table (`CraftingWidget`): `roomCraftingCommands` keeps what the window shows; this
- * draws it once the table has answered with something to make or use (`showWidget`) and runs the
- * progress bar a craft waits on.
+ * draws it once the table has answered with something to make or use and runs the progress bar a
+ * craft waits on.
  *
- * Only the table's owner may craft on it (`CraftingWidgetHandler.isOwner`, the furni's owner id
- * against the session's); anyone else sees the button disabled, captioned `crafting.btn.notowner`.
+ * Only the table's owner may craft on it; anyone else sees the button disabled, captioned
+ * `crafting.btn.notowner`.
  */
 export const FurnitureCraftingWidget = () => {
     const request = useRoomWidget<Partial<CraftingData>>(RoomWidgetEnum.CRAFTING);
@@ -30,7 +30,7 @@ export const FurnitureCraftingWidget = () => {
     const data = request?.data;
     const progressVisible = !!data?.progressVisible;
 
-    // `show` starts the timer at 0; at 1 it stops and the craft goes (`onProgressBarComplete`).
+    // The timer starts at 0; at 1 it stops and the craft goes.
     useEffect(() => {
         if (!progressVisible) return;
 

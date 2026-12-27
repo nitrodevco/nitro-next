@@ -13,13 +13,13 @@ interface IChestItemType {
 }
 
 /**
- * Port of Flash `FurnitureFurniChestLogic` (obfuscated `§_-Z2u§`, `furniture_furnichest`): a
- * wired furni chest that, while open (an odd state), shows what it holds. The chest's map data
- * carries the items as `visuals` - `isWallItem,typeId[,extra]` entries joined by `;` - and for
- * each one the logic asks the room for the item's icon (`RoomObjectFurniIconAssetEvent`). The
- * asset names the room answers with (`ObjectFurniIconUpdateMessage`), `loading_icon` until the
- * download lands, go on the model as `furniture_furni_chest_shown_asset_names` for
- * `FurnitureFurniChestVisualization` to float above the chest.
+ * A wired furni chest (`furniture_furnichest`) that shows what it holds while open (an odd state).
+ * The chest's map data carries the items as `visuals`, `isWallItem,typeId[,extra]` entries joined by
+ * `;`, and for each one the logic asks the room for the item's icon
+ * (`RoomObjectFurniIconAssetEvent`). The asset names the room answers with
+ * (`ObjectFurniIconUpdateMessage`), `loading_icon` until the download lands, go on the model as
+ * `furniture_furni_chest_shown_asset_names` for `FurnitureFurniChestVisualization` to float above
+ * the chest.
  */
 export class FurnitureFurniChestLogic extends FurnitureChestLogic {
     private static LOADING_ICON_PLACEHOLDER: string = 'loading_icon';

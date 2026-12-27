@@ -1,18 +1,12 @@
 /**
- * What the vault does - the public methods of Flash's `catalog/earnings/EarningsController`
- * (`showEarnings`, `claimReward`) and the claim path of `EarningsView.windowProcedure` /
- * `performClaim`. Each sends through `SessionDataManager` the packet Flash sends there
- * (`getIncomeRewardStatus` -> `IncomeRewardStatusComposer`, `claimReward` ->
- * `IncomeRewardClaimComposer`) and writes `earningsStore`.
+ * What the vault does (`EarningsController`, `EarningsView`). Each sends its packet and writes
+ * `earningsStore`.
  *
- * `EarningsView.windowProcedure` also answers `vaultWithdraw_button` / `vaultWithdrawAll_button`
- * (`withdrawVaultCredits` -> `WithdrawCreditVaultComposer`) and `vaultOpenShop_button`
- * (`openCatalogue`), but `vault_view.xml` has none of those elements - they belong to the credit
- * vault the layout no longer draws - so nothing here can be clicked to send them and they are not
- * ported. `SessionDataManager.getCreditVaultStatus` has no caller in the client either.
+ * The reference server (turbo-cloud) answers none of the income reward packets, so the vault shows
+ * zeroes until a server does.
  *
- * The reference server (turbo-cloud) answers none of the income reward packets: every flow
- * follows Flash, and the vault shows its zeroes until a server does.
+ * Not ported: the credit vault's withdraw and shop buttons, which `vault_view.xml` no longer has,
+ * and `getCreditVaultStatus`, which the client never calls.
  */
 import { IncomeRewardClaimComposer, IncomeRewardStatusComposer } from '@nitrodevco/nitro-packets';
 
@@ -21,19 +15,16 @@ import { earningsDucketValueForCategory, earningsStore } from '#base/context/ear
 import { configInteger, systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 
-/** `getInteger("duckets.soft_limit", 2147483647)`'s default. */
+/** The default of `duckets.soft_limit`. */
 const DUCKETS_SOFT_LIMIT_DEFAULT = 2147483647;
 
-/** The purse's duckets: `getPurse().getActivityPointsForType(0)`. */
 const ACTIVITY_POINT_TYPE_DUCKETS = 0;
 
-/** `SessionDataManager.getIncomeRewardStatus`. */
 export const requestIncomeRewardStatus = (send: Send) => send(new IncomeRewardStatusComposer({}));
 
 /**
- * `EarningsController.showEarnings` - what `habboUI/open/vault` does: the purse's dot goes, the
- * status is asked for, and a vault that is not up is built fresh (`new EarningsView`, centred).
- * One that is up stays as it is.
+ * What `habboUI/open/vault` does: the purse's dot goes, the status is asked for, and a vault not up
+ * is built fresh and centred. One that is up stays as it is.
  */
 export const showEarnings = (send: Send) => {
     const { showingIndicator, setShowingIndicator, resetView, setViewCreated } = earningsStore.getState();
@@ -51,7 +42,7 @@ export const showEarnings = (send: Send) => {
     showWindow('earnings');
 };
 
-/** `EarningsView.performClaim`: the clicked button is disabled until the answer, and `claimReward` sends the category. */
+/** The clicked button is disabled until the answer. */
 const performEarningsClaim = (send: Send, elementName: string, rewardCategory: number) => {
     if (!systemStore.getState().visibleWindows.earnings) return;
 
@@ -61,9 +52,8 @@ const performEarningsClaim = (send: Send, elementName: string, rewardCategory: n
 };
 
 /**
- * A claim button of `EarningsView.windowProcedure` - a category's or `claim_all_btn`
- * (`ALL_CATEGORIES`). When the duckets it would add take the purse past `duckets.soft_limit`, the
- * user confirms first (`${earning.exceeding_limit}`); cancelling claims nothing.
+ * For a category's claim button or `claim_all_btn` (`ALL_CATEGORIES`). If the duckets would take the
+ * purse past `duckets.soft_limit`, the user confirms first; cancelling claims nothing.
  */
 export const claimEarnings = (send: Send, elementName: string, rewardCategory: number) => {
     const { interpolate, showConfirm } = systemStore.getState();

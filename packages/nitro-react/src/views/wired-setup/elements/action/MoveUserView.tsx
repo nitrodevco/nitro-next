@@ -1,15 +1,8 @@
-/**
- * `actiontypes/MoveUser.buildInputs` - in four columns each: the movement radio ("no movement" on
- * a row of its own, then the eight direction icons) in the `moveuser` section, and the rotation
- * radio ("no rotation", the eight directions, then clockwise and counter-clockwise) in the
- * `rotateuser` section.
- */
 import { MOVE_USER_DIRECTIONS, MOVE_USER_NONE, MOVE_USER_TURNS, MoveUserActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup, WiredRadioOption } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';
 
-/** `createRadioGroup(..., null, 4)`. */
 const COLUMNS = 4;
 
 const DIRECTION_OPTIONS: WiredRadioOption[] = MOVE_USER_DIRECTIONS.map(id => ({ id, label: '', icon: `move_${id}` }));

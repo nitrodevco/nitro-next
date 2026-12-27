@@ -1,13 +1,12 @@
 /**
- * `actiontypes/BotChangeFigure` (`wf_act_bot_clothes`), a bot action (`§_-P1d§`) - dresses the bot
- * named in the box in a figure captured from the editing user.
+ * A bot action that dresses the bot named in the box in a figure captured from the editing user
+ * (`wf_act_bot_clothes`).
  *
- * String param: `<bot name>\t<figure>`. No int params. The figure is only ever set by the
- * "capture" button (`sessionDataManager.figure`), never typed.
+ * String param: `<bot name>\t<figure>`. No int params. The figure is only ever set by the "capture"
+ * button, never typed.
  *
- * Flash keeps `_figureString` on the element and `onEditStart` only overwrites it when the param
- * has a figure part, so a box without one opens (and saves) with the figure of the box edited or
- * captured before it. That field is the element's memory (`rememberOnEdit`,
+ * A box whose param has no figure part opens (and saves) with the figure of the box edited or
+ * captured before it, as in Flash. That figure is the element's memory (`rememberOnEdit`,
  * `ctx.elementMemory`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';

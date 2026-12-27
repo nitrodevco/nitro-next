@@ -50,10 +50,10 @@ import { RoomDownsampleFilter } from './utils/RoomDownsampleFilter';
 import { drawnRoomSpriteShift, snapRoomSpriteCoordinate } from './utils/snapRoomSpriteCoordinate';
 
 /**
- * Build 145's `$er`, which its `takeScreenShot` puts on every light (an `add` sprite) it draws: the
- * brightest channel becomes the pixel's alpha and the colour is divided by it, drawn with Pixi's
- * `add-npm` blend. Over the room's ground that adds what `add` would; over a transparent picture
- * the light stays, where `add` would leave colour with no alpha under it.
+ * Put on every light (an `add` sprite) a screenshot draws: the brightest channel becomes the pixel's
+ * alpha and the colour is divided by it, drawn with Pixi's `add-npm` blend. Over the room's ground
+ * that adds what `add` would; over a transparent picture the light stays, where `add` would leave
+ * colour with no alpha under it.
  */
 const createAdditiveToAlphaFilter = (): Filter => {
     const fragment = `in vec2 vTextureCoord;
@@ -116,7 +116,7 @@ type ScreenShotSprite = {
 
 /**
  * One view of a room: every object's sprites, sorted by depth into one display, with the mouse
- * events that reach them. Ports Flash `com.sulake.room.renderer.RoomSpriteCanvas`.
+ * events that reach them (`RoomSpriteCanvas`).
  */
 export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _room: IRoom;
@@ -150,7 +150,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _renderedHeight: number = 0;
     private _screenOffsetX: number = 0;
     private _screenOffsetY: number = 0;
-    /** Build 140's `unk_f5976e`: what `setTemporaryOffset` laid over the screen offset. */
+    /** What `setTemporaryOffset` laid over the screen offset. */
     private _temporaryOffsetX: number = 0;
     private _temporaryOffsetY: number = 0;
     private _mouseLocation: Point = new Point();
@@ -182,11 +182,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _compositedByParent: boolean = false;
     private _zDirty: boolean = false;
 
-    /*
-     * `calculateUpdateInterval`'s bookkeeping for the fps counter: the frames before the first
-     * sample, the frames and their intervals and render times in the sample being taken, the last
-     * sample's averages, the last really slow frame and how long the last render took.
-     */
+    /* The fps counter's bookkeeping (`calculateUpdateInterval`). */
     private _fpsCounterEnabled: boolean = false;
     private _fpsText: Text | undefined = undefined;
     private _pingMs: number = -1;
@@ -199,22 +195,24 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     private _haltedTime: number = 0;
     private _renderTime: number = 0;
 
-    /** Build 135's highlighted object (`unk_6c297422`): the identifier its sprites carry, its object's instance id. */
+    /** The highlighted object: the identifier its sprites carry, its object's instance id. */
     private _highlightIdentifier: string | null = null;
-    /** The highlight as the last frame drew it (`unk_02908c2`): sprites of either get their filters again when they differ. */
+    /**
+     * The highlight as the last frame drew it: sprites of either get their filters again when they
+     * differ.
+     */
     private _drawnHighlightIdentifier: string | null = null;
-    /** `unk_8fce1b`: a user's or bot's highlight, which tints only its avatar sprites. */
+    /** A user's or bot's highlight, which tints only its avatar sprites. */
     private _highlightAvatarOnly: boolean = false;
-    /** `unk_8773c02` and `unk_58fab9`: the tint for an object's every sprite, and the avatar sprites' at 0.8 alpha. */
+    /** The tint for an object's every sprite, and the avatar sprites' at 0.8 alpha. */
     private _highlightFilter: ColorMatrixFilter | undefined = undefined;
     private _avatarHighlightFilter: ColorMatrixFilter | undefined = undefined;
 
     private static readonly AVATAR_HIGHLIGHT_ALPHA = 0.8;
 
     /**
-     * `ColorMatrixFilter_3` of build 135's highlight colour matrix (`unk_f569ba`): every channel kept
-     * and Flash's offsets of 39 red, 152 green and 117 blue added, which Pixi takes as shares of 255
-     * (`fn_6eed70`); the alpha row multiplies by `alpha`.
+     * The highlight colour matrix: every channel kept and Flash's offsets of 39 red, 152 green and
+     * 117 blue added, which Pixi takes as shares of 255; the alpha row multiplies by `alpha`.
      */
     private static createHighlightFilter(alpha: number): ColorMatrixFilter {
         const filter = new ColorMatrixFilter();
@@ -226,17 +224,21 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return filter;
     }
 
-    /** The JS port's 24 ms and 18 ms against its 60 fps frame: into and out of frame skipping. */
+    /**
+     * The 24 ms and 18 ms of Habbo's JavaScript client against its 60 fps frame: into and out of
+     * frame skipping.
+     */
     private static readonly RUNNING_SLOW_ENTER_RATIO = 24 / (1000 / 60);
     private static readonly RUNNING_SLOW_LEAVE_RATIO = 18 / (1000 / 60);
 
     private static readonly _zComparator = (a: SortableSprite, b: SortableSprite): number => b.z - a.z;
 
     /**
-     * Sorts the sprites back to front - the same order as a stable `sort` by `_zComparator`. The list
+     * Sorts the sprites back to front, the same order as a stable `sort` by `_zComparator`. The list
      * keeps last frame's order, so when something moves it is nearly sorted and an insertion sort
-     * finishes in about one pass, where `Array.sort` allocated merge buffers (50-150KB in a busy room)
-     * on every frame anything moved. A list far out of order (a room still loading) goes to `sort`.
+     * finishes in about one pass, where `Array.sort` allocated merge buffers (50-150KB in a busy
+     * room) on every frame anything moved. A list far out of order (a room still loading) goes to
+     * `sort`.
      */
     private static sortByZ(sprites: SortableSprite[]): void {
         const length = sprites.length;
@@ -380,7 +382,6 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         if (this._eventCache) this._eventCache.clear();
 
-        // Build 135 destroys both highlight filters as its sprites go.
         this._highlightFilter?.destroy();
         this._highlightFilter = undefined;
         this._avatarHighlightFilter?.destroy();
@@ -388,9 +389,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 135's `unk_8a41b3`, which `RoomEngine.unk_5f0bea` calls for the chooser row under the
-     * pointer: the object whose sprites are tinted from the next frame on, none for `null`. With
-     * `avatarOnly` (a user's or a bot's avatar) only its avatar sprites are, at 0.8 alpha.
+     * The object whose sprites are tinted from the next frame on (the chooser row under the
+     * pointer), none for `null`. With `avatarOnly` (a user's or a bot's avatar) only its avatar
+     * sprites are, at 0.8 alpha.
      */
     public setHighlightedObject(object: IRoomObject | null, avatarOnly: boolean): void {
         this._highlightIdentifier = object ? `${object.instanceId}` : null;
@@ -488,10 +489,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 116's room canvas colour (`RoomEngine.setRoomCanvasColor` there): every sprite is
-     * multiplied by it except the lights, which keep their own colour - what a room dimmer set to
-     * "keep furniture lights unchanged" colours the room with, in place of the multiply layer over
-     * the whole view.
+     * Every sprite is multiplied by this colour except the lights, which keep their own: what a room
+     * dimmer set to "keep furniture lights unchanged" colours the room with, in place of the
+     * multiply layer over the whole view.
      */
     public setSpriteColor(color: number): void {
         if (color === this._spriteColor) return;
@@ -561,7 +561,6 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         this.setTransform(Math.abs(scale), this._isFlipped, point, offsetPoint);
     }
 
-    /** Flash `RoomSpriteCanvas.setFlip`: invert both display axes around the requested pivot. */
     public setFlip(flipped: boolean, point?: Point, offsetPoint?: Point): void {
         this.setTransform(this._scale, flipped, point, offsetPoint);
     }
@@ -574,11 +573,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._isFlipped;
     }
 
-    /** Flash `RoomSpriteCanvas.setTransform`, including consecutive changes before a render. */
+    /** Also handles consecutive changes before a render. */
     private setTransform(scale: number, flipped: boolean, point?: Point, offsetPoint?: Point): void {
         if (!this._master || !this._display) return;
 
-        // Build 140's `setRoomCanvasScale`: the pivot is the canvas's own, without the temporary offset.
+        // The pivot is the canvas's own, without the temporary offset.
         const temporaryX = this._temporaryOffsetX;
         const temporaryY = this._temporaryOffsetY;
 
@@ -627,8 +626,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         const renderStart = performance.now();
 
-        // RotatingRoomSpriteCanvas.render: the rotating and shaking room effects move the geometry
-        // before each frame is drawn. Once per frame, so a re-entrant render(-1) does not step them twice.
+        // The rotating and shaking room effects move the geometry before each frame is drawn. Once
+        // per frame, so a re-entrant render(-1) does not step them twice.
         this.doMagic();
 
         this.updateZoomSampling();
@@ -697,16 +696,16 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Flash `calculateUpdateInterval`, the fps counter's half: after the first 50 frames, every 50
-     * frames the average interval between them and the average time their renders took become the
-     * counter's text (`fps`, `frame time`, the ping first when one is known), with the last frame
-     * of over 180 ms since the previous text as `halted`.
+     * For the fps counter: after the first 50 frames, every 50 frames the average interval between
+     * them and the average time their renders took become the counter's text (`fps`, `frame time`,
+     * the ping first when one is known), with the last frame of over 180 ms since the previous text
+     * as `halted`.
      *
-     * The same average switches the frame skipping mode (`_runningSlow`), in which a furni's
-     * sprites are rebuilt only every other frame while its animation runs on. Flash enters it over
-     * a 60 ms average and leaves it under 50 ms; Habbo's JS port, drawing at up to 60 fps, over
-     * 24 ms and under 18 ms. Here those are taken as shares of the ticker's own frame, as
-     * `fps.limit` sets it, so a lower cap is not slow in itself.
+     * The same average switches the frame skipping mode (`_runningSlow`), in which a furni's sprites
+     * are rebuilt only every other frame while its animation runs on. Flash enters it over a 60 ms
+     * average and leaves it under 50 ms; Habbo's JavaScript client, drawing at up to 60 fps, over 24
+     * ms and under 18 ms. Here those are taken as shares of the ticker's own frame, as `fps.limit`
+     * sets it, so a lower cap is not slow in itself.
      */
     private calculateUpdateInterval(time: number): void {
         if (this._renderTimestamp <= 0) return;
@@ -785,7 +784,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._fpsText;
     }
 
-    /** `initialize`: the box's right edge, less the `TextField`'s 2 px gutter, and its top plus the gutter. */
+    /** The box's right edge, less the `TextField`'s 2 px gutter, and its top plus the gutter. */
     private positionFpsText(): void {
         if (!this._fpsText) return;
 
@@ -797,7 +796,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._fpsCounterEnabled;
     }
 
-    /** Flash `set fpsCounterEnabled`: turning it off empties the text; on, it fills at the next sample. */
+    /** Turning it off empties the text; on, it fills at the next sample. */
     public set fpsCounterEnabled(flag: boolean) {
         this._fpsCounterEnabled = flag;
 
@@ -809,7 +808,6 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._pingMs;
     }
 
-    /** Flash `set pingMs`, which `RoomEngine.update` gives the active canvas every frame. */
     public set pingMs(ping: number) {
         this._pingMs = ping;
     }
@@ -832,7 +830,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return this._objectCache.getPlaneSortableSprites();
     }
 
-    /** An object left the room (Flash `unk_171274`, from `RoomRenderer.removeRoomObject`): its highlight goes with it. */
+    /** An object left the room: its highlight goes with it. */
     public removeFromCache(identifier: number): void {
         this._objectCache.removeObjectCache(identifier);
 
@@ -923,7 +921,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         let spriteCount = 0;
 
-        // Flash: the visualization's sprites, then its additional ones (`IPlaneVisualization.getAdditionalSprite`).
+        // The visualization's sprites, then its additional ones
+        // (`IPlaneVisualization.getAdditionalSprite`).
         const sprites = visualization.sprites;
         const totalSprites = sprites.length + (visualization.additionalSpriteCount ?? 0);
 
@@ -965,7 +964,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             }
 
             sortableSprite.sprite = sprite;
-            // Build 135: an additional sprite is never highlighted.
+            // An additional sprite is never highlighted.
             sortableSprite.additional = index >= sprites.length;
 
             if (
@@ -1062,8 +1061,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             update = true;
         }
 
-        // Build 135: the filters again with every update, and for the sprites of the object the
-        // highlight moved to or from since the last frame.
+        // The filters again with every update, and for the sprites of the object the highlight moved
+        // to or from since the last frame.
         const highlightMoved = (this._highlightIdentifier !== this._drawnHighlightIdentifier)
             && ((sprite.name === this._highlightIdentifier) || (sprite.name === this._drawnHighlightIdentifier));
 
@@ -1195,9 +1194,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 135's `updateSpriteFilters`: the sprite's own filters, and after them the highlight when
-     * it is of the highlighted object, not an additional sprite and drawn normally - for a user's or
-     * bot's avatar only its avatar sprites, at 0.8 alpha.
+     * The sprite's own filters, and after them the highlight when it is of the highlighted object,
+     * not an additional sprite and drawn normally. For a user's or bot's avatar only its avatar
+     * sprites get it, at 0.8 alpha.
      */
     private updateSpriteFilters(extendedSprite: ExtendedSprite, sortableSprite: SortableSprite, objectSprite: IRoomObjectSprite): void {
         let highlight: Filter | undefined = undefined;
@@ -1218,7 +1217,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         if (!_arg_2) {
             sprite.setTexture(Texture.EMPTY);
-            // Build 135: a pooled sprite keeps no filters.
+            // A pooled sprite keeps no filters.
             sprite.setFilters(undefined);
         } else {
             if (sprite.parent) sprite.parent.removeChild(sprite);
@@ -1281,8 +1280,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
         if (this._mouseCheckCount > 0 && type == MouseEventType.MOUSE_MOVE) return this._mouseSpriteWasHit;
 
-        // Flash's `clickHandler`, the display's own click listener: sprites with a click url get
-        // their clicks here, since `checkMouseHits` passes them over.
+        // The display's own click listener: sprites with a click url get their clicks here, since
+        // `checkMouseHits` passes them over.
         if ((type === MouseEventType.MOUSE_CLICK) || (type === MouseEventType.DOUBLE_CLICK)) {
             this.checkMouseClickHits(
                 Math.trunc(x / this.displayScale),
@@ -1311,11 +1310,10 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 116's `unk_286b30`: every object a sprite of this canvas is hit for at the screen point,
-     * front-most first and each object once - the sprites walked from the top down as
-     * `checkMouseHits` walks them, those that skip mouse handling passed over, each tested at the
-     * point the mouse events are (`handleMouseEvent`) within `tolerance` px (`containsXYWithin`).
-     * Nothing is dispatched: what is under the point is only listed.
+     * Every object a sprite of this canvas is hit for at the screen point, front-most first and each
+     * object once: the sprites are walked from the top down as `checkMouseHits` walks them, those
+     * that skip mouse handling passed over, each tested at the point the mouse events are
+     * (`handleMouseEvent`) within `tolerance` px. Nothing is dispatched.
      */
     public getRoomObjectsAt(x: number, y: number, tolerance: number = 0): IRoomObject[] {
         const localX = Math.trunc((x - this._screenOffsetX) / this.displayScale);
@@ -1339,7 +1337,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         return [ ...objects.values() ];
     }
 
-    /** `checkMouseClickHits`: a click or double click, for the sprites that handle their own. */
+    /** A click or double click, for the sprites that handle their own. */
     private checkMouseClickHits(
         x: number,
         y: number,
@@ -1626,10 +1624,10 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 147's `RoomSpriteCanvas.takeScreenShot` (`UnknownSprite_3dc96e`): with `view` the canvas
-     * as it shows, otherwise the whole room - drawn again at scale 1 with no offset and every sprite
-     * kept whether in view or not, captured, and the canvas put back as it was. Flash also drops the
-     * stage quality to low for the draw; Pixi draws room sprites unsmoothed either way.
+     * With `view` the canvas as it shows, otherwise the whole room: drawn again at scale 1 with no
+     * offset and every sprite kept whether in view or not, captured, and the canvas put back as it
+     * was. Flash also drops the stage quality to low for the draw; Pixi draws room sprites
+     * unsmoothed either way.
      */
     public takeScreenShot(backgroundColor: number = 0, view: boolean = false, objectFilter?: RoomScreenShotObjectFilter, crop: boolean = false): Texture | undefined {
         if (view) return this.drawScreenShot(backgroundColor, true, objectFilter, crop);
@@ -1664,15 +1662,15 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Build 145's `obf_G2K2`, the draw itself. For each active sprite the object's answer to
-     * `objectFilter` (asked once an object) says how it goes in:
+     * The draw itself. For each active sprite the object's answer to `objectFilter` (asked once an
+     * object) says how it goes in:
      *
      * - left out: a `hidden` object, its `hiddenSprite` (the typing bubble), and the room's
      *   temporary highlighter planes (a room plane that skips the mouse);
      * - counted in the size but not drawn: a `bounds` object and its `boundsSprite` (the shadow);
      * - drawn: the rest, without the canvas's hover highlight, without the object's `filters`, an
-     *   avatar sprite without its `avatarFilters`, and a light (`add`) through `$er` so it keeps its
-     *   brightness as alpha.
+     *   avatar sprite without its `avatarFilters`, and a light (`add`) through the additive-to-alpha
+     *   filter so it keeps its brightness as alpha.
      *
      * The size is taken before the sprites counted only for it are hidden: `view` uses the canvas's
      * own size, zoom and offset; otherwise the bounds of the display's sprites, at their own scale
@@ -1681,13 +1679,12 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
      * after. Flash draws nothing over the fill when no sprite is drawn; here the draw then has
      * nothing visible to draw.
      *
-     * Build 147 crops here (`crop`): the sprites are drawn on a transparent fill and the picture is
-     * cut to its drawn pixels - kept as it is when that is all of it and there is no ground, else
-     * laid over `backgroundColor` (`copyPixels`, the drawn pixels merged over the fill; 1 by 1 when
-     * nothing was drawn). An opaque ground under a drawn sprite with a blend mode of its own (a
-     * light) is drawn again at the cut instead, onto the ground, so the blend mixes with the ground
-     * as it does without `crop`: Flash puts the ground into the scene for that (`obf_G2K22`), where
-     * a texture's fill here is already what its sprites blend with.
+     * With `crop` the sprites are drawn on a transparent fill and the picture is cut to its drawn
+     * pixels: kept as it is when that is all of it and there is no ground, else laid over
+     * `backgroundColor` (1 by 1 when nothing was drawn). An opaque ground under a drawn sprite with
+     * a blend mode of its own (a light) is drawn again at the cut instead, onto the ground, so the
+     * blend mixes with the ground as it does without `crop`. Flash puts the ground into the scene
+     * for that, where a texture's fill here is already what its sprites blend with.
      *
      * The display is drawn from a holder of its own for the moment, so it never becomes a render
      * group: Pixi makes whatever it is asked to draw one, for good.
@@ -1713,7 +1710,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         let additiveToAlpha: Filter | undefined = undefined;
         let texture: Texture | undefined = undefined;
         let cropped: Texture | undefined = undefined;
-        // `local8`: an opaque ground under a drawn sprite that blends.
+        // An opaque ground under a drawn sprite that blends.
         let blendsWithGround = false;
 
         try {

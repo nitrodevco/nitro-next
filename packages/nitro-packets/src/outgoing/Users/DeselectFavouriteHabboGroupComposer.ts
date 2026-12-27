@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type DeselectFavouriteHabboGroupComposerType = {
     groupId: number;
 };
 
-/** Takes the group's badge off - `GuildMembershipsController.onFavouriteClick`. */
+/** Takes the group's badge off. */
 export class DeselectFavouriteHabboGroupComposer implements IOutgoingPacket<DeselectFavouriteHabboGroupComposerType> {
     public constructor(private params: DeselectFavouriteHabboGroupComposerType) { }
 

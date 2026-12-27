@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type WiredTradeTransactionNotificationMessageType = {
@@ -6,7 +6,7 @@ export type WiredTradeTransactionNotificationMessageType = {
     tradeTransactionNotificationId: number;
 };
 
-/** A notice about a wired trade, by id. Flash parser `wiredtrading.trade._-uH`. */
+/** A notice about a wired trade, by id. */
 export class WiredTradeTransactionNotificationMessage implements IIncomingPacket<WiredTradeTransactionNotificationMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredTradeTransactionNotificationMessageType {
         const tradeTransactionNotificationId = wrapper.readInt();

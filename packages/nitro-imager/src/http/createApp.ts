@@ -81,18 +81,19 @@ const BADGE_FILE = /^([a-zA-Z0-9]{1,64})\.(gif|png)$/;
 /**
  * The imager's http api:
  *
- * - `GET /avatar?figure=...` - an avatar (`parseAvatarRequest` has the parameters); also
+ * - `GET /avatar?figure=...`: an avatar (`parseAvatarRequest` has the parameters); also
  *   `/avatarimage`, the name Habbo's imager gives it
- * - `GET /badge/<code>.gif` (or `.png`) - a group badge, as `badge.asset.group.url` names it
- * - `GET /pet?figure=...` - a pet (`parsePetRequest`), when pet bundles are configured
- * - `GET /furni?name=...` - a furniture (`parseFurnitureRequest`), when furniture bundles and furnidata are
- * - `GET /health` - whether it is up, and what it holds
- * - `GET /` - a page listing all of these and their parameters (`renderIndexPage`)
+ * - `GET /badge/<code>.gif` (or `.png`): a group badge, as `badge.asset.group.url` names it
+ * - `GET /pet?figure=...`: a pet (`parsePetRequest`), when pet bundles are configured
+ * - `GET /furni?name=...`: a furniture (`parseFurnitureRequest`), when furniture bundles and
+ *   furnidata are
+ * - `GET /health`: whether it is up, and what it holds
+ * - `GET /`: a page listing all of these and their parameters (`renderIndexPage`)
  *
- * The images sit at the root, for an imager on a subdomain of its own
- * (`habbo-imaging.example.com/avatar`), and under `/habbo-imaging/` as well, the path Habbo's own
- * imager has, so a url built for it only needs its host changed. Every image may be loaded from any site: the client
- * draws them into a canvas, which a cross-origin image without that header would taint.
+ * The images sit at the root, for an imager on its own subdomain
+ * (`habbo-imaging.example.com/avatar`), and under `/habbo-imaging/`, the path of Habbo's own imager,
+ * so a url built for that only needs its host changed. Every image may be loaded from any site: the
+ * client draws them into a canvas, which a cross-origin image without that header would taint.
  */
 export const createApp = (services: ImagerServices): Hono => {
     const app = new Hono();

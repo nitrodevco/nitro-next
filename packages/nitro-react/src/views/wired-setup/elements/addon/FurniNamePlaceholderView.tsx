@@ -1,7 +1,3 @@
-/**
- * `addons/§_-I1D§.buildInputs` - the placeholder's name (`$` prefix) and its type (one furni or all
- * of them, the `furni` wording).
- */
 import { FurniNamePlaceholderAddonForm, WiredElementView } from '#base/wired';
 
 import { WiredPlaceholderNameSection } from '../../kit/WiredPlaceholderNameSection';

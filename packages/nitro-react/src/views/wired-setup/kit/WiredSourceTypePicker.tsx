@@ -1,17 +1,13 @@
 /**
- * `inputsources/SourceTypePicker` + `SourceTypeOption` - the flat source type strip of the
- * volter styles and ubuntu (`sourcetype_selector_view` without the `NEW` tag): one 13 x 15
- * coloured cell per source type between two 2px end caps, each end cap's inner line taking the
- * colour of the cell next to it.
+ * The flat source type strip of the volter styles and ubuntu (`SourceTypePicker`): one coloured cell
+ * per source type between two 2px end caps, each end cap's inner line taking the colour of the cell
+ * next to it.
  *
- * A cell is the idle grey unless it is the selected one or hovered, when it is the type's colour
- * (`sourceTypeOptionColor`). A press on another cell reports its type (`§_-c1v§.sourceType`);
- * a press on the selected one does nothing. Controlled: `selected` comes from the form - a value
- * that is not among `options` shows the first option, which is what Flash's `initialize` clicks
- * (`resolveSourceTypeSelection`).
+ * A cell is the idle grey unless it is the selected one or hovered, when it is the type's colour. A
+ * press on the selected one does nothing. Controlled: a `selected` value that is not among `options`
+ * shows the first option, as Flash does on opening.
  *
- * `WiredSourceTypeSelector` (`SourceTypeSelectorPreset`) renders this or
- * `WiredNewSourceTypePicker` by the style's template kind.
+ * `WiredSourceTypeSelector` renders this or `WiredNewSourceTypePicker` by the style's template kind.
  */
 import { useState } from 'react';
 
@@ -22,19 +18,18 @@ import { getTypeNameForSource, resolveSourceTypeSelection, SOURCE_TYPE_IDLE_COLO
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** `left_padding` / `right_padding` and the cell's `left_pad`. */
+/** The width of the end caps and of each cell's left padding. */
 const CAP_WIDTH = 2;
 const CELL_PAD = 2;
-/** `type_icon_bitmap`'s height - the bitmap sits at its top left, unscaled. */
+/** The icon bitmap's height; it sits at its top left, unscaled. */
 const ICON_HEIGHT = 11;
 
 export interface WiredSourceTypePickerProps {
-    /** `SourceTypeSelectorParam.ids` - source types (`WIRED_SOURCE_*`, `VariableExtraSourceTypes`). */
+    /** Source types (`WIRED_SOURCE_*`, `VariableExtraSourceTypes`). */
     options: readonly number[];
     selected: number;
-    /** `§_-c1v§.sourceType` - only for a type other than the selected one. */
+    /** Only called for a type other than the selected one. */
     onSelect: (sourceType: number) => void;
-    /** `SourceTypePicker.disabled`. */
     disabled?: boolean;
 }
 
@@ -101,7 +96,7 @@ export const WiredSourceTypePicker = ({ options, selected, onSelect, disabled: o
                                 />
                                 <ThemeImage
                                     src={LayoutImage(`${template.assetPrefix}${name}.png`)}
-                                    // `type_image` / `type_icon_bitmap`: unstretched, the window sized to its bitmap.
+                                    // Unstretched, the window sized to its bitmap.
                                     bitmap={{ stretchedX: false, stretchedY: false, fitSizeToContents: true }}
                                     tint={template.iconTint ?? undefined}
                                     alpha={blend}

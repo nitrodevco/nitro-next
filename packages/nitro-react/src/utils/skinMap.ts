@@ -1,8 +1,8 @@
 /**
- * Not Flash's: the skin map the client is served with, `skins.json` (`tools/skin-map.mjs`, written by the
- * build from the template bundles - nitro-theme `template/templateSkins.ts`): every skin of the theme, the
- * sprites it draws with their sizes, and the template windows that draw it. Fetched the first time the
- * extension inspector or the development build's overlay check asks, never for a player.
+ * Not Flash's: the skin map the client is served with, `skins.json` (`tools/skin-map.mjs`, written
+ * by the build from the template bundles): every skin of the theme, the sprites it draws with their
+ * sizes, and the template windows that draw it. Fetched the first time the extension inspector or
+ * the development build's overlay check asks, never for a player.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import type { SkinMap } from '@nitrodevco/nitro-theme';

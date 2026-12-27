@@ -8,9 +8,9 @@ export interface ChildBounds {
 }
 
 /**
- * A layer the port adds to fill its container - a `BackgroundLayer`, or the rectangle a clipping
- * `Box` masks itself with. Flash draws those as the container's own skin, not as children, so
- * they take no part in its bounds (and, being the container's size, would keep it from shrinking).
+ * A layer the port adds to fill its container (a `BackgroundLayer`, a clipping `Box`'s mask). Flash
+ * draws these as the container's skin, so they take no part in its bounds; counted, they would keep
+ * it from shrinking.
  */
 const isFillLayer = (child: PixiContainer, node: PixiContainer): boolean => {
     if (child === node.mask) return true;
@@ -39,12 +39,9 @@ const readChildBounds = (node: PixiContainer): ChildBounds | null => {
 };
 
 /**
- * `WindowController.resizeToAccommodateChildren` as a measurement: the largest `x + width` and
- * `y + height` over the container's visible children - the size `FrameController.resizeToFitContent`
- * gives the frame's content. It follows the children as Yoga lays them out: each one's `layout`
- * event (a text that wraps to another line, an item list that grows), and every child added or
- * removed, re-reads the edges. Like Flash's, it only looks at the direct children, and a
- * container with none visible reports `null` (Flash leaves its size alone then).
+ * `WindowController.resizeToAccommodateChildren` as a measurement: the largest `x + width` and `y +
+ * height` over the visible direct children, re-read on each child's `layout` event and on every add
+ * or remove. `null` with none visible (Flash leaves the size alone then).
  */
 export const useChildBounds = (node: PixiContainer | null): ChildBounds | null => {
     const [ bounds, setBounds ] = useState<ChildBounds | null>(null);

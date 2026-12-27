@@ -10,21 +10,17 @@ import { useLatest } from '#base/theme';
 import { PET_NAME_ERRORS } from '#base/utils';
 
 /**
- * The name approval the buy button goes through on a pet page - identical in Flash's
- * `PetsCatalogWidget` and `NewPetsCatalogWidget`: `onPurchase` sends `approveName(name, 1)`
- * (once the purchase parameters are good), and `CWE_APPROVE_RESULT` either alerts why the name was
- * refused (`constructErrorMessage`: the reason's text, or its `.additionalInfo` text when the
- * server said more) or opens the purchase confirmation with the extra parameter. Returns
- * `overridePurchase`, which takes the buy button over (`CatalogWidgetPurchaseOverrideEvent`).
+ * The name approval the buy button goes through on a pet page, the same for both pet widgets. A
+ * refused name gets an alert with the reason; an approved one opens the purchase confirmation.
  */
 interface PetNamePurchaseOptions {
     /** Whether this widget runs the page - the other pet widget's `init()` failed. */
     initialised: boolean;
     name: string;
     offer: IPurchasableOffer | undefined;
-    /** `getPurchaseParameters`: the extra parameter, or '' - having alerted when the name is empty. */
+    /** The extra parameter, or '' after alerting that the name is empty. */
     getPurchaseParameters: () => string;
-    /** `getPetImage()`, which the purchase confirmation shows the pet as picked with. */
+    /** The pet as picked, which the purchase confirmation shows. */
     getPetImageRequest: () => PetImageRequest | undefined;
 }
 
@@ -71,7 +67,6 @@ export const usePetNamePurchase = (page: CatalogPage, { initialised, name, offer
 
         if ((extraParameter === '') || !offer) return;
 
-        // Flash passes `getPetImage()` as the eighth argument: the dialog shows the pet as picked.
         showPurchaseConfirmation(store, offer, page.pageId, extraParameter, 1, undefined, undefined, getPetImageRequest());
     });
 

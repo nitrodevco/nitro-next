@@ -5,10 +5,7 @@ import { TemplateElement } from '../../templateData';
 import { TemplateRect } from '../../templateLayout';
 import { TemplateViewContext } from '../templateViewContext';
 
-/**
- * What a face is drawn from: the element, its laid-out rect and its binding, and what every face
- * reads of them - its style (the binding's over the layout's), its tint and its caption.
- */
+/** What every face is drawn from. Its style is the binding's over the layout's. */
 interface TemplateFaceInput {
     element: TemplateElement;
     rect: TemplateRect;

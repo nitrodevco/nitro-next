@@ -10,11 +10,7 @@ export type FurnitureLabelsAndRegionsUpdateMessageType = {
     removedIds: number[];
 };
 
-/**
- * Flash `FurnitureLabelsAndRegionsUpdateMessageParser` (WIN63-202610121624): the labels and
- * regions added or changed, then int count and the furni ids that lost theirs; handed to
- * `RoomEngine.updateFurnitureLabelsAndRegions`. A message that does not parse is not valid.
- */
+/** The labels and regions added or changed, and the furni that lost theirs. */
 export class FurnitureLabelsAndRegionsUpdateMessage implements IIncomingPacket<FurnitureLabelsAndRegionsUpdateMessageType> {
     public parse(wrapper: IMessageDataWrapper): FurnitureLabelsAndRegionsUpdateMessageType {
         const addedOrUpdated = parseFurnitureLabelDataList(wrapper);

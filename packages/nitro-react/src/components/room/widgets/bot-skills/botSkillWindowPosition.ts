@@ -6,9 +6,9 @@ interface Size {
 }
 
 /**
- * Where a bot skill window opens - `BotSkillConfigurationViewBase.open`: its bottom centre on `point`,
- * the bottom centre of the menu it was opened from, then `fitToScreen`, which moves it back by what
- * hangs over the top, the left, the right and the bottom edge. A window's `x` and `y` are `int`s.
+ * Where a bot skill window opens: its bottom centre on `point`, the bottom centre of the menu it was
+ * opened from, then moved back by what hangs over the screen's edges. A window's `x` and `y` are
+ * integers.
  */
 export const getBotSkillWindowPosition = (point: PointData, window: Size, desktop: Size): PointData => {
     let x = Math.trunc(point.x - (window.width / 2));

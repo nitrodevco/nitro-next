@@ -5,15 +5,12 @@ import { useNotificationActions } from '#base/context/notifications';
 import { Box, useLayoutSize } from '#base/theme';
 
 /**
- * Tells the notification stack where it starts: `IHabboToolbar.extensionView.screenHeight`, and
- * the `EVE_EXTENSION_VIEW_RESIZED` that made `HabboNotificationViewManager.refreshTopMargin`
- * restack. Flash's extension view is the column in the top right corner that holds the purse and
- * whatever is docked under it; here that is the box this is mounted in, as its last child. It
- * draws nothing and takes no room - it measures its parent, which starts at the top of the screen,
- * so the parent's height is how far down the column reaches.
+ * Tells the notification stack where it starts: the bottom of the top right column that holds the
+ * purse and what is docked under it. Mount it as that column's last child. It draws nothing and
+ * measures its parent, which starts at the top of the screen.
  *
- * The bubbles themselves cannot live in that column: a themed `Box` is only hit-tested over its
- * own laid-out area, and they hang below it.
+ * The bubbles cannot live in that column: a themed `Box` is only hit-tested over its own laid-out
+ * area, and they hang below it.
  */
 export const NotificationsExtensionAnchor = () => {
     const [ node, setNode ] = useState<PixiContainer | null>(null);

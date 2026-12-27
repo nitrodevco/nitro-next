@@ -1,15 +1,13 @@
 /**
- * `BottomBarLeft.animateToIcon` (`IHabboToolbar.createTransitionToIcon`): a picture leaps from where
- * it is shown into a toolbar icon, which bounces as it lands.
+ * A picture leaps from where it is shown into a toolbar icon, which bounces as it lands
+ * (`animateToIcon`).
  *
- * The picture's window starts with its top-left at `x` / `y` and jumps by the distance to the
- * icon's top-left plus 20 to the right (`JumpBy(..., duration, dx + 20, dy, 100, 1)` under a rate 1
- * `EaseOut`, which is linear), then is disposed. The jump takes `500 - |1 / distance * 100 * 500 * 0.5|`
- * ms, so a short leap is a quick one. Unless the icon is already bouncing (`ToolBarBouncing[ <icon> ]`),
- * it `DropBounce`s 12 px over 400 ms once the picture has had 8 ms longer than its jump.
+ * The picture starts with its top-left at `x` / `y` and jumps linearly to 20 px right of the icon's
+ * top-left, then is disposed. The jump takes `500 - |1 / distance * 100 * 500 * 0.5|` ms, so a short
+ * leap is a quick one. Unless the icon is already bouncing, it drops and bounces 12 px over 400 ms
+ * once the picture has had 8 ms longer than its jump.
  *
- * An icon the toolbar does not show (`findChildByName` finds nothing) gets no transition, and its
- * picture is dropped.
+ * An icon the toolbar does not show gets no transition, and its picture is dropped.
  */
 import { FurniId, IRoom, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectVariableEnum, Vector3d } from '@nitrodevco/nitro-api';
 import { GetRenderer, GetRoomContentLoader, GetRoomEngine } from '@nitrodevco/nitro-renderer';
@@ -20,14 +18,14 @@ import { userStore } from '#base/context/user';
 import { getGlobalRect } from '#base/theme';
 import { destroyOwnedTexture } from '#base/utils';
 
-/** `animateToIcon`'s `_loc9_`: the picture lands this far right of the icon's left edge. */
+/** The picture lands this far right of the icon's left edge. */
 const LANDING_OFFSET_X = 20;
-/** `new Wait(duration + 8)` before the icon's `DropBounce`. */
+/** Waited after the jump before the icon bounces. */
 const BOUNCE_EXTRA_WAIT_MS = 8;
 
 /**
- * `animateToIcon(icon, bitmap, x, y)`. `ownsTexture` is `disposesBitmap`: a texture made for the
- * transition goes with it; a shared one (an asset's icon) is left alone.
+ * With `ownsTexture`, a texture made for the transition goes with it; a shared one (an asset's icon)
+ * is left alone.
  */
 export const createTransitionToIcon = (icon: ToolbarTransitionIcon, texture: Texture, ownsTexture: boolean, x: number, y: number) => {
     const { toolbarIconNodes, toolbarIconBounces, addToolbarTransition, setToolbarIconBounce } = systemStore.getState();
@@ -62,8 +60,8 @@ export const createTransitionToIcon = (icon: ToolbarTransitionIcon, texture: Tex
 };
 
 /**
- * `createTransitionToIcon(icon, wrapper.bitmap.clone(), position.x, position.y)` for a picture the
- * client draws in a window: a copy of the window's whole box as it shows now, from its top-left.
+ * For a picture the client draws in a window: a copy of the window's whole box as it shows now, from
+ * its top-left.
  */
 export const createTransitionFromNode = (icon: ToolbarTransitionIcon, node: PixiContainer) => {
     if (node.destroyed) return;
@@ -78,16 +76,13 @@ export const createTransitionFromNode = (icon: ToolbarTransitionIcon, node: Pixi
 };
 
 /**
- * `RoomEngine.disposeObjectFurniture` / `disposeObjectWallItem`, before the object goes: furni the
- * user picked up themselves (`pickerId` is the user's id - an expired one comes with -1) flies
- * from its spot on the screen (`getRoomObjectScreenLocation`) to the inventory icon as its icon
- * (`getFurnitureIcon` / `getWallItemIcon`). Not a builders club or temporary item, not a floor
- * item whose `furniture_disable_picking_animation` is 1, and not a sticky note or an external
- * image on the wall.
+ * Furni the user picked up themselves (`pickerId` is the user's id; an expired one comes with -1)
+ * flies from its spot on the screen to the inventory icon. Not a builders club or temporary item,
+ * not a floor item whose `furniture_disable_picking_animation` is 1, and not a sticky note or an
+ * external image on the wall.
  *
- * The icon is `getFurnitureImage(type, scale 1)`: the furni drawn at icon scale from its own
- * asset library, which is loaded since the furni is in the room - so it is drawn there and then,
- * and the picture leaves as the furni goes, rather than after an icon image is downloaded.
+ * The icon is drawn from the furni's own asset library, already loaded since the furni is in the
+ * room, so the picture leaves as the furni goes rather than after an icon image is downloaded.
  */
 export const createPickupTransition = (room: IRoom, objectId: number, category: RoomObjectCategoryEnum, pickerId: number) => {
     if ((pickerId !== userStore.getState().userId) || FurniId.isBuilderClubId(objectId) || FurniId.isTempId(objectId)) return;

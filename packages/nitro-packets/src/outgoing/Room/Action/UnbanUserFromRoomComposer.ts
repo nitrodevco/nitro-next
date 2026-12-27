@@ -1,4 +1,4 @@
-// Body filled by hand from the 2026 client's own composer - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UnbanUserFromRoomComposerType = {
@@ -10,7 +10,7 @@ export class UnbanUserFromRoomComposer implements IOutgoingPacket<UnbanUserFromR
     public constructor(private params: UnbanUserFromRoomComposerType) { }
 
     public compose(): (number | string | boolean)[] {
-        // `UnbanUserFromRoomMessageComposer(userId, roomId)` - the user comes first, not the room.
+        // The user comes first, not the room.
         return [
             this.params.userId,
             this.params.roomId,

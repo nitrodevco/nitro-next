@@ -8,7 +8,7 @@ export type TurboBugReportRequestMessageType = {
 };
 
 /**
- * Not Habbo's: the `bugreport` extension of Turbo's bug report plugin - send this client's
+ * Not Habbo's: the `bugreport` extension of Turbo's bug report plugin, asking for this client's
  * capture for a report (`TurboBugReportCaptureComposer`). Only a client that asked for the
  * capability is ever sent it.
  */

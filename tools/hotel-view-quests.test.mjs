@@ -1,8 +1,6 @@
 /**
- * Reception quest-package regressions: the daily quest, concurrent users and hall of fame packets
- * against their Flash parsers and composers, the numbers `ConcurrentUsersInfoElementHandler`, the
- * meter, `CommunityGoalPrizesWidget` and `CommunityGoalHallOfFameWidget` work out, and what
- * `registerHotelViewHandlers` asks for them.
+ * The reception's daily quest, concurrent users and hall of fame packets, the numbers its widgets
+ * work out from them, and what `registerHotelViewHandlers` asks for them.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -20,7 +20,7 @@ export interface FurniturePresentOpenedViewProps {
     showKeepInRoom: boolean;
     showPlaceInRoom: boolean;
     showPutInInventory: boolean;
-    /** `close_button`, which build 123's layout adds: shown for builders club furni placed nowhere. */
+    /** `close_button`: shown for builders club furni placed nowhere. */
     showClose: boolean;
     onKeepInRoom: () => void;
     onPlaceInRoom: () => void;
@@ -30,25 +30,11 @@ export interface FurniturePresentOpenedViewProps {
 }
 
 /**
- * An opened gift - `PresentFurniWidget.showGiftOpenedInterface`, which builds `packagecard_new_opened`
- * and centres it:
+ * An opened gift (`PresentFurniWidget`, `packagecard_new_opened`): the prize's picture and message
+ * and, for a known sender, their head and a give gift button. The room and inventory buttons show as
+ * the widget offers them.
  *
- * - the frame's caption `widget.furni.present.window.title_from` for a known sender;
- * - `image_bg` the `gift_icon_background` art, and `gift_image` the prize's picture centred in it
- *   at its own size (`showIcon`);
- * - `gift_message` the text, hidden when there is none;
- * - `give_gift_button` (`widget.furni.present.give_gift`) for a known sender, and the sender's head
- *   (`getCroppedImage("head")`) in `avatar_image`, centred across `avatar_image_container` and at a
- *   half (two thirds for a trusted sender) of its height (`updateAvatarImageContainer`).
- *
- * `updateRoomAndInventoryButtons` then shows whichever of `keep_in_room_button`,
- * `place_in_room_button` and `put_in_inventory_button` the widget offers, `close_button` (build
- * 123's layout, build 128's code) where it offers none of them for builders club furni, the
- * `separator` only for an unknown sender and `give_container` only for a known one, and fits the
- * frame to its content (`resizeToFitContent`) once the lists are arranged.
- *
- * The head does not open the sender's profile (`onSenderImageClick`): the port has no extended
- * profile to show.
+ * Not ported: opening the sender's profile from their head.
  */
 export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, showClose, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onClose }: FurniturePresentOpenedViewProps) => {
     const t = useTranslation();

@@ -1,7 +1,6 @@
 /**
- * What a rentable bot's menu offers - `RentableBotMenuView.updateButtons` - in the layout's order. Read by
- * the menu itself and by the wired menu over a bot, which offers the way back to it only when there is
- * something in it (build 140's `RentableBotMenuView.unk_8d9b83`).
+ * What a rentable bot's menu offers, in the layout's order. The wired menu over a bot reads it too,
+ * and offers the way back to this menu only when there is something in it.
  */
 import { use } from 'react';
 
@@ -36,9 +35,8 @@ type MenuButton = {
 };
 
 /**
- * Where each button falls in `avatar_menu_widget`'s child order. The `nux_proceed_<n>` clones go in
- * after `nux_proceed_1` (`addListItemAt`), and the link and search clones of `link_template` at
- * the end of the list (`addListItem`).
+ * The layout's child order. The `nux_proceed_<n>` clones go after `nux_proceed_1`, and the link and
+ * search clones of `link_template` at the end of the list.
  */
 const LAYOUT_ORDER = [ 'change_bot_name', 'dress_up', 'setup_chat', 'random_walk', 'dance', 'pick', 'nux_proceed_1', 'nux_take_tour', 'donate_to_all', 'donate_to_user', 'wired_inspect', 'link_template' ];
 
@@ -57,10 +55,10 @@ export const useRentableBotButtons = (objectId: number): MenuButton[] => {
     const botId = userData.webID;
     const skills = userData.botSkills ?? [];
     const has = (skill: number) => skills.includes(skill);
-    // `updateButtons`: `amIOwner || amIAnyRoomController` - room rights alone do not pick a bot up.
+    // Room rights alone do not pick a bot up.
     const canManage = isRoomOwner || isAnyRoomController;
     const command = (skill: number, data = '') => () => commandBot(send, botId, skill, data);
-    // `buttonEventProc`: the window opens over the menu it was asked for from, bottom centre on bottom centre.
+    // The window opens over the menu it was asked for from, bottom centre on bottom centre.
     const configure = (skill: number) => () => openBotSkillConfiguration(botId, skill, bubble?.getBottomCentre() ?? { x: 0, y: 0 });
 
     const buttons: MenuButton[] = [];
@@ -96,7 +94,6 @@ export const useRentableBotButtons = (objectId: number): MenuButton[] => {
         }
     }
 
-    // `RWUAM_WIRED_INSPECT_BOT`: the wired menu's inspection of this bot.
     add(showWiredInspect, 'wired_inspect', () => openClientLink(send, `wiredmenu/open/inspection/1/${objectId}`));
 
     // A stable sort: buttons of one rank keep the order they were added in.

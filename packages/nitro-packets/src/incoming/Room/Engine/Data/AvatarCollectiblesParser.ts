@@ -1,10 +1,10 @@
-// Body filled by hand from build 116's parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IAvatarCollectible, IAvatarCollectibles, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Build 116's `Ere`, the collectibles a user wears: the NFT avatar's id, then a count of
- * (figure set id, serial number, series size). `UsersMessageParser` reads it for a real user and
- * `UserChangeMessageParser` for whoever changed - the block the latter read and threw away before.
+ * The collectibles a user wears: the NFT avatar's id, then a count of (figure set id, serial number,
+ * series size). `UsersMessageParser` reads it for a real user and `UserChangeMessageParser` for
+ * whoever changed.
  */
 export const AvatarCollectiblesParser = (wrapper: IMessageDataWrapper): IAvatarCollectibles => {
     const nftAvatarId = wrapper.readString();

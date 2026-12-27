@@ -1,10 +1,10 @@
 /**
- * `addons/chests/ChestItemTypeScanner` (CHEST_ITEM_TYPE_SCANNER) - counts the items of the types
- * picked (furni source 0) in the chests picked (furni source 1) into a context variable, in one
- * of two scanning modes (`chest_item_type_scanner.0` / `.1`).
+ * Counts the items of the types picked (furni source 0) in the chests picked (furni source 1) into a
+ * context variable, in one of two scanning modes (`CHEST_ITEM_TYPE_SCANNER`,
+ * `chest_item_type_scanner.0` / `.1`).
  *
- * Int params: `[ scanning mode ]`. Variable ids: `[ the context variable ]`. The picker is always
- * on context variables and has no source type selector.
+ * Int params: `[ scanning mode ]`. Variable ids: `[ the context variable ]`. The picker is always on
+ * context variables and has no source type selector.
  */
 import { type IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -13,7 +13,7 @@ import type { WiredElementDefinition } from '../../../WiredElement';
 import { getWiredInt, getWiredRoomVariables } from '../../../WiredTriggerable';
 import { AddonCodes } from '../addonCodes';
 
-/** `ChestItemTypeScanner.variableSelectionFilter` - a variable that can be created, deleted and written. */
+/** A variable that can be created, deleted and written. */
 export const chestItemTypeScannerFilter = (variable: IWiredVariable): boolean =>
     variable.hasValue && variable.canCreateAndDelete && variable.canWriteValue;
 

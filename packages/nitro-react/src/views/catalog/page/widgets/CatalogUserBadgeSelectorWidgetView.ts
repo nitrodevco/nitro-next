@@ -14,18 +14,18 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `BADGE_GRID_ITEM_NAME`: the layout each grid item is built from. */
+/** The layout each grid item is built from. */
 const BADGE_GRID_ITEM_NAME = 'badgeGridItem';
 
-/** `MAX_SEARCH_STRING_LENGTH`, which is also `search_input`'s `max_chars`. */
+/** Also `search_input`'s `max_chars`. */
 const MAX_SEARCH_STRING_LENGTH = 40;
 
 type Translate = (key: string, defaultValue?: string, replacements?: Record<string, string>) => string;
 
-/** `buildBadgeSearchText`: the code, `getBadgeName` and `getBadgeDesc`, lower-cased. */
+/** The code, name and description, lower-cased. */
 const getBadgeSearchText = (t: Translate, code: string, pointLimits: Record<string, number>): string => `${code} ${getBadgeName(t, code)} ${getBadgeDesc(t, code, pointLimits)}`.toLowerCase();
 
-/** `getPreviewerStuffData`: the string array stuff data a badge display furni is previewed and bought with. */
+/** The string array stuff data a badge display furni is previewed and bought with. */
 const getPreviewerStuffData = (badgeCode: string) => {
     const stuffData = new StringDataType();
 
@@ -35,25 +35,12 @@ const getPreviewerStuffData = (badgeCode: string) => {
 };
 
 /**
- * The badge display page's badge picker, Flash's `UserBadgeSelectorCatalogWidget` - bound to the
- * `userBadgeSelectorWidget` container's own children in `layout_badge_display` (it attaches no view):
- * the `search_input` field with its `search_placeholder` and `cancel_search_btn`, and the
- * `badgeGrid`, which takes a `badgeGridItem` per badge shown (`createGridItem`: the `badgeWidget`
- * badge of type normal, the `bg` border style 0 on the picked one, 2 on the rest).
+ * The badge display page's badge picker (`UserBadgeSelectorCatalogWidget`). The grid lists the
+ * user's badges, minus the hotel's `badge.display.excluded.badgeCodes`, and can be searched by code,
+ * name or description. A search that hides the picked badge unpicks it.
  *
- * The grid lists the badges the user owns (`HabboInventory.getAllMyBadgeIds`) minus the hotel's
- * `badge.display.excluded.badgeCodes`; the first time the inventory has none it asks the server
- * for them (`requestInventoryBadgesIfEmpty`), and a new list (`BadgesEvent`,
- * `onUserBadgesUpdated`) refreshes the grid, keeping the picked badge while the user still owns it.
- * The search keeps the badges whose code, name or description (lowercased, `buildBadgeSearchText`)
- * contains the typed text, 40 characters at most; the placeholder shows while the field is empty
- * and the cross while it is not, and Escape or the cross clears it. A search that hides the picked
- * badge unpicks it, telling the page (an empty extra parameter and preview stuff data).
- *
- * Picking a badge (`setSelectedBadgeByIndex`) makes its code the purchase's extra parameter
- * (`SetExtraPurchaseParameterEvent`) and the preview's stuff data (`SetRoomPreviewerStuffDataEvent`,
- * `["0", code, "", ""]`). `WIDGETS_INITIALIZED` tells the purchase widget a badge is needed before
- * anything can be bought (`CWE_EXTRA_PARAM_REQUIRED_FOR_BUY`) and selects the page's first offer.
+ * The picked badge's code becomes the purchase's extra parameter and the preview's stuff data. A
+ * badge must be picked before anything can be bought.
  */
 export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ searchText, setSearchText ] = useState('');
@@ -66,7 +53,8 @@ export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps)
     const t = useTranslation();
     const badgePointLimits = useBadgePointLimits();
 
-    // `refreshBadgeData`: the owned badges but the excluded ones; a picked badge the user no longer owns is dropped quietly.
+    // The owned badges minus the excluded ones; a picked badge the user no longer owns is dropped
+    // quietly.
     const excluded = excludedBadges.split(',');
     const ownedBadges = badgeCodes.filter(code => !excluded.includes(code));
 
@@ -81,7 +69,7 @@ export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps)
         page.dispatchWidgetEvent({ type: CatalogWidgetEventEnum.SET_PREVIEWER_STUFFDATA, stuffData: getPreviewerStuffData(code) });
     };
 
-    /** `applyBadgeFilter`: a picked badge the search no longer shows is unpicked (`clearSelectedBadge`). */
+    /** A picked badge the search no longer shows is unpicked. */
     const applySearch = (text: string) => {
         const value = text.substring(0, MAX_SEARCH_STRING_LENGTH);
         const next = value.toLowerCase();
@@ -106,7 +94,7 @@ export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps)
         page.events.dispatchEvent({ type: CatalogWidgetEventEnum.SELECT_PRODUCT, offer: page.offers[0] });
     });
 
-    // `init()` -> `refreshBadgeData` -> `getAllMyBadgeIds`, which asks for the list the first time it finds none.
+    // `getAllMyBadgeIds` asks the server for the list the first time it finds none.
     useEffect(() => {
         requestInventoryBadgesIfEmpty(send);
     }, []);
@@ -125,7 +113,6 @@ export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps)
             },
             search_placeholder: { visible: !hasSearch },
             cancel_search_btn: { visible: hasSearch, onPointerTap: () => applySearch('') },
-            // `resetBadgeSelectorGrid`: a `badgeGridItem` per badge shown (`createGridItem`).
             badgeGrid: {
                 items: gridItem
                     ? filteredBadges.map(code => ({
@@ -133,7 +120,6 @@ export const CatalogUserBadgeSelectorWidgetView = ({ page }: CatalogWidgetProps)
                             from: gridItem,
                             bindings: {
                                 '': { onPointerTap: () => selectBadge(code) },
-                                // `setBadgeGridItemSelectionBg`.
                                 bg: { style: (code === currentBadge) ? '0' : '2' },
                                 badgeWidget: { asset: badgeUrl(code) },
                             },

@@ -1,9 +1,4 @@
-/**
- * The folded "bubble width" section `Chat`, `BotTalk` and `BotTalkDirectToAvatar` each build
- * inline: a `DropdownParam("${wiredfurni.params.show_message.bubble_width.title}", ...)` over the
- * ids -1 (the room's default) to 2, each captioned `wiredfurni.params.show_message.bubble_width.<id>`,
- * in a `SectionParam.COLLAPSED` section of the same title.
- */
+/** The folded "bubble width" section of the chat and bot talk actions. The id -1 is the room's default. */
 import { WiredDropdown } from '#base/views/wired-setup/kit/WiredDropdown';
 import { WiredSection } from '#base/views/wired-setup/kit/WiredSection';
 import { CHAT_BUBBLE_WIDTHS } from '#base/wired';

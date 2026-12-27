@@ -1,8 +1,3 @@
-/**
- * `actiontypes/MoveAsGroup.buildInputs` - the usage info, then the x and y offset inputs (-64 to
- * 64, named `place_furni.offsets.x` / `.y`) in the `place_furni.offsets` section. The target
- * location's furni / users switch is the dialog's merged input source section.
- */
 import { MOVE_AS_GROUP_OFFSET_MAX, MOVE_AS_GROUP_OFFSET_MIN, MoveAsGroupActionForm, WiredElementView } from '#base/wired';
 
 import { WiredNamedNumberInput } from '../../kit/WiredNamedNumberInput';

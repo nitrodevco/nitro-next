@@ -1,7 +1,7 @@
 /**
  * The client's entry point: registers the Pixi classes `@pixi/react` renders, applies the build's
- * socket URL to the page config, and mounts `Nitro` - the boot - inside the socket's provider on the
- * page's `#root`. Not a Flash port.
+ * socket URL to the page config, and mounts `Nitro`, the boot, inside the socket's provider on the
+ * page's `#root`.
  */
 import '@pixi/layout';
 
@@ -44,12 +44,13 @@ const pageConfig = window.NitroConfig as Record<string, unknown>;
 
 if (import.meta.env.VITE_SOCKET_URL && !pageConfig['socket.url']) pageConfig['socket.url'] = import.meta.env.VITE_SOCKET_URL;
 
-// The build this page runs, as its `<meta name="nitro-build">` names it, so a console shows which commit is live.
+// So a console shows which commit is live.
 console.info(`Nitro build ${clientBuild()}`);
 
 const element = document.getElementById('root');
 
-// The system, user and navigator stores are app-wide singletons, so only the socket needs a provider.
+// Only the socket needs a provider here. The stores are app-wide singletons, except the catalogue's
+// and the friend list's, whose providers wrap their own windows.
 if (element) createRoot(element).render(
     <WebSocketContextProvider>
         <Nitro />

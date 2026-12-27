@@ -1,7 +1,6 @@
 /**
- * The avatar editor store's actions. Zustand actions are created once and never change, so they are
- * read off the store a single time here rather than subscribed to: a component using these
- * re-renders for nothing.
+ * The avatar editor store's actions. Actions never change, so they are read off the store once here:
+ * subscribing would re-render for nothing.
  */
 import { avatarEditorStore } from '../store';
 

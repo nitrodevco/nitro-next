@@ -1,37 +1,30 @@
 /**
- * The inventory's furni - Flash `inventory/furni/FurniModel`: the list of group items the furni
- * grid shows (`§_-V2i§`), which of them is selected, whether the list has arrived
- * (`isListInited`) and whether it is still current (`HabboInventory`'s inited categories, which
- * `FurniListInvalidate` clears so the list is asked for again).
+ * The inventory's furni (`FurniModel`): the group items the grid shows, which one is selected,
+ * whether the list has arrived and whether it is still current (`FurniListInvalidate` clears that so
+ * it is asked for again).
  *
- * - `insertFurniture`: a complete `FurniList` is diffed against what is held - items gone are
- *   removed, new ones added, the rest left as they are. Flash's "first list" test reads
- *   `Dictionary.length`, which is always undefined, so it never passes: the first item is
- *   selected only when nothing is.
- * - `addOrUpdateItem` / `addOrUpdateNonGroupableItem` / `addOrUpdateGroupableItem`: which group
- *   an item joins. A non-groupable item (and a rented one) gets a group of its own, except rares
- *   (19), which stack by rarity level, and chests (24, 25), which stack only while empty and
- *   unnamed. Groupable items stack by type and wall/floor, posters (6) also by poster id and
- *   guild furni (17) by equal stuff data.
- * - `onImageUpdateTimerEvent` (`removeExpiredRentedFurni`): a rented item whose time has run out
- *   leaves the list.
- * - The locks: `updateItemLocks` marks the items whose room item id is in a running trade,
- *   `removeAllLocks` clears them.
+ * - `insertFurniture`: a complete `FurniList` is diffed against what is held. Items gone are
+ *   removed, new ones added, the rest left as they are. Flash's "first list" test never passes, so
+ *   the first item is selected only when nothing is.
+ * - Which group an item joins: a non-groupable item (and a rented one) gets a group of its own,
+ *   except rares (19), which stack by rarity level, and chests (24, 25), which stack only while
+ *   empty and unnamed. Groupable items stack by type and wall or floor, posters (6) also by poster
+ *   id and guild furni (17) by equal stuff data.
+ * - A rented item whose time has run out leaves the list.
+ * - Locks mark the items whose room item id is in a running trade.
+ * - An item the unseen item tracker names (category 1, or 2 for a rented one) makes a new group at
+ *   the top of the grid, or moves the group it stacks onto there; anything else goes to the bottom.
+ *   Pushing an item sets the group's `hasUnseenItems` to whether that item is unseen, so a seen item
+ *   stacked onto a new group takes the mark off again, as in Flash. An item that arrives in
+ *   `FurniListAddOrUpdate` marks its group whatever the tracker says.
+ * - `updateFurniUnseenThumbs` runs when the tracker gains ids and over the groups
+ *   `FurniListAddOrUpdate` created: a group holding an unseen id is marked, and moved to the top the
+ *   first time each id is seen there.
  *
- * - The unseen item tracker (`InventoryUnseenSlice`): an item it names (category 1, or 2 for a
- *   rented one - `isUnseen`) makes a new group of its own at the top of the grid, or moves the group
- *   it stacks onto there (`addItemToTop` / `moveItemToTop`); anything else goes to the bottom.
- *   `GroupItem.push` sets the group's `hasUnseenItems` to whether the item pushed is unseen, so a
- *   seen item stacked onto a new group takes the mark off again, as it does in Flash. An item that
- *   arrives in `FurniListAddOrUpdate` marks its group whatever the tracker says.
- * - `updateFurniUnseenThumbs` is `updateUnseenItemsThumbs`, run when the tracker gains ids and over
- *   the groups `FurniListAddOrUpdate` created: a group holding an unseen id is marked, and moved to
- *   the top the first time each id is seen there (`setUnseenItemMovedToTop`).
- *
- * The rentables category does not exist in this client (`mergeRentFurni`), so `resetUnseenItems`
- * always resets category 1 and a rented group's mark stays until the list is replaced, as in Flash.
- * The recycler (`RecyclerModel`) and the marketplace (`MarketplaceModel`) lock items by strip id
- * through `setFurniItemLocks`, and `updateFurniLocks` counts their items with the trade's.
+ * This client has no rentables category, so `resetUnseenItems` always resets category 1 and a rented
+ * group's mark stays until the list is replaced, as in Flash. The recycler and the marketplace lock
+ * items by strip id through `setFurniItemLocks`, and `updateFurniLocks` counts their items with the
+ * trade's.
  */
 import { LegacyDataType } from '@nitrodevco/nitro-api';
 import { IFurniListAddOrUpdateFurni } from '@nitrodevco/nitro-packets';
@@ -58,69 +51,57 @@ import { keepInventorySelection } from './inventorySelection';
 import { addUnseenItemIds, InventoryUnseenSlice, isUnseenItem, UnseenItemCategory, UnseenItemIds } from './InventoryUnseenSlice';
 
 type State = {
-    /** `§_-V2i§`, in grid order. */
+    /** In grid order. */
     furniGroups: InventoryFurniGroup[];
-    /** The selected group's `id`, -1 for none (`GroupItem.isSelected`). */
+    /** The selected group's `id`, -1 for none. */
     furniSelectedGroupId: number;
     /**
-     * The selected group's `GroupItem.selectedItemIndex`: -1 until `nextItemButton` pages through
-     * it, and again whenever a group is selected (`FurniModel`'s selection sets it to -1).
+     * The selected group's item index: -1 until `nextItemButton` pages through it, and again
+     * whenever a group is selected.
      */
     furniSelectedItemIndex: number;
-    /** `isListInited`: a complete list has arrived; `FurniListAddOrUpdate` is ignored before that. */
+    /** A complete list has arrived; `FurniListAddOrUpdate` is ignored before that. */
     furniListInitialized: boolean;
-    /** `HabboInventory.isInventoryCategoryInit('furni')`: false until the list arrives and after `FurniListInvalidate`. */
+    /** False until the list arrives and after `FurniListInvalidate`. */
     furniCategoryInitialized: boolean;
 };
 
 type Actions = {
     /**
-     * `FurniModel.insertFurniture` with a complete list; the items it added, each of which Flash's
-     * `addOrUpdateItem` offers to `HabboCatalog.itemAddedToInventory`.
+     * Takes a complete list. Returns the items it added, each of which Flash offers to
+     * `HabboCatalog.itemAddedToInventory`.
      */
     insertFurniture: (furni: Map<number, IFurniListAddOrUpdateFurni>) => IFurniListAddOrUpdateFurni[];
-    /** `IncomingMessages.onFurnitureAddOrUpdate`; the items it added, as `insertFurniture`. */
+    /** Returns the items it added, as `insertFurniture`. */
     addOrUpdateFurni: (furni: IFurniListAddOrUpdateFurni[]) => IFurniListAddOrUpdateFurni[];
-    /**
-     * `FurniModel.removeFurni`: true when the strip id was held, which is when
-     * `onFurniListRemove` goes on to `resetUnseenItems` (`resetInventoryFurniUnseenItems`).
-     */
+    /** True when the strip id was held, which is when the unseen items are reset next. */
     removeFurni: (stripId: number) => boolean;
-    /**
-     * `FurniModel.removeFurnis`: every strip id that is held goes; true when any was, which is when
-     * `onFurniListRemoveMultiple` goes on to `resetUnseenItems`.
-     */
+    /** Every strip id that is held goes; true when any was, which is when the unseen items are reset next. */
     removeFurnis: (stripIds: readonly number[]) => boolean;
-    /**
-     * `FurniModel.onImageUpdateTimerEvent`: every group whose first item is a rented one whose time has
-     * run out is removed (`removeFurni`); how many went.
-     */
+    /** Removes every group whose first item is a rented one whose time has run out; returns how many went. */
     removeExpiredRentedFurni: () => number;
     /**
-     * `FurniModel.updatePostItCount`: a post-it stack's sheets left after one was stuck to a wall -
-     * the item's legacy stuff data holds the count.
+     * A post-it stack's sheets left after one was stuck to a wall; the item's legacy stuff data
+     * holds the count.
      */
     updatePostItCount: (stripId: number, count: number) => void;
-    /** `IncomingMessages.onFurniListInvalidate`. */
     invalidateFurni: () => void;
-    /** `GroupItem.itemEventProc` on `WME_DOWN`: `removeSelections` and select this one. */
+    /** Selects this group and no other. */
     selectFurniGroup: (groupId: number) => void;
-    /** `FurniView.showNextPreviewItem`: the selected group's `selectedItemIndex`. */
     setFurniSelectedItemIndex: (index: number) => void;
-    /** `FurniModel.updateItemLocks` with the room item ids every lock source holds; none is `removeAllLocks`. */
+    /** Takes the room item ids every lock source holds; none removes all locks. */
     updateFurniLocks: (lockedRefs: number[]) => void;
     /**
-     * `GroupItem.addLockTo` / `removeLockFrom` / `lockAllSellable` / `removeLocks`: the items with
-     * these strip ids are locked or unlocked - what the recycler and the marketplace lock by hand.
+     * Locks or unlocks the items with these strip ids: what the recycler and the marketplace lock by
+     * hand.
      */
     setFurniItemLocks: (itemIds: readonly number[], locked: boolean) => void;
-    /** `FurniModel.resetUnseenItems`'s groups: no non-rented group is new any more. */
+    /** No non-rented group is new any more. */
     resetFurniUnseenItems: () => void;
-    /** `FurniModel.updateUnseenItemsThumbs()` over every group, after the tracker gained ids. */
+    /** Over every group, after the tracker gained ids. */
     updateFurniUnseenThumbs: () => void;
 };
 
-/** The furni group the inventory has selected, if any. */
 export const getSelectedFurniGroup = ({ furniGroups, furniSelectedGroupId }: Pick<State, 'furniGroups' | 'furniSelectedGroupId'>): InventoryFurniGroup | undefined =>
     furniGroups.find(group => group.id === furniSelectedGroupId);
 
@@ -137,8 +118,8 @@ export type InventoryFurniSlice = State & Actions;
 let nextGroupId = 1;
 
 /**
- * A copy of the group list that copies a group (and its item list) the first time it is
- * changed, so an unchanged group keeps its identity and its thumb does not re-render.
+ * A copy of the group list that copies a group (and its item list) the first time it is changed, so
+ * an unchanged group keeps its identity and its thumb does not re-render.
  */
 class FurniGroupsDraft {
     public readonly groups: InventoryFurniGroup[];
@@ -161,7 +142,6 @@ class FurniGroupsDraft {
         return copy;
     }
 
-    /** `addItemToBottom`, or `addItemToTop`. */
     public add(group: InventoryFurniGroup, top: boolean = false) {
         this._copied.add(group);
 
@@ -169,7 +149,6 @@ class FurniGroupsDraft {
         else this.groups.push(group);
     }
 
-    /** `moveItemToTop`. */
     public moveToTop(index: number) {
         const [ group ] = this.groups.splice(index, 1);
 
@@ -181,10 +160,10 @@ class FurniGroupsDraft {
     }
 }
 
-/** `FurniModel.isUnseen`: a rented item is tracked under the rentables' category. */
+/** A rented item is tracked under the rentables' category. */
 const isUnseenFurni = (unseenItems: UnseenItemIds, item: InventoryFurniItem): boolean => isUnseenItem(unseenItems, item.isRented ? UnseenItemCategory.RENTED_FURNI : UnseenItemCategory.OWNED_FURNI, item.id);
 
-/** `FurniModel.createGroupItem` plus the first `push`: an unseen item's group goes to the top, any other to the bottom. */
+/** An unseen item's group goes to the top, any other to the bottom. */
 const createGroup = (draft: FurniGroupsDraft, item: InventoryFurniItem, unseen: boolean): InventoryFurniGroup => {
     const group: InventoryFurniGroup = { id: nextGroupId++, typeId: item.typeId, category: item.category, stuffData: item.stuffData, extra: item.extra, items: [ item ], hasUnseenItems: unseen };
 
@@ -193,7 +172,7 @@ const createGroup = (draft: FurniGroupsDraft, item: InventoryFurniItem, unseen: 
     return group;
 };
 
-/** `GroupItem.push`: a strip id already held only loses its lock, and the group is new exactly when the item is. */
+/** A strip id already held only loses its lock, and the group is new exactly when the item is. */
 const pushItem = (group: InventoryFurniGroup, item: InventoryFurniItem, unseen: boolean) => {
     const index = group.items.findIndex(existing => existing.id === item.id);
 
@@ -203,7 +182,7 @@ const pushItem = (group: InventoryFurniGroup, item: InventoryFurniItem, unseen: 
     group.hasUnseenItems = unseen;
 };
 
-/** `addOrUpdateGroupableItem`'s search for the group an item stacks onto; the chest rule has no `break`, so the last match wins. */
+/** The group an item stacks onto; the chest rule has no `break`, so the last match wins. */
 const findStackGroupIndex = (groups: InventoryFurniGroup[], item: InventoryFurniItem): number => {
     let found = -1;
 
@@ -231,8 +210,8 @@ const findStackGroupIndex = (groups: InventoryFurniGroup[], item: InventoryFurni
 };
 
 /**
- * `FurniModel.addOrUpdateItem`; `isInit` is Flash's second argument - from the full list, not a
- * packet naming a new item. Returns the group the item went into.
+ * `isInit` means the item is from the full list, not from a packet naming a new item. Returns the
+ * group the item went into.
  */
 const addOrUpdateItem = (draft: FurniGroupsDraft, item: InventoryFurniItem, isInit: boolean, unseenItems: UnseenItemIds): InventoryFurniGroup => {
     const isStackable = item.groupable || (item.category === INVENTORY_FURNI_CATEGORY_RARE) || (item.category === INVENTORY_FURNI_CATEGORY_CHEST_BROWN) || (item.category === INVENTORY_FURNI_CATEGORY_CHEST_GOLD);
@@ -240,7 +219,7 @@ const addOrUpdateItem = (draft: FurniGroupsDraft, item: InventoryFurniItem, isIn
     let group: InventoryFurniGroup;
 
     if (!isStackable) {
-        // `addOrUpdateNonGroupableItem`: a group of the type that already holds the strip id is left alone.
+        // A group of the type that already holds the strip id is left alone.
         const index = draft.groups.findIndex(existing => (existing.typeId === item.typeId) && existing.items.some(held => held.id === item.id));
 
         group = (index === -1) ? createGroup(draft, item, unseen) : draft.edit(index);
@@ -263,11 +242,11 @@ const addOrUpdateItem = (draft: FurniGroupsDraft, item: InventoryFurniItem, isIn
 };
 
 /**
- * `FurniModel.updateUnseenItemsThumbs` over `targets` (every group when left out). A group is
- * judged by the first of its items the tracker names in either furni category: it is marked,
- * and moved to the top when that id has not moved a group there before - which is then recorded
- * in both categories, as Flash records it. A group already marked whose id has moved before is
- * left where it is. Returns the tracker's moved-to-top lists with the new ids in them.
+ * Runs over `targets` (every group when left out). A group is judged by the first of its items the
+ * tracker names in either furni category: it is marked, and moved to the top when that id has not
+ * moved a group there before, which is then recorded in both categories, as Flash does. A group
+ * already marked whose id has moved before is left where it is. Returns the tracker's moved-to-top
+ * lists with the new ids in them.
  */
 const updateUnseenThumbs = (draft: FurniGroupsDraft, targets: readonly InventoryFurniGroup[] | undefined, unseenItems: UnseenItemIds, movedToTop: UnseenItemIds): UnseenItemIds => {
     const unseen = new Set([ ...(unseenItems[UnseenItemCategory.OWNED_FURNI] ?? []), ...(unseenItems[UnseenItemCategory.RENTED_FURNI] ?? []) ]);
@@ -276,8 +255,8 @@ const updateUnseenThumbs = (draft: FurniGroupsDraft, targets: readonly Inventory
 
     let moved = movedToTop;
 
-    // Flash walks the list it reorders; moving the current group to the front leaves every later
-    // one where it was, so each is visited once, in the original order.
+    // Flash walks the list it reorders; moving the current group to the front leaves every later one
+    // where it was, so each is visited once, in the original order.
     for (const target of targets ?? [ ...draft.groups ]) {
         const id = target.items.map(item => item.id).find(itemId => unseen.has(itemId));
 
@@ -304,7 +283,7 @@ const updateUnseenThumbs = (draft: FurniGroupsDraft, targets: readonly Inventory
     return moved;
 };
 
-/** `FurniModel.getAllStripIds`: a post-it stack answers for its first item only. */
+/** A post-it stack answers for its first item only. */
 const getAllStripIds = (groups: InventoryFurniGroup[]): Set<number> => {
     const ids = new Set<number>();
 
@@ -317,7 +296,7 @@ const getAllStripIds = (groups: InventoryFurniGroup[]): Set<number> => {
     return ids;
 };
 
-/** `FurniModel.removeFurni` on a draft; true when the strip id was held. */
+/** True when the strip id was held. */
 const removeItem = (draft: FurniGroupsDraft, stripId: number): boolean => {
     const index = draft.indexOfItem(stripId);
 
@@ -332,11 +311,11 @@ const removeItem = (draft: FurniGroupsDraft, stripId: number): boolean => {
     return true;
 };
 
-/** `resetUnseenItems` for the furni category: its non-rented groups are no longer new. The same list when nothing changes. */
 /**
- * `FurniModel.resetUnseenItems` for the furni page. Flash's page holds only the owned groups (the
- * rented ones are on the rentables page); here both are on one page and both categories are reset
- * with it (`resetInventoryFurniUnseenItems`), so every group loses its mark.
+ * No group is new any longer. The same list when nothing changes.
+ *
+ * Flash's furni page holds only the owned groups (the rented ones are on the rentables page); here
+ * both are on one page and both categories are reset with it, so every group loses its mark.
  */
 const resetUnseen = (groups: InventoryFurniGroup[]): InventoryFurniGroup[] => {
     const isNew = (group: InventoryFurniGroup) => group.hasUnseenItems;
@@ -346,7 +325,7 @@ const resetUnseen = (groups: InventoryFurniGroup[]): InventoryFurniGroup[] => {
     return groups.map(group => (isNew(group) ? { ...group, hasUnseenItems: false } : group));
 };
 
-/** `keepInventorySelection`, and the paged item forgotten when another group takes the selection. */
+/** Keeps the selection, and forgets the paged item when another group takes it. */
 const keepFurniSelection = (groups: InventoryFurniGroup[], x: State): Pick<State, 'furniSelectedGroupId' | 'furniSelectedItemIndex'> => {
     const furniSelectedGroupId = keepInventorySelection(groups, x.furniSelectedGroupId);
 
@@ -400,7 +379,7 @@ export const createInventoryFurniSlice: StateCreator<InventoryFurniSlice & Inven
                 continue;
             }
 
-            // `FurnitureItem.update`: everything the packet carries, the lock kept.
+            // Everything the packet carries, the lock kept.
             const group = draft.edit(index);
             const itemIndex = group.items.findIndex(item => item.id === data.itemId);
 
@@ -408,7 +387,6 @@ export const createInventoryFurniSlice: StateCreator<InventoryFurniSlice & Inven
             group.hasUnseenItems = true;
         }
 
-        // `updateUnseenItemsThumbs(newGroups, false)`.
         const unseenMovedToTop = added.length ? updateUnseenThumbs(draft, added, x.unseenItems, x.unseenMovedToTop) : x.unseenMovedToTop;
 
         set({ furniGroups: draft.groups, unseenMovedToTop });
@@ -477,7 +455,7 @@ export const createInventoryFurniSlice: StateCreator<InventoryFurniSlice & Inven
         const refs = new Set(lockedRefs);
         let changed = false;
 
-        // `GroupItem.updateLocks`, or `removeAllLocks` when nothing is locked anywhere.
+        // Also removes all locks when nothing is locked anywhere.
         const groups = x.furniGroups.map((group) => {
             if (!group.items.some(item => item.locked !== refs.has(item.ref))) return group;
 

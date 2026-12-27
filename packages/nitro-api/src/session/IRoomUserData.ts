@@ -37,10 +37,10 @@ export interface IRoomUserData extends IRoomObjectData {
     /** The user's place on the badge leaderboard, when they have one. */
     badgesRank?: number;
     /**
-     * Build 116's `UserData.collectibles`: what a user wears that is a collectible, when the server
-     * has said (`avatar_collectibles`, or a user change).
+     * What a user wears that is a collectible, when the server has said (`avatar_collectibles`, or a
+     * user change).
      */
     collectibles?: IAvatarCollectibles | null;
-    /** Build 140: what the user is in the room's group, when the server has said (`ROOM_GROUP_STATUS_*`). */
+    /** What the user is in the room's group, when the server has said (`ROOM_GROUP_STATUS_*`). */
     roomGroupStatus?: number;
 }

@@ -15,8 +15,7 @@ export interface TileLayerProps extends LayerNodeProps {
 
 /** One theme sprite repeated over its parent's box - a `tiled` skin entity. */
 export const TileLayer = ({ textureKey, tintColor, tintMode, layout, ref, alpha, visible }: TileLayerProps) => {
-    // `TilingSprite` can't wrap a region of the atlas - it needs a texture that is its own
-    // source (see `getStandaloneThemeTexture`), cut out of the atlas once per key.
+    // `TilingSprite` needs a texture that is its own source (see `getStandaloneThemeTexture`).
     const texture = usePixiTexture(textureKey, { standalone: true });
 
     if (!texture) return null;

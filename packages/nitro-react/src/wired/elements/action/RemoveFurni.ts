@@ -1,6 +1,5 @@
 /**
- * `actiontypes/§_-G2j§` (REMOVE_FURNI) - takes the selected furni out of the room (the
- * counterpart of `PlaceFurni`). No params and no inputs (`INPUTS_TYPE_NONE`); the advanced
+ * Takes the selected furni out of the room (`REMOVE_FURNI`). No params and no inputs; the advanced
  * input sources are always shown.
  */
 import type { WiredElementDefinition } from '../../WiredElement';

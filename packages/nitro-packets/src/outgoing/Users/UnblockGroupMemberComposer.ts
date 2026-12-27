@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UnblockGroupMemberComposerType = {
@@ -6,7 +6,6 @@ export type UnblockGroupMemberComposerType = {
     userId: number;
 };
 
-/** `GuildMembersWindowCtrl.onActionLinkClick` on a blocked user. */
 export class UnblockGroupMemberComposer implements IOutgoingPacket<UnblockGroupMemberComposerType> {
     public constructor(private params: UnblockGroupMemberComposerType) { }
 

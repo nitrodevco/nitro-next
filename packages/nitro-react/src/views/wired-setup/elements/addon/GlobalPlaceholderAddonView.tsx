@@ -1,8 +1,3 @@
-/**
- * `addons/GlobalPlaceholderAddon.buildInputs` - the placeholder's name (`$` prefix), then the
- * `choose_type` radio: a typed value (a 100 character input under it) or a placeholder another
- * room shares (the room and placeholder drop-downs under it).
- */
 import { GLOBAL_PLACEHOLDER_FROM_ANOTHER_ROOM, GLOBAL_PLACEHOLDER_FROM_VALUE, GLOBAL_PLACEHOLDER_VALUE_MAX_LENGTH, GlobalPlaceholderAddonForm, selectGlobalPlaceholder, selectGlobalPlaceholderRoom, WiredElementView } from '#base/wired';
 
 import { WiredNamedDropdown } from '../../kit/WiredNamedDropdown';

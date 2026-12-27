@@ -1,13 +1,11 @@
 /**
- * The account's own word filter - the list `WordFilterSettingsView` shows and edits
- * (`GetCustomFilterMessageComposer` on open, `AddToCustomFilter` / `RemoveFromCustomFilter`, and
- * `ModifyCustomFilterResultMessageEvent` answering each). The server owns the list; every change
- * here is applied from its answer, never optimistically, which is how Flash keeps a refused word
- * out of the list.
+ * The account's own word filter, as the settings window shows and edits it. The server owns the
+ * list: every change is applied from its answer, never optimistically, which is how Flash keeps a
+ * refused word out of the list.
  */
 import { StateCreator } from 'zustand';
 
-/** `onModifyCustomFilter`: the word is now filtered. */
+/** The word is now filtered. */
 export const CUSTOM_FILTER_RESULT_ADDED = 1;
 /** The word is no longer filtered. */
 export const CUSTOM_FILTER_RESULT_REMOVED = 3;
@@ -16,16 +14,16 @@ type State = {
     /** In the order the server lists them; Flash appends an added word to the end. */
     filteredWords: string[];
     /**
-     * Which row the list has selected, as Flash's `§_-TR§` does - the remove button acts on it,
-     * and it is dropped on every add and remove so a stale index never removes the wrong word.
+     * The selected row, which the remove button acts on. Dropped on every add and remove so a stale
+     * index never removes the wrong word.
      */
     selectedWordIndex: number;
 };
 
 type Actions = {
-    /** `onCustomWords`: the list as it stands, words already held kept in place. */
+    /** The list as it stands; words already held are kept in place. */
     setFilteredWords: (words: string[]) => void;
-    /** `onModifyCustomFilter`: one word added or removed by result code; anything else is ignored. */
+    /** One word added or removed by result code; anything else is ignored. */
     applyCustomFilterResult: (result: number, word: string) => void;
     setSelectedWordIndex: (selectedWordIndex: number) => void;
 };

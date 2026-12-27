@@ -1,18 +1,16 @@
 /**
- * Where Habbo's build 116 puts its furni area menu - the list a right click on the room opens of
- * the furni under the cursor (`UnknownClass_2b0901.layout`) - and how far round the cursor it looks
- * for them (`RoomDesktop.unk_da51e0`).
- *
- * Pure: the rows, the row and list sizes the layout gives and the room view's size come in.
+ * Where the furni area menu (a right click on the room lists the furni under the cursor) goes, and
+ * how far round the cursor it looks for them, from Habbo's JavaScript client. Pure: the rows, the
+ * layout's sizes and the room view's size come in.
  */
 
-/** `layout`: at most this many rows show at once; the list scrolls past them. */
+/** The list scrolls past this many rows. */
 const MAX_ROWS = 8;
-/** `layout`: how far the menu is put beside the cursor, in px. */
+/** How far the menu is put beside the cursor, in px. */
 const MENU_CURSOR_GAP_X = 12;
-/** `layout`: how far the menu is put above or below the cursor, in px. */
+/** How far the menu is put above or below the cursor, in px. */
 const MENU_CURSOR_GAP_Y = 6;
-/** `unk_da51e0`: the hit tolerance, in px, as a part of the canvas geometry's scale. */
+/** The hit tolerance, in px, as a part of the canvas geometry's scale. */
 const HIT_TOLERANCE_PER_SCALE = 0.2;
 
 /** The menu's rect on the room view. */
@@ -40,9 +38,8 @@ export interface FurniAreaMenuPlacement {
 }
 
 /**
- * `layout`: as tall as its first 8 rows and never taller or wider than the room view; right of the
- * cursor when it fits there, else left of it, and above it when there is room, else below it -
- * always inside the view, never past its top or left edge.
+ * As tall as its first 8 rows, never taller or wider than the room view. Right of the cursor when it
+ * fits, else left; above when there is room, else below; never past the view's edges.
  */
 export const placeFurniAreaMenu = ({ rowCount, rowHeight, spacing, width, anchorX, anchorY, viewWidth, viewHeight }: FurniAreaMenuPlacement): FurniAreaMenuRect => {
     const shown = Math.min(MAX_ROWS, rowCount);
@@ -55,5 +52,5 @@ export const placeFurniAreaMenu = ({ rowCount, rowHeight, spacing, width, anchor
     return { x, y, width: menuWidth, height };
 };
 
-/** `unk_da51e0`: `round(scale * 0.2)` px - 13 at the normal geometry scale (64), 6 zoomed out (32). */
+/** 13 px at the normal geometry scale (64), 6 zoomed out (32). */
 export const furniAreaMenuHitTolerance = (geometryScale: number) => Math.round(geometryScale * HIT_TOLERANCE_PER_SCALE);

@@ -1,9 +1,9 @@
 /**
- * `conditions/FurnisHaveAvatars` (`wf_cnd_furnis_hv_avtrs`) - users stand on the picked furni.
+ * Users stand on the picked furni (`wf_cnd_furnis_hv_avtrs`).
  *
- * Int params: `[ require all ]` - 0 when one furni with a user on it is enough
- * (`requireall.2`), 1 when every furni needs one (`requireall.3`). The inverted box is its own
- * element, `FurnisHaveNoAvatars`.
+ * Int params: `[ require all ]`, 0 when one furni with a user on it is enough (`requireall.2`), 1
+ * when every furni needs one (`requireall.3`). The inverted box is its own element,
+ * `FurnisHaveNoAvatars`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

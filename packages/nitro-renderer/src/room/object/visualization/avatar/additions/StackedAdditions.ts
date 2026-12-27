@@ -8,9 +8,9 @@ import { HabbiconBubble } from './HabbiconBubble';
 import { IAvatarAddition } from './IAvatarAddition';
 
 /**
- * The avatar addition that owns the stack drawn above the head - the Variable FX statuses and the
- * habbicon bubble (`setHabbicon`, on its own layer over them). It occupies one addition sprite; the
- * stack composes its entries into that sprite's texture.
+ * The avatar addition that owns the stack drawn above the head: the Variable FX statuses and the
+ * habbicon bubble, on its own layer over them. It occupies one addition sprite; the stack composes
+ * its entries into that sprite's texture.
  */
 export class StackedAdditions implements IAvatarAddition {
     public static LAYER_VARIABLE_FX: number = 0;
@@ -51,7 +51,7 @@ export class StackedAdditions implements IAvatarAddition {
         return this._habbicon;
     }
 
-    /** `setHabbicon`: the one habbicon bubble, replacing any before it. */
+    /** The one habbicon bubble, replacing any before it. */
     public setHabbicon(habbicon: HabbiconBubble): void {
         this.clearHabbicon();
         this._habbicon = habbicon;

@@ -1,10 +1,10 @@
 /**
- * Build 140's `UnknownDefaultActionType_1da837` - plays one of a trax pack's nine samples to everyone
- * or to the selected users.
+ * Plays one of a trax pack's nine samples to everyone or to the selected users.
  *
- * Int params: `[ pack, option, value, target, pack source, audience ]` - the sample's number typed or
- * read from a variable (merged source 0), the pack the one picked here (0) or that of the furni source
- * (1), the audience everyone (0) or the user source (1). Variable ids: `[ the sample's variable ]`.
+ * Int params: `[ pack, option, value, target, pack source, audience ]`. The sample's number is typed
+ * or read from a variable (merged source 0), the pack is the one picked here (0) or that of the
+ * furni source (1), and the audience is everyone (0) or the user source (1). Variable ids: `[ the
+ * sample's variable ]`.
  */
 import { finalizePickerSelection, setPickerTarget } from '../../common/WiredVariablePickerModel';
 import { createValueOrVariableState, VALUE_OR_VARIABLE_OPTION_VALUE, type WiredValueOrVariableState } from '../../common/WiredVariableSections';

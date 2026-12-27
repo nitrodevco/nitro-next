@@ -1,7 +1,3 @@
-/**
- * `actiontypes/ToggleFurniState.buildInputs` - the toggle type radio (`toggletype.0` / `.1`) in the
- * `toggletype_selection` section.
- */
 import { ToggleFurniStateActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

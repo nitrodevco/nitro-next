@@ -40,8 +40,8 @@ explains how the JavaScript was reconstructed. In `scripts/habbo-js`, names the 
 not recover read `unk_<hex>`, `Unknown<Base>_<hex>` or `paramN`/`localN`, and `obf_P1n` stands for
 the AS3's `§_-P1n§`. To find a class, search for a string that survives in both (a layout name, a
 localization key, a configuration key or an asset name). Earlier builds are kept as
-`scripts/prev-<build>/`, to diff a new one against and to look up a class name a docblock cites from
-its build.
+`scripts/prev-<build>/`, to diff a new one against and to look up a class name that
+[feature gaps](feature-gaps.md) cites from its build.
 
 The folders need not be the same build: `scripts/habbo-js-resources` currently comes from a newer
 release than the `scripts/habbo-as3` decompile. Where an asset differs between them the AS3 wins;

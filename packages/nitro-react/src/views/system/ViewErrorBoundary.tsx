@@ -1,9 +1,7 @@
 /**
- * `HabboAir`'s `uncaughtError` listener: an error thrown by one part of the client is reported
- * (`reportCrash`) and the rest of the client carries on. Without a boundary React unmounts the whole
- * tree on a render error - every window, the room, and the socket provider, whose cleanup closes the
- * connection - so one broken widget threw testers out of the hotel. Each view sits in its own
- * boundary instead: the one that threw is left out, logged, and drawn again on the next click.
+ * An error thrown by one part of the client is reported and the rest carries on. Without a boundary
+ * a render error unmounts React's whole tree, the socket provider included, whose cleanup closes the
+ * connection. The view that threw is left out, logged, and drawn again on the next click.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { Children, Component, ErrorInfo, isValidElement, ReactNode } from 'react';

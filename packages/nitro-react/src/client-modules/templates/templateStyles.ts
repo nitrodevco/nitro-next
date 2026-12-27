@@ -1,18 +1,18 @@
 /**
  * Theme style properties in patch files (turbo-cloud `docs/plugin-data.md`): the values the hotel
- * gives in `templates.styles`, `{ "<plugin key>:<name>": value }`, for the `${style:name}` a file names.
+ * gives in `templates.styles`, `{ "<plugin key>:<name>": value }`, for the `${style:name}` a file
+ * names.
  */
 const STYLE_TOKEN = /\$\{style:([A-Za-z0-9._:-]+)\}/g;
 
-/** The value a theme's `${style:name}` stands for: its own `<owner>:<name>`, or another's by `<key>:<name>`. */
+/** A name is the owner's own, or another's as `<key>:<name>`. */
 const styleOf = (styles: Record<string, unknown>, owner: string, name: string): unknown =>
     (`${owner}:${name}` in styles) ? styles[`${owner}:${name}`] : styles[name];
 
 /**
- * A patch file's values with the theme style properties they name resolved (turbo-cloud
- * `docs/plugin-data.md`): a value that is one `${style:name}` becomes the style's value as it is (a
- * colour stays a number); one inside text is written into it. One the hotel has no value of is left
- * as it is and logged once per file.
+ * A value that is one `${style:name}` becomes the style's value as it is (a colour stays a number);
+ * one inside text is written into it. A name the hotel has no value for is left as it is and logged
+ * once per file.
  */
 export const resolveStyles = (value: unknown, styles: Record<string, unknown>, owner: string, missing: Set<string>): unknown => {
     if (typeof value === 'string') {

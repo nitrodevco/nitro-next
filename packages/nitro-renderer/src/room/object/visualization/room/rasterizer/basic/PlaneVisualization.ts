@@ -8,11 +8,11 @@ import { PlaneVisualizationLayer } from './PlaneVisualizationLayer';
 
 /**
  * A plane's look at one size: its layers, drawn bottom to top onto one canvas, and the geometry that
- * size is drawn with. Ports Flash `PlaneVisualization`.
+ * size is drawn with.
  *
- * Flash keeps the last result in a bitmap of its own and hands it back while the size and normal
- * stay the same. That cache is left out: the matrices underneath keep theirs, and `RoomPlane` keeps
- * the finished texture until it expires, so the plane only comes back here when something changed.
+ * Flash's cache of the last result is left out: the matrices underneath keep theirs, and `RoomPlane`
+ * keeps the finished texture until it expires, so the plane only comes back here when something
+ * changed.
  */
 export class PlaneVisualization {
     private _layers: (PlaneVisualizationLayer | PlaneVisualizationAnimationLayer | undefined)[] = [];

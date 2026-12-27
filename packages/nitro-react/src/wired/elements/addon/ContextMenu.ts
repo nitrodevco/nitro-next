@@ -1,15 +1,13 @@
 /**
- * Build 140's `UnknownDefaultAddonType_4b76bd` (its presets `UnknownWiredUIPreset_cf70a8`, the condition
- * list, `_2b0b17`, one condition, and `_458af3`, the restrictions) - adds a button to the context menu of
- * furni or, with header type 1, of users, with who it is for and the variable conditions under which it
- * shows and can be pressed.
+ * Adds a button to the context menu of furni or, with header type 1, of users, with who it is for
+ * and the variable conditions under which it shows and can be pressed.
  *
  * String param: the button's id and its text, tab separated. Int params: the type, six conditions of
- * seven values - the first visibility condition, the first "enabled" one, the second visibility one and so
- * on, each `[ in use, mode, target, comparison, reference option, reference value, reference target ]` -
- * then the restrictions `[ floor furni, wall furni, users, pets, bots, which users, which pets ]`.
- * Variable ids: per condition `[ its variable, the reference's ]`. Merged sources are numbered the same
- * way, and all twelve are drawn by the conditions' own windows.
+ * seven values (the first visibility condition, the first "enabled" one, the second visibility one
+ * and so on), each `[ in use, mode, target, comparison, reference option, reference value, reference
+ * target ]`, then the restrictions `[ floor furni, wall furni, users, pets, bots, which users, which
+ * pets ]`. Variable ids: per condition `[ its variable, the reference's ]`. Merged sources are
+ * numbered the same way, and all twelve are drawn by the conditions' own windows.
  */
 import { type IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -85,7 +83,7 @@ export interface ContextMenuAddonForm {
 /** Where a list's condition is in the form, and (doubled) its first merged source and variable id. */
 export const contextMenuConditionIndex = (list: number, position: number): number => (position * LISTS) + list;
 
-/** `unk_27602b` - the button's id as it is typed: spaces become underscores, all lower case. */
+/** The button's id as it is typed: spaces become underscores, all lower case. */
 export const normalizeContextMenuId = (text: string): string => text.split(' ').join('_').toLowerCase();
 
 export const isContextMenuForUsers = (form: ContextMenuAddonForm): boolean => form.type === TYPE_USERS;
@@ -118,7 +116,7 @@ const readCondition = (triggerable: WiredTriggerable, index: number): ContextMen
     };
 };
 
-/** `reset` - a condition taken out of its list, or about to be put in: any user variable, existing. */
+/** A condition taken out of its list, or about to be put in: any user variable, existing. */
 export const resetContextMenuCondition = (type: number, variables: readonly IWiredVariable[], enabled: boolean): ContextMenuCondition => {
     const targets = contextMenuTargets(type);
 
@@ -221,7 +219,7 @@ export const contextMenuAddon: WiredElementDefinition<ContextMenuAddonForm> = {
         get: form => form.type,
         set: (form, type) => ({ ...form, type, conditions: form.conditions.map(condition => fitCondition(condition, contextMenuTargets(type))) }),
     },
-    // `unk_ae7830`: the box's own user, and in the users' menu the clicked one.
+    // The box's own user, and in the users' menu the clicked one.
     adjustTriggerable: (form, triggerable) => {
         const isForUsers = isContextMenuForUsers(form);
         const { allowedUserSources } = triggerable.inputSourcesConf;

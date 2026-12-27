@@ -6,7 +6,7 @@ export type CallForHelpResultMessageType = {
     messageText: string;
 };
 
-/** `CallForHelpResultMessageParser`: the answer to a sent report. */
+/** The answer to a sent report. */
 export class CallForHelpResultMessage implements IIncomingPacket<CallForHelpResultMessageType> {
     public parse(wrapper: IMessageDataWrapper): CallForHelpResultMessageType {
         return {

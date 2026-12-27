@@ -1,5 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** The four constants on Flash `TradeRequirement`, named by the texts `OfferingRequirementsView` shows for them. */
+// Body filled by hand: the packet sync must not replace it.
+/** Named by the texts the offering window shows for them. */
 export enum TradeRequirementType {
     /** `_-YP`: any credit furni. */
     AnyCoins = 0,

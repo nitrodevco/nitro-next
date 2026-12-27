@@ -1,18 +1,17 @@
 /**
- * `SingularNotificationController.maybeShowNewFeatureNotification` and `NewFeatureNotification`'s
- * link: the promotions named in `notifications.new_feature.active` (a comma list of keys), each
- * shown unless its `notifications.new_feature.condition.<key>` says otherwise. The one condition
- * Flash knows is `reward_track_incomplete:<track id>`: shown while that track is not complete,
- * tried again every 2 seconds - at most 3 more times - while the track is not in yet.
+ * The new feature notifications and their links (`NewFeatureNotification`): the keys listed in
+ * `notifications.new_feature.active` (comma separated), each shown unless its
+ * `notifications.new_feature.condition.<key>` says otherwise. The one condition is
+ * `reward_track_incomplete:<track id>`: shown while that track is not complete, tried again every 2
+ * seconds, at most 3 more times, while the track is not in yet.
  *
- * `openConfiguredLink`: `notifications.new_feature.internal_link.<key>` as a client link, else
+ * Opening one follows `notifications.new_feature.internal_link.<key>` as a client link, else
  * `notifications.new_feature.external_link.<key>` in the browser.
  *
- * Build 145's claim notifications: an internal link `claim_product/open/<claimId>` makes the
- * notification one for that claim (`NewFeatureNotification.claimId`). Built, it asks whether the
- * claim was taken and docks only if not (`unk_5fb361`); opened, it asks to claim in a confirmation
- * rather than following the link (`unk_3b45f2`); a `ClaimProductResult` for it other than 4 takes it
- * down, as does its expiry coming while the client runs (`unk_e86b19`).
+ * Claim notifications: an internal link `claim_product/open/<claimId>` makes the notification one
+ * for that claim. When built it asks whether the claim was taken and docks only if not; opened, it
+ * asks to claim in a confirmation rather than following the link. A `ClaimProductResult` for it
+ * other than 4 takes it down, as does its expiry coming while the client runs.
  */
 import { ClaimProductComposer, GetSecondsUntilComposer, HasClaimedProductComposer } from '@nitrodevco/nitro-packets';
 
@@ -24,7 +23,6 @@ import { openHabboMainPage } from '#base/utils';
 import { hasRewardTrack, isRewardTrackComplete } from '../reward-track/rewardTrackCommands';
 import { openClientLink } from '../system/clientLinkCommands';
 
-/** `setTimeout(maybeShowNewFeatureNotificationByKey, 2000, key, attempt + 1)` while `attempt < 3`. */
 const RETRY_DELAY_MS = 2000;
 const MAX_RETRIES = 3;
 
@@ -32,9 +30,8 @@ const CONDITION_REWARD_TRACK_INCOMPLETE = 'reward_track_incomplete';
 
 const ACTIVE_KEY = 'notifications.new_feature.active';
 
-/** `getProperty`: the hotel's value as text, read when it is asked for. */
+/** The hotel's value as text, read when it is asked for. */
 
-/** `getNewFeatureConditionState`: 1 show, 0 don't, -1 not known yet. */
 const getConditionState = (key: string): number => {
     const condition = configString(`notifications.new_feature.condition.${key}`);
 
@@ -53,7 +50,6 @@ const getConditionState = (key: string): number => {
     return 1;
 };
 
-/** `maybeShowNewFeatureNotificationByKey`. */
 const maybeShowByKey = (key: string, attempt: number) => {
     const state = getConditionState(key);
 
@@ -68,25 +64,27 @@ const maybeShowByKey = (key: string, attempt: number) => {
     singularNotificationStore.getState().showNewFeatureNotification(key);
 };
 
-/** `maybeShowNewFeatureNotification`. */
 export const maybeShowNewFeatureNotifications = () => {
     for (const key of configString(ACTIVE_KEY).split(',')) {
         if (key.length) maybeShowByKey(key, 0);
     }
 };
 
-/** Not Flash's: Turbo's extension that puts a notice up or takes it down while the client runs (`TurboNoticeMessage`). */
+/**
+ * Not Flash's: Turbo's extension that puts a notice up or takes it down while the client runs
+ * (`TurboNoticeMessage`).
+ */
 export const TURBO_LIVE_NOTICES_CAPABILITY = 'notices.live';
 
 /** The variable names each live notice was last given, by key: one it is no longer given is cleared. */
 const liveNoticeVariables = new Map<string, string[]>();
 
 /**
- * Not Flash's (`notices.live`): a notice the server puts up while the client runs - the countdown
- * of a restart, say - taken in as the hotel's own: its variables
+ * Not Flash's (`notices.live`): a notice the server puts up while the client runs, such as a restart
+ * countdown. It is taken in as the hotel's own: its variables
  * (`notifications.new_feature.<name>.<key>`), its text (`notifications.new_feature.<key>.desc`) and
- * its key in `notifications.new_feature.active`, then shown as `maybeShowNewFeatureNotificationByKey`
- * shows one, conditions and all. Taken down, it leaves the active list and the toolbar.
+ * its key in `notifications.new_feature.active`, then shown like any other, conditions and all.
+ * Taken down, it leaves the active list and the toolbar.
  */
 export const applyLiveNewFeatureNotification = (key: string, shown: boolean, variables: Record<string, string>, desc: string) => {
     if (!key.length || key.includes(',')) return;
@@ -113,22 +111,21 @@ export const applyLiveNewFeatureNotification = (key: string, shown: boolean, var
     maybeShowByKey(key, 0);
 };
 
-/** `NewFeatureNotification.unk_1ad7ec`: the `ClaimProductResult` that leaves a claim notification up. */
+/** The `ClaimProductResult` that leaves a claim notification up. */
 const CLAIM_RESULT_KEEPS_NOTIFICATION = 4;
 
 const CLAIM_LINK = /^claim_product\/open\/([^/]+)$/;
 
-/** Build 145's constructor: the claim of an internal link `claim_product/open/<claimId>`, else none (`claimId`). */
+/** The claim id of an internal link `claim_product/open/<claimId>`, else none. */
 export const newFeatureClaimIdOf = (internalLink: string): string | undefined => CLAIM_LINK.exec(internalLink)?.[1];
 
 /**
- * `static_bitmap.assetUri`: the window context's `ResourceManager.retrieveAsset` takes the window
- * manager's own asset of that name (`reward_track_small_icon`), else loads the name as a url
- * (`${image.library.url}album1584/...png`, `https://...`).
+ * A name with no `/` or `$` is one of the window manager's own assets (`reward_track_small_icon`);
+ * anything else is a url (`${image.library.url}album1584/...png`, `https://...`).
  */
 export const newFeatureImageAsset = (image: string) => ((!image || image.includes('/') || image.includes('$')) ? image : `habbo-window-manager-com-${image}`);
 
-/** `NewFeatureNotification.dispose`: its claim's confirmation taken down with it (`unk_083ea3.dispose()`), running no callback. */
+/** Its claim's confirmation is taken down with it, running no callback. */
 export const disposeNewFeatureNotification = (key: string) => {
     const { newFeatureClaimNotifications, closeNewFeatureNotification } = singularNotificationStore.getState();
     const dialogId = newFeatureClaimNotifications[key]?.dialogId;
@@ -139,11 +136,11 @@ export const disposeNewFeatureNotification = (key: string) => {
 };
 
 /**
- * Build 145's `unk_3b45f2(claimId)`: the claim's confirmation - `claim_product.<claimId>.title` and
- * `.desc`, its ok button `special_items.claim`, the picture `claim_product.<claimId>.image` beside
- * the text - or, one being open, that one brought to the front. Nothing while the server has not
- * said whether the claim was taken, while a claim is on its way, or when one of the three texts is
- * missing. Ok sends the claim; ok or cancel, the confirmation is gone.
+ * The claim's confirmation: `claim_product.<claimId>.title` and `.desc`, the ok button
+ * `special_items.claim`, and the picture `claim_product.<claimId>.image`. One already open is
+ * brought to the front. Nothing while the server has not said whether the claim was taken, while a
+ * claim is on its way, or when one of the three texts is missing. Ok sends the claim; ok or cancel,
+ * the confirmation is gone.
  */
 const showNewFeatureClaimConfirm = (send: Send, key: string) => {
     const claim = singularNotificationStore.getState().newFeatureClaimNotifications[key];
@@ -185,10 +182,9 @@ const showNewFeatureClaimConfirm = (send: Send, key: string) => {
 };
 
 /**
- * `openConfiguredLink`: the cancel link shown; a claim notification's confirmation (build 145),
- * else `notifications.new_feature.internal_link.<key>` as a client link, else
- * `notifications.new_feature.external_link.<key>` in the browser. The auto-open it stops is the
- * notification's own.
+ * Shows the cancel link and stops the notification's auto-open. A claim notification opens its
+ * confirmation; any other follows `notifications.new_feature.internal_link.<key>` as a client link,
+ * else `notifications.new_feature.external_link.<key>` in the browser.
  */
 export const openNewFeatureLink = (send: Send, key: string) => {
     singularNotificationStore.getState().markNewFeatureNotificationOpened(key);
@@ -212,15 +208,15 @@ export const openNewFeatureLink = (send: Send, key: string) => {
     openHabboMainPage(externalLink);
 };
 
-/** `NewFeatureNotification`'s constructor: how long until its expiry, or its countdown's end (`GetSecondsUntilMessageComposer`). */
+/** How long until the notification's expiry, or its countdown's end. */
 export const requestNewFeatureSecondsUntil = (send: Send, timeStr: string) => send(new GetSecondsUntilComposer({ timeStr }));
 
-/** `NewFeatureNotification.initializeAutoOpen`: whether the auto-open condition's product is claimed. */
+/** Whether the auto-open condition's product is claimed. */
 export const requestNewFeatureClaimState = (send: Send, claimId: string) => send(new HasClaimedProductComposer({ claimId }));
 
 /**
- * Build 145's `init` -> `unk_5fb361(claimId)`: a claim notification, built but not yet docked, listens
- * for its claim's answers and asks whether it was taken. Asked once per notification.
+ * A claim notification that is built but not yet docked asks whether its claim was taken. Asked once
+ * per notification.
  */
 export const requestNewFeatureClaim = (send: Send, key: string, claimId: string) => {
     const { newFeatureClaimNotifications, setNewFeatureClaimNotification } = singularNotificationStore.getState();
@@ -232,10 +228,9 @@ export const requestNewFeatureClaim = (send: Send, key: string, claimId: string)
 };
 
 /**
- * Build 145's `unk_5fb361` hearing `HasClaimedProductResponse`: each claim notification still asking
- * about the claim stops listening for the answer. Taken, it goes; not taken, it docks
- * (`unk_bd55bf`) - and opens at once (`openConfiguredLink`) when its
- * `notifications.new_feature.auto_open_condition.<key>` is `not_claimed:<claimId>`.
+ * Each claim notification still asking about the claim: taken, it goes; not taken, it docks, and
+ * opens at once when its `notifications.new_feature.auto_open_condition.<key>` is
+ * `not_claimed:<claimId>`.
  */
 export const onNewFeatureHasClaimedProduct = (send: Send, claimId: string, hasClaimed: boolean) => {
     const { newFeatureClaimNotifications, setNewFeatureClaimNotification, attachNewFeatureNotification } = singularNotificationStore.getState();
@@ -256,10 +251,7 @@ export const onNewFeatureHasClaimedProduct = (send: Send, claimId: string, hasCl
     }
 };
 
-/**
- * Build 145's `unk_5fb361` hearing `ClaimProductResult`: each claim notification for the claim is
- * no longer waiting on it (`unk_931c1f`), and goes unless the result is 4.
- */
+/** Each claim notification for the claim is no longer waiting on it, and goes unless the result is 4. */
 export const onNewFeatureClaimProductResult = (claimId: string, result: number) => {
     const { newFeatureClaimNotifications, setNewFeatureClaimNotification } = singularNotificationStore.getState();
 
@@ -272,9 +264,9 @@ export const onNewFeatureClaimProductResult = (claimId: string, result: number) 
 };
 
 /**
- * Not Flash's: the keys a player closed for good (`notifications.new_feature.close.<key>` `forever`),
- * kept in this browser per user. Flash's cancel link only takes a notification down until the
- * client starts again.
+ * Not Flash's: the keys a player closed for good (`notifications.new_feature.close.<key>`
+ * `forever`), kept in this browser per user. Flash's cancel link only takes a notification down
+ * until the client starts again.
  */
 const closedForeverStorageKey = (userId: number) => `nitro.new_feature.closed.${userId}`;
 

@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * `UpdateFloorPropertiesMessageComposer` - the floor plan editor's save. Flash's constructor
- * defaults every field after the model to -1 and sends one of three lengths: the model alone when
- * nothing else was given (the import/export dialog's raw paste), the six-value form, and the
- * seven-value form once a fixed wall height is being set. The length is the contract, so the
- * fields are optional here and the same three shapes come out.
+ * The floor plan editor's save. Flash defaults every field after the model to -1 and sends one of
+ * three lengths: the model alone when nothing else was given (the import/export dialog's raw paste),
+ * the six-value form, and the seven-value form once a fixed wall height is being set. The length is
+ * the contract, so the fields are optional here and the same three shapes come out.
  */
 export type UpdateFloorPropertiesComposerType = {
     /** The height map, rows separated by `\r`. */
@@ -14,7 +13,7 @@ export type UpdateFloorPropertiesComposerType = {
     entryPointX?: number;
     entryPointY?: number;
     entryPointDir?: number;
-    /** `BCFloorPlanEditor.getThicknessSettingBySelectionIndex` - the exponent, not the multiplier. */
+    /** The exponent, not the multiplier. */
     wallThickness?: number;
     floorThickness?: number;
     /** -1 leaves the walls following the floor; anything else fixes them at that height. */

@@ -1,7 +1,6 @@
 /**
- * MD5 of a text's UTF-8 bytes as lower-case hex - what Flash gets from `com.hurlant.crypto.hash.MD5`
- * over a `ByteArray` filled with `writeUTFBytes`, read out with `Hex.fromArray`. The browser's
- * `crypto.subtle` has no MD5.
+ * MD5 of a text's UTF-8 bytes as lower-case hex, as Flash does it. The browser's `crypto.subtle` has
+ * no MD5.
  */
 
 /** Each round's left rotations, four per round. */

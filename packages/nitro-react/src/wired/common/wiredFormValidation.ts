@@ -1,15 +1,13 @@
 /**
- * `UserDefinedRoomEventsCtrl._formValidationSources` - the presets that can refuse a save
- * (WIN63-202610121624: every `ValueOrVariableSection`, `_-d7.validationError`). `validateForm`
- * asks each in turn and shows the first error, before the element's own `validate()`; a copy
- * to the clipboard asks the same. A source answers `null` while it is valid or not active (hidden
- * or disabled - `validationActive`).
+ * The wired form fields that can refuse a save (every `ValueOrVariableSection`). The first error is
+ * shown, before the element's own `validate()`; a copy to the clipboard asks the same. A source
+ * answers `null` while it is valid or not active (hidden or disabled).
  */
 export type WiredFormValidationSource = () => string | null;
 
 const sources = new Set<WiredFormValidationSource>();
 
-/** A preset joins on build and leaves on dispose; the returned function removes it. */
+/** Call on build; call the returned function on dispose to remove the source. */
 export const registerWiredFormValidationSource = (source: WiredFormValidationSource): (() => void) => {
     sources.add(source);
 
@@ -18,7 +16,7 @@ export const registerWiredFormValidationSource = (source: WiredFormValidationSou
     };
 };
 
-/** `validateForm`'s first loop: the first error any source reports. */
+/** The first error any source reports. */
 export const getWiredFormValidationError = (): string | null => {
     for (const source of sources) {
         const error = source();

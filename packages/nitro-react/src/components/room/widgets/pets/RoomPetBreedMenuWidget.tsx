@@ -7,9 +7,8 @@ import { PetBreedMenuView } from '#base/views/room-widgets/pets/PetBreedMenuView
 import { RoomObjectMenuBubble } from '../object-menu/RoomObjectMenuBubble';
 
 /**
- * The bubbles that offer to breed your monsterplant with each plant that could - one over each
- * partner, as `AvatarInfoWidget.showBreedPetMenuForItems` put them. Picking one opens the
- * confirmation for that pair; deselecting takes them all down.
+ * Bubbles offering to breed your monsterplant, one over each plant that could be its partner.
+ * Picking one opens the confirmation for that pair; deselecting takes them all down.
  */
 export const RoomPetBreedMenuWidget = () => {
     const breedMenu = useRoomStore(x => x.breedMenu);

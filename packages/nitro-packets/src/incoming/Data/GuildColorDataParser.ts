@@ -1,6 +1,6 @@
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** Flash `GuildColorData`: a badge or guild colour the editor offers, its value sent as hex. */
+/** A badge or guild colour the editor offers, its value sent as hex. */
 export interface IGuildColorData {
     id: number;
     color: number;

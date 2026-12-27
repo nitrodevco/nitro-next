@@ -1,6 +1,3 @@
-/**
- * `variables/§_-H1e§.buildInputs` - the variable name and the "has value" setting.
- */
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';
 import { ContextVariableForm, WiredElementView } from '#base/wired';
 

@@ -1,5 +1,5 @@
-// From the AS3 `CampaignCalendarData.parse`: the campaign's name and image, today's day index, the
-// number of days, then the opened and the missed days, each a count and that many ints.
+// The campaign's name and image, today's day index, the number of days, then the opened and the
+// missed days, each a count and that many ints.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type CampaignCalendarDataMessageType = {

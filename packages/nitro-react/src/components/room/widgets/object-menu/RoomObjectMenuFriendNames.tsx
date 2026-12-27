@@ -1,17 +1,14 @@
 /**
- * The green name tags over friends - `AvatarInfoWidget.showUserName` and its `_avatarNameBubbles`.
+ * The green name tags over friends.
  *
- * A user who is on the friend list when they come into the room - or is there already when you do
- * (`onRoomObjectAdded`, and `AvatarInfoWidgetHandler`'s `rsudue_user_data_updated`) - gets a
- * `UserNameView` over the head: the name bubble in `UserNameView.DEFAULT_BG_COLOR`, with the
- * friend's relationship icon, up for `DEFAULT_FADE_DELAY_MS` before it fades. It is shown once for
- * each time they come in: somebody befriended while both are in the room gets none, as Flash only
- * asks when the unit is added. It goes when the friend leaves (`onRoomObjectRemoved`) and when their
- * menu opens (`updateUserView`). One whom the room's wired made wholly transparent has none (build 140's
- * `openBotSkillConfigurationView2`), and loses the one they have.
+ * A user who is on the friend list when they come into the room, or is there already when you do,
+ * gets a name bubble over the head with the friend's relationship icon, up for
+ * `FRIEND_NAME_FADE_DELAY_MS` before it fades. It is shown once for each time they come in: somebody
+ * befriended while both are in the room gets none, as in Flash. It goes when the friend leaves and
+ * when their menu opens. One whom the room's wired made wholly transparent has none, and loses the
+ * one they have.
  *
- * `showGamePlayerName`, the same view over a game's players, is the SnowWar game's to call, which is
- * not ported; in Habbo's JavaScript client `RoomDesktop.showGamePlayerName` does nothing.
+ * Not ported: `showGamePlayerName`, the same view over a SnowWar game's players.
  */
 import { IRoomUserData, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum, RoomRenderedEvent } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
@@ -24,9 +21,7 @@ import { RELATIONSHIP_ICONS } from '#base/views/room-widgets/object-menu/useAvat
 
 import { RoomObjectMenuBubble } from './RoomObjectMenuBubble';
 
-/** `UserNameView.DEFAULT_BG_COLOR` (4288528218). */
 const FRIEND_NAME_COLOR = 0xFF9DBF5A;
-/** `UserNameView.DEFAULT_FADE_DELAY_MS`. */
 const FRIEND_NAME_FADE_DELAY_MS = 8000;
 /** The wired transparency, in percent, of a unit nobody sees. */
 const INVISIBLE_TRANSPARENCY = 100;

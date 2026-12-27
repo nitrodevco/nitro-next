@@ -1,7 +1,7 @@
 /**
- * The windows the room's wired have open for the user, the safety warning before the first of them, and the
- * editor of such a furni - what build 140's `UnknownClass_875458` shows. A window shown again starts over,
- * which its number in the key does.
+ * The windows the room's wired have open for the user, the safety warning before the first of them,
+ * and the editor of such a furni. A window shown again starts over, which its number in the key
+ * does.
  */
 import { WIRED_UI_CUTSCENE, WIRED_UI_KEYBOARD } from '@nitrodevco/nitro-packets';
 

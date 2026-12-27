@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `IssueCloseNotificationMessageParser`: the close reason (1 useless, 2 abusive, else resolved) and a text, empty for the client's own. */
+/** The close reason (1 useless, 2 abusive, else resolved) and a text, empty for the client's own. */
 export type IssueCloseNotificationMessageType = {
     closeReason: number;
     messageText: string;

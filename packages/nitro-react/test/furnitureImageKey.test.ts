@@ -34,7 +34,7 @@ const legacy = (state: string) => {
     return data;
 };
 
-// Reported 2026-12-25: a recolored Builders Club block stayed white in its infostand.
+// A recolored Builders Club block stayed white in its infostand.
 void test('a recolorable is drawn again in another colour or state, and not for the same ones', () => {
     const key = getFurnitureImageKey(block('0', '255', '54', '0'));
 
@@ -77,8 +77,8 @@ void test('a legacy state change asks for no new picture', () => {
     assert.equal(getFurnitureImageKey(furni('lamp', legacy('1'))), getFurnitureImageKey(furni('lamp', legacy('0'))));
 });
 
-// Reported 2026-12-26: a badge case showed its badge in the room and none in its infostand, which was
-// drawn before the badge had loaded and never again.
+// A badge case showed its badge in the room and none in its infostand, which was drawn before the
+// badge had loaded and never again.
 void test('a furni that shows a badge is drawn again once the badge has loaded', () => {
     for (const variable of [ RoomObjectVariableEnum.FurnitureBadgeAssetName, RoomObjectVariableEnum.FurnitureGuildCustomizedAssetName ]) {
         const data = new StringDataType();

@@ -1,22 +1,18 @@
 /**
- * Converts a Flash `<layout>` XML into a `Template` once, where it is published, so the client draws
- * it without reading XML: `WindowParser.parseAndConstruct`'s reading of each element, with its
- * `params` decoded, its escapes undone and its variables typed. Nitro Studio's template editor holds
- * the parsed nodes and converts them as they change (`layoutNodeToTemplate`), so what it draws is what
- * the client will; it reads single elements with the same helpers.
- *
- * - `params`: the attribute's bits ORed with every `<params><param name/>` child, the names from
- *   `WindowParam`'s table (`fillTables`); an unknown name throws, as `WindowParser` does, unless
- *   `ignoreUnknownParams` asks for what the rest of the layout draws.
- * - Attributes are `unescape`d as the parser does (`%24%7Bkey%7D` -> `${key}`, `%23icon` -> `#icon`).
+ * Converts a Flash `<layout>` XML into a `Template` once, where it is published, as
+ * `WindowParser.parseAndConstruct` reads each element. Nitro Studio's template editor converts with
+ * the same helpers, so it draws what the client will.
+ * - `params`: the attribute's bits ORed with every `<params><param name/>` child, named by
+ *   `WindowParam`'s table. An unknown name throws, as in `WindowParser`, unless
+ *   `ignoreUnknownParams`.
+ * - Attributes are `unescape`d (`%24%7Bkey%7D` to `${key}`, `%23icon` to `#icon`).
  * - A `<var>` is typed by its `type`: `hex` and `uint` are `uint(...)` (the low 32 bits), `int`,
  *   `Integer` and `Number` numbers, `Boolean` a boolean; an `<Array>` value a list.
- * - A `$name` value is a shared variable the calling code fills in when it builds the window
- *   (`buildFromXML`'s map): it is kept as it stands.
- * - `asset_uri` / `bitmap_asset_name` go through `resolveAsset`, which names the bitmap the way its
- *   reader finds it.
+ * - A `$name` value is a shared variable filled in by the code building the window, so it is kept as
+ *   is.
+ * - `asset_uri` / `bitmap_asset_name` go through `resolveAsset`.
  *
- * Kept free of runtime imports so a build script can load it under Node as it stands.
+ * No runtime imports, so a build script can load it under Node as it stands.
  */
 import type { Template, TemplateAlignH, TemplateAlignV, TemplateElement, TemplateMargins, TemplateParams, TemplateScale, TemplateValue } from './templateData';
 
@@ -38,7 +34,7 @@ const decodeEntities = (value: string) => value.replace(/&(quot|apos|lt|gt|amp|#
     return code <= 0x10FFFF ? String.fromCodePoint(code) : whole;
 });
 
-/** Reads a layout's elements and attributes: text content, comments and declarations are skipped. */
+/** Reads elements and attributes; text content, comments and declarations are skipped. */
 export const parseLayoutXml = (text: string): LayoutXmlNode | undefined => {
     const root: LayoutXmlNode = { tag: '#root', attrs: {}, children: [] };
     const stack = [ root ];
@@ -76,7 +72,7 @@ export const layoutXmlChild = (node: LayoutXmlNode | undefined, tag: string) => 
 /** A `<window>`'s or an element's own elements: the window's children, an element's `<children>`'. */
 export const layoutXmlElements = (node: LayoutXmlNode): LayoutXmlNode[] => (node.tag === 'window' ? node.children : layoutXmlChild(node, 'children')?.children ?? []).filter(entry => !STRUCTURE.has(entry.tag));
 
-/** `WindowParam`'s names, as `WindowParser` reads a `<param name>` (`fillTables`, 2026 client). */
+/** `WindowParam`'s names, as `WindowParser` reads a `<param name>`. */
 export const WINDOW_PARAMS: Readonly<Record<string, number>> = {
     null: 0,
     bound_to_parent_rect: 32,
@@ -192,9 +188,8 @@ export interface LayoutToTemplateOptions {
     /** A bitmap's asset name (`asset_uri`) as the reader will find it; `undefined` to keep the name as it stands. */
     resolveAsset?: (asset: string) => string | undefined;
     /**
-     * A frame's content area, from its edges (`FrameController.margins`: left, top, right, bottom) -
-     * its style's window layout's `content_area`, under its own `margin_*` variables. Only the
-     * publisher, holding the window manager's element descriptions, knows it.
+     * A frame's content area edges (left, top, right, bottom): its style's window layout's
+     * `content_area` under its own `margin_*` variables. Only the publisher knows it.
      */
     frameMargins?: (frame: TemplateElement) => TemplateMargins | undefined;
     /** Leaves out a `<param>` name `WindowParam` does not have, rather than refusing the layout: for one being written. */
@@ -298,7 +293,7 @@ const convertElement = (node: LayoutXmlNode, options: LayoutToTemplateOptions, p
     if (attrs.treshold !== undefined && Number(attrs.treshold) !== 10) element.mouseThreshold = Number(attrs.treshold);
     if (attrs.tags) element.tags = unescapeAs3(attrs.tags).split(',').map(tag => tag.trim()).filter(Boolean);
 
-    // `WindowParser`'s `DropShadowFilter`, with its defaults; `GraphicContext` draws the first outer one.
+    // `WindowParser`'s `DropShadowFilter` defaults; `GraphicContext` draws the first outer one.
     const shadow = (layoutXmlChild(node, 'filters')?.children ?? []).find(entry => (entry.tag === 'DropShadowFilter') && (entry.attrs.inner !== 'true'));
 
     if (shadow) {
@@ -333,7 +328,7 @@ export const layoutNodeToTemplate = (layout: LayoutXmlNode | undefined, options:
         name: layout.attrs.name ?? '',
         width: Number(layout.attrs.width ?? 0),
         height: Number(layout.attrs.height ?? 0),
-        // The window is built on its own (`buildFromXML` with no parent): the root's parent style is 0.
+        // The root's parent style is 0, as the window is built with no parent.
         elements: layoutXmlElements(windowNode).map(entry => convertElement(entry, options, '0')),
     };
 };

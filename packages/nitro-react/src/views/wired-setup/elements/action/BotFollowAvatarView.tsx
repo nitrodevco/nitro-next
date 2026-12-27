@@ -1,7 +1,3 @@
-/**
- * `actiontypes/BotFollowAvatar.buildInputs` - the bot name over the start / stop following radio,
- * in one `bot.name` section.
- */
 import { BotFollowAvatarActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

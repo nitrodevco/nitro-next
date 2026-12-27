@@ -1,13 +1,7 @@
 /**
- * The banner a group's base room shows - `GroupRoomInfoCtrl`: `group_room_info`. Flash docks it in
- * the toolbar's extension column before the quest timer, the quest tracker and the event card
- * (`attachExtension("room_group_info", ..., -1, ["next_quest_timer", "quest_tracker",
- * "event_info_window"])` inserts it at the first of those); here it is a child of that same column.
- *
- * `refresh`: expanded, the card's background, the group's name and badge, the info region and the
- * join, request or manage button the group allows; collapsed, the title bar alone. The window is as
- * tall as the background it shows. A click on the title toggles it; on the info region, the group's
- * details; join disables its button until the next details answer re-enables it.
+ * The banner a group's base room shows (`group_room_info`), expanded or as its title bar alone.
+ * Flash inserts it into the toolbar's extension column before the quest timer, quest tracker and
+ * event card; here it is a child of that column.
  */
 import { IHabboGroupDetails, isGuildJoiningAllowed, isGuildMembershipRequestAllowed } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -17,7 +11,7 @@ import { Box, TemplateWindow, TemplateWindows } from '#base/theme';
 
 export interface GroupRoomInfoViewProps {
     details: IHabboGroupDetails;
-    /** `_expanded`: the whole card, or the title bar alone. */
+    /** The whole card, or the title bar alone. */
     expanded: boolean;
     onToggle: () => void;
     onInfo: () => void;
@@ -28,12 +22,12 @@ export interface GroupRoomInfoViewProps {
 export const GroupRoomInfoView = ({ details, expanded, onToggle, onInfo, onJoin, onManage }: GroupRoomInfoViewProps) => {
     const groupBadgeUrl = useGroupBadgeImageUrl();
 
-    // `onJoin` disables the button and every `refresh` enables it, so a new details answer brings it back.
+    // The join button is disabled once clicked, until new details come.
     const [ joinSentFor, setJoinSentFor ] = useState<IHabboGroupDetails | undefined>(undefined);
 
     if (joinSentFor && (joinSentFor !== details)) setJoinSentFor(undefined);
 
-    /** `_window.height`: the shown background's. */
+    /** The window is as tall as the background it shows. */
     const arrange = ({ find, root }: TemplateWindows) => {
         const background = find(expanded ? 'bg_expanded' : 'bg_contracted');
 

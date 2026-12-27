@@ -1,8 +1,7 @@
 /**
- * `wired_setup.uibuilder.presets.combinations.NamedTextInputPreset` - a one-line name
- * (`TextParam(MODE_STRETCH, bold)`) and a `WiredTextInput`, `genericHorizontalSpacing` apart and
- * centred on each other (build 140; the name was lowered by a style's offset before). The input takes what the name leaves, unless it has a static width
- * (`TextInputParam.width` of 0 or more) - then the pair has a static width too.
+ * A one-line name and a `WiredTextInput` in a row, centred on each other (`NamedTextInputPreset`).
+ * The input takes what the name leaves, unless it has a static width (a `width` of 0 or more); then
+ * the pair has a static width too.
  *
  * `nameWidth` pins the name's width, which is how a box lines several of these up.
  */
@@ -15,11 +14,10 @@ import { WiredText } from './WiredText';
 import { WiredTextInput, WiredTextInputProps } from './WiredTextInput';
 
 export interface WiredNamedTextInputProps extends WiredTextInputProps {
-    /** The name - a literal or `${key}`. */
+    /** The name, a literal or `${key}`. */
     name: string;
-    /** The constructor's `param6`: the name in bold. Default `false`. */
+    /** The name in bold. Default `false`. */
     bold?: boolean;
-    /** `nameWidth`. */
     nameWidth?: number;
 }
 

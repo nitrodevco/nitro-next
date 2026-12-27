@@ -1,10 +1,9 @@
 import { Region, ThemeText } from '#base/theme';
 
-/** `COLOR_EVEN` / `COLOR_ODD` / `COLOR_HIGHLIGHT` of `PurchaseConfirmationDialog`. */
 const COLOR_EVEN = '#eeeeee';
 const COLOR_ODD = '#ffffff';
 const COLOR_HIGHLIGHT = '#ccd1da';
-/** `suggestion_list_item_new`: 262 wide, its `name_text` one less. */
+/** The width of `suggestion_list_item_new`; its `name_text` is one less. */
 const ROW_WIDTH = 262;
 
 export interface CatalogGiftSuggestionListItemViewProps {
@@ -15,17 +14,11 @@ export interface CatalogGiftSuggestionListItemViewProps {
     onHover?: () => void;
     /** None for a row that is only read, which then takes no pointer. */
     onSelect?: () => void;
-    /** The row's width: `suggestion_list_item_new`'s 262, unless a list stretches it. */
+    /** The row's width, unless a list stretches it. */
     width?: number;
 }
 
-/**
- * One row of the gift window's friend suggestions - `suggestion_list_item_new.xml` (262x20), which
- * `updateSuggestions` clones per name: the row's colour alternates by index (`getColor`) and is
- * `COLOR_HIGHLIGHT` on the highlighted row (`highlightSuggestion`), and `name_text` shows the name
- * with the typed part in bold. The pointer over a row highlights it (`onSuggestionsMouseOver`), a
- * press takes it (`onSuggestionsClick`).
- */
+/** One row of the gift window's friend suggestions. The pointer highlights it and a press takes it. */
 export const CatalogGiftSuggestionListItemView = ({ markup, index, highlighted, onHover, onSelect, width = ROW_WIDTH }: CatalogGiftSuggestionListItemViewProps) => (
     <Region
         name="suggestion_list_item"

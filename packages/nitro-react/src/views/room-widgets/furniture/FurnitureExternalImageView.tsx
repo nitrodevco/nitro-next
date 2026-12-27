@@ -4,24 +4,13 @@ import { Region, TemplateWindows, ThemeImage, useTextureFromUrl } from '#base/th
 import { FurnitureTemplatePanel } from './FurnitureTemplatePanel';
 
 /**
- * A photo hung on the wall - `ExternalImageWidget` on `habbo-room-ui-com/stories_image_widget_xml`.
- * The layout's own geometry is only a placeholder: `drawImage` sizes everything around the photo in
- * `imageLoader` - the photo plus a 1px outline (the photo drawn black at the four 1px offsets, then
- * itself) - at `10 * 2 + previousButton.width` across and 71 down; `bgBorder` and the window 71
- * taller than it on each side and 10 + a browse button + 10 wider on each side; `buttonContainer`
- * at the top right; `creationDate` under the photo's left edge and `senderNameButton` under its
- * right. `updateWindowPosition` centres the window, or pins it 50 from the edge on an axis the
- * photo does not fit (stage less 100 across, less 200 down). The whole window drags
- * (`draggable_with_mouse`).
+ * A photo hung on the wall (`ExternalImageWidget`, `stories_image_widget_xml`). The layout's
+ * geometry is only a placeholder: everything is sized around the photo, which gets a 1px black
+ * outline. The window is centred, or pinned 50 from the edge on an axis the photo does not fit (the
+ * stage less 100 across, less 200 down).
  *
- * `loadPhoto` names the sender and the date only for a photo that has a sender (`senderNameButton`
- * hidden otherwise, by `clearImage`). `captionContainer` stays hidden, as Flash never shows it.
- * `reportButton` reports the photo (`openReportImage`, `HabboHelp.startPhotoReportingInNewCfhFlow`),
- * `senderNameButton` opens the sender's profile (`GetExtendedProfileMessageComposer(senderId)`) and
- * `nextButton` / `previousButton` browse the room's other wall items of the same type (`drawImage`
- * shows them for two or more, and never for an inventory item). `removebutton` asks to delete the photo
- * for good (`removeButtonContainer`, shown by `hasRightsToRemove`).
- * What this port leaves out: the moderator's name copy (`name_copy_wrapper`) and the share area.
+ * The sender and the date show only for a photo that has a sender. Not ported: the moderator's name
+ * copy (`name_copy_wrapper`) and the share area.
  */
 export interface FurnitureExternalImageViewProps {
     imageUrl: string;
@@ -29,29 +18,27 @@ export interface FurnitureExternalImageViewProps {
     /** Milliseconds since the epoch; 0 for a photo that never carried one. */
     time: number;
     caption: string;
-    /** `showWithRoomObject`: `reportButtonContainer` shows for a poster, or for a selfie under `stories.report.selfie.enabled`. */
+    /** Shown for a poster, or for a selfie under `stories.report.selfie.enabled`. */
     reportVisible: boolean;
-    /** `reportButton`: `openReportImage`. */
     onReport: () => void;
-    /** `showWithRoomObject`: `removeButtonContainer` shows from controller level 4 up (`hasRightsToRemove`), never for an inventory item. */
+    /** Shown from controller level 4 up, never for an inventory item. */
     removeVisible: boolean;
-    /** `removebutton`: the delete confirmation. */
     onRemove: () => void;
-    /** `nextButton` / `previousButton`: shown for two or more wall items of the type in the room. */
+    /** Shown for two or more wall items of the type in the room. */
     browseVisible: boolean;
-    /** `showNext` (1) / `showPrevious` (-1). */
+    /** 1 for next, -1 for previous. */
     onBrowse: (step: number) => void;
     /** `senderNameButton`: the sender's profile. */
     onSender: () => void;
     onClose: () => void;
 }
 
-/** `ExternalImageWidget.drawImage`'s spacing: 10 beside each browse button, 71 above and below the photo. */
+/** 10 beside each browse button, 71 above and below the photo. */
 const HORIZONTAL_ITEM_SPACING = 10;
 const VERTICAL_SPACE = 71;
 /** The `previousButton` / `nextButton` regions' width. */
 const BROWSE_BUTTON_SIZE = 64;
-/** `imageLoader`'s layout size, which `clearImage` fills black (less its 1px outline) until the photo is in. */
+/** `imageLoader`'s layout size, filled black (less its 1px outline) until the photo is in. */
 const EMPTY_IMAGE_SIZE = 322;
 
 export const FurnitureExternalImageView = ({ imageUrl, creatorName, time, reportVisible, onReport, removeVisible, onRemove, browseVisible, onBrowse, onSender, onClose }: FurnitureExternalImageViewProps) => {
@@ -59,7 +46,7 @@ export const FurnitureExternalImageView = ({ imageUrl, creatorName, time, report
     const texture = useTextureFromUrl(imageUrl || undefined);
     const date = new Date(time);
 
-    // `onImageLoaded`: `imageLoader` takes the photo's size plus its outline.
+    // The photo's size plus its outline.
     const imageWidth = texture ? (texture.width + 2) : EMPTY_IMAGE_SIZE;
     const imageHeight = texture ? (texture.height + 2) : EMPTY_IMAGE_SIZE;
     const width = imageWidth + (HORIZONTAL_ITEM_SPACING * 4) + (BROWSE_BUTTON_SIZE * 2);
@@ -67,7 +54,6 @@ export const FurnitureExternalImageView = ({ imageUrl, creatorName, time, report
     const photoWidth = imageWidth - 2;
     const photoHeight = imageHeight - 2;
 
-    /** `drawImage`, in its order. */
     const arrange = ({ find, root }: TemplateWindows) => {
         const window = root();
         const image = find('imageLoader');
@@ -94,7 +80,7 @@ export const FurnitureExternalImageView = ({ imageUrl, creatorName, time, report
         buttons.setRectangle(border.x + border.width - buttons.width, 0, buttons.width, buttons.height);
         next.setX(image.x + image.width + HORIZONTAL_ITEM_SPACING);
 
-        // `updateWindowPosition`: the browse buttons in the middle of the window's height, or of the stage's.
+        // The browse buttons sit in the middle of the window's height, or of the stage's.
         const middle = Math.trunc(((border.height > viewport.height) ? (viewport.height / 2) : (border.height / 2)) - (previous.height / 2));
 
         previous.setY(middle);

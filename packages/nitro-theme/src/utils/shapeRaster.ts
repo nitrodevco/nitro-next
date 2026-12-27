@@ -1,18 +1,13 @@
 /**
- * The client's `ShapeSkinRenderer.draw` (`com.sulake.core.window.graphics.renderer`), rasterising
- * one `shape` window into a canvas of the window's size:
+ * Rasterises a `shape` window as `ShapeSkinRenderer.draw` does:
  *
- * - `rectangle`, `round_rectangle` and `rhombus` are drawn pixel by pixel with no anti-aliasing:
- *   a pixel belongs to the shape when its centre (`x + 0.5`, `y + 0.5`) is inside it, a corner
- *   radius is `min(round(r), floor(w / 2), floor(h / 2))`, a stroke is `max(1, round(t))` pixels
- *   inside the bounds (the inner edge a second shape inset by it, with radius `max(0, r - t)`),
- *   and every pixel is blended source-over by `blendPixel`;
- * - `ellipse` is Flash vector drawing (`Graphics.drawEllipse` inset by half the stroke, the stroke
- *   centred on that path), which is anti-aliased - drawn here with the canvas' own path
- *   rasteriser, whose edge coverage is close to but not bit-identical with Flash's.
+ * - `rectangle`, `round_rectangle` and `rhombus`: per pixel without anti-aliasing, inside if the
+ *   pixel centre is; radius `min(round(r), floor(w / 2), floor(h / 2))`; stroke `max(1, round(t))`
+ *   inside the bounds, its inner edge radius `max(0, r - t)`; blended by `blendPixel`;
+ * - `ellipse`: Flash vector drawing, anti-aliased, drawn with the canvas path rasteriser, close to
+ *   but not bit-identical.
  *
- * Colours are Flash ARGB: an alpha byte of 0 counts as opaque (`alphaFromColor`,
- * `argbFromColor`), which is how a layout colour written without an alpha draws solid.
+ * Colours are ARGB; an alpha byte of 0 counts as opaque.
  */
 import { parseCssHexColor } from './cssHexColor';
 
@@ -24,23 +19,19 @@ export interface ShapeRasterOptions {
     height: number;
     /** The window colour, ARGB. */
     color: number;
-    /** The stroke colour, ARGB (already derived through `HsvLayerColor` when the shape has a shade). */
+    /** Already through `HsvLayerColor` when the shape has a shade. */
     strokeColor: number;
     strokeThickness: number;
     radius: number;
 }
 
-/** `ShapeSkinRenderer.alphaFromColor`. */
 const flashAlphaFromColor = (color: number): number => {
     const alpha = (color >>> 24) & 0xFF;
 
     return (alpha === 0) ? 1 : (alpha / 255);
 };
 
-/**
- * A theme colour string as Flash ARGB: `#rgb` / `#rrggbb` carry no alpha byte (so they draw
- * opaque), `#aarrggbb` carries its own.
- */
+/** `#rgb` / `#rrggbb` have no alpha byte and draw opaque. */
 export const flashColorFromString = (color: string | undefined, fallback: number): number => {
     if (!color) return fallback;
 
@@ -95,7 +86,7 @@ interface Buffer {
     height: number;
 }
 
-/** `ShapeSkinRenderer.blendPixel` at full strength, on a straight-alpha RGBA buffer. */
+/** On a straight-alpha RGBA buffer. */
 const blendPixel = (buffer: Buffer, x: number, y: number, color: number): void => {
     const alphaByte = (color >>> 24) & 0xFF;
     const alpha = ((alphaByte === 0) ? 255 : alphaByte) / 255;
@@ -131,7 +122,7 @@ const blendPixel = (buffer: Buffer, x: number, y: number, color: number): void =
     data[index + 3] = Math.min(255, Math.round(outAlpha * 255));
 };
 
-/** `ShapeSkinRenderer.fillPixelRect`: an overwrite with `argbFromColor`, not a blend. */
+/** An overwrite, not a blend. */
 const fillPixelRect = (buffer: Buffer, left: number, top: number, right: number, bottom: number, color: number): void => {
     left = Math.max(0, left);
     top = Math.max(0, top);
@@ -155,7 +146,6 @@ const fillPixelRect = (buffer: Buffer, left: number, top: number, right: number,
     }
 };
 
-/** Every pixel of the (clipped) bounds that `inside` accepts, blended with `color`. */
 const blendWhere = (buffer: Buffer, left: number, top: number, right: number, bottom: number, color: number, inside: (x: number, y: number) => boolean): void => {
     const fromX = Math.max(0, left);
     const fromY = Math.max(0, top);
@@ -213,7 +203,7 @@ const drawPixelShape = (buffer: Buffer, options: ShapeRasterOptions, thickness: 
 
 const cssColor = (color: number): string => `rgba(${(color >>> 16) & 0xFF}, ${(color >>> 8) & 0xFF}, ${color & 0xFF}, ${flashAlphaFromColor(color)})`;
 
-/** The shape at `width` x `height` (rounded to whole pixels), or `undefined` for an empty box. */
+/** Size rounded to whole pixels; `undefined` for an empty box. */
 export const rasterizeShape = (options: ShapeRasterOptions): HTMLCanvasElement | undefined => {
     const width = Math.round(options.width);
     const height = Math.round(options.height);

@@ -1,11 +1,10 @@
 /**
- * `new_bar`'s `icon_messenger`: hidden until a conversation is open (`onRefreshMessengerConversations`),
- * and while one has an unread message, `notifyMessenger` - its `icon` hidden and `icon_1` / `icon_2`
- * shown in turn every 500 ms (`onTimerEvent` on its `Timer(500)`). Pressing it toggles the messenger
- * (`onOpenMessenger`).
+ * The `icon_messenger` of `new_bar`: hidden until a conversation is open, and blinking while one has
+ * unread messages.
  *
  * Flash stops the blinking on a press until the next conversation update; here it blinks while there
- * is an unread conversation and the messenger is closed, which is the same whenever the press opens it.
+ * is an unread conversation and the messenger is closed, which is the same whenever the press opens
+ * it.
  */
 import { useEffect, useState } from 'react';
 
@@ -15,7 +14,7 @@ import { useMessengerStore } from '#base/context/messenger';
 import { useIsWindowVisible } from '#base/context/system';
 import { TemplateBindings } from '#base/theme';
 
-/** `notifyMessenger`'s `Timer(500)`. */
+/** The blink's period, in milliseconds. */
 const BLINK_MS = 500;
 
 /** The bindings for `icon_messenger` and its three bitmaps. */
@@ -32,14 +31,13 @@ export const useFriendBarMessengerIcon = (): TemplateBindings => {
 
         const timer = setInterval(() => setFrame(value => (value ? 0 : 1)), BLINK_MS);
 
-        // The next run starts again on `icon_1` (`notifyMessenger(true)`).
+        // The next run starts again on `icon_1`.
         return () => {
             clearInterval(timer);
             setFrame(0);
         };
     }, [ notify ]);
 
-    /** `HabboFriendBarData.toggleMessenger`: the toggle, then its EventLog with the state it left the messenger in. */
     const onToggle = () => {
         toggleMessenger();
         trackEventLog(send, 'Toolbar', 'MESSENGER', isMessengerOpen() ? 'open' : 'close');

@@ -28,9 +28,7 @@ import { PlaneVisualizationLayer } from './PlaneVisualizationLayer';
 /**
  * The base of the plane rasterizers: reads the textures and materials of one section of the room's
  * visualization data (`wallData`, `floorData`, `landscapeData`), resolves their bitmaps from the
- * room's asset collection and keeps the planes a subclass builds from them. Ports Flash
- * `PlaneRasterizer`; `FloorRasterizer`, `WallRasterizer`, `WallAdRasterizer` and
- * `LandscapeRasterizer` extend it.
+ * room's asset collection and keeps the planes a subclass builds from them.
  *
  * The data is the room asset's JSON rather than Flash's XML: a section's `planes` is Flash's
  * `<walls>`/`<floors>`/`<wallAds>` list, a plane's `visualizations` its `<visualization>` elements
@@ -254,7 +252,8 @@ export class PlaneRasterizer implements IPlaneRasterizer {
                 extraItemCount = extraData.limitMax ?? extraItemOffsets.length;
                 extraItemTypes = [];
 
-                // Flash reads `types[cellIndex]` once per type rather than `types[typeIndex]`.
+                // As in Flash, `types[cellIndex]` is read once per type rather than
+                // `types[typeIndex]`.
                 for (let i = 0; i < typeNames.length; i++) {
                     const asset = this._assetCollection?.getAsset(typeNames[cellIndex]);
 
@@ -286,10 +285,9 @@ export class PlaneRasterizer implements IPlaneRasterizer {
     }
 
     /**
-     * Flash `parseVisualizations`: one visualization per `size` (default angles 45 and 30), each
-     * `visualizationLayer` a layer of it - its material, `color` (white by default), `offset` and
-     * `align` (`top` unless it says `bottom`). A layer naming a material the data lacks is still set,
-     * without one, as Flash sets it.
+     * One visualization per `size` (default angles 45 and 30), each `visualizationLayer` a layer of
+     * it: its material, `color` (white by default), `offset` and `align` (`top` unless it says
+     * `bottom`). A layer naming a material the data lacks is still set, without one, as in Flash.
      */
     protected parseVisualizations(plane: Plane, visualizations: IAssetPlaneVisualization[] | undefined): void {
         if (!plane || !visualizations) return;
@@ -319,7 +317,7 @@ export class PlaneRasterizer implements IPlaneRasterizer {
         }
     }
 
-    /** Flash `getLayers`: the layers of the plane type (or `default`) as last drawn. */
+    /** The layers of the plane type (or `default`) as last drawn. */
     public getLayers(planeId: string): ReturnType<Plane['getLayers']> {
         return (this.getPlane(planeId) ?? this.getPlane(PlaneRasterizer.DEFAULT_TYPE))?.getLayers() ?? [];
     }

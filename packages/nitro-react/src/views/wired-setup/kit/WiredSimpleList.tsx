@@ -1,16 +1,12 @@
 /**
- * `wired_setup.uibuilder.presets.SimpleListViewPreset` (`interfaces.IListPreset`) - the kit's
- * list: children stacked in a column, or laid out in a row.
+ * The kit's list: children stacked in a column, or laid out in a row (`SimpleListViewPreset`).
  *
- * In a row the children with a static width keep it and the rest share what is left in equal
- * parts; when every child is static the list itself is (it is as wide as they are).
- * `centerVertically` is the constructor's third argument and only exists for rows. A child
- * that renders nothing takes no room and no gap, which is what Flash's `visible = false` plus
- * `onInvisibilityChanged` amount to.
+ * In a row the children with a static width keep it and the rest share what is left in equal parts;
+ * when every child is static the list itself is (as wide as they are). A child that renders nothing
+ * takes no room and no gap, as an invisible one does in Flash.
  *
- * Flash's default gap is the style's `genericHorizontalSpacing` for a column and
- * `genericVerticalSpacing` for a row - crossed over, and kept that way (both are 5 in every
- * style).
+ * The default gap is crossed over, as in Flash: the style's `genericHorizontalSpacing` for a column
+ * and `genericVerticalSpacing` for a row (both are 5 in every style).
  */
 import { ReactNode } from 'react';
 
@@ -21,17 +17,19 @@ import { WiredFlow } from './WiredFlow';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredSimpleListProps {
-    /** `true` stacks the children (`vertical_list_view`), `false` lays them in a row. Default `true`. */
+    /** `true` stacks the children, `false` lays them in a row. Default `true`. */
     vertical?: boolean;
     /** Rows only: centres the children on the row's height. */
     centerVertically?: boolean;
-    /** `IListPreset.spacing`. Default: the style's generic spacing. */
+    /** Default: the style's generic spacing. */
     spacing?: number;
-    /** `SimpleListViewPreset.minHeight`. */
     minHeight?: number;
-    /** `IListPreset.backgroundColor` - a CSS colour. */
+    /** A CSS colour. */
     backgroundColor?: string;
-    /** Rows only: the list's own static width - `'content'` when all children are static. Default: it fills. */
+    /**
+     * Rows only: the list's own static width, `'content'` when all children are static. Default: it
+     * fills.
+     */
     staticWidth?: WiredStaticWidth;
     layout?: BoxLayout;
     children?: ReactNode;

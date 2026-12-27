@@ -1,6 +1,5 @@
 import { IRoomObjectSprite, ISortableSprite } from '@nitrodevco/nitro-api';
 
-/** Port of Flash's obfuscated `§_-yX§`, an `ISortableSprite`. */
 export class SortableSprite implements ISortableSprite {
     public static Z_INFINITY: number = 100000000;
 
@@ -10,7 +9,7 @@ export class SortableSprite implements ISortableSprite {
     private _y: number = 0;
     private _z: number = 0;
 
-    /** Build 135: one of its visualization's additional sprites, which a highlight leaves as it is. */
+    /** One of its visualization's additional sprites, which a highlight leaves as it is. */
     public additional: boolean = false;
 
     public dispose(): void {

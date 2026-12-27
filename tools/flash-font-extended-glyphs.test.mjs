@@ -1,9 +1,8 @@
 /**
- * The boot font bundle carries the Latin script and its punctuation; the fonts' other scripts
- * (Cyrillic, Greek, Latin Extended-B, ...) arrive in `fonts-extended`, fetched the first time a
- * text needs one of their glyphs. The boot bundle has the `DefineFont3` metrics of every glyph,
- * so a glyph the font has but the face cannot draw yet starts that load - once - and a character
- * the font lacks (an emoji) never does. Once the glyphs are registered the same text is exact.
+ * The boot font bundle has the Latin script; the fonts' other scripts arrive in `fonts-extended`,
+ * fetched the first time a text needs one of their glyphs. The boot bundle has the metrics of every
+ * glyph, so a glyph the font has but the face cannot draw yet starts that load once, and a character
+ * the font lacks (an emoji) never does.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

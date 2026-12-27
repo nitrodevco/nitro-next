@@ -1,19 +1,11 @@
 /**
- * `wired_setup.uibuilder.presets.AssetButtonPreset` - the style's `asset_button`: a container
- * button around one bitmap (the movement and rotation pickers, the floor editor's tools). The
- * bitmap sits at its natural size at the template's inset, top left (no `pivot_point`), and the
- * button takes the bitmap's size plus the template's margins - see `useWiredAssetButtonSize`.
- * Static width: that size.
+ * The style's `asset_button` around one bitmap (`AssetButtonPreset`), sized to the bitmap plus the
+ * template's margins.
  *
- * `selected` shows the way `updateVisuals` does it: the volters keep a selected button in its
- * hovered face, the other styles keep it pressed. Unlike the mini button, a press on a selected
- * one still calls back (`maybeCancelEvent`).
- *
- * Illumina's and the volters' template is `dynamic_style="button"` around an `#icon` bitmap. There
- * the style owns the disabled look as well: `Util.disableSection` never blends a window (every
- * `WindowController` has `caption`, `enable` and `disable`, the test it skips on) and only calls
- * `disable()`, so the button fades by the style's rule - the face to 0.5 and the icon, through its
- * own `#icon` rule, to 0.25. The kit's half-blend applies only to a template without a style.
+ * A selected button keeps its hovered face in the volter styles and stays pressed in the others.
+ * Unlike the mini button, a press on a selected one still calls back. Where the template has a
+ * style, that style owns the disabled look; the kit's half-blend applies only to a template without
+ * one.
  */
 import { BackgroundLayer, Box, ContainerButton, ThemeImage } from '#base/theme';
 
@@ -33,7 +25,7 @@ export interface WiredAssetButtonProps {
     disabled?: boolean;
 }
 
-/** The volters' selected face: `setStateFlag(4, hovered || selected)` - the hover sheet's lighter fill. */
+/** The volters' selected face: the hover sheet's lighter fill. */
 const VOLTER_SELECTED_TINT = '#cccccc';
 
 export const WiredAssetButton = ({ asset, tooltip, selected = false, onPress, disabled = false }: WiredAssetButtonProps) => {

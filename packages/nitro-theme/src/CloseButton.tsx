@@ -12,8 +12,8 @@ export type CloseButtonVariant = ThemeWithStatesVariant;
 export type CloseButtonProps = ThemeProps<CloseButtonVariant>;
 
 /**
- * Flash's `CloseButtonController` (`closebutton`): the state's skin, stopping the press so the
- * header it sits in is not dragged by it.
+ * The state's skin. It stops the press, so the header it sits in is not dragged by it
+ * (`CloseButtonController`).
  */
 export const CloseButton: ForwardRefExoticComponent<CloseButtonProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, CloseButtonProps>(
     ({

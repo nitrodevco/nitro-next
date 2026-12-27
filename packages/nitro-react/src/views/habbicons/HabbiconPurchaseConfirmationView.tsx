@@ -1,22 +1,9 @@
 /**
- * `HabbiconPurchaseConfirmationView` - `habbicon_purchase_confirmation.xml`, centred each time it is
- * shown. Its `content` item list fits the frame to what it shows, so the window is shorter without
- * the `value_area` rows.
+ * The habbicon purchase confirmation (`HabbiconPurchaseConfirmationView`), for one habbicon or a
+ * set. For a set, the value area shows the saving on the habbicons the purchase gives.
  *
- * `initializeForHabbicon` (`updateHabbiconUI`): the habbicon's name, its preview as `product_image`,
- * the set's title as `preview_label`, the `receive_row` reading the set's progress after the
- * purchase (owned + 1, of the set's habbicons in the shop data) - or just the set's name when the
- * set is not known - and its price; the value rows hidden.
- *
- * `initializeForSet` (`updateSetUI`): the set's title and collection icon, how many habbicons the
- * purchase gives (every one the user neither owns, favours nor can claim), the set's price, and the
- * `value_area`: the normal price of those habbicons when that is more than the set costs, and the
- * saving.
- *
- * Buy (`onConfirmClicked`) sends `BuyHabbicon` / `BuyHabbiconCollection` and disables the buttons'
- * sections (`setPending`); an OK closes the window (the controller's `onPurchaseOk`), a failure
- * enables them again after `RETRY_ENABLE_DELAY_MS` (500). While pending, cancel and close do nothing
- * - Flash also draws the header's close button disabled, which the frame here cannot.
+ * While a purchase is pending, cancel and close do nothing. Flash also draws the header's close
+ * button disabled, which the frame here cannot. A failure enables the buttons again after a delay.
  */
 import { useEffect, useState } from 'react';
 
@@ -30,18 +17,17 @@ import { getCurrencyIconStyle } from '#base/utils';
 import { HABBICON_CONFIRMATION_PRICE, habbiconPriceBindings } from './habbiconPrice';
 import { fitHabbiconPriceIcons, HABBICON_PURCHASE_CONFIRMATION_TEMPLATE } from './habbiconTemplate';
 
-/** `RETRY_ENABLE_DELAY_MS`. */
+/** In milliseconds. */
 const RETRY_ENABLE_DELAY_MS = 500;
-/** The grey `BitmapData(40, 40, false, 0x8f8f8f)` shown for a missing image. */
+/** The grey square shown for a missing image. */
 const MISSING_IMAGE_COLOR = '#8f8f8f';
 
-/** `isMissingForSetPurchase`. */
 const isMissingForSetPurchase = (entry: HabbiconEntryModel): boolean => !entry.owned && !entry.favorite && !entry.claimable;
 
-/** `getSetPrice` - and each habbicon's price in `getSetIndividualPrice`: credits when it has them, else its activity points. */
+/** Credits when there are any, else the activity points. */
 const singlePrice = (credits: number, activityPoints: number): number => ((credits > 0) ? credits : Math.max(0, activityPoints));
 
-/** `formatInlinePrice`: credits with a `c`. */
+/** Credits get a `c`. */
 const formatInlinePrice = (price: number, currency: number): string => ((currency === HABBICON_PRICE_CREDITS) ? `${price}c` : price.toString());
 
 export interface HabbiconPurchaseConfirmationViewProps {
@@ -58,7 +44,7 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
     const preview = useHabbiconsStore(x => ((request.mode === 'habbicon') ? x.previews[request.item.habbiconId] : undefined));
     const [ pending, setPending ] = useState(false);
 
-    // `purchaseFailed`: the buttons come back after the delay, one timer per failure.
+    // The buttons come back after the delay, one timer per failure.
     useEffect(() => {
         if (!confirmation.failedSeq) return;
 
@@ -67,12 +53,11 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
         return () => clearTimeout(timeout);
     }, [ confirmation.failedSeq ]);
 
-    /** `onWindowClose`: not while a purchase is on its way. */
+    /** Not while a purchase is on its way. */
     const close = () => {
         if (!pending) onClose();
     };
 
-    /** `onConfirmClicked`. */
     const confirm = () => {
         if (pending) return;
 
@@ -84,24 +69,21 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
 
     const frame = useTemplateFrame({ id: 'habbicon-purchase-confirmation', centered: true, rememberPosition: false, onClose: close });
 
-    // `updatePrice`'s price: the item's or the set's, and the big icon of its activity point type.
+    // The item's price or the set's, with the big icon of its activity point type.
     const priced = (request.mode === 'habbicon') ? request.item : request.set;
     const activityPointsIconStyle = getCurrencyIconStyle(priced.activityPointType, config, true);
     const price = habbiconPriceBindings(HABBICON_CONFIRMATION_PRICE, priced.priceCredits, priced.priceActivityPoints, activityPointsIconStyle);
 
-    /** `updatePrice`'s `fitToSize` and `center` of both icons. */
     const arrange = (windows: TemplateWindows) => fitHabbiconPriceIcons(windows, HABBICON_CONFIRMATION_PRICE, activityPointsIconStyle);
 
     let bindings: TemplateBindings;
 
     if (request.mode === 'habbicon') {
-        // `updateHabbiconUI`.
         const item = request.item;
         const collection = collections.find(entry => entry.collectionId === item.collectionId);
         const total = collection?.habbicons.length ?? 0;
         let receiveText: string;
 
-        // `getHabbiconProgressText`.
         if (!collection || (total <= 0)) {
             receiveText = t('habbicon_purchase.confirm.habbicon.set', 'Set: %set_name%', { set_name: item.collectionTitle });
         } else {
@@ -122,12 +104,10 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
             ...price,
         };
     } else {
-        // `updateSetUI`.
         const set = request.set;
         const missing = set.habbicons.filter(isMissingForSetPurchase);
         const setPrice = singlePrice(set.priceCredits, set.priceActivityPoints);
         const individualPrice = missing.reduce((sum, entry) => sum + singlePrice(entry.priceCredits, entry.priceActivityPoints), 0);
-        // `getSetCurrencyType`.
         const currency = (set.priceCredits > 0) ? HABBICON_PRICE_CREDITS : set.activityPointType;
 
         bindings = {
@@ -149,7 +129,7 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
         };
     }
 
-    // `showProductImage`: the habbicon's preview or the set's icon, else a grey square.
+    // The habbicon's preview or the set's icon, else a grey square.
     const image = (request.mode === 'habbicon') ? preview : request.set.icon;
 
     return (
@@ -175,7 +155,6 @@ export const HabbiconPurchaseConfirmationView = ({ confirmation, onClose }: Habb
                                 />
                             ),
                 },
-                // `setPending`.
                 cancel_button: { disableSection: pending, onPointerTap: close },
                 confirm_button: { disableSection: pending, onPointerTap: confirm },
             }}

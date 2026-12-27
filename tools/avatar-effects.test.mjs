@@ -1,7 +1,7 @@
 /**
- * The effects wardrobe against the AS3 it ports: `IncomingMessages.onAvatarEffects` (which
- * entries are running, what the count is) and `EffectsModel.addEffect` / `setEffectActivated` /
- * `setEffectExpired` / `useEffect` (`nitro-react/src/context/user/store/avatarEffectsModel.ts`).
+ * The effects wardrobe (`nitro-react/src/context/user/store/avatarEffectsModel.ts`) against Flash's
+ * `EffectsModel`: which effects are running, what the count is, and adding, activating, expiring and
+ * using them.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

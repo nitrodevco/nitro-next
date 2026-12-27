@@ -1,9 +1,7 @@
 /**
- * The achievement resolution furni's picker: AS3 `quest/AchievementsResolutionController` over the
- * `habbo-quest-engine-com/AchievementsResolutions` template. The achievements the furni offers, each an
- * `AchievementSimple` (`populateAchievementGrid`), the picked one's badge, texts and level below them
- * (`selectAchievement`), and the time left to finish it. One that cannot be picked has its badge greyed
- * and its reason in the save button's place (`disable`).
+ * The achievement resolution furni's picker (`AchievementsResolutionController`): the achievements
+ * the furni offers, the picked one's badge, texts and level below them, and the time left to finish
+ * it. One that cannot be picked has its badge greyed and its reason in the save button's place.
  */
 import type { IAchievementResolutionData } from '@nitrodevco/nitro-packets';
 
@@ -16,7 +14,7 @@ import { CountdownWidget, TemplateItem, TemplateWindow, useTemplateFrame, useTem
 import { getBadgeDesc, getBadgeName } from '#base/utils';
 import { QUEST_LIBRARY } from '#base/views/quests/questEntries';
 
-/** `AchievementResolutionData.enabled`: the state of an achievement that can be picked. */
+/** The state of an achievement that can be picked. */
 const STATE_ENABLED = 0;
 
 export const AchievementResolutionsView = () => {

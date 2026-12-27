@@ -1,6 +1,6 @@
 /**
- * `actiontypes/§_-H2N§` (GIVE_SCORE_TO_PREDEFINED_TEAM) - `GiveScore` for a team: the same points,
- * times and add / remove inputs, then the team.
+ * `GiveScore` for a team (`GIVE_SCORE_TO_PREDEFINED_TEAM`): the same points, times and add / remove
+ * inputs, then the team.
  *
  * Int params: `GiveScore`'s `[ points, times ]` followed by the team, 1 to 4
  * (`wiredfurni.params.team.<n>`).

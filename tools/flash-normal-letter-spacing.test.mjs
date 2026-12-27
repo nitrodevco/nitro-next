@@ -1,9 +1,8 @@
 /**
- * Flash's `TextFormat.letterSpacing` applies to a text field whatever its anti-aliasing: the window
- * manager's `spacing` property (`TextController.setSpacing`) sets it on the field without looking
- * at `antiAliasType`. Volter's normal anti-aliasing takes it as the advanced faces do - added to the
- * pen after every glyph - so a layout's `spacing` over a style a theme sets in Volter stays exact
- * (drawn and measured) instead of falling back to browser text with no measured size.
+ * Flash's `TextFormat.letterSpacing` applies whatever the anti-aliasing, so Volter's normal
+ * anti-aliasing adds it after every glyph as the advanced faces do. A layout's `spacing` over a
+ * Volter style then stays exact (drawn and measured) instead of falling back to browser text with no
+ * measured size.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,4 +1,3 @@
-// From the AS3 `ClaimRewardTrackPrizeMessageComposer`: the track id, then the prize id.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type ClaimRewardTrackPrizeComposerType = {

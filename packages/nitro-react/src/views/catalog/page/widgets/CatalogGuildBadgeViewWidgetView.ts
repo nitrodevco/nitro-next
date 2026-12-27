@@ -8,10 +8,8 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The picked group's badge - Flash's `GuildBadgeViewCatalogWidget`, which attaches the
- * `guildBadgeViewWidget` view: its `badge` widget (`badge_image`, type `group`) takes the group's
- * badge code and id from `GUILD_SELECTED`. The badge is the hotel's group badge image
- * (`badge.asset.group.url`); with no group picked it is empty.
+ * The picked group's badge (`GuildBadgeViewCatalogWidget`), taken from `GUILD_SELECTED`: the hotel's
+ * group badge image (`badge.asset.group.url`), empty with no group picked.
  */
 export const CatalogGuildBadgeViewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ badgeCode, setBadgeCode ] = useState('');

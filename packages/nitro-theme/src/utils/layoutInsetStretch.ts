@@ -1,9 +1,7 @@
 /**
- * Whether a layout means "stretch between my insets" on an axis: both insets set, no size.
- * A Yoga *container* genuinely stretches like that, but a *leaf* (sprite, text, canvas) keeps
- * its intrinsic size instead - `@pixi/layout` defaults a leaf's unset size to its texture's
- * own. Leaf components use this to know when they must host themselves in a stretching
- * container.
+ * Whether a layout means "stretch between my insets" on an axis (both insets, no size). A Yoga
+ * container does stretch so, but a leaf keeps its texture's size, so leaf components then host
+ * themselves in a stretching container.
  */
 import { BoxLayout } from '../Box';
 

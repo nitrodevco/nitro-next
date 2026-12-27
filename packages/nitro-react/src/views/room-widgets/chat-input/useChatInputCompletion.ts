@@ -27,11 +27,13 @@ interface ChatInputCompletionOptions {
 }
 
 /**
- * The chat field's `:command` completion (not Flash's): the client's own `:words` and, from a Turbo
- * server's `chat.commands.v2`, the commands the user may use, completed at the cursor
- * (`ChatCommandSuggestionsView`), with what only the server knows asked for once typing pauses,
- * and the arguments the server would refuse in red. The list's keys are those of Habbo's gift
- * window's friend suggestions (`PurchaseConfirmationDialog.onNameInputKeyUp`).
+ * The chat field's `:command` completion, not a Flash feature: the client's own `:words` and, with
+ * `chat.commands.v2`, the server's commands the user may use, completed at the cursor. What only the
+ * server knows is asked for once typing pauses, and arguments it would refuse are red.
+ *
+ * The list's keys are those of Habbo's gift window friend suggestions: Up and Down move the
+ * highlight round the list, Enter takes it when it would change the line (a line already whole is
+ * still sent), Tab always does, and Escape puts the list away until the line changes.
  */
 export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTake }: ChatInputCompletionOptions) => {
     const t = useTranslation();
@@ -75,13 +77,13 @@ export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTak
     const completion = useMemo<IChatCommandCompletion>(() => (focused
         ? completeChatCommand({ text: value, cursor, commands, controllerLevel, roomUserNames, serverValues: chatCommandSuggestions })
         : NO_CHAT_COMMAND_COMPLETION), [ commands, focused, value, cursor, controllerLevel, roomUserNames, chatCommandSuggestions ]);
-    // What the server would refuse, drawn in red as it is typed (`TextField.setTextFormat`).
+    // Drawn in red as it is typed.
     const invalidArguments = useMemo(() => findInvalidArguments({ text: value, commands, controllerLevel, roomUserNames })
         .map(x => ({ ...x, color: INVALID_ARGUMENT_COLOR })), [ value, commands, controllerLevel, roomUserNames ]);
     const suggestions = completion.suggestions;
     const suggestionsKey = suggestions.map(x => x.label).join('\n');
 
-    // `updateSuggestions` highlights the first row each time the list is rebuilt.
+    // The first row is highlighted each time the list is rebuilt.
     if (highlightFor !== suggestionsKey) {
         setHighlightFor(suggestionsKey);
         setHighlightIndex(0);
@@ -107,7 +109,7 @@ export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTak
         onTake(next, nextCursor);
     };
 
-    /** `highlightSuggestion`: wraps past either end of the list. */
+    /** Wraps past either end of the list. */
     const moveHighlight = (step: number) => {
         let next = highlightIndex + step;
 
@@ -117,7 +119,7 @@ export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTak
         setHighlightIndex(next);
     };
 
-    /** `onNameInputKeyUp`, on the chat field: the command list's keys, before the field's own. */
+    /** The command list's keys, before the field's own. */
     const onSuggestionKey = (event: KeyboardEvent): boolean => {
         if (!showSuggestions || !selectableSuggestions) {
             if (showSuggestions && (event.key === 'Escape')) {

@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.AlignCenterWrapperPreset` (`WiredUIPreset.alignCenter()`) - a
- * static-width child centred across the width it is given; a child without one fills it.
- * Standing directly in the frame's list it is an element of its own (`WiredFrameListItem`).
+ * A static-width child centred across the width it is given; a child without one fills it. Directly
+ * in the frame's list it is an element of its own (`WiredFrameListItem`).
  */
 import { ReactNode } from 'react';
 

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 
 import { NATIVE_LINK, NATIVE_UNDERLINE, nativeMarkup } from '../src/utils/nativeTextMarkup';
 
-// The case that went plain (a news module's body in `fontFamily: 'Ubuntu'`): the fallback joined the runs and dropped their formatting.
+// A module's news body in `Ubuntu` went plain: the fallback joined the runs and dropped their
+// formatting.
 void test('bold, italic, underline and colour runs keep their style on the canvas fallback', () => {
     const { text, tagStyles } = nativeMarkup('Join the <b>Anniversary Party</b>, you <u>must</u> <i>see</i> <font color="#ff0000">this</font>!');
 
@@ -26,7 +27,7 @@ void test('typed text that looks like a run tag is broken so it shows as typed',
     assert.equal(text, '<r0>x</r0> <​r0>');
 });
 
-// fwui's gap: a module's news body in Ubuntu (the browser's face) drew its links but took no click on them.
+// A module's news body in Ubuntu drew its links but took no clicks on them.
 void test('a link\'s runs carry its index, split where the link starts and ends, so the fallback can take a click on them', () => {
     const { text, tagStyles, links } = nativeMarkup('Read <b>the <a href="event:habbopages/faq">guide</a> now</b> or <a href="https://example.com">here</a>.');
 

@@ -20,12 +20,7 @@ const wrapChild = (child: ReactNode, text: WrapTextOptions | undefined): ReactNo
     );
 };
 
-/**
- * By far the most common case at every call site is a single non-text child (an already-built
- * element, e.g. another themed component) - bail out before `Children.map` (which always clones
- * into a new array/keys every call, even for a single non-array child) whenever there's nothing
- * that could possibly need wrapping.
- */
+/** Bails out early for a single non-text child, the common case, as `Children.map` always clones. */
 export const wrapTextChildren = (children: ReactNode, text?: WrapTextOptions): ReactNode => {
     if (typeof children === 'string' || typeof children === 'number') return wrapChild(children, text);
 

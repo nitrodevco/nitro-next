@@ -1,13 +1,8 @@
 /**
- * `addons/VariablesWebApiAddon.buildInputs` - the usage warning, the read key and the write key
- * (generate / clear / copy), and the permissions section with the bulk delete checkbox and its
- * info text, which needs a write key.
- *
- * Turning bulk delete on asks first (`bulk_delete.warning`). Flash ticks the box at once and
- * unticks it unless the confirmation is accepted (its title bar tinted red); the client's confirm
- * dialog reports only an accept and has no title bar tint, so here the box is ticked when the
- * accept comes. The generate buttons send the request; the key comes back by packet into the
- * form (`registerWiredWebApiKeyHandlers`).
+ * The variables web API add-on. Turning bulk delete on asks first. The confirm dialog here only
+ * reports an accept, so the box is ticked when that comes, where Flash ticks it at once and unticks
+ * it unless accepted. A generated key comes back by packet into the form
+ * (`registerWiredWebApiKeyHandlers`).
  */
 import { generateWiredWebApiKey } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -21,7 +16,6 @@ import { useWiredStyle } from '../../kit/WiredStyleContext';
 import { WiredText } from '../../kit/WiredText';
 import { WiredUsageWarningSection } from '../../kit/WiredUsageWarningSection';
 
-/** `MASS_DELETION_CHECKBOX_ID`. */
 const BULK_DELETE_ID = 0;
 
 export const VariablesWebApiAddonView: WiredElementView<VariablesWebApiAddonForm> = ({ form, setForm }) => {
@@ -30,7 +24,6 @@ export const VariablesWebApiAddonView: WiredElementView<VariablesWebApiAddonForm
     const interpolate = useInterpolate();
     const style = useWiredStyle();
 
-    // `onChangeCheckbox`.
     const onToggle = (id: number, selected: boolean) => {
         if (!selected || (id !== BULK_DELETE_ID)) {
             setForm({ bulkDelete: selected });

@@ -1,6 +1,6 @@
 /**
- * The one section, with its one checkbox, of build 140's boxes about a wired UI furni's window:
- * showing it, closing it and whether it is open.
+ * The one-checkbox section of the boxes about a wired UI furni's window: showing it, closing it and
+ * whether it is open.
  */
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';
 import { WiredSection } from '../../kit/WiredSection';
@@ -9,7 +9,7 @@ export interface WiredUiOptionSectionProps {
     /** A `${key}`, as the label is. */
     title: string;
     label: string;
-    /** `SectionParam.COLLAPSED`: it can be folded, and starts that way. */
+    /** It can be folded, and starts that way. */
     collapsed?: boolean;
     selected: boolean;
     onToggle: (selected: boolean) => void;

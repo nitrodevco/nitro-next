@@ -1,4 +1,4 @@
-/** Legacy wall coordinates and floor altitude; ports Flash `LegacyWallGeometry`. */
+/** Legacy wall coordinates and floor altitude. */
 import { ILegacyWallGeometry, IVector3D, RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
 
 export class LegacyWallGeometry implements ILegacyWallGeometry {
@@ -272,9 +272,8 @@ export class LegacyWallGeometry implements ILegacyWallGeometry {
     }
 
     public getFloorAltitude(x: number, y: number): number {
-        // Flash `LegacyWallGeometry.getFloorAltitude`: the tile and every neighbour go through
-        // AS3 `int()` (ToInt32, which is `| 0`) before the stair comparison - the decompiled
-        // class and Sulake's JS conversion (`Math.trunc`) both coerce the neighbours too.
+        // As in Flash, the tile and every neighbour go through AS3 `int()` (ToInt32, which is `| 0`)
+        // before the stair comparison.
         const height = this.getHeight(x, y) | 0;
         const _local_4 = (height + 1) | 0;
 

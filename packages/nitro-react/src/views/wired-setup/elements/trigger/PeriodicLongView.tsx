@@ -1,6 +1,3 @@
-/**
- * `triggerconfs/§_-45§.buildInputs` - the interval slider, in steps of five seconds, with its number input.
- */
 import { PERIODIC_LONG_MAX, PERIODIC_LONG_MIN, SLIDER_CONVERTER_SECONDS5, TriggerSliderForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

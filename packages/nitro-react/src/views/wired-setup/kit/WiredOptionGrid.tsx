@@ -1,15 +1,12 @@
 /**
- * The column layout `RadioGroupPreset` and `CheckboxGroupPreset` share: with one column the
- * options stack; with more, they fill rows of `columns` cells of equal width,
- * `(width - (columns - 1) * genericHorizontalSpacing) / columns`, a row being as high as its
- * tallest option. An option flagged `newLine` (radio groups only) ends its row and spans what is
- * left of it (`spanRemainingWidth`).
+ * The column layout shared by the radio and checkbox groups. With one column the options stack; with
+ * more, they fill rows of `columns` cells of equal width, `genericHorizontalSpacing` apart, a row
+ * being as high as its tallest option. An option flagged `newLine` (radio groups only) ends its row
+ * and spans what is left of it.
  *
- * The cell widths depend on the group's own width, so the grid measures itself; until the first
- * measurement the cells share their row evenly. Once measured every cell has its fixed width, so
- * a short last row (or two options in a four-column group) keeps to the first columns, as the
- * Flash presets place it.
- * Internal to the kit.
+ * The cell widths depend on the group's own width, so the grid measures itself; until then the cells
+ * share their row evenly. Once measured every cell has its fixed width, so a short last row (or two
+ * options in a four-column group) keeps to the first columns, as in Flash. Internal to the kit.
  */
 import { Container } from 'pixi.js';
 import { ReactNode, useState } from 'react';
@@ -22,7 +19,6 @@ import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredOptionGridCell {
     key: string | number;
-    /** `RadioButtonParam.newLine`. */
     newLine?: boolean;
     render: (layout: BoxLayout) => ReactNode;
 }
@@ -37,7 +33,7 @@ interface PlacedCell {
     column: number;
 }
 
-/** The constructors' row building: a row ends after `columns` cells, or after a `newLine` one. */
+/** A row ends after `columns` cells, or after a `newLine` one. */
 const placeCells = (cells: WiredOptionGridCell[], columns: number): PlacedCell[][] => {
     const rows: PlacedCell[][] = [];
     let column = 0;

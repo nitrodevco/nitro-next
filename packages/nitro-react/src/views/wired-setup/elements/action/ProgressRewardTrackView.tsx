@@ -1,9 +1,3 @@
-/**
- * `actiontypes/ProgressRewardTrack.buildInputs` - the track and task ids (named text inputs, 100
- * of `a-zA-Z0-9_` each) in the `reward_track.progress.ids` section, the "add to existing score"
- * checkbox in the `reward_track.progress.mode` section, and the score's value-or-variable section
- * (1 to 2147483647), whose source type selector is merged section 0.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredRoomVariables, PROGRESS_REWARD_TRACK_SCORE_MAX, PROGRESS_REWARD_TRACK_SCORE_MIN, ProgressRewardTrackActionForm, REWARD_TRACK_ID_MAX_LENGTH, REWARD_TRACK_ID_RESTRICT, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 

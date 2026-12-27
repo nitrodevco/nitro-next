@@ -1,21 +1,17 @@
 /**
- * The Flash `HabboFreeFlowChatCom` chat style catalogue, as `ChatStyleLibrary` reads it:
- * `chatstyles_xml` (every style id, its asset id and flags) merged with each style's
- * `style_<assetId>_regpoints` text (where the nine-slice grid, pointer, face, emblem, text
- * margins and colours sit inside the style's bitmaps). `regPoints` carries exactly the keys the
- * style's file has, so an absent key is absent in Flash too and `ChatStyle` applies the
- * library's defaults. The bitmaps are the library's own: `chat_bubble_base`, `chat_bubble_pointer`
- * and `selector_preview` for every style, plus whatever `bitmaps` lists.
+ * Types for the chat style catalogue (`ChatStyleLibrary`): `chatstyles_xml` (every style id, its
+ * asset id and flags) merged with each style's `style_<assetId>_regpoints`, plus two id predicates.
+ * `regPoints` carries exactly the keys the style's file has, so an absent key is absent in Flash too
+ * and gets the library's default. Every style has the bitmaps `chat_bubble_base`,
+ * `chat_bubble_pointer` and `selector_preview`, plus whatever `bitmaps` lists.
  *
- * The catalogue itself is not here. Each style's row is a `chat_definition.json` in its own
- * folder, beside the bitmaps it describes - `{ id, flags, regPoints, bitmaps }`, with the folder
- * name as the `assetId`. Nitro Studio collects them into one `chat-style-definitions.json`
- * inside the `habbo-free-flow-chat-com` library's bundle, and `ChatStyleLibrary` reads that
- * back, so the catalogue arrives with the art it describes and is never compiled into the client.
- * This file is the types those JSON rows are read as, plus the two id predicates.
+ * The catalogue is not compiled into the client. Each style's folder holds a `chat_definition.json`
+ * beside its bitmaps (`{ id, flags, regPoints, bitmaps }`, the folder name being the `assetId`).
+ * Nitro Studio collects them into one `chat-style-definitions.json` in the
+ * `habbo-free-flow-chat-com` bundle, which `ChatStyleLibrary` reads.
  *
- * Carried by hand; `scripts/drift/chat_styles.py` diffs every style, field and bitmap against
- * the client, so keep this in step with it after a revision bump.
+ * Carried by hand: `scripts/drift/chat_styles.py` diffs every style, field and bitmap against the
+ * client, so keep this in step after a revision bump.
  */
 
 export interface ChatStylePoint {
@@ -30,21 +26,27 @@ export interface ChatStyleRect {
     height: number;
 }
 
-/** One `style_<assetId>_regpoints` file. Optional keys are the ones `ChatStyleLibrary` guards with `hasConfig`. */
+/**
+ * One `style_<assetId>_regpoints` file. Optional keys are the ones `ChatStyleLibrary` checks for
+ * before reading.
+ */
 export interface ChatStyleRegPoints {
-    /** `9sliceXY` + `9sliceWH` - the stretchable part of the base bitmap. */
+    /** The stretchable part of the base bitmap (`9sliceXY` + `9sliceWH`). */
     scale9: ChatStyleRect;
-    /** `pointerY` - the row of the base bitmap the pointer's top sits on (read only for styles that are not anonymous). */
+    /** The row of the base bitmap the pointer's top sits on (`pointerY`); not read for anonymous styles. */
     pointerY?: number;
-    /** `pointerXMargins` - how close to the bubble's left / right edge the pointer may go (Flash defaults: 28 and 15). */
+    /**
+     * How close to the bubble's left / right edge the pointer may go (`pointerXMargins`; Flash
+     * defaults 28 and 15).
+     */
     pointerXMargins?: number[];
-    /** `faceXY` - where the speaker's head (or the style's own icon) is centred; no face without it. */
+    /** Where the speaker's head (or the style's own icon) is centred (`faceXY`); no face without it. */
     faceXY?: ChatStylePoint;
-    /** `colorXY` - where `chat_bubble_color` is darkened onto the base with the speaker's chest colour. */
+    /** Where `chat_bubble_color` is darkened onto the base with the speaker's chest colour (`colorXY`). */
     colorXY?: ChatStylePoint;
-    /** `anonymous = true` - no name prefix, no pointer, bubble can't be clicked. */
+    /** No name prefix, no pointer, and the bubble can't be clicked. */
     anonymous?: boolean;
-    /** `textFieldMargins` - left, top, right, bottom padding around the text field. */
+    /** Padding around the text field: left, top, right, bottom. */
     textFieldMargins: ChatStyleRect;
     /** Flash default: `0`. */
     textColorRGB?: number;
@@ -52,7 +54,7 @@ export interface ChatStyleRegPoints {
     fontFace?: string;
     /** Flash default: `9`. */
     fontSize?: number;
-    /** `overlapRect` - how far neighbouring bubbles may overlap this one's art (left, top, right, bottom). */
+    /** How far neighbouring bubbles may overlap this one's art: left, top, right, bottom. */
     overlapRect?: ChatStyleRect;
     /** The `a:link` / `a:hover` / `a:active` colours; each defaults to the text colour. */
     linkColorRGB?: number;
@@ -60,13 +62,13 @@ export interface ChatStyleRegPoints {
     linkActiveColorRGB?: number;
     /** Nine-slice by copying patches (`ManualNineSliceSprite`) instead of Flash's `scale9Grid`. */
     usePixelPerfectNineSlice?: boolean;
-    /** `emblemXY` - where `chat_bubble_emblem` is drawn over the background. */
+    /** Where `chat_bubble_emblem` is drawn over the background. */
     emblemXY?: ChatStylePoint;
-    /** `emblemMultilineXY` - where `chat_bubble_emblem_multiline` replaces it once the text wraps. */
+    /** Where `chat_bubble_emblem_multiline` replaces it once the text wraps. */
     emblemMultilineXY?: ChatStylePoint;
 }
 
-/** The `<style>` attributes of `chatstyles_xml`; an absent attribute is `false`, as `== "true"` reads it. */
+/** The `<style>` attributes of `chatstyles_xml`; an absent attribute is `false`. */
 export interface ChatStyleFlags {
     systemStyle?: boolean;
     /** Only pickable once the account owns it (`UserPurchasableChatStylesMessage`). */
@@ -93,19 +95,19 @@ export interface ChatStyleDefinition {
     bitmaps: ChatStyleOptionalBitmap[];
 }
 
-/** `ChatStyleLibrary.initializeStyleFromAssets`'s defaults for the text keys a regpoints file may leave out. */
+/** Defaults for the text keys a regpoints file may leave out. */
 export const CHAT_STYLE_DEFAULT_TEXT_COLOR = 0;
 export const CHAT_STYLE_DEFAULT_FONT_FACE = 'Volter';
 export const CHAT_STYLE_DEFAULT_FONT_SIZE = 9;
 
-/** `ChatStyleLibrary.DEFAULT_STYLE` - the style every unknown id falls back to. */
+/** The style every unknown id falls back to. */
 export const CHAT_STYLE_DEFAULT_ID = 0;
 
 /** A style's bitmap by the name it has in its library's bundle: the library's `style_<assetId>_<file>`, after the library. */
 export const chatStyleAssetName = (assetId: string, file: ChatStyleAssetFile): string => `habbo-free-flow-chat-com-style_${assetId}_${file}`;
 
-/** `RoomChatInputView.isNftChatStyle` - ids 1000-9999 are NFT styles, pickable only when the account holds one. */
+/** Ids 1000-9999 are NFT styles, pickable only when the account holds one. */
 export const isNftChatStyle = (styleId: number): boolean => (styleId >= 1000) && (styleId <= 9999);
 
-/** `RoomChatInputView.isStaticStyle` - everything under 1000 comes with the client. */
+/** Everything under 1000 comes with the client. */
 export const isStaticChatStyle = (styleId: number): boolean => (styleId < 1000);

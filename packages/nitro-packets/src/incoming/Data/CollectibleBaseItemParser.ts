@@ -1,15 +1,14 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseInts } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `parser/collectibles/CollectibleBaseItem`: what a collectible is - its product type
- * (`IProductDisplayInfo.productTypeId`: -1 unknown, 0 wall, 1 floor, 2 effect, 4 badge, 9 chat
- * style, 10 pet, 11 clothing), the furni / effect / badge / style it names, its XP score, a pet's
- * figure, a clothing item's figure set ids, its product code and its rarity. The tool calls it
- * `RedeemNftLootBoxStateReward`, after the first packet it read it in.
+ * What a collectible is: its product type (`productTypeId`: -1 unknown, 0 wall, 1 floor, 2 effect, 4
+ * badge, 9 chat style, 10 pet, 11 clothing), the furni, effect, badge or style it names, its XP
+ * score, a pet's figure, a clothing item's figure set ids, its product code and its rarity. The tool
+ * calls it `RedeemNftLootBoxStateReward`, after the first packet it read it in.
  *
- * `CollectibleItem` (`CollectibleItemParser`) reads one more int, `amount`, between the score and
- * the pet figure (`readAdditionalParams`); `ClaimItem` (`ClaimItemParser`) two strings after it.
+ * `CollectibleItem` reads one more int, `amount`, between the score and the pet figure; `ClaimItem`
+ * two strings after it.
  */
 export interface ICollectibleBaseItem {
     productTypeId: number;

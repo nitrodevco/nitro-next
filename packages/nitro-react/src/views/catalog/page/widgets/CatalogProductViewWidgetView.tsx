@@ -24,13 +24,13 @@ import { isBundle, PREVIEW_MODE_AVATAR, PREVIEW_MODE_FLOOR_FURNITURE, PREVIEW_MO
 import { useProductPreviewAvatarPose } from './useProductPreviewAvatarPose';
 import { PREVIEW_ZOOM_IN_CAMERA_OFFSET_Y, progressScale, useProductPreviewZoom } from './useProductPreviewZoom';
 
-/** `RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION`. */
+/** Where the previewer places a wall item. */
 const PREVIEW_WALL_ITEM_LOCATION = new Vector3d(0.5, 2.3, 1.8);
 
-/** `product_image_widget`'s window: its `product_preview` fills the 360x200 widget. */
+/** `product_preview` fills the 360x200 widget. */
 const PRODUCT_IMAGE_SLOTS: CollectiblesPreviewSlots = { productPreview: { left: 0, top: 0, width: 360, height: 200 } };
 
-/** `getHabbiconPreviewBitmap`: the habbicon's preview, or Flash's grey 40x40 square until the habbicon assets are in. */
+/** The habbicon's preview, or a grey 40x40 square until the habbicon assets are in, as in Flash. */
 const HabbiconPreview = ({ habbiconId }: { habbiconId: number }) => {
     const preview = useHabbiconPreview(habbiconId);
 
@@ -54,7 +54,7 @@ const HabbiconPreview = ({ habbiconId }: { habbiconId: number }) => {
     );
 };
 
-/** `setPreviewImage`: what `ctlg_teaserimg_1` shows - the page's picture until an offer is selected. */
+/** What `ctlg_teaserimg_1` shows: the page's picture until an offer is selected. */
 const teaserBinding = (image: PreviewImage | undefined, pageImageUrl: string): TemplateBinding => {
     switch (image?.kind) {
         case undefined: return { asset: pageImageUrl };
@@ -85,9 +85,9 @@ interface RoomCanvasProps {
 }
 
 /**
- * `room_canvas`: the room previewer's display object, filling the canvas, under the zoom transform
- * (`applyRoomCanvasZoom`). Kept mounted while the canvas is hidden; its room is made a render after
- * it mounts, and a selection made before that is shown again once it is there.
+ * The room previewer in `room_canvas`, under the zoom transform. Kept mounted while the canvas is
+ * hidden; its room is made a render after it mounts, and a selection made before that is shown again
+ * once it is there.
  */
 const RoomCanvas = ({ previewerRef, zoomProgress, onReady }: RoomCanvasProps) => {
     const [ node, setNode ] = useState<PixiContainer | null>(null);
@@ -121,53 +121,19 @@ const RoomCanvas = ({ previewerRef, zoomProgress, onReady }: RoomCanvasProps) =>
 };
 
 /**
- * The product preview, `productViewWidget.xml` - Flash's `ProductViewCatalogWidget`, sized to its
- * container: the `ctlg_teaserimg_1` picture, the room previewer on `room_canvas_container`'s black
- * fill, the preview controls, the bundle grid, and over them the offer's name (`u_bold`) and
- * description (small italic), with the no-trade and no-recycle marks under them.
+ * The product preview (`ProductViewCatalogWidget`, `productViewWidget`). Before an offer is selected
+ * the picture and description are the page's. Clothing and effects are previewed on the user's
+ * avatar; wallpapers, floors and landscapes on the planes of the room the user is in. A click on the
+ * preview changes the object's state, and dragging off it hands the offer to the object mover.
+ * `CWE_ROOM_CHANGED` and `CWE_SET_PREVIEWER_STUFFDATA` show the offer again.
  *
- * Before an offer is selected the picture and the description are the page's
- * (`LocalizationCatalogWidget` fills `ctlg_teaserimg_1` and `ctlg_description`), in black.
- * `onPreviewProduct` (`SelectProductEvent`) then shows the offer:
- * - the name and description from the product data (`${<localizationId>}` without it); the
- *   `tradeable_icon` for a furni that cannot be traded and the `recyclable_icon` for one that
- *   cannot be traded or recycled, outside the builders club (`updateAvailabilityIndicators`);
- * - a bulk offer (`catalog.multiple.purchase.enabled`, once the total price widget has said it is
- *   there) resets and shows the spinner with the ruleset's flat price steps, maximum and minimum
- *   (`setSpinnerToBundleRuleset`) and resets the bundle info; any other offer hides both and gets
- *   the price box in the canvas's bottom right corner (`showPriceOnProduct`, not in the builders
- *   club), which a later `CWSE_VALUE_CHANGED` redraws for one item without the seasonal currency,
- *   as Flash's `onSpinnerEvent` does;
- * - an offer with a badge gets the `badgeDisplayWidget` (the badge on `catalogue_badge_background`)
- *   6px from the right and 44px from the bottom (`showExtraOnProduct`);
- * - an offer `PRODUCT_IMAGES` names shows that catalogue picture; a bundle the
- *   `ctlg_dyndeal_background` and its products in the `bundleGrid`; a bot its figure; and a floor
- *   item, wall item or effect the room preview - clothing (`FigurePurchasableSet`) and effects on
- *   the user's avatar, wallpapers, floors and landscapes on the planes of the room the user is in
- *   (a landscape through `window_double_default`), anything else placed in the room. The preview
- *   lifts a limited edition 15px (`addViewOffset`).
- *
- * The preview mode (`setPreviewMode`) drives the controls: the rotate buttons turn the avatar (two
- * steps into a diagonal while sitting, only 0 and 2 while laying), the floor item (enabled while
- * it has more than one allowed direction - checked every frame) or the wall item (mirrored);
- * `toggle_preview_magic` cycles the avatar through standing, walking, dancing, sitting, laying and
- * waving, and `toggle_preview_zoom` animates the avatar preview between 1x and 2x (41px up) the way
- * `onPreviewZoomAnimationFrame` eases it. An avatar preview starts zoomed in. A click on the preview
- * changes the object's state; dragging off it hands the offer to the catalogue's object mover.
- * The name and description are white over a visible room preview, black otherwise.
- *
- * `CWE_ROOM_CHANGED` and `CWE_SET_PREVIEWER_STUFFDATA` (a guild's colours, a badge) show the
- * offer again, the latter with that stuff data on the floor item.
- *
- * A single chat style offer shows its style in the `product_image_widget` (`ProductDisplayWrapper`
- * through `ProductImageWidget.previewImage`, easter egg included), and a habbicon its preview. The
- * extra over the preview is `productExtraItem`'s.
+ * As in Flash, a later `CWSE_VALUE_CHANGED` redraws the price box for one item without the seasonal
+ * currency.
  *
  * Not exact: an effect on a page without a room canvas, which Flash draws as a still of the user's
- * avatar with the effect on the `pixelsBackground` colour, shows nothing there - the port's avatar
- * texture hook renders neither actions nor effect sprites. The bot
- * picture is the figure facing 4 without the head turned to 3 and the smile, which the avatar
- * image hook cannot render.
+ * avatar with the effect on the `pixelsBackground` colour, shows nothing, as the port's avatar
+ * texture hook renders neither actions nor effect sprites. The bot picture is the figure facing 4
+ * without the head turned to 3 and the smile, which the avatar image hook cannot render.
  */
 export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps) => {
     const [ canRotateFloor, setCanRotateFloor ] = useState(false);
@@ -184,10 +150,10 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
     const avatarPose = useProductPreviewAvatarPose(previewerRef, zoom);
     const { offer, canvasVisible, previewImage, productImagePreview, priceBox, previewMode, showLastSelection } = useProductPreview(page, roomCanvasEnabled, previewerRef, avatarPose);
     const product = offer ? getOfferProduct(offer) : undefined;
-    // `localizationName`: the furni's name in the active language first (build 136).
+    // The furni's name in the active language first.
     const translatedName = useSystemStore(x => (offer ? getOfferTranslatedName(offer, product, x) : undefined));
 
-    // `onFloorFurnitureRotationAvailabilityFrame`: whether the floor item can turn, checked every frame.
+    // Whether the floor item can turn is checked every frame.
     useEffect(() => {
         if (previewMode !== PREVIEW_MODE_FLOOR_FURNITURE) return;
 
@@ -204,7 +170,7 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
         };
     }, [ previewMode ]);
 
-    /** `rotateCurrentPreview(delta)`: the left button is +1, the right -1. */
+    /** The left button is +1, the right -1. */
     const rotateCurrentPreview = (delta: number) => {
         const room = previewerRef.current?.room;
 
@@ -215,7 +181,6 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
                 avatarPose.rotatePreviewAvatar(delta);
                 return;
             case PREVIEW_MODE_FLOOR_FURNITURE: {
-                // `rotatePreviewFurniture(delta > 0)` through `getValidPreviewFurnitureDirection`.
                 const roomObject = room.getRoomObject(ROOM_PREVIEWER_OBJECT_ID, RoomObjectCategoryEnum.Floor);
                 const directions = roomObject?.model.getValue<number[]>(RoomObjectVariableEnum.FurnitureAllowedDirections);
 
@@ -238,7 +203,7 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
                 return;
             }
             case PREVIEW_MODE_WALL_ITEM: {
-                // `rotatePreviewWallItem`: mirror between 90 and 180, and move along the other wall.
+                // Mirrors the wall item between 90 and 180 and moves it along the other wall.
                 const roomObject = room.getRoomObject(ROOM_PREVIEWER_OBJECT_ID, RoomObjectCategoryEnum.Wall);
 
                 if (!roomObject) return;
@@ -259,29 +224,26 @@ export const CatalogProductViewWidgetView = ({ page, tags }: CatalogWidgetProps)
         }
     };
 
-    /** `cyclePreviewAvatarAction`. */
     const cyclePreviewAvatarAction = () => {
         if (previewMode !== PREVIEW_MODE_AVATAR) return;
 
         avatarPose.cyclePreviewAvatarAction();
     };
 
-    /** `togglePreviewZoom`. */
     const togglePreviewZoom = () => {
         if (previewMode !== PREVIEW_MODE_AVATAR) return;
 
         avatarPose.togglePreviewZoom();
     };
 
-    /** `roomCanvasContainerProcedure`'s `WME_OUT` while pressed: the offer goes to the object mover. */
+    /** Leaving the canvas while pressed hands the offer to the object mover. */
     const onCanvasPointerOut = () => {
-        // The product view is the receiver, and its `onDragAndDropDone` does nothing.
+        // This view is the receiver, and a drop does nothing.
         if (pressed.current && offer) requestSelectedItemToMover(store, { onDragAndDropDone: () => undefined }, offer);
 
         pressed.current = false;
     };
 
-    // `updatePreviewControls`.
     const controlsVisible = (previewMode !== PREVIEW_MODE_NONE);
     const rotateEnabled = controlsVisible && ((previewMode !== PREVIEW_MODE_FLOOR_FURNITURE) || canRotateFloor);
     const avatarControls = (previewMode === PREVIEW_MODE_AVATAR);

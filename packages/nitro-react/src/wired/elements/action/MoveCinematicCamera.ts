@@ -1,7 +1,4 @@
-/**
- * Build 140's `UnknownDefaultActionType_59ec5c` - moves the camera to a furni or a user. Int params:
- * `[ duration in ms, easing, the subject is a user ]`; the easings are the build's `UnknownClass_599a6b`.
- */
+/** Moves the camera to a furni or a user. Int params: `[ duration in ms, easing, the subject is a user ]`. */
 import { clamp } from '#base/utils/clamp';
 
 import type { WiredElementDefinition } from '../../WiredElement';
@@ -9,7 +6,6 @@ import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 import { type CinematicSubjectForm, cinematicSubjectSources } from './cinematicSources';
 
-/** `NumberInputParam(800, 100, 20000)`. */
 export const CAMERA_MOVE_DURATION = { min: 100, max: 20000 };
 
 /** Linear, ease in, ease out, ease in and out. A new box says 0, "none", which opens as linear. */

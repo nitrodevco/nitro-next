@@ -1,12 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { UpdateWiredComposer, UpdateWiredComposerType } from './UpdateWiredComposer';
 
 export type UpdateActionComposerType = UpdateWiredComposerType & {
-    /** `ActionDefinition.delayInPulses`: the delay slider's value, in half-second pulses. */
+    /** The delay slider's value, in half-second pulses. */
     delayInPulses: number;
 };
 
-/** Flash `UpdateActionMessageComposer`: the delay goes out as one bare int after `stuffIds`. */
+/** The delay goes out as one bare int after `stuffIds`. */
 export class UpdateActionComposer extends UpdateWiredComposer<UpdateActionComposerType> {
     protected override definitionSpecifics(): (number | boolean)[] {
         return [

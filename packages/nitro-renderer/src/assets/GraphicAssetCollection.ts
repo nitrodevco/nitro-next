@@ -13,7 +13,6 @@ import { GetTickerTime, TextureUtils } from '#renderer/utils';
 import { GraphicAsset } from './GraphicAsset';
 import { GraphicAssetPalette } from './GraphicAssetPalette';
 
-/** Port of Flash `GraphicAssetCollection`. */
 export class GraphicAssetCollection implements IGraphicAssetCollection {
     private static PALETTE_ASSET_DISPOSE_THRESHOLD: number = 10;
 
@@ -26,10 +25,9 @@ export class GraphicAssetCollection implements IGraphicAssetCollection {
 
     private _referenceCount: number = 0;
     /**
-     * Flash `GraphicAssetCollection`'s reference timestamp, which `RoomContentLoader.purge` reads
-     * to find a collection nothing has used for a while. Flash starts it at 0; here it starts when
-     * the collection is made, so one that has just downloaded is not purgeable before the object
-     * that asked for it has taken its reference.
+     * When the collection was last referenced; `RoomContentLoader.purge` reads it to find one unused
+     * for a while. Flash starts it at 0; here it starts when the collection is made, so one that has
+     * just downloaded is not purgeable before the object that asked for it has taken its reference.
      */
     private _lastReferenceTimestamp: number = GetTickerTime();
 
@@ -88,9 +86,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection {
     }
 
     /**
-     * Flash `GraphicAssetCollection.getAssetWithPalette`: an asset that does not use a palette is
-     * returned as it is - a pet's shadow (`dog_64_sd_*`, `lion_64_sd_*`) is one, and dropping it
-     * left those pets without a shadow.
+     * As in Flash, an asset that does not use a palette is returned as it is. A pet's shadow
+     * (`dog_64_sd_*`, `lion_64_sd_*`) is one, and dropping it left those pets without a shadow.
      */
     public getAssetWithPalette(name: string, paletteId: number): IGraphicAsset | undefined {
         const saveName = name + '@' + paletteId;
@@ -196,7 +193,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection {
         return this._palettes.get(paletteId);
     }
 
-    /** Flash `getPaletteXML`: a palette as the library defines it (its `source` names its file), read from the library's data. */
+    /** A palette as the library defines it (its `source` names its file), read from the library's data. */
     public getPaletteData(paletteId: number): IAssetPalette | undefined {
         return this._data.palettes?.find(palette => palette.id === paletteId);
     }
@@ -261,8 +258,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection {
 
             if (!texture) continue;
 
-            // `GraphicAssetCollection.defineAssets`: the first definition of a name wins, unless what is
-            // there is an alias (its source is another asset), which a later definition replaces.
+            // The first definition of a name wins, unless what is there is an alias (its source is
+            // another asset), which a later definition replaces.
             const existing = this._assets.get(asset.name);
 
             if (existing && (existing.source === undefined || existing.source === existing.name)) continue;
@@ -282,7 +279,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection {
 
             let color = palette.color1;
 
-            // `GraphicAssetCollection.definePalettes`: color2 falls back to color1, not to white.
+            // color2 falls back to color1, not to white.
             if (color && color.length > 0) colorOne = colorTwo = parseInt(color, 16);
 
             color = palette.color2;

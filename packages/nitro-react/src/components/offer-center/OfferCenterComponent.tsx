@@ -1,7 +1,4 @@
-/**
- * Mounts the offer centre's reward list (`OfferCenter.showRewards`) while its window is up -
- * opened by `showOfferRewards`, closed by its close button (`OfferCenter.hide`).
- */
+/** Mounts the offer centre's reward list while its window is up. */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { OfferCenterView } from '#base/views/offer-center/OfferCenterView';
 

@@ -1,9 +1,7 @@
 /**
- * The one store of each catalogue type, made the first time it is asked for. Flash has one
- * `HabboCatalog` holding both window states, so what one catalogue knows - the Builders Club
- * membership and furni count - is there for the rest of the client too (`IHabboCatalog.canPlaceWithBC`,
- * which the infostand asks). Each catalogue window's provider (`CatalogContextProvider`) hands out
- * its type's store; anything outside the window reads it here.
+ * The one store of each catalogue type, made when first asked for. Anything outside a catalogue
+ * window reads it here, as what a catalogue knows (the Builders Club membership and furni count) is
+ * for the rest of the client too.
  */
 import { CatalogTypeEnum } from '@nitrodevco/nitro-api';
 import { StoreApi } from 'zustand';
@@ -24,5 +22,5 @@ export const getCatalogStore = (catalogType: CatalogTypeEnum): StoreApi<CatalogS
     return store;
 };
 
-/** The catalogue stores made so far - a catalogue nobody has opened has no widget to tell. */
+/** The stores made so far: a catalogue nobody has opened has no widget to tell. */
 export const getCreatedCatalogStores = (): StoreApi<CatalogStore>[] => [ ...catalogStores.values() ];

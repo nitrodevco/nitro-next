@@ -1,13 +1,9 @@
 /**
- * The addon boxes - Flash's `addons.AddonTypes`, the holder `UserDefinedRoomEventsCtrl` asks for the
- * element serving a `AddonDefinition`'s code (`getElementByCode`, which also answers to an element's
- * `negativeCode`). One `defineWiredElement(definition, View)` per Flash element class, in the
- * order AddonTypes pushes them; an element with `INPUTS_TYPE_NONE` is registered without a view.
- * After the time util come the variable share and import add-ons, then the leaderboard
- * (`VariableLeaderboardAddon`). The six variable fx boxes (`addons/variablefx`: `§_-U2p§`, `§_-F2n§`,
- * `§_-t1W§`, `§_-H2Q§`, `§_-zZ§`, `§_-N1s§`) come between the leaderboard and the global placeholder.
+ * The add-on boxes (`AddonTypes`): the elements serving an `AddonDefinition`'s code, or an element's
+ * `negativeCode`. One `defineWiredElement(definition, View)` per Flash element class, in Flash's
+ * order; a box without inputs is registered without a view.
  *
- * A code with no entry here opens nothing, the way Flash's `createWindow` gives up on a null element.
+ * A code with no entry here opens nothing, as in Flash.
  *
  * This file imports views, so it is kept out of the `#base/wired` barrel (see
  * `WiredElementRegistry`); inside `src/wired`, import by relative path.

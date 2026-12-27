@@ -1,16 +1,14 @@
 /**
- * `actiontypes/GiveEffect` (`wf_act_give_effect`) - puts an avatar effect on the selected users.
+ * Puts an avatar effect on the selected users (`wf_act_give_effect`).
  *
- * Int params: `[ effect id, priority, type ]` - the effect 0 to 10000, the priority 0 to 2, and
- * the type flag (`wiredfurni.params.give_effect.type.0` / `.1`).
+ * Int params: `[ effect id, priority, type ]`. The effect is 0 to 10000, the priority 0 to 2, and
+ * the type a flag (`wiredfurni.params.give_effect.type.0` / `.1`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `NumberInputParam(13, 0, 10000)`. */
 export const GIVE_EFFECT_MAX_ID = 10000;
-/** `NumberInputParam(1, 0, 2)`. */
 export const GIVE_EFFECT_MAX_PRIORITY = 2;
 
 export interface GiveEffectActionForm {

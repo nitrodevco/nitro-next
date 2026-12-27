@@ -1,18 +1,6 @@
 /**
- * The group details window - `DetailsWindowCtrl`: `group_info_window`, centred, which since build 140
- * holds the details itself (`UnknownClass_20397b`) rather than the profile's `group`.
- * `GroupDetailsCtrl.onGroupDetails`:
- *
- * - the badge, the name, the type in words with the decorate icon behind it when members may
- *   decorate, the creation date and the owner, whose name opens their profile;
- * - the description, when there is one; the way to the base room, where there is a room, and beside it
- *   inviting friends for a guild's owner and admins, joining or requesting to - disabled from its
- *   click until the next answer or the join failing - or that the group is closed;
- * - the cards: the members, and the forum, disabled for a group without one; the requests waiting;
- * - what the viewer is to the group, with the icon for it; leave, and delete (`group.deletion.enabled`,
- *   and the owner or a moderator on anyone's group); managing is the cogwheel in the header, the owner's.
- *
- * The frame then fits what is shown (`resizeToFitContent`).
+ * The group details window (`group_info_window`). The join button stays disabled from its click
+ * until the next answer or the join failing. The frame fits what is shown.
  */
 import { GUILD_MEMBER_SEARCH_MEMBERS, GUILD_MEMBER_SEARCH_PENDING, GUILD_MEMBERSHIP_MEMBER, GUILD_MEMBERSHIP_NONE, GUILD_MEMBERSHIP_REQUESTED, GUILD_TYPE_PRIVATE, IHabboGroupDetails, isGuildJoiningAllowed, isGuildLeaveAllowed, isGuildMembershipRequestAllowed } from '@nitrodevco/nitro-packets';
 
@@ -75,7 +63,7 @@ export const GroupInfoView = ({ groupId, onClose }: GroupInfoViewProps) => {
                 group_decorate_icon_region: { visible: details.membersCanDecorate },
                 created_txt: { caption: t('groups.detail.created', '', { date: details.creationDate }) },
                 owner_profile_region: { visible: ownerName.length > 0, tooltip: ownerName, onPointerTap: () => openGroupOwnerProfile(send, ownerName) },
-                // Built empty: the region round it grows with the name (`reflect_*_resize_to_parent`).
+                // Set after the build, so the region round it grows with the name.
                 owner_name: { caption: ownerName, setCaptionAfterBuild: true },
                 manage_guild_region: { visible: isGuild && isOwner, onPointerTap: () => openGroupManagement(send, groupId) },
 
@@ -95,7 +83,8 @@ export const GroupInfoView = ({ groupId, onClose }: GroupInfoViewProps) => {
                 role_icon: { asset: role.icon },
                 membership_role: { caption: role.caption },
                 leave_button: { visible: isGuildLeaveAllowed(details), onPointerTap: () => leaveGroup(send, groupId) },
-                // `onDeleteGuild`'s gate: `group.deletion.enabled`, and the owner or a moderator on anyone's group.
+                // Needs `group.deletion.enabled`; the owner may delete, and a moderator anyone's
+                // group.
                 delete_guild_region: { visible: isGuild && groupDeletionEnabled && (isOwner || canDeleteAnyGroup()), onPointerTap: () => deleteGroup(send, groupId) },
             }}
         />

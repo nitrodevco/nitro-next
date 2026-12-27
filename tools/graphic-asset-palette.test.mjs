@@ -1,9 +1,8 @@
 /**
- * `GraphicAssetPalette.applyPalette` (Flash `colorizeBitmap`): each pixel's green channel picks its
- * palette colour, its alpha is kept, and the coloured RGBA is the hit map `ExtendedSprite` tests
- * against. The frame is copied from the decoded sheet on a 2D canvas - its own rectangle, at its
- * trim offset in an image `orig` in size - with no GPU readback; only a frame that is not on the
- * CPU, or that drawing would resample, is drawn and read back from the GPU.
+ * `GraphicAssetPalette.applyPalette`: each pixel's green channel picks its palette colour, its alpha
+ * is kept, and the coloured RGBA is the hit map `ExtendedSprite` tests against. The frame is copied
+ * from the decoded sheet on a 2D canvas with no GPU readback, unless it is not on the CPU or drawing
+ * would resample it.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

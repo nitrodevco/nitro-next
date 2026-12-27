@@ -1,4 +1,4 @@
-/** Mounts AS3 `QuestsList`, `QuestCompleted` and `QuestDetails` in the Pixi window layer. */
+/** Mounts the quest list, completed and details windows (`QuestsList`). */
 import { useEffect } from 'react';
 
 import { useWebSocketContext } from '#base/context/communication';

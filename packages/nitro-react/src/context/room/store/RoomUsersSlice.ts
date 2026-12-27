@@ -3,9 +3,8 @@ import { IHabboUserBadge, IRelationshipStatusInfo } from '@nitrodevco/nitro-pack
 import { StateCreator } from 'zustand';
 
 /**
- * The users, pets and bots in the room - what `UserDataManager` keeps for a room session - by
- * room object id and by server id, with the badges and relationships asked for when one is
- * selected.
+ * The users, pets and bots in the room (`UserDataManager`), by room object id and by server id, with
+ * the badges and relationships asked for when one is selected.
  */
 type State = {
     usersByRoomObjectId: Record<number, IRoomUserData>;

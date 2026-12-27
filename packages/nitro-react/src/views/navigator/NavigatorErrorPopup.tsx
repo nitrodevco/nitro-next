@@ -1,20 +1,18 @@
 /**
- * `habbo-navigator-com/nav_error_popup_xml` as `TextFieldManager.displayError` places it: the message
- * in `error_text`, its border and the popup as wide as the text (`textWidth + 5`, then 15 more), the
- * `popup_arrow_down` (`refreshButton`) under the middle, and the whole thing centred on the refused
- * field and standing on its top edge (`y = field.y - height + 3`).
+ * The popup over a refused field (`nav_error_popup_xml`): the message with an arrow under its
+ * middle, centred on the field and standing on its top edge.
  *
- * Give it the field's rect in the coordinates of the field's parent - Flash adds the popup to the
- * field's own parent.
+ * Give it the field's rect in the coordinates of the field's parent, as Flash adds the popup to that
+ * parent.
  */
 import { Box, findTemplateChild, LayoutImage, measureTemplateText, TemplateWindow, TemplateWindows, useTemplate } from '#base/theme';
 
 const TEMPLATE = 'habbo-navigator-com/nav_error_popup_xml';
 
-/** `nav_error_popup`'s `popup_container` height, which `displayError` stands on the field with. */
+/** `popup_container`'s height, which the popup stands on the field with. */
 const POPUP_HEIGHT = 33;
 
-/** `displayError`: the text is 5 wider than its text, the border and popup 15 wider than that. */
+/** The text window is this much wider than its text, and the border and popup 15 wider than that. */
 const TEXT_PADDING = 5;
 const BORDER_PADDING = 15;
 
@@ -47,7 +45,6 @@ export const NavigatorErrorPopup = ({ text, fieldLeft, fieldTop, fieldWidth }: N
                 id={TEMPLATE}
                 bindings={{
                     error_text: { caption: text },
-                    // `refreshButton(popup, "popup_arrow_down", true)`: the navigator's bitmap of that name.
                     popup_arrow_down: { asset: LayoutImage('habbo-navigator-com/popup_arrow_down.png') },
                 }}
                 arrange={arrange}

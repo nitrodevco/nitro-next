@@ -1,16 +1,15 @@
 /**
- * Not Flash's: the key that names a template element as a patch's `element` or a binding's key does,
- * from the chain of elements the window's root holds it by. The extension inspector names what it
- * finds under the pointer by it (`inspectKey`), the skin map the elements that draw a skin
- * (`buildSkinMap`). Pure: no Pixi, so a Node tool reads templates with it too.
+ * Not Flash's: the key naming a template element, as a patch's `element` or a binding's key does,
+ * from its chain of elements. Used by the inspector (`inspectKey`) and `buildSkinMap`. No Pixi, so a
+ * Node tool can use it.
  */
 import { resolveTemplateNames } from './templateBindings';
 import type { TemplateElement } from './templateData';
 
 /**
- * `''` the window itself (`chain[0]`), `'name'`, `'panel/@2'`, `'@0/@1'`: the last element's own name
- * when that finds it, else the nearest named ancestor that does and the child indexes under it.
- * `undefined` for an element the template does not have - a clone a list's code made.
+ * `''` for the window itself (`chain[0]`), else the element's name if it finds it, else the nearest
+ * named ancestor that does plus child indexes (`'panel/@2'`, `'@0/@1'`). `undefined` for a clone a
+ * list's code made.
  */
 export const templateElementKey = (chain: readonly TemplateElement[]): string | undefined => {
     const root = chain[0];

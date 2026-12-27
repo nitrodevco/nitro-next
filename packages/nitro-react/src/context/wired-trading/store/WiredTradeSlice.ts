@@ -1,41 +1,36 @@
 /**
- * A wired box trading with the user - Flash `inventory/wired_trading/WiredTradingModel` and the
- * requirement it holds (`WiredTradeRequirementsModel` / `TradeRequirementWrapper`).
+ * A wired box trading with the user (`WiredTradingModel`) and the requirement it holds.
  *
- * Flash showed the trade as a sub page of the inventory, under the furni grid, and the user
- * offered items from that grid. Here the trade has its own window; the inventory's furni page
- * offers its selection while the trade runs (`inventoryCommands.offerSelectedFurniToTrade` ->
- * `requestAddItemsToWiredTrade`), and the offer changes when the server answers with
- * `WiredTradeItemsUpdate`.
+ * Flash showed the trade inside the inventory; here it has its own window. The inventory's furni
+ * page offers its selection while the trade runs (`inventoryCommands.offerSelectedFurniToTrade`),
+ * and the offer changes when the server answers with `WiredTradeItemsUpdate`.
  *
- * The reference server (turbo-cloud) implements none of the wired trade packets; Flash's
- * behaviour is the specification.
+ * The reference server (turbo-cloud) implements none of the wired trade packets; Flash's behaviour
+ * is the specification.
  */
 import type { ITradeRequirement, ITradingItemList } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** `WiredTradingModel.STATE_*`. */
 export const WIRED_TRADE_STATE_READY = 0;
 export const WIRED_TRADE_STATE_ADDING_ITEMS = 1;
 export const WIRED_TRADE_STATE_COUNTDOWN = 2;
 export const WIRED_TRADE_STATE_CONFIRMING = 3;
 export const WIRED_TRADE_STATE_CONFIRMED = 4;
 
-/** `WiredTradingModel.§_-C29§`: the cancel reason that needs no alert. */
+/** The cancel reason that needs no alert. */
 export const WIRED_TRADE_CANCEL_SILENT = 0;
 
 type State = {
-    /** `§_-Z2B§`: the trade window is up and the trade is live. */
+    /** The trade window is up and the trade is live. */
     tradeRunning: boolean;
     tradeState: number;
     tradeRequirement: ITradeRequirement | undefined;
-    /** The requirements bubble (`trade_requirements_bubble`) is showing. */
+    /** The requirements bubble is showing. */
     tradeRequirementsVisible: boolean;
-    /** Counts `highlightRefresh` calls: the bubble flashes whenever it changes. */
+    /** The requirements bubble flashes whenever this changes. */
     tradeHighlightCount: number;
-    /** `§_-W2L§`. */
     tradeTimeoutSeconds: number;
-    /** `_tradeStartTime`, as `performance.now()` - the clock `useSecondsClock` reads. */
+    /** As `performance.now()`, the clock `useSecondsClock` reads. */
     tradeStartTime: number;
     /** The last `WiredTradeItemsUpdate`; the first user is us, the second the wired box. */
     tradeItems: ITradingItemList | undefined;
@@ -44,17 +39,15 @@ type State = {
 };
 
 type Actions = {
-    /** `onWiredTradeInitiate` followed by `initializeNewTrade`, which the inventory sub page switch runs in Flash. */
     initiateTrade: (requirement: ITradeRequirement, showRequirements: boolean, overridePrevious: boolean, timeoutSeconds: number, now: number) => void;
     setTradeState: (state: number) => void;
-    /** `updateItemGroupMaps`: ignored unless a trade is running. */
+    /** Ignored unless a trade is running. */
     setTradeItems: (items: ITradingItemList, canAccept: boolean, extra: number) => void;
     setTradeRequirementsVisible: (visible: boolean) => void;
-    /** `close` minus the cancel packet, which the command sends. */
+    /** The command sends the cancel packet. */
     closeTrade: () => void;
 };
 
-/** `WiredTradingModel.clear`. */
 const clearedOffer: Pick<State, 'tradeItems' | 'tradeCanAccept' | 'tradeExtra'> = {
     tradeItems: undefined,
     tradeCanAccept: false,

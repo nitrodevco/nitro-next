@@ -1,6 +1,6 @@
 /**
- * Build 140's wired cinematic camera (`src/cinematic`) on a room of plain numbers: what each operation
- * does to the canvas, what it takes from the user and gives back, and what the speeches answer.
+ * The wired cinematic camera (`src/cinematic`) on a room of plain numbers: what each operation does
+ * to the canvas, what it takes from the user and gives back, and what the speeches answer.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

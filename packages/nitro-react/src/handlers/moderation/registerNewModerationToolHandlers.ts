@@ -1,7 +1,7 @@
 /**
- * `NewModerationTool`'s message events: a hotel alert, or a notification whisper in its one room,
- * may open the tool (`newModerationToolCommands`). It also listens for `IsBadgeRequestFulfilled`,
- * and does nothing with it.
+ * A hotel alert, or a notification whisper in its one room, may open the new moderation tool
+ * (`newModerationToolCommands`). Flash also listens for `IsBadgeRequestFulfilled` and does nothing
+ * with it.
  */
 import { HabboBroadcastMessage, WhisperMessage } from '@nitrodevco/nitro-packets';
 

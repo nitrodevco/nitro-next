@@ -10,13 +10,13 @@ import { GradientDirection, GradientMode, rasterizeGradient } from './utils/grad
 export type { GradientDirection, GradientMode } from './utils/gradientRaster';
 
 export interface GradientProps extends ThemeLayoutMeta {
-    /** `color1`, ARGB - the start stop (`GradientController.DEFAULT_COLOR1`, opaque white). An alpha byte of 0 is opaque. */
+    /** The start stop, ARGB; opaque white by default. An alpha byte of 0 is opaque. */
     color1?: number;
-    /** `color2`, ARGB - the end stop (`DEFAULT_COLOR2`, opaque black). */
+    /** The end stop, ARGB; opaque black by default. */
     color2?: number;
-    /** `mode` (`normalizeMode`: anything but `radial` is `linear`). */
+    /** Anything but `radial` is `linear`. */
     mode?: GradientMode;
-    /** `direction` of a linear fill, towards `color2` (`DEFAULT_DIRECTION`, `down`); a radial fill ignores it. */
+    /** The way a linear fill runs towards `color2`, `down` by default; a radial fill ignores it. */
     direction?: GradientDirection;
     /** The window's `blend`. */
     alpha?: number;
@@ -26,10 +26,9 @@ export interface GradientProps extends ThemeLayoutMeta {
 }
 
 /**
- * The Flash `gradient` window (`GradientController`), drawn the way `GradientSkinRenderer.draw`
- * draws it - see `utils/gradientRaster.ts` - into one canvas texture at the window's laid-out
- * size, shown 1:1 behind its children. A size the layout states is used directly; one Yoga works
- * out is read back once laid out.
+ * A gradient window, drawn as Flash draws it (`utils/gradientRaster.ts`) into one canvas texture at
+ * the window's laid-out size, shown 1:1 behind its children. A size the layout states is used
+ * directly; one Yoga works out is read back.
  */
 export const Gradient = forwardRef<PixiContainer, GradientProps>(({
     color1 = 0xFFFFFFFF,

@@ -13,9 +13,8 @@ export type MysteryBoxData = {
 };
 
 /**
- * A mystery box takes two people: one brings the box, the other the key. Using it only starts
- * the wait, and the three messages below are the whole conversation - the server says when the
- * wait begins, when it is called off, and what was inside.
+ * A mystery box takes two people: one brings the box, the other the key. Using it only starts the
+ * wait; the server says when the wait begins, when it is called off and what was inside.
  */
 export const registerRoomMysteryBoxHandlers = ({ subscribe }: WebSocketConnection) => {
     const { updateRoomWidgetData, closeRoomWidget } = roomStore.getState();

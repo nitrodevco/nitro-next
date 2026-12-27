@@ -1,4 +1,4 @@
-/** The scroll a layout's scrollbar shares with the list it scrolls, by target - see `TemplateScroll`. */
+/** The scroll a layout's scrollbar shares with the list it scrolls, by target (`TemplateScroll`). */
 import type { ScrollController } from '../hooks/useScrollController';
 import type { TemplateElement } from './templateData';
 
@@ -6,13 +6,13 @@ export type TemplateScrollAxis = 'vertical' | 'horizontal';
 
 type TargetControllers = Partial<Record<TemplateScrollAxis, ScrollController>>;
 
-/** What a scrollbar draws from: its lift and whether there is anything to scroll. */
+/** Compares what a scrollbar draws from: its lift and whether there is anything to scroll. */
 const sameController = (a: ScrollController | undefined, b: ScrollController | undefined) => a === b
     || (!!a && !!b && a.thumbSize === b.thumbSize && a.thumbOffset === b.thumbOffset && a.scrollable === b.scrollable && a.scrollOffset === b.scrollOffset
         && a.trackRef === b.trackRef && a.onTrackPointerDown === b.onTrackPointerDown && a.onThumbPointerDown === b.onThumbPointerDown
         && a.stepBackward === b.stepBackward && a.stepForward === b.stepForward);
 
-/** Each scroll target's controllers, by element, for the scrollbars linked to it. */
+/** Controllers by element, per scroll target. */
 export class TemplateScrollStore {
     private _controllers = new Map<TemplateElement, TargetControllers>();
     private _listeners = new Map<TemplateElement, Set<() => void>>();
@@ -36,7 +36,7 @@ export class TemplateScrollStore {
         return this._controllers.get(target)?.[axis];
     }
 
-    /** A target's controllers as it last drew; its scrollbars are told only when what they draw changed. */
+    /** Scrollbars are told only when what they draw changes. */
     public publish(target: TemplateElement, controllers: TargetControllers | undefined): void {
         const previous = this._controllers.get(target);
 

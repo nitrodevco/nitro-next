@@ -1,12 +1,9 @@
 /**
- * A room camera's viewfinder - what `RoomThumbnailCameraWidget`, the starter room camera and the camera
- * share: a texture the viewfinder sprite shows, redrawn from the room stage under the sprite's own place
- * on screen (`snapshotRoomCanvasToBitmap`), every frame while `live` - each is an update receiver, and
- * `registerUpdateReceiver`'s number is a priority (0-2), not a period. Drawn on the GPU: nothing is read
- * back to the CPU until a shot. The camera works at normal zoom
- * and up, upright, checked every frame (`onRoomZoomed`): `onUnfit` takes it down otherwise.
- * `collect` is the shutter's half that reads the room - the render data of the room under the
- * viewfinder (`collectPhotoData` -> `RoomEngine.getRenderRoomMessage`, `SpriteDataCollector`).
+ * A room camera's viewfinder: a texture the viewfinder sprite shows, redrawn from the room stage
+ * under the sprite's own place on screen, every frame while `live`. Drawn on the GPU: nothing is
+ * read back to the CPU until a shot. The camera works at normal zoom and up, upright, checked every
+ * frame: `onUnfit` takes it down otherwise. `collect` is the shutter's half that reads the render
+ * data of the room under the viewfinder.
  */
 import { GetRoomStage, GetTicker, TextureUtils } from '@nitrodevco/nitro-renderer';
 import { Matrix, Rectangle, RenderTexture, Sprite } from 'pixi.js';

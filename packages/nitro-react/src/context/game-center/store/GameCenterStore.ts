@@ -1,50 +1,46 @@
 /**
- * The games window store - what Flash's `game/snowwar/ui/GamesMainViewController` (the `games_main`
- * window) and its `GameLobbyWindowCtrl` (the window's `snowwar_lobby_cont`) show, with the account
- * state `SnowWarEngine` keeps for them (`freeGamesLeft`, `hasUnlimitedGames`, `gamesPlayed`). The
- * timers (the play block and the lobby countdown) live in `gameCenterCommands`.
+ * The games window store (`GamesMainViewController`): the window and its lobby, with the account's
+ * free games, unlimited games and games played. The play block and lobby countdown timers live in
+ * `gameCenterCommands`.
  */
 import type { IGameLobbyPlayerData } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** What `GameLobbyWindowCtrl.updateDialog` last wrote into `wait_text` / `wait_text_stroke`: a text key and its parameters. */
+/** A text key and its parameters. */
 export interface GameLobbyWaitText {
     key: string;
     parameters?: Record<string, string>;
 }
 
-/** `GameLobbyWindowCtrl`. */
 export interface GameLobbyView {
-    /** `levelName`: the arena's name (`getArenaName`). */
+    /** The arena's name. */
     levelName: string;
     numberOfTeams: number;
-    /** `maxNumberOfPlayers`: the grid's slot count, fixed once the lobby view is built (`createLobbyView`). */
+    /** The grid's slot count, fixed once the lobby view is built. */
     maxNumberOfPlayers: number;
-    /** The players by join order (`§_-P1R§`, a `Map` by user id). */
+    /** By join order. */
     players: IGameLobbyPlayerData[];
-    /** The countdown's seconds left; `-1` with no countdown running. */
+    /** Seconds left; `-1` with no countdown running. */
     countdown: number;
-    /** `queuePosition`; `-1` when not queued. */
+    /** `-1` when not queued. */
     queuePosition: number;
     waitText: GameLobbyWaitText;
     visible: boolean;
 }
 
 type State = {
-    /** `rootWindow` exists: the window is built. */
+    /** The window is built. */
     open: boolean;
-    /** `rootWindow.visible` (`toggleVisibility`). */
     visible: boolean;
-    /** `quick_play_container.visible` (`§_-72D§`). */
     quickPlayVisible: boolean;
-    /** `showInstructions`: `instructions_container` shown and `teaser_container` hidden. */
+    /** Instructions shown instead of the teaser. */
     instructions: boolean;
-    /** The instruction page (`§_-1i§`), kept by the controller while windows come and go. */
+    /** Kept while windows come and go. */
     instructionPage: number;
     freeGamesLeft: number;
     hasUnlimitedGames: boolean;
     gamesPlayed: number;
-    /** The seconds the play button stays blocked (`changeBlockStatus`); `0` when it is not. */
+    /** Seconds the play button stays blocked; `0` when it is not. */
     blockSeconds: number;
     lobby: GameLobbyView | undefined;
 };

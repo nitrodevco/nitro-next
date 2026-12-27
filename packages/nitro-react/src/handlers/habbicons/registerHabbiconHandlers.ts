@@ -1,25 +1,16 @@
 /**
- * The habbicon controller's packets - Flash `HabbiconController.initComponent`, which subscribes
- * only when `habbicons.enabled` is on (and then also starts `HabbiconAssetManager.preload`):
+ * The habbicon packets (`HabbiconController`), subscribed to only when `habbicons.enabled` is on.
  *
- * - `UserHabbicons` (`onUserHabbicons`): the owned list is replaced. Once a list has been seen,
- *   a habbicon that is new in a stored state, or one that went from claimable to owned, is
- *   `handleNewOwnedHabbicon`'d: marked unseen in the controller's own set (build 128; build 116
- *   used the inventory's category 8) and announced with a `habbicon_received` bubble
- *   (`notification.new.habbicon`, its preview as the icon, `habbicons/open` on click).
+ * - `UserHabbicons`: the owned list is replaced. Once a list has been seen, a habbicon that is new
+ *   in a stored state, or one that went from claimable to owned, is marked unseen and announced with
+ *   a `habbicon_received` bubble.
  * - `UserHabbiconStatusChanged`: one habbicon's state; a stored state keeps it (a new one, or a
- *   claimed one, is announced), any other drops it, and the shop data follows
- *   (`updateCachedShopItemState`).
+ *   claimed one, is announced), any other drops it, and the shop data follows.
  * - `HabbiconShopData`, `HabbiconInfo`: the shop's sets, one shop habbicon.
- * - `RoomUseHabbicon`: Flash dispatches `hce_room_use_habbicon`, and `RoomUI.onRoomUseHabbicon`
- *   plays the habbicon over the user (`updateObjectUserAction(..., "figure_habbicon", id)`); that
- *   listener is folded in here. The avatar logic writes the `figure_habbicon*` variables, spins
- *   the spinning duck, and the avatar visualization draws the habbicon as its stacked
- *   `HabbiconBubble` addition.
- * - `PurchaseOK` / `NotEnoughBalance` / `PurchaseError` / `PurchaseNotAllowed`: after a buy or
- *   claim of the controller's own (`_pendingPurchaseRefresh`), an OK closes the purchase
- *   confirmation and asks for the shop data again; too little balance (build 128's
- *   `onNotEnoughBalance`) closes it; a failure lets it be pressed again after its delay.
+ * - `RoomUseHabbicon`: plays the habbicon over the user.
+ * - Purchase answers, after a buy or claim of the controller's own: an OK closes the purchase
+ *   confirmation and asks for the shop data again; too little balance closes it; a failure lets it
+ *   be pressed again after its delay.
  */
 import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { HabbiconInfoMessage, HabbiconShopDataMessage, NotEnoughBalanceMessage, PurchaseErrorMessage, PurchaseNotAllowedMessage, PurchaseOKMessage, RoomUseHabbiconMessage, UserHabbiconsMessage, UserHabbiconStatusChangedMessage } from '@nitrodevco/nitro-packets';
@@ -35,8 +26,8 @@ import { systemStore } from '#base/context/system';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * `showNewHabbiconNotification`: the name the asset manager's key resolves to (else the id), and
- * the preview when it has loaded - Flash passes a null bitmap then too.
+ * The name the asset manager's key resolves to (else the id), and the preview only when it has
+ * loaded, as in Flash.
  */
 const showNewHabbiconNotification = (habbiconId: number) => {
     const { getLocalizationValue } = systemStore.getState();
@@ -49,7 +40,7 @@ const showNewHabbiconNotification = (habbiconId: number) => {
     notificationStore.getState().addNotification(text, 'habbicon_received', image, 'habbicons/open');
 };
 
-/** `handleNewOwnedHabbicon`: the habbicon joins the unseen set (once), and the bubble shows (every time). */
+/** The habbicon joins the unseen set once; the bubble shows every time. */
 const handleNewOwnedHabbicon = (habbiconId: number) => {
     habbiconsStore.getState().addUnseenHabbicon(habbiconId);
     showNewHabbiconNotification(habbiconId);
@@ -62,7 +53,6 @@ export const registerHabbiconHandlers = ({ send, subscribe }: WebSocketConnectio
 
     const { setOwnedHabbicons, setHabbiconStatus, setShopData, setShopItem, setPendingPurchaseRefresh, failHabbiconPurchase, notifyHabbiconChange } = habbiconsStore.getState();
 
-    /** `onPurchaseFailed`. */
     const onPurchaseFailed = () => {
         if (!habbiconsStore.getState().pendingPurchaseRefresh) return;
 
@@ -118,14 +108,12 @@ export const registerHabbiconHandlers = ({ send, subscribe }: WebSocketConnectio
             notifyHabbiconChange('shop', data.habbicon.habbiconId, data.habbicon.collectionId);
         }),
 
-        // `RoomUI.onRoomUseHabbicon`.
         on(RoomUseHabbiconMessage, (data) => {
             if ((data.roomIndex < 0) || (data.habbiconId <= 0)) return;
 
             getRoom()?.updateRoomObjectUserAction(data.roomIndex, RoomObjectVariableEnum.FigureHabbicon, data.habbiconId);
         }),
 
-        // `onPurchaseOk`.
         on(PurchaseOKMessage, () => {
             if (!habbiconsStore.getState().pendingPurchaseRefresh) return;
 
@@ -134,7 +122,7 @@ export const registerHabbiconHandlers = ({ send, subscribe }: WebSocketConnectio
             getHabbiconShopData(send, true);
         }),
 
-        // `onNotEnoughBalance`: the confirmation goes, the shop data stays as it is.
+        // The confirmation goes, the shop data stays as it is.
         on(NotEnoughBalanceMessage, () => {
             if (!habbiconsStore.getState().pendingPurchaseRefresh) return;
 

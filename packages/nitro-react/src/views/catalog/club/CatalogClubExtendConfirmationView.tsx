@@ -1,19 +1,7 @@
 /**
- * The discounted club extension - Flash's `ClubExtendConfirmationDialog`, the
- * `club_extend_confirmation` window.
- *
- * `showConfirmation`: the texts are `catalog.club.extend.[basic.]<name>` (`basic.` for the HC
- * offer, which also turns `club_level_icon` into style 17 and moves it 15 right); the prices are
- * `ClubOfferExtendData`'s getters - `discountActivityPointAmount` multiplies by the months twice,
- * as Flash does; the expiry is `expiration_days_left` (`day`, `duration` = 31 per month) for more
- * than one day, `expires_today` otherwise. The left icons of the normal price and the saving are
- * `icon_credit_0`, sized to it (`setElementBitmapData`), the right ones the big icon of
- * `originalActivityPointType`, and your price's credit icon spins through `icon_credit_0..6`
- * (`startAnimation`). "Maybe later" turns `LINK_COLOR_HOVER` under the pointer and closes the
- * dialog. `background_container` reaches down to the total line
- * (`itemlist.y + line.y + line.height`), and `club_teaser` is
- * `${image.library.catalogue.url}catalogue/vip_extend_tsr.png`, 133x144 at `(1, height - 144)` -
- * the URL names `catalogue/` twice, as Flash's does.
+ * The discounted club extension (`ClubExtendConfirmationDialog`, `club_extend_confirmation`). The
+ * `basic.` texts are for the HC offer. As in Flash, `discountActivityPointAmount` multiplies by the
+ * months twice, and the teaser's url names `catalogue/` twice.
  */
 import { IClubOfferExtendData } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';
@@ -27,17 +15,15 @@ import { getCurrencyIconStyle } from '#base/utils';
 
 import { catalogTemplateId } from '../page/catalogTemplates';
 
-/** `CREDIT_IMAGE_COUNT`. */
 const CREDIT_IMAGE_COUNT = 7;
-/** `ANIMATION_TRIGGER_INTERVAL` and the frame timer's 75 ms. */
+/** The time between the credit icon's spins, and between a spin's frames, in milliseconds. */
 const ANIMATION_TRIGGER_INTERVAL = 2000;
 const ANIMATION_FRAME_INTERVAL = 75;
-/** `LINK_COLOR_DEFAULT` / `LINK_COLOR_HOVER`. */
 const LINK_COLOR_DEFAULT = 0x000000;
 const LINK_COLOR_HOVER = 0x91c1ff;
-/** The `icon_credit_N` bitmaps' size, which `setElementBitmapData` gives the element. */
+/** The size of the `icon_credit_N` bitmaps. */
 const CREDIT_ICON_SIZE = 22;
-/** The teaser's rect as `showConfirmation` sets it. */
+/** The teaser's place and size. */
 const TEASER_X = 1;
 const TEASER_WIDTH = 133;
 const TEASER_HEIGHT = 144;
@@ -45,9 +31,8 @@ const TEASER_HEIGHT = 144;
 const creditIcon = (frame: number) => `habbo-catalog-com-icon_credit_${frame}`;
 
 /**
- * `startAnimation`: frame 0, and every 2 seconds `startAnimationFrame` twice in a row - a 75 ms
- * timer that shows frames 1 to 6, whose completion (on the sixth tick) puts frame 0 back, so the
- * sixth frame is replaced within the same tick and never shows.
+ * The frame of the spinning credit. As in Flash, frame 0 is put back on the sixth tick, so the sixth
+ * frame never shows.
  */
 const useCreditAnimationFrame = () => {
     const [ frame, setFrame ] = useState(0);
@@ -76,7 +61,7 @@ const useCreditAnimationFrame = () => {
     return frame;
 };
 
-/** What `showConfirmation` sizes and moves once the window is built. */
+/** Sizes and moves parts of the window once it is built. */
 const arrange = (vip: boolean) => ({ find, root }: TemplateWindows) => {
     const window = root();
 

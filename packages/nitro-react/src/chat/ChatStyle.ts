@@ -9,7 +9,6 @@ import { ChatBubbleTint, subtractChatBubbleTint } from './chatBubbleTheme';
 /** Tinted backgrounds kept per style - past this the least recently used colour is rebuilt on demand. */
 const MAX_TINTED_BACKGROUNDS = 32;
 
-/** What a chat bubble needs from its style - the Flash `IChatStyle` + `IChatStyleInternal` pair. */
 export interface IChatStyle extends IChatStyleParts<Texture> {
     readonly id: number;
     readonly assetId: string;
@@ -46,12 +45,9 @@ export interface ChatStyleTextures {
 }
 
 /**
- * Blits one texture onto a canvas at `(x, y)`, for the compositing `createBackground` does.
- *
- * The rect matters: a bundled bitmap is a region of its bundle's packed sheet, not a texture that
- * owns its source, so drawing `texture.source.resource` whole puts the top-left corner of the
- * whole chat style sheet in the bubble instead of the style's own art. `texture.frame` is where
- * this one actually sits in it.
+ * Blits one texture onto a canvas at `(x, y)`. The frame rect matters: a bundled bitmap is a region
+ * of its bundle's packed sheet, so drawing `texture.source.resource` whole would put the sheet's
+ * top-left corner in the bubble instead of the style's own art.
  */
 const drawTexture = (ctx: CanvasRenderingContext2D, texture: Texture, x: number, y: number): boolean => {
     const resource = (texture.source as { resource?: unknown }).resource as CanvasImageSource | undefined;
@@ -66,16 +62,12 @@ const drawTexture = (ctx: CanvasRenderingContext2D, texture: Texture, x: number,
 };
 
 /**
- * One entry of the Flash `ChatStyleLibrary` - a port of `ChatStyle`: the style's bitmaps plus the
- * regpoints that say how they fit together (nitro-theme's `ChatStyleParts`: pointer row and x
- * margins, face, emblems, text margins), its font and the `chatstyles_xml` flags.
- * `getBackgroundTexture` reproduces
- * `ChatStyle.getNewBackgroundSprite(color)`: with a `chat_bubble_color` layer, that bitmap is
- * colour-transformed to the speaker's chest colour and DARKEN-blended onto a copy of the base;
- * `nineSliceBorders` says how the result is nine-sliced along the `9slice` grid. Tinted results are kept per colour in the
- * `AssetManager` (`chat:style:<asset>|<colour>`), most recent `MAX_TINTED_BACKGROUNDS` colours
- * - a room full of people wearing the same shirt composes the bitmap once, and a parade of
- * colours doesn't accumulate a texture each.
+ * One chat style (`ChatStyle`): its bitmaps and the regpoints that say how they fit together. With a
+ * `chat_bubble_color` layer, that bitmap is colour-transformed to the speaker's chest colour and
+ * DARKEN-blended onto a copy of the base. Tinted results are kept per colour in the `AssetManager`
+ * (`chat:style:<asset>|<colour>`), the most recent `MAX_TINTED_BACKGROUNDS` colours, so a room full
+ * of people in the same shirt composes the bitmap once and many colours don't accumulate a texture
+ * each.
  */
 export class ChatStyle extends ChatStyleParts<Texture> implements IChatStyle {
     private readonly _definition: ChatStyleDefinition;
@@ -203,8 +195,8 @@ export class ChatStyle extends ChatStyleParts<Texture> implements IChatStyle {
 
         if (!drawTexture(ctx, this._textures.base, 0, 0)) return this._textures.base;
 
-        // Flash: `draw(colorBitmap, null, ColorTransform(r, g, b), BlendMode.DARKEN)` - the colour
-        // bitmap multiplied by the colour, keeping its own alpha, darkened onto the base copy.
+        // Flash's `ColorTransform` and `BlendMode.DARKEN`: the colour bitmap multiplied by the
+        // colour, keeping its own alpha, then darkened onto the base copy.
         const tinted = document.createElement('canvas');
 
         tinted.width = colorLayer.width;
@@ -231,8 +223,7 @@ export class ChatStyle extends ChatStyleParts<Texture> implements IChatStyle {
             drawTexture(tintCtx, colorLayer, 0, 0);
         }
 
-        // Flash's `draw` passes no matrix: the layer lands at 0,0 whatever `colorXY` says (the
-        // library reads it into the style and nothing reads it back).
+        // As in Flash, the layer lands at 0,0 whatever `colorXY` says.
         ctx.globalCompositeOperation = 'darken';
         ctx.drawImage(tinted, 0, 0);
         ctx.globalCompositeOperation = 'source-over';

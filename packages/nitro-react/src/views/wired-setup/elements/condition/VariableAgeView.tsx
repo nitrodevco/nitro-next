@@ -1,13 +1,3 @@
-/**
- * `conditions/VariableAge.buildInputs` (WIN63-202610121624) - the `variables.variable_selection`
- * section (variables whose creation or update time can be read; merged section 0's type selector
- * in its header), the `variables.compare_value` section (creation / last update, two columns, the
- * one the selected variable cannot read greyed out - `updateAgeOptions`), the
- * `comparison_selection` section (`comparison.0` and `.2`, two columns) and the
- * `variables.time_selection` section: the duration as a value or a variable (the bare
- * `ValueOrVariableSection` input, merged section 1: `createValueOrVariableSection(1, ..., null,
- * ..., false, 0)`) beside the 90px unit dropdown (`variables.duration.0` to `.7`).
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { conditionMergedSourceOptions, getPickerSelectedVariable, getWiredRoomVariables, VARIABLE_AGE_TIME_UNITS, variableAgeCondition, variableAgeConditionFilter, VariableAgeConditionForm, variableAgeDisabledCompareValues, WIRED_INT_MAX, WIRED_INT_MIN, WiredElementView } from '#base/wired';
 

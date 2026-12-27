@@ -39,10 +39,7 @@ const markedValue = (value: string, marks: readonly TextInputMark[]): string => 
     return markup + escapeMarkup(value.slice(at));
 };
 
-/**
- * The scroll a field shares with scrollbars outside it - a Flash layout's own scrollbars, whose
- * `IScrollableWindow` the `TextController` is - one controller per axis they scroll.
- */
+/** A scroll the field shares with scrollbars outside it (a Flash layout's own), one controller per axis. */
 export interface TextInputScroll {
     vertical?: ScrollController;
     horizontal?: ScrollController;
@@ -61,20 +58,19 @@ export interface TextInputProps {
     /** Enter pressed (single-line, or Shift+Enter in multiline). The keyboard event is passed so a caller can read `shiftKey` (the chat input shouts on Shift+Enter). */
     onEnter?: (event: KeyboardEvent) => void;
     /**
-     * Every key while focused, before the browser edits the field. Return `true` to say the key
-     * was handled and suppress the default edit (the chat input's whisper autocomplete on Space,
-     * its `:whisper name ` clearing on Backspace).
+     * Every key while focused, before the browser edits the field. Return `true` to suppress the
+     * default edit (the chat input's whisper autocomplete on Space, its `:whisper name ` clearing on
+     * Backspace).
      */
     onKeyDown?: (event: KeyboardEvent) => boolean | void;
     /** Controlled focus - when given, the input is focused exactly when this is true and reports changes through `onFocusChange`. */
     focused?: boolean;
     onFocusChange?: (focused: boolean) => void;
     /**
-     * `TextFieldController`'s `focus_capturer` var: Flash's `FocusManager` gives the field the
-     * keyboard whenever nothing else has it, so what is typed lands in it as typed - any layout's
-     * letters, AltGr, dead keys, an IME, the emoji panel. Held that way it still shows unfocused
-     * (no caret, the placeholder stays) until a key or an edit arrives; a key that types nothing
-     * (Enter, Backspace, the arrows) does nothing then.
+     * Flash's `focus_capturer` var: the field has the keyboard whenever nothing else does, so what
+     * is typed lands in it as typed (any layout's letters, AltGr, dead keys, an IME, the emoji
+     * panel). Held that way it still shows unfocused until a key or an edit arrives; a key that
+     * types nothing (Enter, Backspace, the arrows) does nothing then.
      */
     focusCapturer?: boolean;
     /** Shown in `placeholderColor` while the value is empty and the input isn't focused. */
@@ -83,16 +79,14 @@ export interface TextInputProps {
     maxLength?: number;
     multiline?: boolean;
     /**
-     * Whether a multiline field takes line breaks - Enter and pasted ones - which it does unless told
-     * otherwise. A Flash field with `word_wrap` but not `multiline` wraps its text yet stays one
-     * paragraph: Enter is a key its code hears (`onEnter`), not a new line.
+     * Whether a multiline field takes line breaks, typed or pasted (default true). A Flash field
+     * with `word_wrap` but not `multiline` wraps yet stays one paragraph: Enter is a key its code
+     * hears (`onEnter`).
      */
     lineBreaks?: boolean;
     /**
-     * Whether a multiline field wraps its lines at the box's width, which it does unless told
-     * otherwise. `false` is a Flash input with `multiline` but no `word_wrap` (the floor plan's
-     * import/export map): every line stays whole, and the text scrolls on both axes to keep the
-     * caret in view, as the `TextField` does.
+     * Whether a multiline field wraps at the box's width (default true). `false` keeps every line
+     * whole and scrolls on both axes to keep the caret in view (the floor plan's import/export map).
      */
     wordWrap?: boolean;
     /** Masks the value with bullets (the Flash `display_as_password` text field). */
@@ -100,10 +94,10 @@ export interface TextInputProps {
     /** The size over `textStyle`'s own (a layout's `font_size`); 12 when the field names neither. */
     fontSize?: number;
     /**
-     * A theme text style for the value, `regular` when none is named - a Flash layout's
-     * `text_style` var. `fontSize` / `fontFamily` are its `font_size` / `font_face` vars, folded
-     * into that style's format the way `ThemeText` folds them, so an override still renders
-     * exactly; only a family none of the captured faces covers falls back to canvas text.
+     * A theme text style for the value, `regular` when none is named (a Flash layout's `text_style`
+     * var). `fontSize` and `fontFamily` are folded into that style's format as in `ThemeText`, so an
+     * override still renders exactly; only a family none of the captured faces covers falls back to
+     * canvas text.
      */
     textStyle?: TextStyleKey;
     /** A Flash input's `TextField` vars over its style (`antialias_type`, `sharpness`, `thickness`, ...) - see `ThemeText`. */
@@ -118,45 +112,39 @@ export interface TextInputProps {
     caretColor?: string;
     layout?: BoxLayout;
     /**
-     * The `TextField` `border` var with its `border_color`: a 1px rectangle on the field's own
-     * edge, inside its box - `TextField` strokes `drawRect(.5, .5, width - 1, height - 1)`, and
-     * `TextController` shrinks the field by that pixel so the border stays within the window.
+     * A 1px border in this colour on the field's own edge, inside its box (the `border` and
+     * `border_color` vars).
      */
     border?: string;
     /**
-     * `TextField.restrict`: the characters the user may enter - ranges (`a-z`), `^` switching
-     * between accepting and excluding what follows (a leading `^` accepts everything else), `\`
-     * escaping `-`, `^` or `\`. Typed and pasted characters outside it are dropped; a value set
-     * from outside is not filtered, as in Flash. See `parseFlashRestrict`.
+     * `TextField.restrict`: the characters the user may enter (see `parseFlashRestrict`). Typed and
+     * pasted characters outside it are dropped; a value set from outside is not filtered, as in
+     * Flash.
      */
     restrict?: string;
-    /** `false` for a field that shows and selects its text but cannot be edited (a non-`input` `TextField`); no caret. */
+    /** `false` for a field that shows and selects its text but cannot be edited; no caret. */
     editable?: boolean;
     /** `TextField.tabEnabled`: `false` for a field Tab passes over. */
     tabEnabled?: boolean;
     /**
-     * Runs of the value drawn in another colour, as a `TextField` does with `setTextFormat(color,
-     * start, end)` - the chat input marking a command argument the server would refuse. Only the
-     * colour changes, so the glyphs, the caret and the selection stay where they are. Ignored for
-     * a password field and the placeholder.
+     * Runs of the value drawn in another colour (the chat input marking a command argument the
+     * server would refuse). Only the colour changes, so the glyphs, caret and selection stay put.
+     * Ignored for a password field and the placeholder.
      */
     marks?: readonly TextInputMark[];
-    /**
-     * `TextField.alwaysShowSelection`: the selection stays drawn while the field is not focused,
-     * in the grey Sulake's `TextField` uses for it (`#888888` at 35%).
-     */
+    /** Keeps the selection drawn while the field is not focused, in Flash's grey (`#888888` at 35%). */
     alwaysShowSelection?: boolean;
     /**
-     * Places the text the way a Flash input window does (`TextFieldController`: the `TextField`
-     * is the whole window): at the field's top-left, inside its 2px gutter, with no vertical
-     * centring and no padding of the box's own. Off, a single line is centred with 2px padding.
+     * Places the text as a Flash input window does: at the field's top left inside its 2px gutter,
+     * with no vertical centring and no padding of the box's own. Off, a single line is centred with
+     * 2px padding.
      */
     flashPlacement?: boolean;
     /**
-     * Scrollbars that scroll the field: on each axis it scrolls, the field's scroll is the
-     * controller's - its box the viewport, its text the content - rather than worked out from the
-     * caret, so a scrollbar can move the text. While focused it still scrolls just far enough to
-     * keep the caret in view, as a `TextField` does; a value set from outside leaves it where it is.
+     * Scrollbars that scroll the field: on each axis, the field's scroll is the controller's rather
+     * than worked out from the caret, so a scrollbar can move the text. While focused it still
+     * scrolls just far enough to keep the caret in view; a value set from outside leaves it where it
+     * is.
      */
     scroll?: TextInputScroll;
 }
@@ -168,9 +156,10 @@ interface RestrictRule {
 }
 
 /**
- * `TextField.restrict` as a character test; `null` (everything allowed) for no restriction, and
- * `''` allows nothing, as in Flash. The last rule a character matches decides; one that no rule
- * matches is accepted only when the string starts with `^`.
+ * `TextField.restrict` as a character test. In the string, `a-z` is a range, `^` switches between
+ * accepting and excluding what follows, and `\` escapes `-`, `^` or `\`. `null` (no restriction)
+ * allows everything and `''` nothing, as in Flash. The last rule a character matches decides; one
+ * that no rule matches is accepted only when the string starts with `^`.
  */
 const parseFlashRestrict = (restrict: string | undefined): ((char: string) => boolean) | null => {
     if (restrict === undefined) return null;
@@ -294,34 +283,24 @@ const hiddenInputStyle: Partial<CSSStyleDeclaration> = {
 };
 
 /**
- * A text field for the Pixi UI. Editing itself is done by a hidden native `<input>` /
- * `<textarea>` parked off-screen: tapping the box focuses it, and from then on the browser owns
- * the keyboard - key repeat, caret movement, Shift-selection, Select All, Copy, Cut, Paste,
- * IME composition - with none of the per-keystroke window listeners the earlier version had to
- * re-attach on every render (the lag). Only the keys that go by the drawn lines (Up, Down, Home
- * and End in a multiline field) are handled here: the native element is a pixel wide, so its own
- * lines are a character each. The Pixi side otherwise mirrors: the value through
- * `ThemeText`, the selection as a highlight, and a blinking caret positioned from real glyph
- * metrics - the Flash text layout wherever `ThemeText` draws the value exactly, canvas text
- * metrics only where it falls back to the browser's own text.
- * The mouse works as on a Flash `TextField`: a press places the caret at the nearest glyph
- * boundary, dragging selects from there, Shift with a press extends the selection and a
- * double-click selects the word. A field scrolls to keep the caret in view once the text
- * outgrows the box - a single-line or unwrapped one horizontally, a multiline one vertically -
- * and stays where it is while the caret is in view, so the text a press lands on does not move.
- * A right click gives the field the focus and opens its Cut / Copy / Paste menu (`openTextContextMenu`).
- * Tab and Shift+Tab go to the next field and the one before (`focusNextTabField`).
+ * A text field for the Pixi UI. A hidden native `<input>` / `<textarea>` parked off-screen does the
+ * editing (keys, selection, clipboard, IME), with no per-keystroke window listeners, which lagged.
+ * Only Up, Down, Home and End in a multiline field are handled here: the native element is a pixel
+ * wide, so its own lines are a character each. Pixi draws the value with `ThemeText`, with the
+ * selection and caret placed from real glyph metrics (canvas text metrics where it falls back to the
+ * browser's text).
  *
- * Focus can be controlled from outside (`focused` + `onFocusChange`) - the room chat input
- * grabs focus when the user starts typing anywhere, or when the avatar menu asks it to whisper
- * to someone - and a caller can intercept keys (`onKeyDown`) before the browser edits.
+ * The mouse works as on a Flash `TextField`. The field scrolls only to keep the caret in view, so
+ * the text a press lands on does not move. A right click opens Cut / Copy / Paste
+ * (`openTextContextMenu`), and Tab and Shift+Tab move between fields (`focusNextTabField`). Focus
+ * can be controlled (`focused` + `onFocusChange`) and keys intercepted (`onKeyDown`).
  */
 export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, TextInputProps>(
     ({ value: rawValue, onChange, onSelectionChange, selectionAfterChange, selectionEndAfterChange, selectionRequestId, onEnter, onKeyDown, focused: controlledFocused, onFocusChange, focusCapturer = false, placeholder, placeholderColor = '#999999', maxLength, multiline = false, lineBreaks = true, wordWrap = true, password = false, fontSize, textStyle, fontFamily, textColor = '#000000', backgroundColor = '#ffffff', focusedBackgroundColor = '#eef6ff', selectionColor = '#b4d5fe', caretColor, layout, border, restrict, editable = true, tabEnabled = true, marks, alwaysShowSelection = false, flashPlacement = false, flashFormat: fieldFormat, scroll }, ref) => {
         // The hidden `<textarea>` holds line breaks as `\n` only, and the Flash text layout breaks
-        // lines on `\n` only. A value with Flash's `\r` (the floor plan's map text) would never equal
-        // the native value and would be measured as one long line - the caret and the selection
-        // landed far from the glyphs Pixi drew on separate lines.
+        // lines on `\n` only. A value with Flash's `\r` (the floor plan's map text) would never
+        // equal the native value and would be measured as one long line, putting the caret and
+        // selection far from the drawn glyphs.
         const value = multiline ? rawValue.replace(/\r\n?/g, '\n') : rawValue;
         const wraps = multiline && wordWrap;
         const [ internalFocused, setInternalFocused ] = useState(false);
@@ -349,8 +328,8 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         const setFocused = useCallback((next: boolean) => {
             if (focusedRef.current === next) return;
 
-            // The outside click and the field's own `blur` can both end the focus in one tick, before
-            // a render: the ref answers the second at once, so the change is reported once.
+            // The outside click and the field's own `blur` can both end the focus before a render:
+            // the ref answers the second at once, so the change is reported once.
             focusedRef.current = next;
 
             if (!isControlled) setInternalFocused(next);
@@ -363,8 +342,8 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         // The inner text area follows the box's laid-out width (the box may be inset-sized).
         const { width: boxWidth, height: boxHeight } = useLayoutSize(boxNode);
         const innerWidth = Math.max(0, boxWidth - (PADDING_X * 2));
-        // How far the caret may run before a single line scrolls: the box less its padding, or
-        // with Flash placement the whole field less the gutter the text keeps on its right.
+        // How far the caret may run before a single line scrolls: the box less its padding, or with
+        // Flash placement the whole field less the gutter the text keeps on its right.
         const viewWidth = flashPlacement ? Math.max(0, boxWidth - FLASH_TEXT_GUTTER) : innerWidth;
 
         const readSelection = useCallback(() => {
@@ -561,11 +540,10 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
             else input.removeAttribute('maxlength');
         }, [ maxLength ]);
 
-        // A value set from outside (the chat's whisper pre-fill, a caller clearing the field)
-        // lands in the native element with the caret at its end. A requested selection
-        // (`selectionAfterChange`) is applied once, when its `selectionRequestId` is new: held on
-        // to, it pulled the caret back to it on every key typed after it (the Message Editor's
-        // B / I / U / Align / placeholder buttons left one behind, and typing went to the end).
+        // A value set from outside lands in the native element with the caret at its end. A
+        // requested selection (`selectionAfterChange`) is applied once, when its
+        // `selectionRequestId` is new: held on to, it pulled the caret back on every key typed after
+        // it (as with the Message Editor's B / I / U / Align / placeholder buttons).
         const appliedRequestRef = useRef<number | undefined>(undefined);
 
         useEffect(() => {
@@ -609,10 +587,10 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         }, [ focused, readSelection ]);
 
         /*
-         * `focusCapturer` - `FocusManager`: the field takes the keyboard when it is registered and
-         * whenever focus is left with nothing (`activate`, `focusOut`). A touch screen is skipped: its
-         * keyboard would open on every tap. A key that finds the keyboard free anyway still moves it
-         * here before the browser types it, so the key's own text arrives rather than `event.key`.
+         * `focusCapturer`: the field takes the keyboard when it is registered and whenever focus is
+         * left with nothing. A touch screen is skipped: its keyboard would open on every tap. A key
+         * that finds the keyboard free still moves it here before the browser types it, so the key's
+         * own text arrives rather than `event.key`.
          */
         useEffect(() => {
             const input = inputRef.current;
@@ -662,27 +640,24 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
             return () => clearInterval(interval);
         }, [ focused, value, selection ]);
 
-        // The field's own vars go over its style, as `TextController.setTextFormatting` layers them;
-        // compared by value, since a view writes them as an object literal.
+        // The field's own vars go over its style; compared by value, since a view writes them as an
+        // object literal.
         const fieldKey = fieldFormat ? JSON.stringify(fieldFormat) : '';
         const wrapWidth = Math.max(1, innerWidth);
         const textOptions = useMemo<TextStyleOptions>(() => ({
             fill: textColor,
-            // Only defined overrides: an `undefined` family would replace the base style's font (and break canvas measuring).
-            // A size or face the field names goes over its style, as a template measures the field (`measureTemplateText`).
+            // Only defined overrides: an `undefined` family would replace the base style's font and
+            // break canvas measuring. A size or face the field names goes over its style, as a
+            // template measures the field (`measureTemplateText`).
             ...(((fontSize !== undefined) || !textStyle) ? { fontSize: fontSize ?? 12 } : {}),
             ...(fontFamily ? { fontFamily } : {}),
             ...(wraps ? { wordWrap: true, wordWrapWidth: wrapWidth, breakWords: true } : {}),
         }), [ textColor, textStyle, fontSize, fontFamily, wraps, wrapWidth ]);
         /*
-         * The format the value below is actually drawn in. `ThemeText` renders every field
-         * exactly - a style it names or `regular` otherwise, with the `font_face` / `font_size`
-         * overrides in `textOptions` folded into that format, not dropped to canvas text - so
-         * the caret and the selection have to be measured in the same format or they land in
-         * the browser's metrics while the glyphs are in Flash's: two pixels of `TextField`
-         * gutter out before the first character, and drifting further with every one after it.
-         * `undefined` only where `ThemeText` itself cannot render exactly (`resolveFlashStyle`):
-         * a family none of the captured faces covers.
+         * The format the value is drawn in. The caret and selection must be measured in it, or they
+         * land in the browser's metrics while the glyphs are in Flash's: two pixels of `TextField`
+         * gutter out before the first character, drifting further with each one. `undefined` only
+         * where `ThemeText` cannot render exactly (a family none of the captured faces covers).
          */
         const flashStyle = resolveFlashStyle(textStyle, textOptions);
         const flashFormat = useMemo(() => (flashStyle
@@ -699,7 +674,11 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         // A text with a glyph still loading is drawn in browser text, then again when it lands (`ThemeText`), and laid out with it.
         const [ glyphRevision, setGlyphRevision ] = useState(() => FlashTextRenderer.revision);
 
-        /** The lines a value is drawn in, in the text's own space - the Flash text layout wherever it renders exactly (its 2px `TextField` gutter included), canvas metrics only where it does not. */
+        /**
+         * The lines a value is drawn in, in the text's own space: the Flash text layout wherever it
+         * renders exactly (its 2px `TextField` gutter included), canvas metrics only where it does
+         * not.
+         */
         const layOut = useCallback((text: string): { exact: boolean; lines: TextFieldLine[] } => readAtGlyphRevision(glyphRevision, () => {
             const shown = password ? '•'.repeat(text.length) : text;
             // `null` for a character the captured fonts do not carry - ThemeText draws canvas text then, so measure that.
@@ -722,10 +701,10 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         const showSelection = focused || alwaysShowSelection;
         const selectionRects = useMemo(() => (showSelection ? textFieldSelectionRects(lines, Math.min(selectionStart, selectionEnd), Math.max(selectionStart, selectionEnd)) : []), [ showSelection, lines, selectionStart, selectionEnd ]);
 
-        // Unwrapped, the text slides left to keep the caret inside the box; multiline, up. It stays where
-        // it was while the caret is in view (`textFieldScroll`): worked out from the caret alone, a press
-        // on a line slid that line to the box's edge, away from the pointer.
-        // An axis a scrollbar scrolls takes its controller's offset instead.
+        // Unwrapped, the text slides left to keep the caret inside the box; multiline, up. It stays
+        // where it was while the caret is in view: worked out from the caret alone, a press on a
+        // line slid that line to the box's edge, away from the pointer. An axis a scrollbar scrolls
+        // takes its controller's offset instead.
         const viewHeight = flashPlacement ? Math.max(0, boxHeight - FLASH_TEXT_GUTTER) : boxHeight;
         const scrollHorizontal = scroll?.horizontal;
         const scrollVertical = scroll?.vertical;
@@ -743,11 +722,10 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
         const scrollRef = useLatest({ scrollHorizontal, scrollVertical, viewWidth, viewHeight });
 
-        // A controlled axis follows the caret while the field is focused, by as little as keeps it in
-        // view. Two frames on, so the range it clamps to has the edit that moved the caret laid out (as
-        // `ScrollArea`'s `scrollV` waits). Not
-        // for the focus itself: the caret read as the field takes it is the one it had, which a click
-        // then moves - following it would scroll to where the field last left off.
+        // A controlled axis follows the caret while the field is focused, by as little as keeps it
+        // in view, two frames on so the edit that moved the caret is laid out. Not for the focus
+        // itself: the caret read then is the old one, which a click then moves, so following it
+        // would scroll to where the field last left off.
         const followFocusedRef = useRef(false);
 
         useEffect(() => {
@@ -818,8 +796,9 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         useEffect(() => () => closeMenuRef.current?.(), []);
 
         /**
-         * The menu of a right press on the field: opened by the `contextmenu` event the press comes with -
-         * at the press or at the release, as the system has it - unless another press comes first.
+         * The menu of a right press on the field: opened by the `contextmenu` event the press comes
+         * with (at the press or the release, as the system has it), unless another press comes
+         * first.
          */
         const openMenuOnContextMenu = (input: HTMLInputElement | HTMLTextAreaElement) => {
             closeMenuRef.current?.();

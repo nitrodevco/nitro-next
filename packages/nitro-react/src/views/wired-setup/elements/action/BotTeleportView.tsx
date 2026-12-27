@@ -1,6 +1,3 @@
-/**
- * `actiontypes/§_-mo§.buildInputs` (BOT_TELEPORT) - the bot name field in the `bot.name` section.
- */
 import { BotTeleportActionForm, WiredElementView } from '#base/wired';
 
 import { WiredSection } from '../../kit/WiredSection';

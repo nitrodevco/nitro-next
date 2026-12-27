@@ -1,43 +1,16 @@
 /**
- * The messenger window - `com.sulake.habbo.messenger.MainView`, drawn from the `frame` of its
- * `messenger` template (style 100, 282x385, its container at (120, 120) of the desktop), the
- * header's close restyled to 102 (`header_button_close.style = 102`, the illumina minimize look):
+ * The messenger window (`MainView`, `messenger` template): the tabs of the open conversations, the
+ * selected conversation with its buttons, and the input.
  *
- * - `avatar_list`: one clone of its first child, a 35x35 tab, per open conversation - a friend's
- *   head in `avatar_image` or a group chat's badge in `group_badge_image`, the `chat_indicator` on
- *   an unread one, the name as `avatar_click_region`'s tooltip, the selected one framed (`blend` 1,
- *   the rest 0); the `avatars_scroll_left` / `_right` arrows when more are open than fit
- *   (`refreshAvatarList`: the scrolled-past tabs skipped, then as many as fit, side by side).
- * - `separator_label` with `messenger.window.separator` (`You + <name>`).
- * - `button_strip`: follow, profile and report; `close_conversation_button`.
- * - `conversation`: the selected conversation's entries (`createChatItem`) - message runs as
- *   `illumina_chat_bubble`s (`messengerChatBubbleItem`), and clones of `msg_notification` /
- *   `msg_invitation` / `msg_info` - kept scrolled to the newest, asking for older history when
- *   scrolled to the top.
- * - `input_widget`: `MessengerInput`, sending through `MainView.onInput`.
+ * - The conversation is kept scrolled to the newest, and asks for older history when scrolled to the
+ *   top.
+ * - The habbicon picker opens above the input; a pick is seen and sent, and shift keeps the picker
+ *   up. Closing it by the button, a press outside or the messenger hiding (once a picker was made)
+ *   resets the unseen habbicons; a pick and the hub button do not.
+ * - A resize re-lays the items and refills the tabs.
  *
- * `selectConversation` registers the selected friend's name for the separator and the input's empty
- * text, and `refreshChatCount` the open count for the title: they are the template's `parameters`.
- *
- * - `habbicon_button`: the habbicon picker (`MessengerHabbiconPicker`, `messenger_habbicon_picker`,
- *   drawn by the shared `HabbiconPickerView`) at the button's x, its bottom 4 above the input
- *   (`positionHabbiconPicker`); a pick is seen (`removeUnseenHabbicon`) and sent into the
- *   conversation (`onHabbiconSelected`), and the picker stays up while shift is held. Any other
- *   close resets the unseen habbicons (`hide()`): the button, a press outside, and the messenger
- *   hiding once a picker was made (`MainView.hide`); a pick and the hub button do not
- *   (`hide(false)`). The search lasts between openings. Flash adds the picker to the messenger's
- *   container, but a press on the header or the scaler sends the last pressed window (the button,
- *   or the picker) `WME_CLICK_AWAY`, and `hideHabbiconPickerIfOutside` hides it before the window
- *   moves or resizes, as the picker's press-outside close does here.
- * - The frame resizes from 282x275 up (`width_min` / `height_min`); its children follow by their
- *   params. `WE_RESIZE` re-lays what `MainView` sizes itself: the items take the new
- *   `conversationItemWidth` (`adjustListItemWidths`) and the tabs refill the stretched
- *   `avatar_list` (`refreshAvatarList`).
- *
- * The report button reports the conversation (`HabboMessenger.reportUser` ->
- * `HabboHelp.reportUserFromIM`). The separator's label is hidden while no conversation is selected,
- * where `selectConversation(-1)` shows it (`§_-8K§ < 0`) - `MainView` hides the window then, so it
- * is not seen either way.
+ * The separator's label is hidden while no conversation is selected, where Flash shows it; the
+ * window is hidden then, so it is not seen either way.
  */
 import { useEffect, useRef, useState } from 'react';
 
@@ -84,7 +57,7 @@ import { MESSENGER_CHAT_BUBBLE_TEMPLATE, messengerCaption, messengerChatBubbleIt
 import { MessengerInput } from './MessengerInput';
 
 const TEMPLATE = 'habbo-messenger-com/messenger_xml';
-/** `MessengerHabbiconPicker` and its section/tile views' sizes and slot colours. */
+/** The picker's sizes and slot colours. */
 const HABBICON_PICKER_LOOK: HabbiconPickerLook = {
     template: 'habbo-messenger-com/messenger_habbicon_picker_xml',
     width: 256,
@@ -102,28 +75,28 @@ const HABBICON_PICKER_LOOK: HabbiconPickerLook = {
     emptyBlend: 0.4,
     seededPlaceholder: false,
 };
-/** `positionHabbiconPicker`: the picker's bottom sits 4 above `input_widget`, which shares the button's y. */
+/** The picker's bottom sits this far above `input_widget`, which shares the button's y. */
 const HABBICON_PICKER_GAP = 4;
-/** `messenger`'s frame and its layout width. */
+/** The frame's layout width. */
 const FRAME_WIDTH = 282;
-/** `avatar_list`'s layout width and a tab's, which `refreshAvatarList` fits tabs into; the list stretches with the frame. */
+/**
+ * `avatar_list`'s layout width and a tab's, which tabs are fitted into; the list stretches with the
+ * frame.
+ */
 const AVATAR_LIST_WIDTH = 248;
 const AVATAR_SIZE = 35;
 /** `input_widget`'s layout width; it stretches with the frame. */
 const INPUT_WIDTH = 232;
-/** `illumina_input:max_chars`. */
 const INPUT_MAX_CHARS = 120;
 /** `avatar_image`: the 45x72 widget the small head is drawn in the middle of. */
 const AVATAR_IMAGE_WIDTH = 45;
 const AVATAR_IMAGE_HEIGHT = 72;
 
-/** `illumina_input:empty_message`. */
 const INPUT_EMPTY_MESSAGE = '${messenger.window.input.default}';
 
 /**
- * `avatar_list`'s tab, as `MainView` takes it out of the layout, at the blend `refreshAvatarList`
- * gives it - two copies, so a selected and an unselected tab never share an element. The blend fades
- * only the tab's own border: its children draw into its graphic context unfaded.
+ * `avatar_list`'s tab at its selected and unselected blend, as two copies so that the two never
+ * share an element. The blend fades only the tab's own border, not its children.
  */
 const tabPrototypes = new WeakMap<Template, { selected: TemplateElement; unselected: TemplateElement }>();
 
@@ -142,12 +115,12 @@ const tabPrototype = (template: Template, selected: boolean): TemplateElement | 
     return selected ? made.selected : made.unselected;
 };
 
-/** A notice's text right of its 55px icon (`createChatItem`: `conversationItemWidth - 55`). */
+/** A notice's text is the item's width less its 55px icon. */
 const arrangeNotice = (itemWidth: number) => ({ find }: TemplateWindows) => {
     find('content')?.setWidth(itemWidth - MESSENGER_NOTIFICATION_ICON_WIDTH);
 };
 
-/** `msg_info`'s text held to `conversationItemWidth` (`limits.minWidth` / `maxWidth`). */
+/** Holds `msg_info`'s text to the item width. */
 const arrangeInfo = (itemWidth: number) => ({ find }: TemplateWindows) => {
     const content = find('content');
 
@@ -178,13 +151,13 @@ export const MessengerView = () => {
     const frame = useTemplateFrame({ id: 'messenger', defaultPosition: { x: 120, y: 120 }, resizeDirection: 'all', onResize: setFrameSize, onClose: hideMessenger, closeButtonVariant: '102' });
     const habbiconsEnabled = useConfigBoolean('habbicons.enabled');
     const [ pickerAt, setPickerAt ] = useState<{ x: number; bottom: number } | null>(null);
-    // The picker's window is made once (`ensureHabbiconPicker`), so its search lasts between openings.
+    // Flash makes the picker once, so its search lasts between openings.
     const [ pickerQuery, setPickerQuery ] = useState('');
-    // `MainView.hide` hides a picker that was made, which resets the unseen habbicons.
+    // Whether a picker was made; hiding the messenger then resets the unseen habbicons.
     const pickerMade = useRef(false);
     // A press on the button that just closed the picker from outside must not open it again.
     const pickerGuard = useReopenGuard();
-    /** `MessengerHabbiconPicker.hide(resetUnseen)`: false only for a pick and the hub button. */
+    /** `resetUnseen` is false only for a pick and the hub button. */
     const closePicker = (resetUnseen: boolean) => {
         pickerGuard.markClosed();
         setPickerAt(null);
@@ -197,15 +170,14 @@ export const MessengerView = () => {
     }, []);
 
     const frameWidth = frameSize?.width ?? FRAME_WIDTH;
-    // The frame's width change, which the stretching children (`avatar_list`, `input_widget`) take as well.
+    // The frame's width change, which `avatar_list` and `input_widget` stretch by too.
     const widthChange = frameWidth - FRAME_WIDTH;
-    // `MainView.conversationItemWidth`.
     const itemWidth = frameWidth - MESSENGER_ITEM_WIDTH_INSET;
 
     const visible = conversations.filter(conversation => conversation.visible);
     const selected = conversations.find(conversation => conversation.chatId === selectedChatId);
     const friendName = selected?.name ?? '';
-    // `refreshAvatarList`: skip the scrolled-past tabs, then as many as fit.
+    // Skips the scrolled-past tabs, then takes as many as fit.
     const shownTabs = visible.slice(avatarScrollOffset, avatarScrollOffset + Math.floor((AVATAR_LIST_WIDTH + widthChange) / AVATAR_SIZE));
     const moreRight = visible.length > (avatarScrollOffset + shownTabs.length);
     const selectedEntries = entries[selectedChatId] ?? [];
@@ -253,7 +225,6 @@ export const MessengerView = () => {
             : []);
 
         switch (first.type) {
-            // `msg_normal`: a run of messages, as one `illumina_chat_bubble`.
             case MESSENGER_ENTRY_OWN:
                 return bubble({
                     flipped: false,
@@ -312,7 +283,6 @@ export const MessengerView = () => {
                     profile_button: { onPointerTap: () => openMessengerConversationProfile(send, selectedChatId) },
                     report_button: { onPointerTap: () => reportUserFromIM(selectedChatId) },
                     close_conversation_button: { onPointerTap: () => hideMessengerConversation(send, selectedChatId) },
-                    // `toggleHabbiconPicker`.
                     habbicon_button: {
                         onPointerTap: (event) => {
                             if (!habbiconsEnabled || pickerGuard.justClosed()) return;
@@ -332,7 +302,8 @@ export const MessengerView = () => {
                     },
                     conversation: {
                         items: groupMessengerEntries(selectedChatId, selectedEntries).flatMap(item => chatItem(item.entries, item.key)),
-                        // The bubbles' template too: until it is in, the list holds only the notices.
+                        // Includes the bubbles' template: until it is in, the list holds only the
+                        // notices.
                         scrollEndKey: `${selectedChatId}:${selectedEntries.length}:${newest?.messageId ?? ''}:${bubbleTemplate ? 1 : 0}`,
                         onReachStart: () => requestMessengerHistory(send, selectedChatId),
                     },
@@ -356,14 +327,13 @@ export const MessengerView = () => {
                     bottom={pickerAt.bottom}
                     query={pickerQuery}
                     onQueryChange={setPickerQuery}
-                    // `onHabbiconSelected`: the habbicon is seen, then sent; shift keeps the picker up.
+                    // The habbicon is seen, then sent; shift keeps the picker up.
                     onPick={(habbiconId, keepOpen) => {
                         removeUnseenHabbicon(habbiconId);
                         sendMessengerHabbicon(send, habbiconId);
 
                         if (!keepOpen) closePicker(false);
                     }}
-                    // `onOpenHubClicked`: `openHabbiconHub`, then `hide(false)`.
                     onOpenHub={() => {
                         openHabbiconHub();
                         closePicker(false);

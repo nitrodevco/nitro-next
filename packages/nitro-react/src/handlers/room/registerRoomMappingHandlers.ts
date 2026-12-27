@@ -13,9 +13,9 @@ import { on, subscribeAll } from '../packetSubscriptions';
 type EntryTile = { x: number; y: number; dir: number };
 
 /**
- * The model half of Flash's `RoomMessageHandler`: the floor plan, the two height maps, the
- * wallpaper/floor/landscape properties, the visualization settings and the special effects.
- * The stacking height map lands in the store, which the room reads tile heights from.
+ * The room's model: floor plan, height maps, wallpaper, floor and landscape, visualization settings
+ * and special effects. The stacking height map goes in the store, which the room reads tile heights
+ * from.
  */
 export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setHeightMap, setHeightMapUpdates } = roomStore.getState();
@@ -25,9 +25,9 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
     // The map each room was built from: one the session enters while a module draws it is not built again.
     const builtMaps = new WeakMap<IRoom, string>();
 
-    // Flash `HeightMapMessageParser`: the stacking-blocked flag is bit `room.stacking_blocked_mask_bit`
-    // (`RoomMessageHandler.onHeightMap` reads it per message, default 14; Habbo's variables set 15), the bits
-    // below it are height x 256, and only -1 means "no tile" - a blocked tile under bit 15 is negative.
+    // The stacking-blocked flag is bit `room.stacking_blocked_mask_bit` (default 14; Habbo's
+    // variables set 15), and the bits below it are height x 256. Only -1 means "no tile": a blocked
+    // tile under bit 15 is negative.
     const stackingBlockedFlag = () => {
         const bit = configInteger('room.stacking_blocked_mask_bit', 15);
 
@@ -199,8 +199,8 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
 
             if (!room) return;
 
-            // `FloorHeightMapMessageParser`: the first boolean makes the room's wall locations count in
-            // 32 rather than 64 (`LegacyWallGeometry.scale`), so the same `l=x,y` sits twice as far in.
+            // The first boolean makes the room's wall locations count in 32 rather than 64, so the
+            // same `l=x,y` sits twice as far in.
             const wallScale = data.scaleType ? RoomGeometryScaleType.ZoomedOut : RoomGeometryScaleType.ZoomedIn;
             const map = `${wallScale}:${data.fixedWallsHeight}:${data.modelData}`;
 
@@ -215,15 +215,14 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
                 builtMaps.set(room, map);
             }
 
-            // `RoomEngine.initializeRoom`: where the camera rests until there is an avatar to follow.
+            // Where the camera rests until there is an avatar to follow.
             room.setRoomValue(RoomObjectVariableEnum.CameraInitX, data.cameraInitX);
             room.setRoomValue(RoomObjectVariableEnum.CameraInitY, data.cameraInitY);
             room.setRoomValue(RoomObjectVariableEnum.CameraInitZ, data.cameraInitZ);
 
             /*
-             * The areas the room is already hiding when you walk into it. Flash handed the same list
-             * to `initializeRoom` and applied it once the room object existed; the map has to be in
-             * place first, so this stays here rather than moving to the area hide handler.
+             * The areas the room is already hiding when you walk in. Applied here rather than in the
+             * area hide handler because the map has to be in place first.
              */
             for (const areaHide of data.areaHideData) room.updateAreaHide(areaHide.furniId, areaHide.on, areaHide.rootX, areaHide.rootY, areaHide.width, areaHide.length, areaHide.invert);
         }),
@@ -321,9 +320,8 @@ export const registerRoomMappingHandlers = ({ subscribe }: WebSocketConnection) 
                     break;
                 }
                 case SpecialRoomEffectType.Disco: {
-                    // Flash's `Timer(1000, colours.length + 1)`: one colour a second, then a tenth
-                    // tick past the end of the list, whose missing colour coerces to 0 and is
-                    // applied to the background only.
+                    // One colour a second, then a tenth tick past the end of the list, whose missing
+                    // colour is 0 as in Flash and is applied to the background only.
                     const colors = [
                         0x0072BB,
                         0xFF4C3B,

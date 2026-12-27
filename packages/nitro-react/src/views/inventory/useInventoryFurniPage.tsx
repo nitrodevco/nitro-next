@@ -1,47 +1,20 @@
 /**
- * The inventory's furni page - Flash `inventory/furni/FurniView` with `FurniGridView` and the
- * `GroupItem` thumbs (`inventory_thumb_xml`), on `inventory_xml`'s `furni` window.
+ * The inventory's furni page (`FurniView`): the grid of furni groups with its filters, the preview
+ * and details of the selected one, and the action buttons.
  *
- * - `getWindowContainer` asks for the list unless the one held is current
- *   (`HabboInventory.checkCategoryInitilization('furni')`), and for the marketplace configuration
- *   (`checkCategoryInitilization('marketplace')`).
- * - `updateContainerVisibility`: `options_container`, `grid_container` and `preview_container` show
- *   once the list holds something; `InventoryView` shows the loading and empty containers otherwise.
- * - The filters (`updateGridFilters`, `FurniGridView.passFilter`, see `InventoryFurniFilterSlice`):
- *   `filter.options` and `placement.options` (whose entries follow the first), and the `filter`
- *   box, which applies on Enter and clears on Escape or `clear_filter_button` - shown while the box
- *   has text (`WKE_KEY_UP`). While a trade runs the grid also drops NFT furni (`showingNfts`, with
- *   `web3trade.enabled`), and while a wired trade runs what its requirement refuses
- *   (`setFilterByWired`).
- * - `FurniGridView.changeToPage` / `updatePaging`: the grid holds 200 thumbs a page; with more than
- *   one page `item_grid_pages` lists a clone of its first item per page, the current page's number
- *   red and underlined, a hovered one red too.
- * - A thumb (`GroupItem`): `BG_COLOR` green while the group is new, the unlocked count from 2 up,
- *   the icon faded to 0.2 with nothing unlocked, the recycle mark while the recycler runs, the rent
- *   mark (`updateRentStateVisual`, ending under `purchase.rent.warning_duration_seconds`), the
- *   limited, rarity or chest plaque (`updateItemImageVisual`) and the selection `outline`.
- *   `itemEventProc`: a press selects it; leaving it held drags the furni into the room (not during a
- *   trade); letting go puts back anything on its way out; a double click is
- *   `requestCurrentActionOnSelection`.
- * - `updateActionView`: the room previewer (`InventoryFurniPreview`), the tradeable and recyclable
- *   counts with their icons and tooltips, the limited and rarity plaques, the name, description and
- *   `furni_extra` (the rarity, or the chest's name; a rented item's time, `updateRentedItem`). The
- *   preview, the plaques and the rarity or chest name are the item `nextItemButton` paged to
- *   (`selectedItemIndex`), else the last; an `external_image_wallitem`'s description is its
- *   picture's message (`getJSONValue('m')`).
- * - `nextItemButton` and `viewItemButton` show for an external image wall item: the first pages
- *   through the group's pictures (`showNextPreviewItem`), the second shows the paged one's picture
- *   (`showUseProductSelection` with its strip id, `showInventoryUseProductSelection`). Flash asks
- *   for the wall item type of a floor item's type id too; here only a wall item is looked up.
- * - `updateActionButtons`: `preview_element_list`'s buttons, re-added in its order - place in room
- *   (disabled outside a room), extend rent and buy out (a rented item not in a room), go to room (an
- *   item in a room), use (a pet product - shampoo, custom part, saddle or revival - in a room:
- *   `showUseProductSelection`), the amount field (`multi.item.trading.enabled`) and offer button
- *   while a trade runs (enabled for an unlocked tradeable item), and sell (marketplace on, sellable,
- *   no safety lock, no trade, not an external image). `furni_preview_region` places the furni too.
+ * - Opening it asks for the list unless the one held is current, and for the marketplace
+ *   configuration.
+ * - While a trade runs the grid drops NFT furni (with `web3trade.enabled`), and while a wired trade
+ *   runs what its requirement refuses.
+ * - A press on a thumb selects it, and leaving it held drags the furni into the room (not during a
+ *   trade). Letting go puts back anything on its way out, and a double click runs the current
+ *   action.
+ * - The preview, the plaques and the rarity or chest name are of the item `nextItemButton` paged to,
+ *   else the last.
+ * - Flash asks for the wall item type of a floor item's type id too; here only a wall item is looked
+ *   up.
  *
- * A rented item whose time has run out leaves the list (`onImageUpdateTimerEvent`) in
- * `registerInventoryFurniHandlers`.
+ * A rented item whose time has run out leaves the list in `registerInventoryFurniHandlers`.
  */
 import { FurnitureSpecialType, IFurnitureData, IObjectData, MapDataType } from '@nitrodevco/nitro-api';
 import { GetRoomContentLoader } from '@nitrodevco/nitro-renderer';
@@ -102,28 +75,27 @@ import { InventoryFurniPreview } from './InventoryFurniPreview';
 import { findInventoryElement, inventoryGridPage, inventoryGridPageItems, InventoryPage, InventoryPageContext, inventoryPagePath, inventoryPageState, inventoryTemplateId, NO_INVENTORY_PAGE } from './inventoryPage';
 import { DEFAULT_RENT_WARNING_SECONDS, inventoryFurniThumbBindings } from './inventoryThumbs';
 
-/** `updateActionView`'s icons, by whether there are any to trade or recycle. */
+/** The trade and recycle icons, by whether there are any to trade or recycle. */
 const TRADE_ICON = 'habbo-window-manager-com-inventory_furni_trade_icon';
 const NO_TRADE_ICON = 'habbo-window-manager-com-inventory_furni_no_trade_icon';
 const RECYCLE_ICON = 'habbo-window-manager-com-inventory_furni_recycle_icon';
 const NO_RECYCLE_ICON = 'habbo-window-manager-com-inventory_furni_no_recycle_icon';
 
 /**
- * How often a started rent's time left is read again. Flash reads it every 200 ms
- * (`onImageUpdateTimerEvent`), but its text counts in whole seconds at the finest, and a read
- * re-renders the page.
+ * How often a started rent's time left is read again. Flash reads it every 200 ms, but its text
+ * counts in whole seconds at the finest, and a read re-renders the page.
  */
 const RENT_UPDATE_INTERVAL_MS = 1000;
 
 /** The room layout papers' categories - wallpaper, floor and landscape - which a press on the preview does not place. */
 const ROOM_LAYOUT_CATEGORIES = [ 2, 3, 4 ];
 
-/** `updateActionButtons`: the categories `use_btn` is offered for - the pet products a pet in the room can take. */
+/** The pet products a pet in the room can take, which `use_btn` is offered for. */
 const USE_PRODUCT_CATEGORIES: number[] = [ FurnitureSpecialType.PetSaddle, FurnitureSpecialType.PetCustomPart, FurnitureSpecialType.PetCustomPartShampoo, FurnitureSpecialType.PetShampoo, FurnitureSpecialType.MonsterplantRevival ];
 
 /**
- * `GroupItem.unk_68b83b` (build 136): the texts the room layout papers are named by - `<key>.name`
- * and `<key>.desc`, read in the active language (`getRawValue(key, unk_003f47(key))`).
+ * The texts the room layout papers are named by: `<key>.name` and `<key>.desc`, read in the active
+ * language.
  */
 const ROOM_LAYOUT_TEXT_KEYS: Record<number, string> = {
     [INVENTORY_FURNI_CATEGORY_WALLPAPER]: 'inventory.furni.item.wallpaper',
@@ -131,10 +103,10 @@ const ROOM_LAYOUT_TEXT_KEYS: Record<number, string> = {
     [INVENTORY_FURNI_CATEGORY_LANDSCAPE]: 'inventory.furni.item.landscape',
 };
 
-/** The wall item type whose picture paging (`nextItemButton`, `viewItemButton`) is offered for any type containing it. */
+/** Picture paging is offered for any wall item type containing this. */
 const EXTERNAL_IMAGE_TYPE = 'external_image_wallitem';
 
-/** `IStuffData.getJSONValue`: a field of the legacy string read as JSON; empty when it is not. */
+/** A field of the legacy string read as JSON; empty when it is not JSON. */
 const getStuffDataJsonValue = (stuffData: IObjectData, key: string): string => {
     try {
         const value = (JSON.parse(stuffData.getLegacyString()) as Record<string, unknown>)[key];
@@ -160,34 +132,34 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     const filterText = useInventoryStore(x => x.furniFilterText);
     const sort = useInventoryStore(x => x.furniSort);
     const userTradeActive = useInventoryStore(x => x.tradingActive);
-    // `HabboInventory.canUserOfferToTrade`: a wired trade always may; a user trade as `TradingOpen` told the own side.
+    // A wired trade always may; a user trade only as `TradingOpen` told the own side.
     const ownUserCanTrade = useInventoryStore(x => x.tradingOwnUser.canTrade);
     const wiredTradeRunning = useWiredTradingStore(x => x.tradeRunning);
-    // `HabboInventory.activeTradingModel`: either trade puts the page into its trading shape.
+    // Either trade puts the page into its trading shape.
     const tradeRunning = useInventoryTradingActive();
     const requirement = useWiredTradingStore(x => x.tradeRequirement);
     const floorItems = useSystemStore(x => x.floorItems);
     const wallItems = useSystemStore(x => x.wallItems);
     const songInfoById = useSoundStore(x => x.songInfoById);
     const multiItemTrading = useConfigBoolean('multi.item.trading.enabled');
-    // `HabboInventory.web3tradeEnabled`: without it a trade never hides the NFT furni.
+    // Without it a trade never hides the NFT furni.
     const web3TradeEnabled = useConfigBoolean('web3trade.enabled');
     const marketplaceEnabled = useInventoryStore(x => x.marketplaceConfiguration.isEnabled);
     const recyclerRunning = useInventoryStore(x => x.recyclerState === INVENTORY_RECYCLER_STATE_ACTIVE);
     const safetyLocked = useAccountSafetyLocked();
     const rentWarningSeconds = useConfigValue<number>('purchase.rent.warning_duration_seconds') ?? DEFAULT_RENT_WARNING_SECONDS;
-    // `FurniModel.isPrivateRoom`: every room session is a private room.
+    // Every room session is a private room.
     const inRoom = !!useRoom();
     const { selectFurniGroup, setFurniSelectedItemIndex, setFurniFilterMain, setFurniFilterType, setFurniFilterText, setFurniSort } = useInventoryFurniActions();
     // The `filter` box's caption, which the grid takes on Enter; a reset of the filters empties it.
     const [ filterCaption, setFilterCaption ] = useState(filterText);
     const [ appliedText, setAppliedText ] = useState(filterText);
-    // `offertotrade_cnt`'s caption.
+    // The offer amount field's text.
     const [ offerCount, setOfferCount ] = useState('1');
-    // `FurniGridView.§_-B2M§` and the page number the pointer is over.
+    // The current page, and the page number the pointer is over.
     const [ currentPage, setCurrentPage ] = useState(0);
     const [ hoveredPage, setHoveredPage ] = useState(-1);
-    // `GroupItem.§_-F1a§`: the thumb being held, so leaving it is a drag rather than a hover.
+    // The thumb being held, so leaving it is a drag rather than a hover.
     const heldGroup = useRef<number>(-1);
     const selectedPeek = (() => {
         const group = groups.find(entry => entry.id === selectedGroupId);
@@ -208,7 +180,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         checkMarketplaceInitialization(send);
     }, [ active, send ]);
 
-    // `GroupItem.getSongInfo`: a song disk is named by its song, which the session may not know yet.
+    // A song disk is named by its song, which the session may not know yet.
     useEffect(() => {
         if (!active) return;
 
@@ -221,22 +193,19 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         }
     }, [ active, groups, songInfoById ]);
 
-    // `onImageUpdateTimerEvent` -> `updateRentedItem`: a started rent's time left is shown counting down.
+    // A started rent's time left counts down.
     useClock('epoch', RENT_UPDATE_INTERVAL_MS, rentCounting);
 
     if (!active) return NO_INVENTORY_PAGE;
 
-    // `setViewToState`'s 3: the page's own windows show only once the list holds something.
     const showContent = listInitialized && (groups.length > 0);
 
-    /** `GroupItem.furniData`. */
     const getFurniData = (group: InventoryFurniGroup): IFurnitureData | undefined => getFurnitureData({ floorItems, wallItems }, group.typeId, isInventoryFurniGroupWallItem(group));
 
     /**
-     * `GroupItem.name` / `description` and the name's language (build 136's `unk_56a2bc`): a room
-     * layout paper by its own texts and a poster by its poster id, both in the active language (the
-     * poster's description as shown), a song disk by its song's name and creator (`getFurniItemName`
-     * / `getFurniItemDesc`, both empty until the song's info comes), anything else by its furni data.
+     * A room layout paper is named by its own texts and a poster by its poster id, both in the
+     * active language; a song disk by its song's name and creator, both empty until the song's info
+     * comes; anything else by its furni data.
      */
     const getGroupTexts = (group: InventoryFurniGroup): { name: string; nameLanguage: string | undefined; description: string } => {
         const item = peekInventoryFurni(group);
@@ -264,7 +233,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         return { name: furniData?.localizedName ?? '', nameLanguage: furniData?.nameLanguage, description: furniData?.description ?? '' };
     };
 
-    // `FurniGridView.update`: the groups that pass every filter, in the model's order.
+    // The groups that pass every filter, in the model's order.
     const passedGroups = groups.filter((group) => {
         const texts = getGroupTexts(group);
 
@@ -272,7 +241,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
 
         const isNft = (getFurniData(group)?.className ?? '').indexOf('nft_') === 0;
 
-        // `subCategorySwitch('trading')` turns `showingNfts` off for as long as the trade runs.
+        // A user trade hides NFT furni for as long as it runs.
         if (userTradeActive && web3TradeEnabled && isNft) return false;
 
         if (!wiredTradeRunning) return true;
@@ -280,8 +249,8 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         return !isNft && canOfferInventoryFurniToWiredTrade(requirement, group, getFurniData(group)?.className ?? '');
     });
 
-    // `FurniGridView.update` (build 116): the passed groups in the order `sort.options` names; a wired
-    // trade's grid keeps the model's order (`setFilterByWired`).
+    // The passed groups in the order `sort.options` names; a wired trade's grid keeps the model's
+    // order.
     const shownGroups = ((sort === 'classic') || wiredTradeRunning)
         ? passedGroups
         : [ ...passedGroups ].sort((a, b) => compareInventoryFurniGroups(
@@ -290,28 +259,25 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 { hasUnseenItems: b.hasUnseenItems, sequence: b.id, itemCount: b.items.length, name: getGroupTexts(b).name },
             ));
 
-    // `changeToPage`: the page kept within the pages there are.
+    // The page, kept within the pages there are.
     const { pageCount, shownPage, pageItems: pageGroups } = inventoryGridPage(shownGroups, currentPage);
 
     const selectedGroup = groups.find(group => group.id === selectedGroupId);
     const selectedItem = selectedGroup ? peekInventoryFurni(selectedGroup) : undefined;
     const selectedFurniData = selectedGroup ? getFurniData(selectedGroup) : undefined;
     const selectedTexts = selectedGroup ? getGroupTexts(selectedGroup) : { name: '', description: '' };
-    // `updateActionView`'s item: the one `nextItemButton` paged to, else `peek`.
+    // The item `nextItemButton` paged to, else `peek`.
     const previewItem = selectedGroup ? getInventoryFurniSelectedItem(selectedGroup, selectedItemIndex) : undefined;
-    // `getWallItemType(type)`.
     const previewWallType = previewItem?.isWallItem ? GetRoomContentLoader().getFurnitureWallNameForTypeId(previewItem.typeId) : '';
     const isExternalImage = previewWallType.indexOf(EXTERNAL_IMAGE_TYPE) !== -1;
 
-    // `FurniModel.requestCurrentActionOnSelection`: into the recycler while it runs, into the trade
-    // while one runs, else placed in the room.
+    // Into the recycler while it runs, into the trade while one runs, else placed in the room.
     const onCurrentAction = () => {
         if (recyclerRunning) recycleSelectedInventoryFurni();
         else if (tradeRunning) offerSelectedFurniToTrade(send, 1);
         else requestSelectedFurniPlacement(send, true);
     };
 
-    // `GroupItem` over a clone of `inventory_thumb_xml`: `initWindow`'s visuals and `itemEventProc`.
     const thumbTemplate = templates[inventoryTemplateId('inventory_thumb_xml')];
     const thumbs: TemplateItem[] = thumbTemplate
         ? pageGroups.map(group => ({
@@ -328,7 +294,8 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                             heldGroup.current = -1;
                             cancelInventoryFurniInMover();
                         },
-                        // `WME_OUT`: dragging off a held thumb takes the furni into the room, unless a trade is open.
+                        // Dragging off a held thumb takes the furni into the room, unless a trade is
+                        // open.
                         onPointerOut: () => {
                             if ((heldGroup.current !== group.id) || tradeRunning) return;
 
@@ -356,7 +323,6 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         setFurniFilterText(text);
     };
 
-    // `updateActionButtons`.
     const hasSelection = !!selectedGroup && !!selectedItem;
     const notRentedInRoom = !!selectedItem && !(selectedItem.isRented && (selectedItem.flatId > -1));
     const canExtendRent = !!selectedItem?.isRented && notRentedInRoom && !!selectedFurniData?.rentCouldBeUsedForBuyout;
@@ -365,12 +331,12 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
     const canOffer = hasSelection && (wiredTradeRunning || ownUserCanTrade) && (getInventoryFurniUnlockedCount(selectedGroup) > 0) && selectedItem.tradeable;
     const canUse = hasSelection && inRoom && USE_PRODUCT_CATEGORIES.includes(selectedItem.category);
 
-    // `FurniModel.extendRentPeriod` / `buyRentedItem`: the rent window for the selected item's strip id.
+    // Opens the rent window for the selected item's strip id.
     const onRent = (isBuyout: boolean) => {
         if (selectedItem && selectedFurniData) openRentConfirmationWindow(send, selectedFurniData, isBuyout, -1, selectedItem.id);
     };
 
-    // `offertotrade_btn`: the field's value, at least 1; the field shows what was offered afterwards.
+    // Offers the field's value, at least 1, and then shows it in the field.
     const onOffer = () => {
         const count = Math.max(1, parseInt(offerCount, 10) || 0);
         const caption = offerSelectedFurniToTrade(send, count);
@@ -378,7 +344,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         setOfferCount(String(caption ?? count));
     };
 
-    /** `placeinroom_btn` / `furni_preview_region`'s click: placed, unless a trade is open. */
+    /** Placed, unless a trade is open. */
     const onPlace = () => {
         if (!tradeRunning) requestSelectedFurniPlacement(send);
     };
@@ -388,15 +354,15 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
         [ 'extendrent_btn', !tradeRunning && canExtendRent, { '': { onPointerTap: () => onRent(false) } } ],
         [ 'buyrenteditem_btn', !tradeRunning && canBuyRentedItem, { '': { onPointerTap: () => onRent(true) } } ],
         [ 'goto_room_btn', !tradeRunning && !!selectedItem && (selectedItem.flatId > -1), { '': { onPointerTap: () => selectedItem && goToRoom(send, selectedItem.flatId) } } ],
-        // `FurniModel.showUseProductSelection`: the pet product menu over the pets it suits.
+        // The pet product menu over the pets it suits.
         [ 'use_btn', canUse, { '': { onPointerTap: () => selectedItem && showInventoryUseProductSelection(selectedItem.ref, selectedItem.typeId) } } ],
         [ 'offertotrade_cnt', tradeRunning && multiItemTrading, { '': { caption: offerCount, onChange: setOfferCount, disabled: !canOffer } } ],
         [ 'offertotrade_btn', tradeRunning, { '': { disabled: !canOffer, onPointerTap: onOffer } } ],
         [ 'sell_btn', canSell, { '': { onPointerTap: () => requestSelectedFurniSelling(send) } } ],
     ];
 
-    // `furni_extra`: the rarity, or the chest's name - then `updateRentedItem`: a rented item's time
-    // left once its period has started, its whole period before.
+    // The rarity or the chest's name, then a rented item's time left once its period has started,
+    // and its whole period before.
     const stuffData = previewItem?.stuffData;
     const rentText = selectedItem?.isRented
         ? t(selectedItem.hasRentPeriodStarted ? 'inventory.rent.expiration' : 'inventory.rent.inactive', '', { time: GetFriendlyTime(t, getInventoryFurniSecondsToExpiration(selectedItem)) })
@@ -407,7 +373,6 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 ? (((stuffData instanceof MapDataType) && (stuffData.getValue('rarity') !== undefined)) ? t('inventory.rarity', '', { rarity: String(stuffData.rarityLevel) }) : '')
                 : (getStuffDataChestName(stuffData) ? t('inventory.chest_name', '', { chest_name: getStuffDataChestName(stuffData) }) : ''));
 
-    // `preview_element_list`: its texts, then `updateActionButtons`' buttons in the order it adds them.
     const previewItems: TemplateItem[] = [
         { key: 'furni_name', from: page('furni_name'), bindings: { '': { caption: hasSelection ? selectedTexts.name : '' } } },
         {
@@ -432,7 +397,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
             [page('grid_container')]: { visible: showContent },
             [page('preview_container')]: { visible: showContent },
 
-            // `windowEventProc`: Enter applies the box, Escape and the clear button empty it.
+            // Enter applies the box; Escape and the clear button empty it.
             [page('filter')]: {
                 caption: filterCaption,
                 onChange: setFilterCaption,
@@ -442,7 +407,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 },
             },
             [page('clear_filter_button')]: { visible: filterCaption.length > 0, onPointerTap: () => applyFilterText('') },
-            // `populateFilterOptions` / `populateTypeFilterOptions`: the ids name their own texts.
+            // The ids name their own texts.
             [page('filter.options')]: {
                 options: INVENTORY_FURNI_MAIN_FILTERS.map(id => t(`inventory.furni.filter.main.${id}`)),
                 selection: INVENTORY_FURNI_MAIN_FILTERS.indexOf(filterMain),
@@ -454,8 +419,8 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                 onSelect: index => setFurniFilterType(getInventoryFurniTypeFilters(filterMain)[index]),
             },
 
-            // `populateFilterOptions` (build 116): `inventory.sort.<id>`, with that build's English where the hotel has no text -
-            // from build 136 read in the active language (`getRawValue`), the selection kept as the language changes.
+            // The texts are `inventory.sort.<id>` in the active language, with English where the
+            // hotel has none. The selection is kept as the language changes.
             [page('sort.options')]: {
                 options: INVENTORY_FURNI_SORTS.map(([ id, text ]) => raw(`inventory.sort.${id}`, text)),
                 selection: Math.max(0, INVENTORY_FURNI_SORTS.findIndex(([ id ]) => id === sort)),
@@ -464,7 +429,6 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
 
             [page('item_grid')]: { items: thumbs },
             [page('item_grid_pages')]: { visible: pageCount > 1, items: pageItems },
-            // `populateFilterOptions`.
             [page('items.shown')]: { visible: false },
 
             [page('furni_preview_widget')]: {
@@ -478,7 +442,7 @@ export const useInventoryFurniPage = ({ active, templates }: InventoryPageContex
                     />
                 ),
             },
-            // `WME_DOWN` places anything but a room layout paper; `WME_CLICK` places.
+            // A press places anything but a room layout paper; a click places too.
             [page('furni_preview_region')]: {
                 onPointerDown: () => {
                     if (selectedGroup && !ROOM_LAYOUT_CATEGORIES.includes(selectedGroup.category)) onPlace();

@@ -1,7 +1,4 @@
-/**
- * A sound the sound manager hands out - Flash's obfuscated `§_-a1D§` (`IHabboSound`), which
- * `HabboSoundBase`, `HabboSoundWithPitch` and `TraxSequencer` implement. Times are seconds.
- */
+/** A sound the sound manager hands out (`IHabboSound`). Times are seconds. */
 export interface IHabboSound {
     play(length?: number): boolean;
     stop(): boolean;

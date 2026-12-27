@@ -1,6 +1,7 @@
 /**
- * `ModerationStore`'s actions - the tool windows shown, moved and closed, the classification lists,
- * and the moderator's selection. Read off the store once: a component using these re-renders for nothing.
+ * `ModerationStore`'s actions: the tool windows shown, moved and closed, the classification lists,
+ * and the moderator's selection. Read off the store once: a component using these re-renders for
+ * nothing.
  */
 import { moderationStore } from '../store/ModerationStore';
 

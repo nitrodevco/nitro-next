@@ -1,19 +1,19 @@
 /**
- * A Flash drop menu (`DropMenuController` / `DropBaseController`): the closed menu shows `caption`,
- * a tap opens the expanded menu view, a pick or a press anywhere outside closes it.
+ * A drop menu (`DropMenuController`): the closed menu shows `caption`, a tap opens the list, a pick
+ * or a press anywhere outside closes it.
  *
- * - The expanded view is Flash's: a second window of the same skin laid over the menu's own
- *   rectangle and grown round the items (`DropmenuFrame expanded`), so frame and list are one
- *   piece. It floats above every window (`FloatingPopup`) - a window clips its content, and the
- *   list must be hit-testable over its whole area, not just where the closed menu lies.
+ * - The open list is a second frame of the same skin laid over the menu's rectangle and grown round
+ *   the items (`DropmenuFrame expanded`), so frame and list are one piece. It floats above every
+ *   window (`FloatingPopup`): a window clips its content, and the list must be hit-testable over its
+ *   whole area.
  * - `placeExpandedDropmenu` keeps it on the screen and cuts it to the desktop's height less 30,
  *   where the list scrolls (`fitToDesktop`).
- * - A menu with no options does not open (`openExpandedMenuView` needs `numMenuItems > 0`).
- * - An option marked `keepOpen` acts without closing the view - the wired dropdown's "show more",
- *   which lists more options in place (Flash `populate(..., true)` + `openMenu`).
+ * - A menu with no options does not open.
+ * - An option marked `keepOpen` acts without closing the list (the wired dropdown's "show more",
+ *   which lists more options in place).
  *
- * Options carry their own `onSelect`, so a caller decides what a pick means (an index, an id, a
- * refusal: Flash's `WE_SELECT` + `preventWindowOperation` is simply not acting).
+ * Options carry their own `onSelect`, so the caller decides what a pick means; to refuse one it
+ * simply does not act.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { Key, ReactNode, useEffect, useRef, useState } from 'react';
@@ -35,13 +35,12 @@ const ARROW_SPACE = 24;
 const REOPEN_GUARD_MS = 300;
 
 /**
- * Where the caller's `layout` - the closed menu's box - goes. Its placement is the box's own: left
- * on the frame, a `position: 'absolute'` placed the *frame* inside a box that stayed in its
- * parent's flow, so in a container of absolutely placed fields every menu but the first sat a
- * box-width to the right of its layout rect and the third was clipped away entirely (the room
- * settings' maximum visitors and trade menus). Its size goes on both, the frame filling the box
- * it is given, and what is left shapes the menu itself - its caption's padding, how that caption
- * is aligned - so it stays on the frame.
+ * The keys of the caller's `layout` that place the closed menu's box go on the box, not the frame. A
+ * `position: 'absolute'` left on the frame placed it inside a box that stayed in its parent's flow,
+ * so menus in a container of absolutely placed fields sat a box-width to the right or were clipped
+ * away (the room settings' maximum visitors and trade menus). The size goes on both, the frame
+ * filling the box it is given, and the rest (the caption's padding and alignment) stays on the
+ * frame.
  */
 const MENU_BOX_KEYS = new Set([ 'position', 'left', 'top', 'right', 'bottom', 'marginLeft', 'marginTop', 'marginRight', 'marginBottom', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf' ]);
 const MENU_SIZE_KEYS = new Set([ 'width', 'height', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight' ]);
@@ -94,15 +93,14 @@ export interface DropmenuProps {
     captionContent?: ReactNode;
     options?: readonly DropmenuOption[];
     disabled?: boolean;
-    /** One option row's height; by default Flash's own, its label's (`dropmenuItemHeight`). */
+    /** One option row's height; by default its label's (`dropmenuItemHeight`). */
     itemHeight?: number;
     /** The closed menu's box. */
     layout?: BoxLayout;
     visible?: boolean;
     zIndex?: number;
-    /** `WE_EXPANDED` / `WE_COLLAPSE`. */
     onOpenChange?: (open: boolean) => void;
-    /** `IDropMenuWindow.openMenu`: a new value opens the list, as the menu's code opens it. */
+    /** A new value opens the list. */
     openRequest?: number;
 }
 
@@ -134,7 +132,7 @@ export const Dropmenu = ({
     const closedFromOutsideRef = useRef(false);
     const [ open, setOpen ] = useState<OpenMenu | null>(null);
     // Placed again from the current options, so a `keepOpen` pick that lists more re-fits the view.
-    // `TextLabelController.refresh`: an item is as tall as its label, unless the caller fixes it.
+    // An item is as tall as its label, unless the caller fixes it.
     const itemHeight = itemHeightProp ?? dropmenuItemHeight(variant, textStyle);
     const placement = open ? placeExpandedDropmenu(open.anchor, options.length * itemHeight, open.desktop) : null;
     const { box: boxLayout, frame: frameLayout } = splitMenuLayout(layout);
@@ -169,7 +167,7 @@ export const Dropmenu = ({
         onOpenChange?.(true);
     };
 
-    // `openMenu`: opened by its code, not by a click on it - on the next frame, placed where the menu is then.
+    // Opened by code, not by a click: on the next frame, placed where the menu is then.
     const handledOpenRequest = useRef(openRequest);
 
     useEffect(() => {

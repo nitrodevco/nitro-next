@@ -1,14 +1,10 @@
 /**
- * `uibuilder/presets/sections/applications/PlaceholderNameSection` - the name of a text
- * placeholder (the "placeholder" addons and the variable-to-text boxes): a 32 character input
- * that takes letters, digits, `_` and spaces and is rewritten to lower case with spaces as
- * underscores (`normalizeWiredVariableName`), over a preview of how the placeholder is written
- * in a text - `wiredfurni.params.texts.placeholder_preview` with `%placeholder%` =
- * `<prefix>(<name>)`, its `#ffffaa` swapped for the style's yellow, in an html text three lines of
- * the template font high.
+ * The name of a text placeholder, for the "placeholder" addons and the variable-to-text boxes
+ * (`PlaceholderNameSection`): a 32 character input that takes letters, digits, `_` and spaces and is
+ * rewritten to lower case with spaces as underscores, over a preview of how the placeholder is
+ * written in a text.
  *
- * Controlled: `value` is the form's name, `onChange` gets it normalised (what `placeholderName`
- * returns).
+ * Controlled: `value` is the form's name, `onChange` gets it normalised.
  */
 import { useTranslation } from '#base/context/system';
 import { normalizeWiredVariableName, PLACEHOLDER_NAME_MAX_CHARACTERS, PLACEHOLDER_NAME_RESTRICT } from '#base/wired';
@@ -25,9 +21,9 @@ import { WiredTextInput } from './WiredTextInput';
 const PREVIEW_COLOR = '#ffffaa';
 
 export interface WiredPlaceholderNameSectionProps {
-    /** The section title - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     title: string;
-    /** `createPlaceholderNameSection`'s second argument - what the placeholder is written with, e.g. `$`. */
+    /** What the placeholder is written with, e.g. `$`. */
     prefix: string;
     value: string;
     onChange: (name: string) => void;

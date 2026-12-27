@@ -1,13 +1,11 @@
 /**
- * The wired trading store - what the Flash components of `roomevents/wired_trading` keep between
- * packets (`WiredChestController`, `WiredContractController`, `WiredTransactionLogsController`,
- * `WiredTransactionDetailsController`, `RewardNotificationController`) plus the inventory's
- * `WiredTradingModel`, one slice each. An app-wide singleton: the windows are opened by packets,
- * not by the user, so the handlers need somewhere to write whether a window is up or not.
+ * The wired trading store: chests, contracts, transaction logs, reward popups and the wired trade,
+ * one slice each. An app-wide singleton, because the windows are opened by packets, not by the user,
+ * so the handlers need somewhere to write whether a window is up.
  *
- * `resetRoom` is Flash's `REE_DISPOSED`: the chest window, the log windows, the contract windows
- * and the reward popups go. The rewards themselves stay openable from their bubbles, and the
- * wired trade - an inventory thing in Flash - is not tied to the room.
+ * `resetRoom` (Flash's `REE_DISPOSED`) closes the chest, log, contract and reward windows. The
+ * rewards stay openable from their bubbles, and the wired trade, an inventory thing in Flash, is not
+ * tied to the room.
  */
 import { createStore } from 'zustand';
 

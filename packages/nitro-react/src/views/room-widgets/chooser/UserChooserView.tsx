@@ -7,17 +7,16 @@ import { useViewportSize } from '#base/hooks';
 import { TemplateWindow } from '#base/theme';
 import { TableCell, TableColumn, TableView } from '#base/views/shared/table/TableView';
 
-/** `UsersView`'s columns. */
 const COLUMN_USER_NAME = 'name';
 const COLUMN_TYPE = 'type';
 
-/** `createWindow`: the window opens 10 from the desktop's right edge and 10 down. */
+/** The window opens this far from the desktop's right edge and top. */
 const WINDOW_MARGIN = 10;
 const WINDOW_WIDTH = 290;
 
 /**
- * `type_dropdown`'s entries are all, users, pets and bots (`new_user_chooser.usertype.4`): the
- * pick is the user type, except that the fourth entry (index 3) is the bots' type 4.
+ * `type_dropdown`'s entries are all, users, pets and bots: the pick is the user type, except that
+ * index 3 is the bots' type 4.
  */
 const typeOfSelection = (selection: number) => ((selection === 3) ? Number(RoomObjectUserType.RentableBot) : selection);
 
@@ -27,17 +26,15 @@ export interface UserChooserViewProps {
     items: readonly ChooserItem[];
     onChoose: (item: ChooserItem) => void;
     onClose: () => void;
-    /** Build 135: the row whose object the room tints, while this chooser holds the highlight. */
+    /** The row whose object the room tints, while this chooser holds the highlight. */
     highlight: ChooserHighlight | undefined;
-    /** Build 135's `onRowHoveredCallback`: the row under the pointer, `null` once none is. */
+    /** The row under the pointer, `null` once none is. */
     onHover: (item: ChooserItem | null) => void;
 }
 
 /**
- * The user chooser - `UsersView` on `new_user_chooser_view`: everyone in the room in a table
- * (`TableView`: name, type), filtered by the search text in the name and by the type picked in
- * `type_dropdown`, whose entries come with the layout; a row's click selects that user in the room
- * (`ChooserWidgetBase.choose`). Since build 135 the row under the pointer tints its user in the room.
+ * The user chooser (`new_user_chooser_view`): everyone in the room in a table, filtered by the
+ * search text in the name and by the picked type. A row's click selects that user in the room.
  */
 export const UserChooserView = ({ items, onChoose, onClose, highlight, onHover }: UserChooserViewProps) => {
     const t = useTranslation();
@@ -45,7 +42,6 @@ export const UserChooserView = ({ items, onChoose, onClose, highlight, onHover }
     const [ search, setSearch ] = useState('');
     const [ typeSelection, setTypeSelection ] = useState(0);
 
-    // `populateWithFilters`.
     const needle = search.toLowerCase();
     const type = typeOfSelection(typeSelection);
     const rows = items.filter(item => (!needle.length || (item.lowerCaseName.indexOf(needle) !== -1)) && ((type <= 0) || (item.type === type)));
@@ -56,7 +52,6 @@ export const UserChooserView = ({ items, onChoose, onClose, highlight, onHover }
         { id: COLUMN_TYPE, title: t('new_user_chooser.col.type', 'new_user_chooser.col.type'), widthFactor: 0.35, alignment: 'left' },
     ];
 
-    // `UsersChooserTableObject.getTableCell`.
     const getCell = (item: ChooserItem, columnId: string): TableCell => ((columnId === COLUMN_USER_NAME)
         ? { text: item.name, inspectable: true }
         : { text: t(`new_user_chooser.usertype.${item.type}`) });

@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.VerticalSplitterPreset` - a one pixel wide column of the
- * style's `verticalSplitterColor`, `height` tall (`AssetButtonRowPreset` puts one after a button
- * flagged `isFollowedBySplitter`). Static width: 1.
+ * A 1px wide column of the style's `verticalSplitterColor`, `height` tall
+ * (`VerticalSplitterPreset`). Static width: 1.
  */
 import { Region } from '#base/theme';
 

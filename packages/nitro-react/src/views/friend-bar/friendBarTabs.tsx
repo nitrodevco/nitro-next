@@ -1,27 +1,11 @@
 /**
- * The friend bar's tabs as the clones `HabboFriendBarView.populate` adds to `new_bar`'s `list`.
+ * The friend bar's tabs: a friend's (`NewFriendEntityTab`) and find friends (`AddFriendsTab`). A
+ * selected tab grows upwards to hold its tokens and buttons, and hovering exposes it.
  *
- * A friend's is `NewFriendEntityTab` on `new_friend_entity`, put where `allocateFriendTabWindow` puts
- * it - at (0, 0), `Tab.WIDTH` x `Tab.HEIGHT`, its game invite `bubble` hidden - with the friend's name
- * in `name` (cut by `TextCropper`) and face in `canvas` (`HabboFaceFocuser.focusUserFace` of the `h`
- * image, the head at direction 2). Each notification token puts its icon in `icons`, newest first and
- * one per tag (`addListItemAt(icon, 0)` unless `getListItemByTag` has one). Selected
- * (`NewFriendEntityTab.select`), `pieces` gets a `message_piece` per token and then
- * `new_controls_piece` at x 30 - chat, visit while the friend allows following (`allowFollow`), and
- * profile - and the tab grows upwards to hold them (`growSelectedFriendTab`).
+ * A press on a tab selects or deselects it. A press on its profile, one of its buttons or the find
+ * button acts and deselects it, and does not reach the tab.
  *
- * A find friends tab is `AddFriendsTab` on `add_friends_tab`, `Tab.HEIGHT` tall with its `icon` swapped
- * for `find_friends_icon_png` and its `text` hidden (`allocateEntityWindow`); selected, it takes back the
- * layout's own height upwards and shows the text (`growSelectedFindFriendsTab`), and its `button` finds
- * new friends (`DATA.findNewFriends`).
- *
- * Hovering a tab exposes it (`expose` / `conceal`): its colour over the default, and its `label`
- * underlined. A press on it selects or deselects it (`Tab._onMouseClick`); a press on its profile, one
- * of its buttons or the find button acts and deselects it, and stops there - Flash's own listeners on
- * those windows, which a press on them does not pass on to the tab.
- *
- * Not carried: `btn_game`, which `new_controls_piece` does not have; the game invite `bubble`, which nothing in this revision shows; the profile
- * region's `toolTipDelay` of 100.
+ * Not ported: the profile region's tooltip delay.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { IMessengerFriend } from '@nitrodevco/nitro-packets';
@@ -39,18 +23,17 @@ export const MESSAGE_PIECE_TEMPLATE = 'habbo-friend-bar-com/message_piece_xml';
 export const CONTROLS_PIECE_TEMPLATE = 'habbo-friend-bar-com/new_controls_piece_xml';
 export const FIND_FRIENDS_TAB_TEMPLATE = 'habbo-friend-bar-com/add_friends_tab_xml';
 
-/** `NewFriendEntityTab.DEFAULT_COLOR` (`10338138`) and its exposed colour (`13891476`). */
+/** A friend tab's default colour; the next is its exposed colour. */
 const FRIEND_COLOR = 0x9dbf5a;
 const FRIEND_EXPOSED_COLOR = 0xd3f794;
-/** `AddFriendsTab.DEFAULT_COLOR` (`8374494`) and its exposed colour (`9560569`). */
+/** A find friends tab's default colour; the next is its exposed colour. */
 const FIND_COLOR = 0x7fc8de;
 const FIND_EXPOSED_COLOR = 0x91e1f9;
-/** Where `select` puts `new_controls_piece` in `pieces`. */
+/** The x of `new_controls_piece` in `pieces`. */
 const CONTROLS_X = 30;
-/** `icons`' `spacing`. */
 const ICON_SPACING = 2;
 
-/** The notification types a tab makes a token for (`addNotificationToken`); a finished game makes none. */
+/** The notification types that get a token; a finished game gets none. */
 const TOKEN_TYPES = [ 0, 1, 2, 3 ];
 
 /** The friend's tokens, in the order they were added. */
@@ -62,23 +45,23 @@ export interface TokenTexts {
     message: string;
 }
 
-/** The handlers every tab shares: the tab's own press and hover, and what a button press does. */
+/** The handlers every tab shares: its press and hover, and what a button press does. */
 export interface TabHandlers {
-    /** `Tab._onMouseClick`: select the tab, or deselect it when it is selected. */
+    /** Selects the tab, or deselects it when it is selected. */
     onToggle: () => void;
-    /** `_onMouseOver` / `_onMouseOut`: only a tab that is not selected is exposed. */
+    /** Only a tab that is not selected is exposed. */
     onExpose: (exposed: boolean) => void;
     /** Deselect the tab after one of its buttons acted. */
     onDeselect: () => void;
 }
 
 /**
- * `Tab._onMouseOut` conceals only when the pointer has left the whole tab
- * (`hitTestGlobalPoint`): moving onto one of its own windows is not leaving it.
+ * Conceals only when the pointer has left the whole tab: moving onto one of its own windows is not
+ * leaving it.
  */
 const leftTab = (event: FederatedPointerEvent) => !event.currentTarget.getBounds().containsPoint(event.global.x, event.global.y);
 
-/** The tab's own window: its colour, its press and its hover. */
+/** The tab's own window: its colour, press and hover. */
 const tabRoot = (color: number, { onToggle, onExpose }: TabHandlers): TemplateBinding => ({
     color,
     onPointerTap: onToggle,
@@ -88,7 +71,7 @@ const tabRoot = (color: number, { onToggle, onExpose }: TabHandlers): TemplateBi
     },
 });
 
-/** A button's press: it acts, deselects the tab, and goes no further. */
+/** A button's press acts, deselects the tab and goes no further. */
 const act = (action: () => void, onDeselect: () => void) => (event: FederatedPointerEvent) => {
     event.stopPropagation();
     action();
@@ -112,7 +95,7 @@ export interface FriendTabArgs extends TabHandlers {
 export const friendTabItem = (template: Template, args: FriendTabArgs): TemplateItem => {
     const { friend, tokens, selected, exposed, profileTooltip, tokenTexts, messageTemplate, controlsTemplate, onChat, onVisit, onProfile, onToggle, onDeselect } = args;
 
-    // `addListItemAt(icon, 0)` for a tag the list does not hold yet: one icon per tag, newest first.
+    // One icon per tag, newest first.
     const icons: FriendBarNotification[] = [];
 
     for (const token of tokens) {
@@ -121,7 +104,7 @@ export const friendTabItem = (template: Template, args: FriendTabArgs): Template
         if (!icons.some(icon => ((icon.typeCode === GAME_TOKEN_TYPE) === isGame))) icons.unshift(token);
     }
 
-    /** A token icon's `WME_CLICK` is the tab's own `onMouseClick`. */
+    /** A click on a token icon is the tab's own click. */
     const toggleFromIcon = (event: FederatedPointerEvent) => {
         event.stopPropagation();
         onToggle();
@@ -199,11 +182,10 @@ export const friendTabItem = (template: Template, args: FriendTabArgs): Template
             pieces: { added: pieces },
         },
         arrange: ({ root, find }) => {
-            // `allocateFriendTabWindow`.
             root()?.setRectangle(0, 0, FRIEND_BAR_TAB_WIDTH, FRIEND_BAR_TAB_HEIGHT);
 
-            // `refresh`: `canvas` takes the face bitmap's size, and its `on_resize_align_center` /
-            // `_middle` params keep its centre, so the 10x10 slot becomes the face box around it.
+            // `canvas` takes the face bitmap's size and its align params keep its centre, so the
+            // 10x10 slot becomes the face box around it.
             const canvas = find('canvas');
 
             canvas?.setWidth(AVATAR_FACE_SIZE);
@@ -230,18 +212,17 @@ export const findFriendsTabItem = (template: Template, args: FindFriendsTabArgs)
             title: { underline: exposed },
             icon: { asset: LayoutImage('habbo-friend-bar-com/find_friends_icon.png') },
             text: { visible: selected },
-            // `onButtonClick`: find new friends, and close the tab.
             button: { onPointerTap: act(onFind, onDeselect) },
         },
-        // `allocateEntityWindow`: the tab is as tall as the bar's tabs until it is selected.
+        // The tab is as tall as the bar's tabs until it is selected.
         arrange: ({ root }) => root()?.setHeight(FRIEND_BAR_TAB_HEIGHT),
     };
 };
 
-/** `IItemListWindow.getListItemAt`: a list's items are its `container`'s children. */
+/** A list's items are its `container`'s children. */
 export const listItemAt = (list: LayoutWindow | undefined, index: number): LayoutWindow | undefined => getLayoutListItems(list)[index];
 
-/** `NewFriendEntityTab.select`: the tab as tall as `pieces`, its bottom kept on the bar. */
+/** Makes the tab as tall as `pieces`, its bottom kept on the bar. */
 export const growSelectedFriendTab = (tab: LayoutWindow) => {
     const pieces = findLayoutChildByName(tab, 'pieces');
 
@@ -251,7 +232,7 @@ export const growSelectedFriendTab = (tab: LayoutWindow) => {
     tab.setY(FRIEND_BAR_TAB_HEIGHT - tab.height);
 };
 
-/** `AddFriendsTab.select`: the layout's own height back (`_SafeStr_8120`), grown upwards. */
+/** Gives the tab the layout's own height back, grown upwards. */
 export const growSelectedFindFriendsTab = (tab: LayoutWindow, template: Template) => {
     tab.setHeight(template.height);
     tab.setY(tab.y - (tab.height - FRIEND_BAR_TAB_HEIGHT));

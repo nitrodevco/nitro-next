@@ -1,11 +1,9 @@
 /**
- * Development-only report of every text that fell back from the exact Flash renderer to the
- * browser's own text, with the renderer's reason (`FlashTextRenderer.unsupportedReason`): a glyph
- * the captured fonts lack, a letter spacing, a size, a face. A fallback draws and fails nothing,
- * which is how blurry reception captions reached a screenshot before anyone noticed them.
+ * Development-only report of texts that fell back from the exact Flash renderer to browser text,
+ * with the reason. A fallback fails nothing, so blurry text can go unnoticed.
  *
- * Each new fallback is batched into one console summary a second later. From the browser console,
- * `__nitroTextFallbacks()` prints the whole table and returns it. Production builds record nothing.
+ * New fallbacks are logged as one console summary a second later. `__nitroTextFallbacks()` in the
+ * browser console prints and returns the whole table. Production builds record nothing.
  */
 import { FlashTextRun } from './flashTextBlock';
 import { FlashTextFormat } from './flashTextFormat';

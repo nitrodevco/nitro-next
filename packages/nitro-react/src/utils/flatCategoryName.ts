@@ -1,7 +1,6 @@
 /**
- * `FlatCategory.visibleName`: a category with a global key is named by
- * `${navigator.flatcategory.global.<key>}`; one without it carries the name the server sent, which
- * is not a key and is shown as it stands.
+ * A category with a global key is named by `${navigator.flatcategory.global.<key>}`; without one it
+ * carries the server's name, which is not a key and is shown as it stands.
  */
 import { IFlatCategory } from '@nitrodevco/nitro-packets';
 

@@ -1,10 +1,9 @@
 /**
- * Build 140's `UnknownDefaultActionType_3ab8e5` with its settings preset
- * (`UnknownWiredUIPreset_8186c5`) - plays a screen effect for the affected users.
+ * Plays a screen effect for the affected users.
  *
- * Int params: `[ effect, duration in ms, strength in percent, shake ]`; a duration of 0 is "stay
- * active", which poison, dizzy, low health and blur offer. Switching to another effect falls back to a
- * timed one.
+ * Int params: `[ effect, duration in ms, strength in percent, shake ]`. A duration of 0 is "stay
+ * active", which poison, dizzy, low health and blur offer. Switching to another effect falls back to
+ * a timed one.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';

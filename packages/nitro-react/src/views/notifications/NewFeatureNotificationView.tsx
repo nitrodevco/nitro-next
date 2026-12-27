@@ -1,55 +1,33 @@
 /**
- * Flash's `notifications/singular/NewFeatureNotification`: a promotion docked at the end of the
- * toolbar's extension column as `new_feature_<key>`, 2 under whatever is above it. Its type
- * (`notifications.new_feature.type.<key>`) picks the layout of `habbo-notifications-com`:
- * `normal` (the default) `new_feature_notification_xml`, otherwise `new_feature_notification_<type>_xml`
- * (`promo`, `countdown`).
+ * A promotion docked at the end of the toolbar's extension column as `new_feature_<key>`
+ * (`NewFeatureNotification`). The config keys below are under `notifications.new_feature.`.
  *
- * `initLayout`: the `desc` text `notifications.new_feature.<key>.desc`, the `static_bitmap` the
- * asset `notifications.new_feature.image.<key>`, and the `border` (else the window) in
- * `notifications.new_feature.color.<key>` (`#686661` when none), with a normal notification's
- * `open_button` in that colour lightened halfway to white (its HSL lightness).
+ * - `type.<key>` picks the layout: `normal` (the default) `new_feature_notification_xml`, otherwise
+ *   `new_feature_notification_<type>_xml` (`promo`, `countdown`). `<key>.desc`, `image.<key>` and
+ *   `color.<key>` give its text, picture and colour.
+ * - The open button, or a promo's or countdown's whole region, opens the link and shows the cancel
+ *   link, which a countdown shows from the start.
+ * - It is built only once the server has answered the times asked for: `expiry.<key>`, and a
+ *   countdown's `count_down_to.<key>`. Already expired, it is never shown.
+ * - With `auto_open_condition.<key>` `not_claimed:<claimId>`, the link opens by itself after 5
+ *   seconds on the hotel view while the claim is not taken. Once taken, or opened by hand, it never
+ *   does.
+ * - A claim notification (its link is `claim_product/open/<claimId>`) stays hidden until the server
+ *   says the claim is not taken. It then opens at once, without the wait, if its auto-open condition
+ *   names that claim. Opening asks to claim in a confirmation. A `ClaimProductResult` other than 4,
+ *   or its expiry, takes it down.
+ * - They dock in the order they are ready, so one that waits for its times comes after those that
+ *   wait for nothing.
  *
- * `eventHandler`: the open button - or a promo's or countdown's whole region - opens the configured
- * link and shows the cancel link (a countdown shows it from the start); the cancel link takes the
- * notification down. The pointer over the cancel link (a normal one) or the whole notification
- * lights `cancel_link` / `desc` (`onMouseOver` / `onMouseOut`).
- *
- * The constructor asks the server (`GetSecondsUntilMessageComposer`) how long until the key's
- * expiry (`notifications.new_feature.expiry.<key>`) and, for a `countdown`, until its
- * `notifications.new_feature.count_down_to.<key>`, and builds nothing until both are answered
- * (`onTime` / `tryInitialize`): an expiry already past takes it down unseen, and the countdown's
- * `countdown_widget` runs from the seconds answered.
- *
- * `initializeAutoOpen` (build WIN63-202610151745; build 145's `unk_217cd0`): a key whose
- * `notifications.new_feature.auto_open_condition.<key>` is `not_claimed:<claimId>` asks the server
- * whether that claim was taken (`HasClaimedProduct`) once it is built. Not taken, it opens its link
- * by itself after 5 seconds on the hotel view - the wait starting over whenever the view is left
- * and come back to; taken, or claimed meanwhile (`ClaimProductResult` 0 or 1), or opened by hand,
- * it never does (`stopAutoOpen`).
- *
- * Build 145's claim notifications (`claimId`): one whose internal link is
- * `claim_product/open/<claimId>` is built hidden and asks whether the claim was taken instead
- * (`unk_5fb361`, `requestNewFeatureClaim`): taken, it goes unseen; not taken, it docks
- * (`unk_bd55bf`), and opens at once if its auto-open condition is `not_claimed:<claimId>` - the
- * 5-second auto-open is not run for it. Opened, it asks to claim in a confirmation rather than
- * following its link (`unk_3b45f2`). A `ClaimProductResult` other than 4 for the claim takes it down,
- * and so does its expiry once it comes (`unk_e86b19`).
- *
- * `SingularNotificationController.initComponent` looks for them 2 seconds after it starts
- * (`maybeShowNewFeatureNotification`). The column holds them in the order `init` docked them
- * (`ExtensionView.attachExtension` pushes each at the end): one that waits for its times docks
- * after the ones that wait for nothing, whatever `notifications.new_feature.active` says.
- *
- * Not Flash's, each one absent keeping Flash's behaviour (the hotel panel's extensions):
- * - `notifications.new_feature.show_from.<key>` (the server's time, as an expiry's): built only once
- *   the server answers it reached, docking then if it is reached while the client runs;
- * - `notifications.new_feature.close.<key>`: `forever` remembers the cancel link's click for the
- *   user in this browser, so it is not shown again; `never` hides the cancel link;
- * - `notifications.new_feature.audience.<key>`: `hc` only with Habbo Club, `non_hc` only without,
- *   `new` only while the server calls the user a noob (`NoobnessLevel`);
- * - the texts `notifications.new_feature.<key>.open_button` / `.cancel_link`: a normal one's button
- *   and cancel link, over the layout's `notifications.button.view` / `notifications.button.cancel`.
+ * Not Flash's (the hotel panel's extensions; with a key absent, Flash's behaviour is kept):
+ * - `show_from.<key>` (server time, as an expiry's): built only once the server answers it is
+ *   reached.
+ * - `close.<key>`: `forever` remembers the cancel link's click for the user in this browser; `never`
+ *   hides the cancel link.
+ * - `audience.<key>`: `hc` only with Habbo Club, `non_hc` only without, `new` only while the server
+ *   calls the user a noob.
+ * - `<key>.open_button` and `<key>.cancel_link`: texts for a normal one's button and cancel link,
+ *   over the layout's own.
  */
 import { ClubLevelEnum, ColorConverter, NoobnessLevelEnum } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useState } from 'react';
@@ -63,23 +41,21 @@ import { useSecondsClock } from '#base/hooks';
 import { Box, CountdownWidget, TemplateBindings, TemplateWindow } from '#base/theme';
 import { configReader } from '#base/utils';
 
-/** `SingularNotificationController.initComponent`: `setTimeout(maybeShowNewFeatureNotification, 2000)`. */
+/** The first look for notifications comes this long after start. */
 const SHOW_DELAY_MS = 2000;
 
-/** `BG_COLOR_NORMAL`. */
 const BG_COLOR_NORMAL = '#686661';
 
-/** `extension_grid`'s spacing above an extension. */
+/** The column's spacing above an extension. */
 const EXTENSION_SPACING = 2;
 
-/** `ColorConverter.hexToUint`: `#rrggbb` (or without the `#`) as a number. */
+/** `#rrggbb`, with or without the `#`, as a number. */
 const hexToUint = (hex: string) => (parseInt(hex.replace('#', ''), 16) || 0);
 
-/** `AUTO_OPEN_CONDITION_NOT_CLAIMED` / `AUTO_OPEN_DELAY_MS`. */
 const AUTO_OPEN_CONDITION_NOT_CLAIMED = 'not_claimed';
 const AUTO_OPEN_DELAY_MS = 5000;
 
-/** `initializeAutoOpen`'s parse: the claim id of a `not_claimed:<claimId>` condition, else none. */
+/** The claim id of a `not_claimed:<claimId>` condition, else none. */
 const autoOpenClaimId = (condition: string) => {
     const parts = condition.split(':');
 
@@ -89,7 +65,7 @@ const autoOpenClaimId = (condition: string) => {
 const TYPE_NORMAL = 'normal';
 const TYPE_COUNTDOWN = 'countdown';
 
-/** `LINK_COLOR_NORMAL` / `LINK_COLOR_HIGHLIGHT`: `cancel_link` or `desc` without and with the pointer over. */
+/** `cancel_link` or `desc` without and with the pointer over. */
 const LINK_COLOR_NORMAL = 16777215;
 const LINK_COLOR_HIGHLIGHT = 12247545;
 
@@ -169,7 +145,7 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
     const now = useSecondsClock();
     const [ hovered, setHovered ] = useState(false);
     const autoOpenClaim = autoOpenClaimId(configString(`notifications.new_feature.auto_open_condition.${featureKey}`));
-    // Until `stopAutoOpen`.
+    // Until the auto-open is stopped.
     const [ autoOpening, setAutoOpening ] = useState(true);
     const autoOpenClaimed = useSingularNotificationStore(x => (autoOpenClaim ? x.newFeatureClaims[autoOpenClaim] : undefined));
     const onHotelView = useIsLandingViewVisible();
@@ -205,13 +181,13 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
 
     const expired = !!expiryAnswer && (expiryAnswer.seconds <= 0);
 
-    // `onTime`: an expiry already past disposes it before it is ever built.
+    // An expiry already past takes it down before it is built.
     useEffect(() => {
         if (expired) disposeNewFeatureNotification(featureKey);
     }, [ expired, featureKey ]);
 
-    // Build 145's `onTime` -> `unk_e86b19`: a claim notification goes once its expiry comes, looked
-    // at again after the longest wait `setTimeout` takes.
+    // A claim notification goes once its expiry comes, looked at again after the longest wait
+    // `setTimeout` takes.
     useEffect(() => {
         if ((claimId === undefined) || !expiryAnswer || (expiryAnswer.seconds <= 0)) return;
 
@@ -235,12 +211,12 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         return () => clearTimeout(timer);
     }, [ claimId, expiryAnswer, featureKey ]);
 
-    // `tryInitialize`: built once every time asked about is answered.
+    // Built once every time asked about is answered.
     const built = !((expiry && !expiryAnswer) || expired || (countdownTo && !countdownAnswer))
         && (!showFrom || showFromReached) && inAudience(audience, clubLevel, noobnessLevel) && !closedBefore;
 
-    // `init`: `attachExtension("new_feature_" + key)`, at the end of the column - a claim
-    // notification once the server says its claim is not taken (`unk_5fb361`).
+    // Docked at the end of the column; a claim notification only once the server says its claim is
+    // not taken.
     useEffect(() => {
         if (!built) return;
 
@@ -248,13 +224,14 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         else requestNewFeatureClaim(send, featureKey, claimId);
     }, [ built, claimId, featureKey, send, attachNewFeatureNotification ]);
 
-    /** `openConfiguredLink`: the auto-open stopped, the cancel link shown, the link opened (or the claim asked for). */
+    /** Stops the auto-open, shows the cancel link and opens the link (or asks for the claim). */
     const open = () => {
         setAutoOpening(false);
         openNewFeatureLink(send, featureKey);
     };
 
-    // `init` -> `initializeAutoOpen`: asked once the notification is built - not a claim notification.
+    // Asks whether the auto-open claim was taken once the notification is built; not for a claim
+    // notification.
     useEffect(() => {
         if (!built || !autoOpenClaim || (claimId !== undefined)) return;
 
@@ -262,13 +239,13 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         requestNewFeatureClaimState(send, autoOpenClaim);
     }, [ built, autoOpenClaim, claimId, send, clearNewFeatureClaim ]);
 
-    // `onHasClaimedProductResponse` (taken) / `onClaimProductResult` (0 or 1): `stopAutoOpen`.
+    // A claim taken, or claimed meanwhile, stops the auto-open.
     useEffect(() => {
         if (autoOpenClaimed === true) setAutoOpening(false);
     }, [ autoOpenClaimed ]);
 
-    // `onToolbarStateChanged` / `onAutoOpenTimerComplete`: the 5 seconds run while not taken and on
-    // the hotel view, and start over when it is left.
+    // The 5 seconds run while the claim is not taken and the hotel view shows, and start over when
+    // it is left.
     const autoOpenArmed = built && autoOpening && !!autoOpenClaim && (claimId === undefined) && (autoOpenClaimed === false) && onHotelView;
 
     useEffect(() => {
@@ -279,11 +256,11 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         return () => clearTimeout(timer);
     }, [ autoOpenArmed ]);
 
-    // A claim notification is built hidden until it docks (`unk_bd55bf`).
+    // A claim notification is built hidden until it docks.
     if (!built || ((claimId !== undefined) && !docked)) return null;
 
     const color = hexToUint(configString(`notifications.new_feature.color.${featureKey}`) || BG_COLOR_NORMAL);
-    // `initLayout`: the open button's lightness halfway from the colour's to the top.
+    // The open button's lightness is halfway from the colour's to the top.
     const hsl = ColorConverter.rgbToHSL(color);
     const buttonColor = ColorConverter.hslToRGB((255 - Math.trunc((255 - (hsl & 0xff)) / 2)) | (hsl & 0xffff00));
     const cancel = () => {
@@ -314,7 +291,7 @@ const NewFeatureNotification = ({ featureKey }: { featureKey: string }) => {
         bindings.desc = { ...bindings.desc, color: linkColor };
     }
 
-    // `initLayout`: the countdown runs from the seconds the server answered.
+    // The countdown runs from the seconds the server answered.
     if (countdownAnswer) {
         const seconds = Math.max(0, Math.max(0, countdownAnswer.seconds) - Math.trunc((now - countdownAnswer.receivedAt) / 1000));
 

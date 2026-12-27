@@ -1,21 +1,18 @@
 /**
- * The floor plan editor - `BCFloorPlanEditor`. Flash kept it in the window manager and opened it
- * from the room info panel (`RoomInfoViewCtrl.onFloorPlanEditorButtonClick`); here it is a room
- * widget, because everything it edits belongs to the room you are standing in and goes with it.
+ * The floor plan editor (`BCFloorPlanEditor`). It is a room widget, unlike in Flash, because
+ * everything it edits belongs to the room you are standing in and goes with it.
  *
  * Its gates:
  *
- * - `RoomInfoViewCtrl.refreshButtons` only offers the button at `roomControllerLevel >= 1`, so
- *   the window is only mounted for someone with rights in the room. The same check is in
- *   `RoomInfoView`, and repeated here so a stale window closes itself on the way into a room
- *   where the rights are gone.
- * - `BCFloorPlanEditor.createEditorWindow` / `onBcCountdownTimerEvent` enable the save only while
- *   Builder's Club has time left, or for `hasSecurity(4)`. The countdown runs for the whole
- *   session, in `registerRoomFloorPlanHandlers`.
- * - `onPerkAllowances`: `BUILDER_AT_WORK` is what lifts the 3025 tile cap.
+ * - The editor is only mounted for someone with rights in the room. `RoomInfoView` makes the same
+ *   check; it is repeated here so a stale window closes itself on the way into a room where the
+ *   rights are gone.
+ * - Saving is enabled only while Builder's Club has time left, or for `hasSecurity(4)`. The
+ *   countdown runs for the whole session, in `registerRoomFloorPlanHandlers`.
+ * - The `BUILDER_AT_WORK` perk is what lifts the 3025 tile cap.
  *
- * Flash asked for the entry tile and the occupied tiles every time the window was shown, and the
- * map itself never - the room already sent it on the way in. That is kept.
+ * The entry tile and the occupied tiles are asked for every time the window is shown, and the map
+ * itself never, since the room already sent it on the way in.
  */
 import { RoomControllerLevelEnum, RoomThicknessType } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useState } from 'react';
@@ -44,14 +41,14 @@ export const FloorPlanEditorWidget = () => {
     const wallThickness = useRoomStore(x => x.floorPlanWallThickness);
     const floorThickness = useRoomStore(x => x.floorPlanFloorThickness);
 
-    // `BCFloorPlanEditor.onPerkAllowances` - the perk that lifts `FloorPlanCache`'s area cap.
+    // The perk that lifts the area cap.
     const largeFloorPlansAllowed = useOwnPerkAllowed(PerkCodes.BuilderAtWork);
     const buildersClubSecondsLeft = useUserStore(x => x.buildersClubSecondsLeft);
 
     const { hideWindow, showSimpleAlert } = useWindowActions();
     const { setFloorPlanRows, setFloorPlanReceivedModel, setFloorPlanEntryPoint, setFloorPlanEntryPointDir, setFloorPlanThickness, setFloorPlanFixedWallsHeight } = useRoomFloorPlanActions();
 
-    /** `FloorPlanCache._showedPopup` - one alert per received map, however many times the limit is hit. */
+    /** One alert per received map, however many times the limit is hit. */
     const [ alertedFor, setAlertedFor ] = useState<string | undefined>(undefined);
 
     const model = useMemo(
@@ -67,10 +64,10 @@ export const FloorPlanEditorWidget = () => {
 
     if (!isVisible) return null;
 
-    /* `RoomInfoViewCtrl.refreshButtons`: the editor is only offered to someone with rights in the room. */
+    /* Only someone with rights in the room gets the editor. */
     if (Number(controllerLevel) < Number(RoomControllerLevelEnum.Guest)) return null;
 
-    /* `createEditorWindow` / `onBcCountdownTimerEvent`: Builder's Club, or `hasSecurity(4)`. */
+    /* Builder's Club, or `hasSecurity(4)`. */
     const canSave = (buildersClubSecondsLeft > 0) || saveWithoutClub;
     const modelData = floorPlanModelText(model);
 
@@ -96,7 +93,6 @@ export const FloorPlanEditorWidget = () => {
                 if (alertedFor === receivedModel) return;
 
                 setAlertedFor(receivedModel);
-                // `FloorPlanCache`: `simpleAlert("${floor.plan.editor.alert}", null, "${floor.plan.editor.size.limit.exceeded}")`.
                 showSimpleAlert({ caption: t('floor.plan.editor.alert'), message: t('floor.plan.editor.size.limit.exceeded') });
             }}
             onEntryPointDirChange={setFloorPlanEntryPointDir}
@@ -112,7 +108,8 @@ export const FloorPlanEditorWidget = () => {
                 fixedWallsHeight: fixedHeight,
             })}
             onReload={() => {
-                // `reload` puts the last received map back and asks for the door and the occupied tiles again.
+                // Puts the last received map back and asks for the door and the occupied tiles
+                // again.
                 setFloorPlanReceivedModel(receivedModel);
                 setAlertedFor(undefined);
                 requestFloorPlanData(send);

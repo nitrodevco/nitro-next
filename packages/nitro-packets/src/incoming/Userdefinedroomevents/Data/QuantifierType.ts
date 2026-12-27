@@ -1,8 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 /**
- * Flash `incoming.userdefinedroomevents._-S1q`, named by `UserDefinedRoomEventsCtrl`, which turns
- * 1, 2 and 3 into the text keys `furni`, `users` and `variables` and treats 0 as "this condition
- * has no quantifier".
+ * A condition's quantifier (`_-S1q`): 1, 2 and 3 pick the text keys `furni`, `users` and
+ * `variables`; 0 means the condition has no quantifier.
  */
 export enum QuantifierType {
     /** `_-i1W` */

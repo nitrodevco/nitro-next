@@ -11,13 +11,10 @@ interface ScrollLinks {
     scrollTargets: ReadonlySet<TemplateElement>;
 }
 
-/**
- * The scroll links of the elements drawn, handed to them apart from `TemplateViewContext`: they change with the
- * elements - when clones come or go - which `TemplateViewContext` does not.
- */
+/** Kept apart from `TemplateViewContext` because they change with the elements (clones coming and going). */
 export const ScrollLinksContext = createContext<ScrollLinks>({ scrollbars: new Map(), scrollAxes: new Map(), scrollTargets: new Set() });
 
-/** Each standalone scrollbar's target, each target's axes, and the targets - by the elements, which stay the same array while nothing changes. */
+/** Cached by the elements array, which stays the same while nothing changes. */
 const SCROLL_LINKS = new WeakMap<readonly TemplateElement[], ScrollLinks>();
 
 export const scrollLinksOf = (elements: readonly TemplateElement[]): ScrollLinks => {

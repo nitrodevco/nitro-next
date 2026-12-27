@@ -1,9 +1,8 @@
 /**
- * Flash's `BlurFilter` / `DropShadowFilter` at `quality = 1`: one box-blur pass per axis whose
- * window is `blurX` / `blurY` pixels wide and centred on the pixel - an even width straddles
- * the pixel centre, so its outermost taps weigh half. Only the alpha channel is filtered:
- * every caller feeds a single-colour silhouette, whose RGB is the same wherever alpha is.
- * Pixels outside the image count as transparent (the callers pad their canvases).
+ * Flash's `BlurFilter` / `DropShadowFilter` at `quality = 1`: one box-blur pass per axis, centred,
+ * `blurX` / `blurY` wide (an even width's outermost taps weigh half). Only alpha is filtered, as
+ * callers feed single-colour silhouettes. Pixels outside the image are transparent (callers pad
+ * their canvases).
  */
 const boxWeights = (width: number): number[] => {
     if (width <= 0) return [ 1 ];

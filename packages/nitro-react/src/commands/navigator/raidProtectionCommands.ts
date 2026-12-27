@@ -1,15 +1,14 @@
 /**
- * `RaidProtectionSettingsController` - the room's raid protection, which its owner opens from the
- * room info window (`navigator/raidprotection/<roomId>`) while the hotel has `raid.protection.enabled`
- * and the server said they may manage it (`RaidProtectionCapabilityMessage`).
+ * The room's raid protection settings (`RaidProtectionSettingsController`). Its owner opens them
+ * from the room info window (`navigator/raidprotection/<roomId>`) while the hotel has
+ * `raid.protection.enabled` and the server said they may manage it
+ * (`RaidProtectionCapabilityMessage`).
  *
- * Every step checks that the room is still the one the user is in: the capability, the window, a
- * request and a save all belong to the live current room (`isLiveCurrentRoom`: the navigator's
- * current room, with its session started) or the entered one (`isCurrentEnteredRoom`: and its
- * room info in), and anything for another room is dropped. Turning protection on asks first
- * (`raid.protection.settings.confirm.active` while a raid is on, `.inactive` otherwise), and the
- * save it confirms says so (`confirmed`). A save that comes back with result 0 closes the window;
- * any other result keeps it open on the settings the server sent back.
+ * Every step checks that the room is still the one the user is in (`isLiveCurrentRoom`, or
+ * `isCurrentEnteredRoom` once its info is in), and anything for another room is dropped. Turning
+ * protection on asks first, and the save it confirms says so (`confirmed`). A save that comes back
+ * with result 0 closes the window; any other result keeps it open on the settings the server sent
+ * back.
  */
 import type { IRaidProtectionSettings } from '@nitrodevco/nitro-packets';
 import { GetRaidProtectionSettingsComposer, SaveRaidProtectionSettingsComposer } from '@nitrodevco/nitro-packets';
@@ -20,51 +19,46 @@ import { RaidProtectionDraft, raidProtectionStore } from '#base/context/raid-pro
 import { getRoom } from '#base/context/room';
 import { configBoolean, systemStore } from '#base/context/system';
 
-/** `SENSITIVITY_VALUES`: low, medium, high. */
+/** Low, medium, high. */
 export const RAID_PROTECTION_SENSITIVITY_VALUES = [ 0, 1, 2 ];
-/** `ACTION_VALUES`: kick, temporary ban. */
+/** Kick, temporary ban. */
 export const RAID_PROTECTION_ACTION_VALUES = [ 0, 1 ];
-/** `ACTION_KICK`. */
 export const RAID_PROTECTION_ACTION_KICK = 0;
-/** `BAN_DURATION_VALUES`, in seconds. */
+/** In seconds. */
 export const RAID_PROTECTION_BAN_DURATION_VALUES = [ 300, 900, 1800, 3600, 10800, 21600, 43200, 86400, 259200, 604800 ];
-/** `GUARD_DURATION_VALUES`, in seconds. */
+/** In seconds. */
 export const RAID_PROTECTION_GUARD_DURATION_VALUES = [ 300, 900, 1800, 3600, 10800 ];
 
-/** `MAX_ROOM_ID` in `openFromLink`: an int. */
+/** The largest room id a link may carry. */
 const MAX_ROOM_ID = 2147483647;
 
 const raid = () => raidProtectionStore.getState();
 
-/** `isFeatureEnabled`: the hotel's `raid.protection.enabled`. */
 export const isRaidProtectionEnabled = () => configBoolean('raid.protection.enabled');
 
-/** `isLiveCurrentRoom`: the navigator's current room, with its session started. */
+/** The navigator's current room, with its session started. */
 const isLiveCurrentRoom = (roomId: number) => (roomId > 0) && (navigatorStore.getState().currentRoomId === roomId) && (getRoom()?.roomId === roomId);
 
-/** `isCurrentEnteredRoom`: the live current room, whose room info is in. */
+/** The live current room, with its room info in. */
 const isCurrentEnteredRoom = (roomId: number) => isLiveCurrentRoom(roomId) && (navigatorStore.getState().enteredRoom?.info.roomId === roomId);
 
-/** `canManage`. */
 export const canManageRaidProtection = (roomId: number) => isRaidProtectionEnabled() && isLiveCurrentRoom(roomId) && raid().capabilities.includes(roomId);
 
-/** `RaidProtectionSettingsView.isShowingRoom`. */
 const isShowingRoom = (roomId: number) => raid().view?.settings.roomId === roomId;
 
-/** `valid`: every value one the window offers. */
+/** Every value is one the window offers. */
 const isValid = (settings: RaidProtectionDraft) => RAID_PROTECTION_SENSITIVITY_VALUES.includes(settings.detectionSensitivity)
     && RAID_PROTECTION_ACTION_VALUES.includes(settings.actionType)
     && RAID_PROTECTION_BAN_DURATION_VALUES.includes(settings.banDurationSeconds)
     && RAID_PROTECTION_GUARD_DURATION_VALUES.includes(settings.guardDurationSeconds)
     && RAID_PROTECTION_SENSITIVITY_VALUES.includes(settings.guardSensitivity);
 
-/** `completePendingSave`. */
 const completePendingSave = () => {
     raid().setSavingRoomId(0);
     raid().setSaveOutstanding(false);
 };
 
-/** `cancelConfirmation`: the dialog taken down without an answer. */
+/** Takes the dialog down without an answer. */
 const cancelConfirmation = () => {
     const { confirmation, savingRoomId } = raid();
 
@@ -75,7 +69,7 @@ const cancelConfirmation = () => {
     if (savingRoomId === 0) raid().setSaveOutstanding(false);
 };
 
-/** `clearRoom`: what is known of a room, and the window if it shows it. */
+/** What is known of a room, and the window if it shows it. */
 const clearRoom = (roomId: number) => {
     raid().forgetRoom(roomId);
 
@@ -88,7 +82,7 @@ const clearRoom = (roomId: number) => {
     if (isShowingRoom(roomId)) raid().hideView();
 };
 
-/** `clearOtherRooms`: everything that is not `roomId`'s. */
+/** Everything that is not `roomId`'s. */
 const clearOtherRooms = (roomId: number) => {
     const { capabilities, settings } = raid();
 
@@ -103,13 +97,11 @@ const clearOtherRooms = (roomId: number) => {
     if (raid().confirmation && (raid().confirmation?.draft.roomId !== roomId)) cancelConfirmation();
 };
 
-/** `clearAll`. */
 export const clearAllRaidProtection = () => {
     cancelConfirmation();
     raid().resetRaidProtection();
 };
 
-/** `sendSave`. */
 const sendSave = (send: Send, settings: IRaidProtectionSettings, confirmed: boolean) => {
     raid().setSavingRoomId(settings.roomId);
     raid().setSaveOutstanding(true);
@@ -119,7 +111,7 @@ const sendSave = (send: Send, settings: IRaidProtectionSettings, confirmed: bool
     send(new SaveRaidProtectionSettingsComposer({ roomId, enabled, detectionSensitivity, actionType, banDurationSeconds, guardEnabled, guardDurationSeconds, guardSensitivity, confirmed }));
 };
 
-/** `openFromLink`: asks for the room's settings; the answer opens the window. */
+/** Asks for the room's settings; the answer opens the window. */
 export const openRaidProtectionFromLink = (send: Send, value: string | undefined) => {
     if ((value === undefined) || !/^\d+$/.test(value)) return;
 
@@ -134,7 +126,7 @@ export const openRaidProtectionFromLink = (send: Send, value: string | undefined
     send(new GetRaidProtectionSettingsComposer({ roomId }));
 };
 
-/** `onConfirmation`: OK saves with `confirmed` when nothing changed meanwhile; anything else frees the save button. */
+/** OK saves with `confirmed` when nothing changed meanwhile; anything else frees the save button. */
 const onConfirmation = (send: Send, ok: boolean) => {
     const confirmation = raid().confirmation;
 
@@ -150,7 +142,6 @@ const onConfirmation = (send: Send, ok: boolean) => {
     if (raid().savingRoomId === 0) raid().setSaveOutstanding(false);
 };
 
-/** `RaidProtectionSettingsView.onSave` -> `collectDraft` -> `requestSave`. */
 export const requestRaidProtectionSave = (send: Send) => {
     const view = raid().view;
 
@@ -172,7 +163,7 @@ export const requestRaidProtectionSave = (send: Send) => {
     if (!stored.enabled && draft.enabled) {
         const { interpolate, getLocalizationValue, showConfirm } = systemStore.getState();
         const message = getLocalizationValue(stored.incidentActive ? 'raid.protection.settings.confirm.active' : 'raid.protection.settings.confirm.inactive');
-        // `WE_OK`, or `WE_CANCEL` (the cancel link and the header close).
+        // `onCancel` covers the cancel link and the header close.
         const dialogId = showConfirm(interpolate('${raid.protection.settings.confirm.title}'), message, () => onConfirmation(send, true), { onCancel: () => onConfirmation(send, false) });
 
         raid().setConfirmation({ draft, previous: stored, dialogId });
@@ -184,14 +175,13 @@ export const requestRaidProtectionSave = (send: Send) => {
     sendSave(send, draft, false);
 };
 
-/** `close`: the cancel button, the frame's close, and a save that went through. */
+/** The cancel button, the frame's close, and a save that went through. */
 export const closeRaidProtection = () => {
     raid().setRequestedRoomId(0);
     cancelConfirmation();
     raid().hideView();
 };
 
-/** `onCapability`. */
 export const onRaidProtectionCapability = (roomId: number, canManage: boolean) => {
     if (!isRaidProtectionEnabled() || !isLiveCurrentRoom(roomId)) return;
 
@@ -201,7 +191,7 @@ export const onRaidProtectionCapability = (roomId: number, canManage: boolean) =
     else clearRoom(roomId);
 };
 
-/** `onSettings`: stored, and shown when it is the room the window was asked for or shows. */
+/** Stored, and shown when it is the room the window was asked for or shows. */
 export const onRaidProtectionSettings = (settings: IRaidProtectionSettings) => {
     if (!isRaidProtectionEnabled() || !isCurrentEnteredRoom(settings.roomId) || !canManageRaidProtection(settings.roomId)) return;
 
@@ -216,7 +206,7 @@ export const onRaidProtectionSettings = (settings: IRaidProtectionSettings) => {
     }
 };
 
-/** `onResult`: the save is done; result 0 closes the window. */
+/** The save is done; result 0 closes the window. */
 export const onRaidProtectionSettingsResult = (resultCode: number, settings: IRaidProtectionSettings) => {
     if ((settings.roomId !== raid().savingRoomId) || !isRaidProtectionEnabled() || !isCurrentEnteredRoom(settings.roomId) || !canManageRaidProtection(settings.roomId)) return;
 
@@ -230,7 +220,7 @@ export const onRaidProtectionSettingsResult = (resultCode: number, settings: IRa
     }
 };
 
-/** `onSession`: a room that ends is forgotten; one that starts drops every other room and hides the window. */
+/** A room that ends is forgotten; one that starts drops every other room and hides the window. */
 export const onRaidProtectionRoomChanged = (roomId: number | undefined, previousRoomId: number | undefined) => {
     if (roomId === undefined) {
         if (previousRoomId !== undefined) clearRoom(previousRoomId);

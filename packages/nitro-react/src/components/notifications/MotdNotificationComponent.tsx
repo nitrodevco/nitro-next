@@ -1,8 +1,7 @@
 /**
- * Mounts the message-of-the-day windows - one `MOTDNotification` for every one the store holds,
- * each closed by its own buttons. `registerSingularNotificationHandlers` opens them.
- *
- * Asks for the message of the day once, as `HabboNotifications.activate` does at start-up.
+ * Mounts one message-of-the-day window for every one the store holds
+ * (`registerSingularNotificationHandlers` opens them), and asks for the message of the day once at
+ * start-up.
  */
 import { GetMOTDComposer } from '@nitrodevco/nitro-packets';
 import { useEffect } from 'react';

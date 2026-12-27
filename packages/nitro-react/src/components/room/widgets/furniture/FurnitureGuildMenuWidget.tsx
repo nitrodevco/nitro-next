@@ -12,10 +12,10 @@ import { wiredFurniMenuId } from '#base/wired';
 import { RoomObjectMenuBubble } from '../object-menu/RoomObjectMenuBubble';
 
 /**
- * The menu over a piece of guild furniture. The request handler asks about the guild as the
- * furni is used; nothing is shown until that answer names it, and the answer has to be about
- * this furni, since another one in the same room would answer too. It never shows over a menu the room's
- * wired put on the furni (build 140), which closes it.
+ * The menu over a piece of guild furniture. The request handler asks about the guild as the furni is
+ * used; nothing is shown until that answer names it, and the answer has to be about this furni,
+ * since another one in the same room would answer too. It never shows over a menu the room's wired
+ * put on the furni, which closes it.
  */
 export const FurnitureGuildMenuWidget = () => {
     const request = useRoomWidget<GuildFurniContextMenuInfoMessageType>(RoomObjectWidgetRequestEvent.GUILD_FURNI_CONTEXT_MENU);
@@ -53,7 +53,7 @@ export const FurnitureGuildMenuWidget = () => {
                     onClose();
                 }}
                 onForum={() => {
-                    // The forum is its own window, which the port has yet to build.
+                    // Not ported: the forum window.
                     NitroLogger.events('RoomWidgetRequest', 'guild forum', data.guildId);
                     onClose();
                 }}

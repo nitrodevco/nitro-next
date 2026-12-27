@@ -6,9 +6,9 @@ import { PlaneColorFilter } from './PlaneColorFilter';
 
 /**
  * The `BitmapData` operations the plane rasterizers draw with, done on Pixi render textures the way
- * Sulake's own JavaScript client does them (`rasterizer/basic/fn_f810c3.js` in `habbo-js`): a canvas
- * is a pooled `RenderTexture`, `fillRect(rect, 0x00FFFFFF)` is a clearing render, and
- * `copyPixels(..., mergeAlpha = true)` is a sprite rendered over what the canvas already holds.
+ * Habbo's JavaScript client does them: a canvas is a pooled `RenderTexture`, `fillRect(rect,
+ * 0x00FFFFFF)` is a clearing render, and `copyPixels(..., mergeAlpha = true)` is a sprite rendered
+ * over what the canvas already holds.
  */
 
 /** Copies onto one canvas waiting for a single render pass (`batchPlaneCanvas`). */
@@ -126,9 +126,8 @@ export const fillPlaneCanvas = (canvas: RenderTexture, color: number, transformW
 };
 
 /**
- * `copyPixels(texture, frame, (x, y), null, null, true)`: the texture, or the `frame` of a canvas,
- * drawn over the canvas at `(x, y)`. A `tint` is the `ColorTransform` multiplier
- * `PlaneVisualizationLayer` applies before its copy.
+ * Draws `texture`, or the `frame` of a canvas, over the canvas at `(x, y)`. A `tint` is the
+ * `ColorTransform` multiplier `PlaneVisualizationLayer` applies before its copy.
  */
 export const copyToPlaneCanvas = (canvas: RenderTexture, texture: Texture, x: number, y: number, frame?: Rectangle, tint?: number): void => {
     let source = texture;
@@ -168,8 +167,8 @@ export const copyToPlaneCanvas = (canvas: RenderTexture, texture: Texture, x: nu
 };
 
 /**
- * `BitmapDataUtil.getFlipHBitmapData`: a mirrored copy of the texture. It is not pooled - the
- * caller keeps it for as long as the data it was parsed for and destroys it with that.
+ * A mirrored copy of the texture. It is not pooled: the caller keeps it for as long as the data it
+ * was parsed for and destroys it with that.
  */
 export const createFlippedPlaneTexture = (texture: Texture): RenderTexture => {
     const flipped = RenderTexture.create({ width: Math.max(1, texture.width), height: Math.max(1, texture.height) });

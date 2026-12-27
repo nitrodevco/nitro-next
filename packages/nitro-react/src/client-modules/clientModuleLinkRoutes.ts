@@ -1,11 +1,11 @@
 /**
  * Not Flash's: which client module handlers an in-client link `<prefix>/<path>` goes to. A module
- * handles a prefix (`links.handle('myhotel', fn)`) or a path under it (`links.handle('myhotel', fn, { path:
- * 'news/*' })`): a path is the link's next parts, `*` standing for any one part, and matches a link
- * whose parts begin with it. A link goes to the handlers of the most specific path that matches - the
- * most parts, a named part before `*` - and only when none does to the handlers of the whole prefix,
- * every one of them, as before paths. Two modules on one prefix and path both get its links: that is a
- * conflict, logged as it is made and listed by the extension inspector.
+ * handles a prefix (`links.handle('myhotel', fn)`) or a path under it (`links.handle('myhotel', fn,
+ * { path: 'news/*' })`): a path is the link's next parts, `*` standing for any one part, and matches
+ * a link whose parts begin with it. A link goes to the handlers of the most specific path that
+ * matches (the most parts, a named part before `*`), and only when none does to all the handlers of
+ * the whole prefix. Two modules on one prefix and path both get its links: that is a conflict,
+ * logged as it is made and listed by the extension inspector.
  *
  * Kept free of runtime imports, so a test can run it under Node.
  */

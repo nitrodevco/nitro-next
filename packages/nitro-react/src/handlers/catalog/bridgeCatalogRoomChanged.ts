@@ -1,10 +1,8 @@
 /**
- * `HabboCatalog.onRoomSessionEvent` -> `dispatchRoomChangedToCatalogPages`: when a room session
- * starts or ends, the page on show hears `CWE_ROOM_CHANGED` (the builders club placement widget
- * re-checks whether its offer can be placed, the product view its room preview). The port's room
- * session is `roomStore.room`, set on entering and cleared on leaving, so this watches it. Not a
- * packet listener: it returns the store subscription's unsubscribe, and the window registers it
- * with its packet handlers (`CatalogComponent`).
+ * When a room session starts or ends, the catalogue page on show hears `CWE_ROOM_CHANGED` (the
+ * builders club placement widget re-checks whether its offer can be placed, the product view its
+ * room preview). The room session is `roomStore.room`. Not a packet listener: it returns the store
+ * subscription's unsubscribe, and `CatalogComponent` registers it with its packet handlers.
  */
 import { StoreApi } from 'zustand';
 

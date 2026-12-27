@@ -13,11 +13,9 @@ export type PetRespectNotificationEventMessageType = {
 };
 
 /**
- * Mirrors build 128's `PetRespectNotificationParser`: respect, the pet owner's id, then a `PetData`
- * read with `includesRoom: false` - the pet's room is not in this packet, whatever the session
- * announced (build 116 read it here too, for `pet_inventory_locations`). A server still sending it
- * leaves those values unread at the end of the packet.
- * The chat bubble needs the id (to find the pet in the room) and the type (treat vs respect).
+ * The pet's room is not in this packet, whatever the session announced; a server still sending it
+ * leaves those values unread at the end of the packet. The chat bubble needs the id (to find the pet
+ * in the room) and the type (treat or respect).
  */
 export class PetRespectNotificationEventMessage implements IIncomingPacket<PetRespectNotificationEventMessageType> {
     private static readonly MONSTER_PLANT_TYPE_ID = 16;

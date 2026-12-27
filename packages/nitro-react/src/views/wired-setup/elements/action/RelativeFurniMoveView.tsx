@@ -1,11 +1,3 @@
-/**
- * `actiontypes/§_-Pi§.buildInputs` (RELATIVE_FURNI_MOVE) - a section per axis
- * (`wiredfurni.params.movement.horizontal.selection` / `.vertical.selection`), each a list of the
- * two arrow radio (`move_2` / `move_6` across, `move_4` / `move_0` down and up, four columns),
- * the distance text and a 0 to 20 slider. Flash re-registers the text's `%distance%` parameter
- * on every slider change (`updateDistanceLocalization`); here the text is localized with the
- * form's distance.
- */
 import { RELATIVE_MOVE_MAX_DISTANCE, RELATIVE_MOVE_NEGATIVE, RELATIVE_MOVE_POSITIVE, RelativeFurniMoveActionForm, RelativeFurniMoveAxis, WiredElementContext, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

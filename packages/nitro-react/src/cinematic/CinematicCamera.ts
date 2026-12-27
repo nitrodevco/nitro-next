@@ -1,8 +1,6 @@
 /**
- * Build 140's wired cinematic camera (`UnknownClass_0e5e59`, which `RoomDesktop` keeps one of): it
- * runs the operations wired sends - taking the room's camera and giving it back, moving it, following
- * an object, zooming and shaking it, the effects and the darkness over the room, and what the room's
- * objects say - and remembers the room's own zoom to bring it back to.
+ * The wired cinematic camera: it runs the operations wired sends and remembers the room's own zoom
+ * to bring it back to.
  *
  * `step` moves the camera ahead of the room's draw and `present` shows the rest after it, both only
  * while there is something to run: the host is told when that starts and ends. What the rest of the
@@ -20,16 +18,16 @@ import { cinematicFlag, cinematicNumber } from './cinematicOperation';
 import { CinematicSpeech, CinematicSpeechHost } from './CinematicSpeech';
 import { CINEMATIC_EASINGS } from './cinematicTween';
 
-/** `unk_c8a7bf`: how long the bars take to come in or go, in ms. */
+/** How long the bars take to come in or go, in ms. */
 const BARS_TIME = 350;
 /** The bars' height, of the view's. */
 const BAR_RATIO = 0.12;
-/** `unk_00ac85` and `unk_3f3fc3`: how fast a followed object is caught up with - a share per second, and at least this many pixels. */
+/** How fast a followed object is caught up with: a share per second, and at least this many pixels. */
 const FOLLOW_RATE = 6;
 const FOLLOW_SPEED = 60;
 /** A move takes at least this long, in ms. */
 const MINIMUM_MOVE_TIME = 100;
-/** `unk_ef6b6a`: the indicator's frames and how long each shows, in ms. */
+/** The indicator's frames and how long each shows, in ms. */
 const INDICATOR_FRAMES = 8;
 const INDICATOR_FRAME_TIME = 150;
 /** The speeches keep this far from the view's edges and the bars. */
@@ -63,7 +61,7 @@ export interface CinematicFrame {
 
 export interface CinematicCameraHost extends Omit<CinematicSpeechHost, 'room'> {
     setState: (state: RoomCinematicState) => void;
-    /** `RoomCamera.reset`, as the camera is the user's own again. */
+    /** Resets the room's camera, as it is the user's own again. */
     resetCamera: () => void;
     createLayers: () => CinematicLayers;
     /** There is something to run every frame, or no longer. */
@@ -117,7 +115,7 @@ export class CinematicCamera {
         _room.eventDispatcher.addEventListener<RoomEngineEvent>(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, this.onManualZoom);
     }
 
-    /** `dispose`: everything is given back, the zoom at once. */
+    /** Everything is given back, the zoom at once. */
     public dispose(): void {
         if (this._disposed) return;
 
@@ -171,7 +169,6 @@ export class CinematicCamera {
         if (this._running) this._host.send(new SkipWiredCinematicComposer());
     };
 
-    /** `unk_c40f14`. */
     public apply(operation: IWiredCinematicOperation): void {
         const { canvas } = this._room;
         const { actionCode } = operation;
@@ -230,7 +227,7 @@ export class CinematicCamera {
         this.present(0);
     }
 
-    /** `unk_f80658`: the canvas was given a new size, which the camera stays on the middle of. */
+    /** The canvas was given a new size, which the camera stays on the middle of. */
     public resize(): void {
         const { canvas } = this._room;
 
@@ -249,7 +246,7 @@ export class CinematicCamera {
         this.present(0);
     }
 
-    /** `update` as far as the camera goes: ahead of the room's draw, so that it is drawn where the camera is. */
+    /** Moves the camera ahead of the room's draw, so that the room is drawn where the camera is. */
     public step(time: number): void {
         const { canvas } = this._room;
 
@@ -297,7 +294,7 @@ export class CinematicCamera {
         this._indicatorTime = (this._progress > 0) ? ((this._indicatorTime + time) % (INDICATOR_FRAMES * INDICATOR_FRAME_TIME)) : 0;
     }
 
-    /** `update` as far as what is shown goes: after the room's draw, where its objects then are. */
+    /** Shows the rest after the room's draw, where its objects then are. */
     public present(time: number): void {
         const { canvas } = this._room;
 
@@ -337,7 +334,6 @@ export class CinematicCamera {
         }
     }
 
-    /** Something is left to run; `update` returns at once otherwise. */
     private get hasWork(): boolean {
         return this._running || this._returning || !!this._zoom || !!this._shake || (this._progress > 0) || !!this._darkness || (this._effects.length > 0) || (this._speeches.length > 0);
     }
@@ -451,7 +447,7 @@ export class CinematicCamera {
         }
     }
 
-    /** `unk_01d7db`: zooms in `duration` ms, or at once, ending the zoom the user's own buttons run. */
+    /** Zooms in `duration` ms, or at once, ending the zoom the user's own buttons run. */
     private zoomTo(scale: number, duration: number): void {
         this._room.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_ZOOM, this._room.roomId));
 
@@ -543,7 +539,7 @@ export class CinematicCamera {
 
         if (!center) return { opacity: darkness.opacity };
 
-        // `unk_78fe1c`: a tile's half width on screen.
+        // The radius times a tile's half width on screen.
         const radiusX = darkness.radius * (this._room.canvas?.geometry.scale ?? 0) * Math.SQRT1_2 * (this._room.canvas?.scale ?? 1);
         const radiusY = radiusX * darkness.verticalScale;
 
@@ -554,7 +550,10 @@ export class CinematicCamera {
         };
     }
 
-    /** `unk_447747`: the objects lit whole - the target, or everything the light reaches, as light as it falls where it stands. */
+    /**
+     * The objects lit whole: the target, or everything the light reaches, as light as it falls where
+     * it stands.
+     */
     private getLightLevels(darkness: CinematicDarkness, center: { x: number; y: number }, radiusX: number, radiusY: number): ReadonlyMap<number, number> {
         const levels = new Map<number, number>();
 
@@ -578,7 +577,10 @@ export class CinematicCamera {
         return levels;
     }
 
-    /** `unk_e04032`: the light's centre on screen; a flat light lies at its object's feet, a round one around its middle. */
+    /**
+     * The light's centre on screen; a flat light lies at its object's feet, a round one around its
+     * middle.
+     */
     private getLightCenter(): { x: number; y: number } | undefined {
         const { canvas } = this._room;
         const darkness = this._darkness;
@@ -599,7 +601,7 @@ export class CinematicCamera {
         };
     }
 
-    /** `unk_7e568c`: the middle of an object around its screen location, at canvas scale 1. */
+    /** The middle of an object around its screen location, at canvas scale 1. */
     private getObjectCenter(objectId: number, category: RoomObjectCategoryEnum, figure: boolean = false): { x: number; y: number } | undefined {
         const visualization = this._room.getRoomObject(objectId, category)?.visualization;
 
@@ -610,7 +612,7 @@ export class CinematicCamera {
         return isEmptyRect(bounds) ? undefined : { x: bounds.x + (bounds.width / 2), y: bounds.y + (bounds.height / 2) };
     }
 
-    /** `unk_f2a5a5` and `unk_9cbc14`: the room point in the middle of the view, around the canvas's own middle. */
+    /** The room point in the middle of the view, around the canvas's own middle. */
     private getViewPoint(): { x: number; y: number } {
         const canvas = this._room.canvas;
 
@@ -636,7 +638,10 @@ export class CinematicCamera {
         this._room.setRoomInstanceRenderingCanvasOffset({ x, y });
     }
 
-    /** `setScale`, whatever `zoom.enabled` says; the room's own camera follows it from `REE_ROOM_ZOOMED`. */
+    /**
+     * Sets the scale whatever `zoom.enabled` says; the room's own camera follows it from
+     * `REE_ROOM_ZOOMED`.
+     */
     private setScale(scale: number): void {
         this._room.canvas?.setScale(scale);
         this._room.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.ROOM_ZOOMED, this._room.roomId));
@@ -648,7 +653,6 @@ export class CinematicCamera {
         return canvas ? (canvas.isFlipped ? -canvas.scale : canvas.scale) : 1;
     }
 
-    /** `unk_ab2c03`. */
     private restoreScale(): void {
         const { canvas } = this._room;
 
@@ -657,7 +661,6 @@ export class CinematicCamera {
         this.setScale(this._savedScale);
     }
 
-    /** `unk_be878d`: the camera is back, and the user's again. */
     private finishReturn(): void {
         this.restoreScale();
         this._returning = false;
@@ -666,7 +669,7 @@ export class CinematicCamera {
         this._host.resetCamera();
     }
 
-    /** `unk_0d1df8`: the user zooms, which ends the camera's own zoom - if they may. */
+    /** The user zooms, which ends the camera's own zoom, if they may. */
     private readonly onManualZoom = (event: RoomEngineEvent): void => {
         if ((event.roomId !== this._room.roomId) || (this._running && !this._zoomAllowed)) return;
 
@@ -677,7 +680,6 @@ export class CinematicCamera {
         this._room.canvas?.setTemporaryOffset(0, 0);
     };
 
-    /** `unk_e5c148`. */
     private readonly onObjectRemoved = (event: RoomEngineObjectEvent): void => {
         if (event.roomId !== this._room.roomId) return;
 

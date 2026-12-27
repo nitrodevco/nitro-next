@@ -1,18 +1,8 @@
 /**
- * `campaign/HabboCampaigns` - the campaign calendar (`openView/calendar`), which the server sends
- * unasked:
- *
- * - `CampaignCalendarData` (`onCampaignCalendarDataMessageEvent`): kept; a view already up keeps
- *   drawing from it.
- * - `openCampaignCalendarLink` (`linkReceived`): `openView/calendar` puts the view up when there
- *   is a calendar and none is up (`showCalendar`).
- * - `openCalendarDoor` (`openPackage` / `openPackageAsStaff`): the door asked for is kept as
- *   pending and `OpenCampaignCalendarDoor` (or the staff force open's
- *   `OpenCampaignCalendarDoorAsStaff`) sent with the calendar's name.
- * - `CampaignCalendarDoorOpened` (`onCampaignCalendarDoorOpenedMessageEvent`): a door that opened
- *   with a product the product data has (`showProductNotification`) adds the pending door to the
- *   opened ones and shows the product with its picture - the custom image under
- *   `image.library.url`, else the furni's icon. Anything else changes nothing.
+ * The campaign calendar (`HabboCampaigns`, `openView/calendar`). The server sends its data unasked,
+ * and a view already up keeps drawing from it. A door opens with a product that the product data
+ * has; anything else changes nothing. The product's picture is the custom image under
+ * `image.library.url`, else the furni's icon.
  */
 import type { CampaignCalendarDataMessageType, CampaignCalendarDoorOpenedMessageType } from '@nitrodevco/nitro-packets';
 import { OpenCampaignCalendarDoorAsStaffComposer, OpenCampaignCalendarDoorComposer } from '@nitrodevco/nitro-packets';
@@ -47,7 +37,7 @@ export const openCalendarDoor = (send: Send, dayIndex: number, asStaff: boolean)
     send(asStaff ? new OpenCampaignCalendarDoorAsStaffComposer(params) : new OpenCampaignCalendarDoorComposer(params));
 };
 
-/** `requestIconFromRoomEngine`: the floor furni's icon, else the wall furni's. */
+/** The floor furni's icon, else the wall furni's. */
 const furnitureIconUrl = (className: string) => {
     const lookup = systemStore.getState();
     const floor = getFloorItemDataByName(lookup, className);

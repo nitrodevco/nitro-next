@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetRoomVisitsMessageComposer(userId)`.
 export type GetRoomVisitsComposerType = {
     userId: number;
 };

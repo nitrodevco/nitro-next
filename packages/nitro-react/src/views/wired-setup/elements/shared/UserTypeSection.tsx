@@ -1,8 +1,4 @@
-/**
- * The `usertype` section `conditions/TriggererMatches` and `selectors/UsersByType` build the same
- * way in their `buildInputs`: `createSection(l("usertype"), createRadioGroup([...]))` - habbo
- * (`usertype.1`), pet (`.2`) and bot (`.4`), one per row.
- */
+/** The user type radio two boxes share: habbo, pet and bot. */
 import { WiredRadioGroup, WiredRadioOption } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';
 

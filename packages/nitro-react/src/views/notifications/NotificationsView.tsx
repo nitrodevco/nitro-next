@@ -46,16 +46,9 @@ const sameFrames = (a: Record<number, NotificationFrame>, b: Record<number, Noti
 };
 
 /**
- * The notification bubbles, stacked from the top right under the purse - Flash's
- * `HabboNotificationViewManager` with the `SingularNotificationController.update` that feeds it.
- * Once a frame, while anything is queued or up: the next queued item is shown if a bubble still
- * fits above the bottom of the screen (pushing an old one out when the stack is crowded), the
- * bubbles that are staying close ranks, and each runs its own fade in / display / fade out
- * (`notificationStack.ts`). The per-frame state lives in a ref and reaches the bubbles as plain
- * `x` / `y` / `alpha` props, only on a frame where something moved.
- *
- * Mounted once, in `MainView`'s window layer; `NotificationsExtensionAnchor` tells it where the
- * purse column ends.
+ * The notification bubbles, stacked from the top right under the purse
+ * (`HabboNotificationViewManager`). The stack runs once a frame (`notificationStack.ts`). Its state
+ * lives in a ref, and the bubbles rerender only on a frame where something moved.
  */
 export const NotificationsView = () => {
     const queueLength = useNotificationStore(x => x.queue.length);
@@ -68,13 +61,13 @@ export const NotificationsView = () => {
     const { send } = useWebSocketContext();
     const [ frames, setFrames ] = useState<Record<number, NotificationFrame>>({});
 
-    /** `_viewItems`, sorted by where each bubble was put when it was shown. */
+    /** Sorted by where each bubble was put when it was shown. */
     const entries = useRef<StackEntry[]>([]);
     const lastTop = useRef(0);
 
     const findEntry = (key: number) => entries.current.find(entry => entry.item.key === key);
 
-    /** `startFadeOut`, told to the store so the bubble gives up its id and its place. */
+    /** The store is told, so the bubble gives up its id and its place. */
     const fadeOut = (entry: StackEntry) => {
         entry.runtime.hovering = false;
 
@@ -89,14 +82,12 @@ export const NotificationsView = () => {
         // The store replaces an item when it marks it fading; a new item may be a render ahead of `visible`.
         for (const entry of list) entry.item = visible.find(item => item.key === entry.item.key) ?? entry.item;
 
-        // `refreshTopMargin`.
         if (top !== lastTop.current) {
             lastTop.current = top;
 
             restack(list, top);
         }
 
-        // `SingularNotificationController.update` + `showItem`.
         if ((queueLength > 0) && isSpaceAvailable(list, top, screenHeight)) {
             const item = showNextNotification();
 
@@ -114,11 +105,10 @@ export const NotificationsView = () => {
             }
         }
 
-        // `HabboNotificationViewManager.update`.
         updateVerticalTargets(list, top);
 
         for (const entry of list) {
-            // `remove()`, asked for through the store by `removeNotificationById`.
+            // The store marked it fading (`removeNotificationById`).
             if (entry.item.fading && !isReadyOrFading(entry.runtime)) fadeOut(entry);
 
             if (updateRuntime(entry.runtime, entry.item, deltaMs)) dismissNotification(entry.item.key);
@@ -155,19 +145,16 @@ export const NotificationsView = () => {
         };
     }, [ active ]);
 
-    /** `HabboNotificationItemView.onWindowEvent`, WME_CLICK. */
     const click = (key: number) => {
         const entry = findEntry(key);
 
         if (!entry) return;
 
-        // `HabboNotificationItem.ExecuteUiLinks`.
         if (entry.item.internalLink) openClientLink(send, entry.item.internalLink);
 
         if (!entry.item.options.stay) fadeOut(entry);
     };
 
-    /** WME_CLICK on `slide_notification_away`. */
     const swipe = (key: number) => {
         const entry = findEntry(key);
 

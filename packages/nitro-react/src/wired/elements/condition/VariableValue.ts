@@ -1,18 +1,17 @@
 /**
- * `conditions/§_-d1W§` (VARIABLE_VALUE, `wf_cnd_var_val_match`) - a variable's value compares to a
- * number or to another variable's value.
+ * A variable's value compares to a number or to another variable's value (`wf_cnd_var_val_match`).
  *
- * Int params: `[ target, operator, reference option, reference value (a long: high, low),
- * reference target ]` - the operator is one of `WIRED_COMPARISON_OPERATORS` (0 `<`, 1 `=`, 2 `>`,
- * 3 `≤`, 4 `≠`, 5 `≥`); the reference option 0 compares with the typed value (any 32-bit int), 1 with
- * the reference variable. Variable ids: `[ variable, reference variable ]`. Both targets are merged
+ * Int params: `[ target, operator, reference option, reference value (a long: high, low), reference
+ * target, same holder ]`. The operator is one of `WIRED_COMPARISON_OPERATORS` (0 `<`, 1 `=`, 2 `>`,
+ * 3 `≤`, 4 `≠`, 5 `≥`); the reference option 0 compares with the typed value (any 32-bit int), 1
+ * with the reference variable. Same holder is 1 when the reference is read on each holder itself.
+ * Variable ids: `[ variable, reference variable ]`. Both targets are merged
  * input sources (section 0 the variable, section 1 the reference) with the global and context
  * sources besides furni and users, and the element draws both type pickers itself; the reference
  * section's input source is greyed out while the typed value is used.
  *
- * `onEditStart` reads the value's low word only (`intParams[4]`), and drops it (0) when the box
- * compares with a variable; a box comparing with the value opens with no reference variable
- * (`WiredVariable.§_-i8§`, no selection).
+ * Only the value's low word is read (`intParams[4]`), and it is dropped (0) when the box compares
+ * with a variable; a box comparing with the value opens with no reference variable.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -25,14 +24,14 @@ import { WIRED_VARIABLE_ID_NONE } from '../action/ActionVariableReference';
 import { ConditionCodes } from './conditionCodes';
 
 export interface VariableValueConditionForm {
-    /** `target` is `§_-nd§`, merged section 0. */
+    /** `target` is merged section 0. */
     picker: WiredVariablePickerState;
     operator: number;
-    /** `_section3`, merged section 1. */
+    /** Merged section 1. */
     reference: WiredValueOrVariableState;
 }
 
-/** `§_-d1W§.variableSelectionFilter1` - only variables with a value. */
+/** Only variables with a value. */
 export const variableValueConditionFilter: WiredVariableFilter = variable => variable.hasValue;
 
 export const variableValueCondition: WiredElementDefinition<VariableValueConditionForm> = {
@@ -51,7 +50,7 @@ export const variableValueCondition: WiredElementDefinition<VariableValueConditi
                 getWiredInt(triggerable, 5),
                 option,
                 (option === VALUE_OR_VARIABLE_OPTION_VALUE) ? getWiredInt(triggerable, 4) : 0,
-                // WIN63-202610121624: "same holder", read as optional.
+                // "Same holder", read as optional.
                 (triggerable.intParams.length > 6) && (getWiredInt(triggerable, 6) !== 0),
             ),
         };

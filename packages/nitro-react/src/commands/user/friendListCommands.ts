@@ -1,9 +1,7 @@
 /**
- * What Flash's `HabboFriendList` and its views do over `userStore`: the avatar search
- * (`SearchView`), asking someone to be a friend with the list's own limit check and the alerts
- * that answer it, accepting and declining requests, following a friend and inviting friends to
- * the room (`FriendsView`, `RoomInviteView`), the friend online bubble (`FriendCategories`) and
- * the highlight on a tab with news (`FriendListTab`).
+ * The friend list's actions over `userStore` (`HabboFriendList`): the avatar search, friend
+ * requests, following and inviting friends, the friend online bubble and the highlight on a tab with
+ * news.
  */
 import { AcceptFriendComposer, DeclineFriendComposer, EventLogComposer, FollowFriendComposer, FriendRequestQuestCompleteComposer, FriendRequestStateType, HabboSearchComposer, IFriendRequest, IMessengerFriend, MessengerFriendRelationType, RemoveFriendComposer, SendRoomInviteComposer } from '@nitrodevco/nitro-packets';
 
@@ -15,13 +13,13 @@ import { FriendListHighlightedTabs, UserStore, userStore } from '#base/context/u
 import { sendFriendRequest } from '../room/roomUserCommands';
 
 /**
- * `FriendCategories.getFriendCount(false)`, less the group chats. Flash counts every entry of its
- * lists, groups included, but Turbo's friend limit counts friendships only, so a group chat must
- * not make the list look full before the server thinks it is.
+ * Without the group chats. Flash counts every entry of its lists, groups included, but Turbo's
+ * friend limit counts friendships only, so a group chat must not make the list look full before the
+ * server thinks it is.
  */
 export const countFriends = (friends: Record<number, IMessengerFriend>): number => Object.values(friends).filter(friend => friend.playerId > 0).length;
 
-/** `SearchView.searchAvatar`: an empty search is not sent. */
+/** An empty search is not sent. */
 export const searchAvatar = (send: Send, searchQuery: string) => {
     if (searchQuery === '') return;
 
@@ -29,9 +27,8 @@ export const searchAvatar = (send: Send, searchQuery: string) => {
 };
 
 /**
- * `HabboFriendList.canBeAskedForAFriend`: not a friend already, not asked already, and fewer
- * friends than the list's limit (`friendRequests.limit`, which `MessengerInit` sets from
- * `userFriendLimit`). A selector passes the state it was given, so a view follows the friend list.
+ * Not a friend already, not asked already, and fewer friends than the list's limit. A selector
+ * passes the state it was given, so a view follows the friend list.
  */
 export const canBeAskedForAFriend = (userId: number, state: UserStore = userStore.getState()): boolean => {
     const { friends, sentFriendRequestIds, userFriendLimit } = state;
@@ -40,9 +37,8 @@ export const canBeAskedForAFriend = (userId: number, state: UserStore = userStor
 };
 
 /**
- * `HabboFriendList.askForAFriend`: true once the request is out - or was already - and false when
- * the friend list cannot take another friend. A request that goes out also completes the friend
- * request quest.
+ * True once the request is out (or was already), false when the friend list cannot take another
+ * friend. A request that goes out also completes the friend request quest.
  */
 export const askForAFriend = (send: Send, userId: number, name: string): boolean => {
     if (userStore.getState().sentFriendRequestIds.includes(userId)) return true;
@@ -55,7 +51,6 @@ export const askForAFriend = (send: Send, userId: number, name: string): boolean
     return true;
 };
 
-/** `HabboFriendList.showLimitReachedAlert`. */
 export const showFriendLimitReachedAlert = () => {
     const { getLocalizationValue, showSimpleAlert } = systemStore.getState();
     const { userFriendLimit, extendedFriendLimit } = userStore.getState();
@@ -66,7 +61,6 @@ export const showFriendLimitReachedAlert = () => {
     });
 };
 
-/** `HabboFriendList.showFriendRequestSentAlert`. */
 export const showFriendRequestSentAlert = (name: string) => {
     const { getLocalizationValue, showSimpleAlert } = systemStore.getState();
 
@@ -77,9 +71,8 @@ export const showFriendRequestSentAlert = (name: string) => {
 };
 
 /**
- * `§_-fK§.acceptRequest` (`friendlist/§_-fK§`, the friend list's requests tab, whose other
- * answers follow): the request is marked accepted before the limit is asked, as Flash did, so a
- * request refused for a full list is dropped on the next tab click without having been sent.
+ * The request is marked accepted before the limit is asked, as in Flash, so a request refused for a
+ * full list is dropped on the next tab click without having been sent.
  */
 export const acceptFriendRequest = (send: Send, requestId: number) => {
     const { friends, requests, userFriendLimit, setFriendRequestsState } = userStore.getState();
@@ -98,9 +91,8 @@ export const acceptFriendRequest = (send: Send, requestId: number) => {
 };
 
 /**
- * `§_-fK§.acceptAllRequests`: refused outright when every listed request - answered
- * ones included - would not fit; otherwise every request not yet accepted or declined goes in one
- * packet.
+ * Refused outright when every listed request (answered ones included) would not fit; otherwise every
+ * request not yet accepted or declined goes in one packet.
  */
 export const acceptAllFriendRequests = (send: Send) => {
     const { friends, requests, userFriendLimit, setFriendRequestsState } = userStore.getState();
@@ -118,7 +110,6 @@ export const acceptAllFriendRequests = (send: Send) => {
     send(new AcceptFriendComposer({ playerIds: requestIds }));
 };
 
-/** `§_-fK§.declineRequest`. */
 export const declineFriendRequest = (send: Send, requestId: number) => {
     const { requests, setFriendRequestsState } = userStore.getState();
 
@@ -128,7 +119,7 @@ export const declineFriendRequest = (send: Send, requestId: number) => {
     send(new DeclineFriendComposer({ declineAll: false, playerIds: [ requestId ] }));
 };
 
-/** `§_-fK§.declineAllRequests`: the "all" form of the packet, sent even for an empty list. */
+/** The "all" form of the packet, sent even for an empty list. */
 export const declineAllFriendRequests = (send: Send) => {
     const { requests, setFriendRequestsState } = userStore.getState();
 
@@ -136,24 +127,23 @@ export const declineAllFriendRequests = (send: Send) => {
     setFriendRequestsState(Object.values(requests).filter(isUnanswered).map(request => request.playerId), FriendRequestStateType.Declined);
 };
 
-/** `FriendRequests.acceptFailed`: the server refused to accept the request from this requester. */
+/** The server refused to accept the request from this requester. */
 export const friendRequestAcceptFailed = (requesterId: number) => userStore.getState().setFriendRequestsState([ requesterId ], FriendRequestStateType.Failed);
 
-/** Neither accepted nor declined (`state != 2 && state != 3`): open, or a failed accept that may be tried again. */
+/** Neither accepted nor declined: open, or a failed accept that may be tried again. */
 const isUnanswered = (request: IFriendRequest) => (request.state !== FriendRequestStateType.Accepted) && (request.state !== FriendRequestStateType.Declined);
 
-/** `FriendsView.onFollowButtonClick`. */
 export const followFriend = (send: Send, friendId: number) => {
     send(new FollowFriendComposer({ playerId: friendId }));
     send(new EventLogComposer({ event: 'Navigation', data: 'Friend List', action: 'go.friendlist', extraString: '', extraInt: 0 }));
 };
 
-/** `HabboFriendList._lastRoomInvitationTime`: the client's own minute between room invitations, starting open. */
+/** The client's own minute between room invitations, starting open. */
 const ROOM_INVITATION_INTERVAL_MS = 60000;
 
 let lastRoomInvitationTime = -ROOM_INVITATION_INTERVAL_MS;
 
-/** `FriendsView.onInviteButtonClick`: true when an invitation may be written now, else the frequency alert. */
+/** True when an invitation may be written now, else shows the frequency alert. */
 export const canOpenRoomInvite = (): boolean => {
     if ((performance.now() - lastRoomInvitationTime) >= ROOM_INVITATION_INTERVAL_MS) return true;
 
@@ -165,8 +155,8 @@ export const canOpenRoomInvite = (): boolean => {
 };
 
 /**
- * `RoomInviteView.sendMsg`: an empty text is refused with its alert; otherwise the invitation
- * goes to the selected friends and the minute starts again. True when it was sent.
+ * An empty text is refused with its alert; otherwise the invitation goes to the selected friends and
+ * the minute starts again. True when it was sent.
  */
 export const sendRoomInvite = (send: Send, friendIds: number[], message: string): boolean => {
     if (message === '') {
@@ -184,10 +174,9 @@ export const sendRoomInvite = (send: Send, friendIds: number[], message: string)
 };
 
 /**
- * `FriendCategories.notifyFriendOnline`: the "friend online" bubble, while
- * `friend_online_indicator.enabled` is on and the user's online indicator preference lets this
- * friend through (`shouldNotifyFriendOnline`: 1 only friends with a relationship status, 2 nobody).
- * A click opens the conversation (`messenger/<id>`).
+ * The "friend online" bubble, while `friend_online_indicator.enabled` is on and the user's online
+ * indicator preference lets this friend through (1 only friends with a relationship status, 2
+ * nobody). A click opens the conversation.
  */
 export const notifyFriendOnline = (friend: IMessengerFriend) => {
     const { getLocalizationValue } = systemStore.getState();
@@ -212,8 +201,8 @@ export const notifyFriendOnline = (friend: IMessengerFriend) => {
 };
 
 /**
- * `FriendListTab.setNewMessageArrived(true)`: the tab's header is highlighted, unless it is the open
- * tab. A closed friend list opens on the friends tab, which counts as open.
+ * Highlights the tab's header, unless it is the open tab. A closed friend list opens on the friends
+ * tab, which counts as open.
  */
 export const highlightFriendListTab = (tab: keyof FriendListHighlightedTabs) => {
     const openTab = systemStore.getState().visibleWindows.friendlist?.tab ?? 'friends';
@@ -221,5 +210,4 @@ export const highlightFriendListTab = (tab: keyof FriendListHighlightedTabs) => 
     userStore.getState().setFriendListTabHighlighted(tab, openTab !== tab);
 };
 
-/** `FriendRemoveView.onRemove`: one `RemoveFriendMessageComposer` for every selected friend. */
 export const removeFriends = (send: Send, friendIds: number[]) => send(new RemoveFriendComposer({ playerIds: friendIds }));

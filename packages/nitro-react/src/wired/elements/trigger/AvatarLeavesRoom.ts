@@ -1,6 +1,4 @@
-/**
- * `triggerconfs/AvatarLeavesRoom` (AVATAR_LEAVES_ROOM) - fires when a user leaves the room. No params and no inputs (`INPUTS_TYPE_NONE`).
- */
+/** Fires when a user leaves the room (`AVATAR_LEAVES_ROOM`). No params and no inputs. */
 import { noInputElement } from '../../WiredElement';
 import { TriggerConfCodes } from './triggerCodes';
 

@@ -14,10 +14,6 @@ import {
 import { ObjectDataUpdateMessage, ObjectModelDataUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
-/**
- * Port of Flash `FurniturePresentLogic`, the logic `RoomObjectFactory` builds for
- * `furniture_present`.
- */
 export class FurniturePresentLogic extends FurnitureLogic {
     private static MESSAGE: string = 'MESSAGE';
     private static PRODUCT_CODE: string = 'PRODUCT_CODE';
@@ -58,7 +54,6 @@ export class FurniturePresentLogic extends FurnitureLogic {
         }
     }
 
-    /** `FurniturePresentLogic.setObjectVariables` */
     private setObjectVariables(): void {
         const model = this.object.model;
         const stuffData = new MapDataType();
@@ -75,9 +70,9 @@ export class FurniturePresentLogic extends FurnitureLogic {
         }
 
         /*
-         * Flash also stores PRODUCT_CODE as the string `furniture_type_id`. Its model keeps strings
-         * apart from numbers, so the numeric type id stays, and nothing reads the string. This
-         * model has one value per key, so the string is left out and the type id kept.
+         * Flash also stores PRODUCT_CODE as the string `furniture_type_id`, as its model keeps
+         * strings apart from numbers. This model has one value per key, so the string, which nothing
+         * reads, is left out and the numeric type id kept.
          */
         const purchaserName = stuffData.getValue(FurniturePresentLogic.PURCHASER_NAME);
         const purchaserFigure = stuffData.getValue(FurniturePresentLogic.PURCHASER_FIGURE);

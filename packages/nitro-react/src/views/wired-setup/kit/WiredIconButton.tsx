@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.IconButtonPreset` - the style's `iconbutton_<icon>` template: a
- * small square container button around one arrow of the client's icon set (the slider's left
- * and right steppers, the list movers). Static width: the template's.
+ * A small square button around one arrow of the client's icon set, for the slider's steppers and the
+ * list movers (`IconButtonPreset`). Its width is the template's.
  */
 import { Box, ContainerButton, Icon } from '#base/theme';
 

@@ -1,44 +1,12 @@
 /**
- * The bottom bar - `toolbar/BottomBackgroundBorder`, its `bottom_background_border` template stretched
- * across the desktop, and over it `toolbar/BottomBarLeft`, drawn from its `bottom_bar_left` template:
- * the collapse arrows, then `toolbar_items` - the icon regions and the divider `line` - and the
- * friend bar (`FriendBarView`) at the right-hand end. The me menu and progression buttons open
- * `ToolbarExtendedMenu` (`MeMenuNewController` / `ProgMenuController`).
+ * The bottom bar: the collapse arrows, the toolbar icons, the friend bar and the me and progression
+ * menus (`BottomBarLeft`).
  *
- * Which icons show is `setToolbarState`: every `TOGGLE` window of the layout is tagged with the
- * states it shows in - `VISIBLE_HOTEL` on the hotel view, `VISIBLE_ROOM` in a room,
- * `VISIBLE_COLLAPSED` collapsed - and some ask more: stories (`toolbar.stories.enabled`) and Builders
- * Club (`builders.club.enabled`) unless collapsed, games (`games_icon_enabled`), and the camera
- * (`camera.launch.ui.position` of `bottom-icons` and the `CAMERA` perk) and wired menu
- * (`showToolbarMenuButton`) only in a room or collapsed from one. `checkSize` makes the window
- * `45 * (visible toggles + 1) + 160` wide and shows the left arrow expanded, the right one collapsed;
- * the toolbar's area, which the chat bar fits itself beside, is the `line`'s x in the window - or 185
- * collapsed (`computeToolbarAreaWidth`).
- *
- * Collapsing slides rather than switches (`onCollapseToolsBar` -> `startCollapseAnimation`,
- * `onAnimationTimer`): the layouts of both states are taken, and over 140 ms, eased `1 - (1 - t)^3`,
- * every toggle shown in either moves from its x in one to its x in the other
- * (`applyAnimatedToggleLayout`) - fading out if only the old state shows it, in if only the new one
- * does - while the window and the toolbar area narrow or widen with them. The state itself, and with
- * it the arrows (`checkSize`), changes when the run ends. A press while it runs is ignored.
- *
- * The icons' counts are the window manager's counter at the region's top right (`getUnseenItemCounter`):
- * the inventory's unseen items, the daily tasks done and track prizes to claim on progression, unread mini mail on the me
- * menu. The me menu's own picture is the user's face (`useMeMenuIcon`).
- *
- * The inventory icon's bitmap and the me menu region are what `animateToIcon` flies pictures into
- * (`createTransitionToIcon`), and what bounces as one lands: `Queue(Wait(duration + 8),
- * DropBounce(icon, 400, 12))` lifts it 12 px and lets it fall back with a bounce.
- *
- * The navigator, me menu, inventory and catalogue icons are registered as hint targets under their
- * icon names (`NAVIGATOR`, `MEMENU`, `INVENTORY`, `CATALOGUE`), which the server's element pointer
- * and the `toolbar/highlight/<icon>` link point the hint arrow at; a click on an icon takes the arrow
- * off it (`onIconClick`'s `hideMatchingHint`).
- *
- * Not Flash's: the icons client modules add (`toolbar.add`) follow the `line`, a region's width and
- * `ITEM_SPACING` apart, while the bar is expanded; the window and the toolbar area widen by them as
- * by any shown toggle, and they fade with the collapse run. The me menu shows the modules' entries
- * after its own (`meMenu.add`), each a clone of `profile` with its own caption.
+ * - Each `TOGGLE` window of the layout is tagged with the states it shows in; some also depend on
+ *   config or perks.
+ * - Collapsing animates between the two layouts. The state, and the arrows with it, changes when the
+ *   run ends.
+ * - Not in Flash: client modules add icons (`toolbar.add`) and me menu entries (`meMenu.add`).
  */
 import { CatalogTypeEnum, NoobnessLevelEnum, RoomDoorModeEnum, RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import { GetTicker } from '@nitrodevco/nitro-renderer';
@@ -70,25 +38,22 @@ import { useMeMenuIcon } from './useMeMenuIcon';
 
 const BAR_TEMPLATE = 'habbo-toolbar-com/bottom_bar_left_xml';
 
-/** `bottom_background_border`: 54 high, 3 of it below the desktop (`updatePosition`). */
+/** 3 px of the background's height are below the desktop. */
 const BACKGROUND_HEIGHT = 54;
 /** The space between `toolbar_items`' items. */
 const ITEM_SPACING = 8;
-/** `computeToolbarAreaWidth` while collapsed. */
+/** The toolbar area's width while collapsed. */
 const COLLAPSED_AREA_WIDTH = 185;
-/** `BottomBarLeft.COLLAPSE_ANIMATION_DURATION_MS`. */
 const COLLAPSE_ANIMATION_DURATION_MS = 140;
-/** `animateToIcon`'s `DropBounce(icon, 400, 12)`. */
 const BOUNCE_DURATION_MS = 400;
 const BOUNCE_HEIGHT = 12;
 /**
- * `me_menu_new_view`'s height after `toggleVisibility`'s `setGuideToolVisibility`: `profile.bottom + 5`, the guide's
- * being the same. Only with `guides.enabled`: otherwise the last word is the window's resize to accommodate its
- * children (hiding mini mail rearranges the box sizer), its layout height.
+ * The me menu's height with `guides.enabled`: `profile.bottom + 5`. Without it the window keeps its
+ * layout height, as hiding mini mail resizes it to fit its children.
  */
 const ME_MENU_GUIDE_HEIGHT = 55;
 
-/** A client module's icon: the size of the layout's `CATALOGUE` region. */
+/** A client module's icon is the size of the layout's `CATALOGUE` region. */
 const MODULE_ICON_WIDTH = 45;
 const MODULE_ICON_HEIGHT = 41;
 
@@ -97,10 +62,10 @@ const ME_MENU_LIST = '@0/@0';
 /** The me menu entry a client module's entry is a clone of. */
 const ME_MENU_MODULE_FROM = 'profile';
 
-/** `ProgMenuController.REWARD_TRACK_ITEM_PREFIX`: a reward track's item in the progression menu. */
+/** A reward track's item in the progression menu is named this plus the track id. */
 const REWARD_TRACK_ITEM_PREFIX = 'rewardtrack_';
 
-/** `DropBounce.getBounceOffset`: how far down the drop is, 0 to 1, bouncing as it lands. */
+/** How far down the drop is, 0 to 1, bouncing as it lands. */
 const getBounceOffset = (progress: number): number => {
     if (progress < 0.364) return 7.5625 * progress * progress;
 
@@ -122,9 +87,9 @@ const getBounceOffset = (progress: number): number => {
 };
 
 /**
- * A transition target: registers its window for `createTransitionToIcon` to aim at, and answers
- * how far up the `ToolBarBouncing[ <icon> ]` motion holds it - nothing through the wait, the full
- * 12 px as the `DropBounce` starts, nothing again (`stop()`) once it ends.
+ * Registers an icon's window as a target for `createTransitionToIcon`, and returns how far up the
+ * bounce holds it: nothing through the wait, the full 12 px as the drop starts, nothing again once
+ * it ends.
  */
 const useToolbarTransitionTarget = (icon: ToolbarTransitionIcon) => {
     const { setToolbarIconNode, setToolbarIconBounce } = useSystemActions();
@@ -165,7 +130,6 @@ const useToolbarTransitionTarget = (icon: ToolbarTransitionIcon) => {
     return { attachTarget, lift };
 };
 
-/** A `TOGGLE` window of the layout: its name, tags and size, and whether it is one of `toolbar_items`. */
 interface ToolbarToggle {
     name: string;
     tags: readonly string[];
@@ -174,7 +138,6 @@ interface ToolbarToggle {
     inItems: boolean;
 }
 
-/** `groupChildrenWithTag("TOGGLE")`, and `toolbar_items`' children in their order. */
 const readToggles = (template: Template): ToolbarToggle[] => {
     const toggles: ToolbarToggle[] = [];
     const walk = (element: TemplateElement, inItems: boolean) => {
@@ -188,7 +151,6 @@ const readToggles = (template: Template): ToolbarToggle[] => {
     return toggles;
 };
 
-/** `captureToggleLayout` of one state: what shows, every item's x, and the window's and the area's widths. */
 interface ToolbarLayout {
     visible: Set<string>;
     x: Record<string, number>;
@@ -201,7 +163,7 @@ export const ToolbarView = () => {
     const template = useTemplate(BAR_TEMPLATE);
     const openMenu = useSystemStore(x => x.toolbarMenu);
     const [ collapsed, setCollapsed ] = useState(false);
-    // 0 expanded, 1 collapsed, and in between while `onAnimationTimer` runs.
+    // 0 expanded, 1 collapsed, and in between while animating.
     const collapseProgress = useTween(collapsed ? 1 : 0, COLLAPSE_ANIMATION_DURATION_MS, easeOutCubic);
     const running = collapseProgress !== (collapsed ? 1 : 0);
     const ownFigure = useOwnUserFigure();
@@ -214,7 +176,6 @@ export const ToolbarView = () => {
     const [ rightGroup, setRightGroup ] = useState<PixiContainer | null>(null);
     const [ rightWidth, setRightWidth ] = useState(0);
     const landingViewVisible = useIsLandingViewVisible();
-    // `setToolbarState`'s `_local_4`: a room state, or collapsed from one.
     const inRoom = !landingViewVisible;
     const buildersClubEnabled = useConfigBoolean('builders.club.enabled');
     const storiesEnabled = useConfigBoolean('toolbar.stories.enabled');
@@ -222,7 +183,7 @@ export const ToolbarView = () => {
     const showWiredMenuButton = useWiredShowToolbarMenuButton();
     const cameraLaunchPosition = useConfigValue<string>('camera.launch.ui.position');
     const cameraAllowed = useOwnPerkAllowed(PerkCodes.Camera);
-    // `RoomUI.defineToolbarState`: a new user in a new user lobby gets its `VISIBLE_NOOB` icons.
+    // A new user in a new user lobby gets the `VISIBLE_NOOB` icons.
     const lobbiesEnabled = useSystemStore(x => configReader(x.config).configBoolean('nux.lobbies.enabled'));
     const realNoob = useUserStore(x => Number(x.noobnessLevel) === Number(NoobnessLevelEnum.RealNoob));
     const inNoobRoom = useNavigatorStore(x => Number(x.enteredRoom?.info.doorMode) === Number(RoomDoorModeEnum.NoobLobby));
@@ -230,46 +191,39 @@ export const ToolbarView = () => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const inventoryLastPage = useInventoryStore(x => x.lastPage);
-    // `MeMenuNewController`: the guide (`guides.enabled` and the perk), talents (`talent.track.enabled`)
-    // and collectibles (both hub flags) buttons; mini mail is always hidden.
     const guidesEnabled = useConfigBoolean('guides.enabled');
     const guideAllowed = useOwnPerkAllowed(PerkCodes.UseGuideTool);
     const talentTrackEnabled = useConfigBoolean('talent.track.enabled');
     const classicCollectiblesHubEnabled = useConfigBoolean('classic.collectibles.hub.enabled');
     const collectiblesHubEnabled = useConfigBoolean('collectibles.hub.enabled');
-    // `ProgMenuController`: quests unless `toolbar.hide.quests`, daily tasks with `dailytasks.enabled`.
     const hideQuests = useConfigBoolean('toolbar.hide.quests');
     const dailyTasksEnabled = useConfigBoolean('dailytasks.enabled');
     const unseenInventoryCount = useInventoryUnseenTotalCount();
     const unseenMiniMailCount = useMessengerStore(x => x.miniMailUnreadCount);
     const unreadForumsCount = useGroupStore(x => x.unreadForumsCount);
-    // Build 140's `UnknownEvent_88ea0c`: the invitations to groups that wait for an answer.
     const groupInvitationCount = useGroupStore(x => x.groupInvitationCount);
-    // `UnseenDailyTasksCountUpdateEvent`: the tasks done and not claimed.
+    // The tasks done and not claimed.
     const unseenDailyTasks = useDailyTasksStore(x => getUnseenDailyTasksCount(x.tasks));
-    // `UnseenRewardTrackRewardsCountUpdateEvent`: the reward tracks' prizes that can be claimed.
     const claimableRewardTrackPrizes = useRewardTrackStore(x => getRewardTrackClaimableCount(x.tracks));
-    // `trackCounts`: each track's, for its item in the progression menu.
     const rewardTracks = useRewardTrackStore(x => x.tracks);
     const rewardTrackCounts = new Map(rewardTracks.map(track => [ track.id, getRewardTrackTrackClaimableCount(track) ]));
-    // The menu's track items, each where it was first added (`onRewardTracks`).
+    // The menu's track items, each where it was first added.
     const menuTrackIds = useRewardTrackStore(x => x.menuTrackIds);
     const { attachTarget: attachInventoryTarget, lift: inventoryLift } = useToolbarTransitionTarget('HTIE_ICON_INVENTORY');
     const { attachTarget: attachMeMenuTarget, lift: meMenuLift } = useToolbarTransitionTarget('HTIE_ICON_MEMENU');
     const { hideMatchingHint } = useHintActions();
-    // `registerHintWindow(getIconName(...), icon)` for the navigator, me menu, inventory and catalogue icons.
+    // The server's element pointer and the `toolbar/highlight/<icon>` link point the hint arrow at
+    // these icons.
     const navigatorHintTarget = useHintTarget('NAVIGATOR');
     const meMenuHintTarget = useHintTarget('MEMENU');
     const inventoryHintTarget = useHintTarget('INVENTORY');
     const catalogueHintTarget = useHintTarget('CATALOGUE');
     const moduleToolbarItems = useClientModulesStore(x => x.toolbarItems);
     const moduleMeMenuItems = useClientModulesStore(x => x.meMenuItems);
-    // What the modules' icons add to the bar while it is expanded.
     const moduleIconsWidth = moduleToolbarItems.length * (MODULE_ICON_WIDTH + ITEM_SPACING);
 
     useLayoutEvent(rightGroup, () => setRightWidth(Math.ceil(rightGroup?.layout?.computedLayout.width ?? rightGroup?.width ?? 0)));
 
-    /** `setToolbarState` then `checkSize`, for the expanded or the collapsed bar. */
     const layoutOf = (isCollapsed: boolean, toggles: ToolbarToggle[]): ToolbarLayout => {
         const state = isCollapsed ? 'VISIBLE_COLLAPSED' : (inRoom ? roomState : 'VISIBLE_HOTEL');
         const shows = ({ name, tags }: ToolbarToggle) => {
@@ -288,7 +242,6 @@ export const ToolbarView = () => {
         const x: Record<string, number> = {};
         let next = 0;
 
-        // `toolbar_items` lays its shown items out left to right, `ITEM_SPACING` apart, the `line` last.
         for (const toggle of toggles) {
             if (!toggle.inItems || !visible.has(toggle.name)) continue;
 
@@ -309,9 +262,7 @@ export const ToolbarView = () => {
     };
 
     const toggles = template ? readToggles(template) : [];
-    // `bottom_bar_left`: the window's height, and so its distance from the desktop's bottom (`checkSize`).
     const barHeight = template?.height ?? 0;
-    // `toolbar_items`' x in the window.
     const itemsX = (template && findTemplateChild(template.elements, 'toolbar_items')?.x) ?? 0;
     // A hint target box fills its icon's region.
     const sizeOf = (name: string) => {
@@ -326,13 +277,13 @@ export const ToolbarView = () => {
     const lerp = (from: number, to: number) => Math.round(from + ((to - from) * fraction));
     const barWidth = running ? lerp(source.width, target.width) : target.width;
     const areaWidth = running ? lerp(source.areaWidth, target.areaWidth) : target.areaWidth;
-    // The state, and `checkSize`'s arrows with it, is the old one until the run ends.
+    // The state, and the arrows with it, is the old one until the run ends.
     const arrowsCollapsed = running ? !collapsed : collapsed;
 
-    // `toolBarAreaWidth` / `friendBarWidth`: what the chat bar fits itself between.
+    // The chat bar fits itself between these.
     useLayoutEffect(() => setToolbarWidths(areaWidth, rightWidth), [ areaWidth, rightWidth, setToolbarWidths ]);
 
-    // `HabboLandingView.onToolbarClick` HTIE_ICON_RECEPTION: quit and dispose the room session right away (RSE_ENDED shows the hotel view).
+    // Quit and dispose the room session right away, which shows the hotel view.
     const goToHotelView = () => {
         quitRoom(send);
         endRoomSession();
@@ -346,15 +297,14 @@ export const ToolbarView = () => {
     const { setUseMinimizedOwnAvatarMenu } = useUserInfoActions();
 
     /*
-     * `AvatarInfoWidgetHandler.onToolbarClicked`: every click on the me menu icon in a room, with
-     * `simple.memenu.enabled`, selects your own avatar (`AvatarInfoWidget.selectOwnAvatar`) - its
-     * menu opens over it as if it were clicked. Without the flag it asks for the own avatar info
-     * (`dispatchOwnAvatarInfo`): your name over it, or the menu's name change page when the name can
-     * be changed.
+     * With `simple.memenu.enabled`, a click on the me menu icon in a room selects your own avatar,
+     * and its menu opens. Without it, your name shows over the avatar, or the menu's name change
+     * page opens when the name can be changed.
      */
     const { reactivateCameraFollowing } = useRoomCameraActions();
     const selectOwnAvatar = () => {
-        // `RoomEngine.onToolbarClicked`: the Me icon also has the room's camera look for your avatar again, after a drag left it behind.
+        // The Me icon also has the room's camera follow your avatar again, after a drag left it
+        // behind.
         reactivateCameraFollowing();
 
         if (ownRoomObjectId < 0) return;
@@ -370,7 +320,7 @@ export const ToolbarView = () => {
         selectObject(ownRoomObjectId, RoomObjectCategoryEnum.Unit);
     };
 
-    // `AbstractSubMenuController.onToolbarClick`: the menu's own icon toggles it, any other icon hides it.
+    // The menu's own icon toggles it; any other icon hides it.
     const iconClick = (action?: () => void, menu?: 'me' | 'progression') => () => {
         setToolbarMenu((menu && (openMenu !== menu)) ? menu : undefined);
         action?.();
@@ -380,9 +330,9 @@ export const ToolbarView = () => {
         collapse_left: { visible: !arrowsCollapsed },
         collapse_right: { visible: arrowsCollapsed },
         RECEPTION: { onPointerTap: iconClick(goToHotelView), tooltip: t('toolbar.icon.tooltip.exitroom.hotelview') },
-        // HTIE_ICON_HOME -> `goToHomeRoom`: a room forward to the home room (its GetGuestRoomResult starts the session).
+        // A room forward to the home room; its GetGuestRoomResult starts the session.
         HOME: { onPointerTap: iconClick(() => goToHomeRoom(send)) },
-        // HTIE_ICON_NAVIGATOR -> `HabboNewNavigator.toggle`: shown with its last search made again, or hidden.
+        // Shows the navigator with its last search made again, or hides it.
         NAVIGATOR: {
             onPointerTap: iconClick(() => toggleNavigator(send)),
             children: (
@@ -397,14 +347,13 @@ export const ToolbarView = () => {
             onPointerTap: iconClick(undefined, 'progression'),
             children: (
                 <UnseenItemCounterView
-                    // `unseenProgMenuCount`: the daily tasks' and the reward tracks' claimable prizes (`BottomBarLeft`). Its
-                    // achievements share stays 0: `broadcastUnseenAchievementsCount` counts and sends no event.
+                    // Achievements add nothing here: Flash counts the unseen ones but sends no
+                    // event.
                     count={unseenDailyTasks + claimableRewardTrackPrizes}
                     layout={{ position: 'absolute', right: 0, top: 0 }}
                 />
             ),
         },
-        // `HabboGameManager.onToolbarClick`.
         GAMES: { onPointerTap: iconClick(() => checkGameDirectory(send)) },
         STORIES: { onPointerTap: iconClick() },
         CATALOGUE: {
@@ -419,11 +368,11 @@ export const ToolbarView = () => {
         },
         BUILDER: { onPointerTap: iconClick(() => toggleCatalog(CatalogTypeEnum.BuildersClub)) },
         INVENTORY: {
-            // `InventoryMainView.onHabboToolbarEvent`: the page it last showed.
+            // Opens on the page it last showed.
             onPointerTap: iconClick(() => toggleWindow('inventory', { tab: inventoryLastPage })),
             children: (
                 <>
-                    {/* `icons_toolbar_inventory`'s box: what transitions land on. */}
+                    {/* What transitions land on. */}
                     <Box
                         ref={attachInventoryTarget}
                         pointerTransparent
@@ -450,7 +399,6 @@ export const ToolbarView = () => {
                         pointerTransparent
                         layout={{ position: 'absolute', left: 0, top: 0, width: 45, height: 45 }}
                     />
-                    {/* `setUnseenItemCount('HTIE_ICON_MEMENU', unseenMeMenuCount)`: unread mini mail, unread forums and group invitations. */}
                     <UnseenItemCounterView
                         count={unseenMiniMailCount + unreadForumsCount + groupInvitationCount}
                         layout={{ position: 'absolute', right: 0, top: 0 }}
@@ -471,7 +419,7 @@ export const ToolbarView = () => {
     for (const toggle of toggles) {
         const inSource = source.visible.has(toggle.name);
         const inTarget = target.visible.has(toggle.name);
-        // `applyAnimatedToggleLayout`: one state's item fades with the run, both states' stays.
+        // An item of only one state fades with the run; an item of both stays.
         const alpha = (!running || (inSource && inTarget)) ? 1 : (inSource ? (1 - fraction) : fraction);
         const shown = running ? (inSource || inTarget) : inTarget;
 
@@ -481,7 +429,7 @@ export const ToolbarView = () => {
             ...binding,
             visible: shown,
             alpha,
-            // `onIconClick`: `toggleWindowVisibility(name)` - the icon's own action, then its EventLog - and `hideMatchingHint(name)`.
+            // A click also logs an event and takes the hint arrow off the icon.
             ...(binding?.onPointerTap && {
                 onPointerTap: (event: FederatedPointerEvent) => {
                     binding.onPointerTap?.(event);
@@ -492,7 +440,6 @@ export const ToolbarView = () => {
         };
     }
 
-    // `onCollapseToolsBar`: ignored while the run is on.
     const toggleCollapsed = () => {
         if (!running) setCollapsed(!collapsed);
     };
@@ -529,10 +476,9 @@ export const ToolbarView = () => {
     bindings.collapse_right = { ...bindings.collapse_right, onPointerTap: toggleCollapsed };
 
     const arrange = ({ find }: TemplateWindows) => {
-        // `startCollapseAnimation`'s `setAutoRearrange(false)`, then `applyAnimatedToggleLayout`:
-        // `toolbar_items` stops arranging itself and each item is placed between its x in the two
-        // layouts. The windows are built afresh for every layout, so the next one after the run
-        // arranges itself again (`clearAnimatedToggleLayout`'s `setAutoRearrange(true)`).
+        // `toolbar_items` stops arranging itself, so each item can be placed between its x in the
+        // two layouts. The windows are built afresh for every layout, so after the run it arranges
+        // itself again.
         if (running) {
             find('toolbar_items')?.setAutoRearrange(false);
 
@@ -548,7 +494,7 @@ export const ToolbarView = () => {
             find('line')?.setX(lerp(source.lineX, target.lineX));
         }
 
-        // The `DropBounce` of a transition landing.
+        // The bounce of a transition landing.
         if (inventoryLift) {
             const icon = find('icons_toolbar_inventory');
 
@@ -565,7 +511,6 @@ export const ToolbarView = () => {
     return (
         <>
             <Region layout={{ position: 'absolute', bottom: 0, left: 0, right: 0, width: '100%', height: BACKGROUND_HEIGHT }}>
-                {/* `BottomBackgroundBorder.updatePosition`: x -10, `desktop.height - (height - 3)`, `desktop.width + 20` wide. */}
                 <Box layout={{ position: 'absolute', left: -10, top: 3 }}>
                     <TemplateWindow
                         id="habbo-toolbar-com/bottom_background_border_xml"
@@ -592,7 +537,6 @@ export const ToolbarView = () => {
                         { name: 'minimail', visible: false },
                         { name: 'profile', visible: true, action: () => openProfile(send, ownUserId) },
                         { name: 'groups', visible: true, action: () => openClientLink(send, 'groups/open'), unseenCount: groupInvitationCount },
-                        // `onSubMenuItemClick('rooms')`: `navigator.showOwnRooms()`.
                         { name: 'rooms', visible: true, action: () => showOwnRooms(send) },
                         { name: 'clothes', visible: true, action: () => openClientLink(send, 'avatareditor/open') },
                         { name: 'forums', visible: true, action: () => openClientLink(send, 'groupforum/list/my'), unseenCount: unreadForumsCount },
@@ -608,15 +552,12 @@ export const ToolbarView = () => {
                     templateId="habbo-toolbar-com/prog_menu_view_xml"
                     items={[
                         { name: 'dailytasks', visible: dailyTasksEnabled, action: () => openClientLink(send, 'dailytasks/open'), unseenCount: unseenDailyTasks },
-                        // `onSubMenuItemClick('quests')`: `questEngine.showQuests()`.
                         { name: 'quests', visible: !hideQuests, action: () => showQuests(send) },
-                        // No count: Habbo never sets `unseenAchievementsCount` (no `UnseenAchievementsCountUpdateEvent` is sent).
+                        // No count, as Flash never sets one.
                         { name: 'achievements', visible: true, action: () => openClientLink(send, 'questengine/achievements') },
-                        // `onSubMenuItemClick('leaderboards')`: the badge leaderboard's link (`groups/_-ge.getLink(0, -1, 0)`).
                         { name: 'leaderboards', visible: true, action: () => openClientLink(send, 'badge_leaderboard/0/-1/0') },
-                        // `refreshRewardTrackUnseenCounts`: each track's item counts its own prizes (`trackCounts`).
+                        // Each track's item counts its own prizes.
                         { name: 'introduction', visible: true, action: () => openClientLink(send, 'reward_track/open/introduction'), unseenCount: rewardTrackCounts.get('introduction') },
-                        // `onRewardTracks`: an `introduction` clone per other track, `rewardtrack_<id>`, opening the track.
                         ...menuTrackIds.map(trackId => ({
                             name: `${REWARD_TRACK_ITEM_PREFIX}${trackId}`,
                             from: 'introduction',

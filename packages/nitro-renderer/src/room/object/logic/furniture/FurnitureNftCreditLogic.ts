@@ -3,10 +3,10 @@ import { IAssetData, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent } from
 import { FurnitureLogic } from './FurnitureLogic';
 
 /**
- * Flash `FurnitureNftCreditLogic`: a credit furni whose worth is not in its asset data but in its
- * class name - `nft_credit_500` is worth 500 - with the two emerald furni priced by name. It opens
- * the same redeem widget as `FurnitureCreditLogic`, and marks itself with `FurnitureNftCredit` so
- * the widget can word the prompt for an NFT and honour `nft.credit.converting.enabled`.
+ * A credit furni whose worth is in its class name, not its asset data: `nft_credit_500` is worth
+ * 500, and the two emerald furni are priced by name. It opens the same redeem widget as
+ * `FurnitureCreditLogic`, and marks itself with `FurnitureNftCredit` so the widget can word the
+ * prompt for an NFT and honour `nft.credit.converting.enabled`.
  */
 export class FurnitureNftCreditLogic extends FurnitureLogic {
     private static EMERALD_HAND_TYPE: string = 'nft_emerald_emerhand';
@@ -24,9 +24,9 @@ export class FurnitureNftCreditLogic extends FurnitureLogic {
         const type = this.object.type;
         const trailingDigits = type.match(/\d+$/);
 
-        // The decompiled AS3 holds the parsed number in an `int`, whose `isNaN` test for "no trailing
-        // number" could never be true; Habbo's JavaScript client keeps it a Number, so the emerald
-        // prices apply, as they do here. The server decides what a redeem pays either way.
+        // The decompiled AS3 holds the parsed number in an `int`, whose `isNaN` test for "no
+        // trailing number" could never be true. Habbo's JavaScript client keeps it a Number, so the
+        // emerald prices apply, as they do here. The server decides what a redeem pays either way.
         let creditValue = trailingDigits ? parseInt(trailingDigits[0]) : 0;
 
         if (!trailingDigits) {

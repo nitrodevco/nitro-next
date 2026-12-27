@@ -1,8 +1,4 @@
-/**
- * `addons/§_-L1H§.buildInputs` (both `§_-C2d§` and `§_-e1n§`) - the sorting variable's picker in
- * its section, the sort drop-down (only what that variable can be sorted by) and the
- * value-or-variable section (`setfilter`, 1 to 1000) on merged input source 0.
- */
+/** Both variable filters. The sort drop-down offers only what the picked variable can be sorted by. */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredInt, getWiredRoomVariables, selectVariableFilterVariable, VARIABLE_FILTER_MAX, VARIABLE_FILTER_MIN, VariableFilterAddonForm, variableFilterVariableFilter, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 

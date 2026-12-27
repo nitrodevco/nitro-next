@@ -1,7 +1,6 @@
 /**
- * The boot's furnidata step: loads `furnituredata.url` once the config names it
- * (`loadFurnitureData`), and says when it is in for the loading screen. Reloads after a catalogue
- * publish go through the same command, from `registerFurnitureDataHandlers`.
+ * Loads `furnituredata.url` once the config names it, and says when it is in for the loading screen.
+ * Reloads after a catalogue publish come from `registerFurnitureDataHandlers`.
  */
 import { useEffect, useState } from 'react';
 

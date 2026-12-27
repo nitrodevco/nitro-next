@@ -10,15 +10,9 @@ import { Box, TemplateWindow } from '#base/theme';
 import { catalogTemplateId } from '../page/catalogTemplates';
 
 /**
- * Flash's `RentConfirmationWindow` on `rent_confirmation`, built when the server answers the rent
- * or buyout request (`onFurniRentOrBuyoutOffer`) and centred: `image` shows the furni facing 90
- * degrees at 64, `furni_name` its name, and `price_amount` the price - credits with `price_type`
- * set to the credit icon when it costs credits, otherwise the activity point amount beside the
- * layout's own ducket icon, as Flash leaves it. A buyout says so in the title, hides
- * `rental_description` and reads "buy" on the ok button.
- *
- * `ok_button` extends or buys out the furni and closes (`windowProcedure`); cancel and the header
- * close only close.
+ * The confirmation of renting or buying out a furni (`RentConfirmationWindow`), opened when the
+ * server answers the request. A price in activity points keeps the layout's ducket icon, as in
+ * Flash.
  */
 export const CatalogRentConfirmationView = () => {
     const rentRequest = useCatalogPurchaseStore(x => x.rentRequest);

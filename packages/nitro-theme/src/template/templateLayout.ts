@@ -1,22 +1,15 @@
 /**
- * Where each element of a template ends up once its window's rules have run: the rect a
- * `WindowController` settles on after `WindowParser` builds it, rather than the rect its XML gives.
+ * Where each template element ends up once its window's rules have run, not the rect its XML gives.
  *
- * It ports the part of Flash's window system that decides where windows end up, so a template is
- * laid out by the same rules and in the same order: `WindowController`'s rectangle, parent/child
- * and resize events, the text controllers' auto sizing, `ItemListController`'s arrangement and a
- * frame's content area - built the way `WindowParser.parseSingleWindowEntity` builds a layout.
+ * Ports the part of Flash's window system that moves and sizes windows, in the same order:
+ * `WindowController`'s rectangle and events, text auto sizing, list arrangement and a frame's
+ * content area. Drawing, mouse and the "pre" events are left out, and window types' own skin layouts
+ * are the theme components', except a frame's content area.
  *
- * Only what moves or sizes a window is kept: no drawing, graphics contexts, mouse or dynamic
- * styles. The "pre" events (`WE_RESIZE`, `WE_RELOCATE`) are left out, as nothing here
- * prevents them. Each window type's own skin layout (the element description `SkinParserUtil` parses) is left
- * to the theme's components, except a frame's content area, which children are placed in.
- *
- * Not yet: a text's layout while its caption is still empty, and a standalone scrollbar scrolling a
- * text that is not a field.
- *
- * Each window class is a module of `layout/`, as `WindowParser` makes them (`createLayoutWindow`).
  * This module and `layout/` import nothing but each other, so they run under Node with no stubs.
+ *
+ * Not ported: the layout of a text whose caption is still empty, and a standalone scrollbar
+ * scrolling a text that is not a field.
  */
 import { BoxSizerWindow } from './layout/BoxSizerWindow';
 import { createLayoutWindow } from './layout/createLayoutWindow';
@@ -39,8 +32,8 @@ export { templateUsesParentGraphics } from './layout/WindowParam';
 const BITMAP_TAGS = new Set([ 'bitmap', 'static_bitmap' ]);
 
 /**
- * `BitmapDataController.fitSize` (`fit_size_to_contents`): once it has its bitmap, the window takes
- * the bitmap's size times its zoom - `width` and then `height`, each through `setRectangle`.
+ * `fit_size_to_contents`: once it has its bitmap, the window takes the bitmap's size times its zoom,
+ * width then height.
  */
 const fitBitmapToContents = (window: LayoutWindow, element: TemplateElement, input: TemplateLayoutInput): void => {
     if (!BITMAP_TAGS.has(element.tag) || !(flashBool(element.vars.fit_size_to_contents) || input.fitsToBitmapOf?.(element))) return;
@@ -56,10 +49,9 @@ const fitBitmapToContents = (window: LayoutWindow, element: TemplateElement, inp
 };
 
 /**
- * `WindowParser.parseSingleWindowEntity`: the window made with no caption and - under an iterable
- * parent - no parent; its limits applied; its caption set; then, under an iterable parent, a
- * centred window that moved while it was made put back at its layout position and pushed onto the
- * parent; then its children, in order.
+ * `WindowParser.parseSingleWindowEntity`'s order: made with no caption (and no parent under an
+ * iterable one), limited, captioned, then pushed onto an iterable parent (a centred window that
+ * moved is first put back), then its children.
  */
 const build = (element: TemplateElement, parent: LayoutWindow | undefined, input: TemplateLayoutInput, windows: Map<TemplateElement, LayoutWindow>, clones: { element: TemplateElement; parent: LayoutWindow }[], deferPush: boolean = false): LayoutWindow => {
     const layoutRect = { x: element.x, y: element.y, width: element.width, height: element.height };
@@ -100,20 +92,16 @@ const build = (element: TemplateElement, parent: LayoutWindow | undefined, input
 };
 
 /**
- * Every element's window, built as `WindowParser` builds a layout; then the visibility the window's
- * code gives (bindings, a list's `show`) applied and each list re-arranged, as code that hides and
- * shows list items does (`autoArrangeItems` off and on again).
+ * Builds every window as `WindowParser` does, then applies the code's visibility and re-arranges
+ * each list.
  */
 export const buildTemplateWindows = (elements: readonly TemplateElement[], input: TemplateLayoutInput): Map<TemplateElement, LayoutWindow> => {
     const windows = new Map<TemplateElement, LayoutWindow>();
 
     const windowOf = (element: TemplateElement) => windows.get(element);
-    // A scope - the template, or a clone - built with its own windows, set up by its code, and only
-    // then given its clones, each a scope in turn: the order a window's code makes them in. A clone
-    // going into a list or grid is set up before the list takes it, as code builds an item, sizes it
-    // and then adds it (`createColorContainer` then `addGridItem`): a grid sizes its columns by the
-    // items it is given. A view attached to a container (`attachWidgetView`) is added first and then
-    // sized against it.
+    // A scope (template or clone) is built and set up by its code before its clones, as window code
+    // does. A clone for a list or grid is set up before the list takes it, as a grid sizes its
+    // columns by its items; a view attached to a container is added first, then sized against it.
     const buildScope = (element: TemplateElement, parent: LayoutWindow | undefined) => {
         const clones: { element: TemplateElement; parent: LayoutWindow }[] = [];
         const deferPush = (parent instanceof ListWindow) || (parent instanceof ScrollableWindow);
@@ -173,9 +161,8 @@ export const buildTemplateWindows = (elements: readonly TemplateElement[], input
 };
 
 /**
- * The lists (`ItemListController`, `ItemGridController`, `SelectorListController`): they place
- * their items themselves, one after another down or along, or in rows - not at the items' own x/y.
- * `arranged` ones are placed by the window model; the others the renderer flows.
+ * The lists place their items themselves, not at the items' own `x`/`y`. `arranged` ones are placed
+ * by the window model, the others flowed by the renderer.
  */
 export const TEMPLATE_LISTS: Readonly<Record<string, { direction: 'column' | 'row'; wrap?: boolean; scroll?: boolean; arranged?: boolean }>> = {
     itemlist: { direction: 'column', arranged: true },
@@ -189,9 +176,8 @@ export const TEMPLATE_LISTS: Readonly<Record<string, { direction: 'column' | 'ro
 };
 
 /**
- * A window's rect in its parent element's: the windows between them that are no element of the
- * template - a list's container, a grid's columns - added in, but not a frame's content area, which
- * the `Frame` component places its children in itself.
+ * A window's rect in its parent element's, adding in the windows between that are no element (a
+ * list's container, grid columns) but not a frame's content area, which `Frame` places.
  */
 const rectInParentElement = (window: LayoutWindow): TemplateRect => {
     const rect = window.rect;
@@ -205,16 +191,14 @@ const rectInParentElement = (window: LayoutWindow): TemplateRect => {
 };
 
 /**
- * What a window's code does once its layout is built (after `buildFromXML`): moves and sizes windows by
- * what it measures - a menu's arrow put after its label's text (`label.textWidth`) - through each
- * window's `setRectangle`, so its events run as the client's would. `windowOf` is an element's window.
+ * What a window's code does once built: moves and sizes windows by what it measures, through
+ * `setRectangle` so events run.
  */
 export type TemplateArrange = (windowOf: (element: TemplateElement) => LayoutWindow | undefined) => void;
 
 /**
- * Every element's rect, by element: an arranged list's items in its content, a frame's children in
- * its content area. With `size`, each root window is then resized to it - the window's code setting
- * its size, or the user dragging its scaler - and its children follow by their relative scale.
+ * Every element's rect. With `size` (code or the scaler), each root window is resized to it and its
+ * children follow by relative scale.
  */
 export const layoutTemplate = (elements: readonly TemplateElement[], input: TemplateLayoutInput, size?: { width: number; height: number }, arrange?: TemplateArrange): Map<TemplateElement, TemplateRect> => {
     const rects = new Map<TemplateElement, TemplateRect>();
@@ -251,16 +235,11 @@ export const layoutTemplate = (elements: readonly TemplateElement[], input: Temp
         rects.set(element, rect);
     }
 
-    // Clipping (`WindowController.clipping`, true unless the layout says otherwise) cuts what reaches
-    // outside a window - an avatar menu row's 143 x 35 button in its 137 x 26 row. It cuts only what is
-    // drawn into the window's own graphic context: its children with `use_parent_graphic_context`
-    // (`WindowRenderer`'s clip walks up the parents only while each draws into its parent's). A child
-    // with a context of its own is a display object over the parent's, which the parent's mask does
-    // not reach - the VIP page's `hccenter_link` rises 13px out of its 17px container. Marked only
-    // where something is cut, so the renderer masks no window it need not. A frame's and a bubble's
-    // children are in their content area, which their components place and clip. A child that does not
-    // clip lets its own children past it, up to the first window above that does: a forum message's
-    // figure, 130 tall in its 100 tall `avatar_image`, is cut at the `msg_container` round that.
+    // Clipping (true by default) cuts only what is drawn into the window's own graphic context:
+    // children with `use_parent_graphic_context`. A child with its own context is not cut (the VIP
+    // page's `hccenter_link` rises out of its container), and one that does not clip lets its
+    // children past it, up to the next window that does. Marked only where something is cut, to
+    // avoid needless masks. A frame's and bubble's components clip their own content.
     const placesOwnChildren = (element: TemplateElement, rect: TemplateRect) => element.tag === 'frame' || element.tag === 'bubble' || !!rect.scroll || !!rect.scrollContent;
 
     /** Whether a window under `element`, whose origin is at (`x`, `y`) in the clipping window, reaches outside that one. */

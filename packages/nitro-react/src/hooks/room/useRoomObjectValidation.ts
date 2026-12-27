@@ -4,10 +4,8 @@ import { useRoom, useRoomStackingHeightMapActions } from '#base/context/room';
 import { useSystemStore } from '#base/context/system';
 
 /**
- * Whether a location is a valid place for an object -
- * `RoomObjectEventHandler.validateFurnitureLocation` and `validateWallItemLocation`, checked
- * against the stacking height map and the wall geometry, with the surface under the mouse that
- * the object is dragged over.
+ * Whether a location is a valid place for an object, checked against the stacking height map and the
+ * wall geometry.
  */
 export const useRoomObjectValidation = () => {
     const room = useRoom();

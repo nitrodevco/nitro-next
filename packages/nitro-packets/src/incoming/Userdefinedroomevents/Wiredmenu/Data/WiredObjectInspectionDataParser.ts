@@ -7,9 +7,9 @@ export const WiredObjectInspectionDataParser = (wrapper: IMessageDataWrapper): I
     let objectId: number | undefined;
     let configuredInWireds: number[] = [];
     const type = wrapper.readInt();
-    if (type === 0 /* WiredObjectInspectionData._-216 */) {
+    if (type === 0) {
         objectId = wrapper.readInt();
-    } else if (type === 1 /* WiredObjectInspectionData._-h1C */) {
+    } else if (type === 1) {
         userIndex = wrapper.readInt();
     }
     const variableValues = new Map();
@@ -19,7 +19,7 @@ export const WiredObjectInspectionDataParser = (wrapper: IMessageDataWrapper): I
         const loc6 = wrapper.readInt();
         variableValues.set(loc5, loc6);
     }
-    if (type === 0 /* WiredObjectInspectionData._-216 */) {
+    if (type === 0) {
         configuredInWireds = ParseInts(wrapper);
     }
     return { type, userIndex, objectId, variableValues, configuredInWireds };

@@ -1,12 +1,12 @@
 /**
- * What `VolterBlueWiredStyle`, `VolterGreenWiredStyle` and `VolterYellowWiredStyle` share: their
- * three templates (`wired_style_volter_blue|green|yellow_xml`) are one document apart from the
- * frame and the inner border, and the three classes differ in three colours.
+ * What the blue, green and yellow volter styles share: their three templates
+ * (`wired_style_volter_blue|green|yellow_xml`) are one document apart from the frame and the inner
+ * border, and the three differ in three colours.
  *
- * These are the light volters of the trading chests: dark text on a tinted panel inside an
- * inner border (`useInnerBorder`). Their classes do not override `softTextColor` or
- * `redTextColor`, which leaves the base class's 0 - no colour override. Their templates carry
- * no `asset_button`; the dark volter's is used.
+ * These are the light volters of the trading chests: dark text on a tinted panel inside an inner
+ * border (`useInnerBorder`). Flash overrides neither `softTextColor` nor `redTextColor` for them,
+ * which leaves 0, no colour override. Their templates carry no `asset_button`; the dark volter's is
+ * used.
  */
 import { VOLTER_WIRED_STYLE } from './VolterWiredStyle';
 import { WiredStyle, WiredStyleFrameTemplate, WiredStyleName } from './WiredStyle';

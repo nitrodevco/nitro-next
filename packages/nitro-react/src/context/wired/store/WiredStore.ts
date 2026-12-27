@@ -1,19 +1,16 @@
 /**
- * The wired store - everything the Flash `HabboUserDefinedRoomEvents` component and its
- * controllers keep between packets, one slice per Flash class. An app-wide singleton: the setup
- * dialog, the wired menu and the room's click handling all read the same state, and packet
- * handlers write it without a window having to be open.
+ * The wired store: what the wired component and its controllers keep between packets, one slice per
+ * Flash class. An app-wide singleton: the setup dialog, the wired menu and the room's click handling
+ * all read the same state, and packet handlers write it without a window having to be open.
  *
- * `resetRoom` is what Flash does on `REE_DISPOSED` / `RSE_ENDED` / `CloseConnection`: the edit in
- * progress, the synchronized variables and the room's environment go; the clipboard, the
- * elements' own memory (`WiredElementMemorySlice`), the preferences, the permissions and the
- * dialog's position stay. A slice with per-room data
- * exports its `...RoomState` (or is listed whole) below - a new slice that is not listed keeps
- * its state across rooms.
+ * `resetRoom` (leaving the room or losing the connection) drops the edit in progress, the
+ * synchronized variables and the room's environment; the clipboard, the elements' own memory
+ * (`WiredElementMemorySlice`), the preferences, the permissions and the dialog's position stay. A
+ * slice with per-room data exports its `...RoomState` (or is listed whole) below: a new slice that
+ * is not listed keeps its state across rooms.
  *
  * The wired menu's slices are per-room as a whole; `resetWiredMenu` puts back only them, which is
- * what `WiredPermissions` taking the read permission away does to the menu (Flash disposes its
- * view).
+ * what `WiredPermissions` taking the read permission away does to the menu.
  */
 import { createStore } from 'zustand';
 
@@ -76,7 +73,7 @@ export const createWiredStore = () => createStore<WiredStore>()((set, get, store
     ...createWiredVariableManagementSlice(set, get, store),
     ...createWiredLinkSlice(set, get, store),
     ...createWiredUiSlice(set, get, store),
-    // Kept out of `resetRoom`: `RoomEntryInfo` for the next room resets it (`VariableLeaderboardController.onRoomEntryInfo`).
+    // Kept out of `resetRoom`: `RoomEntryInfo` for the next room resets it.
     ...createWiredVariableLeaderboardSlice(set, get, store),
 }));
 

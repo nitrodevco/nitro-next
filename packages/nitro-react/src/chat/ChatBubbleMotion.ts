@@ -6,11 +6,11 @@ import { ChatBubbleData } from './ChatBubbleData';
 import { IChatFlowBubble, IChatFlowHost } from './simulation/IChatFlowBubble';
 
 /**
- * The movement half of the Flash `PooledChatBubble`, driving a React-rendered bubble's Pixi
- * container by ref. The simulation sets targets through `moveTo`/`setPosition`; each frame
- * `update` eases toward them over 150ms, re-aims the pointer at the speaker every frame, and reveals the sprite after its first 150ms so it never flashes at its unrelaxed spot. The
- * x it exposes is a "proxy": the sprite's real x adds the room's pan offset (and, in
- * line-by-line mode, clamps to the desktop margins).
+ * Moves a React-rendered bubble's Pixi container by ref (`PooledChatBubble`). The simulation sets
+ * targets; each frame eases toward them over 150ms and re-aims the pointer at the speaker. The
+ * sprite is revealed only after its first 150ms so it never flashes at its unrelaxed spot. The x it
+ * exposes is a "proxy": the sprite's real x adds the room's pan offset (and, in line-by-line mode,
+ * clamps to the desktop margins).
  */
 export interface ChatBubbleMotionOptions {
     data: ChatBubbleData;
@@ -31,10 +31,8 @@ export interface ChatBubbleMotionMetrics {
 }
 
 export class ChatBubbleMotion implements IChatFlowBubble {
-    /** `_Str_10527` / `_Str_16997` */
     private static readonly DESKTOP_MARGIN_LEFT = 85;
     private static readonly DESKTOP_MARGIN_RIGHT = 190;
-    /** `_Str_6907` */
     private static readonly MOVE_DURATION_MS = 150;
 
     private readonly _options: ChatBubbleMotionOptions;
@@ -119,7 +117,7 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         if (flag) this._options.onRecycle();
     }
 
-    /** `userScreenPos` - where the speaker stood when they spoke (the stored room location, re-projected). */
+    /** Where the speaker stood when they spoke, re-projected to the screen. */
     public get userScreenLocation(): Point {
         const { data, host } = this._options;
 
@@ -128,14 +126,17 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         return host.getUserScreenLocation(data.roomId, data.userLocation);
     }
 
-    /** `scrolledUserPositionX` - `userScreenPos.x` less the room's pan offset, as an `int`. */
+    /** `userScreenLocation.x` less the room's pan offset, truncated. */
     public get scrolledUserPositionX(): number {
         const offset = this._options.host.getCanvasOffset(this.roomId);
 
         return Math.trunc(this.userScreenLocation.x - (offset ? offset.x : 0));
     }
 
-    /** `currentUserScreenPos` - where the speaking room unit is now; once it has left, where it stood when it spoke. A chat with its own tile stays there. */
+    /**
+     * Where the speaking unit is now. Once it has left, or for a chat with its own tile, where it
+     * stood when it spoke.
+     */
     private get currentUserScreenLocation(): Point {
         const { data, host } = this._options;
 
@@ -201,7 +202,10 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         }
     }
 
-    /** `repositionPointer` - re-aims the pointer at the speaker as they are now, clamped inside the bubble by the style's margins. */
+    /**
+     * Re-aims the pointer at the speaker as they are now, clamped inside the bubble by the style's
+     * margins.
+     */
     public updatePointerPosition(): void {
         const pointer = this._options.pointer.current;
         const metrics = this._metrics;
@@ -214,7 +218,10 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         pointer.y = metrics.layout.height - metrics.pointerOffsetY;
     }
 
-    /** Pushes the current position (and pointer aim) back onto the sprites - after a React re-render, which may have reset their props. */
+    /**
+     * Pushes the position and pointer aim back onto the sprites, after a React re-render that may
+     * have reset their props.
+     */
     public syncContainer(): void {
         const container = this._options.container.current;
 
@@ -227,7 +234,7 @@ export class ChatBubbleMotion implements IChatFlowBubble {
         this.updatePointerPosition();
     }
 
-    /** `_Str_3980` - the simulation's x; the sprite's x adds the room pan (and the desktop clamp). */
+    /** The simulation's x; the sprite's x adds the room pan (and the desktop clamp). */
     private get proxyX(): number {
         return this._proxyX;
     }

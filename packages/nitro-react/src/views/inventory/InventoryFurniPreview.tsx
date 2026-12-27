@@ -1,18 +1,11 @@
 /**
- * The furni page's `furni_preview_widget` - Flash `FurniView.updateItemView`'s room previewer half:
- * the selected group's furni shown in a showcase room painted like the room the user is standing
- * in, so a chair is seen against the floor it would be placed on.
+ * The furni page's preview (`furni_preview_widget`): the selected group's furni in a showcase room
+ * painted like the room the user is standing in, so a chair is seen against the floor it would be
+ * placed on.
  *
- * - The showcase takes the active room's `room_floor_type`, `room_wall_type` and
- *   `room_landscape_type`, falling back to the same defaults Flash uses when the room has none.
- * - A room layout paper (wallpaper 2, floor 3, landscape 4) draws walls *and* floor with its own
- *   pattern over whichever of the three it is, and a landscape adds a `window_double_default` wall
- *   item so there is a window for the landscape to show through.
- * - A wall item draws with walls and floor, with the stuff data of the item the page shows
- *   (`nextItemButton` pages through an external image's pictures); a floor item with the floor
- *   only, so nothing stands behind it.
- *
- * The limited-edition and rarity overlays over the preview are the furni page's own widgets.
+ * - A room paper replaces the pattern of its own plane, and a landscape adds a window wall item for
+ *   it to show through.
+ * - A floor item draws with the floor only, so nothing stands behind it.
  */
 import { IObjectData, RoomId, Vector3d } from '@nitrodevco/nitro-api';
 import { GetRoomContentLoader } from '@nitrodevco/nitro-renderer';
@@ -23,23 +16,19 @@ import { INVENTORY_FURNI_CATEGORY_FLOOR, INVENTORY_FURNI_CATEGORY_LANDSCAPE, INV
 import { getRoomPatterns } from '#base/context/room';
 import { BoxLayout } from '#base/theme';
 
-/** `addWallItemIntoRoom` / `addFurnitureIntoRoom` both place at 90 degrees. */
+/** Wall and floor items are both placed at 90 degrees. */
 const PREVIEW_DIRECTION = new Vector3d(90, 0, 0);
 
 interface InventoryFurniPreviewProps {
     group: InventoryFurniGroup;
-    /** `updateActionView`'s item: `getAt(selectedItemIndex)`, else `peek`. */
+    /** The group's selected item, else `peek`. */
     item: InventoryFurniItem | undefined;
     layout?: BoxLayout;
 }
 
-/** What the preview should show for the selected group - worked out once per selection. */
+/** What the preview should show for the selected group, worked out once per selection. */
 type PreviewRequest = {
-    /**
-     * The room's own patterns, which the showcase takes whatever is being previewed
-     * (`updateObjectRoom` runs before the branch, not inside the room-layout arm): a chair is seen
-     * against the floor it would stand on.
-     */
+    /** The room's own patterns, which the showcase takes whatever is being previewed. */
     floorType: string;
     wallType: string;
     landscapeType: string;
@@ -84,8 +73,8 @@ export const InventoryFurniPreview = ({ group, item, layout }: InventoryFurniPre
 
         if (!previewer || !room || !request) return;
 
-        // `updateObjectRoom` before the branch: the showcase is painted like the room the user is
-        // standing in whatever kind of thing is being previewed. A paper then overrides its own.
+        // The showcase is painted like the current room whatever is previewed; a paper then
+        // overrides its own plane.
         room.updateRoomPlaneType(request.floorType, request.wallType, request.landscapeType);
 
         switch (request.kind) {
@@ -93,7 +82,7 @@ export const InventoryFurniPreview = ({ group, item, layout }: InventoryFurniPre
                 room.updateRoomPlaneVisibilities(true, true);
 
                 if (request.withWindow) {
-                    // `getFurnitureDataByName('window_double_default', 'i')`: something for the landscape to show through.
+                    // Something for the landscape to show through.
                     const typeId = GetRoomContentLoader().getFurnitureWallTypeIdForName('window_double_default');
 
                     if (typeId > -1) previewer.addWallItem(typeId, PREVIEW_DIRECTION, '');

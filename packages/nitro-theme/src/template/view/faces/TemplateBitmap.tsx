@@ -4,9 +4,8 @@ import { ImageProps, ThemeImage } from '../../../ThemeImage';
 const isUrl = (src: string) => /^(https?:)?\/\//.test(src);
 
 /**
- * `StaticBitmapWrapperController.assetUri`: a new asset is asked for, and the bitmap shows what it
- * had until it arrives - for good when it never does (a room with no camera thumbnail keeps the
- * layout's `newnavigator_default_room`). What it had is the layout's own asset.
+ * The bitmap shows its previous asset (the layout's own) until a new one arrives, and keeps it if
+ * none does, as `StaticBitmapWrapperController.assetUri` does (a room with no camera thumbnail).
  */
 export const TemplateBitmap = ({ src, previous, ...image }: ImageProps & { src: string; previous: string | undefined }) => {
     const texture = useTextureFromUrl(isUrl(src) ? src : undefined);

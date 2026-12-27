@@ -1,7 +1,6 @@
 import { translate } from '#base/context/system';
 
-/** Flash's `moderation/IssueCategoryNames`: the names the issue browser and handler show. */
-/** `IssueCategoryNames.getSourceName`. */
+/** The names the issue browser and handler show. */
 export const issueSourceName = (categoryId: number) => {
     switch (categoryId) {
         case 1: case 2: return 'Normal';
@@ -21,10 +20,7 @@ export const issueSourceName = (categoryId: number) => {
     }
 };
 
-/**
- * `IssueCategoryNames.getCategoryName`: the topic's `help.cfh.topic.<id>` text when the hotel has one,
- * else Flash's fixed names.
- */
+/** The topic's `help.cfh.topic.<id>` text when the hotel has one, else Flash's fixed names. */
 export const issueCategoryName = (topicId: number) => {
     const text = translate(`help.cfh.topic.${topicId}`);
 

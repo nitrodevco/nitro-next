@@ -10,9 +10,8 @@ import { FurnitureStackHeightView } from '#base/views/room-widgets/furniture/Fur
 const ABOVE_STACK = -100;
 
 /**
- * Where the furni stands, looked at once a frame: `FurnitureCustomStackHeightWidgetHandler.update`
- * reads the helper's z every update and hands a change to the window, so a height the server
- * picked (Move up / down, place on top, a clamp) shows in the input as the helper moves.
+ * Where the furni stands, looked at once a frame, so a height the server picked (Move up / down,
+ * place on top, a clamp) shows in the input as the helper moves.
  */
 const ROOM_RENDERED = [ RoomRenderedEvent.ROOM_RENDERED ];
 
@@ -20,9 +19,9 @@ const useRoomObjectZ = (objectId: number, category: RoomObjectCategoryEnum): num
     useRoomEventSnapshot(ROOM_RENDERED, room => room?.getRoomObject(objectId, category)?.getLocation()?.z ?? 0);
 
 /**
- * The stacking helper. Its current height is simply where the furni sits - the z of its own
- * location - and the walk-together toggle is the `furniture_extra` flag, both read the way
- * Flash's handler did. Heights travel in hundredths of a tile.
+ * The stacking helper. Its current height is simply where the furni sits (the z of its own
+ * location), and the walk-together toggle is the `furniture_extra` flag. Heights travel in
+ * hundredths of a tile.
  */
 export const FurnitureStackHeightWidget = () => {
     const request = useRoomWidget(RoomWidgetEnum.CUSTOM_STACK_HEIGHT);
@@ -43,7 +42,7 @@ export const FurnitureStackHeightWidget = () => {
     // Only the walk-magic tiles offer the shared-level toggle, so the flag rides along only there.
     const isWalkMagic = (furnitureData?.furnitureData?.className ?? '').indexOf('tile_walkmagic') === 0;
 
-    // Only the checkbox sends the flag (`onMultiWalkChange`); every other height goes out as two ints (`sendCurrentHeight`).
+    // Only the checkbox sends the flag; every other height goes out as two ints.
     const apply = (height: number, multiWalkMode?: boolean) => {
         send(new SetCustomStackingHeightComposer({
             objectId: request.objectId,

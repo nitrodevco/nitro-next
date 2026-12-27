@@ -1,7 +1,4 @@
-/**
- * The client platform `ClientHelloComposer` reports. Mirrors Flash's obfuscated
- * `com.sulake.habbo.communication.enum.§_-22r§` (paired in `scripts/drift/known.py`).
- */
+/** The client platform `ClientHelloComposer` reports. */
 export enum ClientPlatformEnum {
     Unknown = 0,
     Flash = 1,

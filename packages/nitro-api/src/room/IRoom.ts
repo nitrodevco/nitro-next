@@ -195,18 +195,18 @@ export interface IRoom {
     /** Hides (or shows again) the furni layers tagged `invisible`, for furni already here and placed later. */
     setInvisibleFurni(flag: boolean): void;
     /**
-     * Flash `RoomEngine.setClickSettings`: makes the room's users and/or furni click-through, so a
-     * click lands on whatever is behind them. Settings are kept per `key` (`'wired_env'` for the
-     * room's wired click settings, `'object_handler'` while a furni is moved or placed) and a
-     * category is click-through while any key asks for it; `false, false` clears the key.
+     * Makes the room's users and/or furni click-through, so a click lands on whatever is behind
+     * them. Settings are kept per `key` (`'wired_env'` for the room's wired click settings,
+     * `'object_handler'` while a furni is moved or placed) and a category is click-through while any
+     * key asks for it; `false, false` clears the key.
      */
     setClickSettings(key: string, clickThroughUsers: boolean, clickThroughFurni: boolean): void;
-    /** Flash `RoomEngine.setMoveBlocked`: a tile click does not walk while the area selection is dragging. */
+    /** A tile click does not walk while the area selection is dragging. */
     setMoveBlocked(flag: boolean): void;
     /**
-     * Build 140's `RoomEngine.unk_dffc59`: the wired cinematic camera takes the room's camera (or gives
-     * it back), with what the user may still do meanwhile - walk, zoom, click users and click furni.
-     * Every change is announced with `RoomEngineEvent.CINEMATIC_CAMERA_CONTROL`.
+     * The wired cinematic camera takes the room's camera (or gives it back), with what the user may
+     * still do meanwhile: walk, zoom, click users and click furni. Every change is announced with
+     * `RoomEngineEvent.CINEMATIC_CAMERA_CONTROL`.
      */
     setCinematicControl(controlled: boolean, walkingAllowed?: boolean, zoomAllowed?: boolean, usersAllowed?: boolean, furniAllowed?: boolean): void;
     /** Whether the cinematic camera has the room's camera: it neither follows nor is dragged. */

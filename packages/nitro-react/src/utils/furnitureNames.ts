@@ -1,18 +1,16 @@
 /**
- * Build 136's furni names in the language `:lang` activated: the class names a furnidata file names
- * otherwise (`_unmatched/aOr`, with `Mbt` for a JSON file and `Wbt` for an XML one), the furnidata
- * entry such a name is laid over (`FurnitureData.localizedName`, `_product`, `localizedName2`,
- * `obf_ai2`), and the case a search folds such a name to (`StringUtil._searchEntries`).
+ * Furni names in the language `:lang` activated: which classes a furnidata file renames, how such a
+ * name is laid over the furnidata entry, and the case a search folds it to.
  */
 import { IFurnitureData } from '@nitrodevco/nitro-api';
 
-/** `aOr`'s result: the floor and wall items' names by their furnidata class name (`fullName`, colour index and all). */
+/** Floor and wall names by furnidata class name (`fullName`, colour index and all). */
 export interface FurnitureNames {
     readonly floor: ReadonlyMap<string, string>;
     readonly wall: ReadonlyMap<string, string>;
 }
 
-/** `Abt` (`addName`): a name is kept only when it is not empty once trimmed and is not the class name itself. */
+/** A name is kept only if non-empty once trimmed and not the class name itself. */
 const addName = (names: Map<string, string>, className: string | undefined, name: string | undefined) => {
     const trimmed = name?.trim();
 
@@ -24,7 +22,7 @@ interface FurnitureNameEntry {
     name?: string;
 }
 
-/** `Mbt`: a JSON furnidata section's `furnitype`, an array or one entry. */
+/** `furnitype` is an array or one entry. */
 const addJsonNames = (section: { furnitype?: FurnitureNameEntry | FurnitureNameEntry[] } | undefined, names: Map<string, string>) => {
     const types = section?.furnitype;
 
@@ -33,7 +31,7 @@ const addJsonNames = (section: { furnitype?: FurnitureNameEntry | FurnitureNameE
 
 const XML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' };
 
-/** An XML text or attribute value with its entity and character references read and a CDATA section unwrapped. */
+/** Reads entity and character references and unwraps a CDATA section. */
 const decodeXml = (value: string) => value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (entity, reference: string) => {
@@ -44,7 +42,7 @@ const decodeXml = (value: string) => value
         return Number.isFinite(code) ? String.fromCodePoint(code) : entity;
     });
 
-/** `Wbt`: every `furnitype` of every `<section>` element - its `classname` attribute and its `name` child. */
+/** Every `furnitype` of every `<section>`: its `classname` attribute and `name` child. */
 const addXmlNames = (xml: string, section: string, names: Map<string, string>) => {
     for (const [ , body ] of xml.matchAll(new RegExp(`<${section}\\b[^>]*>([\\s\\S]*?)</${section}>`, 'g'))) {
         for (const [ , attributes, content ] of body.matchAll(/<furnitype\b([^>]*?)(?:\/>|>([\s\S]*?)<\/furnitype>)/g)) {
@@ -56,10 +54,7 @@ const addXmlNames = (xml: string, section: string, names: Map<string, string>) =
     }
 };
 
-/**
- * `aOr`: the names a furnidata file gives, from its text trimmed - JSON when it starts with `{`,
- * XML otherwise. Throws when the file names no class otherwise than as its class name.
- */
+/** JSON when the trimmed text starts with `{`, XML otherwise. Throws when the file renames no class. */
 export const parseFurnitureNames = (text: string): FurnitureNames => {
     const body = text.trim();
     const floor = new Map<string, string>();
@@ -81,10 +76,9 @@ export const parseFurnitureNames = (text: string): FurnitureNames => {
 };
 
 /**
- * `FurnitureData.localizedName` and `obf_ai2` with the names `:lang` loaded: the class's translated
- * name over the furnidata's own, and the language the name is in - the translated name's, or every
- * name's while the language's furnidata is the one loaded (`names` undefined, `language` set).
- * The same entry back when nothing about its name changes.
+ * The translated name over the furnidata's own, with the language it is in (every name's while that
+ * language's furnidata is loaded: `names` undefined, `language` set). Returns the same entry when
+ * nothing about its name changes.
  */
 export const withFurnitureName = (item: IFurnitureData, names: ReadonlyMap<string, string> | undefined, language: string | undefined): IFurnitureData => {
     const translatedName = names?.get(item.fullName);
@@ -96,11 +90,10 @@ export const withFurnitureName = (item: IFurnitureData, names: ReadonlyMap<strin
     return { ...item, localizedName, translatedName, nameLanguage };
 };
 
-/** The language Turkish case applies to. */
 const TURKISH = 'tr';
 
-/** `StringUtil._searchEntries`: a text in lower case - Turkish lower case (`I` to `ı`, `İ` to `i`) for a text in Turkish. */
+/** Lower case, Turkish (`I` to `ı`, `İ` to `i`) for Turkish text. */
 export const searchLowerCase = (text: string, language: string | undefined): string => ((language === TURKISH) ? text.toLocaleLowerCase(TURKISH) : text.toLowerCase());
 
-/** Whether a name in `language` is searched in Turkish case, as the searches that keep a second, Turkish needle ask. */
+/** For searches that keep a second, Turkish needle. */
 export const isTurkishName = (language: string | undefined) => (language === TURKISH);

@@ -1,23 +1,11 @@
 /**
- * The reports status window - `MyReportStatus` over `habbo-help-com/my_reports_xml`
- * (`getXmlWindow("my_reports")`, `center()`ed), opened by `HabboHelp.onMyCfhReportStatusMessageEvent`
- * with the answer to the help window's "My reports status".
+ * The reports status window (`MyReportStatus`, `my_reports_xml`), opened with the answer to the help
+ * window's "My reports status". It lists the reports newest first.
  *
- * `createTable` puts a `TableView` in `reports_table_cont`: report date (0.26 of the row), reported
- * account (0.18), reason (0.38) and status (0.18), all left aligned, with a header row and no
- * selection. `setTableObjects` lists the reports newest first (`ReportStatusTableObject`): the date
- * as `dd/MM/yyyy`, the account (`report.status.deleted` in `0xd20000` when the name is empty), the
- * reason as `help.cfh.topic.<category>`, and the status - appealed, decided (closed) or waiting -
- * with an info button unless the account is deleted.
- *
- * The info button toggles the focus mode (`clickInfoButton`): `status_info_bubble` shows for that
- * report, and while the mode is on, hovering another row moves the bubble to it (`onRowHover`). The
- * bubble (`refreshBubbleUI`) tells when the report (or its appeal) was made and decided, what was
- * done (`getActionExplanation`), the support link when the user was sanctioned, and enables the
- * appeal button for a decided, unsanctioned report not yet appealed; the button sends
- * `AppealCfhComposer` with the report's id and disables itself. The bubble is taken out of the
- * window onto the desktop (`_window.desktop.addChild`) and placed by `relocateBubbleAndFocus`: its
- * left 2px inside the row's right edge, its middle on the row's.
+ * An info button (none for a deleted account) toggles a focus mode: a bubble shows that report's
+ * details, and follows the hovered row while the mode is on. Only a decided, unsanctioned report not
+ * yet appealed can be appealed. The bubble is moved out of the window onto the desktop, its left 2px
+ * inside the row's right edge and its middle on the row's.
  */
 import { CFH_APPEAL_STATUS_ACTION, CFH_APPEAL_STATUS_APPEALED, CFH_APPEAL_STATUS_NO_ACTION, CFH_APPEAL_STATUS_NONE, IMyCfhReportStatus } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -31,7 +19,6 @@ import { TableCell, TableColumn, TableView } from '#base/views/shared/table/Tabl
 
 const TEMPLATE = 'habbo-help-com/my_reports_xml';
 
-/** `ReportStatusTableObject.getReportedUserDeleted`'s colour for a deleted account. */
 const DELETED_ACCOUNT_COLOR = '#d20000';
 
 /** `status_info_bubble`'s height in the layout. */
@@ -39,14 +26,13 @@ const BUBBLE_HEIGHT = 189;
 
 type Translate = ReturnType<typeof useTranslation>;
 
-/** `DateTimeFormatter.setDateTimePattern("dd/MM/yyyy")`. */
+/** As `dd/MM/yyyy`. */
 const formatDate = (time: number): string => {
     const date = new Date(time);
 
     return `${twoDigits(date.getDate())}/${twoDigits(date.getMonth() + 1)}/${date.getFullYear()}`;
 };
 
-/** `getActionExplanation`. */
 const actionExplanation = (report: IMyCfhReportStatus): string => {
     if (report.appealStatus === CFH_APPEAL_STATUS_ACTION) return 'report.status.info.appeal.action';
     if (report.appealStatus === CFH_APPEAL_STATUS_NO_ACTION) return 'report.status.info.appeal.no_action';
@@ -56,7 +42,6 @@ const actionExplanation = (report: IMyCfhReportStatus): string => {
     return report.sanctioned ? 'report.status.info.manually_moderated.action' : 'report.status.info.manually_moderated.no_action';
 };
 
-/** `ReportStatusTableObject.statusText`. */
 const statusText = (t: Translate, report: IMyCfhReportStatus): string => {
     if (report.appealStatus === CFH_APPEAL_STATUS_APPEALED) return t('report.status.state.appealed');
     if (report.closeTime !== -1) return t('report.status.state.decided');
@@ -74,16 +59,15 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
     const { send } = useWebSocketContext();
     const zendeskUrl = useConfigValue<string>('zendesk.url') ?? '';
     const frame = useTemplateFrame({ id: 'help_my_reports', centered: true, rememberPosition: false, resizeDirection: 'none', onClose });
-    /** `_-w1q`: the bubble follows the hovered row while this is on. */
+    /** The bubble follows the hovered row while this is on. */
     const [ focusMode, setFocusMode ] = useState(false);
-    /** `_shownObject`, with its row's box on screen (`getGlobalRowRectangle`). */
+    /** The report the bubble shows, with its row's box on screen. */
     const [ shownRow, setShownRow ] = useState<{ id: number; rect: GlobalRect } | null>(null);
     /** The row under the pointer: the info button is pressed on a hovered row. */
     const [ hovered, setHovered ] = useState<{ id: number; rect: GlobalRect } | null>(null);
-    /** Reports appealed from this window: the button stays disabled (`appealButton.disable()`). */
+    /** Reports appealed from this window; their button stays disabled. */
     const [ appealed, setAppealed ] = useState<number[]>([]);
 
-    // `setTableObjects`: newest first.
     const rows = [ ...reports ].sort((a, b) => b.creationTime - a.creationTime);
     const shown = shownRow ? rows.find(row => row.id === shownRow.id) : undefined;
     const shownRect = shownRow?.rect;
@@ -95,7 +79,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
         { id: 'appeal_status', title: t('report.status.col.appeal_status'), widthFactor: 0.18, alignment: 'left' },
     ];
 
-    /** `clickInfoButton`. */
     const clickInfoButton = (report: IMyCfhReportStatus) => {
         const mode = !focusMode;
 
@@ -103,7 +86,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
         setShownRow((mode && hovered && (hovered.id === report.id)) ? hovered : null);
     };
 
-    /** `ReportStatusTableObject.getTableCell`. */
     const getCell = (report: IMyCfhReportStatus, columnId: string): TableCell => {
         const deleted = !report.reportedAccountName;
 
@@ -122,7 +104,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
         }
     };
 
-    /** `onClickAppeal`. */
     const appeal = (report: IMyCfhReportStatus) => {
         appealCfhReport(send, report.id);
         setAppealed(ids => [ ...ids, report.id ]);
@@ -131,7 +112,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
     const bubbleBindings = (): TemplateBindings => {
         if (!shown) return {};
 
-        // `refreshBubbleUI`.
         const isAppeal = shown.appealStatus !== CFH_APPEAL_STATUS_NONE;
         const decided = isAppeal ? (shown.appealResolutionTime !== -1) : (shown.closeTime !== -1);
         const decisionDate = decided ? formatDate(isAppeal ? shown.appealResolutionTime : shown.closeTime) : '-';
@@ -163,7 +143,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
 
                         setHovered(entry);
 
-                        // `onRowHover`.
                         if (entry && focusMode && (entry.id !== shownRow?.id)) setShownRow(entry);
                     }}
                 />
@@ -181,7 +160,6 @@ export const MyReportsView = ({ reports, onClose }: MyReportsViewProps) => {
                 bindings={bindings}
             />
             {shown && shownRect && (
-                // `relocateBubbleAndFocus`.
                 <Box
                     zIndex={100000}
                     layout={{ position: 'absolute', left: Math.round(shownRect.x + shownRect.width - 2), top: Math.round(shownRect.y + (shownRect.height / 2) - (BUBBLE_HEIGHT / 2)) }}

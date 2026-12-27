@@ -1,19 +1,8 @@
 /**
- * The games window - `GamesMainViewController` over `habbo-games-com/games_main`
- * (`WindowUtils.createWindow("games_main", 1)`, centred when built), with `GameLobbyWindowCtrl`
- * in its `snowwar_lobby_cont` (see `gameCenterCommands` for what drives them).
+ * The games window (`GamesMainViewController`, `games_main`) with the SnowWar lobby;
+ * `gameCenterCommands` drives both.
  *
- * - `quick_play_container`: the teaser, or the instructions (`showInstructions`) - five pages, each
- *   an animation (`SnowWarAnimatedWindowElement`, a frame a second, centred in
- *   `instructions_image`), its `snowwar.instructions.<n>` text and its pagination ball lit; the
- *   leaderboard link only with `games.highscores.enabled` (its window, `LeaderboardViewController`,
- *   is not ported yet).
- * - `updateGameStartingStatus`: the games left (hidden when unlimited), red when none are left;
- *   the play button hidden without games, else blocked (`m:ss`, grey) while the directory's block
- *   runs; the three buy buttons swap to their `_hi` bitmap under the pointer.
- * - The lobby: `wait_text` (countdown, queue position or waiting) and one `snowwar_lobby_player`
- *   per slot of `players_grid` - a player's head (direction 2, centred, the name as tooltip) by join
- *   order, the `load_` animation (8 frames, 100 ms) in the free slots.
+ * Not ported: the leaderboard window.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { useEffect, useState } from 'react';
@@ -47,21 +36,21 @@ const PLAYER_TEMPLATE = 'habbo-games-com/snowwar_lobby_player';
 /** The games library's bitmaps, as the layout's `bitmap_asset_name`s name them. */
 const asset = (name: string) => `habbo-games-com-${name}`;
 
-/** `SnowWarAnimatedWindowElement`'s free lobby slot: `load_1` .. `load_8`, 100 ms each. */
+/** A free lobby slot plays `load_1` to `load_8`, 100 ms each. */
 const LOAD_FRAMES = 8;
 const LOAD_FRAME_LENGTH = 100;
 
-/** The player's head in a lobby slot: `createAvatarImage(figure, "h", gender)`, direction 2. */
+/** The direction of a player's head in a lobby slot. */
 const HEAD_DIRECTION = 2;
 
 /**
- * `SnowWarAnimatedWindowElement`'s frame: `update` runs once as it is made, so it starts on its
- * second frame, and moves on one frame each `length` ms. 1-based, as the assets are numbered.
+ * The current frame, numbered from 1 as the assets are. It starts on the second frame, as in Flash,
+ * and moves on every `length` ms.
  */
 const useAnimationFrame = (frames: number, length: number, key: string) => {
     const [ state, setState ] = useState({ key, tick: 0 });
 
-    // A new animation (`dispose` and a new `SnowWarAnimatedWindowElement`) starts over.
+    // A new animation starts over.
     if (state.key !== key) setState({ key, tick: 0 });
 
     useEffect(() => {
@@ -73,10 +62,10 @@ const useAnimationFrame = (frames: number, length: number, key: string) => {
     return (((state.key === key ? state.tick : 0) + 1) % frames) + 1;
 };
 
-/** `checkBlockStatus`'s caption: minutes and two-digit seconds. */
+/** Minutes and two-digit seconds. */
 const blockCaption = (seconds: number) => `${Math.floor(seconds / 60)}:${twoDigits(seconds % 60)}`;
 
-/** The window from `createWindow` to `disposeViews`: its library is loaded and its animations run only while it is open. */
+/** The library is loaded and the animations run only while the window is open. */
 export const GamesMainView = () => {
     const open = useGameCenterStore(x => x.open);
 
@@ -93,7 +82,7 @@ const GamesWindow = () => {
     const blockSeconds = useGameCenterStore(x => x.blockSeconds);
     const lobby = useGameCenterStore(x => x.lobby);
     const highscoresEnabled = useConfigBoolean('games.highscores.enabled');
-    // The texts the captions read, so they follow them when they come in.
+    // So the captions follow the texts when they come in.
     const getLocalizationValue = useSystemStore(x => x.getLocalizationValue);
     useSystemStore(x => x.localizations);
     const { send } = useWebSocketContext();
@@ -106,7 +95,7 @@ const GamesWindow = () => {
 
     if (!visible) return null;
 
-    // `checkGameAmountStatus`: whether the block is drawn on the button at all.
+    // Whether the block is drawn on the button at all.
     const checksBlock = hasUnlimitedGames || (freeGamesLeft !== 0);
     const blocked = checksBlock && (blockSeconds > 0);
     let playCaption = '${snowwar.play}';
@@ -150,7 +139,6 @@ const GamesWindow = () => {
         teaser_container: { visible: !instructions },
         instructions_container: { visible: instructions },
         instructions_link: { onPointerTap: () => showGameInstructions(true) },
-        // `onLeaderboard` (`SnowWarEngine.showLeaderboard`): the leaderboard window is not ported yet.
         leaderboard_link: { visible: highscoresEnabled },
         instructions_back: { onPointerTap: () => showGameInstructions(false) },
         instructions_next: { onPointerTap: () => showGameInstructionPage(instructionPage + 1) },

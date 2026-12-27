@@ -9,15 +9,10 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The "no longer available" bar of a sold-out limited edition, `soldLtdItemsWidget.xml` - Flash's
- * `SoldLtdItemsCatalogWidget`: the wide `unique_item_large_na_button_wide` bar with
- * `sold.ltd.items.not.available` on its right. The layout's
- * `check_markeplace_link` is hidden and nothing shows it.
- *
- * `onPreviewProduct` shows the bar and hides the purchase widget (`CWE_TOGGLE` for
- * `purchaseWidget`) for an offer that cannot be bought any more: in the search results one whose
- * catalogue page is a `limited_sold` page, on a `sold_ltd_items` page any offer, and elsewhere a
- * limited edition with none left. Any other offer hides the bar and shows the purchase widget.
+ * The "no longer available" bar of a sold-out limited edition (`SoldLtdItemsCatalogWidget`). It
+ * replaces the purchase widget for an offer that cannot be bought any more: in search results one
+ * from a `limited_sold` page, on a `sold_ltd_items` page any offer, and elsewhere a limited edition
+ * with none left.
  */
 export const CatalogSoldLtdItemsWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ visible, setVisible ] = useState(false);

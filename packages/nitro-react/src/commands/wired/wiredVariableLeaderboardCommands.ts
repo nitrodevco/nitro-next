@@ -1,7 +1,6 @@
 /**
  * What the room's WIRED leaderboards ask of the server, and the Leaderboard add-on editor's location
- * edit - Flash `VariableLeaderboardController`'s `reconcileSubscription`, `selectVariable` and
- * `movePage`, and `beginLocationEdit` / `updateDraggedLocation` / `endLocationEdit`.
+ * edit (`VariableLeaderboardController`).
  */
 import { IVariableLeaderboardContext, VariableLeaderboardReplaceSubscriptionComposer } from '@nitrodevco/nitro-packets';
 
@@ -9,12 +8,11 @@ import { Send } from '#base/context/communication';
 import { desiredLeaderboardChunks, leaderboardPageCount, VariableLeaderboardOverlay, wiredStore } from '#base/context/wired';
 import { sameLeaderboardConfig, sameLeaderboardLocation, VariableLeaderboardConfig, VariableLeaderboardLocation } from '#base/wired';
 
-/** `VariableLeaderboardOverlayState.resetQueryScope`. */
 export const resetLeaderboardQueryScope = (overlay: VariableLeaderboardOverlay, selectedVariableId: string | null): VariableLeaderboardOverlay => ({ ...overlay, selectedVariableId, page: 0, direction: 0, totalCount: null, chunks: {}, subscribedChunks: [], subscribedVariableId: null });
 
 /**
- * `reconcileSubscription`: sends the chunks the page needs when they differ from the ones
- * subscribed to, and keeps the chunks still wanted.
+ * Sends the chunks the page needs when they differ from the ones subscribed to, and keeps the chunks
+ * still wanted.
  */
 export const reconcileLeaderboardSubscription = (send: Send, overlay: VariableLeaderboardOverlay): VariableLeaderboardOverlay => {
     const { leaderboardRoomId, leaderboardSnapshotReceived } = wiredStore.getState();
@@ -34,7 +32,7 @@ export const reconcileLeaderboardSubscription = (send: Send, overlay: VariableLe
     return { ...overlay, chunks, subscribedChunks: wanted, subscribedVariableId: overlay.selectedVariableId };
 };
 
-/** `selectVariable`: another of the leaderboard's variables, from the first page. */
+/** Another of the leaderboard's variables, from the first page. */
 export const selectLeaderboardVariable = (send: Send, overlayInstanceId: number, variableId: string) => {
     const overlay = wiredStore.getState().leaderboards.find(existing => existing.descriptor.overlayInstanceId === overlayInstanceId);
 
@@ -43,7 +41,6 @@ export const selectLeaderboardVariable = (send: Send, overlayInstanceId: number,
     wiredStore.getState().setLeaderboard(reconcileLeaderboardSubscription(send, resetLeaderboardQueryScope(overlay, variableId)));
 };
 
-/** `showPreviousPage` / `showNextPage` (`movePage`). */
 export const moveLeaderboardPage = (send: Send, overlayInstanceId: number, delta: number) => {
     const overlay = wiredStore.getState().leaderboards.find(existing => existing.descriptor.overlayInstanceId === overlayInstanceId);
 
@@ -57,8 +54,8 @@ export const moveLeaderboardPage = (send: Send, overlayInstanceId: number, delta
 };
 
 /**
- * `beginLocationEdit`, then `updateEditDraft` on every change: the add-on's box and its settings.
- * A dragged location coming back through the form is the draft the store already has.
+ * The add-on's box and its settings, on every change. A dragged location coming back through the
+ * form is the draft the store already has.
  */
 export const updateLeaderboardLocationEdit = (context: IVariableLeaderboardContext, draft: VariableLeaderboardConfig) => {
     const { leaderboardLocationEdit: current, setLeaderboardLocationEdit } = wiredStore.getState();
@@ -68,10 +65,10 @@ export const updateLeaderboardLocationEdit = (context: IVariableLeaderboardConte
     setLeaderboardLocationEdit({ context, draft });
 };
 
-/** `endLocationEdit`: the editor closed. */
+/** The editor closed. */
 export const endLeaderboardLocationEdit = () => wiredStore.getState().setLeaderboardLocationEdit(null);
 
-/** `updateDraggedLocation`: the dragged window's location becomes the draft's. */
+/** The dragged window's location becomes the draft's. */
 export const dragLeaderboardLocation = (location: VariableLeaderboardLocation) => {
     const { leaderboardLocationEdit: edit, setLeaderboardLocationEdit } = wiredStore.getState();
 

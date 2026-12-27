@@ -7,7 +7,7 @@ import { IRoom } from './IRoom';
 import { IObjectData } from './object';
 
 export interface IRoomEngine {
-    /** Flash `purgeRoomContent`: the content loader's `purge`, after a room session ends. */
+    /** The content loader's `purge`, after a room session ends. */
     purgeRoomContent(): void;
     init(): Promise<void>;
     /** Starts/stops the shared tick that advances every room with a canvas each frame (started by `init`). */
@@ -25,9 +25,9 @@ export interface IRoomEngine {
      */
     getGenericRoomObjectTexture(type: string, value: string, direction: IVector3D, scale: RoomGeometryScaleType, listener?: IGetImageListener, extras?: number, objectData?: IObjectData, state?: number, frameCount?: number, posture?: string): Promise<Texture | undefined>;
     /**
-     * Flash's `getRoomImage` as a texture the caller owns: a small room with these plane types,
-     * and `windowType`'s mask cut into its wall. Resolves undefined (and notifies `listener`
-     * later) while the room's assets are still downloading.
+     * A small room with these plane types and `windowType`'s mask cut into its wall, as a texture
+     * the caller owns. Resolves undefined (and notifies `listener` later) while the room's assets
+     * are still downloading.
      */
     getRoomTexture(floorType: string | undefined, wallType: string | undefined, landscapeType: string | undefined, scale: RoomGeometryScaleType, listener?: IGetImageListener, windowType?: string): Promise<Texture | undefined>;
     /** `getGenericRoomObjectTexture` read back into an `<img>` - for a DOM consumer that needs a URL. */

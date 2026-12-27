@@ -1,9 +1,3 @@
-/**
- * The `variables.settings` section of the variable boxes: one checkbox
- * (`createCheckboxGroup([ new CheckboxOptionParam(l(<option>)) ])`) in a section titled
- * `${wiredfurni.params.variables.settings}`. `§_-51K§`, `§_-g16§` and `§_-H1e§` put
- * `variables.settings.has_value` in it, `ReferenceVariable` `variables.settings.read_only`.
- */
 import { WiredCheckboxGroup } from '#base/views/wired-setup/kit/WiredCheckboxGroup';
 import { WiredSection } from '#base/views/wired-setup/kit/WiredSection';
 

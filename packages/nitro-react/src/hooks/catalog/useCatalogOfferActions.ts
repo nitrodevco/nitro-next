@@ -6,8 +6,7 @@ import { getOfferProduct, processCatalogOffer, processFurnitureAsOffer } from '#
 
 /**
  * The offer builders of `utils/catalogOffers` bound to the window's catalogue type and the loaded
- * furniture and product data, for the views that build offers (the search) or read an offer's
- * product.
+ * furniture and product data.
  */
 export const useCatalogOfferActions = () => {
     const catalogType = useCatalogType();

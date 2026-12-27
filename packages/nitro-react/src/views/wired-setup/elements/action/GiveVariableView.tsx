@@ -1,11 +1,4 @@
-/**
- * `actiontypes/GiveVariable.buildInputs` (GIVE_VARIABLE) - the variable section (the picker,
- * limited to variables the box may create, and the "override existing" checkbox, with merged
- * section 0's source type selector in the header) and the initial value
- * (`createValueOrVariableSection(1, ..., "variables.value_settings.initial_value", any int, true)`:
- * a value or a variable, with "same holder"), which `onVariableSelected` greys out while no
- * variable with a value is picked.
- */
+/** The initial value is greyed out while no variable with a value is picked. */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getMergedSourceOptions, getPickerSelectedVariable, getWiredRoomVariables, giveVariableAction, GiveVariableActionForm, giveVariableFilter, WIRED_INT_MAX, WIRED_INT_MIN, WiredElementView } from '#base/wired';
 

@@ -1,13 +1,11 @@
 /**
- * Flash's `CatalogObjectMover` for the recycler page: while an item is on its way into the room
- * (the room's `OBJECT_PLACE` selection) and the pointer is over the catalogue window, the item's
- * icon follows it on the desktop, above every window, and the room's own mover icon is hidden
- * (`setObjectMoverIconSpriteVisible(false)`). It goes when the pointer leaves the window, and when
- * the item is let go over a slot (`resetIcon`: nothing is selected any more).
+ * The recycler page's object mover (`CatalogObjectMover`): while an item is on its way into the room
+ * and the pointer is over the catalogue window, its icon follows the pointer above every window, and
+ * the room's own mover icon is hidden.
  *
- * Mounted by the recycler widget, inside the catalogue window, whose own pointer events it hears
- * (`onMainContainerEvent` on the widget's window and every parent). The icon's container is moved
- * onto the window desktop after mount and handed back before unmount, as `FloatingPopup` does.
+ * Must be mounted inside the catalogue window, whose pointer events it hears. The icon's container
+ * is moved onto the window desktop after mount and handed back before unmount, as `FloatingPopup`
+ * does.
  */
 import { RoomObjectOperationType } from '@nitrodevco/nitro-api';
 import { Container, FederatedPointerEvent } from 'pixi.js';

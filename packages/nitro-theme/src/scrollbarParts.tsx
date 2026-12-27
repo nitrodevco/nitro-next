@@ -1,8 +1,7 @@
 /**
- * The parts a scrollbar is built from. Each Flash window type (`scrollbar_slider_button_up`,
- * `scrollbar_slider_track_vertical`, ...) is its own theme component with its own variants, but the
- * two orientations and four arrows draw the same way - so each kind is made here once and bound to
- * its cascade key in its own module.
+ * The scrollbar's parts. Each Flash window type is its own theme component with its own variants,
+ * but both orientations and all arrows draw the same way, so each kind is made here and bound to its
+ * cascade key in its own module.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { forwardRef, ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react';
@@ -28,8 +27,8 @@ export interface ScrollbarTrackProps extends ScrollbarPartProps {
 type ScrollbarPart<P> = ForwardRefExoticComponent<P & RefAttributes<PixiContainer>>;
 
 /**
- * An arrow button: the state's sprite, sized by its art. The press-and-hold repeat lives in the
- * scrollbar's `useHoldToRepeat`, spread in as the pointer handlers.
+ * An arrow button, sized by its art. The press-and-hold repeat is the scrollbar's `useHoldToRepeat`,
+ * spread in as pointer handlers.
  */
 export const createScrollbarButton = (displayName: string, cascadeKey: string): ScrollbarPart<ScrollbarPartProps> => {
     const Component = forwardRef<PixiContainer, ScrollbarPartProps>(

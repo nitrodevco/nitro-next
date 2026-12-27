@@ -1,5 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** `CommunityGoalProgressMessageParser` and `CommunityGoalData`: the live campaign meter values. */
+// Body filled by hand: the packet sync must not replace it.
+/** The live campaign meter values. */
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export interface CommunityGoalProgressMessageType {

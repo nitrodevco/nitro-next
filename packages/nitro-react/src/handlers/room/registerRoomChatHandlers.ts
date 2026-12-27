@@ -8,7 +8,6 @@ import { getRoom, roomStore } from '#base/context/room';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `PetSupplementedNotification.supplementType` -> the Flash chat types 7/8/9. */
 const PET_SUPPLEMENT_CHAT_TYPES: Record<number, RoomChatTypeEnum> = {
     0: RoomChatTypeEnum.PetRevive,
     1: RoomChatTypeEnum.PetRebreed,
@@ -16,9 +15,9 @@ const PET_SUPPLEMENT_CHAT_TYPES: Record<number, RoomChatTypeEnum> = {
 };
 
 /**
- * The Flash `RoomChatHandler`: every chat-ish packet becomes a chat event `insertRoomChat` puts in
- * the room (`ChatEventHandler`), and a spoken message also makes the speaker's avatar mouth it
- * (one second per word - `ObjectAvatarChatUpdateMessage`). Flood control and the room's chat settings land in the store for the chat input.
+ * Every chat packet becomes a chat event in the room, and a spoken message also makes the speaker's
+ * avatar mouth it (one second per word). Flood control and the room's chat settings go in the store
+ * for the chat input.
  */
 export const registerRoomChatHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setFloodBlock, setChatSettings } = roomStore.getState();
@@ -38,12 +37,12 @@ export const registerRoomChatHandlers = ({ subscribe }: WebSocketConnection) => 
     };
 
     return subscribeAll(subscribe, [
-        // `HabboFreeFlowChat.onRoomEnter` / `onGuestRoomData`: the first room data after an entry is the history's room change line.
+        // The first room data after an entry is the history's room change line.
         on(RoomEntryInfoMessage, () => chatHistoryStore.getState().resetRoomChange()),
 
-        // `HabboFreeFlowChat.onGuestRoomData`: the room change goes in the history, and the room's
-        // chat settings come with the entry answer - Habbo sends no RoomChatSettings on entering
-        // (only the entry answer: the same message answers room info for other rooms).
+        // The room change goes in the history. The chat settings come with the entry answer, as
+        // Habbo sends no RoomChatSettings on entering. Only the entry answer counts: the same
+        // message answers room info for other rooms.
         on(GetGuestRoomResultMessage, (data) => {
             chatHistoryStore.getState().insertRoomChange(data.roomInfo.name);
 
@@ -63,8 +62,8 @@ export const registerRoomChatHandlers = ({ subscribe }: WebSocketConnection) => 
         }),
 
         /*
-         * `RoomChatHandler.onSpecialSystemChat`: a notice from the user at that room index, with no
-         * text of its own - `ChatBubbleFactory.applySpecialChatContent` decides what it says.
+         * A notice from the user at that room index. It has no text of its own; the chat bubble
+         * decides what it says.
          */
         on(SpecialSystemChatMessage, (data) => {
             if (!roomStore.getState().usersByRoomObjectId[data.userIndex]) return;

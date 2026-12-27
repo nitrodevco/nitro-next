@@ -1,15 +1,7 @@
 /**
- * The coin chest's contents - Flash `chests/subcontrollers/CoinChestSubController` on
- * `coins_chest_contents_xml` (413x263): a picture of the chest whose fill follows the balance,
- * the balance on its plaque, and a withdraw row.
- *
- * The view is the Flash template itself, set up as the controller sets it:
- *
- * - `CHEST_STATES`: the picture (`bg_img`) is `zero` below 1 coin, `low` from 1, `medium` from 20,
- *   `high` from 100; `DARK_THEME_CHEST_NAMES` (`wf_storage_coins1`) get the dark pictures.
- * - `onCoinsMessage`: the amount in `coins_amount_txt`, and `balance_container` (the amount and its
- *   coin icon) centred on the plaque.
- * - `updateUI`: withdraw is disabled unless the viewer `canWithdraw` and the chest has coins.
+ * The coin chest's contents, drawn from its Flash template `coins_chest_contents_xml`
+ * (`CoinChestSubController`): a picture of the chest whose fill follows the balance, the balance on
+ * its plaque, and a withdraw row.
  */
 import { useState } from 'react';
 
@@ -18,10 +10,10 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useWiredTradingStore } from '#base/context/wired-trading';
 import { LayoutImage, TemplateWindow, TemplateWindows } from '#base/theme';
 
-/** `CoinChestSubController.DARK_THEME_CHEST_NAMES`. */
+/** These chests get the dark pictures. */
 const DARK_THEME_CHEST_NAMES = [ 'wf_storage_coins1' ];
 
-/** `CHEST_STATES`, highest threshold last. */
+/** The balance from which each picture shows, highest threshold last. */
 const CHEST_STATES: [ number, string ][] = [ [ 0, 'zero' ], [ 1, 'low' ], [ 20, 'medium' ], [ 100, 'high' ] ];
 
 export const WIRED_COIN_CHEST_WIDTH = 413;
@@ -35,7 +27,7 @@ const chestState = (coins: number): string => {
     return state;
 };
 
-/** `onCoinsMessage`: `balanceContainerList.x = parent.width / 2 - width / 2`. */
+/** Centres the amount and its coin icon on the plaque. */
 const arrange = ({ find }: TemplateWindows) => {
     const balance = find('balance_container');
     const parent = find('balance_cont');

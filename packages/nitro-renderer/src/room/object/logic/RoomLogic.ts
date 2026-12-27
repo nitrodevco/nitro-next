@@ -30,7 +30,6 @@ import { RoomPlaneData } from '../RoomPlaneData';
 import { RoomPlaneParser } from '../RoomPlaneParser';
 import { ObjectLogicBase } from './ObjectLogicBase';
 
-/** Port of Flash `RoomLogic`, the logic `RoomObjectFactory` builds for `room`. */
 export class RoomLogic extends ObjectLogicBase {
     private _planeParser: RoomPlaneParser = new RoomPlaneParser();
     private _planeBitmapMaskParser: RoomPlaneBitmapMaskParser = new RoomPlaneBitmapMaskParser();
@@ -185,9 +184,9 @@ export class RoomLogic extends ObjectLogicBase {
 
             this._needsMapUpdate = true;
             /*
-             * Entering a room replays every area hide it has at once, and each of them would
-             * otherwise re-parse the whole floor. The timestamp holds the rebuild off for a
-             * frame so the room is parsed once however many holes arrived together.
+             * Entering a room replays all its area hides at once, and each would otherwise re-parse
+             * the whole floor. The timestamp holds the rebuild off for a frame, so the room is
+             * parsed once however many holes arrived together.
              */
             this._lastHoleUpdate = this.time;
 
@@ -195,11 +194,11 @@ export class RoomLogic extends ObjectLogicBase {
         }
 
         /*
-         * `updateColors`: only a background colour lands on the planes. A colour for the whole
-         * room fades them back to white - `RoomDesktop`'s colorizer tints the whole view with it
-         * instead (`REE_ROOM_COLOR`). The fade starts at the clock's time (`getTimer()`), not the last
-         * update's: a dimmer lit before the room's first update would otherwise start a fade at 0,
-         * which is "no fade", and the planes stayed white.
+         * Only a background colour lands on the planes. A colour for the whole room fades them back
+         * to white, as `RoomDesktop`'s colorizer tints the whole view with it instead
+         * (`REE_ROOM_COLOR`). The fade starts at the clock's time, not the last update's: a dimmer
+         * lit before the room's first update would otherwise start a fade at 0, which is "no fade",
+         * and the planes stayed white.
          */
         if (message instanceof ObjectRoomColorUpdateMessage) {
             this.object.model.setValue(RoomObjectVariableEnum.RoomColorizeBgOnly, message.backgroundOnly);
@@ -355,7 +354,7 @@ export class RoomLogic extends ObjectLogicBase {
         }
     }
 
-    /** `updateBackgroundColor`: the faded colour, while a fade runs. */
+    /** The faded colour, while a fade runs. */
     private updateBackgroundColor(time: number): void {
         if (!this._colorTransitioner.updateColor(time)) return;
 

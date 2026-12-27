@@ -1,14 +1,6 @@
 /**
- * The collections tab - `tabs/CollectionsTab` in `collectionsContainer` of `collectible_view.xml`:
- * the wallet menu (every wallet, the Collector wallet by its display name; greyed and disabled with
- * none), the sort menu, the search box (the clear button's icon shows only while there is text,
- * the placeholder only while there is none), the navigation list of sets and the open set's
- * `collection_content` (`useCollectiblesCollectionView`). While the sets are asked for,
- * `loading_contents` covers it.
- *
- * The wallet menu's caption is the picked wallet cut to 19 characters and `...` (the `activeWallet`
- * setter). The list shows the sets whose lower-cased name holds the search text as typed
- * (`filterSearchResults`).
+ * The collectibles hub's collections tab (`CollectionsTab`): the wallet and sort menus, the search
+ * box, the list of sets and the open set.
  */
 import { activateCollection, getCollectiblesWalletLabel, getCollectionsSortOptions, isCollectionShownBySearch, selectCollectionsSort, selectCollectionsWallet, setCollectionsSearch } from '#base/commands';
 import { CollectiblesCollection, useCollectiblesStore } from '#base/context/collectibles';
@@ -19,10 +11,10 @@ import { CollectiblesTabWindow } from './CollectiblesTabWindow';
 import { collectiblesLoadingBindings, collectiblesNavigationNode, useCollectiblesNavigationLooks } from './collectiblesTemplate';
 import { useCollectiblesCollectionView } from './useCollectiblesCollectionView';
 
-/** `initializeWallets`: the menu's colour with no wallets, and with some. */
+/** The wallet menu's colour with no wallets, and with some. */
 const WALLET_MENU_DISABLED_COLOR = 13421772;
 const WALLET_MENU_ENABLED_COLOR = 16777215;
-/** The `activeWallet` setter cuts a longer caption. */
+/** A longer wallet caption is cut and given `...`. */
 const WALLET_CAPTION_LENGTH = 19;
 
 export const CollectiblesCollectionsTab = () => {
@@ -52,7 +44,7 @@ export const CollectiblesCollectionsTab = () => {
             container="collectionsContainer"
             bindings={{
                 ...collectiblesLoadingBindings(ready),
-                // `initializeWallets`: none leaves the layout's caption, greyed and disabled.
+                // With no wallets the menu keeps the layout's caption, greyed and disabled.
                 wallet_selection: (walletAddresses === null)
                     ? {}
                     : wallets.length

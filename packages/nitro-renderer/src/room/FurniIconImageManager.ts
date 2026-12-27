@@ -7,17 +7,14 @@ import { GetRoomContentLoader } from './GetRoomContentLoader';
 import { ObjectFurniIconUpdateMessage } from './messages';
 
 /**
- * Port of Flash `FurniIconImageManager` (session) together with the room engine's end of it -
- * `RoomEngine.requestFurniIconAsset`, `addFurniIconGraphicAssets` and `onFurniIconLoaded`: a furni
- * that wants another furni's icon (the furni chest, for what it holds) asks by type id through
- * `RoomObjectFurniIconAssetEvent`; the icon is fetched once, kept as `furni_icon_<class><extra>`
- * (plus `_<colour>` for an indexed colour), registered on the asking furni's own asset collection
- * and its name handed back to the furni's logic (`ObjectFurniIconUpdateMessage`) - at once when
- * it is already here, `loading_icon` first and the real name later when it is not.
+ * A furni that wants another furni's icon (the furni chest, for what it holds) asks by type id
+ * through `RoomObjectFurniIconAssetEvent` (`FurniIconImageManager`). The icon is fetched once, kept
+ * as `furni_icon_<class><extra>` (plus `_<colour>` for an indexed colour), registered on the asking
+ * furni's own asset collection and its name handed back to the furni's logic
+ * (`ObjectFurniIconUpdateMessage`): at once when it is already here, else `loading_icon` first and
+ * the real name later.
  *
- * Flash built the url from `flash.dynamic.download.url` and
- * `flash.dynamic.icon.download.name.template` (`%typeid%%param%_icon.png`); this client serves
- * icons from `asset.urls.icons.furni`, whose `%libname%` / `%param%` are the same two parts.
+ * Icons come from `asset.urls.icons.furni`, with its `%libname%` and `%param%`.
  */
 export class FurniIconImageManager {
     private static ASSET_PREFIX: string = 'furni_icon_';
@@ -27,7 +24,6 @@ export class FurniIconImageManager {
     private _loadingInfo: Set<string> = new Set();
     private _listeners: Map<string, IRoomObjectController[]> = new Map();
 
-    /** Flash `RoomEngine.furniIconListenerKey`. */
     public static furniIconListenerKey(wallItem: boolean, typeId: number, extra: string): string {
         return (wallItem ? '1' : '0') + '-' + typeId + '-' + extra;
     }
@@ -49,7 +45,7 @@ export class FurniIconImageManager {
         return name;
     }
 
-    /** Flash `getFurniIconImageAssetName`: the icon's name once it is here; asks for it and says nothing until then. */
+    /** The icon's name once it is here; asks for it and says nothing until then. */
     public getFurniIconImageAssetName(wallItem: boolean, typeId: number, extra: string): string | undefined {
         const name = this.getAssetName(wallItem, typeId, extra);
 
@@ -64,7 +60,7 @@ export class FurniIconImageManager {
         return this._textures.get(this.getAssetName(wallItem, typeId, extra));
     }
 
-    /** Flash `getFurniIconImageInternal`: one download per icon; a type the furni data does not know is never fetched. */
+    /** One download per icon; a type the furni data does not know is never fetched. */
     private loadFurniIconImage(wallItem: boolean, typeId: number, extra: string): void {
         const name = this.getAssetName(wallItem, typeId, extra);
 
@@ -105,8 +101,8 @@ export class FurniIconImageManager {
     }
 
     /**
-     * Flash `RoomEngine.requestFurniIconAsset`: registers the icon on `object` and tells its logic
-     * the name, or tells it `loading_icon` and waits for the download.
+     * Registers the icon on `object` and tells its logic the name, or tells it `loading_icon` and
+     * waits for the download.
      */
     public requestFurniIconAsset(object: IRoomObjectController, wallItem: boolean, typeId: number, extra: string): void {
         if (!object || !object.logic) return;
@@ -130,9 +126,8 @@ export class FurniIconImageManager {
     }
 
     /**
-     * Flash `addFurniIconGraphicAssets`: onto the collection of the object's type, without
-     * replacing one already there - the texture is shared by every collection that holds it, and
-     * a replace would destroy it under the others.
+     * Onto the collection of the object's type, without replacing one already there: the texture is
+     * shared by every collection that holds it, and a replace would destroy it under the others.
      */
     private addFurniIconGraphicAssets(object: IRoomObjectController, wallItem: boolean, typeId: number, extra: string): void {
         const name = this.getAssetName(wallItem, typeId, extra);

@@ -1,7 +1,3 @@
-/**
- * `actiontypes/ResetRewardTrack.buildInputs` - the track id (named `reward_track.track_id`, 100
- * characters, no tab) in the `reward_track.reset.track` section.
- */
 import { RESET_REWARD_TRACK_ID_MAX_LENGTH, RESET_REWARD_TRACK_ID_RESTRICT, ResetRewardTrackActionForm, WiredElementView } from '#base/wired';
 
 import { WiredNamedTextInput } from '../../kit/WiredNamedTextInput';

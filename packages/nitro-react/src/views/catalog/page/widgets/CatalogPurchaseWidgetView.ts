@@ -12,7 +12,7 @@ import { getOfferProduct } from '#base/utils';
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `PurchaseCatalogWidget.isSoldOut`: a single limited offer with none left. */
+/** A single limited offer with none left. */
 const isSoldOut = (offer: IPurchasableOffer) => {
     if (offer.pricingModel !== CatalogPricingModelEnum.Single) return false;
 
@@ -21,15 +21,15 @@ const isSoldOut = (offer: IPurchasableOffer) => {
     return !!product && product.isUnique && (product.uniqueLeft === 0);
 };
 
-/** The widget's fields - what Flash's `PurchaseCatalogWidget` keeps, changed only by its event handlers. */
+/** The widget's fields, changed only by its event handlers. */
 interface PurchaseWidgetFields {
     offer: IPurchasableOffer | undefined;
     additionalParameters: string;
     quantity: number;
     stuffData: CatalogPurchaseWidgetState['stuffData'];
-    /** `§_-LG§`: a widget said an extra parameter is needed before anything can be bought. */
+    /** A widget said an extra parameter is needed before anything can be bought. */
     extraParamRequired: boolean;
-    /** `§_-R1L§`: `CWE_TOGGLE` for `purchaseWidget`. */
+    /** Set by `CWE_TOGGLE` for `purchaseWidget`. */
     enabled: boolean;
     buyEnabled: boolean;
     giftEnabled: boolean;
@@ -37,38 +37,17 @@ interface PurchaseWidgetFields {
 }
 
 /**
- * The buy and gift buttons, `purchaseWidget.xml` - Flash's `PurchaseCatalogWidget`: until an offer
- * is picked the half-blended `selection_information` border asks for one; after that it is
- * hidden and `default_buttons` shows.
- *
- * The widget collects what the purchase needs from the other widgets' events - the offer
- * (`SELECT_PRODUCT`, which puts the quantity back to 1 and the next purchase back to a plain one,
- * `purchaseWillBeGift(false)`), the extra parameter (`CWE_SET_EXTRA_PARM`), the quantity
- * (`CWSE_VALUE_CHANGED`), the stuff data (`CWE_SET_PREVIEWER_STUFFDATA`) - and a widget that buys
- * on its own takes the button over (`PURCHASE_OVERRIDE`). A widget that needs an extra parameter
- * before anything can be bought says so (`CWE_EXTRA_PARAM_REQUIRED_FOR_BUY`), and `CWE_TOGGLE` for
- * `purchaseWidget` shows or hides it.
- *
- * The buttons are enabled and disabled the way each Flash handler does it, not from one rule:
- * `onExtraParamRequired` enables the gift button without asking whether the offer is giftable, as
- * Flash does. A disabled button is half blended (`enableButton`), and both stay disabled while the
- * account is safety locked (`isAccountSafetyLocked`). The gift button hides for a rent offer or a
- * container tagged `NO_GIFT_OPTION`, and the buy button reads "rent" for a rent offer
- * (`RentUtils.updateBuyCaption`).
- *
- * Buying (`onPurchase`) checks the offer's club level (`verifyClubLevel`, which opens the club
- * centre), marks the purchase as a gift or not (`purchaseWillBeGift`), and - unless a widget took
- * the button over - refuses a room ad without a room or with a name under 5 characters or
- * starting with a space before `showPurchaseConfirmation`. A container tagged
- * `ROOM_INITIATE_PURCHASE` tells the server the room ad purchase started (`init()`). A habbicon the
- * user owns already cannot be bought (`isHabbiconOfferOwned`): the buy button reads "owned"
- * (`updatePurchaseLabel`) and a press shows `showHabbiconAlreadyOwnedAlert`.
- *
- * `INIT_PURCHASE` (a drop into the room) is answered by the catalogue's purchase flow
- * (`useCatalogPurchaseFlow`) from what this widget records for its page (`purchaseWidgetState`):
- * the drop hides the window, and the port unmounts a hidden window's widgets. The record also
- * lets the widget come back as it was when the window reopens on the same page, as Flash's widget
- * simply stays alive.
+ * The buy and gift buttons (`PurchaseCatalogWidget`, `purchaseWidget`). The widget collects what the
+ * purchase needs from the other widgets' events; a widget that buys on its own takes the button over
+ * (`PURCHASE_OVERRIDE`).
+ * - The buttons are enabled and disabled as each Flash handler does it, not by one rule:
+ *   `onExtraParamRequired` enables the gift button without asking whether the offer is giftable.
+ * - Unless a widget took the button over, a room ad without a room, or with a name under 5
+ *   characters or starting with a space, is refused.
+ * - `INIT_PURCHASE` (a drop into the room) is answered by `useCatalogPurchaseFlow` from what this
+ *   widget records for its page (`purchaseWidgetState`), as the drop hides the window and the port
+ *   unmounts a hidden window's widgets. The record also lets the widget come back as it was when the
+ *   window reopens on the same page, as Flash's widget simply stays alive.
  */
 export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) => {
     const record = useCatalogStore(x => x.purchaseWidgetState);
@@ -102,8 +81,8 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
     const purchaseCallback = useRef<(() => void) | undefined>(undefined);
 
     const update = (change: Partial<PurchaseWidgetFields>) => {
-        // `init()`: on a builder page the widget hides and listens to nothing (PurchaseCatalogWidget.as:85-89), so a drop
-        // into the room (`INIT_PURCHASE`) finds no offer to buy: the builders club lends it by placing it instead.
+        // On a builder page the widget hides and listens to nothing, so a drop into the room
+        // (`INIT_PURCHASE`) finds no offer to buy: the builders club lends it by placing it instead.
         if (page.isBuilderPage) return;
 
         const next = { ...(current.current ?? fields), ...change };
@@ -115,10 +94,10 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
 
     const read = () => current.current ?? fields;
 
-    /** `canPurchaseSelectedOffer`: `extraParamRequirementsMet`, and not a habbicon the user owns already. */
+    /** The extra parameter requirement is met, and it is not a habbicon the user owns already. */
     const canPurchase = (state: PurchaseWidgetFields) => !(state.extraParamRequired && (state.additionalParameters === '')) && !isHabbiconOfferOwned(state.offer);
 
-    /** `enableBuyButton` / `enableGiftButton`: nothing is enabled while the account is safety locked. */
+    /** Nothing is enabled while the account is safety locked. */
     const allowed = (enabled: boolean) => enabled && !accountSafetyLocked;
 
     useCatalogWidgetEvent(page, CatalogWidgetEventEnum.SELECT_PRODUCT, (event) => {
@@ -182,7 +161,8 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
         if (event.widgetId === 'purchaseWidget') update({ enabled: event.enabled });
     });
 
-    // `init()`: a room ads container says the purchase started - once for the page, not again when the window reopens on it.
+    // A room ads container says the purchase started, once for the page and not again when the
+    // window reopens on it.
     useEffect(() => {
         if (page.isBuilderPage || (record?.page === page)) return;
 
@@ -193,7 +173,6 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
 
     const { offer, additionalParameters, quantity, stuffData, buyEnabled, giftEnabled, giftVisible } = fields;
 
-    /** `onPurchase(event, isGift)`. */
     const purchase = (isGift: boolean) => {
         if (!offer) return;
 
@@ -230,7 +209,7 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
         showPurchaseConfirmation(store, offer, page.pageId, additionalParameters, quantity, stuffData);
     };
 
-    // `init()`: a builders club page buys by placing, so the widget's window stays hidden there.
+    // A builders club page buys by placing, so the widget's window stays hidden there.
     useCatalogWidgetView(page.isBuilderPage
         ? { bindings: { '': { visible: false } } }
         : {
@@ -239,7 +218,7 @@ export const CatalogPurchaseWidgetView = ({ page, tags }: CatalogWidgetProps) =>
                     '': { visible: fields.enabled },
                     selection_information: { visible: !offer },
                     default_buttons: { visible: !!offer },
-                    // `enableButton`: a disabled button is half blended.
+                    // A disabled button is half blended.
                     buy_button: { disabled: !buyEnabled, alpha: buyEnabled ? 1 : 0.5, onPointerTap: () => buyEnabled && purchase(false) },
                     purchase_label: offer ? { caption: isHabbiconOfferOwned(offer) ? '${generic.owned}' : (offer.isRentOffer ? '${catalog.purchase_confirmation.rent}' : '${catalog.purchase_confirmation.buy}') } : {},
                     gift_button: { visible: giftVisible, disabled: !giftEnabled, alpha: giftEnabled ? 1 : 0.5, onPointerTap: () => giftEnabled && purchase(true) },

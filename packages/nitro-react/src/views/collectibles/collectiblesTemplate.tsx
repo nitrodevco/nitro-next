@@ -1,8 +1,6 @@
 /**
- * What the collectibles windows' code does to `collectible_view.xml`, shared by its tabs: the
- * loading view and the turning star (`update`), the previewer windows (`CollectibleProductPreviewer`),
- * the time bars, the item grid renderers (`AbstractCollectibleItemRenderer` and its subclasses) and
- * the navigation list nodes (`CollectionsNavigationNodeRenderer` / `ShopNavigationNodeRenderer`).
+ * What the collectibles windows share: the loading view and turning star, the product previewers,
+ * the time bars, the item grids and the navigation lists.
  */
 import { useState } from 'react';
 
@@ -13,21 +11,19 @@ import { CollectiblesPreviewSlots, CollectiblesProductPreview } from '#base/view
 
 import { CollectiblesRotatingImage } from './CollectiblesRotatingImage';
 
-/** The hub's layout. */
 export const COLLECTIBLES_TEMPLATE = 'habbo-catalog-com/collectible_view_xml';
 
-/** `CollectionsTab.BG_STAR_ROTATE_SPEED` / `CollectiblesRewardBoxView.BG_STAR_ROTATE_SPEED`. */
+/** Degrees per second. */
 export const COLLECTIBLES_BG_STAR_ROTATE_SPEED = 20;
-/** `CollectionsTab.§_-S2D§`: the loading icon's degrees a second. */
+/** The loading icon's degrees per second. */
 const LOADING_ROTATE_SPEED = 90;
 
 /** The effect previewers' temporary rooms: one per previewer that can be up at once. */
 const HUB_PREVIEW_ROOM_ID = 1001;
 
 /**
- * A static bitmap the tab's `update` turns (`rotation += speed * delta`): the template draws no face
- * for it, and the port's sprite turns in its place. `blend` is the layout's: a window drawn into its
- * parent's graphic context fades only its own face, which the sprite now is.
+ * A turning static bitmap: the template draws no face for it, and a sprite turns in its place. The
+ * sprite takes the layout's `blend`, since that fades only the window's own face.
  */
 export const rotatingBitmapBinding = (src: string, size: number, speed: number, active: boolean, stretched: boolean, blend = 1): TemplateBindings[string] => ({
     asset: '',
@@ -47,9 +43,8 @@ export const rotatingBitmapBinding = (src: string, size: number, speed: number, 
 });
 
 /**
- * A tab's `setReady` / `updateReadyState`: `loaded_content` or `loading_contents`, whose
- * `loading_icon` turns while the tab waits. `loaded` is what else decides `loaded_content` (the
- * rewards tab shows it only with claims).
+ * `loaded_content`, or `loading_contents` with its icon turning while the tab waits. `loaded` is
+ * what else decides `loaded_content` (the rewards tab shows it only with claims).
  */
 export const collectiblesLoadingBindings = (ready: boolean, loaded = true): TemplateBindings => ({
     loaded_content: { visible: ready && loaded },
@@ -57,22 +52,20 @@ export const collectiblesLoadingBindings = (ready: boolean, loaded = true): Temp
     loading_icon: rotatingBitmapBinding(LayoutImage('habbo-window-manager-com/loading.png'), 75, LOADING_ROTATE_SPEED, !ready, true),
 });
 
-/** A preview's `bg_star` (`stretched` off, blend 0.35), turning while the tab is ready. */
+/** A preview's star, turning while the tab is ready. */
 export const collectiblesStarBinding = (active: boolean): TemplateBindings[string] => rotatingBitmapBinding(LayoutImage('habbo-window-manager-com/bg_star_300x300.png'), 300, COLLECTIBLES_BG_STAR_ROTATE_SPEED, active, false, 0.35);
 
 /**
- * A `CollectibleProductPreviewer` over a layout's windows. `clearPreviewer` hides them all and each
- * result shows one: the static bitmaps (`unknown_image`, `placeholder_image`) are the layout's own,
- * and what the others show - a furni or icon in the bitmap, a badge, pet, avatar or effect widget -
- * the port draws in `host`, the bitmap window, with `slots` placed from it.
+ * A product previewer over a layout's windows, showing one result at a time. The static bitmaps are
+ * the layout's own; what the others show is drawn in `host`, with `slots` placed from it.
  */
 export interface CollectiblesPreviewer {
-    /** The bitmap window (`product_preview`, a grid item's `BITMAP`), shown to hold the port's preview. */
+    /** The bitmap window shown to hold the preview. */
     host: string;
     slots: CollectiblesPreviewSlots;
-    /** The widget windows the layout has, hidden: the port draws theirs in `host`. */
+    /** The layout's widget windows, kept hidden. */
     widgets: readonly string[];
-    /** `setUnknownImage`'s and `setPlaceholder`'s windows, where the previewer has them. */
+    /** The unknown image and placeholder windows, where the previewer has them. */
     unknown?: string;
     placeholder?: string;
 }
@@ -93,9 +86,8 @@ export const collectiblesPreviewerBindings = (previewer: CollectiblesPreviewer, 
 });
 
 /**
- * The previewer of a tab's `preview_container` (`collection_preview_bg`): every window but the
- * minting tab's, which has only the bitmap, the avatar and the placeholder. The slots are the
- * windows' rects from `product_preview`, at (-5, -20).
+ * The previewer of a tab's `preview_container`. The minting tab's has only the bitmap, the avatar
+ * and the placeholder.
  */
 export const collectiblesHubPreviewer = (mint = false): CollectiblesPreviewer => ({
     host: 'preview_container/product_preview',
@@ -113,7 +105,7 @@ export const collectiblesHubPreviewer = (mint = false): CollectiblesPreviewer =>
     placeholder: 'preview_container/placeholder_image',
 });
 
-/** The previewer of a grid item (`bitmapWindow`, `badgeImageWindow`, `petImageWindow`, `unknownImageWindow`): the `BITMAP` at (2, 4). */
+/** The previewer of a grid item. */
 const GRID_ITEM_PREVIEWER: CollectiblesPreviewer = {
     host: 'bitmap',
     slots: {
@@ -126,8 +118,8 @@ const GRID_ITEM_PREVIEWER: CollectiblesPreviewer = {
 };
 
 /**
- * A reward claim's previewer: its `BITMAP` at (10, 9) and the badge widget over it. The layout's
- * `pet_image_widget` is a `badge_image` widget, so a pet claim shows no image - as in Flash.
+ * A reward claim's previewer. The layout's `pet_image_widget` is a `badge_image` widget, so a pet
+ * claim shows no image, as in Flash.
  */
 const REWARD_ITEM_PREVIEWER: CollectiblesPreviewer = {
     host: 'bitmap',
@@ -140,9 +132,8 @@ const REWARD_ITEM_PREVIEWER: CollectiblesPreviewer = {
 };
 
 /**
- * A time bar - `progress_bar`, whose `progress_bar_top` / `progress_bar_bottom` halves the tab
- * widens to `fill` of `progress_padded_bar` and colours, under `progress_bar_text`. The halves are
- * `background` containers, so a colour with no alpha byte fills nothing.
+ * A time bar (`progress_bar`). Its halves are `background` containers, so a colour with no alpha
+ * byte fills nothing.
  */
 export interface CollectiblesTimeBar {
     fill: number;
@@ -162,13 +153,13 @@ export const arrangeCollectiblesTimeBar = ({ find }: TemplateWindows, bar: Colle
     find('progress_bar_bottom')?.setWidth(bar.fill);
 };
 
-/** `AbstractCollectibleItemRenderer.incompleteColoring` / `completeColoring`: `[ background, outline ]`. */
+/** `[ background, outline ]`. */
 const COLLECTIBLE_ITEM_COLORING = {
     incomplete: { active: [ 15132390, 16777215 ], hovered: [ 14409183, 16119544 ], normal: [ 13159891, 9412017 ] },
     complete: { active: [ 14872032, 16777215 ], hovered: [ 14346200, 16119544 ], normal: [ 13820623, 8823170 ] },
 } as const;
 
-/** `updateColoring`: hovered over active over normal. */
+/** Hovered wins over active, and active over normal. */
 const itemColoringBindings = (complete: boolean, hovered: boolean, active: boolean): TemplateBindings => {
     const coloring = complete ? COLLECTIBLE_ITEM_COLORING.complete : COLLECTIBLE_ITEM_COLORING.incomplete;
     const [ background, outline ] = hovered ? coloring.hovered : (active ? coloring.active : coloring.normal);
@@ -176,14 +167,11 @@ const itemColoringBindings = (complete: boolean, hovered: boolean, active: boole
     return { border_outline: { color: outline }, border_background: { color: background } };
 };
 
-/** `updateVisuals`' amount border: green once held, grey before. */
+/** Green once held, grey before. */
 const AMOUNT_BORDER_COMPLETE = 3374080;
 const AMOUNT_BORDER_INCOMPLETE = 7441834;
 
-/**
- * Which item, and the pointer over it - one per grid or list, as only one item is under the pointer
- * (`WME_OVER` / `WME_OUT`).
- */
+/** Which item the pointer is over; one per grid or list. */
 export const useCollectiblesHover = () => {
     const [ hovered, setHovered ] = useState<string | null>(null);
 
@@ -213,11 +201,8 @@ export interface CollectibleGridItemOptions {
 }
 
 /**
- * One grid item, a clone of the grid's `item_template` with its renderer: the product's icon
- * (`CollectiblesController.previewIcon`), the colouring - from the complete or incomplete palette by
- * whether any are held, the minting grid's incomplete either way - and `updateVisuals`: the amount
- * held and its border, and the checkmark once held (`CollectibleItemRenderer`); `x<amount>` or `-`
- * (`MintInventoryItemRenderer`); the emerald price (`ShopCollectibleItemRenderer`).
+ * One grid item: the product's icon and what its kind shows with it. The colouring says whether any
+ * are held, but the minting grid's is incomplete either way.
  */
 export const collectibleGridItem = ({ key, from, kind, info, active, hover, price, onSelect }: CollectibleGridItemOptions): TemplateItem => {
     const complete = info.amount > 0;
@@ -237,11 +222,7 @@ export const collectibleGridItem = ({ key, from, kind, info, active, hover, pric
     };
 };
 
-/**
- * One reward claim, a clone of `itemlist`'s `item_template` with its `RewardCollectibleItemRenderer`:
- * the item's icon and name, how many are left to claim, its collection, its expiry and the wallet
- * it is for, coloured as it is hovered. A click does nothing.
- */
+/** One reward claim, coloured as it is hovered. A click does nothing. */
 export const collectibleRewardItem = (key: string, info: CollectibleProductInfo, texts: { name: string; amount: string; collection: string; expires: string; wallet: string }, hover: CollectiblesHover): TemplateItem => ({
     key,
     from: 'itemlist/item_template',
@@ -258,12 +239,8 @@ export const collectibleRewardItem = (key: string, info: CollectibleProductInfo,
 });
 
 /**
- * The navigation list's nodes' looks. Active or hovered, a node shows its `SELECTION_HILIGHT` and
- * its title turns white with the layout's etching; otherwise the highlight is hidden and the title
- * takes its layout colour back with no etching (`setInactiveLook` writes `etchingColor = 0`, so a
- * node keeps the layout's etching only until its look is first updated - hovered, left, activated
- * or deactivated). The nodes are made anew whenever the list is filled (`list`), with their
- * layout's etching back.
+ * The navigation list nodes' looks. A node keeps the layout's etching only until its look is first
+ * updated, as in Flash; refilling the list (`list`) makes new nodes with the etching back.
  */
 export const useCollectiblesNavigationLooks = (list: unknown, activeKey: string | null) => {
     const hover = useCollectiblesHover();
@@ -298,16 +275,12 @@ export interface CollectiblesNavigationNodeOptions {
     title: string;
     active: boolean;
     looks: CollectiblesNavigationLooks;
-    /** A collection's `collectedItemCount` / `totalItemCount`; a shop category has none. */
+    /** A collection's progress; a shop category has none. */
     progress?: { collected: number; total: number };
     onSelect: () => void;
 }
 
-/**
- * One node, a clone of `navigationList`'s `item_template`. A collection's node also shows how far
- * the set is (`setProgressLook`): the `progress_color_hint` strip at its left once anything is
- * collected, and while hovered the `progress_container` percentage in the set's progress colour.
- */
+/** One node. A collection's node also shows how far the set is. */
 export const collectiblesNavigationNode = ({ key, title, active, looks, progress, onSelect }: CollectiblesNavigationNodeOptions): TemplateItem => {
     const hovered = looks.hover.isHovered(key);
     const highlighted = active || hovered;

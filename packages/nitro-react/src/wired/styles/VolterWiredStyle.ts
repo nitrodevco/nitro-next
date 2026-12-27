@@ -1,11 +1,10 @@
 /**
- * `wired_setup.uibuilder.styles.VolterWiredStyle` with its template `wired_style_volter_xml` -
- * the dark classic style, the second of `UserDefinedRoomEventsCtrl.STYLE_OPTIONS`.
+ * The dark classic wired style, the second of the style options (`VolterWiredStyle`,
+ * `wired_style_volter_xml`).
  *
- * The dropdown names Flash style 200, which the client's element description does not define
- * either: both fall back to the default drop menu skin. The template has no `border`,
- * `container_button` or `ruler_view_vertical` (Flash builds those under ubuntu only); they get
- * the black classic skins.
+ * The dropdown names Flash style 200, which the client's element description does not define either:
+ * both fall back to the default drop menu skin. The template has no `border`, `container_button` or
+ * `ruler_view_vertical` (Flash builds those under ubuntu only); they get the black classic skins.
  */
 import { WiredStyle } from './WiredStyle';
 

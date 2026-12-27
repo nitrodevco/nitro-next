@@ -7,13 +7,12 @@ import { IVariableInfoAndValue } from './IVariableInfoAndValue';
 import { IVariableLeaderboardContext } from './IVariableLeaderboard';
 import { IVariableList } from './IVariableList';
 
-/** Build 140's `UnknownClass_522b45`. */
 export interface IWiredContextGroup {
     id: number;
     name: string;
 }
 
-/** Build 140's `UnknownClass_e49740`: an option some context menu add-on in the room has. */
+/** An option some context menu add-on in the room has. */
 export interface IWiredContextMenuEntry {
     id: number;
     name: string;

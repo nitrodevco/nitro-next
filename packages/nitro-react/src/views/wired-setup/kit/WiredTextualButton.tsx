@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.TextualButtonPreset` - an underlined one-line text that is
- * clicked like a link (`TextParam(MODE_STRETCH, false, 0, underline = true)` in a clickable
- * container). Static width: the text's.
+ * An underlined one-line text that is clicked like a link (`TextualButtonPreset`). Its static width
+ * is the text's.
  */
 import { Region } from '#base/theme';
 
@@ -15,7 +14,6 @@ export interface WiredTextualButtonProps {
     text: string;
     onPress: () => void;
     disabled?: boolean;
-    /** `TextParam.textColor`. */
     color?: string | null;
 }
 

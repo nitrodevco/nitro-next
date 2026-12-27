@@ -29,15 +29,15 @@ export class RoomObjectUserTypeUtils {
         [ RoomObjectUserTypeName.RentableBot, RoomObjectUserType.RentableBot ],
     ]);
 
-    public static getAvatarType(type: string): RoomObjectUserType | undefined { // getTypeNumber
+    public static getAvatarType(type: string): RoomObjectUserType | undefined {
         return this._avatarNameToType.get(type);
     }
 
-    public static getAvatarTypeName(type: RoomObjectUserType): string | undefined { // getTypeString
+    public static getAvatarTypeName(type: RoomObjectUserType): string | undefined {
         return this._avatarTypeToName.get(type);
     }
 
-    public static getAvatarRealType(type: RoomObjectUserType): RoomObjectUserType { // getRealType
+    public static getAvatarRealType(type: RoomObjectUserType): RoomObjectUserType {
         switch (type) {
             case RoomObjectUserType.Bot:
             case RoomObjectUserType.RentableBot:
@@ -47,7 +47,7 @@ export class RoomObjectUserTypeUtils {
         }
     }
 
-    public static getAvatarRealTypeByName(type: string): RoomObjectUserType | undefined { // getRealType
+    public static getAvatarRealTypeByName(type: string): RoomObjectUserType | undefined {
         const avatarType = this.getAvatarType(type);
 
         switch (avatarType) {

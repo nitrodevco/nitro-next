@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The chest settings window; each field mirrors a key of the chest furni's data map, which is where the window reads them from. */
@@ -18,11 +18,14 @@ export type SetChestPreferencesComposerType = {
     previewMode: number;
     /** `preview_amount`: 1..4. Furni chests only. */
     previewAmount: number;
-    /** `is_wired_enabled`: the wired upgrade has been bought - Flash sends whether its upgrade button is disabled. */
+    /**
+     * `is_wired_enabled`: the wired upgrade has been bought. Flash sends whether its upgrade button
+     * is disabled.
+     */
     isWiredEnabled: boolean;
 };
 
-/** Flash `SetChestPreferencesMessageComposer`, sent by `ChestSettingsUI.onSaveClicked`; answered by `ChestPreferencesUpdateSuccessMessage`. */
+/** Answered by `ChestPreferencesUpdateSuccessMessage`. */
 export class SetChestPreferencesComposer implements IOutgoingPacket<SetChestPreferencesComposerType> {
     public constructor(private params: SetChestPreferencesComposerType) { }
 

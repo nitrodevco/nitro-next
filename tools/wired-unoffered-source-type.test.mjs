@@ -1,8 +1,7 @@
 /**
- * A box saved with a source type its own type picker does not offer keeps it (`docs/wired.md`, "A
- * source type the picker does not offer"): Flash's `onEditInitialized` `select`s only an option equal
- * to the saved value, and `readIntParamsFromForm` writes the field as it is. The forms used to
- * resolve it to the picker's first option at `createForm`, so saving such a box sent furni.
+ * A box saved with a source type its own type picker does not offer keeps it, as in Flash, instead
+ * of saving the picker's first option, which would send furni (`docs/wired.md`, "A source type the
+ * picker does not offer").
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

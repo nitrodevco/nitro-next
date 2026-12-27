@@ -1,21 +1,13 @@
 /**
- * What the inventory's pets page does - the methods of `inventory/pets/PetsModel` that talk to the
- * server, the room engine or the room session, as Habbo's build 128 has them (the model is build
- * 116's): `requestInitialization` (through `HabboInventory.checkCategoryInitilization`),
- * `requestPetInventory`, the list and the single pets `IncomingMessages` hands it, `placePetToRoom`,
- * going to a pet's room and sending a pet on holiday - build 116's retirement, which the packets and
- * the model still call it, worded as a holiday from build 128 and confirmed in `PetsView`'s own
- * `pet_holiday_confirm` dialog.
+ * What the inventory's pets page does (`PetsModel`): the list, placing a pet, going to its room and
+ * sending it on holiday (still "retirement" in the packets and the model).
  *
- * Placing follows Flash exactly: the room's owner drags the pet in through the object mover, so
- * the pet is placed where it is dropped; anyone else may only drop it where the room allows pets,
- * and the server picks the tile (`PlacePetComposer` with 0,0). A monster plant (type 16) is
- * dragged in at the growth stage its level names, so the ghost looks like the plant will.
+ * The room's owner drags a pet in and it is placed where dropped; anyone else may only drop it where
+ * the room allows pets, and the server picks the tile (`PlacePetComposer` with 0,0).
  *
- * Where a pet is (`PetData.room`) comes with the list only for a session that announced
- * `pet_inventory_locations`; the list then also holds the pets standing in rooms, and a pet put
- * into a room stays in it. For any other session the list is the inventory alone, every room is
- * `null`, and a pet that leaves the inventory leaves the list, as before build 116.
+ * Where a pet is (`PetData.room`) comes only for a session that announced `pet_inventory_locations`;
+ * its list also holds the pets in rooms. For other sessions the list is the inventory alone and
+ * every room is `null`.
  */
 import { PetType, RoomObjectCategoryEnum, RoomObjectPlacementSource, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { ClientCapability, GetPetInventoryComposer, GetPetRetirementPriceComposer, hasClientCapability, PlacePetComposer, RetirePetComposer } from '@nitrodevco/nitro-packets';
@@ -31,8 +23,8 @@ import { openClientLink } from '../system/clientLinkCommands';
 import { hideInventoryForPlacement } from './inventoryCommands';
 
 /**
- * `PetsModel.requestPetInventory`: one list at a time. Asked again while one is on its way, that
- * one is marked out of date instead, and `onPetInventory` asks once it lands.
+ * One list at a time: asked again while one is on its way, that one is marked out of date and asked
+ * again when it lands.
  */
 export const requestPetInventory = (send: Send) => {
     const { petInventoryRequested, setPetInventoryRequest } = inventoryStore.getState();
@@ -47,10 +39,7 @@ export const requestPetInventory = (send: Send) => {
     setPetInventoryRequest(true, false);
 };
 
-/**
- * `HabboInventory.checkCategoryInitilization('pets')`: unless a list has arrived,
- * `PetsModel.requestInitialization` - the list, and what sending a pet to retirement costs.
- */
+/** Unless a list has arrived, asks for it and for the cost of retirement. */
 export const checkPetInventoryInitialization = (send: Send) => {
     if (inventoryStore.getState().petListInitialized) return;
 
@@ -59,10 +48,9 @@ export const checkPetInventoryInitialization = (send: Send) => {
 };
 
 /**
- * `PetsModel._pets2`: a pet the room session has among its pets is in this room, whatever the list
- * says - a room without its texts, which the preview then names "In this room". A monster plant in
- * a room that is not the user's own is handed to `remember`, since it stays there when the user
- * leaves.
+ * A pet in the room session is in this room, whatever the list says, without the room's texts. A
+ * monster plant in a room not the user's own is handed to `remember`, since it stays there when the
+ * user leaves.
  */
 const getPetRoomFromSession = (pet: InventoryPet, remember: (petId: number, room: InventoryPetRoom) => void): InventoryPetRoom | null => {
     const room = getRoom();
@@ -78,10 +66,8 @@ const getPetRoomFromSession = (pet: InventoryPet, remember: (petId: number, room
 };
 
 /**
- * `IncomingMessages.onPetInventory` -> the model's list update (`updatePets2` in build 116's
- * export): a list that went out of date on its way is dropped and asked for again; otherwise pets
- * it no longer holds go, and each pet it names no room for takes the room the session or an earlier
- * look found it in.
+ * An out of date list is dropped and asked for again. Otherwise pets no longer held go, and each
+ * with no room named takes the one the session or an earlier look found.
  */
 export const onPetInventory = (send: Send, incoming: Map<number, InventoryPet>) => {
     const { pets, petInventoryStale, petLocalRooms, setPetInventoryRequest, updatePets } = inventoryStore.getState();
@@ -117,10 +103,7 @@ export const onPetInventory = (send: Send, incoming: Map<number, InventoryPet>) 
     updatePets(located, localRooms);
 };
 
-/**
- * `IncomingMessages.onPetAddedToInventory` -> `PetsModel.addPet`: the pet is added, or replaces
- * the one held under its id, and a list on its way no longer says all there is.
- */
+/** Adds or replaces the pet; a list on its way is then out of date. */
 export const onPetAddedToInventory = (pet: InventoryPet) => {
     const { petInventoryRequested, addPet, setPetInventoryRequest } = inventoryStore.getState();
 
@@ -130,11 +113,9 @@ export const onPetAddedToInventory = (pet: InventoryPet) => {
 };
 
 /**
- * `IncomingMessages.onPetRemovedFromInventory`. For a session that announced
- * `pet_inventory_locations` the pet has only left the inventory for a room
- * (`PetsModel.updatePets(petId)`): it is shown in this room at once when the session has it, and
- * the list is asked for again. For any other session the list is the inventory's, so the pet goes
- * (`PetsModel.removePet`, all there was before build 116).
+ * With `pet_inventory_locations` the pet has only left the inventory for a room: it is shown in this
+ * room at once when the session has it, and the list is asked for again. Otherwise the pet is
+ * removed.
  */
 export const onPetRemovedFromInventory = (send: Send, petId: number) => {
     const { pets, removePet, setPetRoom, setPetLocalRoom } = inventoryStore.getState();
@@ -153,7 +134,7 @@ export const onPetRemovedFromInventory = (send: Send, petId: number) => {
     requestPetInventory(send);
 };
 
-/** `PetData.figureString`: the figure the room engine draws a pet from. */
+/** The figure the room engine draws a pet from. */
 export const getInventoryPetFigureString = (figureData: { typeId: number; paletteId: number; color: string; customParts: number[] }): string => {
     const parts = [ figureData.typeId, figureData.paletteId, figureData.color ];
 
@@ -163,11 +144,10 @@ export const getInventoryPetFigureString = (figureData: { typeId: number; palett
 };
 
 /**
- * `PetsModel.placePetToRoom`: the room's owner drags it in through the object mover (which hides
- * the inventory until the pet is dropped); anyone else sends the place packet, and only where the
- * room allows pets - but not for a thumb dragged out of the grid (`dragged`, the model's second
- * argument), which places nothing for them, though it answers true. A pet that is in a room
- * already, or on its way to retirement, is not placed. Returns whether anything was started.
+ * The owner drags it in, which hides the inventory; anyone else sends the place packet where the
+ * room allows pets, but a thumb dragged out of the grid (`dragged`) places nothing for them, though
+ * it answers true. A pet in a room or on its way to retirement is not placed. Returns whether
+ * anything started.
  */
 export const placeInventoryPetToRoom = (send: Send, petId: number, dragged = false): boolean => {
     const { pets, petRetirementsPending } = inventoryStore.getState();
@@ -181,8 +161,8 @@ export const placeInventoryPetToRoom = (send: Send, petId: number, dragged = fal
     if (isRoomOwner) {
         const posture = getMonsterPlantPosture(pet.figureData.typeId, pet.level);
 
-        // The mover's object id is the pet's own, negated, so it can never be a real room object.
-        // The insert's type is the room object's user type, not the pet's own breed id.
+        // The mover's object id is the pet's own, negated, so it can never be a real room object;
+        // the insert's type is the room object's user type, not the breed.
         if (!initializeRoomObjectInsert(RoomObjectPlacementSource.INVENTORY, -pet.id, RoomObjectCategoryEnum.Unit, RoomObjectUserType.Pet, figure, undefined, posture)) return false;
 
         hideInventoryForPlacement();
@@ -198,8 +178,8 @@ export const placeInventoryPetToRoom = (send: Send, petId: number, dragged = fal
 };
 
 /**
- * `PetsModel.unk_fbff8c` (build 116), the place button of a pet that stands in a room: the
- * inventory closes (`closeView`) and the `navigator/goto/<room>` link takes the user there.
+ * The place button of a pet in a room: the inventory closes and `navigator/goto/<room>` takes the
+ * user there.
  */
 export const goToInventoryPetRoom = (send: Send, petId: number) => {
     const room = inventoryStore.getState().pets.find(held => held.id === petId)?.room;
@@ -211,8 +191,8 @@ export const goToInventoryPetRoom = (send: Send, petId: number) => {
 };
 
 /**
- * `PetsModel.unk_a8173e`: the retirement is sent for a pet that may be sent on holiday, which then
- * waits for its answer - the button goes and the pet cannot be placed meanwhile.
+ * Sends the retirement for a pet that may be sent; while waiting, the button goes and the pet cannot
+ * be placed.
  */
 const retireInventoryPet = (send: Send, petId: number) => {
     const { pets, petRetirementPrice, petRetirementsPending, setPetRetirementPending } = inventoryStore.getState();
@@ -224,13 +204,9 @@ const retireInventoryPet = (send: Send, petId: number) => {
 };
 
 /**
- * `PetsView.unk_19da8c` (build 128), the holiday button: the `pet_holiday_confirm` dialog, built
- * for a pet that may be sent - captioned with the holiday title, its `message` the pet's name, then
- * the question, then - only when the holiday costs something - the price (the raw text of
- * `inventory.trading.info.creditvalue` with `%value%` replaced), a blank line between each. Only
- * while none is up: a second press leaves the first as it is, where build 116 replaced its
- * confirmation. The page draws it (`InventoryPetHolidayConfirmView`) and presses this only once its
- * layout has loaded, as Flash builds nothing without it. Returns whether it opened.
+ * Opens the holiday confirmation, only while none is up. The price is shown only when the holiday
+ * costs something. The page presses this only once the dialog's layout has loaded. Returns whether
+ * it opened.
  */
 export const askToRetireInventoryPet = (petId: number): boolean => {
     const { pets, petRetirementPrice, petRetirementsPending, petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
@@ -250,17 +226,14 @@ export const askToRetireInventoryPet = (petId: number): boolean => {
     return true;
 };
 
-/** The holiday confirmation's `cancel` and header close (`dispose()`): it goes, and nothing is sent. */
+/** Nothing is sent. */
 export const closeInventoryPetHolidayConfirm = () => {
     const { petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
 
     if (petHolidayConfirm) setPetHolidayConfirm(null);
 };
 
-/**
- * The holiday confirmation's `ok`: it goes, then the holiday is sent for its pet if that pet may
- * still be sent (`PetsModel.unk_a8173e`).
- */
+/** Sends the holiday if the pet may still be sent. */
 export const confirmInventoryPetHoliday = (send: Send) => {
     const { petHolidayConfirm, setPetHolidayConfirm } = inventoryStore.getState();
 
@@ -271,9 +244,8 @@ export const confirmInventoryPetHoliday = (send: Send) => {
 };
 
 /**
- * `PetsModel.unk_75a0db`, the answer to a retirement that was waiting for one: the pet leaves the
- * list - and a list on its way is out of date - or `PetsView.unk_4a82ca` (build 128's wording) says
- * it could not be sent on holiday.
+ * The answer to a retirement: the pet leaves the list (and a list on its way is out of date), or an
+ * alert says it could not be sent.
  */
 export const onPetRetirementResult = (petId: number, success: boolean) => {
     const { petRetirementsPending, petInventoryRequested, removePet, setPetRetirementPending, setPetInventoryRequest } = inventoryStore.getState();

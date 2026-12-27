@@ -3,7 +3,7 @@ import type { IAchievement } from '@nitrodevco/nitro-packets';
 import { achievedBadgeCode, firstLevelAchieved } from '#base/context/achievements';
 import { Box, TemplateWindow } from '#base/theme';
 
-/** `AchievementController`'s `bg_unselected_bitmap` colour for an achievement not yet seen. */
+/** The background colour of an achievement not yet seen. */
 const UNSEEN_COLOR = 0xc4ff7f;
 const SEEN_COLOR = 0xffffff;
 
@@ -23,9 +23,8 @@ interface AchievementEntryProps {
 }
 
 /**
- * One slot of a category's list: the `habbo-quest-engine-com/Achievement` template, as
- * `AchievementController.refreshAchievementEntry` fills it - the badge greyed until its first level
- * (`refreshBadgeImage`), the selected one on the active background, an unseen one tinted.
+ * One slot of a category's list: the badge greyed until its first level, the selected one on the
+ * active background, an unseen one tinted.
  */
 export const AchievementEntry = ({ x, y, achievement, selected, unseen, badgeUrl, onPick }: AchievementEntryProps) => (
     <Box layout={{ position: 'absolute', left: x, top: y }}>

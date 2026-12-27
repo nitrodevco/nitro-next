@@ -10,9 +10,8 @@ import { FurnitureYoutubeView } from '#base/views/room-widgets/furniture/Furnitu
 
 /**
  * A video display. What it can play and what it is playing both come from the server, which the
- * request handler asks as the furni is used. `FurnitureYoutubeDisplayWidgetHandler` offers the
- * controls to the display's owner or `hasSecurity(4)` (`ClientGates.YoutubeControlAny`); everyone
- * else only gets to see what is on.
+ * request handler asks as the furni is used. The controls are offered to the display's owner or
+ * `hasSecurity(4)`; everyone else only gets to see what is on.
  */
 export const FurnitureYoutubeWidget = () => {
     const request = useRoomWidget<YoutubeData>(RoomWidgetEnum.YOUTUBE);

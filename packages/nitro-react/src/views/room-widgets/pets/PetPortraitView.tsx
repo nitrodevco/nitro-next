@@ -4,9 +4,8 @@ import { useChatPetFace } from '#base/hooks';
 import { Box } from '#base/theme';
 
 /**
- * A pet drawn into a box the way the breeding dialogs fill their `preview_image` bitmaps
- * (`ConfirmPetBreedingView.updatePreviewImage` and its siblings): the 64-scale image copied in at
- * its own size, centred, and cut at the box - never scaled to fit.
+ * A pet drawn into a box as the breeding dialogs fill their `preview_image`: the 64-scale image at
+ * its own size, centred and cut at the box, never scaled to fit.
  */
 export interface PetPortraitViewProps {
     figure: string;

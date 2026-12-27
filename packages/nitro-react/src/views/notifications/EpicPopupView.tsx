@@ -1,10 +1,6 @@
 import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
-/**
- * Flash's friend bar `HabboEpicPopupView.showPopup`: `habbo-friend-bar-com/epic_popup_frame_xml`,
- * centred, `content_static_bitmap` showing the packet's picture (`assetUri`); `close_button` and the
- * header close dispose it (`windowProc`).
- */
+/** A centred popup showing the packet's picture (`HabboEpicPopupView`, `epic_popup_frame_xml`). */
 const TEMPLATE = 'habbo-friend-bar-com/epic_popup_frame_xml';
 
 export interface EpicPopupViewProps {

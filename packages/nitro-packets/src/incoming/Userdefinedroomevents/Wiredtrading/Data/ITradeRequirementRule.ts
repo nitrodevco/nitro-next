@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ITradeRequirementNode } from './ITradeRequirementNode';
 
-/** Flash `TradeRequirementRule`: everything one side of a rule is made of. */
+/** Everything one side of a rule is made of. */
 export interface ITradeRequirementRule {
     nodes: ITradeRequirementNode[];
 }

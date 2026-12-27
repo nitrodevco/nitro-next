@@ -1,15 +1,11 @@
 /**
- * The advanced settings - `main_layout/AdvancedSettingsWrapperPreset` with what
- * `UserDefinedRoomEventsCtrl.createAdvancedSections` puts in it: a condition's quantifier radio
- * (`getQuantifierKey`: `wiredfurni.params.quantifier.<furni|users|variables>[.neg].<0|1>`) and one
- * input source section per furni selection, per user selection and per merged pair
- * (`createAdvancedInputSources`, in that order; a selection that belongs to a merged pair only
- * shows in the merged section).
+ * The advanced settings (`AdvancedSettingsWrapperPreset`): a condition's quantifier radio, then one
+ * input source section per furni selection, per user selection and per merged pair. A selection that
+ * belongs to a merged pair only shows in the merged section.
  *
- * The sections sit on `advancedBackgroundColor`, `sectionSpacing` apart, under a centered
- * "expand" / "collapse" link - which an element whose `advancedAlwaysVisible()` is on does not
- * have. Whether the wrapper exists at all is the dialog's decision (`advancedMode` and something
- * to show); with every source claimed there is no section left, and no wrapper.
+ * The sections sit under an "expand" / "collapse" link, which an element whose
+ * `advancedAlwaysVisible()` is on does not have. With every source claimed there is no section left,
+ * and no wrapper.
  */
 import { ReactNode } from 'react';
 
@@ -38,7 +34,7 @@ export interface WiredSetupAdvancedSettingsProps {
     claimedMergedIds?: ReadonlySet<number>;
 }
 
-/** `getQuantifierKey`. */
+/** `wiredfurni.params.quantifier.<furni|users|variables>[.neg].<0|1>`. */
 const getQuantifierKey = (quantifierType: number, invert: boolean): string => {
     let kind = '';
 
@@ -104,7 +100,6 @@ export const WiredSetupAdvancedSettings = ({ style, edit, ctx, expanded, activeF
     }
 
     for (let id = 0; id < mergedSelections.length; id++) {
-        // `findInputSourceClaimOwner`: a claimed source's control is attached to its owner instead.
         if (claimedMergedIds?.has(id)) continue;
 
         const options = (definition.hasCustomTypePicker?.(id) ?? false) ? undefined : getMergedSourceOptions(definition, form, id, ctx);
@@ -117,7 +112,7 @@ export const WiredSetupAdvancedSettings = ({ style, edit, ctx, expanded, activeF
     const isExpanded = alwaysVisible || expanded;
 
     return (
-        // `AdvancedSettingsWrapperPreset.blendingBackgroundColor`: the advanced background while it is shown.
+        // The advanced background while it is shown.
         <WiredFrameListItem blendColor={isExpanded ? style.advancedBackgroundColor : style.backgroundColor}>
             {() => (
                 <WiredSimpleList spacing={style.sectionSpacing}>

@@ -1,8 +1,7 @@
 /**
- * `wired_setup.uibuilder.presets.RadioButtonPreset` with `params.RadioButtonParam` - one radio
- * option: the style's `radiobutton_view`, an optional icon, the caption and the two extras (see
- * `WiredOptionRow` for the layout rules). `WiredRadioGroup` renders these; use it on its own for
- * a radio button outside a group.
+ * One radio option: the style's `radiobutton_view`, an optional icon, the caption and the two extras
+ * (see `WiredOptionRow` for the layout rules). `WiredRadioGroup` renders these; use it on its own
+ * for a radio button outside a group.
  *
  * Only the button itself is clicked, as in Flash, where the caption is a separate text window.
  */
@@ -15,18 +14,17 @@ import { WiredOptionRow } from './WiredOptionRow';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredRadioButtonProps {
-    /** `RadioButtonParam.text` - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     label?: string;
-    /** `RadioButtonParam.iconAssetName`. */
     icon?: string;
-    /** `RadioButtonParam.extra1` - continues the option's row; disabled while the option is not selected. */
+    /** Continues the option's row; disabled while the option is not selected. */
     extra?: ReactNode;
-    /** `RadioButtonParam.extra2` - under the row; disabled while the option is not selected. */
+    /** Under the row; disabled while the option is not selected. */
     extraUnder?: ReactNode;
     selected: boolean;
     onSelect: () => void;
     disabled?: boolean;
-    /** The constructor's `last` flag: no minimum height and no spacing under the option. */
+    /** No minimum height and no spacing under the option. */
     last?: boolean;
     layout?: BoxLayout;
 }

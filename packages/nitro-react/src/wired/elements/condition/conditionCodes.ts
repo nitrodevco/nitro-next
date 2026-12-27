@@ -1,9 +1,8 @@
 /**
- * `conditions/ConditionCodes` mirrored whole - the `code` the server sends in a
- * `ConditionDefinition`, values from the `.as` file. A condition element serves its `code` and,
- * where it has one, the `NOT_` twin as its `negativeCode` (the server inverts the result).
- * 9 and 20 (the server's `STUFFS_IN_FORMATION` pair) are not in the Flash class. One member is
- * obfuscated in the 2026 dump; its name comes from the element that returns it.
+ * The `code` the server sends in a `ConditionDefinition` (`ConditionCodes`). A condition element
+ * serves its `code` and, where it has one, the `NOT_` twin as its `negativeCode` (the server inverts
+ * the result). 9 and 20 (the server's `STUFFS_IN_FORMATION` pair) are not in the Flash class. Where
+ * Flash's member name is unreadable, the name here comes from the element that returns the code.
  */
 export const ConditionCodes = {
     STATES_MATCH: 0,
@@ -52,7 +51,7 @@ export const ConditionCodes = {
     USER_LEVEL: 44,
     CHEST_HAS_ITEMS: 45,
     CHEST_HAS_ITEM_TYPES: 46,
-    // Build 140's codes: the elements of 47 to 52 are unnamed classes there, the names are the port's.
+    // The names of codes 47 to 52 are the port's own.
     WIRED_UI_IS_OPEN: 47,
     CINEMATIC_CAMERA_CONTROLLED: 48,
     HAS_USER_EFFECT: 49,

@@ -1,14 +1,11 @@
 /**
- * The infostand's place more button - Flash's `InfoStandWidget.requestItemToMover` and
- * `onRoomObjectPlaced`: another of the furni on the stand is placed from the Builders Club, by its
- * builders club offer (`bcOfferId`). The ghost goes into the room as the infostand's
- * (`initializeRoomObjectInsert("info_stand", -bcOfferId, ...)`), and each drop in the room sends
- * `BuildersClubPlaceRoomItem` / `BuildersClubPlaceWallItem` for page -1 and starts the next one, so
- * the user keeps placing until they cancel. A drop off the room places nothing and ends it.
+ * The infostand's place more button (`InfoStandWidget`): another of the furni on the stand is placed
+ * from the Builders Club by its offer (`bcOfferId`). Each drop in the room places it on page -1 and
+ * starts the next ghost, so the user keeps placing until they cancel. A drop off the room places
+ * nothing and ends it.
  *
- * Flash asks for the repeated placement (`initializeRoomObjectInsert`'s last argument), which keeps
- * a floor furni's direction from one drop to the next; the port's room placement has no repeated
- * placement, so each ghost starts at its default direction (as the catalogue's do).
+ * Not ported: repeated placement, which in Flash keeps a floor furni's direction from one drop to
+ * the next. Each ghost starts at its default direction, as the catalogue's do.
  */
 import { RoomEngineObjectPlacedEvent, RoomObjectCategoryEnum, RoomObjectPlacementSource } from '@nitrodevco/nitro-api';
 import { BuildersClubPlaceRoomItemComposer, BuildersClubPlaceWallItemComposer } from '@nitrodevco/nitro-packets';
@@ -18,7 +15,7 @@ import { InfostandPlaceMoreFurni, roomStore } from '#base/context/room';
 
 import { initializeRoomObjectInsert } from '../catalog/catalogPlacementCommands';
 
-/** `requestItemToMover`: the furni's ghost, as the infostand's, by its builders club offer. */
+/** The furni's ghost, as the infostand's, by its builders club offer. */
 export const requestInfostandItemToMover = (furni: InfostandPlaceMoreFurni) => {
     roomStore.getState().setInfostandPlaceMoreFurni(furni);
 
@@ -26,8 +23,8 @@ export const requestInfostandItemToMover = (furni: InfostandPlaceMoreFurni) => {
 };
 
 /**
- * `onRoomObjectPlaced`: the infostand's ghost was put down. In the room - a floor furni on the
- * floor, a wall furni on a wall - it is placed from the Builders Club and the next ghost follows.
+ * The infostand's ghost was put down. A floor furni on the floor or a wall furni on a wall is placed
+ * from the Builders Club, and the next ghost follows.
  */
 export const onInfostandObjectPlaced = (send: Send, event: RoomEngineObjectPlacedEvent) => {
     const { objectPlacementSource, infostandPlaceMoreFurni: furni } = roomStore.getState();

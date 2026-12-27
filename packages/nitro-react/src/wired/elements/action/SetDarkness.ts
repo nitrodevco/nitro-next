@@ -1,11 +1,11 @@
 /**
- * Build 140's `UnknownDefaultActionType_85751c` - darkens the room for the selected users, with a light
- * around a furni or a user, or turns the darkness off.
+ * Darkens the room for the selected users, with a light around a furni or a user, or turns the
+ * darkness off.
  *
  * Int params: `[ action, amount option, value, target, radius option, value, target, shape, edge,
  * transition, the light follows a user ]`; variable ids: `[ the amount's, the radius' ]`. Merged
- * sources 0 and 1 are the two variables', 2 is the light's target. Turning it off (action 1) greys the
- * light's settings and its target.
+ * sources 0 and 1 are the two variables', 2 is the light's target. Turning it off (action 1) greys
+ * the light's settings and its target.
  */
 import { finalizePickerSelection, setPickerTarget } from '../../common/WiredVariablePickerModel';
 import { createValueOrVariableState, VALUE_OR_VARIABLE_OPTION_VALUE, type WiredValueOrVariableState } from '../../common/WiredVariableSections';
@@ -17,7 +17,7 @@ import { VARIABLE_REFERENCE_CUSTOM_SOURCES, WIRED_VARIABLE_ID_NONE } from './Act
 /** The action that turns the darkness off. */
 const TURN_OFF = 1;
 
-/** `createValueOrVariableSection(0, ..., 0, 100)` - the darkness in percent - and `(1, ..., 1, 25)`, the light's radius in tiles. */
+/** The darkness in percent, and the light's radius in tiles. */
 export const DARKNESS_AMOUNT_RANGE = { min: 0, max: 100 };
 export const DARKNESS_RADIUS_RANGE = { min: 1, max: 25 };
 

@@ -1,22 +1,14 @@
 /**
- * The inventory's bots - Flash `inventory/bots/BotsModel` and the `BotGridItem` thumbs its
- * `BotsView` draws: every bot the user owns, which one is selected, and whether the list has
- * arrived (`isListInitialized`, which `HabboInventory` also keeps as the bots category's init
- * flag).
+ * The inventory's bots (`BotsModel`): every bot the user owns, which one is selected, and whether
+ * the list has arrived.
  *
- * - `updateBots` is `BotsModel.updateItems` with a complete list: bots gone are removed, new ones
- *   added, the rest left as they are.
- * - `addBot` / `removeBot` are `BotAddedToInventory` / `BotRemovedFromInventory`. Adding a bot id
- *   the list already holds changes nothing, as Flash's `Map.add` does.
- *
- * The bots tab shows at all only with `inventory.bots.enabled`, as it does in Flash.
+ * The bots tab shows only with `inventory.bots.enabled`, as in Flash.
  */
 import { IBotData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 import { keepInventorySelection } from './inventorySelection';
 
-/** Flash `BotData`, as the grid and the preview read it. */
 export type InventoryBot = IBotData;
 
 type State = {
@@ -24,16 +16,15 @@ type State = {
     bots: InventoryBot[];
     /** The selected bot's id, -1 for none. */
     botSelectedId: number;
-    /** `isListInitialized`: the list has arrived. */
+    /** The list has arrived. */
     botListInitialized: boolean;
 };
 
 type Actions = {
-    /** `BotsModel.updateItems` with a complete list. */
+    /** Takes a complete list: bots gone are removed, new ones added, the rest left as they are. */
     updateBots: (bots: Map<number, InventoryBot>) => void;
-    /** `BotsModel.addItem`: a bot id already held is left as it is. */
+    /** A bot id already held is left as it is. */
     addBot: (bot: InventoryBot) => void;
-    /** `BotsModel.removeItem`. */
     removeBot: (botId: number) => void;
     selectBot: (botId: number) => void;
 };

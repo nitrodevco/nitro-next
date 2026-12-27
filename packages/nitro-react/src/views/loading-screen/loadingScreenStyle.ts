@@ -33,7 +33,7 @@ export const LOADING_SCREEN_KEY = 'loading.screen';
 /** A part of the stack the screen centres: the hotel's logo, the line, the bar, the percentage. */
 export type LoadingScreenPart = 'logo' | 'text' | 'bar' | 'percent';
 
-/** Habbo's order (`positionLoadingScreenDisplayElements`). */
+/** Habbo's order. */
 export const LOADING_SCREEN_PARTS: readonly LoadingScreenPart[] = [ 'logo', 'text', 'bar', 'percent' ];
 
 export type LoadingScreenLayerSize = 'cover' | 'contain' | 'auto' | number;

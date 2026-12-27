@@ -1,8 +1,3 @@
-/**
- * `actiontypes/§_-P1o§.buildInputs` (CLICK_SETTINGS) - two sections with a dropdown each: what a
- * click on a user does (`wiredfurni.params.click_settings.user.0` to `.2`) and what a click on a
- * furni does (`...furni.0` / `.1`), each captioned with its section title.
- */
 import { CLICK_SETTINGS_FURNI_OPTIONS, CLICK_SETTINGS_USER_OPTIONS, ClickSettingsActionForm, WiredElementView } from '#base/wired';
 
 import { WiredDropdown } from '../../kit/WiredDropdown';

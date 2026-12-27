@@ -2,7 +2,7 @@ import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IIssueMessageData, IssueMessageDataParser } from './Data/IssueMessageDataParser';
 
-/** `ModeratorInitData` (1318 AS3 :37-72): what opens the moderation tool's start panel. */
+/** What opens the moderation tool's start panel. */
 export type ModeratorInitMessageType = {
     issues: IIssueMessageData[];
     messageTemplates: string[];
@@ -32,7 +32,7 @@ export class ModeratorInitMessage implements IIncomingPacket<ModeratorInitMessag
 
         const messageTemplates = readStrings(wrapper);
 
-        // A list ModeratorInitData reads and drops.
+        // A list Flash reads and drops.
         readStrings(wrapper);
 
         return {

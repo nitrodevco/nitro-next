@@ -10,19 +10,15 @@ import { clamp } from '../utils/clamp';
 import { ClientToStage } from '../utils/GetPixelRatio';
 import { moveTooltip, useTooltipState } from './tooltipStore';
 
-/** `WindowToolTipAgent`'s offset from the pointer. */
 const POINTER_OFFSET = 20;
-/** Above every window (the host's `useWindowZIndex` hands those out from 100 up). */
+/** Above every window (`useWindowZIndex` hands those out from 100 up). */
 const TOOLTIP_Z_INDEX = 100000;
 
 /**
- * The single tooltip window - mount once at the UI root, after everything it should cover.
- * Shows the hovered component's caption (`habbo_window_layout_tooltip`: the `tooltip` skin
- * with a `u_tool_tip` label) 20px right and below the pointer once the delay has passed,
- * follows the pointer while hovered, and stays on screen the way the `bound_to_parent_rect`
- * param (`0x20`) `WindowToolTipAgent` creates it with kept it inside the stage - the stage as it is
- * now (`useViewportSize`), not as it was when the tooltip first showed. The canvas fills the
- * viewport, so client coordinates are stage coordinates once scaled (`ClientToStage`).
+ * The single tooltip window: mount once at the UI root, after everything it should cover. Shows the
+ * hovered component's caption 20px right of and below the pointer after the delay, follows the
+ * pointer, and is kept inside the stage at its current size. Client coordinates are stage
+ * coordinates once scaled (`ClientToStage`).
  */
 export const TooltipLayer = () => {
     const { owner, text, x, y, visible } = useTooltipState();

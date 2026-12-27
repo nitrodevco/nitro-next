@@ -4,9 +4,8 @@ import { MarketplaceOfferData } from '#base/utils';
 import { getMarketplaceOfferIconUrl } from './marketplaceOfferIcon';
 
 /**
- * The offer's furni icon as the marketplace code copies it into an `item_image` bitmap: centred and
- * unscaled (`copyPixels` / `draw` at `(width - image.width) / 2`). The icon is the room engine's, so
- * it is injected into the template's bitmap.
+ * The offer's furni icon in an `item_image` bitmap, centred and unscaled. The icon is the room
+ * engine's, so it is injected into the template's bitmap.
  */
 export interface CatalogMarketplaceOfferImageViewProps {
     offer: MarketplaceOfferData;

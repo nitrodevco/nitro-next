@@ -1,20 +1,9 @@
 /**
- * The own avatar menu's name change - `NameChangeView` in `HabboHelp` (`habbo-help-com`): the
- * `welcome_name_change` frame, centred, on one of three pages, the content sized to the page:
- * - main (`showMainView`): `tutorial.name_change.current` with the user's name; `change_name_button`
- *   goes to the selection, `keep_name_button` confirms the current name.
- * - selection (`welcome_name_selection`): `input`, `check_name_button` asks whether it is free and
- *   waits (`nameCheckWaitBegin`: buttons and input disabled), `select_name_button` - enabled from
- *   three characters - confirms a name already checked, else checks it first and confirms when it
- *   comes back free; `info_text` says what the check said, and a taken name lists the server's
- *   suggestions in `suggestions` (`NameSuggestionListRenderer`: `welcome_name_suggestion_item`s
- *   left to right, 5 apart, wrapping, at most 150 high), one pressed puts it in the input.
- * - confirmation (`welcome_name_confirmation`): `final_name`; `confirm_name_button` sends
- *   `ChangeUserNameInRoom`, the cancels and the header close close it.
- * The window closes once the server says the name changed (`nameChangeCommands`).
- *
- * The select button's flow with an unchecked name is read from a damaged decompile
- * (`windowEventHandler`, `select_name_button`) - inference.
+ * The own avatar menu's name change (`NameChangeView`): the `welcome_name_change` frame with a main,
+ * a selection and a confirmation page, the content sized to the page. On the selection page,
+ * selecting a name not yet checked checks it first and confirms it if free; this is read from a
+ * damaged decompile (inference). The window closes once the server says the name changed
+ * (`nameChangeCommands`).
  */
 import { useEffect, useState } from 'react';
 
@@ -25,19 +14,19 @@ import { useUserStore } from '#base/context/user';
 import { Box, TemplateBindings, TemplateWindow, useLatest, useTemplateFrame } from '#base/theme';
 
 const LIBRARY = 'habbo-help-com';
-/** `welcome_name_change`'s frame around its 303 x 190 content. */
+/** The frame's width around its 303 x 190 content. */
 const FRAME_WIDTH = 315;
 const FRAME_HEIGHT = 225;
 const MAIN_CONTENT_HEIGHT = 190;
-/** `welcome_name_selection` / `welcome_name_confirmation`. */
+/** Height of the selection and confirmation pages. */
 const PAGE_HEIGHT = 193;
-/** `NAME_SUGGESTION_BG_COLOR` / `_OVER`. */
+/** Background of a suggested name, and of the hovered one. */
 const SUGGESTION_COLOR = 0xFFC9E9F4;
 const SUGGESTION_COLOR_OVER = 0xFFA9D3E3;
-/** `NameSuggestionListRenderer`: 5 apart, the list at most 150 high. */
+/** The gap between suggestions, and the list's greatest height. */
 const SUGGESTION_GAP = 5;
 const SUGGESTIONS_HEIGHT = 150;
-/** `windowEventHandler`'s `WE_CHANGE`: the select button from more than two characters. */
+/** The select button is enabled from this many characters. */
 const MIN_SELECT_LENGTH = 3;
 
 const RESULT_OK = 0;
@@ -69,20 +58,18 @@ const NameChangeWindow = () => {
     const close = () => hideWindow('name_change');
     const frame = useTemplateFrame({ id: 'nameChange', centered: true, rememberPosition: false, onClose: close });
 
-    /** `setNormalView`. */
     const normalView = () => {
         setInfo(t('help.tutorial.name.info'));
         setSuggestions(null);
     };
 
-    /** `nameCheckWaitBegin`. */
     const waitBegin = () => {
         setWaiting(true);
         setSelectEnabled(false);
         setInfo(t('help.tutorial.name.wait_while_checking'));
     };
 
-    /** `nameCheckWaitEnd`: the select button again only when the name came back free. */
+    /** The select button comes back only when the name came back free. */
     const waitEnd = (available: boolean) => {
         setWaiting(false);
 
@@ -94,7 +81,7 @@ const NameChangeWindow = () => {
         waitBegin();
     };
 
-    /** The server's answers: `set checkedName`, or `setNameNotAvailableView`. */
+    /** The server's answers to a name check. */
     const onResult = (result: NameChangeResult) => {
         if ((result.kind === 'check') && (result.resultCode === RESULT_OK)) {
             setCheckedName(result.name);
@@ -105,7 +92,6 @@ const NameChangeWindow = () => {
                 return;
             }
 
-            // `setNameAvailableView`.
             waitEnd(true);
             setInfo(t('help.tutorial.name.available', '', { name: result.name }));
             setInput(result.name);
@@ -114,7 +100,6 @@ const NameChangeWindow = () => {
             return;
         }
 
-        // `setNameNotAvailableView`: the reason by result code, as `NameChangeView` maps them.
         waitEnd(false);
         setPage('selection');
         setPendingName(null);
@@ -173,7 +158,7 @@ const NameChangeWindow = () => {
                     bindings={{
                         content: {
                             caption: name,
-                            // `IWindow.color` of a text: its field's background.
+                            // A text's `color` is its field's background.
                             backgroundColor: (hovered === name) ? SUGGESTION_COLOR_OVER : SUGGESTION_COLOR,
                             onPointerTap: () => pickSuggestion(name),
                             onPointerOver: () => setHovered(name),
@@ -228,7 +213,8 @@ const NameChangeWindow = () => {
             parameters={{ 'tutorial.name_change.current': { name: myName } }}
             bindings={{
                 '': { caption: shown ? shown.caption : t('tutorial.name_change.title.main') },
-                // `showView`: the page shown in the window's content (`_window.content.addChild`), the main page's own windows hidden under it.
+                // The page shown in the window's content, with the main page's own windows hidden
+                // under it.
                 '@0': {
                     children: shown && (
                         <TemplateWindow

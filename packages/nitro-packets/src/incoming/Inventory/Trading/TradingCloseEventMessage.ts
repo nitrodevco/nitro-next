@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type TradingCloseEventMessageType = {
@@ -8,7 +8,6 @@ export type TradingCloseEventMessageType = {
     reason: number;
 };
 
-/** Flash `TradingCloseParser`. */
 export class TradingCloseEventMessage implements IIncomingPacket<TradingCloseEventMessageType> {
     public parse(wrapper: IMessageDataWrapper): TradingCloseEventMessageType {
         return {

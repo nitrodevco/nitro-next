@@ -1,18 +1,9 @@
 /**
- * `ExpiringCatalogPageWidget` (`expiring_catalog_page`) and `ExpiringCatalogPageSmallWidget`
- * (`expiring_catalog_page_small`): the catalogue page that expires first, as the server names it
- * (`CatalogPageWithEarliestExpiryMessage`, asked for by `registerHotelViewHandlers`).
+ * The catalogue page that expires first (`ExpiringCatalogPageWidget` and its small variant), hidden
+ * while the server names none.
  *
- * The widget is hidden until a page is named, and again whenever the server names none. Its header
- * and description are the page's own texts (`landing.view.pageexpiry.page.<page>.header` / `.desc`),
- * its picture `reception/catalog_teaser_<page>.png` from the image library, and the countdown runs
- * down to the expiry. The button opens the catalogue at that page; once the page has expired the
- * catalogue finds it hidden, opens its front page instead and raises `CATALOG_INVISIBLE_PAGE_VISITED`,
- * on which `HabboLandingView.onExpiredLinkClick` activates the reception again - so this widget asks
- * again which page expires first (`refresh`, still at most once in thirty seconds;
- * `registerHotelViewHandlers`). The packet's image name is read
- * but, as in Flash, never drawn. The large layout's title line stretches up to its title
- * (`positionAfterAndStretch`).
+ * Opening a page that has expired lands on the catalogue's front page and brings the reception back,
+ * which asks again which page is next. The packet's image name is unused, as in Flash.
  */
 import { hotelViewColorableBindings, hotelViewColorableFormat, HotelViewCommonSettings, hotelViewProperty, useConfigData, useSystemStore, useWindowActions } from '#base/context/system';
 import { useSecondsClock } from '#base/hooks';
@@ -20,10 +11,10 @@ import { Box, CountdownWidget, TemplateBindings, TemplateWindow, TemplateWindows
 
 import { positionAfterAndStretch } from './hotelViewTemplate';
 
-/** The texts the layouts tag `COLORABLE`. */
+/** The texts the hotel's widget settings colour. */
 const COLORABLE = [ 'page_expiry_title', 'page_header_txt', 'page_desc_txt', 'timer_caption_txt' ] as const;
 
-/** The large layout's `initialize`: its title line runs on from its title. */
+/** The title line runs on from the title. */
 const arrangeLarge = (windows: TemplateWindows) => positionAfterAndStretch(windows, 'page_expiry_title', 'hdr_line');
 
 export interface HotelViewExpiringCatalogPageWidgetProps {
@@ -40,7 +31,7 @@ export const HotelViewExpiringCatalogPageWidget = ({ small, settings }: HotelVie
     const seconds = page ? Math.max(0, page.secondsToExpiry - ((now - page.receivedAt) / 1000)) : 0;
 
     const bindings: TemplateBindings = hotelViewColorableBindings(settings, COLORABLE, {
-        // `initialize` hides the widget until the first answer; an empty page name hides it again.
+        // Hidden until the first answer, and while it names no page.
         '': { visible: !!pageName },
         page_header_txt: { caption: `\${landing.view.pageexpiry.page.${pageName}.header}` },
         page_desc_txt: { caption: `\${landing.view.pageexpiry.page.${pageName}.desc}` },
@@ -56,7 +47,7 @@ export const HotelViewExpiringCatalogPageWidget = ({ small, settings }: HotelVie
         },
         open_catalog_button: {
             onPointerTap: () => {
-                // `HabboCatalog.openCatalogPage`: the normal catalogue replaces the Builders Club one.
+                // The normal catalogue replaces the Builders Club one.
                 hideWindow('builders_catalog');
                 showWindow('catalog', { pageName });
             },

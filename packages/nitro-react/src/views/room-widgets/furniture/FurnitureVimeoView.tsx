@@ -4,21 +4,16 @@ import { useTranslation } from '#base/context/system';
 import { TemplateBindings, TemplateWindow } from '#base/theme';
 
 /**
- * A Vimeo screen - `VimeoDisplayWidget`, drawn from its `habbo-room-ui-com/vimeo_viewer_xml`
- * template, which `createWindow` builds and centres: the black `video_background` with its centred
- * `no_videos_label`, and the `video_id_editor` strip across its top shown for staff only, whose
- * `video_id` input sets the screen's video on Enter (`windowProcedure`'s `WKE_KEY_DOWN` 13,
- * `int(caption)`). The header's close hides it.
+ * A Vimeo screen (`VimeoDisplayWidget`, `vimeo_viewer_xml`). Staff set the video id in the strip at
+ * the top. The client draws into one Pixi canvas with no DOM to embed a player in, so
+ * `video_wrapper` stays hidden and `no_videos_label` names the video's id instead. The window keeps
+ * its opening size, as resizing only mattered for the player.
  *
- * The video itself is not played. Flash put a `VimeoPlayer` in `video_wrapper`, shown while the id
- * is above 0; the port draws into one Pixi canvas with no DOM to embed a player in, so the wrapper
- * stays hidden and - as `FurnitureYoutubeView` does - `no_videos_label` names the id of the video
- * in place of the player, and says there is none when there is not. The window keeps its opening
- * size: Flash's is resizable (minimum 400x350), which only mattered for the player's size.
+ * Not ported: the video player.
  */
 const VIMEO_TEMPLATE = 'habbo-room-ui-com/vimeo_viewer_xml';
 
-/** `vimeo_viewer`'s `video_id` input as the layout leaves it - `createWindow` never overwrites it. */
+/** The layout's own `video_id` text, which Flash never overwrites. */
 const DEFAULT_VIDEO_ID_INPUT = '40036380';
 
 export interface FurnitureVimeoViewProps {

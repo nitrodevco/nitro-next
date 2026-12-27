@@ -1,7 +1,7 @@
 /**
  * What the theme's text components call: finds the captured font for a `FlashTextFormat`, says
- * whether a string can be rendered exactly, measures it and renders it the way a Habbo window's
- * `TextField` did - premultiplied RGBA with real alpha, underline and etching included.
+ * whether a string can be rendered exactly, measures it and renders it as a Habbo `TextField` did
+ * (premultiplied RGBA with real alpha, underline and etching included).
  */
 import { Air32NativeTextRenderer, layoutNativeText, layoutNormalText } from './air32/Air32NativeTextRenderer';
 import { roundTiesEven } from './air32/mathColor';
@@ -74,12 +74,10 @@ const glyphListeners = new Set<() => void>();
 
 /**
  * Sets what fetches and registers the glyphs the boot bundle leaves out. The boot bundle carries
- * every glyph of the Latin script and its punctuation; the fonts' other scripts (Cyrillic, Greek,
- * Latin Extended-B, ...) would almost triple it for texts most sessions never show. Their
- * `DefineFont3` metrics are in the boot bundle, though, so a text with one of their glyphs is
- * known the moment it is measured: it falls back to browser text that once, starts this load,
- * and every text waiting on it draws again when it lands (`onGlyphsAdded`). The loader logs its
- * own failures; it never rejects.
+ * every glyph of the Latin script and its punctuation; the other scripts would almost triple it.
+ * Their metrics are in it, though, so a text with one of their glyphs is known as soon as it is
+ * measured: it falls back to browser text that once, starts this load, and draws again when it lands
+ * (`onGlyphsAdded`). The loader logs its own failures; it never rejects.
  */
 export const setMissingGlyphLoader = (loader: MissingGlyphLoader | undefined): void => {
     missingGlyphLoader = loader;
@@ -142,12 +140,12 @@ const toNativeRenderOptions = (format: FlashTextFormat): NativeRenderOptions => 
 };
 
 /**
- * Typographic punctuation drawn as its ASCII look-alike where a captured font has no glyph data
- * for it: a text with any one of them would otherwise fall back to browser text whole - softer
- * than every Flash text around it - for a mark the localizations use in place of an apostrophe
- * (`You don\u00b4t`), a quote or a dash. The fonts carry most of these now (no face has the hyphens
- * U+2010-2012, U+201B or the primes, and Volter Bold has no minus sign), and a font that has the
- * glyph draws it as AIR did. One character for one, so a caret, a selection or a markup run still indexes the same text.
+ * Typographic punctuation drawn as its ASCII look-alike where a captured font has no glyph data for
+ * it: otherwise one such mark (localizations use them, as in `You don\u00b4t`) would drop the whole
+ * text to browser text, softer than the Flash text around it. The fonts carry most of these now (no
+ * face has the hyphens U+2010-2012, U+201B or the primes, and Volter Bold has no minus sign), and a
+ * glyph a font has is drawn as AIR did. One character for one, so a caret, a selection or a markup
+ * run still indexes the same text.
  */
 const GLYPH_STAND_INS: Readonly<Record<string, string>> = {
     '\u00b4': "'", // acute accent
@@ -191,8 +189,8 @@ const withCapturedGlyphs = (text: string, format: FlashTextFormat): string => {
 };
 
 /**
- * Why `text` cannot be rendered exactly in `format`, or `null` when it can - the checks in the
- * order the exact renderer needs them. The dev text-fallback report shows these reasons.
+ * Why `text` cannot be rendered exactly in `format`, or `null` when it can, checked in the order the
+ * exact renderer needs. The dev text-fallback report shows these reasons.
  */
 const unsupportedReason = (format: FlashTextFormat, text: string): string | null => {
     const entry = resolveNativeFont(format);

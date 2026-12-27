@@ -1,8 +1,6 @@
 /**
- * The thumb that pops up over whoever just answered the room's question - `WordQuizWidget`'s answer
- * bubble, built from `habbo-room-ui-com`'s `wordquiz_like` or `wordquiz_unlike` layout
- * (`ASSET_NAME_LIKE` / `ASSET_NAME_DISLIKE`) as the answer is a 1 or not. The two layouts differ only
- * in the colour and the thumb; the widget places the bubble over the avatar.
+ * The thumb that pops up over whoever just answered the room's question (`WordQuizWidget`): up for
+ * an answer of 1, down otherwise.
  */
 import { TemplateWindow } from '#base/theme';
 

@@ -7,17 +7,13 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
 import { friendListAlertPosition } from './friendListAlertPosition';
 
-/** The alert's frame (`friend_remove_confirm`'s 160x200). */
+/** The alert frame's width. */
 const ALERT_WIDTH = 160;
 const ALERT_HEIGHT = 200;
 
 const TEMPLATE = 'habbo-friend-list-com/friend_remove_confirm_xml';
 
-/**
- * `FriendRemoveView` - the `friend_remove_confirm` alert (`AlertView`): `remove_info` names the
- * selected friends (`Util.arrayToString`, registered as `user_names`), `ok` removes them and
- * `cancel` or the close button drops the alert.
- */
+/** The alert confirming the removal of the selected friends (`FriendRemoveView`). */
 const FriendListRemoveConfirmation = () => {
     const { toggleWindow } = useWindowActions();
     const selectedFriendIds = useFriendsStore(x => x.selectedFriendIds);
@@ -34,7 +30,7 @@ const FriendListRemoveConfirmation = () => {
         .map(friend => friend.name)
         .join(', ');
 
-    /** `onRemove`: one `RemoveFriendMessageComposer` for every selected friend. */
+    /** One `RemoveFriendMessageComposer` for every selected friend. */
     const removeFriends = () => {
         if (selectedFriendIds.length > 0) {
             removeFriendsCommand(send, selectedFriendIds);

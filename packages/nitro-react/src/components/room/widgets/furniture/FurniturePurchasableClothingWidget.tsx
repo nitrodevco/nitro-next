@@ -13,10 +13,9 @@ import { useRoomFurnitureData } from '#base/hooks';
 import { FurnitureUseProductView } from '#base/views/room-widgets/furniture/FurnitureUseProductView';
 
 /**
- * `PurchasableClothingConfirmationView.open`: a `figure_purchasable_set` furni's `customparams`
- * are its figure set ids, and the ones the user's gender can wear go on their own figure
- * (`getFigureStringWithFigureIds`) - the figure the dialog previews, and the one put on once the
- * server binds the furni. Any other category adds nothing.
+ * A `figure_purchasable_set` furni's `customparams` are its figure set ids, and the ones the user's
+ * gender can wear go on their own figure: the figure the dialog previews, and the one put on once
+ * the server binds the furni. Any other category adds nothing.
  */
 const figureWithFurniClothing = (furnitureData: IFurnitureData | undefined, figure: string, gender: AvatarGenderType) => {
     const setIds: number[] = [];
@@ -33,12 +32,9 @@ const figureWithFurniClothing = (furnitureData: IFurnitureData | undefined, figu
 };
 
 /**
- * Binding a set of clothes to your figure - `PurchasableClothingConfirmationView`, opened for the
- * furni's owner only (`FurnitureContextMenuWidgetHandler` asks `isOwnerOfFurniture`). Clothing the
- * user has bound before is simply put on, with no dialog and the furni kept. Otherwise the
- * `use_product_widget_frame_plant_seed` frame, captioned `useproduct.widget.title.bind_clothing`,
- * holds `use_product_controller_purchasable_clothing` with the furni's name in its texts and the
- * user wearing the clothes in `avatar_preview`; "Use & Bind Clothing" redeems the furni.
+ * Binding a set of clothes to your figure, offered to the furni's owner only. Clothing the user has
+ * bound before is simply put on, with no dialog and the furni kept. Otherwise a dialog shows the
+ * user wearing the clothes, and "Use & Bind Clothing" redeems the furni.
  */
 export const FurniturePurchasableClothingWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.PURCHASABLE_CLOTHING_CONFIRMATION_DIALOG);
@@ -70,7 +66,7 @@ export const FurniturePurchasableClothingWidget = () => {
             send(new UpdateFigureDataComposer({ figure: newFigure, gender: sex }));
             onClose();
         }
-        // Decided once per request, as `open` is.
+        // Decided once per request.
     }, [ request?.objectId ]);
 
     if (!request || !furnitureData || !isOwner || isBound) return null;
@@ -87,7 +83,7 @@ export const FurniturePurchasableClothingWidget = () => {
                 'useproduct.widget.text.bind_clothing': { productName: name },
             }}
             bindings={{
-                // `AvatarImageWidget`: the full, uncropped large figure facing `southeast`, from the widget's corner.
+                // The full, uncropped large figure facing `southeast`, from the widget's corner.
                 avatar_preview: {
                     children: (
                         <AvatarImage

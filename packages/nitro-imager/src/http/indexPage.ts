@@ -33,12 +33,11 @@ const FURNITURE_EXAMPLES: [ string, string ][] = [
 const chips = (tokens: readonly string[]) => tokens.map(token => `<code>${token}</code>`).join(' ');
 
 /**
- * The page at the imager's root (and `/habbo-imaging/`): every request it answers, with each
- * parameter's values and default, live examples drawn by the imager itself, and a form to try a
- * figure, pet, furniture or badge code. The pet and furniture sections say so when this imager has
- * them turned off, and show no examples then. The action and gesture names are read from `parseAvatarRequest`'s own
- * tables, so the page lists what is accepted. Its links and images are relative, so they work
- * under either path.
+ * The page at the imager's root (and `/habbo-imaging/`): every request with its parameters' values
+ * and defaults, live examples and a form to try them. Pet and furniture sections say when they are
+ * turned off, and then show no examples. The action and gesture names come from
+ * `parseAvatarRequest`'s own tables, so the page lists what is accepted. Links and images are
+ * relative, so they work under either path.
  */
 export const renderIndexPage = ({ avatarFrameDelay, roomObjectFrameDelay, pets, furniture }: Pick<ImagerServices, 'avatarFrameDelay' | 'roomObjectFrameDelay' | 'pets' | 'furniture'>): string => {
     const figure = (path: string, query: string, label: string, caption: string = query) => {

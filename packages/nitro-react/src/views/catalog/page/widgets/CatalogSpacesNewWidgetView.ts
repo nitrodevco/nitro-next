@@ -12,17 +12,15 @@ import { CATALOG_LIBRARY } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 import { catalogGridItem, GRID_HILIGHT_BUILDERS_CLUB, GRID_HILIGHT_NORMAL } from './catalogGridItem';
 
-/** `_groupNames`: the furniture class of each group's offers, in group order. */
+/** The furniture class of each group's offers, in group order. */
 const GROUP_CLASS_NAMES: readonly string[] = [ 'wallpaper', 'floor', 'landscape' ];
-/** `_categories`: the `groups` selector's buttons, one per group. */
+/** The `groups` selector's buttons, one per group. */
 const GROUP_BUTTONS: readonly string[] = [ 'group.walls', 'group.floors', 'group.views' ];
-/** `updateRoomPreview`'s tile size. */
 const ROOM_PREVIEW_TILE_SIZE = 64;
 
 /**
- * `createOfferGroups`: the page's single and multi offers of a wall item or floor item whose
- * furniture class is `wallpaper`, `floor` or `landscape`, by group, in page order. Any other class
- * is logged and left out, as in Flash.
+ * The page's single and multi offers of wall and floor items, by group, in page order. Any other
+ * furniture class is logged and left out, as in Flash.
  */
 const createOfferGroups = (offers: IPurchasableOffer[]): IPurchasableOffer[][] => {
     const groups: IPurchasableOffer[][] = GROUP_CLASS_NAMES.map(() => []);
@@ -44,36 +42,24 @@ const createOfferGroups = (offers: IPurchasableOffer[]): IPurchasableOffer[][] =
 };
 
 /**
- * The spaces page's floor, wallpaper and landscape picker, Flash's `SpacesNewCatalogWidget` (an
- * `ItemGridCatalogWidget`) - on `layout_spaces_new`'s own elements (its container is `EMBEDDED`,
- * `FIXED`): the `groups` selector's three buttons and the `itemGrid`.
+ * The spaces page's floor, wallpaper and landscape picker (`SpacesNewCatalogWidget`). Each group
+ * remembers which offer was picked, and once every group has one the room preview shows all three.
  *
- * `createOfferGroups` sorts the page's offers into walls, floors and views; the selector shows one
- * group in the grid (`switchCategory`), and each group remembers which of its offers was picked.
- * Selecting an offer (`select`) is the item grid's - `SelectProductEvent`, and a wall item's
- * `SetExtraPurchaseParameterEvent` - followed by the spaces widget's own extra parameter (the
- * offer's again) and `updateRoomPreview`: once every group has an offer, the room preview widget
- * gets the three picks' types (`CatalogWidgetUpdateRoomPreviewEvent`, tile size 64). `init`
- * switches to the walls and selects their remembered offer, then updates the preview again;
- * `WIDGETS_INITIALIZED` selects the current group's offer once more, now that every widget hears
- * it.
- *
- * Flash also empties the page's offers (`page.replaceOffers`) and fills them with the shown group,
- * which only the page's item grid would read - this page has none, so the port keeps the page's
- * offers and the widget its groups. Its offers are single and multi offers bought for no guild, so
- * no grid item carries a bundle counter or guild colours.
+ * Flash also swaps the page's offers for the shown group, which only the page's item grid would
+ * read; this page has none, so the page keeps its offers. No grid item carries a bundle counter or
+ * guild colours, as the offers are single and multi offers bought for no guild.
  */
 export const CatalogSpacesNewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ groups ] = useState(() => createOfferGroups(page.offers));
     const [ selectedGroup, setSelectedGroup ] = useState(0);
     const [ selectedIndices, setSelectedIndices ] = useState<readonly number[]>([ 0, 0, 0 ]);
-    // `init()` shows the walls with their first offer picked, so the first render already does.
+    // The walls' first offer is picked from the first render.
     const [ selectedOfferId, setSelectedOfferId ] = useState(() => groups[0][0]?.offerId ?? -1);
     const hilightColor = (page.catalogType === CatalogTypeEnum.Normal) ? GRID_HILIGHT_NORMAL : GRID_HILIGHT_BUILDERS_CLUB;
     const templates = useTemplateLibrary(CATALOG_LIBRARY);
     const config = useConfigData();
 
-    /** `updateRoomPreview`: the three remembered picks, once each group has one. */
+    /** The three remembered picks, once each group has one. */
     const updateRoomPreview = (indices: readonly number[]) => {
         const wallpaper = groups[0][indices[0]];
         const floor = groups[1][indices[1]];
@@ -90,11 +76,7 @@ export const CatalogSpacesNewWidgetView = ({ page }: CatalogWidgetProps) => {
         });
     };
 
-    /**
-     * What `select(gridItem, false)` tells the page: the item grid's `SelectProductEvent` (and a
-     * wall item's extra parameter), the spaces widget's own extra parameter, and the preview with
-     * the group's new pick. Answers the new picks.
-     */
+    /** Tells the page about a selection and updates the preview with it. Returns the new picks. */
     const dispatchSelection = (group: number, offer: IPurchasableOffer, indices: readonly number[]): readonly number[] => {
         const product = getOfferProduct(offer);
 
@@ -111,13 +93,13 @@ export const CatalogSpacesNewWidgetView = ({ page }: CatalogWidgetProps) => {
         return next;
     };
 
-    /** `select(gridItem, false)`: the item's highlight and the group's remembered pick, then what the page hears. */
+    /** Highlights the item, remembers it as the group's pick, and tells the page. */
     const select = (group: number, offer: IPurchasableOffer, indices: readonly number[]) => {
         setSelectedOfferId(offer.offerId);
         setSelectedIndices(dispatchSelection(group, offer, indices));
     };
 
-    /** `switchCategory`: show a group and select its remembered offer (`selectIndex`). */
+    /** Shows a group and selects its remembered offer. */
     const switchCategory = (group: number) => {
         setSelectedGroup(group);
 
@@ -132,8 +114,8 @@ export const CatalogSpacesNewWidgetView = ({ page }: CatalogWidgetProps) => {
         if (offer) select(selectedGroup, offer, selectedIndices);
     });
 
-    // `init()`, after the listener above: `switchCategory` to the walls, which selects their first
-    // offer (the state starts there), then `updateRoomPreview` once more.
+    // The state already starts on the walls' first offer; this tells the page and updates the
+    // preview. Must come after the listener above.
     useEffect(() => {
         const offer = groups[0][0];
 

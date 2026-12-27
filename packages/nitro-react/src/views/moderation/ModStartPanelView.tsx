@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MOD_CHATLOG_ROOM, moderationFrame, START_PANEL, useModerationActions, useModerationIssueActions, useModerationStore } from '#base/context/moderation';
 import { TemplateWindow } from '#base/theme';
 
-/** `StartPanelCtrl.show`'s text colour for a button not usable yet (`6710886`), and `0` once it is. */
+/** The text colour of a button not usable yet; 0 once it is. */
 const DISABLED_COLOR = 0x666666;
 const ENABLED_COLOR = 0;
 
@@ -12,11 +12,9 @@ const BUTTONS = [ 'room_tool_but', 'chatlog_but', 'userinfo_but', 'ticket_queue_
 type StartPanelButton = typeof BUTTONS[number];
 
 /**
- * Flash's `moderation/StartPanelCtrl`: the `start_panel` window `ModeratorInit` shows. Room tool and
- * chatlog act on the guest room entered (`guestRoomEntered`; the chatlog only with
- * `chatlogsPermission`, `enableChatlogButton`), and are disabled out of one (`roomExited`); user info
- * opens the user last clicked in a room (`userSelected`: "User info: name"); the ticket queue the issue
- * browser (`IssueManager.init`). A hovered usable button shows its `mouseover` border.
+ * The moderation start panel `ModeratorInit` shows (`StartPanelCtrl`, `start_panel`). Room tool and
+ * chatlog act on the guest room entered and are disabled out of one; the chatlog also needs
+ * `chatlogsPermission`. User info opens the user last clicked in a room.
  */
 export const ModStartPanelView = () => {
     const init = useModerationStore(x => x.init);

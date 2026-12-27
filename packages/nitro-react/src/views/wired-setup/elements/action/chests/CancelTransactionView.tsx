@@ -1,8 +1,3 @@
-/**
- * `actiontypes/chests/§_-P2m§.buildInputs` (CANCEL_TRANSACTION) - the usage info, then the match
- * criteria radio. Flash's `onChangeCancelMode` refreshes the furni selection; here
- * `isInputSourceDisabled` reads the form and the dialog follows by itself.
- */
 import { CancelTransactionActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../../kit/WiredRadioGroup';

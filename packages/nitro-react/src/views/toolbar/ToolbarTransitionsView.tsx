@@ -1,9 +1,7 @@
 /**
- * The `ToolBarTransition` windows `BottomBarLeft.animateToIcon` puts on desktop 2: each picture,
- * with Flash's thin white `GlowFilter(0xFFFFFF, 1, 2, 2, 255)` round it, leaps along
- * `JumpBy(window, duration, dx, dy, 100, 1)` - straight across by `dx` / `dy` while it rises 100 px
- * and falls again (`-100 * |sin(t * PI)|`) - and is disposed when it lands (`Dispose`). Over every
- * window, under the tooltips, and never a mouse target.
+ * Pictures that leap to a toolbar icon (`ToolBarTransition`). Each, with a thin white glow, moves
+ * straight across by `dx` / `dy` while it rises 100 px and falls again, and is disposed when it
+ * lands. They are over every window, under the tooltips, and never a mouse target.
  */
 import { createFlashGlowFilter, GetTicker } from '@nitrodevco/nitro-renderer';
 import { Sprite, Ticker } from 'pixi.js';
@@ -15,7 +13,7 @@ import { destroyOwnedTexture } from '#base/utils';
 
 /** Over the frames (from 100), the floating popups (90000) and the modal layer (95000); under the tooltips (100000). */
 const TRANSITIONS_Z_INDEX = 99000;
-/** `JumpBy`'s height and jump count. */
+/** The jump's height in pixels, and how many jumps. */
 const JUMP_HEIGHT = 100;
 const JUMP_COUNT = 1;
 
@@ -28,7 +26,6 @@ const ToolbarTransitionSprite = ({ transition }: { transition: ToolbarTransition
         const { id, x, y, deltaX, deltaY, durationMs } = transition;
         let elapsed = 0;
 
-        // `JumpBy.update(t)`; `Interval.tick` lands it on 1 once the duration has passed.
         const place = (progress: number) => {
             const sprite = spriteRef.current;
 
@@ -59,7 +56,7 @@ const ToolbarTransitionSprite = ({ transition }: { transition: ToolbarTransition
         };
     }, [ transition, removeToolbarTransition ]);
 
-    // `disposesBitmap`: the picture goes once React has taken the sprite down.
+    // The picture is destroyed once React has taken the sprite down.
     useEffect(() => () => {
         if (transition.ownsTexture) destroyOwnedTexture(transition.texture);
 

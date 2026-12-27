@@ -1,17 +1,15 @@
 /**
- * `DailyTasksController` - the daily tasks (`dailytasks/open`, Progression > Daily tasks), only
- * while the hotel has `dailytasks.enabled`.
- *
- * - `DailyTasksActiveList` replaces the tasks, regular ones first and the bonus ones after;
- *   `DailyTasksTasksAdded` adds tasks not held yet, with the "bonus available" bubble when the
- *   first one added is a bonus; `DailyTasksTaskUpdate` sets a held task's repeats and status - a
- *   bubble when it is now completed or claimed - and asks for the list when the task is not held.
- * - The progression menu's count (`UnseenDailyTasksCountUpdateEvent`) is the tasks completed and
- *   not claimed yet.
- * - `requestTasks` (`GetDailyTasks`) is sent at most every 10 seconds: by the window while it holds
- *   no tasks or its tasks ran out more than 5 seconds ago (`DailyTasksView.update`).
- * - A task whose time ran out and that is not active (`isExpired`) is listed in the unclaimed tasks
- *   window rather than the main one.
+ * The daily tasks (`DailyTasksController`, `dailytasks/open`), only while the hotel has
+ * `dailytasks.enabled`.
+ * - The active list puts regular tasks first and bonus ones after.
+ * - Added tasks not yet held show the "bonus available" bubble when the first one added is a bonus.
+ * - A task update shows a bubble when it is now completed or claimed, and asks for the list when the
+ *   task is not held.
+ * - The progression menu counts the tasks completed and not claimed.
+ * - The list is asked for at most every 10 seconds, by the window while it holds no tasks or its
+ *   tasks ran out over 5 seconds ago.
+ * - A task whose time ran out and that is not active is listed in the unclaimed tasks window, not
+ *   the main one.
  */
 import { ClaimDailyTaskComposer, DAILY_TASK_STATUS_ACTIVE, DAILY_TASK_STATUS_CLAIMED, DAILY_TASK_STATUS_COMPLETED, GetDailyTasksComposer, IDailyTaskInfo } from '@nitrodevco/nitro-packets';
 
@@ -20,7 +18,6 @@ import { dailyTasksStore } from '#base/context/daily-tasks';
 import { notificationStore } from '#base/context/notifications';
 import { configBoolean, translate as t } from '#base/context/system';
 
-/** `REQUEST_TASKS_TIMEOUT_MS`. */
 const REQUEST_TASKS_TIMEOUT_MS = 10000;
 
 /** The bubbles' icon and link. */
@@ -31,20 +28,17 @@ let lastRequestTime = -REQUEST_TASKS_TIMEOUT_MS;
 
 const tasks = () => dailyTasksStore.getState();
 
-/** `isEnabled`. */
 export const isDailyTasksEnabled = () => configBoolean('dailytasks.enabled');
 
-/** `DailyTaskInfo.secondsLeft`: 0 for a task sent with none, else counted down from when it came. */
+/** 0 for a task sent with none, else counted down from when it came. */
 export const getDailyTaskSecondsLeft = (task: IDailyTaskInfo, now: number = Date.now()): number => {
     if (task.secondsLeft <= 0) return 0;
 
     return task.secondsLeft - Math.trunc((now - task.receivedAt) / 1000);
 };
 
-/** `DailyTaskInfo.isExpired`. */
 export const isDailyTaskExpired = (task: IDailyTaskInfo, now: number = Date.now()) => (getDailyTaskSecondsLeft(task, now) < 0) && (task.status !== DAILY_TASK_STATUS_ACTIVE);
 
-/** `requestTasks`. */
 export const requestDailyTasks = (send: Send) => {
     const now = performance.now();
 
@@ -54,37 +48,32 @@ export const requestDailyTasks = (send: Send) => {
     send(new GetDailyTasksComposer({}));
 };
 
-/** `claimTask`. */
 export const claimDailyTask = (send: Send, taskId: number) => send(new ClaimDailyTaskComposer({ taskId }));
 
-/** `linkReceived`: `dailytasks/open`. */
+/** The `dailytasks/open` link. */
 export const openDailyTasksLink = (parts: string[]) => {
     if (!isDailyTasksEnabled() || (parts.length < 2)) return;
 
     if (parts[1] === 'open') tasks().setShown(true);
 };
 
-/** `DailyTaskView.update`: the bar has filled, the task is drawn complete. */
+/** The bar has filled, so the task is drawn complete. */
 export const finishDailyTaskCompletion = (taskId: number) => tasks().setTaskCompleting(taskId, false);
 
-/** `hideView`. */
 export const hideDailyTasks = () => tasks().setShown(false);
 
 export const showUnclaimedDailyTasks = (shown: boolean) => tasks().setUnclaimedShown(shown);
 
 const notify = (key: string) => notificationStore.getState().addNotification(t(key), 'info', NOTIFICATION_ICON, NOTIFICATION_LINK);
 
-/** `onActiveDailyTasks`. */
 export const onDailyTasksActiveList = (list: IDailyTaskInfo[]) => tasks().setTasks(list);
 
-/** `onTasksAdded`. */
 export const onDailyTasksAdded = (list: IDailyTaskInfo[]) => {
     tasks().addTasks(list);
 
     if ((list.length > 0) && list[0].isBonus) notify('dailytasks.bonus_available');
 };
 
-/** `onTaskUpdated`. */
 export const onDailyTaskUpdated = (send: Send, taskId: number, repeats: number, status: number) => {
     const task = tasks().tasks.find(held => held.taskId === taskId);
 
@@ -94,7 +83,7 @@ export const onDailyTaskUpdated = (send: Send, taskId: number, repeats: number, 
         return;
     }
 
-    // `updateStatusAndRepeatsUI`: a task completed while its bar shows fills the bar first.
+    // A task completed while its bar shows fills the bar first.
     if ((task.status === DAILY_TASK_STATUS_ACTIVE) && (status === DAILY_TASK_STATUS_COMPLETED) && tasks().shown) tasks().setTaskCompleting(taskId, true);
 
     tasks().updateTask(taskId, repeats, status);

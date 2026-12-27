@@ -1,25 +1,25 @@
 /**
- * `BadgeImageWidget.playGlow`'s numbers: a badge of a standalone rarity tier pulses in the tier's
- * glow colour - an outer glow, an inner glow and a colour tint, each scaled by one strength that a
- * `Timer(16, duration / 16)` steps along a curve. `useBadgeGlow` plays it.
+ * A badge of a standalone rarity tier pulses in the tier's glow colour
+ * (`BadgeImageWidget.playGlow`): an outer glow, an inner glow and a colour tint, each scaled by one
+ * strength stepped along a curve.
  */
 
-/** `playGlow`'s default duration, in ms (0 or less: 1000). */
+/** The default duration in ms. A duration of 0 or less counts as 1000. */
 export const BADGE_GLOW_DURATION = 500;
 
-/** `startGlowAnimation`'s timer delay, in ms. */
+/** In ms. */
 export const BADGE_GLOW_TICK = 16;
 
-/** `playGlow` waits this long for the badge's image (`Timer(5000, 1)`, `onPendingGlowTimeout`). */
+/** How long to wait for the badge's image, in ms. */
 export const BADGE_GLOW_IMAGE_TIMEOUT = 5000;
 
-/** `startGlowAnimation`: the timer's repeat count, `max(1, int(duration / 16))`. */
+/** How many timer ticks a glow lasts. */
 export const badgeGlowTicks = (duration: number = BADGE_GLOW_DURATION): number => Math.max(1, Math.trunc(((duration <= 0) ? 1000 : duration) / BADGE_GLOW_TICK));
 
 /**
- * `onGlowTick`: the strength at a tick, `easeInOutCubic(currentCount, 0, 1, repeatCount)` through
- * `clamp01`. Despite its name the curve is a parabola, `1 - (1.75t - 0.7)^2`: about half strength
- * at the first tick, full at 40% of the way and gone just before the end.
+ * The strength at a tick. Flash calls the curve `easeInOutCubic`, but it is a parabola, `1 - (1.75t
+ * - 0.7)^2`: about half strength at the first tick, full at 40% of the way and gone just before the
+ * end.
  */
 export const badgeGlowStrength = (count: number, ticks: number): number => {
     const t = count / ticks;
@@ -28,22 +28,19 @@ export const badgeGlowStrength = (count: number, ticks: number): number => {
     return Math.min(1, Math.max(0, value));
 };
 
-/** `applyGlowStrength`: no strength above this, no glow filters. */
+/** No glow filters unless the strength is above this. */
 export const BADGE_GLOW_MIN_STRENGTH = 0.001;
 
 /** Flash's `GlowFilter` constructor arguments: color, alpha, blurX, blurY, strength, quality, inner, knockout. */
 export type BadgeGlowFilterArgs = [ number, number, number, number, number, number, boolean, boolean ];
 
-/** `createOuterGlowFilter`. */
 export const badgeOuterGlowArgs = (color: number, strength: number): BadgeGlowFilterArgs => [ color, 0.7 * strength, 4 + (strength * 4), 4 + (strength * 4), 1 + (strength * 1.2), 2, false, false ];
 
-/** `createInnerGlowFilter`. */
 export const badgeInnerGlowArgs = (color: number, strength: number): BadgeGlowFilterArgs => [ color, 0.22 * strength, 2 + (strength * 2), 2 + (strength * 2), 0.8 + (strength * 0.6), 1, true, false ];
 
 /**
- * `createColorTintFilter`: the `ColorMatrixFilter` matrix, Flash's 4x5 with its offsets in 0-255 -
- * each channel pulled 48% of the strength towards the colour's, a little of the others' mixed in
- * and up to 80 of the colour added.
+ * Flash's 4x5 `ColorMatrixFilter` matrix, offsets in 0-255: each channel pulled 48% of the strength
+ * towards the colour's, a little of the others' mixed in and up to 80 of the colour added.
  */
 export const badgeTintMatrix = (color: number, strength: number): number[] => {
     const r = ((color >> 16) & 0xFF) / 255;

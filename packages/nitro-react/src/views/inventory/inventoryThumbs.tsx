@@ -1,8 +1,6 @@
 /**
- * The inventory's two thumbs as bindings over their templates - what `GroupItem` sets on its
- * `inventory_thumb_xml` window and `CollectibleGroupedItem` on its `inventory_thumb_nft_xml` one.
- * The furni page shows them in its grid and the trade in its slots (`TradingView.fixItemWindow`,
- * `fixTradeItemWindow` here, takes the same window), each adding what a press does.
+ * The inventory's two thumbs, furni and collectible, as bindings over their templates. The furni
+ * page shows them in its grid and the trade in its slots, each adding what a press does.
  */
 import { ITradeNftAsset } from '@nitrodevco/nitro-packets';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
@@ -26,12 +24,12 @@ import { ChestItemGridOverlayView, ChestOverlayColor } from './ChestItemGridOver
 import { InventoryNftIcon } from './InventoryNftIcon';
 import { inventoryThumbLook } from './inventoryPage';
 
-/** `TradingView.fixItemWindow`: a thumb in a trade cell, and each of its windows, is 40x40. */
+/** The size of a thumb in a trade cell, and of each of its windows. */
 const TRADE_SLOT_SIZE = 40;
 
 /**
- * `TradingView.fixItemWindow` (and the wired trade's copy of it), as a thumb's `arrange`: the thumb
- * 40x40, and every window directly in it moved to 0,0 and made 40x40.
+ * A thumb's `arrange` in a trade cell: the thumb and every window directly in it made
+ * `TRADE_SLOT_SIZE`, the latter at 0,0.
  */
 export const fixTradeItemWindow = ({ root }: TemplateWindows) => {
     const thumb = root();
@@ -44,23 +42,22 @@ export const fixTradeItemWindow = ({ root }: TemplateWindows) => {
     for (const child of thumb.children) child.setRectangle(0, 0, TRADE_SLOT_SIZE, TRADE_SLOT_SIZE);
 };
 
-/** `updateItemCountVisual` / `unlockedAssetCountChanged`: the icon's blend with nothing unlocked. */
+/** The icon's blend with nothing unlocked. */
 const LOCKED_ALPHA = 0.2;
 
-/** `updateRentStateVisual`'s `purchase.rent.warning_duration_seconds` when the config has none. */
+/** Used when the config has no `purchase.rent.warning_duration_seconds`. */
 export const DEFAULT_RENT_WARNING_SECONDS = 172800;
 
-/** `CollectibleGroupedItem.unlockedAssetCountChanged`: the count shows from 2 up. */
+/** The unlocked count shows from this many up. */
 const MIN_NFT_ITEMS_TO_SHOW_COUNTER = 2;
 
-/** `GroupItem.initImage`: the wall item's icon with its stuff data, or the floor item's. */
 export const getInventoryFurniIconUrl = (group: InventoryFurniGroup): string => {
     const engine = GetRoomEngine();
 
     return (isInventoryFurniGroupWallItem(group) ? engine.getFurnitureWallIconUrl(group.typeId, group.stuffData.getLegacyString() || undefined) : engine.getFurnitureFloorIconUrl(group.typeId)) ?? '';
 };
 
-/** `updateItemImageVisual`'s chest: gold for category 25, brown for 24. */
+/** Gold for category 25, brown for 24. */
 const chestColorOf = (group: InventoryFurniGroup): ChestOverlayColor | undefined => {
     if (group.category === INVENTORY_FURNI_CATEGORY_CHEST_GOLD) return 'gold';
     if (group.category === INVENTORY_FURNI_CATEGORY_CHEST_BROWN) return 'brown';
@@ -70,17 +67,16 @@ const chestColorOf = (group: InventoryFurniGroup): ChestOverlayColor | undefined
 
 export interface InventoryFurniThumbState {
     selected: boolean;
-    /** `GroupItem.hasUnseenItems`. */
     unseen: boolean;
-    /** `showRecyclable`: the recycler runs. */
+    /** The recycler is running. */
     showRecyclable: boolean;
     /** `purchase.rent.warning_duration_seconds`: a started rent with less left than this shows as ending. */
     rentWarningSeconds?: number;
 }
 
 /**
- * `updateRentStateVisual`: a rented group's mark - not started, ending within the warning time,
- * or started; nothing for a group that is not rented (`GroupItem.isRented` reads its first item).
+ * A rented group's mark: not started, ending within the warning time, or started. Nothing for a
+ * group that is not rented, which its first item says.
  */
 const rentStateAsset = (group: InventoryFurniGroup, warningSeconds: number): string | undefined => {
     const item = group.items[0];
@@ -93,10 +89,8 @@ const rentStateAsset = (group: InventoryFurniGroup, warningSeconds: number): str
 };
 
 /**
- * `GroupItem.initWindow`'s visuals: `BG_COLOR` and the `outline`; the icon, faded with nothing
- * unlocked, and the unlocked count from 2 up (`updateItemCountVisual`); the recycle mark
- * (`updateRecycleStatusVisual`); the rent mark (`updateRentStateVisual`); the first plaque that applies - a limited edition's, a rarity's, a
- * chest's (`updateItemImageVisual`).
+ * The thumb's ground and outline, icon, unlocked count, recycle and rent marks, and the first plaque
+ * that applies: a limited edition's, a rarity's, a chest's.
  */
 export const inventoryFurniThumbBindings = (group: InventoryFurniGroup, { selected, unseen, showRecyclable, rentWarningSeconds = DEFAULT_RENT_WARNING_SECONDS }: InventoryFurniThumbState): TemplateBindings => {
     const unlocked = getInventoryFurniUnlockedCount(group);
@@ -130,11 +124,6 @@ export const inventoryFurniThumbBindings = (group: InventoryFurniGroup, { select
     };
 };
 
-/**
- * `CollectibleGroupedItem`'s visuals: `BG_COLOR` and the `outline` (`isSelected`), the product in
- * `nft_icon` (`initializeImage`), faded with no copy unlocked, and the unlocked count from 2 up
- * (`unlockedAssetCountChanged`).
- */
 export const inventoryNftThumbBindings = (asset: ITradeNftAsset, unlockedCount: number, selected: boolean): TemplateBindings => ({
     ...inventoryThumbLook(selected, false),
     nft_icon: { alpha: (unlockedCount === 0) ? LOCKED_ALPHA : 1, children: <InventoryNftIcon asset={asset} /> },

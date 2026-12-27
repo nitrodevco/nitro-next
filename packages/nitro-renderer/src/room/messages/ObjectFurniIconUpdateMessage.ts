@@ -1,9 +1,8 @@
 import { RoomObjectUpdateMessage } from './RoomObjectUpdateMessage';
 
 /**
- * Port of Flash `RoomObjectFurniIconUpdateMessage`: the room telling a furni that the icon it
- * asked for (`RoomObjectFurniIconAssetEvent`) is in its asset collection under `assetName` -
- * or, while it is still downloading, that it is `loading_icon`.
+ * The room telling a furni that the icon it asked for (`RoomObjectFurniIconAssetEvent`) is in its
+ * asset collection under `assetName`, or, while it is still downloading, that it is `loading_icon`.
  */
 export class ObjectFurniIconUpdateMessage extends RoomObjectUpdateMessage {
     /** Flash's name for it, copied over from the badge message it was made from. */

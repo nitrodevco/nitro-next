@@ -2,35 +2,29 @@ import { loadSound } from '../soundContext';
 import { getSoundSampleUrl } from '../soundSampleUrl';
 import { TraxSample } from '../trax/TraxSample';
 
-/** `SAMPLE_LENGTH_MEMORY_LIMIT`: frames of samples kept before the least used are let go. */
+/** Frames of samples kept before the least used are let go. */
 const SAMPLE_LENGTH_MEMORY_LIMIT = 25165823;
-/** `SAMPLE_LENGTH_PURGE_TO`: what a purge brings them down to. */
+/** What a purge brings the frames down to. */
 const SAMPLE_LENGTH_PURGE_TO = 16777215;
 
 /** What the manager needs from the sound manager and its music controller. */
 export interface TraxSampleManagerHost {
-    /** The song whose samples are downloading, -1 for none. */
+    /** -1 for none. */
     getLoadingSongId(): number;
-    /** `TraxSongLoadEvent.TRAX_LOAD_COMPLETE`. */
     onTraxLoadComplete(songId: number): void;
-    /** `onSampleLoadError`, which Flash called beside `TRAX_LOAD_FAILED`. */
     onSampleLoadError(): void;
-    /** `HabboMusicController.samplesIdsInUse`. */
     samplesIdsInUse(): number[];
-    /** `HabboMusicController.samplesUnloaded`. */
     samplesUnloaded(sampleIds: number[]): void;
 }
 
 /**
- * The trax songs' samples - Flash's `TraxSampleManager`: downloads each `sound_machine_sample_<n>`
- * a song names, keeps it as a `TraxSample`, and tells the sound manager when the song being loaded
- * has all of its samples. With `trax.player.sample.memory.purge.enabled` the samples the playing
- * songs do not use are let go, least used and oldest first, once they pass 24 Mi frames.
+ * The trax songs' samples (`TraxSampleManager`): downloads each `sound_machine_sample_<n>` a song
+ * names and tells the sound manager when the song being loaded has all of them. With
+ * `trax.player.sample.memory.purge.enabled`, samples the playing songs do not use are let go, least
+ * used and oldest first, past 24 Mi frames.
  *
- * Flash queued the decoded sounds and converted them 60 ms' worth per frame; the port converts
- * each as its decode resolves, which is already off the frame. A sample that fails to download is
- * dropped from the loading set here - Flash kept it there, so no song after a failed sample ever
- * finished loading again.
+ * A sample that fails to download is dropped from the loading set, unlike Flash, where no song ever
+ * finished loading after a failed sample.
  */
 export class TraxSampleManager {
     private readonly _loadingSamples = new Set<number>();
@@ -82,7 +76,7 @@ export class TraxSampleManager {
         });
     }
 
-    /** `processLoadedSamples`'s ending: the song being loaded has everything once nothing is loading. */
+    /** The song being loaded has everything once nothing is loading. */
     private processLoadedSamples(): void {
         if (this._loadingSamples.size || (this._host.getLoadingSongId() === -1)) return;
 

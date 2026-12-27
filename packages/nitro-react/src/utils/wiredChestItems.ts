@@ -1,27 +1,24 @@
 /**
- * The furni chest's grouping of stored items into grid cells - the static helpers of Flash
- * `wired_trading/chests/subcontrollers/views/FurniChestView` (`itemTypeKey`,
- * `findReusableGroupedView`, `getChestBasedItemName`) and the bookkeeping of its `addStorage` /
- * `removeStorage` / `itemsInitialize` / `itemsUpdated`, done on plain data so the store can keep
- * the grid while the window is closed.
+ * The furni chest's grouping of stored items into grid cells (`FurniChestView`), on plain data so
+ * the store can keep the grid while the window is closed.
  *
- * A group is one `FurniChestItemView`: the storages it stands for, the first of which is the
- * sample it draws. Flash kept the views in the order they were created and appended new ones;
- * `key` is a counter standing in for the view's identity, so a selection survives an update.
+ * A group is one cell: the storages it stands for, the first of which is the sample it draws. Cells
+ * keep the order they were created in, new ones appended; `key` is a counter standing in for a
+ * cell's identity, so a selection survives an update.
  */
 import { FurnitureSpecialType, type IChestItemType, type IChestStorage } from '@nitrodevco/nitro-api';
 
-/** `FurniChestView.itemTypeKey`: wall flag, type id and poster id. */
+/** Wall flag, type id and poster id. */
 export const wiredChestItemTypeKey = (type: IChestItemType): string => `${type.isWallItem ? '1' : '0'}-${type.typeId}-${type.legacyPosterId}`;
 
-/** One cell of the furni chest's grid: `FurniChestItemView`. */
+/** One cell of the furni chest's grid. */
 export interface WiredChestItemGroup {
     key: number;
     typeKey: string;
     storages: IChestStorage[];
 }
 
-/** The groups and the storage -> group index Flash kept in `§_-x1k§` / `§_-N1O§`. */
+/** The groups, and the index from a storage to its group. */
 export interface WiredChestItemGroups {
     groups: WiredChestItemGroup[];
     nextKey: number;
@@ -30,10 +27,9 @@ export interface WiredChestItemGroups {
 export const EMPTY_WIRED_CHEST_ITEM_GROUPS: WiredChestItemGroups = { groups: [], nextKey: 1 };
 
 /**
- * `findReusableGroupedView`: a limited edition item always gets a cell of its own; a monsterplant
- * seed (special type 19, `FurnitureSpecialType.MonsterplantSeed`) joins the first cell of its type
- * with the same rarity level, since seeds of one type differ only by rarity; anything else joins
- * the first cell of its type.
+ * A limited edition item always gets a cell of its own. A monsterplant seed joins the first cell of
+ * its type with the same rarity level, since seeds of one type differ only by rarity. Anything else
+ * joins the first cell of its type.
  */
 const findReusableGroup = (groups: WiredChestItemGroup[], storage: IChestStorage): WiredChestItemGroup | undefined => {
     const typeKey = wiredChestItemTypeKey(storage.type);
@@ -52,7 +48,7 @@ const findReusableGroup = (groups: WiredChestItemGroup[], storage: IChestStorage
     return candidates[0];
 };
 
-/** `addStorage`, over copies: joins a cell or appends a new one. */
+/** Joins a cell or appends a new one, over copies. */
 const addStorage = (groups: WiredChestItemGroup[], nextKey: number, storage: IChestStorage): number => {
     const group = findReusableGroup(groups, storage);
 
@@ -67,7 +63,6 @@ const addStorage = (groups: WiredChestItemGroup[], nextKey: number, storage: ICh
     return nextKey + 1;
 };
 
-/** `itemsInitialize`: every storage, grouped from scratch. */
 export const initializeWiredChestItemGroups = (storages: IChestStorage[], nextKey: number): WiredChestItemGroups => {
     const groups: WiredChestItemGroup[] = [];
 
@@ -77,8 +72,8 @@ export const initializeWiredChestItemGroups = (storages: IChestStorage[], nextKe
 };
 
 /**
- * `itemsUpdated`: the removed storages leave their cells (an emptied cell goes), the added ones
- * join or append. Surviving cells keep their place; new cells go to the end.
+ * The removed storages leave their cells (an emptied cell goes), the added ones join or append.
+ * Surviving cells keep their place; new cells go to the end.
  */
 export const updateWiredChestItemGroups = (current: WiredChestItemGroups, removed: IChestStorage[], added: IChestStorage[]): WiredChestItemGroups => {
     const removedIds = new Set(removed.map(storage => storage.inventoryId));
@@ -98,8 +93,8 @@ export const updateWiredChestItemGroups = (current: WiredChestItemGroups, remove
 };
 
 /**
- * `FurniChestView.getChestBasedItemName`: a legacy poster by its own localization, anything
- * else by the furni data's name - Flash's literal when the type is unknown.
+ * A legacy poster by its own localization, anything else by the furni data's name, or Flash's
+ * literal when the type is unknown.
  */
 export const getWiredChestItemName = (
     type: IChestItemType,

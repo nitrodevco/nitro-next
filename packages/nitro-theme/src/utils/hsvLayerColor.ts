@@ -1,10 +1,8 @@
 /**
- * Port of the client's `com.sulake.core.window.graphics.renderer.HsvLayerColor`: the tint a
- * `colorizeMethod="hsv_layer"` skin piece is multiplied by is *derived* from the window colour
- * per layer - a grey tint simply loses `shade` of its value; a coloured tint gains `shade` of
- * saturation and loses half of `shade` in value. Pre-darkening the artwork instead (a plain
- * multiply) only matches for a white tint, which is why tinted recolourable borders looked
- * lighter than the SWF.
+ * The multiply tint of a `colorizeMethod="hsv_layer"` skin piece, derived from the window colour per
+ * layer (`HsvLayerColor`): a grey loses `shade` of value, a colour gains `shade` of saturation and
+ * loses half of it in value. A plain multiply only matches for white, so tinted borders looked too
+ * light.
  */
 import { parseCssHexColor, toCssHexColor } from './cssHexColor';
 
@@ -58,7 +56,7 @@ const hsvToRgb = (h: number, s: number, v: number): [ number, number, number ] =
 
 const toByte = (value: number): number => Math.round(clamp01(value) * 255);
 
-/** Parses `#rgb` / `#rrggbb` (the theme's tint strings) into 0..1 channels. */
+/** 0..1 channels from `#rgb` / `#rrggbb`. */
 const parseHexColor = (color: string): [ number, number, number ] => {
     const value = parseCssHexColor(color);
 
@@ -67,7 +65,7 @@ const parseHexColor = (color: string): [ number, number, number ] => {
     return [ ((value >> 16) & 0xff) / 255, ((value >> 8) & 0xff) / 255, (value & 0xff) / 255 ];
 };
 
-/** `HsvLayerColor.deriveColor`: the multiply tint for one shade layer of a recolourable skin, as a CSS hex colour. */
+/** The tint for one shade layer, as a CSS hex colour. */
 export const deriveHsvLayerColor = (color: string | undefined, shade: number): string => {
     const [ r, g, b ] = parseHexColor(color ?? '#ffffff');
     const hsv = rgbToHsv(r, g, b);

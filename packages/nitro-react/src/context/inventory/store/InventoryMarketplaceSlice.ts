@@ -1,15 +1,13 @@
 /**
- * Selling on the marketplace from the inventory - Flash's `inventory/marketplace/MarketplaceModel`
- * and the dialog state of its `MarketplaceView`:
+ * Selling on the marketplace from the inventory (`MarketplaceModel`, `MarketplaceView`):
  *
- * - the configuration `MarketplaceConfigurationEvent` brings (`isEnabled` ... `halfTaxLimit`)
- *   and whether it has arrived (`HabboInventory.setInventoryCategoryInit('marketplace')`);
- * - the offer being made: the group it is made from (`_offerGroup`, by the group's id), the items
- *   locked for it once the server allows the offer (`_offerItems`), whether a token purchase is
- *   pending (`§_-S1R§`), and which furni the stats were asked for (`§_-F2C§` / `§_-G11§`);
- * - the view on show: `make_marketplace_offer` (with how many of the item may go in one offer)
- *   or `buy_marketplace_tokens` (with the batch's price and size), and the stats that arrived for
- *   the offer's furni (`updateItemStats`).
+ * - the configuration `MarketplaceConfigurationEvent` brings (`isEnabled` ... `halfTaxLimit`) and
+ *   whether it has arrived;
+ * - the offer being made: the group it is made from (by id), the items locked for it once the server
+ *   allows the offer, whether a token purchase is pending, and which furni the stats were asked for;
+ * - the view on show: `make_marketplace_offer` (with how many of the item may go in one offer) or
+ *   `buy_marketplace_tokens` (with the batch's price and size), and the stats that arrived for the
+ *   offer's furni.
  */
 import { StateCreator } from 'zustand';
 
@@ -17,7 +15,6 @@ import { MarketplaceItemStats } from '#base/utils';
 
 import { InventoryFurniItem } from './InventoryFurniGroup';
 
-/** `MarketplaceConfigurationEvent`, as `IncomingMessages.onMarketplaceConfiguration` writes it onto the model. */
 export interface InventoryMarketplaceConfiguration {
     isEnabled: boolean;
     commission: number;
@@ -32,7 +29,7 @@ export interface InventoryMarketplaceConfiguration {
     halfTaxLimit: number;
 }
 
-/** What `MarketplaceView` shows: the offer dialog for an item, or the token offer. */
+/** The offer dialog for an item, or the token offer. */
 export type InventoryMarketplaceView =
     | { kind: 'make_offer'; item: InventoryFurniItem; maxAmount: number }
     | { kind: 'buy_tokens'; price: number; count: number };

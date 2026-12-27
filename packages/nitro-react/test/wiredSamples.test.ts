@@ -1,7 +1,4 @@
-/**
- * Build 140's wired samples: which numbers a set has (`UnknownClass_c8e14f`), and what its player
- * (`UnknownClass_5e3b76`) starts, drops and stops.
- */
+/** Wired samples: which numbers a set has, and what its player starts, drops and stops. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

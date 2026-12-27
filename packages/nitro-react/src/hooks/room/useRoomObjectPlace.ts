@@ -10,9 +10,8 @@ import { useRoomObjectMove } from './useRoomObjectMove';
 import { useRoomObjectSelect } from './useRoomObjectSelect';
 
 /**
- * Placing an object from the inventory, the catalogue or the infostand - `RoomObjectEventHandler.placeObject`
- * and `handleObjectPlace`: a ghost of the object follows the mouse, and a click where it fits
- * places it - the inventory's sent from here, the others by whoever started them, on `REOE_PLACED`.
+ * Placing an object from the inventory, the catalogue or the infostand: a ghost follows the mouse,
+ * and a click where it fits places it (`RoomObjectEventHandler.placeObject`).
  */
 export const useRoomObjectPlace = () => {
     const room = useRoom();
@@ -151,8 +150,8 @@ export const useRoomObjectPlace = () => {
                 const allowedDirections = roomObject.model.getValue<number[]>(RoomObjectVariableEnum.FurnitureAllowedDirections);
 
                 if (allowedDirections?.length) {
-                    // The direction it is placed with, kept for every later move: the one asked for when the
-                    // furni has it, else its first - not 0, which a fridge facing 2 was placed and served from.
+                    // Kept for every later move: the direction asked for when the furni has it, else
+                    // its first. Not 0: a fridge facing 2 was then placed and served from 0.
                     const direction = new Vector3d(allowedDirections.includes(selectedObject.dir.x) ? selectedObject.dir.x : allowedDirections[0]);
 
                     roomObject.setDirection(direction);

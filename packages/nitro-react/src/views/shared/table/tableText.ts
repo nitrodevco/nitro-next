@@ -1,24 +1,16 @@
 /**
- * Text fitting for `TableView` cells - the part of `com.sulake.core.window.components.TextController.refreshTextImage`
- * that `table_view_xml`'s `element_text` switches on with `overflow_replace="..."`.
- *
- * Flash only replaces an overflow when the field's `autoSize` is `none` or `right`, which for a
- * table is a column built with `"left"` (stored as `none`, see `TableColumn`) or `"right"`. A
- * centred column - the default - keeps its whole text and is cut off by the cell's bounds. So
- * this module answers two questions per cell: how wide is the text, and what is the longest
- * prefix that fits with the replacement appended.
- *
- * Widths come from the Flash text layout when the captured fonts cover the string and from
- * canvas metrics otherwise, the same two paths `ThemeText` draws with.
+ * Text fitting for `TableView` cells (`overflow_replace` in `TextController`). Flash shortens only
+ * `"left"` and `"right"` columns; a centred column, the default, keeps its whole text and is cut off
+ * by the cell. Widths come from the Flash text layout when the captured fonts cover the string, else
+ * from canvas metrics, as in `ThemeText`.
  */
 import { CanvasTextMetrics } from 'pixi.js';
 
 import { FlashTextRenderer, getPixiTextStyle, HABBO_TEXT_STYLES, normalizeFlashTextFormat, TextStyleKey } from '#base/theme';
 
-/** `overflow_replace` of `element_text`. */
 export const TABLE_OVERFLOW_REPLACE = '...';
 
-/** Left edge of every character, followed by the text's width - `TextField.textWidth`, gutter excluded. */
+/** The left edge of every character, followed by the text's width, gutter excluded. */
 const charPositions = (text: string, textStyle: TextStyleKey): number[] => {
     const flash = FlashTextRenderer.measureCharPositions(text, normalizeFlashTextFormat(HABBO_TEXT_STYLES[textStyle]));
 
@@ -32,7 +24,7 @@ const charPositions = (text: string, textStyle: TextStyleKey): number[] => {
     return positions;
 };
 
-/** `TextField.textWidth` of a single line. */
+/** The width of a single line, as `TextField.textWidth`. */
 export const measureTableText = (text: string, textStyle: TextStyleKey): number => {
     if (!text.length) return 0;
 
@@ -43,14 +35,13 @@ export const measureTableText = (text: string, textStyle: TextStyleKey): number 
 
 export interface FittedTableText {
     text: string;
-    /** `ITextWindow.isOverflown`: the text was shortened. `TableCellView.updateContents` then puts the full text in the tooltip. */
+    /** The text was shortened, so the cell shows the full text in its tooltip. */
     overflown: boolean;
 }
 
 /**
- * The width loop of `refreshTextImage`: while `textWidth + margins > width`, drop one more
- * character and append the replacement. `availableWidth` is the window's width less its
- * `margin_left` / `margin_right`.
+ * Drops characters and appends the replacement until the text fits. `availableWidth` is the window's
+ * width less its margins.
  */
 export const fitTableText = (text: string, textStyle: TextStyleKey, availableWidth: number): FittedTableText => {
     if (!text.length || availableWidth <= 0) return { text, overflown: false };

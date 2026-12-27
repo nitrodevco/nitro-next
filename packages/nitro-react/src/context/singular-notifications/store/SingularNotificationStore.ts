@@ -1,11 +1,8 @@
 /**
- * The notification windows of Flash's `notifications/singular` package that are windows rather
- * than bubbles: the message-of-the-day windows (`MOTDNotification`) and the club gift and safety
- * lock notifications `SingularNotificationController` docks in the toolbar's extension column.
- * The bubble stack itself is `notificationStore`. An app-wide singleton: the packets that raise
- * these arrive whatever is open, and the extension column reads them from here. The same
- * controller's `NewFeatureNotification`s (the `notifications.new_feature.*` promotions) are here too,
- * and the friend bar's epic popup (`HabboEpicPopupView`), another window any packet may raise.
+ * The notification windows that are windows rather than bubbles: MOTD, the club gift and safety lock
+ * notifications docked in the toolbar's extension column, the new feature promotions and the epic
+ * popup. The bubble stack is `notificationStore`. An app-wide singleton: the packets that raise
+ * these arrive whatever is open, and the extension column reads them from here.
  */
 import { createStore } from 'zustand';
 

@@ -1,13 +1,9 @@
 /**
- * Loads the texts into the system store once the config is in, in Flash's order: first the
- * client's embedded localizations - the `habbo-localization-com` library's bundle, which carries
- * every language's and of which only `localization.default.language`'s is parsed (Flash
- * `HabboLocalizationManager.loadDefaultEmbedLocalizations`; `initializeLocalizations`) - then the
- * external texts (`gamedata.urls.externalTexts`), which override them. The external texts key is
- * one URL or several, merged in order. Each body is read the way
- * `CoreLocalizationManager.parseLocalizationData` reads Flash's `external_texts` - see
- * `utils/localizationData.ts` - then `${key}` references between texts are resolved. A URL that
- * does not answer 2xx is logged and skipped. `:lang` swaps the default localizations later.
+ * Loads the texts into the system store once the config is in, in Flash's order: the embedded
+ * localizations (only `localization.default.language`'s is parsed), then the external texts
+ * (`gamedata.urls.externalTexts`, one URL or several, merged in order), which override them.
+ * `${key}` references between texts are then resolved. A URL that does not answer 2xx is logged and
+ * skipped.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useEffect, useState } from 'react';

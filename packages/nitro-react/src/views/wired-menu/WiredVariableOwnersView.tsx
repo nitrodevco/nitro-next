@@ -1,16 +1,10 @@
 /**
- * Who holds a permanent user variable - `VariableManagementOverviewView` on
- * `variables_management_overview_xml`, a `PagedTableView` of 50 holders a page
- * (`VariableManagementOverviewTableObject`): user type, name (a link to a user's profile),
- * creation and last update time, value, and "manage", which opens the holder in the detail
- * window. The user type and sort menus ask for page 1 again (280 ms request limit); every page
- * that arrives puts its own filters back into the menus.
+ * Who holds a permanent user variable, 50 holders a page, with a "manage" button that opens a holder
+ * in the detail window (`VariableManagementOverviewView`). The user type and sort menus ask for page
+ * 1 again, and every page that arrives puts its own filters back into the menus.
  *
- * The window is the Flash template itself (its info text is a literal of the layout): the code
- * fills `variable_name_value`, the two menus and the refresh button, puts the table into
- * `table_view` and pages through the layout's own `footer` (`useWiredPagedTableTemplate`). The
- * layout's `searching_icon` stays hidden: `onPageRequested`, the only thing that shows it, is never
- * called by this window. The reference server (turbo-cloud) does not implement these packets.
+ * The layout's `searching_icon` stays hidden, as this window never shows it. The turbo-cloud server
+ * does not implement these packets.
  */
 import type { IWiredUserVariablesElement, IWiredUserVariablesPage, IWiredVariable } from '@nitrodevco/nitro-packets';
 import { useRef, useState } from 'react';
@@ -27,10 +21,8 @@ import { useWiredPageRequests } from '../wired-common/useWiredPageRequests';
 import { calculateLastPage } from '../wired-common/wiredPaging';
 import { wiredVariableValueCell } from './wiredVariableValueCell';
 
-/** `VariableManagementOverviewView.REQUEST_PAGE_RATELIMIT`. */
 const REQUEST_PAGE_RATELIMIT = 280;
 
-/** `userTypeOption` (the setter): the page's user type filter as the menu's selection. */
 const userTypeSelection = (userTypeFilter: number): number => {
     if (userTypeFilter === 4) return 3;
     if ((userTypeFilter === 1) || (userTypeFilter === 2)) return userTypeFilter;
@@ -38,7 +30,6 @@ const userTypeSelection = (userTypeFilter: number): number => {
     return 0;
 };
 
-/** `userTypeOption` (the getter). */
 const userTypeFilterOf = (selection: number): number => {
     if (selection === 3) return 4;
     if ((selection === 1) || (selection === 2)) return selection;
@@ -59,7 +50,7 @@ export const WiredVariableOwnersView = ({ page, variable }: WiredVariableOwnersV
     const [ shownPage, setShownPage ] = useState(page);
     const nextFilters = useRef<{ sortType: number; userTypeFilter: number } | null>(null);
 
-    // `displayNewPage`: the menus follow the page.
+    // The menus follow the page.
     if (shownPage !== page) {
         setShownPage(page);
         setUserType(userTypeSelection(page.userTypeFilter));
@@ -71,7 +62,7 @@ export const WiredVariableOwnersView = ({ page, variable }: WiredVariableOwnersV
         lastPage: calculateLastPage(page.totalEntries, WIRED_VARIABLE_MANAGEMENT_PAGE_SIZE),
         pageKey: page,
         ratelimit: REQUEST_PAGE_RATELIMIT,
-        // `requestPageWithFilters`: the page's filters unless new ones were chosen.
+        // The page's filters unless new ones were chosen.
         onRequestPage: (requested) => {
             const filters = nextFilters.current ?? { sortType: page.sortTypeFilter, userTypeFilter: page.userTypeFilter };
 
@@ -79,7 +70,6 @@ export const WiredVariableOwnersView = ({ page, variable }: WiredVariableOwnersV
         },
     });
 
-    // `onSelectedFilter`.
     const changeFilters = (nextSortType: number, nextUserType: number) => {
         if (!requests.canRequestNewPage(false)) return;
 
@@ -99,7 +89,6 @@ export const WiredVariableOwnersView = ({ page, variable }: WiredVariableOwnersV
         { id: 'manage', title: loc('wiredmenu.variable_management.col.manage'), widthFactor: 0.12 },
     ];
 
-    // `VariableManagementOverviewTableObject.getTableCell`.
     const getCell = (element: IWiredUserVariablesElement, columnId: string): TableCell => {
         switch (columnId) {
             case 'usertype': return { text: loc(`wiredfurni.params.usertype.${element.entityType}`) };
@@ -139,7 +128,7 @@ export const WiredVariableOwnersView = ({ page, variable }: WiredVariableOwnersV
                 user_type_menu: {
                     options: userTypeItems,
                     selection: userType,
-                    // `WE_SELECT` is prevented while the limiter refuses a new page: the menu keeps its choice.
+                    // The menu keeps its choice while the limiter refuses a new page.
                     onSelect: (index) => {
                         if (!requests.canRequestNewPage(false)) return;
 

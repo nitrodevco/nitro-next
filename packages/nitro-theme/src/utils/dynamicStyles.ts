@@ -1,32 +1,20 @@
 /**
- * Port of the client's `com.sulake.core.window.dynamicstyle` - the hover/press effects a layout
- * names through `dynamic_style="..."`, all six of them, transcribed from
- * `DynamicStyleManager.fillStyleTable()` (and matching `habbo-js`'s `DynamicStyleManager.js`):
- * `lifted_hover` (toolbar icons, friend bar buttons), `brightness_and_shadow_under` (room tool
- * buttons), `brightness_and_shadow_under_gentle`, `reward_track_item`, `button` and build 140's
- * `group_button` (the group window's members and forum cards).
+ * The six hover/press effects a layout names with `dynamic_style`
+ * (`DynamicStyleManager.fillStyleTable`).
  *
- * A style is a rule per window state for the host window itself, plus rules for children
- * tagged `#icon` / `#bg`. `WindowController` picks the state (disabled > pressed > hovering >
- * default), applies the host rule to itself, then walks every descendant and applies the
- * matching child rule to each tagged one. A rule nudges the window (`offsetX`/`offsetY` are
- * added to its position), multiplies/offsets its colours (`colorTransform`, the
- * `flash.geom.ColorTransform` constructor order) and, for bitmaps, draws an *etching* - a
- * solid-colour copy of the bitmap at `etchingPoint` underneath it, `etchingColor` being ARGB
- * so its top byte is the copy's opacity (`BitmapDataRenderer.draw`).
+ * A style has a rule per window state for the host, and for children tagged `#icon` / `#bg`. The
+ * state is the first of disabled, pressed, hovering, default. A rule nudges the window (`offsetX` /
+ * `offsetY`), transforms its colours (`ColorTransform` argument order) and, for bitmaps, draws an
+ * etching: a solid-colour copy at `etchingPoint` underneath, `etchingColor` being ARGB, so its top
+ * byte is its opacity.
  *
- * Every `DynamicStyle` starts with a disabled rule of alpha 0.5 (`DynamicStyle`'s constructor),
- * and an unknown style name, or a tagged child under a style that has no rule for its tag,
- * resolves to that bare default - so a disabled dynamic-style host always fades.
+ * Every style starts with a disabled rule of alpha 0.5, which also applies to unknown names and tags
+ * with no rule, so a disabled host always fades.
  */
 import { InteractionState } from '../hooks/useInteractionState';
 import { parseCssHexColor, toCssHexColor } from './cssHexColor';
 
-/**
- * The `dynamic_style="..."` names the client's `DynamicStyleManager` knows - `DynamicStyle`'s
- * `STYLE_LIFTED_HOVER`, `BRIGHTNESS_AND_SHADOW_UNDER`, `BRIGHTNESS_AND_SHADOW_UNDER_GENTLE`,
- * `REWARD_TRACK_ITEM` and `BUTTON` (obfuscated `§_-N1X§` in the AS3), and build 140's `group_button`.
- */
+/** The names the client knows. */
 export type DynamicStyleName = 'lifted_hover' | 'brightness_and_shadow_under' | 'brightness_and_shadow_under_gentle' | 'reward_track_item' | 'button' | 'group_button';
 
 /** The child tags a style has rules for (`#icon` / `#bg`). */
@@ -50,7 +38,7 @@ interface DynamicStyleDefinition {
 }
 
 const EMPTY_RULE: DynamicStyleRule = {};
-/** `DynamicStyle`'s constructor default for `disabledStyles` - the same in the AS3 and `habbo-js`. */
+/** The default disabled rule, the same in Flash and Habbo's JavaScript client. */
 const DISABLED_RULE: DynamicStyleRule = { colorTransform: [ 1, 1, 1, 0.5, 0, 0, 0, 0 ] };
 
 const LIFTED_HOVER: DynamicStyleDefinition = {
@@ -119,7 +107,7 @@ const BUTTON: DynamicStyleDefinition = {
     },
 };
 
-/** Build 140's `DynamicStyle.unk_faee7e`: only darker under the pointer, and a disabled one keeps its full alpha. */
+/** Only darker under the pointer, and a disabled one keeps full alpha. */
 const GROUP_BUTTON: DynamicStyleDefinition = {
     host: {},
     children: {
@@ -141,7 +129,7 @@ export const DYNAMIC_STYLES: Record<DynamicStyleName, DynamicStyleDefinition> = 
     group_button: GROUP_BUTTON,
 };
 
-/** `DynamicStyle.getStyleByWindowState` for the host (`role` undefined) or a tagged child. */
+/** For the host (`role` undefined) or a tagged child. */
 export const resolveDynamicStyleRule = (name: DynamicStyleName, role: DynamicStyleRole | undefined, state: InteractionState): DynamicStyleRule => {
     const definition = DYNAMIC_STYLES[name] as DynamicStyleDefinition | undefined;
     const rules = role ? definition?.children[role] : definition?.host;
@@ -152,14 +140,12 @@ export const resolveDynamicStyleRule = (name: DynamicStyleName, role: DynamicSty
 };
 
 /**
- * A rule as render terms: the position nudge, the colour multipliers as a `tint`, the alpha
- * multiplier, a flat additive brightening (the `+77` channel offsets, as a fraction of white)
- * and the etching's colour, opacity and offset.
+ * A rule as render terms: nudge, `tint` multipliers, alpha, a flat additive brightening (fraction of
+ * white) and the etching.
  *
- * A multiply tint can only darken, and the `_gentle` / `reward_track_item` / `button` hovers
- * multiply by 1.1. `in * m` is `in + in * (m - 1)`, so the part above 1 is `amplify`: the art
- * drawn again over itself, additively, at that opacity. That is exact, where folding it into the
- * tint would either drop the brightening (clamped) or spill into the next channel (unclamped).
+ * A multiply tint can only darken, and some hovers multiply by 1.1. The part above 1 is `amplify`,
+ * the art drawn again additively at that opacity. That is exact, where folding it into the tint
+ * would drop it (clamped) or spill into the next channel.
  */
 export interface DynamicStyleEffect {
     x: number;
@@ -180,8 +166,7 @@ export const dynamicStyleEffect = (rule: DynamicStyleRule): DynamicStyleEffect =
 
     if (transform) {
         const [ rM, gM, bM, aM, rO, gO, bO ] = transform;
-        // Up to 1 a channel multiplies through the tint; above 1 the excess is `amplify`, one
-        // factor for all three - the client's own tables only ever scale the channels together.
+        // One factor for all three channels, as the client only scales them together.
         const amplify = Math.max(rM, gM, bM) - 1;
         const scale = (amplify > 0) ? 1 + amplify : 1;
 
@@ -203,7 +188,7 @@ export const dynamicStyleEffect = (rule: DynamicStyleRule): DynamicStyleEffect =
     return effect;
 };
 
-/** Parses `#rgb` / `#rrggbb` into 0..255 channels (white for anything unparsable). */
+/** White for anything unparsable. */
 const parseHex = (color: string): [ number, number, number ] => {
     const value = parseCssHexColor(color);
 
@@ -212,7 +197,7 @@ const parseHex = (color: string): [ number, number, number ] => {
     return [ (value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff ];
 };
 
-/** Two multiply tints stacked (`undefined` = white). */
+/** `undefined` is white. */
 export const multiplyTints = (a: string | undefined, b: string | undefined): string | undefined => {
     if (!a) return b;
     if (!b) return a;
@@ -223,7 +208,7 @@ export const multiplyTints = (a: string | undefined, b: string | undefined): str
     return toHex((ar * br) / 255, (ag * bg) / 255, (ab * bb) / 255);
 };
 
-/** Two alpha multipliers stacked (`undefined` = 1); `undefined` when neither is set. */
+/** `undefined` is 1; returned when neither is set. */
 export const multiplyAlphas = (a: number | undefined, b: number | undefined): number | undefined => {
     if (a === undefined) return b;
     if (b === undefined) return a;
@@ -231,7 +216,10 @@ export const multiplyAlphas = (a: number | undefined, b: number | undefined): nu
     return a * b;
 };
 
-/** A colour through an effect's `ColorTransform` - multiplied by `tint`, then `brighten` of white added, clamped (what the client's transform does to a text colour). */
+/**
+ * As the client's transform does to a text colour: multiplied by `tint`, then `brighten` of white
+ * added, clamped.
+ */
 export const transformColor = (color: string, effect: DynamicStyleEffect | undefined): string => {
     if (!effect || (!effect.tint && !effect.brighten && !effect.amplify)) return color;
 

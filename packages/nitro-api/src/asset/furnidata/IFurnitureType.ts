@@ -7,7 +7,7 @@ export interface IFurnitureType {
     defaultdir: number;
     xdim: number;
     ydim: number;
-    /** Only present on a subset of items (~5078/17091 in this dataset) */
+    /** Only present on some items. */
     partcolors?: {
         color: string[];
     };
@@ -34,6 +34,6 @@ export interface IFurnitureType {
     rare: boolean;
     tradeable: boolean;
     recyclable: boolean;
-    /** Build 116's `canrelink`, on floor items: a teleport its owner may link to another. Absent from older furnidata. */
+    /** On floor items: a teleport its owner may link to another. Absent from older furnidata. */
     canrelink?: boolean;
 }

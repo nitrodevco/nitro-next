@@ -1,7 +1,7 @@
 /**
- * `actiontypes/§_-Sa§` (CALL_ANOTHER_STACK, negative NEG_CALL_ANOTHER_STACK) - runs the stacks
- * under the picked furni. The negative code is the same box in its inverted form, served by
- * this element. No params and no inputs (`INPUTS_TYPE_NONE`); only the furni selection.
+ * Runs the stacks under the picked furni (`CALL_ANOTHER_STACK`). The negative code,
+ * `NEG_CALL_ANOTHER_STACK`, is the same box in its inverted form, served by this element. No params
+ * and no inputs, only the furni selection.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';

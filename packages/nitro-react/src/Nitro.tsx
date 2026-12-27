@@ -1,9 +1,8 @@
 /**
- * The client's boot. The config comes first - it names every file and bundle that follows - and
- * nothing is drawn until it is in. Then the renderer starts and `NitroView` shows
- * `HabboLoadingScreen` while the gamedata (texts, furni and product data, avatar data) loads beside
- * the renderer's own bundles, handing over to the client once all of it is in and the connection is
- * authenticated.
+ * The client's boot. The config comes first, as it names every file and bundle that follows, and
+ * nothing is drawn until it is in. Then `NitroView` shows `HabboLoadingScreen` while the gamedata
+ * loads beside the renderer's own bundles, and hands over to the client once all of it is in and the
+ * connection is authenticated.
  */
 import { FC } from 'react';
 

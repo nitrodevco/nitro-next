@@ -1,14 +1,8 @@
 /**
- * Where a catalogue page's texts and images go - Flash's `PageLocalization`. The server sends a
- * page's localization as two plain lists (`CatalogPageMessage`'s images and texts); the layout
- * code decides which element each entry fills. `LocalizationCatalogWidget.initLocalizables` walks
- * both lists and puts entry `i` into the element `getTextElementName(i, layoutCode)` /
- * `getImageElementName(i, layoutCode)` names - `catalog.header.description` and
- * `catalog.header.image` are the window's header, every other name an element of the page layout.
- *
- * A layout view reads its texts with `getCatalogPageText(page, '<element name>')` and its images
- * with `getCatalogPageImage`, so the element names in a view are the layout's own. The tables are
- * Flash's, entry for entry; `drift/constants.py` holds them to `PageLocalization.as`.
+ * Where a catalogue page's texts and images go (`PageLocalization`). The server sends them as two
+ * plain lists in `CatalogPageMessage`, and the layout code decides which element each entry fills.
+ * `catalog.header.description` and `catalog.header.image` are the window's header, every other name
+ * an element of the page layout. The tables match Flash entry for entry (`drift/constants.py`).
  */
 import { ICatalogPageLocalization } from '@nitrodevco/nitro-api';
 
@@ -42,13 +36,10 @@ export const LAYOUTS_TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = 
 };
 
 /**
- * The elements `LocalizationCatalogWidget.initLinks` makes clickable, by layout code; `onClickLink`
- * says what each does - `followCatalogPageLink` in `commands/catalog/catalogLinkCommands.ts`, which a layout
- * view calls from the element's click.
+ * The elements made clickable, by layout code; a layout view calls `followCatalogPageLink`
+ * (`commands/catalog/catalogLinkCommands.ts`) from the click.
  *
- * `initStaticImages`, the widget's third part, gives every element tagged `STATIC_IMAGE` the
- * catalogue image of its own name. No layout of the client carries that tag (the info pages'
- * illustrations are tagged `S`), so it finds nothing and has no port.
+ * Flash's `STATIC_IMAGE` tag is on no layout of the client, so it has no port.
  */
 export const LAYOUT_LINKS: Readonly<Record<string, readonly string[]>> = {
     club_buy: [ 'club_link' ],
@@ -58,22 +49,20 @@ export const LAYOUT_LINKS: Readonly<Record<string, readonly string[]>> = {
     pets3: [ 'ctlg_text_3' ],
 };
 
-/** The page a localization belongs to: its layout code and what the server sent. */
 export interface CatalogLocalizedPage {
     readonly layoutCode: string;
     readonly localization: ICatalogPageLocalization;
 }
 
-/** `getTextElementName`: the element text `index` goes into, or '' past the layout's list. */
+/** '' past the layout's list. */
 export const getTextElementName = (index: number, layoutCode: string) => (LAYOUTS_TEXT_FIELDS[layoutCode] ?? DEFAULT_TEXT_FIELDS)[index] ?? '';
 
-/** `getImageElementName`: the element image `index` goes into, or '' past the layout's list. */
+/** '' past the layout's list. */
 export const getImageElementName = (index: number, layoutCode: string) => (LAYOUTS_IMAGE_FIELDS[layoutCode] ?? DEFAULT_IMAGE_FIELDS)[index] ?? '';
 
 /**
- * The text the page puts into `elementName` - the entry `getTextElementName` sends there (each
- * layout's list names an element once) - with `\r\n` turned into `\n` as `initLocalizables` does,
- * or `undefined` when no entry does (the element then keeps its layout caption).
+ * The text the page puts into `elementName`, with `\r\n` turned into `\n`, or `undefined` when no
+ * entry does (the element then keeps its layout caption).
  */
 export const getCatalogPageText = (page: CatalogLocalizedPage | undefined, elementName: string): string | undefined => {
     if (!page) return undefined;
@@ -100,5 +89,4 @@ export const getCatalogPageImage = (page: CatalogLocalizedPage | undefined, elem
     return undefined;
 };
 
-/** `hasLinks` / `getLinks`: the clickable elements of a layout. */
 export const getCatalogPageLinks = (layoutCode: string): readonly string[] => LAYOUT_LINKS[layoutCode] ?? [];

@@ -1,11 +1,7 @@
 /**
- * Not Flash's: what client modules draw over the avatars in the room (`room.avatarOverlay`) - for
- * each user's avatar, each overlay's drawing, placed over the head every room frame the way the
- * object menu and the wired value bubbles are (`useRoomObjectBubblePlacement`: the avatar's 10 px
- * gap, rising at once and sinking a few pixels a frame). Several overlays over one avatar stack
- * upwards in the order they were added. Pets and bots get none.
- *
- * The drawings sit under every window, over the room, and take no pointer.
+ * Not Flash's: what client modules draw over the users' avatars in the room (`room.avatarOverlay`),
+ * placed over the head the way the object menu is. Several over one avatar stack upwards in the
+ * order added. Pets and bots get none. The drawings sit under every window and take no pointer.
  */
 import { RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { Container as PixiContainer } from 'pixi.js';
@@ -18,7 +14,7 @@ import { useRoomObjectBubblePlacement } from '#base/hooks';
 import { Box } from '#base/theme';
 import { ViewErrorBoundary } from '#base/views/system/ViewErrorBoundary';
 
-/** The heights the placement takes its maximum over: the object menu's. */
+/** The heights the placement takes its maximum over, as for the object menu. */
 const LOCATION_STACK_SIZE = 18;
 
 const AvatarOverlay = ({ roomIndex, children }: { roomIndex: number; children: ReactNode }) => {
@@ -45,7 +41,7 @@ const AvatarOverlay = ({ roomIndex, children }: { roomIndex: number; children: R
     );
 };
 
-/** One overlay's drawing, made in its own render so that its boundary catches what the module throws. */
+/** A separate component so that its boundary catches what the module throws. */
 const AvatarOverlayDrawing = ({ overlay, avatar }: { overlay: ClientModuleAvatarOverlay; avatar: ClientModuleAvatar }) => overlay.render(avatar);
 
 export const ClientModuleAvatarOverlaysView = () => {
@@ -68,7 +64,7 @@ export const ClientModuleAvatarOverlaysView = () => {
                         key={user.objectId}
                         roomIndex={user.objectId}
                     >
-                        {/* Reversed: the column's last child sits on the head, so the first overlay added is lowest. */}
+                        {/* Reversed so that the first overlay added is lowest, next to the head. */}
                         {[ ...overlays ].reverse().map(overlay => (
                             <ViewErrorBoundary key={overlay.key}>
                                 <AvatarOverlayDrawing

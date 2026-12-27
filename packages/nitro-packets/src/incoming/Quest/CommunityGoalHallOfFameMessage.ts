@@ -1,9 +1,9 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { HallOfFameEntryDataParser, IHallOfFameEntryData } from '../Data/HallOfFameEntryDataParser';
 
-/** Flash `CommunityGoalHallOfFame`: the goal's code and its leaders, in rank order. */
+/** The goal's code and its leaders, in rank order. */
 export interface ICommunityGoalHallOfFameData {
     goalCode: string;
     hof: IHallOfFameEntryData[];
@@ -13,7 +13,6 @@ export type CommunityGoalHallOfFameMessageType = {
     data: ICommunityGoalHallOfFameData;
 };
 
-/** Flash `CommunityGoalHallOfFameMessageParser` (obfuscated `_-bW`): `new CommunityGoalHallOfFame(wrapper)`. */
 export class CommunityGoalHallOfFameMessage implements IIncomingPacket<CommunityGoalHallOfFameMessageType> {
     public parse(wrapper: IMessageDataWrapper): CommunityGoalHallOfFameMessageType {
         const goalCode = wrapper.readString();

@@ -1,11 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type BuyHabbiconComposerType = {
     habbiconId: number;
 };
 
-/** Flash `BuyHabbiconMessageComposer`. */
 export class BuyHabbiconComposer implements IOutgoingPacket<BuyHabbiconComposerType> {
     public constructor(private params: BuyHabbiconComposerType) { }
 

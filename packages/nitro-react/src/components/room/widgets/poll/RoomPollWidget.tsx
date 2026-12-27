@@ -7,7 +7,6 @@ import { useTranslation, useWindowActions } from '#base/context/system';
 import { RoomPollOfferView } from '#base/views/room-widgets/poll/RoomPollOfferView';
 import { RoomPollQuestionView } from '#base/views/room-widgets/poll/RoomPollQuestionView';
 
-/** What the widget is holding while a poll's questions are being answered. */
 type PollProgress = {
     /** Which poll this belongs to, so a second poll starts over rather than resuming this one. */
     pollId: number;
@@ -29,8 +28,7 @@ const EMPTY_PROGRESS: PollProgress = { pollId: 0, index: 0, category: 0, inFollo
 /**
  * Polls the server puts to the user: the offer, then its questions one at a time.
  *
- * Each answer is sent as it is given rather than all at the end, as `PollContentDialog` did, so
- * a poll abandoned halfway keeps whatever was answered.
+ * Each answer is sent as it is given, so a poll abandoned halfway keeps whatever was answered.
  */
 export const RoomPollWidget = () => {
     const poll = useRoomStore(x => x.poll);
@@ -56,7 +54,7 @@ export const RoomPollWidget = () => {
                 send(new PollRejectComposer({ pollId: poll.id }));
                 closePoll();
             }}
-            // "Later" is silent: Flash sent nothing and simply dropped the window.
+            // "Later" is silent, as in Flash: nothing is sent.
             onLater={closePoll}
         />
     );
@@ -65,8 +63,8 @@ export const RoomPollWidget = () => {
     const parent: IPollQuestion | undefined = questions[progress.index];
 
     /*
-     * `PollContentDialog.getNextQuestion`: a net-promoter poll asks the follow-up whose category
-     * matches the answer just given before moving on to the next top-level question.
+     * A net-promoter poll asks the follow-up whose category matches the answer just given before the
+     * next top-level question.
      */
     const followUp = (poll.contents.npsPoll && progress.category)
         ? parent?.children.find(child => child.questionCategory === progress.category)
@@ -94,7 +92,7 @@ export const RoomPollWidget = () => {
     const submit = () => {
         const answers = isText ? [ progress.text ] : progress.selected;
 
-        // Nothing chosen is not an answer; Flash refused the same way rather than sending empty.
+        // Nothing chosen is not an answer, as in Flash.
         if (!answers.length || (isText && !progress.text.length)) return;
 
         send(new PollAnswerComposer({ pollId: poll.id, questionId: question.questionId, answers }));
@@ -111,10 +109,7 @@ export const RoomPollWidget = () => {
             && !!category
             && parent.children.some(child => child.questionCategory === category);
 
-        /*
-         * `PollContentDialog.nextQuestion` with no question left: `PollWidget.pollFinished` ->
-         * `PollSession.showThanks`, an alert of `${poll_thanks_title}` over the poll's end message.
-         */
+        /* No question left: thank the user with the poll's end message. */
         if (!goToFollowUp && !questions[progress.index + 1]) {
             showAlert(t('poll_thanks_title'), poll.contents?.endMessage ?? '');
             closePoll();

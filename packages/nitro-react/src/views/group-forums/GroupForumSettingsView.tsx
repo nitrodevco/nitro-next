@@ -1,17 +1,12 @@
 /**
- * The forum settings window - Flash `ForumSettingsView` over `habbo-friend-bar-com/groupforum_forum_settings_xml`,
- * opened by the forum window's `settings_button` beside it, and outliving it.
+ * The forum settings window (`ForumSettingsView`): who may read, post messages, start threads and
+ * moderate (0 everybody, 1 group members, 2 group administrators, 3 the owner).
  *
- * - `initControls`: the forum's top area (a click opens the group) and four choices of who may read,
- *   post messages, start threads and moderate (0 everybody, 1 group members, 2 group administrators,
- *   3 the owner), each selected as the forum has it.
- * - `setSelectorState`: a choice below the one before it is disabled - nobody may post who may not read,
- *   nor start a thread who may not post - and a selection under it moves up to it
- *   (`onSelectionChanged` runs the chain read, post message, post thread). Moderating starts at 2.
- * - OK sends `UpdateForumSettings` with the four choices and closes the window; cancel only closes it.
+ * A choice cannot be below the one before it, since nobody may post who may not read, nor start a
+ * thread who may not post; a selection under it moves up to it. Moderating starts at 2.
  *
- * Not drawn: the half blend `setSelectorState` gives the labels of a disabled choice - the layout names
- * the four containers' labels alike (`label0`..`label3`), which a binding cannot tell apart.
+ * Not ported: the half blend on a disabled choice's labels. The layout names the four containers'
+ * labels alike, which a binding cannot tell apart.
  */
 import { useState } from 'react';
 
@@ -33,10 +28,10 @@ interface Choices {
     moderate: number;
 }
 
-/** `setSelectorState`'s state: the wanted one, or the lowest the choice allows. */
+/** The wanted level, or the lowest the choice allows. */
 const atLeast = (minimum: number, wanted: number) => Math.max(minimum, wanted);
 
-/** `initControls` / `onSelectionChanged`: each choice no lower than the one before it. */
+/** Each choice no lower than the one before it. */
 const chain = (wanted: Choices): Choices => {
     const read = atLeast(0, wanted.read);
     const postMessage = atLeast(read, wanted.postMessage);
@@ -53,13 +48,13 @@ export const GroupForumSettingsView = ({ settings }: { settings: GroupForumSetti
     const frame = useTemplateFrame({ id: 'group_forum_settings', defaultPosition: position, rememberPosition: false, resizeDirection: 'y', onClose: closeGroupForumSettings });
     const [ choices, setChoices ] = useState<{ forum: GroupForumSettings['forum']; value: Choices }>(() => ({ forum, value: chain({ read: forum.readPermissions, postMessage: forum.postMessagePermissions, postThread: forum.postThreadPermissions, moderate: forum.moderatePermissions }) }));
 
-    // `focus`: another forum's settings take the window.
+    // Another forum's settings take over the window.
     if (choices.forum !== forum) setChoices({ forum, value: chain({ read: forum.readPermissions, postMessage: forum.postMessagePermissions, postThread: forum.postThreadPermissions, moderate: forum.moderatePermissions }) });
 
     const value = choices.value;
     const select = (key: keyof Choices, option: number) => setChoices({ forum, value: chain({ ...value, [key]: option }) });
 
-    /** A choice's radio buttons: the selected one, and those below `minimum` disabled. */
+    /** A choice's radio buttons, with those below `minimum` disabled. */
     const selector = (name: string, key: keyof Choices, options: number[], minimum: number): TemplateBindings => Object.fromEntries(options.map(option => [
         `${name}/${option}`,
         { selected: value[key] === option, disabled: option < minimum, onPointerTap: () => select(key, option) },

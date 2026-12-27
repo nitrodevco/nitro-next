@@ -1,8 +1,4 @@
-/**
- * `addons/variablefx/§_-t1W§.buildInputs` - the Variable FX view with the levelling progress's top
- * info section (`createTopInfoPreset`: a usage info section with
- * `wiredfurni.params.variablefx.levelling_progress.info`).
- */
+/** The Variable FX view with the levelling progress's info section on top. */
 import { VariableFxForm, WiredElementView } from '#base/wired';
 
 import { WiredUsageInfoSection } from '../../../kit/WiredUsageInfoSection';

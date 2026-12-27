@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownMessageEvent_5ba282`: the answer to an invitation the user sent.
- * The header is the port's own (7766).
- */
+/** The answer to an invitation the user sent. The header is the port's own (7766). */
 export type GroupInviteResultMessageType = {
     groupId: number;
     userId: number;

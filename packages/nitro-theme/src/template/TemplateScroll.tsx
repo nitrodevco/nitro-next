@@ -1,14 +1,11 @@
 /**
- * A layout's own scrollbar and the list it scrolls (`ScrollBarController` and its `IScrollableWindow`):
- * two windows of a template, drawn wherever the layout put each, sharing one scroll position.
+ * A layout's own scrollbar and the list it scrolls (`ScrollBarController`, `IScrollableWindow`): two
+ * windows of a template sharing one scroll position.
  *
- * The list owns the scroll, as an `IScrollableWindow` owns its `scrollV` / `scrollH`: it holds a
- * `useScrollController` per axis and draws its items in a masked viewport at its own rect, offset by
- * the scroll. It publishes its controllers to the `TemplateView`'s `TemplateScrollStore`, which each
- * linked scrollbar reads to draw its lift and to scroll the list from its arrows, track and lift.
+ * The list owns the scroll, one `useScrollController` per axis, and publishes it to the
+ * `TemplateScrollStore`, which each linked scrollbar reads.
  *
- * A layout's scrollbar stays when the items fit, disabled (`ScrollBarController.updateLiftSizeAndPosition`)
- * - unless the window's code hides it.
+ * A layout's scrollbar stays, disabled, when the items fit, unless the window's code hides it.
  */
 import { Container as PixiContainer, Graphics as PixiGraphics } from 'pixi.js';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
@@ -39,8 +36,8 @@ interface TemplateScrollTargetProps {
 }
 
 /**
- * Scrolls to `ratio` of the range each time it changes, two frames on - once the items bound with it
- * are laid out, as `ScrollArea`'s `scrollV` waits.
+ * Scrolls to `ratio` of the range on each change, two frames later, once the items bound with it are
+ * laid out.
  */
 const useScrollRatio = (scrollToRatio: (ratio: number) => void, ratio: number | undefined) => {
     useEffect(() => {
@@ -113,7 +110,8 @@ export const TemplateScrollTarget = ({ element, rect, content, axes, store, layo
                     roundPixels
                     x={scrollsHorizontally ? -horizontal.scrollOffset : 0}
                     y={scrollsVertically ? -vertical.scrollOffset : 0}
-                    // Not shrunk to the viewport along its row: content wider than the list is what scrolls horizontally.
+                    // Not shrunk along its row: content wider than the list is what scrolls
+                    // horizontally.
                     layout={{ position: 'relative', width: content.width, height: content.height, flexShrink: 0 }}
                 >
                     {children}
@@ -140,9 +138,8 @@ interface TemplateScrollFieldProps {
 }
 
 /**
- * A text field a layout's scrollbar scrolls (`TextController` as the scrollbar's `IScrollableWindow`):
- * the field scrolls its own text - its viewport is its box, its content its text - by the controllers
- * this holds and publishes, so the scrollbar and the field move one scroll.
+ * A text field a layout's scrollbar scrolls (`TextController` as its `IScrollableWindow`). The field
+ * scrolls its own text by the controllers held and published here, so both move one scroll.
  */
 export const TemplateScrollField = ({ element, axes, store, scrollV, scrollH, children }: TemplateScrollFieldProps) => {
     const vertical = useScrollController({ orientation: 'vertical' });

@@ -7,16 +7,15 @@ import { GetSoundManager, HabboSoundTypesEnum } from '#base/sound';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The purse - credits, emeralds, silver and the activity point currencies (duckets, diamonds and
- * the rest). Read by the toolbar and by anything that prices a purchase.
+ * The purse: credits, emeralds, silver and the activity point currencies. Read by the toolbar and by
+ * anything that prices a purchase.
  *
- * `HabboCatalog.onCreditBalance` and `onActivityPointNotification` also ring the purse: the cash
- * register for every credit balance but the session's first, and the ducket sound for a change of
- * duckets (type 0).
+ * The cash register sounds for every credit balance but the session's first, and the ducket sound
+ * for a change of duckets (type 0).
  */
 export const registerPurseHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setCredits, setEmeralds, setSilver, setActivityPoints, setManyActivityPoints } = userStore.getState();
-    // `HabboCatalog`'s first-balance flag: the balance the login brings is not a purchase.
+    // The balance the login brings is not a purchase.
     let firstCreditBalance = true;
 
     return subscribeAll(subscribe, [

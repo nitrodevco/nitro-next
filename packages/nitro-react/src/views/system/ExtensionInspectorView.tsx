@@ -12,14 +12,11 @@ import { loadSkinMap, skinWindowsLine } from '#base/utils';
 import { MotdNotificationView } from '../notifications/MotdNotificationView';
 
 /**
- * Not Flash's: the extension inspector (Turbo's `docs/extensions.md`, roadmap step 5), for staff
- * holding `client.inspector`, and in development builds once turned on (`useDevInspector`). Alt-click any window element: it shows the
- * window's template id, the element's key - what a patch's `element` or a binding names it by - its
- * type, style and rect, the skins it draws (nitro-theme `templateSkins.ts`: each sprite of the theme
- * sheet with its size and nine-slice, and the windows drawing that skin, from `skins.json`), the
- * plugins' patches on it, and puts a patch for it on the clipboard (logged too) - or, Alt+Shift-click,
- * the `asset.overlays` entry of its skin's sprites - so a theme author never reads `templates.json`
- * or a bundle. Drawn in the message-of-the-day window.
+ * Not Flash's: the extension inspector (Turbo's `docs/extensions.md`), for staff holding
+ * `client.inspector`, and in development builds once turned on. Alt-click a window element to see
+ * its template id, key, type, style, rect, skins and plugin patches, and to copy a patch for it;
+ * Alt+Shift-click copies the `asset.overlays` entry of its skin's sprites. So a theme author never
+ * has to read `templates.json` or a bundle.
  */
 export const ExtensionInspectorView = () => {
     const held = useClientGate(ClientGates.ExtensionInspector);
@@ -45,7 +42,8 @@ export const ExtensionInspectorView = () => {
 
             const hit = inspectAt(app.stage, ClientPointToStage(app.canvas, event.clientX, event.clientY));
 
-            // Said, so an alt-click that finds nothing is not taken for an inspector that is off.
+            // A message, so that an alt-click that finds nothing is not taken for an inspector that
+            // is off.
             if (!hit) {
                 console.info('[Inspector]', 'Nothing under the pointer is an element of a template window: the room, or a window Nitro draws without a template.');
 
@@ -92,10 +90,9 @@ const DEV_INSPECTOR_KEY = 'nitro.inspector';
 
 /**
  * Development builds: off until `NitroInspector()` in the console (`NitroInspector(false)` turns it
- * off), remembered in this browser's localStorage. Off by default, so an alt-click (alt-drag, a test's
- * alt-click) presses what it always did and the windows note nothing. It turns on and off at once, the
- * open windows drawn again to follow (`setTemplateInspecting`), and says so; staff holding
- * `client.inspector` have it on whatever this says.
+ * off), remembered in localStorage. Off by default, so an alt-click (alt-drag, a test's alt-click)
+ * does what it always did and the windows note nothing. Staff holding `client.inspector` have it on
+ * regardless.
  */
 const useDevInspector = (held: boolean) => {
     const [ on, setOn ] = useState(() => import.meta.env.DEV && (window.localStorage.getItem(DEV_INSPECTOR_KEY) === '1'));
@@ -137,7 +134,7 @@ const editable = (element: TemplateElement) => ({
     ...(element.hidden ? { hidden: true } : {}),
 });
 
-/** A patch's ops as the window shows them: a function of the window's context is called with it (a throw lists none). */
+/** A patch's function ops are called with the window's context; a throw lists none. */
 const opsShown = (patch: TemplatePatch, hit: TemplateInspectHit): readonly TemplatePatchOp[] => {
     if (typeof patch.ops !== 'function') return patch.ops;
 
@@ -148,7 +145,6 @@ const opsShown = (patch: TemplatePatch, hit: TemplateInspectHit): readonly Templ
     }
 };
 
-/** One op, as a line of the inspector. */
 const describeOp = (op: TemplatePatchOp) => ('set' in op ? `set ${JSON.stringify(op.set)}` : 'bind' in op ? `bind ${JSON.stringify(op.bind)}${op.items ? ' in each row' : ''}${op.override ? ' over the window' : ''}` : 'arrange' in op ? `arrange ${JSON.stringify(op.arrange)}` : 'remove' in op ? 'remove' : 'move' in op ? `move ${op.move} '${op.to}'` : 'wrap' in op ? `wrap in ${op.wrap.tag ?? op.wrap.like ?? ''} ${op.wrap.name}` : `insert ${op.insert} ${op.add.name}`);
 
 /** Link prefixes and paths more than one module handles: each of them gets all their links. */
@@ -168,9 +164,9 @@ const describeSprite = (sprite: SkinSprite) => {
 };
 
 /**
- * The skins the element draws, as the loaded theme has them: its own and those drawn inside it (a
- * frame's header), each with its sprites, and the `asset.overlays` entry of its own skins' sprites -
- * each named after a file the author's theme ships (`habbo-border-9-border-9-default.png`).
+ * The skins the element draws, its own and those drawn inside it (a frame's header), each with its
+ * sprites, and the `asset.overlays` entry of its own skins' sprites, each named after a file the
+ * author's theme ships.
  */
 const describeSkins = (chain: TemplateElement[], map: SkinMap | undefined) => {
     const theme = themeVariantsData();

@@ -16,10 +16,9 @@ export type BackgroundLayerConfig =
     | { kind: 'hsvNineSlice'; layers: { textureKey: string; shade: number }[]; leftWidth: number; topHeight: number; rightWidth: number; bottomHeight: number };
 
 /**
- * Draws one layer. `layout` sizes the layer kinds that fill a box (nine-slice, sprite, a tile
- * with no insets); a tile placed by insets (a scrollbar lift's grip) and a composite's pieces
- * place themselves inside the component's box instead. The node props reach the drawn object of
- * a single-node layer (`isSingleNodeLayer`).
+ * Draws one layer. `layout` sizes the kinds that fill a box; an inset tile and a composite's pieces
+ * place themselves inside the component's box. The node props reach the drawn object of a
+ * single-node layer (`isSingleNodeLayer`).
  */
 export const BackgroundLayer = ({ layer, tintColor, tintMode, layout, ref, alpha, visible }: {
     layer: BackgroundLayerConfig | undefined;
@@ -32,7 +31,6 @@ export const BackgroundLayer = ({ layer, tintColor, tintMode, layout, ref, alpha
 
     switch (layer.kind) {
         case 'hsvNineSlice': return (
-            // Each shade layer is an ordinary nine-slice with its own derived tint.
             <>
                 {layer.layers.map(shadeLayer => (
                     <NineSliceLayer
@@ -68,8 +66,8 @@ export const BackgroundLayer = ({ layer, tintColor, tintMode, layout, ref, alpha
             />
         );
         case 'tile': {
-            // A tile with no insets (a header's full-bleed background) fills the box; one with
-            // insets is a strip at them - an axis it gives no size stretches between its edges.
+            // A tile with no insets (a header's background) fills the box; with insets it is a
+            // strip, stretched along any axis given no size.
             const { left, top, right, bottom, width, height } = layer;
             const placed = [ left, top, right, bottom, width, height ].some(value => value !== undefined);
 

@@ -1,7 +1,3 @@
-/**
- * `actiontypes/ControlClock.buildInputs` - the command radio (`clock_control.0` to `.4`) in the
- * `clock_control` section.
- */
 import { CONTROL_CLOCK_COMMANDS, ControlClockActionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

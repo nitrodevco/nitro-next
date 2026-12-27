@@ -1,9 +1,8 @@
 /**
- * `conditions/FurnisHaveNoAvatars` (`wf_cnd_not_hv_avtrs`, `NOT_FURNIS_HAVE_AVATARS`) - no users
- * stand on the picked furni. Flash extends `FurnisHaveAvatars` and replaces everything but the
- * param layout.
+ * No users stand on the picked furni (`wf_cnd_not_hv_avtrs`, `NOT_FURNIS_HAVE_AVATARS`). It shares
+ * only the param layout with `FurnisHaveAvatars`.
  *
- * Int params: `[ require all ]` - the radio lists 1 first (`not_requireall.2`), then 0
+ * Int params: `[ require all ]`; the radio lists 1 first (`not_requireall.2`), then 0
  * (`not_requireall.3`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';

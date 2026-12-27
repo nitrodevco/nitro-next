@@ -1,10 +1,10 @@
 /**
- * The easings and the property tween build 140's cinematic camera moves with (`Transitions`, and
- * `Tween` with its linear transition): a tween reads where a value starts on its first step, so one
- * made over another goes on from wherever that had got to.
+ * The easings and the property tween the cinematic camera moves with (`Transitions`, `Tween`): a
+ * tween reads where a value starts on its first step, so one made over another goes on from wherever
+ * that had got to.
  */
 
-/** `MOVE`'s easings in the packet's order (`UnknownClass_0e5e59`): 0 and 1 are both linear. */
+/** `MOVE`'s easings in the packet's order: 0 and 1 are both linear. */
 export const CINEMATIC_EASINGS: readonly ((progress: number) => number)[] = [
     progress => progress,
     progress => progress,

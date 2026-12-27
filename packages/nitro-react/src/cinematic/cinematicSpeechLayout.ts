@@ -1,7 +1,6 @@
 /**
- * How large a cinematic speech's card is and where its parts go - `measure` of build 140's
- * `UnknownClass_b4aa8d`: as wide as its line wants within the area, in a wider card and then in
- * smaller letters while it does not fit.
+ * How large a cinematic speech's card is and where its parts go: as wide as its line wants within
+ * the area, in a wider card and then in smaller letters while it does not fit.
  */
 import type { CinematicSpeechContent, CinematicSpeechLayout } from './CinematicSpeech';
 

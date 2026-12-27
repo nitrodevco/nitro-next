@@ -1,12 +1,7 @@
 /**
- * The inspection tab's `preview_container` - `VariableHolderPreviewer` on the layout's
- * `preview_border`: the instruction to pick something (`preview_instruction_furni` /
- * `preview_instruction_user`), the room's globals' `global_placeholder`, or the inspected object
- * itself, centred in the border (`centerContainer`): a furni as the room engine draws it facing 180
- * at scale 64 (`preview_image_bitmap`, zoomed to half when it does not fit), an avatar or bot full
- * length (`preview_avatar`, cropped), a pet as the pet image widget draws it (`preview_pet`). The
- * object is drawn by code into the border, where the widget would be centred; the layout's widgets
- * and bitmap stay hidden. The tab binds the rest of the border's windows.
+ * The inspection tab's preview (`VariableHolderPreviewer`): an instruction to pick something, the
+ * globals' placeholder, or the inspected furni, avatar or pet. The object is drawn by code into
+ * `preview_border`; the layout's widgets and bitmap stay hidden.
  */
 import { AvatarGenderType, RoomGeometryScaleType, RoomObjectCategoryEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 
@@ -17,8 +12,8 @@ import { useChatPetFace, useRoomFurnitureImageTexture } from '#base/hooks';
 import { Box, ThemeImage } from '#base/theme';
 
 /**
- * `setFurniByObjectId` zooms the bitmap to half when it is as wide as the previewer's container
- * (`preview_container`, 150 x 274) less 6, or taller than its height less 6.
+ * A furni is drawn at half size when it is at least as wide as `preview_container` (150 x 274) less
+ * 6, or taller than its height less 6.
  */
 const ZOOM_WIDTH = 150 - 6;
 const ZOOM_HEIGHT = 274 - 6;
@@ -47,7 +42,7 @@ const PetPreview = ({ figure, posture }: { figure: string; posture: string }) =>
     return <ThemeImage texture={texture} />;
 };
 
-/** `setPreviewByUserIndex`: a user, bot or rentable bot in the avatar widget, a pet in the pet widget. */
+/** A pet, or a user, bot or rentable bot. */
 const UserPreview = ({ userIndex }: { userIndex: number }) => {
     const userData = useRoomUserByObjectId(userIndex);
 

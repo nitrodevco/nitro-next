@@ -1,10 +1,6 @@
 import { FurnitureRegionData, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `SetFurnitureRegionDataMessageComposer` (WIN63-202610121624): furni, title, description,
- * x offset, y offset, min width, min height, colour, then int count and each area's x, y, width,
- * height. Nothing in that build sends it; it is here so the protocol is complete.
- */
+/** Nothing in the Flash client sends this; it is here so the protocol is complete. */
 export class SetFurnitureRegionDataComposer implements IOutgoingPacket<FurnitureRegionData> {
     public constructor(private params: FurnitureRegionData) { }
 

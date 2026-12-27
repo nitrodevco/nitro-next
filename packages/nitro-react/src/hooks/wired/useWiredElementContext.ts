@@ -1,8 +1,6 @@
 /**
- * The `WiredElementContext` an element's view is handed - what a Flash element reached through
- * `roomEvents` (`localization`, `getBoolean` / `getProperty`, `wiredMenu`, the session). The
- * non-React twin, for `createForm` and the save path, is `getWiredElementContext` in
- * `commands/wired/wiredCommands.ts`.
+ * The `WiredElementContext` an element's view is handed. `getWiredElementContext` in
+ * `commands/wired/wiredCommands.ts` is the non-React twin, for `createForm` and the save path.
  */
 import { useRoom } from '#base/context/room';
 import { useConfigData, useTranslation } from '#base/context/system';

@@ -1,12 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { CollectiblesProductItemParser, ICollectiblesProductItem } from '../Data/CollectiblesProductItemParser';
 
-/**
- * Flash `CollectableMintableItemTypesMessageEvent` (parser `§_-b1Z§`): the furni types the user may
- * mint (`MintInventoryListTab.onCollectableMintableItemTypesMessage`).
- */
+/** The furni types the user may mint. */
 export type CollectableMintableItemTypesMessageType = {
     collectibleProductItems: ICollectiblesProductItem[];
 };

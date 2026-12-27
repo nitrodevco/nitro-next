@@ -8,7 +8,7 @@ import { systemStore } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `SpamWallPostItWidgetHandler`: the note's type unless an inventory post-it says otherwise. */
+/** The note's type unless an inventory post-it says otherwise. */
 const DEFAULT_POST_IT_TYPE = 'post_it';
 const POST_IT_TYPE_PREFIX = 'post_it_';
 
@@ -19,11 +19,10 @@ export type SpamWallPostItData = {
 };
 
 /**
- * The spam wall - `SpamWallPostItWidgetHandler.onSpamWallPostItRequest`: the server asks for a note
- * (`RequestSpamWallPostItMessageEvent`) with the id of an inventory post-it pad and the wall location
- * it was dropped on - Turbo does when a user without rights drops a pad in a room with a post-it wall -
- * and the note's editor opens on it (`RWSWPUE_OPEN_EDITOR`). Its type is `post_it`, or the type of the
- * inventory wall item with that id when that is a `post_it_` one.
+ * The server asks for a note with the id of an inventory post-it pad and the wall location it was
+ * dropped on (Turbo does when a user without rights drops a pad in a room with a post-it wall), and
+ * the note's editor opens on it. Its type is `post_it`, or the type of the inventory wall item with
+ * that id when that is a `post_it_` one.
  */
 export const registerRoomSpamWallHandlers = ({ subscribe }: WebSocketConnection) => {
     const { openRoomWidget, updateRoomWidgetData } = roomStore.getState();

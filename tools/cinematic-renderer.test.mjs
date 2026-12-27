@@ -1,7 +1,7 @@
 /**
- * What build 140's cinematic camera changed in the renderer: the canvas's temporary offset, the room's
- * controlled state, the average lift of an avatar effect, the transparency of an avatar's additions and
- * an update that leaves a moving object where it is.
+ * The cinematic camera's renderer side: the canvas's temporary offset, the room's controlled state,
+ * the average lift of an avatar effect, the transparency of an avatar's additions and an update that
+ * leaves a moving object where it is.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

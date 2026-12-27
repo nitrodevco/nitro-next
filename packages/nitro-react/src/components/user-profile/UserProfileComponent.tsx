@@ -1,4 +1,4 @@
-/** Mounts the extended user profile - Flash's `ExtendedProfileWindowCtrl`. */
+/** Mounts the extended user profile (`ExtendedProfileWindowCtrl`). */
 import { BlockUserComposer, UnblockUserComposer } from '@nitrodevco/nitro-packets';
 
 import { askForAFriend, canBeAskedForAFriend, openClientLink, openProfile, searchRoomsByOwner, selectProfileGroup, showGroupBases, toggleProfileFavouriteGroup } from '#base/commands';
@@ -20,7 +20,7 @@ export const UserProfileComponent = () => {
     const { send } = useWebSocketContext();
     const ownUserId = useOwnUserId();
     const isBlocked = useUserStore(state => state.blockedUserIds.includes(profile?.userId ?? -1));
-    // `refreshHeader`: the add friend button follows the friend list, so one made a friend elsewhere loses it.
+    // The add friend button follows the friend list, so one made a friend elsewhere loses it.
     const canAskForFriend = useUserStore(state => !!profile && canBeAskedForAFriend(profile.userId, state));
     const { markFriendRequestSent, selectGroup } = useProfileActions();
     const activityDisplayEnabled = useConfigBoolean('activity.point.display.enabled');
@@ -41,7 +41,7 @@ export const UserProfileComponent = () => {
             canAskForFriend={canAskForFriend}
             isBlocked={isBlocked}
             onClose={() => hideWindow('user_profile')}
-            // `ExtendedProfileWindowCtrl.onAddAsFriend`: a refused request says nothing here; one that went out shows as sent.
+            // A refused request says nothing here; one that went out shows as sent.
             onAddFriend={() => {
                 if (askForAFriend(send, profile.userId, profile.userName)) markFriendRequestSent(profile.userId);
             }}
@@ -51,7 +51,6 @@ export const UserProfileComponent = () => {
             onChangeName={() => openClientLink(send, 'avatareditor/namechange')}
             onBadgeCount={() => openClientLink(send, 'badge_leaderboard/0/-1/0')}
             onOpenProfile={openUserId => openProfile(send, openUserId)}
-            // `onSelectGroup`: the group chosen, its details asked for.
             onSelectGroup={(groupId) => {
                 selectGroup(groupId);
                 selectProfileGroup(send, groupId);
@@ -61,7 +60,6 @@ export const UserProfileComponent = () => {
                 selectGroup(groupId);
                 toggleProfileFavouriteGroup(send, groupId, favourite);
             }}
-            // `onRelationshipLink` -> `addFriendsAlertCallback`: the alert, then the friend list, the profile closed.
             onFindFriends={() => showAlert(getLocalizationValue('extendedprofile.add.friends.alert.title'), getLocalizationValue('extendedprofile.add.friends.alert.body'), {
                 onClose: () => {
                     hideWindow('user_profile');

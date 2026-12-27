@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `ExtendRentOrBuyoutStripItemMessageComposer`: extend or buy out a rented furni in the inventory (`RentConfirmationWindow`, from the inventory). */
+/** Extend or buy out a rented furni in the inventory. */
 export type ExtendRentOrBuyoutStripItemComposerType = {
     itemId: number;
     isBuyout: boolean;

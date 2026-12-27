@@ -1,36 +1,26 @@
 /**
- * The wired chest window - Flash `wired_trading/chests/WiredChestWrapperView`, drawn from its
- * template `chest_generic_xml`: a header with the chest's description and its two settings buttons,
- * the contents of the chest type in `chest_contents` (`WiredChestFurniContentsView` /
- * `WiredChestCoinContentsView`, the subcontroller's view), and a footer with the lock options, the
- * capacity and the buttons.
+ * The wired chest window, drawn from its Flash template `chest_generic_xml`
+ * (`WiredChestWrapperView`): a header with the description and settings buttons, the furni or coin
+ * contents, and a footer with the lock options, the capacity and the buttons.
  *
- * `setSubController`: the window is as wide as the contents plus what the layout has around
- * `chest_contents` (2), `chest_contents` as high as the contents, and the window as high as
- * `main_list` plus the frame's title bar and bottom edge (35).
+ * The window is as wide as the contents plus 2, and as high as `main_list` plus 35.
  *
- * What the viewer may do (`canRead` / `canEdit` / `canWithdraw`, all "owner, or the wired menu's
- * read / write permission") and whether the chest has the wired upgrade decide the layout
- * (`updateLayout`) and which parts are disabled (`updateUI`, `Util.disableSection`):
+ * The viewer's rights (read, edit, withdraw: all "owner, or the wired menu's read / write
+ * permission") and the wired upgrade decide the layout and which parts are disabled:
  *
- * - no read access: only the contents, the bottom "space used" line and a "donate" button;
- * - read access, no wired upgrade: the settings buttons, the capacity text and upgrade button,
- *   the log and withdraw-all buttons;
- * - wired upgrade: the lock options, the capacity input and the lock info button instead of the
+ * - No read access: only the contents, the bottom "space used" line and a "donate" button.
+ * - Read access, no wired upgrade: the settings buttons, the capacity text and upgrade button, the
+ *   log and withdraw-all buttons.
+ * - Wired upgrade: the lock options, the capacity input and the lock info button instead of the
  *   capacity text.
  *
- * The lock checkbox asks first: locking as someone other than the owner (`wiredchests.lock.confirm`)
- * and unlocking always (`wiredchests.unlock.confirm`). Every change to the options goes out at
- * once (`onOptionsChanged`); the capacity input goes out on Enter or a click away, and is held to
- * the chest's maximum capacity while typed. The form is refilled from the chest furni's data
- * whenever that changes (`updateUIOptions`).
+ * The lock checkbox asks first when locking as someone other than the owner, and always when
+ * unlocking. Every change to the options goes out at once; the capacity input goes out on Enter or a
+ * click away, and is held to the chest's maximum while typed. The form is refilled from the chest
+ * furni's data whenever that changes.
  *
- * `lock_info_bubble` is taken out of the window onto the desktop; the info button shows it beside
- * itself (`relocateBubbleFocus`) and it hides when it loses the focus (`WE_DEACTIVATED`) or another
- * chest is shown.
- *
- * The furni chest's window can be resized in Flash (415-595 x 390-730); here it keeps the size
- * `setSubController` gives it.
+ * The furni chest's window can be resized in Flash (415-595 x 390-730); here it keeps the size set
+ * from its contents.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { useMemo, useRef, useState } from 'react';
@@ -72,7 +62,7 @@ interface ChestOptionsForm {
     capacity: string;
 }
 
-/** `updateUIOptions`: the form as the chest furni's data has it. */
+/** The form as the chest furni's data has it. */
 const readOptions = (data: Record<string, string>): ChestOptionsForm => ({
     locked: data[WIRED_CHEST_KEY_LOCKED] !== '0',
     autoLock: data[WIRED_CHEST_KEY_AUTO_LOCK] !== '0',
@@ -80,10 +70,8 @@ const readOptions = (data: Record<string, string>): ChestOptionsForm => ({
 });
 
 /**
- * `setSubController` / `updateLayout`: the window as wide as the contents and `chest_contents` as
- * high, the window following `main_list`. What lies around them (`§_-92g§`, `§_-G2c§`) is measured
- * as the constructor measures it, right after `buildFromXML` - from the layout's own sizes, before
- * `updateLayout` hides the footer's rows.
+ * Sizes the window around the contents. What lies around `chest_contents` and `main_list` is
+ * measured from the layout's own sizes, before the footer's rows are hidden, as Flash does.
  */
 const arrangeFor = (contentsWidth: number, contentsHeight: number) => ({ find, root }: TemplateWindows) => {
     const window = root();
@@ -102,7 +90,7 @@ const arrangeFor = (contentsWidth: number, contentsHeight: number) => ({ find, r
     window.setHeight(mainList.height + chromeHeight);
 };
 
-/** The lock info bubble on the desktop, placed by `relocateBubbleFocus`, hidden on a click elsewhere. */
+/** The lock info bubble on the desktop, hidden on a click elsewhere. */
 const LockInfoBubble = ({ anchor, onClose }: { anchor: WiredTradingBubbleAnchor; onClose: () => void }) => {
     const ref = useRef<PixiContainer>(null);
 
@@ -144,10 +132,10 @@ export const WiredChestView = ({ view, furni, onClose }: WiredChestViewProps) =>
     const frame = useTemplateFrame({ id: 'wired-chest', defaultPosition: { x: 60, y: 50 }, resizeDirection: 'none', onClose });
     const [ form, setForm ] = useState<ChestOptionsForm>(() => readOptions(furni.data));
     const [ formFrom, setFormFrom ] = useState(furni);
-    /** The shown bubble's anchor, for the chest it was opened on: `show` hides it for another. */
+    /** The shown bubble's anchor, with the chest it was opened on; it hides when another chest is shown. */
     const [ lockInfo, setLockInfo ] = useState<{ chestId: number; anchor: WiredTradingBubbleAnchor } | undefined>(undefined);
 
-    // `viewingChestUpdated` -> `updateUIOptions`: the chest's data changed, the form follows it.
+    // The chest's data changed, so the form follows it.
     if (formFrom !== furni) {
         setFormFrom(furni);
         setForm(readOptions(furni.data));
@@ -181,13 +169,11 @@ export const WiredChestView = ({ view, furni, onClose }: WiredChestViewProps) =>
     if (isStarterChest) upgradeTooltip = interpolate('${wiredchests.upgrade.result.error.10}');
     else if (!isOwner) upgradeTooltip = interpolate('${wiredchests.upgrade.error.reason.not_owner}');
 
-    /** `onOptionsChanged`. */
     const applyOptions = (next: ChestOptionsForm) => {
         setForm(next);
         setWiredChestOptions(send, chestId, next.locked, next.autoLock, parseInt(next.capacity, 10) || 0);
     };
 
-    /** `onAttemptLockChest` / `onAttemptUnlockChest`. */
     const onToggleLock = () => {
         if (lockDisabled) return;
 
@@ -206,14 +192,13 @@ export const WiredChestView = ({ view, furni, onClose }: WiredChestViewProps) =>
         showConfirm(interpolate('${wiredchests.unlock.confirm.title}'), interpolate('${wiredchests.unlock.confirm.desc}'), () => applyOptions({ ...form, locked: false }));
     };
 
-    /** `onCapacityChange`: never above the maximum. */
+    /** Never above the maximum. */
     const onCapacityChange = (value: string) => {
         const digits = value.replace(/[^0-9]/g, '');
 
         setForm({ ...form, capacity: ((parseInt(digits, 10) || 0) > maxCapacity) ? String(maxCapacity) : digits });
     };
 
-    /** `onWithdrawAllClick`. */
     const onWithdrawAll = () => showConfirm(interpolate('${wiredchests.withdraw_all.confirm.title}'), interpolate('${wiredchests.withdraw_all.confirm.desc}'), () => withdrawAllFromWiredChest(send, chestId));
 
     const showLocking = canRead && isWiredEnabled;
@@ -226,7 +211,7 @@ export const WiredChestView = ({ view, furni, onClose }: WiredChestViewProps) =>
                 frame={frame}
                 arrange={arrange}
                 bindings={{
-                    // `updateUI`: the chest's name, or the subcontroller's title.
+                    // The chest's name, or the default for its type.
                     '': { caption: chestName.length ? chestName : t(isCoinChest ? 'wiredchests.coin_chest' : 'wiredchests.furni_chest') },
                     desc: { caption: description },
                     notification_settings_button: {

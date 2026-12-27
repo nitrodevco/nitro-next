@@ -1,13 +1,12 @@
 /**
- * `selectors/UsersByName` (USERS_BY_NAME) - selects the users with the given names.
+ * Selects the users with the given names (`USERS_BY_NAME`).
  *
- * String param: the names, tab separated. The text area shows one per line: `onEditStart`
- * turns tabs into line breaks and `readStringParamFromForm` every kind of line break back into tabs.
+ * String param: the names, tab separated. The text area shows one per line: tabs become line breaks
+ * on opening, and every kind of line break becomes a tab again on saving.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { SelectorCodes } from './selectorCodes';
 
-/** `TextAreaParam(140, -1, 20, -1, 1000)` - height, width, lines, -, characters. */
 export const USERS_BY_NAME_HEIGHT = 140;
 export const USERS_BY_NAME_MAX_LINES = 20;
 export const USERS_BY_NAME_MAX_CHARACTERS = 1000;

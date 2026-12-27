@@ -1,8 +1,8 @@
 /**
- * The editor of a notification, a warning or a confirmation: the window itself, whose texts are edited by a
- * double click on them - build 140's `UnknownWiredUIPreset_0e8440` with its fields (`UnknownClass_cf036c`).
- * Enter, or Ctrl+Enter in the body, and a press elsewhere keep what was typed; Escape does not. A warning's
- * second button is added with the "+" and removed with the cross that comes up over it.
+ * The editor of a notification, a warning or a confirmation: the window itself, whose texts are
+ * edited by a double click on them. Enter (Ctrl+Enter in the body) or a press elsewhere keeps what
+ * was typed; Escape does not. A warning's second button is added with the "+" and removed with the
+ * cross that comes up over it.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -51,7 +51,6 @@ const FIELD_REGIONS = Object.fromEntries(TARGETS.map(({ target }) => [ target, r
 const ADD_BUTTON = regionOf('add_secondary_button');
 const REMOVE_BUTTON = regionOf('remove_secondary_button');
 
-/** Where a window is in the dialog's content. */
 const placeInContent = (window: LayoutWindow): { x: number; y: number } => {
     let { x, y } = window;
 
@@ -80,7 +79,6 @@ export const WiredUiDialogEditor = ({ ui, editable, onChange }: WiredUiDialogEdi
     const canAdd = canToggle && !ui.showSecondaryButton;
     const canRemove = canToggle && ui.showSecondaryButton && (overSecondButton || overRemove);
 
-    /** The button's label as it shows, its default one included. */
     const shownLabel = (field: FieldName) => ui[field] || t(`wired.ui.default.${(field === 'secondaryButtonLabel') ? 'secondary' : 'primary'}.${ui.type}`);
 
     const isLabel = (field: FieldName) => (field === 'primaryButtonLabel') || (field === 'secondaryButtonLabel');
@@ -182,8 +180,8 @@ export const WiredUiDialogEditor = ({ ui, editable, onChange }: WiredUiDialogEdi
         };
     };
 
-    // Over the window, each on its own text. The body's is there while it is edited: until then the text
-    // itself, as high as its list, takes the double click, so the wheel still scrolls it.
+    // Over the window, each on its own text. The body's is only there while it is edited: until then
+    // the text itself takes the double click, so the wheel still scrolls it.
     const added: TemplateItem[] = TARGETS.filter(({ target }) => isShown(target) && ((target !== 'body_scroll') || (active?.target === target))).map(each => ({
         key: each.target,
         from: FIELD_REGIONS[each.target],

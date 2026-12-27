@@ -1,7 +1,6 @@
-// Body filled by hand from build 116's composer - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** Build 116's `UnknownClass_779fd7`: the pet infostand's rename dialog saving a name (`UnknownClass_1e4f20.submit`). */
 export type RenamePetComposerType = {
     petId: number;
     name: string;

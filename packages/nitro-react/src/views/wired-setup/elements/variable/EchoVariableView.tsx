@@ -1,8 +1,4 @@
-/**
- * `variables/§_-b2m§.buildInputs` - the variable name and the choose variable section (not merged:
- * `createChooseVariableSection(-1, ...)`, so its own source type selector retargets the picker)
- * over furni, user, global and context variables.
- */
+/** The choose variable section is not merged, so its own source type selector retargets the picker. */
 import { WiredChooseVariableSection } from '#base/views/wired-setup/kit/WiredChooseVariableSection';
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';
 import { ECHO_VARIABLE_SOURCE_TYPES, echoVariableFilter, EchoVariableForm, getWiredRoomVariables, selectEchoVariableSource, WiredElementView } from '#base/wired';

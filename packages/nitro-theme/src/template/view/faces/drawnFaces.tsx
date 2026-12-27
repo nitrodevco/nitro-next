@@ -10,18 +10,15 @@ import { FILL } from '../templateRects';
 import { flashColor, flashString, flashUint } from '../templateValues';
 import { TemplateFace } from './TemplateFace';
 
-/** `ShapeController.normalizeShape`'s kinds; any other is a rectangle. */
+/** Any other kind is a rectangle. */
 const SHAPE_KINDS = new Set([ 'rectangle', 'round_rectangle', 'ellipse', 'rhombus' ]);
 
 const GRADIENT_DIRECTIONS = new Set<GradientDirection>([ 'up', 'down', 'left', 'right', 'up_left', 'up_right', 'down_left', 'down_right' ]);
 
 /**
- * A face that is only drawn - a border, gradient, shape or plain window's fill - takes no press
- * unless its window has the input bit, so a press lands on what lies under it. Flash's
- * `MouseEventProcessor` hands the mouse only to the windows under it with that bit
- * (`groupParameterFilteredChildrenUnderPoint(point, list, 1)`): the reward track's
- * `free_tier_cont` border, drawn over its prizes, never takes their clicks. A window whose code
- * handles the pointer is a `Region`, which takes it over its whole rect either way.
+ * A face that is only drawn takes no press unless its window has the input bit, so a press lands on
+ * what lies under, as in Flash (the reward track's `free_tier_cont` border over its prizes). A
+ * window whose code handles the pointer is a `Region`, which takes it either way.
  */
 const drawnOnly = (element: TemplateElement, face: ReactNode): ReactNode => (element.params?.events?.includes('input')
     ? face
@@ -36,9 +33,8 @@ const drawnOnly = (element: TemplateElement, face: ReactNode): ReactNode => (ele
         ));
 
 /**
- * `WindowRendererItem.render`: a skinned window's bitmap is filled with its colour and the skin
- * drawn over it; with `background` set the skin keeps its own colours (`BitmapSkinRenderer`
- * colourises only without it) - `relationship_chooser`'s white style-100 border.
+ * A skinned window is filled with its colour and the skin drawn over it; with `background` set the
+ * skin keeps its own colours (`relationship_chooser`'s white style-100 border).
  */
 const borderFace: TemplateFace = ({ element, binding, variant, tintColor }) => {
     const fill = (binding?.background ?? element.background) ? flashColor(binding?.color ?? element.color) : undefined;
@@ -63,9 +59,7 @@ const borderFace: TemplateFace = ({ element, binding, variant, tintColor }) => {
     );
 };
 
-/**
- * `GradientController`: its `color1` / `color2`, `mode` and `direction` vars, drawn by `GradientSkinRenderer`.
- */
+/** From the `color1` / `color2`, `mode` and `direction` vars. */
 const gradientFace: TemplateFace = ({ element }) => {
     const direction = flashString(element.vars.direction);
 
@@ -82,10 +76,7 @@ const gradientFace: TemplateFace = ({ element }) => {
     );
 };
 
-/**
- * `ShapeController`, drawn by `ShapeSkinRenderer`: its `shape`, `radius` and stroke vars in its
- * colour - the code's over the layout's - where a colour with no alpha byte draws opaque.
- */
+/** Uses the code's colour over the layout's; a colour with no alpha byte draws opaque. */
 const shapeFace: TemplateFace = ({ element, binding }) => {
     const color = flashUint(binding?.color ?? element.color);
     const strokeColor = flashUint(element.vars.stroke_color);
@@ -106,7 +97,7 @@ const shapeFace: TemplateFace = ({ element, binding }) => {
     );
 };
 
-/** A plain window: its rect filled with its colour where it asks for a background. */
+/** Fills its rect with its colour when it asks for a background. */
 export const plainFace: TemplateFace = ({ element, binding }) => {
     const color = (binding?.background ?? element.background) || element.tag === 'background' ? flashColor(binding?.color ?? element.color) : undefined;
 
@@ -123,7 +114,6 @@ export const plainFace: TemplateFace = ({ element, binding }) => {
         : null;
 };
 
-/** The faces that are only drawn: a border's skin, and what `GradientSkinRenderer` and `ShapeSkinRenderer` draw. */
 export const DRAWN_FACES: Readonly<Record<string, TemplateFace>> = {
     border: borderFace,
     gradient: gradientFace,

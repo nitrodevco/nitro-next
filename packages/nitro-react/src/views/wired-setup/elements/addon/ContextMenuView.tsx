@@ -1,9 +1,6 @@
 /**
- * `UnknownDefaultAddonType_4b76bd.buildInputs` (build 140, "context menu button") - the button's id and
- * text, who it is for, and the two lists of variable conditions under which it shows and can be pressed.
- *
- * The conditions' input sources are drawn by the conditions' own windows, so the view takes all of them
- * off the advanced settings, open or not.
+ * "Context menu button". The conditions' input sources are drawn by the conditions' own windows, so
+ * the view takes all of them off the advanced settings, open or not.
  */
 import { useContext, useEffect } from 'react';
 

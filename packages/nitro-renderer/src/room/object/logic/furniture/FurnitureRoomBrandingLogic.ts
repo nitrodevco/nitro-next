@@ -4,7 +4,6 @@ import { GetAssetManager } from '../../../../assets';
 import { ObjectAdUpdateMessage, ObjectDataUpdateMessage } from '../../../messages';
 import { FurnitureLogic } from './FurnitureLogic';
 
-/** Port of Flash `FurnitureRoomBrandingLogic`. */
 export class FurnitureRoomBrandingLogic extends FurnitureLogic {
     public static STATE: string = 'state' as const;
     public static IMAGEURL_KEY: string = 'imageUrl' as const;
@@ -57,7 +56,6 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic {
         super.mouseEvent(event, geometry);
     }
 
-    /** `FurnitureRoomBrandingLogic.setupImageFromFurnitureData` */
     private processAdDataUpdateMessage(message: ObjectDataUpdateMessage): void {
         if (!message) return;
 
@@ -104,8 +102,8 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic {
         const offsetY = Math.trunc(model.getValue<number>(RoomObjectVariableEnum.FurnitureBrandingOffsetY)) || 0;
         const offsetZ = Math.trunc(model.getValue<number>(RoomObjectVariableEnum.FurnitureBrandingOffsetZ)) || 0;
 
-        // Flash dispatches RORAE_ROOM_AD_LOAD_IMAGE on every data update while a url is stored,
-        // which also retries an image that failed. The port loads the image itself.
+        // As in Flash, every data update with a stored url asks for the image, which also retries
+        // one that failed. The port loads the image itself.
         if (storedImageUrl !== undefined && storedImageUrl !== null) void this.downloadBackground();
 
         let options = FurnitureRoomBrandingLogic.IMAGEURL_KEY + '=' + (storedImageUrl ?? '') + '\t';
@@ -157,9 +155,8 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic {
 
             if (this._loadingImageUrl === imageUrl) this._loadingImageUrl = undefined;
 
-            // The room may have gone while the image downloaded. Flash's engine only tells live
-            // objects that their image loaded or failed (FurnitureRoomBrandingLogic.as:60-71), so a
-            // disposed one hears nothing.
+            // The room may have gone while the image downloaded. As in Flash, a disposed object
+            // hears nothing.
             if (!this.object?.model) return;
 
             if (!status) {

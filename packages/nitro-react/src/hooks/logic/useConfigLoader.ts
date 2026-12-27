@@ -51,8 +51,9 @@ export const useConfigLoader = () => {
 
             const urlParams = new URLSearchParams(window.location.search);
 
-            // This player's theme (one in development, or one they chose), read before anything loads from the variables. Never
-            // where the query says: the ticket goes there.
+            // This player's theme (one in development, or one they chose), read before anything
+            // loads from the variables. Its URL is never taken from the query: the ticket goes
+            // there.
             data = { ...data, ...await loadThemeSession((window.NitroConfig as Record<string, unknown>)[THEME_SESSION_URL_KEY] ?? data[THEME_SESSION_URL_KEY], urlParams) };
 
             const dataToProcess = { ...data, ...window.NitroConfig };

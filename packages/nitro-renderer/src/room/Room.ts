@@ -115,9 +115,8 @@ import { RoomSpriteCanvas } from './RoomSpriteCanvas';
 import { petImageValue, RoomAreaSelectionManager, RoomObjectHighLighter, TileObjectMap } from './utils';
 
 /**
- * One room: Flash's `RoomInstance` (its object managers and model) with the per-room half of
- * `RoomEngine` - the add, update and remove calls for the room's furniture, users and planes - and
- * of `RoomInstanceData` (the tile object map and stacking heights).
+ * One room (`RoomInstance`): its object managers and model, the add, update and remove calls for its
+ * furniture, users and planes, and the tile object map and stacking heights.
  */
 export class Room implements IRoom {
     public static ROOM_OBJECT_ID: number = -1;
@@ -161,10 +160,10 @@ export class Room implements IRoom {
     private _objectHighLighter: IRoomObjectHighLighter;
     private _isInitialized: boolean = false;
     private _isMoveBlocked: boolean = false;
-    /** Build 140's `unk_bbcc42` and what goes with it: the cinematic camera has this room's camera, and what it still allows. */
+    /** Set while the cinematic camera has this room's camera: what it still allows. */
     private _cinematicControl: { walkingAllowed: boolean; zoomAllowed: boolean } | undefined = undefined;
 
-    /** Flash `RoomEngine._clickThroughUsers` and its furni twin: the keys that currently ask for each. */
+    /** The keys that currently ask for click-through users, and likewise furni. */
     private _clickThroughUsers: Set<string> = new Set();
     private _clickThroughFurni: Set<string> = new Set();
 
@@ -177,41 +176,37 @@ export class Room implements IRoom {
     private _areaHides: Map<number, ObjectRoomFloorHoleUpdateMessage> = new Map();
 
     /**
-     * The room index of the user this client is logged in as, which Flash read off the room
-     * session (`IRoomSession.ownUserRoomId`) in `RoomEngine.updateObjectUser`. The session lives in
-     * the UI, so the engine learns it the moment the UI marks that avatar as its own
-     * (`updateRoomObjectUserOwn`); -1 until then.
+     * The room index of the user this client is logged in as, which Flash read off the room session.
+     * The session lives in the UI, so the engine learns it the moment the UI marks that avatar as
+     * its own (`updateRoomObjectUserOwn`); -1 until then.
      */
     private _ownUserRoomIndex: number = -1;
 
     /**
-     * The papers told before the room object exists. Habbo sends a room's `RoomProperty`
-     * messages before its floor height map, so Flash's `RoomEngine.updateObjectRoom` keeps them in
-     * the room's `RoomData` and `initializeRoom` builds the room with them instead of the defaults.
+     * The papers told before the room object exists. Habbo sends a room's `RoomProperty` messages
+     * before its floor height map, so they are kept and the room is built with them instead of the
+     * defaults.
      */
     private _pendingPlaneTypes: { floor?: string; wall?: string; landscape?: string } = {};
 
     /**
-     * Flash `RoomInstanceData`'s furniture and wall item queues: furniture is added as data and built
-     * a few at a time by the engine's update (`createPendingFurniture`), or at once when something
-     * asks for it first (`getRoomObject`). In insertion order; adding an id again moves it to the end.
+     * Furniture is queued as data and built a few at a time by the engine's update
+     * (`createPendingFurniture`), or at once when something asks for it first (`getRoomObject`). In
+     * insertion order; adding an id again moves it to the end.
      */
     private _floorStack: Map<number, IRoomFurnitureData> = new Map();
     private _wallStack: Map<number, IRoomFurnitureData> = new Map();
     private _variableFx: VariableFxRoomData = new VariableFxRoomData();
 
     /**
-     * Flash `BufferedRoomObjectModelDataManager`'s `furniture_label` / `furniture_region` data
-     * (category 10): a label or region for a furni that is not ready yet, or that the invisible furni
-     * manager took away, kept until the furni is ready again (`restoreFurnitureLabelData`).
+     * A label or region for a furni that is not ready yet, or that the invisible furni manager took
+     * away, kept until the furni is ready again (`restoreFurnitureLabelData`).
      */
     private _bufferedLabels: Map<number, FurnitureLabelData> = new Map();
 
     /**
-     * Flash `BufferedRoomObjectModelDataManager`'s `wired_transparency` / `wired_highlight` data (furni
-     * categories 10 and 20, users 100): a WIRED Set Visibility / Set Highlight for an object that is not
-     * ready yet, or that the invisible furni manager took away, kept until it is ready
-     * (`restoreWiredFurnitureTransparencyData` / `restoreWiredFurnitureHighlightData`). Keyed `category:id`.
+     * A WIRED Set Visibility or Set Highlight for an object that is not ready yet, or that the
+     * invisible furni manager took away, kept until it is ready. Keyed `category:id`.
      */
     private _bufferedWiredEffects: Map<string, { transparency?: WiredFurnitureTransparencyData; highlight?: WiredFurnitureHighlightData }> = new Map();
 
@@ -254,7 +249,7 @@ export class Room implements IRoom {
 
         this._disposed = true;
 
-        // Build 128 `RoomEngine.disposeRoom`: a previewer's room goes without a `REE_DISPOSED`
+        // A previewer's room goes without a `REE_DISPOSED`.
         if (!RoomId.isRoomPreviewerId(this._roomId)) this.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, this._roomId));
     }
 
@@ -310,7 +305,7 @@ export class Room implements IRoom {
     public applyRoomMap(roomMap: IRoomMapData): void {
         if (!roomMap) return;
 
-        // `initializeRoom`: the papers told while there was no room yet, else the defaults.
+        // The papers told while there was no room yet, else the defaults.
         const floorType = this._pendingPlaneTypes.floor || '111';
         const wallType = this._pendingPlaneTypes.wall || '201';
         const landscapeType = this._pendingPlaneTypes.landscape || '1';
@@ -422,7 +417,7 @@ export class Room implements IRoom {
             RoomObjectCategoryEnum.Cursor,
         );
 
-        // `RoomEngine`: the selection arrow only when the avatar widget is off - `!getBoolean("avatar.widget.enabled")`.
+        // The selection arrow only when the avatar widget is off.
         if (GetConfigValue<boolean>('avatar.widget.enabled') !== true) this.createRoomObjectAndInitalize(
             Room.ARROW_OBJECT_ID,
             Room.ARROW_OBJECT_TYPE,
@@ -463,11 +458,10 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.getRoomObjectBoundingRectangle`: the visualization's rectangle at the object's
-     * screen point, unrounded - the point, the half canvas (`width / 2`) and the screen offset
-     * keep their fractions, and a caller rounds where it places something (the WIRED label's
-     * `Math.round(top - height - 4 * scale)`). Rounding the point here first put a label a pixel
-     * off Flash's whenever the fractions crossed a half.
+     * The visualization's rectangle at the object's screen point, unrounded: the point, the half
+     * canvas (`width / 2`) and the screen offset keep their fractions, and a caller rounds where it
+     * places something (the WIRED label's `Math.round(top - height - 4 * scale)`). Rounding the
+     * point here first put a label a pixel off Flash's whenever the fractions crossed a half.
      */
     public getRoomObjectBoundingRectangle(objectId: number, category: RoomObjectCategoryEnum): Rectangle | undefined {
         const roomObject = this.getRoomObject(objectId, category);
@@ -480,7 +474,7 @@ export class Room implements IRoom {
 
         if (!canvas || !screenPoint) return undefined;
 
-        // Flash `RoomEngine.getCanvasTransformScale`: flipped rectangles keep positive extents.
+        // Flipped rectangles keep positive extents.
         const transformScale = canvas.isFlipped ? -canvas.scale : canvas.scale;
 
         if (canvas.isFlipped) {
@@ -499,7 +493,7 @@ export class Room implements IRoom {
         rectangle.x += screenPoint.x;
         rectangle.y += screenPoint.y;
 
-        // The sprite canvas draws at `screenOffset + (point + canvasSize / 2) * scale` - the
+        // The sprite canvas draws at `screenOffset + (point + canvasSize / 2) * scale`: the
         // half-size centring lives inside the scaled display, so it scales too. The sprites take
         // `int(width / 2)`; Flash's rectangle takes the half as it is.
         rectangle.x += ((canvas.width / 2) * transformScale) + canvas.screenOffsetX;
@@ -523,9 +517,8 @@ export class Room implements IRoom {
     }
 
     /**
-     * The stacking height map is the UI's - it lives in the room store, which also validates
-     * placements against it - so the room only holds a reader onto it. Flash's `RoomEngine` kept
-     * its own `FurniStackingHeightMap` per room; this is the same lookup with the map elsewhere.
+     * The stacking height map lives in the UI's room store, which also validates placements against
+     * it, so the room only holds a reader onto it.
      */
     public setStackingHeightMap(map: IStackingHeightMapReader | undefined): void {
         this._stackingHeightMap = map;
@@ -535,16 +528,13 @@ export class Room implements IRoom {
         return this._stackingHeightMap?.getTileHeight(x, y) ?? -1;
     }
 
-    /**
-     * `RoomInstanceData.furniStackingHeightMap`'s setter: a new stacking height map comes with a
-     * new, empty tile object map of its size.
-     */
+    /** A new stacking height map comes with a new, empty tile object map of its size. */
     public resetTileObjectMap(width: number, height: number): void {
         this._tileObjectMap?.dispose();
         this._tileObjectMap = ((width > 0) && (height > 0)) ? new TileObjectMap(width, height) : undefined;
     }
 
-    /** `RoomEngine.refreshTileObjectMap`: rebuilt from every floor object. */
+    /** Rebuilt from every floor object. */
     public refreshTileObjectMap(): void {
         this._tileObjectMap?.populate(this.getRoomObjectsForCategory(RoomObjectCategoryEnum.Floor));
     }
@@ -556,7 +546,7 @@ export class Room implements IRoom {
     public setRoomInstanceRenderingCanvasOffset(point: PointData): boolean {
         if (!this._canvas || !point) return false;
 
-        // Flash `setRoomCanvasScreenOffset` passes the point on unrounded; the camera's eased location is fractional.
+        // The point is passed on unrounded, as in Flash; the camera's eased location is fractional.
         const x = point.x;
         const y = point.y;
 
@@ -594,7 +584,7 @@ export class Room implements IRoom {
         if (roomObject) return roomObject;
 
         switch (category) {
-            // Flash `RoomEngine.getObject`: furniture still queued is built now.
+            // Furniture still queued is built now.
             case RoomObjectCategoryEnum.Floor: {
                 const data = this._floorStack.get(objectId);
 
@@ -672,8 +662,7 @@ export class Room implements IRoom {
     }
 
     public removeRoomObject(objectId: number, category: RoomObjectCategoryEnum): void {
-        // Flash `disposeObjectFurniture` / `disposeObjectWallItem`: queued data is dropped first, so
-        // furniture removed before it was built is never built.
+        // Queued data is dropped first, so furniture removed before it was built is never built.
         if (category === RoomObjectCategoryEnum.Floor) this._floorStack.delete(objectId);
         else if (category === RoomObjectCategoryEnum.Wall) this._wallStack.delete(objectId);
 
@@ -907,9 +896,9 @@ export class Room implements IRoom {
     }
 
     /**
-     * Flash `RoomEngine.setInvisibleFurni`: the room's "invisible furni" configuration item hides
-     * every furni layer tagged `invisible`. The flag is kept as a room value so furni placed
-     * afterwards pick it up (`applyInvisibleFurniState`), and pushed onto the furni already here.
+     * The room's "invisible furni" configuration item hides every furni layer tagged `invisible`.
+     * The flag is kept as a room value so furni placed afterwards pick it up
+     * (`applyInvisibleFurniState`), and pushed onto the furni already here.
      */
     public setInvisibleFurni(flag: boolean): void {
         this.setRoomValue(RoomObjectVariableEnum.InvisibleFurni, flag ? 1 : 0);
@@ -920,15 +909,13 @@ export class Room implements IRoom {
     }
 
     /**
-     * Flash `RoomEngine.setClickSettings`. The flags are read where Flash read them, at the top
-     * of `processRoomCanvasMouseEvent` (`RoomEventHandler.handleRoomCanvasMouseEvent` here): a
+     * The flags are read at the top of `RoomEventHandler.handleRoomCanvasMouseEvent`: a
      * click-through object never sees the mouse event and never claims its event id, so the next
-     * object under the pointer - other furni, or the floor tile - handles it instead.
+     * object under the pointer (other furni, or the floor tile) handles it instead.
      *
-     * A category that becomes click-through also stops getting its roll-outs, so Flash dropped
-     * the button cursors its objects owned (`removeButtonMouseCursorOwners`). The cursor owners
-     * are kept by the UI here, which gives one up on `RoomObjectFurnitureActionEvent.MOUSE_ARROW`,
-     * so that is what each object of the category sends.
+     * A category that becomes click-through also stops getting its roll-outs, so the button cursors
+     * its objects own are dropped. The cursor owners are kept by the UI, which gives one up on
+     * `RoomObjectFurnitureActionEvent.MOUSE_ARROW`, so each object of the category sends that.
      */
     public setClickSettings(key: string, clickThroughUsers: boolean, clickThroughFurni: boolean): void {
         const wasClickThroughUsers = this.clickThroughUsers;
@@ -960,7 +947,7 @@ export class Room implements IRoom {
         return this._clickThroughFurni.size > 0;
     }
 
-    /** Flash `RoomEngine.setMoveBlocked`; its one writer is the area selection, while it is dragging. */
+    /** Its one writer is the area selection, while it is dragging. */
     public setMoveBlocked(flag: boolean): void {
         this._isMoveBlocked = flag;
     }
@@ -969,7 +956,7 @@ export class Room implements IRoom {
         return this._isMoveBlocked || (this._cinematicControl !== undefined && !this._cinematicControl.walkingAllowed);
     }
 
-    /** Build 140's `RoomEngine.unk_dffc59`; giving back a camera nothing took does nothing. */
+    /** Giving back a camera nothing took does nothing. */
     public setCinematicControl(controlled: boolean, walkingAllowed: boolean = false, zoomAllowed: boolean = false, usersAllowed: boolean = false, furniAllowed: boolean = false): void {
         if (!controlled && !this._cinematicControl) return;
 
@@ -987,7 +974,7 @@ export class Room implements IRoom {
         return !this._cinematicControl || this._cinematicControl.zoomAllowed;
     }
 
-    /** Flash `RoomEngine.isRoomVariableActive`: a room value that is set and above zero. */
+    /** A room value that is set and above zero. */
     public isRoomVariableActive(key: RoomObjectVariableEnum): boolean {
         return this.getRoomValue<number>(key) > 0;
     }
@@ -1051,7 +1038,7 @@ export class Room implements IRoom {
         sizeZ: number = -1,
         typeId: number = -1,
     ): boolean {
-        // Flash `RoomEngine.addObjectFurniture`: queued (`RoomInstanceData.addFurnitureData`), not built.
+        // Queued, not built.
         this._floorStack.delete(objectId);
         this._floorStack.set(objectId, {
             objectId,
@@ -1134,7 +1121,7 @@ export class Room implements IRoom {
 
         objectData.setString(data);
 
-        // Flash `RoomEngine.addObjectWallItem`: queued (`RoomInstanceData.addWallItemData`), not built.
+        // Queued, not built.
         this._wallStack.delete(objectId);
         this._wallStack.set(objectId, {
             objectId,
@@ -1158,10 +1145,9 @@ export class Room implements IRoom {
     }
 
     /**
-     * This room's part of Flash `RoomEngine.createRoomFurniture`: its queued floor items, then its
-     * wall items, built one at a time; every fourth, the frame's budget (measured from `startTime`)
-     * is checked and the rest waits for the next frame. Flash skips the check in game mode, which
-     * only SnowWar sets and the port does not have.
+     * Builds this room's queued floor items, then its wall items, one at a time; every fourth, the
+     * frame's budget (measured from `startTime`) is checked and the rest waits for the next frame.
+     * Flash skips the check in game mode, which only SnowWar sets and the port does not have.
      */
     public createPendingFurniture(startTime: number, budgetMs: number): boolean {
         let built = 0;
@@ -1199,7 +1185,7 @@ export class Room implements IRoom {
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureTypeId, data.typeId);
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureAdUrl, GetRoomContentLoader().getRoomObjectAdUrl(data.typeName));
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureRealRoomObject, data.realRoomObject ? 1 : 0);
-        // `addObjectWallItem`: a wall item sorts by its own depth, not the tile it hangs over.
+        // A wall item sorts by its own depth, not the tile it hangs over.
         roomObject.model.setValue(RoomObjectVariableEnum.ObjectAccurateZValue, 1);
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureExpiryTime, data.expires);
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureExpiryTimestamp, GetTickerTime());
@@ -1278,9 +1264,8 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.updateFurnitureColor` (`FurniRecolorUpdate`): writes the channels into each
-     * furni's map data, as strings, and hands the map back to the furni with its state and its
-     * unique serial, as a recolorable's logic reads them.
+     * Writes the channels into each furni's map data, as strings, and hands the map back to the
+     * furni with its state and its unique serial, as a recolorable's logic reads them.
      */
     public updateFurnitureColor(objectIds: number[], red: number, green: number, blue: number): void {
         for (const objectId of objectIds) {
@@ -1300,9 +1285,9 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.replaceFurnitureLabelsAndRegions` (`FurnitureLabelsAndRegions`, every room
-     * entry): every buffered label goes, every ready furni loses its label or region, then each
-     * entry is applied or buffered. A widget hears of each furni whose label changed.
+     * Sent on every room entry: every buffered label goes, every ready furni loses its label or
+     * region, then each entry is applied or buffered. A widget hears of each furni whose label
+     * changed.
      */
     public replaceFurnitureLabelsAndRegions(entries: FurnitureLabelData[]): void {
         this._bufferedLabels.clear();
@@ -1316,10 +1301,7 @@ export class Room implements IRoom {
         }
     }
 
-    /**
-     * `RoomEngine.updateFurnitureLabelsAndRegions` (`FurnitureLabelsAndRegionsUpdate`): each entry
-     * applied or buffered, then each removed furni loses its label or region, buffered or not.
-     */
+    /** Each entry applied or buffered, then each removed furni loses its label or region, buffered or not. */
     public updateFurnitureLabelsAndRegions(addedOrUpdated: FurnitureLabelData[], removedIds: number[]): void {
         for (const entry of addedOrUpdated) {
             if (this.applyOrBufferFurnitureLabelOrRegion(entry) !== 0) this.dispatchFurnitureLabelUpdated(entry.furnitureId);
@@ -1334,7 +1316,7 @@ export class Room implements IRoom {
         }
     }
 
-    /** `applyOrBufferFurnitureLabelOrRegion`: a furni that is not ready keeps the entry until it is (0). */
+    /** A furni that is not ready keeps the entry until it is, and the answer is 0. */
     private applyOrBufferFurnitureLabelOrRegion(entry: FurnitureLabelData): number {
         const object = this.getReadyFloorObject(entry.furnitureId);
 
@@ -1350,10 +1332,10 @@ export class Room implements IRoom {
     }
 
     /**
-     * `applyFurnitureLabelOrRegion`: only a furni whose asset has the `furniture_label` logic takes a
-     * label, and only one with `furniture_region` a region; the other kind is taken off. 2 when the
-     * furni's label changed (the widget reads it again), 1 when a label entry changed nothing it shows,
-     * 0 otherwise. Without an entry the furni loses whatever it had.
+     * Only a furni whose asset has the `furniture_label` logic takes a label, and only one with
+     * `furniture_region` a region; the other kind is taken off. 2 when the furni's label changed
+     * (the widget reads it again), 1 when a label entry changed nothing it shows, 0 otherwise.
+     * Without an entry the furni loses whatever it had.
      */
     private applyFurnitureLabelOrRegion(object: IRoomObjectController, entry: FurnitureLabelData | undefined): number {
         const logicType = GetRoomContentLoader().getCollection(object.type)?.data?.logicType;
@@ -1405,7 +1387,7 @@ export class Room implements IRoom {
         return 0;
     }
 
-    /** `restoreFurnitureLabelData` / `restoreFurnitureRegionData`: a furni just ready takes what was kept for it. */
+    /** A furni just ready takes what was kept for it. */
     private restoreFurnitureLabelOrRegion(object: IRoomObjectController): void {
         const entry = this._bufferedLabels.get(object.id);
 
@@ -1416,7 +1398,7 @@ export class Room implements IRoom {
         if (this.applyFurnitureLabelOrRegion(object, entry) === 2) this.dispatchFurnitureLabelUpdated(object.id);
     }
 
-    /** `getReadyRoomObject`: a floor furni already built and ready, without building a queued one. */
+    /** A floor furni already built and ready, without building a queued one. */
     private getReadyFloorObject(objectId: number): IRoomObjectController | undefined {
         const object = this.getRoomObjectManager(RoomObjectCategoryEnum.Floor)?.getObject(objectId);
 
@@ -1566,19 +1548,18 @@ export class Room implements IRoom {
 
         room.processUpdateMessage(new ObjectRoomColorUpdateMessage(ObjectRoomColorUpdateMessage.BACKGROUND_COLOR, color, light, backgroundOnly));
 
-        // `RoomEngine.updateObjectRoomColor`: the room view tints itself from this (`RoomUI`'s `REE_ROOM_COLOR`).
+        // The room view tints itself from this.
         this.dispatchEvent(new RoomBackgroundColorEvent(this._roomId, color, light, backgroundOnly, keepLights));
 
         return true;
     }
 
     /**
-     * A furni hiding - or revealing - the area it covers. The area is a hole in the room's floor
-     * plane, so the work lands on the room object rather than on the furni that asked for it,
-     * exactly as `RoomEngine.updateAreaHide` did.
+     * A furni hiding or revealing the area it covers. The area is a hole in the room's floor plane,
+     * so the work lands on the room object rather than on the furni that asked for it.
      *
-     * An inverted area hides everything *outside* itself, which the plane parser keeps as a
-     * separate set of holes; that is the only thing `invert` decides here.
+     * An inverted area hides everything *outside* itself, which the plane parser keeps as a separate
+     * set of holes; that is the only thing `invert` decides here.
      */
     public updateAreaHide(furniId: number, on: boolean, rootX: number, rootY: number, width: number, length: number, invert: boolean): boolean {
         const message = on
@@ -1598,9 +1579,9 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.addFloorHole`: a floor hole furni opening the tiles it stands on. Unlike an area
-     * hide the hole is the furni's own footprint - its location and `furniture_size_x` /
-     * `_size_y` as they are now - and a negative id (a previewed or carried object) opens nothing.
+     * A floor hole furni opens the tiles it stands on. Unlike an area hide the hole is the furni's
+     * own footprint (its location and `furniture_size_x` / `_size_y` as they are now), and a
+     * negative id (a previewed or carried object) opens nothing.
      */
     public addFloorHole(objectId: number): void {
         if (objectId < 0) return;
@@ -1622,7 +1603,6 @@ export class Room implements IRoom {
         ));
     }
 
-    /** `RoomEngine.removeFloorHole`. */
     public removeFloorHole(objectId: number): void {
         if (objectId < 0) return;
 
@@ -1632,7 +1612,7 @@ export class Room implements IRoom {
     public updateRoomPlaneType(floorType: string | undefined, wallType: string | undefined, landscapeType: string | undefined): boolean {
         const room = this.getRoomObjectRoom();
 
-        // `RoomEngine.updateObjectRoom`: no room object yet, so the room keeps them for `applyRoomMap`.
+        // No room object yet, so the room keeps them for `applyRoomMap`.
         if (!room) {
             if (floorType) this._pendingPlaneTypes.floor = floorType;
             if (wallType) this._pendingPlaneTypes.wall = wallType;
@@ -1704,11 +1684,11 @@ export class Room implements IRoom {
 
         if (isNaN(headDirection)) headDirection = object.model.getValue<number>(RoomObjectVariableEnum.HeadDirection);
 
-        // `RoomEngine.updateObjectUser`: both ends of the walk sit on the real floor, not the stacking map.
+        // Both ends of the walk sit on the real floor, not the stacking map.
         object.processUpdateMessage(new ObjectAvatarUpdateMessage(this.fixedUserLocation(location), this.fixedUserLocation(target), direction, headDirection, canStandUp, baseY, jumpingPower, false, animationTime, skipPositionUpdate));
 
-        // `RoomEngine.updateObjectUser`: where the own avatar is heading goes out to every furni
-        // logic, unfixed - `FurnitureChangeStateWhenStepOnLogic` lights up under it.
+        // Where the own avatar is heading goes out to every furni logic, unfixed:
+        // `FurnitureChangeStateWhenStepOnLogic` lights up under it.
         if (objectId === this._ownUserRoomIndex) this.dispatchEvent(new RoomToObjectOwnAvatarMoveEvent(RoomToObjectOwnAvatarMoveEvent.ROAME_MOVE_TO, target));
 
         return true;
@@ -1725,8 +1705,7 @@ export class Room implements IRoom {
     }
 
     /**
-     * Marks the avatar at `objectId` as the user's own (`RoomEngine.updateObjectUserOwnUserAvatar`)
-     * and records its index, as `RoomEngine.setOwnUserId` put it on the session, for
+     * Marks the avatar at `objectId` as the user's own and records its index, for
      * `updateRoomObjectUser` to tell the furniture about.
      */
     public updateRoomObjectUserOwn(objectId: number): boolean {
@@ -1741,7 +1720,7 @@ export class Room implements IRoom {
         return true;
     }
 
-    /** Flash `RoomEngine.updateObjectUserBlocked`: swaps the avatar to or from the generic blocked figure. */
+    /** Swaps the avatar to or from the generic blocked figure. */
     public updateRoomObjectUserBlocked(objectId: number, isBlocked: boolean): boolean {
         const object = this.getRoomObject(objectId, RoomObjectCategoryEnum.Unit);
 
@@ -1757,7 +1736,7 @@ export class Room implements IRoom {
 
         if (!object) return false;
 
-        // Flash `userIsBlocked`: a blocked user's dances, signs and hand items are not shown.
+        // A blocked user's dances, signs and hand items are not shown.
         if (object.model.getValue<number>(RoomObjectVariableEnum.Blocked) > 0) return false;
 
         let message: ObjectStateUpdateMessage | undefined = undefined;
@@ -1803,7 +1782,7 @@ export class Room implements IRoom {
             case RoomObjectVariableEnum.FigureGuideStatus:
                 message = new ObjectAvatarGuideStatusUpdateMessage(value);
                 break;
-            // Flash `RoomUI.onRoomUseHabbicon`; no packet here plays one yet (see AvatarLogic)
+            // Not ported: no packet plays a habbicon yet (see AvatarLogic).
             case RoomObjectVariableEnum.FigureHabbicon:
                 message = new ObjectAvatarHabbiconUpdateMessage(value);
                 break;
@@ -1877,9 +1856,9 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.disposeObjectFurniture`; the flight of a picked up item to the toolbar is the client's (`createPickupTransition`).
-     * Taken away by the invisible furni manager, a ready furni's label or region is kept for when it
-     * comes back (`BufferedRoomObjectModelDataManager.captureObject`); otherwise it goes with it (`clearObject`).
+     * The flight of a picked up item to the toolbar is the client's (`createPickupTransition`). A
+     * ready furni taken away by the invisible furni manager keeps its label or region for when it
+     * comes back; otherwise it goes with it.
      */
     public removeRoomObjectFloor(objectId: number, byInvisibleFurniManager: boolean = false): void {
         const object = this.getRoomObjectManager(RoomObjectCategoryEnum.Floor)?.getObject(objectId);
@@ -1893,7 +1872,7 @@ export class Room implements IRoom {
         this.removeRoomObject(objectId, RoomObjectCategoryEnum.Floor);
     }
 
-    /** `RoomEngine.disposeObjectWallItem`; the flight of a picked up item to the toolbar is the client's (`createPickupTransition`). */
+    /** The flight of a picked up item to the toolbar is the client's (`createPickupTransition`). */
     public removeRoomObjectWall(objectId: number): void {
         this.captureOrClearWiredEffects(objectId, RoomObjectCategoryEnum.Wall, false, undefined);
 
@@ -1908,44 +1887,42 @@ export class Room implements IRoom {
         this.removeRoomObject(objectId, RoomObjectCategoryEnum.Unit);
     }
 
-    /** `RoomEngine.updateWiredFurniTransparency`: a negative id is a wall item. */
+    /** A negative id is a wall item. */
     public updateWiredFurniTransparency(furniIds: number[], transparency: number, allowClickThrough: boolean, easingMode: number): void {
         for (const furniId of furniIds) this.applyOrBufferWiredEffect(Room.getWiredFurniCategory(furniId), Math.abs(furniId), new WiredFurnitureTransparencyData(transparency, allowClickThrough, easingMode), false);
     }
 
-    /** `RoomEngine.updateWiredFurniHighlight`: a negative id is a wall item. */
+    /** A negative id is a wall item. */
     public updateWiredFurniHighlight(furniIds: number[], highlightType: number, strength: number, color: number, animationMode: number, easingMode: number): void {
         for (const furniId of furniIds) this.applyOrBufferWiredEffect(Room.getWiredFurniCategory(furniId), Math.abs(furniId), new WiredFurnitureHighlightData(highlightType, strength, color, animationMode, easingMode), false);
     }
 
-    /** `RoomEngine.initializeWiredFurniVisualizationStates`: the room's states on entry, applied without easing. */
+    /** The room's states on entry, applied without easing. */
     public initializeWiredFurniVisualizationStates(transparencies: IWiredVisualizationStateEntry<WiredFurnitureTransparencyData>[], highlights: IWiredVisualizationStateEntry<WiredFurnitureHighlightData>[]): void {
         for (const entry of transparencies) this.applyOrBufferWiredEffect(Room.getWiredFurniCategory(entry.id), Math.abs(entry.id), entry.data, true);
         for (const entry of highlights) this.applyOrBufferWiredEffect(Room.getWiredFurniCategory(entry.id), Math.abs(entry.id), entry.data, true);
     }
 
-    /** `RoomEngine.updateWiredUserTransparency`, by room index (users, pets and bots). */
+    /** By room index (users, pets and bots). */
     public updateWiredUserTransparency(roomIndices: number[], transparency: number, allowClickThrough: boolean, easingMode: number): void {
         for (const roomIndex of roomIndices) this.applyOrBufferWiredEffect(RoomObjectCategoryEnum.Unit, roomIndex, new WiredFurnitureTransparencyData(transparency, allowClickThrough, easingMode), false);
     }
 
-    /** `RoomEngine.updateWiredUserHighlight`, by room index (users, pets and bots). */
+    /** By room index (users, pets and bots). */
     public updateWiredUserHighlight(roomIndices: number[], highlightType: number, strength: number, color: number, animationMode: number, easingMode: number): void {
         for (const roomIndex of roomIndices) this.applyOrBufferWiredEffect(RoomObjectCategoryEnum.Unit, roomIndex, new WiredFurnitureHighlightData(highlightType, strength, color, animationMode, easingMode), false);
     }
 
-    /** `RoomEngine.initializeWiredUserVisualizationStates`. */
     public initializeWiredUserVisualizationStates(transparencies: IWiredVisualizationStateEntry<WiredFurnitureTransparencyData>[], highlights: IWiredVisualizationStateEntry<WiredFurnitureHighlightData>[]): void {
         for (const entry of transparencies) this.applyOrBufferWiredEffect(RoomObjectCategoryEnum.Unit, entry.id, entry.data, true);
         for (const entry of highlights) this.applyOrBufferWiredEffect(RoomObjectCategoryEnum.Unit, entry.id, entry.data, true);
     }
 
-    /** `getWiredFurniCategory`: WIRED sends wall items with a negative id. */
+    /** WIRED sends wall items with a negative id. */
     private static getWiredFurniCategory(furniId: number): RoomObjectCategoryEnum {
         return (furniId < 0) ? RoomObjectCategoryEnum.Wall : RoomObjectCategoryEnum.Floor;
     }
 
-    /** `applyOrBufferWiredFurniTransparency` / `applyOrBufferWiredFurniHighlight` and their user twins. */
     private applyOrBufferWiredEffect(category: RoomObjectCategoryEnum, objectId: number, data: WiredFurnitureTransparencyData | WiredFurnitureHighlightData, initialize: boolean): void {
         const key = `${category}:${objectId}`;
         const object = this.getRoomObjectManager(category)?.getObject(objectId);
@@ -1978,7 +1955,7 @@ export class Room implements IRoom {
         else object.processUpdateMessage(new RoomObjectFurnitureHighlightUpdateMessage(data.highlightType, data.strength, data.color, data.animationMode, data.easingMode, initialize));
     }
 
-    /** `restoreWiredFurnitureTransparencyData` / `restoreWiredFurnitureHighlightData`: applied without easing. */
+    /** Applied without easing. */
     private restoreWiredEffects(object: IRoomObjectController, category: RoomObjectCategoryEnum): void {
         const key = `${category}:${object.id}`;
         const buffered = this._bufferedWiredEffects.get(key);
@@ -1991,10 +1968,7 @@ export class Room implements IRoom {
         if (buffered.highlight) Room.applyWiredEffect(object, buffered.highlight, true);
     }
 
-    /**
-     * `captureWiredFurnitureTransparencyData` / `captureWiredFurnitureHighlightData`: a furni the invisible furni
-     * manager takes away keeps its state; any other removal forgets it (`BufferedRoomObjectModelDataManager.clearObject`).
-     */
+    /** A furni the invisible furni manager takes away keeps its state; any other removal forgets it. */
     private captureOrClearWiredEffects(objectId: number, category: RoomObjectCategoryEnum, capture: boolean, capturedFrom: IRoomObjectController | undefined): void {
         const key = `${category}:${objectId}`;
 
@@ -2014,9 +1988,8 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.getRoomObjectScreenLocation`: the object's location on screen, unrounded as
-     * Flash leaves it (`width / 2`, no rounding); a caller rounds or truncates where it places
-     * something by it.
+     * The object's location on screen, unrounded as Flash leaves it; a caller rounds or truncates
+     * where it places something by it.
      */
     public getRoomObjectScreenLocation(objectId: number, category: RoomObjectCategoryEnum): PointData | undefined {
         const roomObject = this.getRoomObject(objectId, category);
@@ -2289,10 +2262,10 @@ export class Room implements IRoom {
     }
 
     /**
-     * `RoomEngine.fixedUserLocation`: a user standing on bare floor is lifted onto the floor's
-     * drawn altitude (half a tile up next to a raised neighbour) rather than the stacking height
-     * the server sent. The stacking height is read off the map the UI lent this room; until it
-     * has, or off the map, the location stays as given.
+     * A user standing on bare floor is lifted onto the floor's drawn altitude (half a tile up next
+     * to a raised neighbour) rather than the stacking height the server sent. The stacking height is
+     * read off the map the UI lent this room; until it has, or off the map, the location stays as
+     * given.
      */
     private fixedUserLocation(location: IVector3D): IVector3D;
     private fixedUserLocation(location: IVector3D | undefined): IVector3D | undefined;

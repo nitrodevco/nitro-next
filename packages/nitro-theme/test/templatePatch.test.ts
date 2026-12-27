@@ -68,13 +68,15 @@ void test('a component\'s window layout is built under it: a part the layout giv
     const under = skinUnder(skin, '3');
     const [ content, styled ] = under.elements;
 
-    // Read alone, the layout's root hands its children 0: the white style 0 tab content a style 3 inventory drew.
+    // Read alone, the root hands its children 0: the white style 0 tab content a style 3 inventory
+    // drew.
     assert.equal(skin.elements[0].style, '0');
     assert.deepEqual([ content.style, styled.style, styled.children[0].style ], [ '3', '0', '0' ]);
     assert.equal(skinUnder(skin, '3'), under);
     assert.equal(skinUnder(skin, '0').elements[0], skin.elements[0]);
 
-    // A bundle converted before styles were kept leaves the part unstyled: it has the component's too.
+    // A bundle converted before styles were kept leaves the part unstyled; it gets the component's
+    // too.
     const unstyled: Template = { ...skin, elements: [ { ...skin.elements[0], style: undefined, styleInherited: undefined } ] };
 
     assert.equal(skinUnder(unstyled, '3').elements[0].style, '3');
@@ -273,10 +275,8 @@ void test('two contexts with the same values have one key, whatever order they w
 });
 
 /**
- * The purse (`habbo-toolbar-com/purse_xml`) as its layout has it, the parts a button added to its
- * button list touches (`dumps/purse.xml`, WIN63-202610201032): the window 230 x 77, its outer border
- * 230 x 76 (`params="16"`), and at 174, 8 the unnamed 63 x 62 list of help, logout and settings
- * (spacing 2, as the bundle has it), 50 x 19 each.
+ * The purse (`habbo-toolbar-com/purse_xml`), only the parts a button added to its button list
+ * touches: a 230 x 77 window, its border and the 63 x 62 list of help, logout and settings.
  */
 const purse = (): Template => {
     const unnamed = (tag: string, children: TemplateElement[], extra: Partial<TemplateElement>): TemplateElement => ({ tag, x: 0, y: 0, width: 10, height: 10, vars: {}, children, ...extra });
@@ -417,8 +417,8 @@ void test('a wrapped part knows its pane through the pane\'s content area; an un
     assert.equal(templateWrapperOf(named('title')), undefined);
 });
 
-// The navigator's layout pins its width (`width_min` = `width_max` = 578): a theme's narrower navigator
-// (e.g. 309 wide) needs its limits, which `set` takes whole.
+// The navigator pins its width (`width_min` = `width_max` = 578), so a narrower theme needs the
+// limits `set` takes whole.
 void test('limits in a set replace the layout\'s, so a window its layout pins to one width takes another', () => {
     const pinned = (): Template => ({ name: 'nav', width: 578, height: 400, elements: [ element('frame', 'nav', [], { width: 578, height: 400, limits: [ 578, 578, 200, null ] }) ] });
     const width = (template: Template) => layoutTemplate(template.elements, { captionOf: () => '', measure: () => ({ width: 10, height: 10 }) }).get(template.elements[0])!.width;
@@ -459,7 +459,8 @@ void test('an item binding draws each clone of a list with its index: rows alter
     assert.deepEqual(captions, [ 'Room 0', 'Room 1', 'Room 2' ]);
     // The block's clone has no `row`: not bound there, and no miss.
     assert.deepEqual(missing, []);
-    // One theme over the code's colour is what `override` asks for: no conflict (a theme saw a warning per load for each).
+    // One theme over the code's colour is what `override` asks for: no conflict (a theme saw a
+    // warning per load).
     assert.deepEqual(conflicts, []);
 });
 
@@ -472,9 +473,9 @@ void test('without item bindings a clone is drawn with its item\'s own bindings,
     assert.deepEqual(colours(withHook), colours(without));
 });
 
-// The case: a theme's front page holds the page's text 0, which the catalogue's code puts in `ctlg_txt1`; the
-// layout it restyles (`layout_frontpage_featured`) has no `ctlg_txt1` and an added element was `<owner>:<name>`, so the theme
-// copied the text into a text of its own and a panel edit of the page's text did not reach it.
+// A theme put the page's text 0 in an element the catalogue's code calls `ctlg_txt1`, which
+// `layout_frontpage_featured` lacks: the added element was `<owner>:<name>`, so a panel edit of the
+// page's text did not reach it.
 void test('an added element bound as a name the code fills that the template lacks takes that name; one the template has is a conflict', () => {
     const PAGE = 'habbo-catalog-com/layout_frontpage_featured';
     const page = (): Template => ({ name: 'frontpage', width: 360, height: 400, elements: [ element('container', 'page', [ element('text', 'ctlg_txt2', [], { caption: 'Welcome' }) ]) ] });
@@ -510,7 +511,8 @@ void test('a bindAs name an op that placed nothing took is free again', () => {
     assert.deepEqual(report.unmatched.map(miss => miss.element), [ 'missing' ]);
 });
 
-// The case: every catalogue page layout is 360 wide; a theme whose notebook holds 342 had to patch each layout alone.
+// Every catalogue page layout is 360 wide, so a theme with a 342 wide notebook had to patch each
+// alone.
 void test('a patch for a template pattern applies to each template it matches, and only those', () => {
     const PAGES = 'habbo-catalog-com/layout_*';
     const patch: TemplatePatch = { owner: 'theme', template: PAGES, ops: [ { element: '', set: { width: 342 } } ] };

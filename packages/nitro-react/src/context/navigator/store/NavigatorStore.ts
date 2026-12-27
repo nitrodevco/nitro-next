@@ -1,8 +1,7 @@
 /**
- * The navigator store, its slices combined, and `navigatorStore`, the one for the whole client - the
- * port of `HabboNewNavigator` and its `NavigatorData`. It lives as long as the app does, so there is
- * nothing a provider would add: components read it through their hooks, and code outside React -
- * packet handlers, commands - reads and writes it through `getState()`, which is always current.
+ * `navigatorStore`, the navigator's slices combined, one for the whole client (`HabboNewNavigator`).
+ * It lives as long as the app does, so there is no provider: components read it through their hooks,
+ * and packet handlers and commands through `getState()`, which is always current.
  */
 import { ISearchResultList } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';

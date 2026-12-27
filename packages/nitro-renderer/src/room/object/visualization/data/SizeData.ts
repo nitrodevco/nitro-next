@@ -5,10 +5,7 @@ import { ColorData } from './ColorData';
 import { DirectionData } from './DirectionData';
 import { LayerData } from './LayerData';
 
-/**
- * One size of a furniture visualization: its layer count, angle, directions and colours.
- * Ports `com.sulake.habbo.room.object.visualization.data.SizeData`.
- */
+/** One size of a furniture visualization: its layer count, angle, directions and colours (`SizeData`). */
 export class SizeData {
     public static LAYER_LIMIT: number = 1000;
     public static DEFAULT_DIRECTION: number = 0;
@@ -79,7 +76,7 @@ export class SizeData {
 
             if (color.layers) {
                 for (const layer of color.layers) {
-                    // Black is 0 - `SizeData.defineColors` sets every colorLayer it reads.
+                    // Black is 0: `SizeData.defineColors` sets every colorLayer it reads.
                     if (layer && layer.color !== undefined) colorData.setColorLayer(layer.id, layer.color);
                 }
             }

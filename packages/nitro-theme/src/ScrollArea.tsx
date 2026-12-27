@@ -21,35 +21,32 @@ export interface ScrollAreaProps {
     onReachEnd?: () => void;
     /**
      * Whether the scrollbar goes away while the content fits (the default, as a
-     * `scrollable_itemlist` / `scrollable_itemgrid` hides its own), or stays drawn disabled, as a
-     * layout's own `scrollbar_*` window does - see `ScrollbarVertical`'s `hideWhenDisabled`.
+     * `scrollable_itemlist` hides its own), or stays drawn disabled, as a layout's own `scrollbar_*`
+     * window does.
      */
     hideDisabledScrollbar?: boolean;
     /** Scrolls back to the start whenever this value changes - pass whatever identifies the content (a tab, a category, a page). */
     scrollResetKey?: unknown;
     /**
-     * Scrolls to the end whenever this value changes - a chat list's newest entry, the way
-     * Flash sets `scrollV = 1` after appending. It waits two frames, so the new content has
-     * been laid out and the end is the new one.
+     * Scrolls to the end whenever this value changes (a chat list's newest entry), two frames on, so
+     * the new content has been laid out.
      */
     scrollEndKey?: unknown;
     /**
-     * Where the vertical scroll goes, 0 (top) to 1 (bottom) of its range - Flash's `scrollV` on a
-     * scrollable list. Applied whenever it changes, two frames on, as `scrollEndKey` is, so content
-     * set with it has been laid out.
+     * Where the vertical scroll goes, 0 (top) to 1 (bottom) of its range. Applied whenever it
+     * changes, two frames on, so content set with it has been laid out.
      */
     scrollV?: number;
     /**
-     * The vertical scroll offset, whenever it changes - for a list that mounts only the rows in
-     * view (nitro-react's `TableView`, Flash `TableView.manageRowViews`).
+     * Called with the vertical scroll offset whenever it changes, for a list that mounts only the
+     * rows in view.
      */
     onScrollChange?: (offset: number) => void;
     layout?: BoxLayout;
     viewportLayout?: BoxLayout;
     /**
      * Where the scrollbar sits. A layout port passes the rect of the layout's own `scrollbar_*`
-     * window (with `viewportLayout` the list's), so the two are placed as Flash places them
-     * rather than the bar being carved out of the list's box.
+     * window (and the list's as `viewportLayout`), so the bar is not carved out of the list's box.
      */
     scrollbarLayout?: BoxLayout;
     contentLayout?: BoxLayout;
@@ -57,11 +54,9 @@ export interface ScrollAreaProps {
 }
 
 /**
- * A masked scrollable viewport with one or two themed scrollbars beside it - what a
- * `scrollable_itemlist` / `scrollable_itemgrid` and a list with a layout's own `scrollbar_*` window
- * draw as. Owns the `useScrollController` instance(s) and hands their computed pieces down as plain
- * props to `ScrollViewport` and the scrollbars (see `createScrollbar` for why the controller lives
- * here, not in the scrollbar).
+ * A masked scrollable viewport with one or two themed scrollbars beside it. It owns the
+ * `useScrollController` instances and hands their pieces as props to `ScrollViewport` and the
+ * scrollbars (see `createScrollbar` for why the controller lives here).
  */
 export const ScrollArea = forwardRef<PixiContainer, ScrollAreaProps>(
     (
@@ -72,9 +67,8 @@ export const ScrollArea = forwardRef<PixiContainer, ScrollAreaProps>(
         const showHorizontal = orientation === 'horizontal' || orientation === 'both';
         const isBoth = orientation === 'both';
 
-        // reachThreshold/onReachStart/onReachEnd apply only while a single axis scrolls - with
-        // 'both' it is ambiguous which axis "start"/"end" refers to, so they are dropped rather
-        // than guessed.
+        // reachThreshold/onReachStart/onReachEnd apply only while a single axis scrolls: with 'both'
+        // it is ambiguous which axis "start" and "end" refer to.
         const vertical = useScrollController({
             orientation: 'vertical',
             step,

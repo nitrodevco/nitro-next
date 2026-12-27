@@ -1,12 +1,11 @@
-// Body filled by hand from the AS3 (`CallForHelpFromIMMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `CallForHelpFromIMMessageComposer(message, topicId, reportedUserId, chatEntries, name, email)`. */
 export type CallForHelpFromIMComposerType = {
     message: string;
     topicId: number;
     reportedUserId: number;
-    /** `ChatReportController.collectSelectedEntries(3, user)`: user id and text, one pair per message. */
+    /** User id and text, one pair per message. */
     chatEntries: (number | string)[];
     name: string;
     email: string;

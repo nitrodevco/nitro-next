@@ -1,8 +1,6 @@
 /**
- * The screen effects of build 140's cinematic camera (`UnknownClass_971896`, and
- * `UnknownClass_0e5e59.unk_f08298`, `unk_46dcb4` and `unk_db7d2d`, which start and run them): which
- * play, how strong each is this frame, and how far they sway or shake the camera. What they look
- * like is `cinematicEffectsLayer`'s.
+ * The cinematic camera's screen effects: which play, how strong each is this frame, and how far they
+ * sway or shake the camera. What they look like is `cinematicEffectsLayer`'s.
  */
 import { CinematicTween } from './cinematicTween';
 
@@ -16,13 +14,13 @@ export const CINEMATIC_FX_LOW_HEALTH = 6;
 export const CINEMATIC_FX_CLEAR = 8;
 export const CINEMATIC_FX_BLUR = 9;
 
-/** `unk_ffe298`: effects that play only while the camera is controlled. */
+/** Effects that play only while the camera is controlled. */
 const CONTROLLED_ONLY: ReadonlySet<number> = new Set([ CINEMATIC_FX_DIZZY, CINEMATIC_FX_FLASH, CINEMATIC_FX_BLUR ]);
 
 /** The effects that may go on until they are cleared, with duration 0. */
 const ENDLESS: ReadonlySet<number> = new Set([ CINEMATIC_FX_POISON, CINEMATIC_FX_DIZZY, CINEMATIC_FX_LOW_HEALTH, CINEMATIC_FX_BLUR ]);
 
-/** `unk_ad1bf1` and `unk_f7cd72`: the shortest effect, and how long one takes to come in or fade, in ms. */
+/** The shortest effect, and how long one takes to come in or fade, in ms. */
 const MINIMUM_DURATION = 1000;
 const FADE_TIME = 200;
 
@@ -39,7 +37,7 @@ export interface CinematicEffect {
     transition: CinematicTween<CinematicEffect>;
 }
 
-/** `unk_46dcb4`: takes an effect to a strength from what it shows now, and starts its time again. */
+/** Takes an effect to a strength from what it shows now, and starts its time again. */
 const retarget = (effect: CinematicEffect, strength: number, duration: number) => {
     effect.strength *= effect.opacity;
     effect.opacity = 1;
@@ -56,14 +54,14 @@ const retarget = (effect: CinematicEffect, strength: number, duration: number) =
     effect.transition = new CinematicTween(effect, time).animate('strength', strength);
 };
 
-/** `unk_bc29db`: fades every effect out. */
+/** Fades every effect out. */
 export const clearCinematicEffects = (effects: readonly CinematicEffect[], duration: number = MINIMUM_DURATION): void => {
     for (const effect of effects) retarget(effect, 0, duration);
 };
 
 /**
- * `unk_f08298`, the effect operation: type, duration, strength in percent, shake. An effect already
- * playing takes the new strength and time; one asked for at strength 0 that is not playing is nothing.
+ * The effect operation: type, duration, strength in percent, shake. An effect already playing takes
+ * the new strength and time; one asked for at strength 0 that is not playing is nothing.
  */
 export const startCinematicEffect = (effects: CinematicEffect[], controlled: boolean, type: number, duration: number, strength: number, shake: boolean): void => {
     if (!controlled && CONTROLLED_ONLY.has(type)) return;
@@ -113,7 +111,7 @@ const opacityOf = (effect: CinematicEffect): number => {
     }
 };
 
-/** `unk_db7d2d`: steps every effect, dropping those that ended, and adds their sway and shake to `offset`. */
+/** Steps every effect, dropping those that ended, and adds their sway and shake to `offset`. */
 export const advanceCinematicEffects = (effects: CinematicEffect[], time: number, controlled: boolean, canvasScale: number, offset: { x: number; y: number }): void => {
     for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
@@ -151,7 +149,7 @@ export const advanceCinematicEffects = (effects: CinematicEffect[], time: number
     }
 };
 
-/** `UnknownClass_6a3629.unk_60e2f7`: the blur effect at full strength, in pixels of the room's view. */
+/** The blur effect at full strength, in pixels of the room's view. */
 const FULL_BLUR = 20;
 
 /** The blur the effects put on the room this frame, in pixels. */

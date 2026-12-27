@@ -12,7 +12,7 @@ export type TurboNoticeMessageType = {
 };
 
 /**
- * Not Habbo's: Turbo's `notices.live` extension - one of the notices under the purse put up or
+ * Not Habbo's: Turbo's `notices.live` extension. One of the notices under the purse is put up or
  * taken down while the client runs, as the countdown notice of a restart. See Turbo's
  * `docs/client-capabilities.md`.
  */

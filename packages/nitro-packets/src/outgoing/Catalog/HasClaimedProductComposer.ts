@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type HasClaimedProductComposerType = {
@@ -6,7 +6,6 @@ export type HasClaimedProductComposerType = {
     claimId: string;
 };
 
-/** `HasClaimedProductMessageComposer`: `SpecialItemsController.initialize`. */
 export class HasClaimedProductComposer implements IOutgoingPacket<HasClaimedProductComposerType> {
     public constructor(private params: HasClaimedProductComposerType) { }
 

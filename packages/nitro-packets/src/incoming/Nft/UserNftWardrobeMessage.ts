@@ -1,4 +1,5 @@
-// Body filled by hand from the AS3 (the user NFT wardrobe parser: a count, then `NftWardrobeItem`s) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
+// The body: a count, then `NftWardrobeItem`s.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { INftWardrobeItem, NftWardrobeItemParser } from '../Data/NftWardrobeItemParser';

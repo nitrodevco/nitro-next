@@ -1,7 +1,4 @@
-/**
- * Mounts the invitation popup - build 140's `UnknownClass_aa2927`: one invitation at a time, the next
- * once it is answered or put off.
- */
+/** Mounts the invitation popup: one invitation at a time, the next once it is answered or put off. */
 import { postponeGroupInvitation, respondGroupInvitation, silenceGroupInvitations } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';

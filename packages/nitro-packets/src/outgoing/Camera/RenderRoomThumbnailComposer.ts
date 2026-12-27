@@ -1,11 +1,7 @@
-// Body filled by hand from the AS3 (`RenderRoomThumbnailMessageComposer` / `RenderRoomMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * `RenderRoomThumbnailMessageComposer` (a `RenderRoomMessageComposer` that packs its data straight
- * away): the room's render data, zlib-deflated (`compressData`), sent as one byte array - its length,
- * then its bytes (`EvaWireFormat`'s `ByteArray`).
- */
+/** The room's render data, zlib-deflated and sent as one byte array: its length, then its bytes. */
 export type RenderRoomThumbnailComposerType = {
     data: Uint8Array;
 };

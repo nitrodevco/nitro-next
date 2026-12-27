@@ -1,8 +1,3 @@
-/**
- * `conditions/TeamHasScore.buildInputs` - the `team` section (the triggering user's team, then the
- * four teams), the `comparison_selection` section and the `setscore2` slider (0 to 1000, with its
- * number input).
- */
 import { SLIDER_CONVERTER_ECHO, TEAM_HAS_SCORE_MAX, TeamHasScoreConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

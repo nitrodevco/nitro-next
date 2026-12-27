@@ -1,18 +1,8 @@
 /**
- * "Buy or publish" - Flash `PhotoPurchaseConfirmationDialog` over
- * `habbo-room-ui-com/photo_purchase_confirmation_xml`, opened by the photo lab's Preview, centred.
- *
- * - The competition, the spending disclaimer and the publish parts leave the list unless
- *   `camera.competition.enabled`, `disclaimer.credit_spending.enabled` and `camera.photo.publishing.enabled`
- *   keep them (`removeListItem`, then `resizeToFitContent`).
- * - The buttons stay off while the server renders the photo; its picture (`CameraStorageUrlMessage`,
- *   `stories.image_url_base` + url) loading turns them on with "Your image is ready!". An empty url is the
- *   24-hour render limit.
- * - Prices from `InitCameraMessage` (`setPrices`): the poster's credits, its duckets when above 0, the
- *   publish duckets. Buy and Publish check the purse first (`checkPurse`), then send
- *   `PurchasePhotoMessageComposer` / `PublishPhotoMessageComposer` with every button off and Cancel reading
- *   Close; `CameraPurchaseOKMessage` and `CameraPublishStatusMessage` answer them.
- * - Cancel and the header's close go back to the viewfinder (`startTakingPhoto("photoPurchaseCancel")`).
+ * "Buy or publish" (`PhotoPurchaseConfirmationDialog`), opened by the photo lab's Preview. The
+ * buttons stay off while the server renders the photo and come on when its picture
+ * (`stories.image_url_base` + url) loads; an empty url is the 24-hour render limit. Cancel and the
+ * header's close go back to the viewfinder.
  */
 import { useEffect, useState } from 'react';
 
@@ -48,13 +38,12 @@ const PhotoPurchaseConfirmation = () => {
     const disclaimerEnabled = useConfigBoolean('disclaimer.credit_spending.enabled');
     const publishingEnabled = useConfigBoolean('camera.photo.publishing.enabled');
     const [ disclaimerAccepted, setDisclaimerAccepted ] = useState(!disclaimerEnabled);
-    // `disableButtons(true)`: once a purchase or a publish was asked for, Cancel reads Close.
+    // Cancel reads Close once a purchase or a publish was asked for.
     const [ closeCaption, setCloseCaption ] = useState(false);
     const [ picture, setPicture ] = useState<HTMLCanvasElement | undefined>(undefined);
     const frame = useTemplateFrame({ id: 'photo-purchase-confirmation', centered: true, rememberPosition: false, resizeDirection: 'none', onClose: returnToViewfinder });
     const { state, imageUrl } = purchase;
 
-    // `setImageUrl` -> `onImageLoaded`: the picture drawn to the image's width, then "Your image is ready!".
     useEffect(() => {
         if (!imageUrl) return;
 
@@ -83,7 +72,7 @@ const PhotoPurchaseConfirmation = () => {
         };
     }, [ imageUrl ]);
 
-    /** `checkPurse`: duckets are activity point type 0. */
+    /** Duckets are activity point type 0. */
     const checkPurse = (credits: number, duckets: number) => {
         if (ownCredits < credits) {
             showNotEnoughCreditsAlert();

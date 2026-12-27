@@ -1,23 +1,18 @@
 /**
- * Turns a wired style's text template (`text_view`, `text_bold_view`, `text_html`, the input's
- * `field`) plus the per-text overrides of `TextParam` into a Flash text format, and does the
- * two pieces of `ITextWindow` behaviour the presets rely on: `overflowReplace = "..."` and
- * `maxLines`.
+ * Turns a wired style's text template plus the per-text overrides into a Flash text format, and cuts
+ * text as `overflowReplace = "..."` and `maxLines` do.
  *
- * The templates cannot all be named by a `textStyle` key alone: illumina's bold text is
- * `il_regular` with the `bold` variable set, and `TextParam` overrides the font size, the colour
- * and the underline per text. The format starts from the key's Flash style and applies those on
- * top, so the text is still drawn by the exact renderer.
+ * A `textStyle` key alone cannot name every template: illumina's bold text is `il_regular` with
+ * `bold` set, and the font size, colour and underline vary per text. They are applied on top of the
+ * key's Flash style, so the text is still drawn by the exact renderer.
  */
 import { FLASH_TEXT_GUTTER, FlashTextFormat, FlashTextRenderer, HABBO_TEXT_STYLES, layoutFlashTextBlock, normalizeFlashTextFormat, parseCssHexColor } from '#base/theme';
 import { WiredStyleTextTemplate } from '#base/wired';
 
 export interface WiredTextOverrides {
-    /** `TextParam.textColor` - a CSS `#rrggbb`. */
+    /** A CSS `#rrggbb`. */
     color?: string | null;
-    /** `TextParam.fontSize`. */
     fontSize?: number;
-    /** `TextParam.underline`. */
     underline?: boolean;
 }
 
@@ -46,14 +41,17 @@ export const wiredTextFormat = (template: WiredStyleTextTemplate, { color, fontS
     return format;
 };
 
-/** The field width a single line of `text` needs, gutters included; `null` when the exact renderer cannot measure it. */
+/**
+ * The field width a single line of `text` needs, gutters included; `null` when the exact renderer
+ * cannot measure it.
+ */
 export const measureWiredText = (text: string, format: FlashTextFormat): number | null => {
     const width = FlashTextRenderer.measure(text, format);
 
     return (width === null) ? null : (Math.ceil(width) + (FLASH_TEXT_GUTTER * 2));
 };
 
-/** `overflowReplace = "..."` - the longest start of `text` that fits `fieldWidth` with the dots appended. */
+/** The longest start of `text` that fits `fieldWidth` with "..." appended. */
 export const truncateWiredText = (text: string, format: FlashTextFormat, fieldWidth: number): string => {
     const full = measureWiredText(text, format);
 
@@ -73,7 +71,7 @@ export const truncateWiredText = (text: string, format: FlashTextFormat, fieldWi
     return text.substring(0, low) + OVERFLOW_REPLACE;
 };
 
-/** `maxLines` - the text cut to the lines it may show once wrapped to `wrapWidth`; 0 or less means no limit. */
+/** The text cut to the lines it may show once wrapped to `wrapWidth`; 0 or less means no limit. */
 export const limitWiredTextLines = (text: string, format: FlashTextFormat, wrapWidth: number, maxLines: number): string => {
     if (maxLines <= 0) return text;
 

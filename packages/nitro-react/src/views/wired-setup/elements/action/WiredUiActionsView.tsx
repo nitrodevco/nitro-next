@@ -1,8 +1,4 @@
-/**
- * `UnknownDefaultActionType_de9cfa.buildInputs` and `UnknownDefaultActionType_cd59a2.buildInputs`
- * (build 140) - showing a wired UI furni's window ("close the existing window") and closing it ("close
- * the window of the same Window Group", folded).
- */
+/** Showing a wired UI furni's window, and closing it. */
 import type { WiredElementView, WiredUiOptionForm } from '#base/wired';
 
 import { WiredUiOptionSection } from '../shared/WiredUiOptionSection';

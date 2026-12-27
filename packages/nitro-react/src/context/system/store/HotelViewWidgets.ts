@@ -1,16 +1,14 @@
 /**
- * The reception's widget configuration, read from the hotel's `landing.view.*` variables the way
- * `WidgetContainerLayout.registerDynamicWidgets`, `WidgetContainerWidget.createWidgetContainer`
- * and `GenericWidget.configureContentColumn` / `configureLayout` read them. Pure functions of the
- * config, shared by the reception's packet handler (what each widget asks the server for) and its
- * views (what each widget draws).
+ * The reception's widget configuration, read from the hotel's `landing.view.*` variables
+ * (`WidgetContainerLayout`, `GenericWidget`). Pure functions, shared by the reception's packet
+ * handler (what each widget asks the server for) and its views (what each widget draws).
  */
 import type { ColorableTextFormat, TemplateBindings } from '#base/theme';
 import { toCssHexColor } from '#base/utils';
 
 import { hotelViewProperty } from './HotelViewSlice';
 
-/** `LandingViewWidgetType`: the widget names a slot's `.widget` variable can carry. */
+/** The widget names a slot's `.widget` variable can carry. */
 export const LandingViewWidgetType = {
     AVATARIMAGE: 'avatarimage',
     EXPIRINGCATALOGPAGE: 'expiringcatalogpage',
@@ -36,14 +34,13 @@ export const LandingViewWidgetType = {
 } as const;
 
 /**
- * The widget types this port draws in a slot. `LandingViewWidgetType.getWidgetForType` builds
- * every name above, and the port draws each of them; a slot naming any other type stays empty -
- * which `DynamicLayoutManager` treats exactly like an unconfigured slot. The competition prizes
- * draw only the community goal progress another widget or element asks for, and the hall of fame
- * asks the bottom slot's schedule (`landing.view.dynamic.slot.6.conf`) wherever it is - see their
- * views. The talents, Habbo Way and safety quiz promos draw in full but their buttons lead to
- * windows the port has not got (the talent track, the Habbo Way, the safety booklet) - see each
- * widget's view.
+ * The widget types this port draws in a slot. A slot naming any other type stays empty, like an
+ * unconfigured one. The competition prizes draw only the community goal progress another widget or
+ * element asks for, and the hall of fame asks the bottom slot's schedule
+ * (`landing.view.dynamic.slot.6.conf`) wherever it is.
+ *
+ * Not ported: the talent track, Habbo Way and safety booklet windows, which those promos' buttons
+ * lead to.
  */
 export const PORTED_LANDING_VIEW_WIDGETS: ReadonlySet<string> = new Set([
     LandingViewWidgetType.GENERIC,
@@ -70,22 +67,20 @@ export const PORTED_LANDING_VIEW_WIDGETS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The slots `DynamicLayoutManager` has containers for (`widget_slot_1` .. `_5`).
- * `registerDynamicWidgets` also reads `landing.view.dynamic.slot.6.widget`, but
- * `dynamic_widget_grid` has no `widget_slot_6`, so that widget never initializes; slot 6 is
- * instead the default layout's `widget_placeholder_bottom_slot` (`setupBottomSlotWidgetName`).
+ * The slots with containers (`widget_slot_1` to `_5`). `landing.view.dynamic.slot.6.widget` is read
+ * too, but the grid has no `widget_slot_6`: slot 6 goes in the default layout's
+ * `widget_placeholder_bottom_slot` instead.
  */
 export const LANDING_VIEW_DYNAMIC_SLOTS = [ 1, 2, 3, 4, 5 ] as const;
 
-/** `setupBottomSlotWidgetName`: the slot whose widget goes in the default layout's `widget_placeholder_bottom_slot`. */
+/** The slot whose widget goes in the default layout's `widget_placeholder_bottom_slot`. */
 export const HOTEL_VIEW_BOTTOM_SLOT = 6;
 
 /**
- * The widgets the port draws in the bottom slot. Only `WidgetContainerLayout`'s fixed widgets can go
- * there (the placeholder is renamed after the type, and only a fixed widget looks for one by name);
- * of those, these are ported. A bottom slot naming any other type stays empty: `catalogpromosmall`
- * and `roomhoppernetwork` are not fixed widgets, and `avatarimage` is, but the reception has its own
- * `widget_placeholder_avatarimage` already, which that widget takes.
+ * The widgets the port draws in the bottom slot. Only fixed widgets can go there, because the
+ * placeholder is renamed after the type and only a fixed widget looks for one by name.
+ * `catalogpromosmall` and `roomhoppernetwork` are not fixed. `avatarimage` is, but it takes the
+ * reception's own `widget_placeholder_avatarimage`. A slot naming any other type stays empty.
  */
 export const BOTTOM_SLOT_LANDING_VIEW_WIDGETS: ReadonlySet<string> = new Set([
     LandingViewWidgetType.EXPIRINGCATALOGPAGE,
@@ -102,22 +97,21 @@ export const BOTTOM_SLOT_LANDING_VIEW_WIDGETS: ReadonlySet<string> = new Set([
     LandingViewWidgetType.ACHIEVEMENTCOMPETITIONHALLOFFAME,
 ]);
 
-/** `landing.view.dynamic.slot.<slot>.widget`. */
 export const hotelViewSlotWidget = (config: Record<string, unknown>, slot: number): string => hotelViewProperty(config, `landing.view.dynamic.slot.${slot}.widget`);
 
-/** `WidgetContainerWidget.initialize`: the scheduling string a container slot asks the timing code for. */
+/** The scheduling string a container slot asks the timing code for. */
 export const hotelViewSlotSchedule = (config: Record<string, unknown>, slot: number): string => hotelViewProperty(config, `landing.view.dynamic.slot.${slot}.conf`);
 
-/** `WidgetContainerWidget.createWidgetContainer`: the widget a timing code names. */
+/** The widget a timing code names. */
 export const hotelViewCodeWidget = (config: Record<string, unknown>, code: string): string => hotelViewProperty(config, `landing.view.${code}.widget`);
 
 /**
- * `GenericWidget.getConf`: a generic widget's `conf` or `layout`, under its configuration code
- * when a container chose it, else under its own slot.
+ * A generic widget's `conf` or `layout`: under its configuration code when a container chose it,
+ * else under its own slot.
  */
 export const hotelViewGenericConf = (config: Record<string, unknown>, slot: number, code: string | null, name: 'conf' | 'layout'): string => hotelViewProperty(config, (code !== null) ? `landing.view.${code}.${name}` : `landing.view.dynamic.slot.${slot}.${name}`);
 
-/** `GenericWidget.isWideSlot`: slots 3 and 5 are the right pane, the rest the left. */
+/** Slots 3 and 5 are the right pane, the rest the left. */
 export const isWideHotelViewSlot = (slot: number) => (slot !== 3) && (slot !== 5);
 
 /** One `type,arg,arg...` entry of a generic widget's `conf`. */
@@ -126,7 +120,7 @@ export interface HotelViewGenericElement {
     args: string[];
 }
 
-/** `configureContentColumn`'s split: `;` between elements, `,` between an element's arguments. */
+/** `;` between elements, `,` between an element's arguments. */
 export const parseHotelViewGenericConf = (conf: string): HotelViewGenericElement[] => {
     if (!conf) return [];
 
@@ -144,8 +138,8 @@ export interface HotelViewGenericLayoutEntry {
 }
 
 /**
- * `configureLayout`'s split: one `key,value` per `;`, in order - each is applied to the built widget
- * in turn (`bitmap.x`, `content.width`, `container.height`...), so a later entry sees an earlier one.
+ * One `key,value` per `;`. Entries apply in order (`bitmap.x`, `content.width`,
+ * `container.height`...), so a later one sees an earlier one.
  */
 export const parseHotelViewGenericLayout = (layout: string): HotelViewGenericLayoutEntry[] => layout.split(';').map((entry) => {
     const [ key, value ] = entry.split(',');
@@ -153,25 +147,21 @@ export const parseHotelViewGenericLayout = (layout: string): HotelViewGenericLay
     return { key, value: value ?? '' };
 });
 
-/** `CustomTimerElementHandler`: `customtimer,<floating>,<x>,<y>,<remainingKey>,<expiredKey>,<timeStr>`. */
+/** `customtimer,<floating>,<x>,<y>,<remainingKey>,<expiredKey>,<timeStr>`. */
 export const hotelViewTimerTimeStr = (element: HotelViewGenericElement): string => element.args[5] ?? '';
 
-/** `LandingViewElementType.CUSTOMTIMER`. */
 export const LANDING_VIEW_ELEMENT_CUSTOMTIMER = 'customtimer';
 
-/** `LandingViewElementType.COMMUNITYGOALTIMER`: `communitygoaltimer,<floating>,<x>,<y>,<remainingKey>,<expiredKey>`. */
+/** `communitygoaltimer,<floating>,<x>,<y>,<remainingKey>,<expiredKey>`. */
 export const LANDING_VIEW_ELEMENT_COMMUNITYGOALTIMER = 'communitygoaltimer';
 
-/** `LandingViewElementType.COMMUNITYGOALSCORE`: `communitygoalscore,<digits>,<updateFrequency>,<pollMillis>,<floating>,<x>,<y>`. */
+/** `communitygoalscore,<digits>,<updateFrequency>,<pollMillis>,<floating>,<x>,<y>`. */
 export const LANDING_VIEW_ELEMENT_COMMUNITYGOALSCORE = 'communitygoalscore';
 
-/** `LandingViewElementType.SUBMITCOMPETITIONROOM`: `submitcompetitionroom,<caption>,<submittedCaption>,<goalCode>`. */
+/** `submitcompetitionroom,<caption>,<submittedCaption>,<goalCode>`. */
 export const LANDING_VIEW_ELEMENT_SUBMITCOMPETITIONROOM = 'submitcompetitionroom';
 
-/**
- * `LandingViewElementType.createHandler`'s `REQUESTBADGEBUTTON` .. `REQUESTBADGEBUTTONFIFTH`: one
- * `RequestBadgeButtonElementHandler` each - `<type>,<caption>,<requestCode>,<x>,<y>[,<floating>]`.
- */
+/** Each is `<type>,<caption>,<requestCode>,<x>,<y>[,<floating>]`. */
 export const LANDING_VIEW_ELEMENT_REQUESTBADGEBUTTONS: ReadonlySet<string> = new Set([
     'requestbadgebutton',
     'requestbadgebuttonsecond',
@@ -180,18 +170,16 @@ export const LANDING_VIEW_ELEMENT_REQUESTBADGEBUTTONS: ReadonlySet<string> = new
     'requestbadgebuttonfifth',
 ]);
 
-/** `RequestBadgeButtonElementHandler._badgeRequestCode`. */
 export const hotelViewBadgeRequestCode = (element: HotelViewGenericElement): string => element.args[1] ?? '';
 
-/** The `submitcompetitionroom` element's goal code (`_goalCode`). */
 export const hotelViewCompetitionGoalCode = (element: HotelViewGenericElement): string => element.args[2] ?? '';
 
-/** `communitygoalscore`'s poll period in ms (`new Timer(param3[3])`). */
+/** `communitygoalscore`'s poll period in milliseconds. */
 export const hotelViewCommunityGoalScorePollMillis = (element: HotelViewGenericElement): number => parseInt(element.args[2] ?? '', 10) | 0;
 
 /**
- * `CommonWidgetSettings`: the hotel-wide colours every `COLORABLE`-tagged widget text is given.
- * An empty variable keeps the class default, and a value equal to that default reads as unset.
+ * The hotel-wide colours every `COLORABLE`-tagged widget text is given. An empty variable keeps the
+ * class default, and a value equal to that default reads as unset.
  */
 export interface HotelViewCommonSettings {
     textColor: number | null;
@@ -218,7 +206,6 @@ export const hotelViewCommonSettings = (config: Record<string, unknown>): HotelV
     };
 };
 
-/** `HabboLandingView.dynamicLayoutLeftPaneWidth` / `RightPaneWidth`: `getInteger` with 500 / 250. */
 export const hotelViewPaneWidths = (config: Record<string, unknown>) => {
     const read = (key: string, fallback: number) => {
         const value = parseInt(hotelViewProperty(config, key), 10);
@@ -229,7 +216,7 @@ export const hotelViewPaneWidths = (config: Record<string, unknown>) => {
     return { left: read('landing.view.dynamic.leftPaneWidth', 500), right: read('landing.view.dynamic.rightPaneWidth', 250) };
 };
 
-/** `WidgetContainerLayout.applyCommonWidgetSettings` as ThemeText props, for a `COLORABLE` text. */
+/** The common settings as ThemeText props, for a `COLORABLE` text. */
 export const hotelViewColorableFormat = (settings: HotelViewCommonSettings): ColorableTextFormat => ({
     fill: (settings.textColor !== null) ? toCssHexColor(settings.textColor) : undefined,
     flashFormat: {
@@ -239,8 +226,8 @@ export const hotelViewColorableFormat = (settings: HotelViewCommonSettings): Col
 });
 
 /**
- * `WidgetContainerLayout.applyCommonWidgetSettings` over a widget drawn from its template: the
- * hotel's colours on each of the named `COLORABLE`-tagged texts, merged into what else they bind.
+ * For a widget drawn from its template: the hotel's colours on each of the named `COLORABLE`-tagged
+ * texts, merged into what else they bind.
  */
 export const hotelViewColorableBindings = (settings: HotelViewCommonSettings, names: readonly string[], bindings: TemplateBindings = {}): TemplateBindings => {
     const colorable = {
@@ -254,17 +241,17 @@ export const hotelViewColorableBindings = (settings: HotelViewCommonSettings, na
     return bindings;
 };
 
-/** The community goal's data its meter reads - `CommunityGoalData`. */
+/** The community goal data the meter reads. */
 export interface HotelViewCommunityGoalMeterData {
     communityHighestAchievedLevel: number;
     percentCompletionTowardsNextLevel: number;
     scoreRemainingUntilNextLevel: number;
 }
 
-/** `CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES`: the needle frame each level starts at. */
+/** The needle frame each level starts at. */
 export const COMMUNITY_GOAL_NEEDLE_BASE_FRAMES = [ 0, 8, 16, 23 ] as const;
 
-/** `CommunityGoalWidget.getCurrentNeedleFrame`: the level's base frame, plus its share of the way to the next. */
+/** The level's base frame, plus its share of the way to the next. */
 export const communityGoalNeedleFrame = (goal: HotelViewCommunityGoalMeterData): number => {
     const frames = COMMUNITY_GOAL_NEEDLE_BASE_FRAMES;
     const level = goal.communityHighestAchievedLevel;
@@ -277,11 +264,11 @@ export const communityGoalNeedleFrame = (goal: HotelViewCommunityGoalMeterData):
     return base + Math.floor((goal.percentCompletionTowardsNextLevel * (span + 0.001)) / 100);
 };
 
-/** `CommunityGoalVsModeWidget`'s `NEEDLE_LEVELS` and `NEEDLE_FRAMES`: a needle that swings either way from the middle. */
+/** Vs mode's needle levels and frames: the needle swings either way from the middle. */
 const VS_NEEDLE_LEVELS = [ -3, -2, -1, 0, 1, 2, 3 ];
 const VS_NEEDLE_FRAMES = [ 0, 0, 4.75, 11.5, 16.25, 23, 23 ];
 
-/** `CommunityGoalVsModeWidget.getCurrentNeedleFrame`: towards the side the score is moving to. */
+/** The needle moves towards the side the score is moving to. */
 export const communityGoalVsNeedleFrame = (goal: HotelViewCommunityGoalMeterData): number => {
     const level = goal.communityHighestAchievedLevel;
 
@@ -295,6 +282,6 @@ export const communityGoalVsNeedleFrame = (goal: HotelViewCommunityGoalMeterData
     return Math.round(base + ((goal.percentCompletionTowardsNextLevel / 100) * span * direction));
 };
 
-/** `CommunityGoalWidget.update`: the meter waits this long after the progress arrives, then builds up over a second. */
+/** The meter waits this long after the progress arrives, then builds up over a second. */
 export const COMMUNITY_GOAL_METER_DELAY_MS = 1500;
 export const COMMUNITY_GOAL_METER_BUILDUP_MS = 1000;

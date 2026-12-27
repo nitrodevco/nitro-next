@@ -1,9 +1,6 @@
 /**
- * The `handitem` section `conditions/ActorHasHandItem` and `selectors/§_-l1M§` (users with hand
- * item) build the same way in their `buildInputs`: the hand item dropdown
- * (`wiredfurni.tooltip.handitem` as its caption, `${handitem<code>}` per option) over the
- * `capture.handitem` button. What a capture selects is each element's own `captureHanditem`, so
- * the button only reports the press.
+ * The hand item dropdown and "capture" button two boxes share. What a capture selects is each
+ * element's own, so the button only reports the press.
  */
 import { WiredButton } from '../../kit/WiredButton';
 import { WiredDropdown } from '../../kit/WiredDropdown';
@@ -15,7 +12,6 @@ export interface HandItemSectionProps {
     handItems: readonly number[];
     selected: number;
     onSelect: (handItem: number) => void;
-    /** `captureHanditem`. */
     onCapture: () => void;
 }
 

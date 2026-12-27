@@ -1,16 +1,15 @@
 /**
- * `conditions/UserCountIn` (`wf_cnd_user_count_in`) - the number of users in the room is within a
- * range; inverted (`NOT_USER_COUNT_IN`), outside it.
+ * The number of users in the room is within a range (`wf_cnd_user_count_in`); inverted
+ * (`NOT_USER_COUNT_IN`), outside it.
  *
- * Int params: `[ minimum, maximum ]`, each 0 to 125 (`usercountmin` / `usercountmax` sliders
- * without a number input).
+ * Int params: `[ minimum, maximum ]`, each 0 to 125, on sliders without a number input.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createSliderSection(..., new §_-L3§(), 0, 125, 1, false)` - both sliders. */
+/** Both sliders' maximum. */
 export const USER_COUNT_IN_MAX = 125;
 
 export interface UserCountInConditionForm {

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IChestItemType, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WithdrawItemsFromChestComposerType = {
@@ -7,7 +7,7 @@ export type WithdrawItemsFromChestComposerType = {
     amount: number;
 };
 
-/** Flash `ChestItemType.addToComposer` writes the type as wall flag, type id, legacy poster id. */
+/** A furni type goes out as wall flag, type id, legacy poster id. */
 export class WithdrawItemsFromChestComposer implements IOutgoingPacket<WithdrawItemsFromChestComposerType> {
     public constructor(private params: WithdrawItemsFromChestComposerType) { }
 

@@ -7,12 +7,9 @@ import { CatalogClubGiftConfirmationView } from '#base/views/catalog/club/Catalo
 import { CatalogVipBenefitsView } from '#base/views/catalog/club/CatalogVipBenefitsView';
 
 /**
- * The club windows, mounted beside the catalogue inside its store's provider (`CatalogWrapper`):
- * Flash builds them straight on the desktop, not in the catalogue window, so they stay up with the
- * catalogue closed - `ClubBuyConfirmationDialog`, `ClubExtendConfirmationDialog` (the server offers
- * it at any time), `ClubGiftConfirmationDialog`, `VipBenefitsWindow`, and the club centre
- * (`HabboClubCenter`'s `ClubCenterView`, the `club_center` window) whose data is the catalogue
- * store's club slice.
+ * The club windows and the club centre, mounted beside the catalogue inside its store's provider
+ * (`CatalogWrapper`). They go straight on the desktop, not in the catalogue window, so they stay up
+ * with the catalogue closed. The server can offer the club extension at any time.
  */
 export const CatalogClubComponent = () => {
     const isClubCenterVisible = useIsWindowVisible('club_center');

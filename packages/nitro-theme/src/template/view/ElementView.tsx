@@ -29,9 +29,8 @@ import { ClipEscapeContext, Flow, FLOWS, ParentTintContext, TemplateViewContext 
 const POINTER_DIRECTIONS = new Set<PointerDirection>([ 'up', 'down', 'left', 'right' ]);
 
 /**
- * The box of a window that holds others. Under a `#icon` / `#bg` tag it takes its `dynamic_style`
- * host's child rule with everything in it, as `Border`'s `dynamicRole` does (build 140's group
- * window, whose tagged card borders hold the card). A bitmap and a text take theirs in their face.
+ * Under a `#icon` / `#bg` tag it takes its `dynamic_style` host's child rule with everything in it,
+ * as `Border`'s `dynamicRole` does. A bitmap and a text take theirs in their face.
  */
 const HolderBox = ({ element, alpha, ...props }: { element: TemplateElement; alpha: number } & Omit<ComponentProps<typeof Box>, 'ref'>) => {
     const effect = useDynamicStyleEffect(element.children.length ? dynamicRoleOf(element) : undefined);
@@ -49,16 +48,15 @@ interface ElementViewProps {
     context: TemplateViewContext;
     id: string;
     flow?: Flow;
-    /** A list's `show` over this item: whether it is one of the names shown. */
+    /** Whether a list's `show` names this item. */
     shown?: boolean;
-    /** Drawn as shown whatever it is: an element kept mounted (`keepMounted`), inside the box that shows or hides it. */
+    /** Always drawn as shown: a `keepMounted` element inside the box that shows or hides it. */
     reveal?: boolean;
 }
 
 /**
- * One element and its subtree. Memoised: every prop is the template's own data or stable, and the
- * element reads its binding and laid-out rect from the store itself - so a changed caption redraws
- * that text alone, not its parent or its siblings.
+ * Memoised: props are template data or stable, and binding and rect are read from the store, so a
+ * changed caption redraws that text alone.
  */
 const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementViewProps) => {
     const state = useSyncExternalStore(context.store.subscribe, () => context.store.get(element));
@@ -68,9 +66,8 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     const parentTint = useContext(ParentTintContext);
     const binding = state?.binding;
     const rect: TemplateRect = state?.rect ?? element;
-    // Clipped once, the window keeps the clipping box and only stops cutting when nothing reaches
-    // out any more: the box going would take its children out and draw them anew, losing what they
-    // hold - a slider knob moved off its overhang, its drag (`useDragTarget`) with it.
+    // Once clipped, the clipping box stays and only stops cutting: removing it would remount the
+    // children and lose their state (a dragged slider knob's drag, `useDragTarget`).
     const [ clipped, setClipped ] = useState(!!rect.clip);
 
     if (rect.clip && !clipped) setClipped(true);
@@ -109,10 +106,10 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     const ownAlpha = (hidden ? 0.4 : 1) * blend;
     /*
      * A window drawn into its parent's graphic context blends only what it draws itself
-     * (`WindowRendererItem.render` copies its bitmap in at `alphaMultiplier = blend`); its children
-     * draw on their own, unfaded - `colourGridWidget` at `blend="0"` still shows its swatches. A
-     * window with a context of its own fades the context, children and all. A binding's `alpha`
-     * fades the whole subtree, as Flash's code does by blending each child too (`enableWindow`).
+     * (`WindowRendererItem.render` copies it at `alphaMultiplier = blend`), so its children stay
+     * unfaded (`colourGridWidget` at `blend="0"` still shows its swatches). One with its own context
+     * fades children too. A binding's `alpha` fades the whole subtree, as Flash's code blends each
+     * child (`enableWindow`).
      */
     const faceOnlyBlend = (binding?.alpha === undefined) && (blend !== 1) && templateUsesParentGraphics(element) && ((element.children.length > 0) || !!binding?.children);
     const alpha = faceOnlyBlend ? (hidden ? 0.4 : 1) : ownAlpha;
@@ -130,7 +127,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     const list = TEMPLATE_LISTS[element.tag];
     const childFlow = FLOWS[element.tag];
     const show = list ? binding?.show : undefined;
-    // The order the children draw in (`childDrawOrder`). A flow lays its children out in their order, so its children keep it.
+    // A flow's children keep their order, as it lays them out in it.
     const { order: drawOrder, moved, split, lifted } = (!childFlow && (element.tag !== 'selector')) ? childDrawOrder(element) : { order: element.children.map((_, index) => index), moved: new Set<number>(), split: new Set<number>(), lifted: new Map<number, number>() };
 
     const childViews = drawOrder.map((index) => {
@@ -150,13 +147,12 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     // The window's colour, for a child drawn with it (a captioned container's header).
     const ownTint = tintOf(element, binding);
     const scrollAxes = scrollLinks.scrollAxes.get(element);
-    // Its items are in a viewport that scrolls them, and cut at it whatever context each draws into:
-    // none of them draws through a layer outside it (`ClipEscapeContext`).
+    // A scrolled list's items are cut at its viewport, so none draws through a layer outside it
+    // (`ClipEscapeContext`).
     const scrolled = !!list?.scroll || !!(scrollAxes && rect.scrollContent);
-    // What its code adds, which can read the window's laid-out rect (`useTemplateWindowRect`).
+    // The code's own children, which can read the window's rect (`useTemplateWindowRect`).
     const ownChildren = binding?.children && <TemplateWindowRectContext.Provider value={rect}>{binding.children}</TemplateWindowRectContext.Provider>;
-    // Its children, all of them or those a scrolled list builds (a selector is never one), their
-    // escaping windows through `escape` (a frame's own, past its content's crop).
+    // `escape` takes their escaping windows (a frame passes its own, past its content's crop).
     const childrenIn = (views: ReactNode[], escape: RenderLayer | undefined) => (
         <ParentTintContext.Provider value={ownTint ?? parentTint}>
             {element.tag === 'selector'
@@ -187,12 +183,11 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
     const children = childrenOf(childViews);
 
     /**
-     * The face and the children, as a window that clips draws them: its mask cuts only what is drawn
-     * into its own graphic context - its face, the children with `use_parent_graphic_context`, and
-     * what its code adds - while a child with a context of its own lies over all of that, uncut
-     * (`templateUsesParentGraphics`), drawn through the escape layer (`ClipEscapeContext`). Every
-     * child stays under the mask in the tree, which cuts presses as Flash's clipping window does:
-     * `groupParameterFilteredChildrenUnderPoint` looks at no child of a clipping window outside it.
+     * A clipping window's mask cuts only what draws into its own graphic context: face,
+     * `use_parent_graphic_context` children and code additions. A child with its own context draws
+     * over that, uncut, through the escape layer (`ClipEscapeContext`). Every child stays under the
+     * mask in the tree, which cuts presses as Flash does
+     * (`groupParameterFilteredChildrenUnderPoint`).
      */
     const drawn = (face: ReactNode) => {
         if (!clipped || element.tag === 'selector') {
@@ -276,8 +271,8 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
                 moved={binding?.moved}
                 onMoved={binding?.onMoved}
                 disabled={binding?.disabled}
-                // A clickable face takes the tap itself; the region around it holding the same
-                // handler would run it again as the tap bubbles.
+                // A clickable face takes the tap itself; the same handler on the region around it
+                // would run again as the tap bubbles.
                 onPointerTap={CLICKABLE_FACES.has(element.tag) ? undefined : binding?.onPointerTap}
                 onPointerOver={binding?.onPointerOver}
                 onPointerOut={binding?.onPointerOut}
@@ -287,7 +282,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
                 alpha={alpha}
                 layout={rectOf(rect, flow)}
             >
-                {/* A container button holds its windows in its face, as below, so a press on one is the button's. */}
+                {/* A container button's windows go in its face, so a press on one is the button's. */}
                 {(element.tag === 'container_button')
                     ? (
                             <Box
@@ -302,7 +297,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
         );
     }
 
-    // A frame is a window, and a tab context holds its tab buttons: each drawn by a view of its own.
+    // A frame and a tab context are each drawn by their own view.
     if (element.tag === 'frame') return frameViewOf({ element, context, id, rect, flow, binding, ownAlpha, childrenIn: escape => childrenIn(childViews, escape ?? clipEscape) });
 
     if (element.tag === 'tab_context') return tabContextViewOf({ element, context, rect, flow, ownAlpha, children });
@@ -323,9 +318,8 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
         );
     }
 
-    // A scrollable list or grid (`ScrollableItemListWindow`): its items in its inner list, which
-    // scrolls, the scrollbar beside it while there is more than fits - each where its window layout
-    // put it (`TemplateScroll`); the scroll itself, the wheel and the thumb are the theme's.
+    // A scrollable list or grid (`ScrollableItemListWindow`): the items scroll in its inner list,
+    // with the scrollbar beside it while there is more than fits (`TemplateScroll`).
     if (rect.scroll) {
         return (
             <ScrolledList
@@ -342,7 +336,6 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
         );
     }
 
-    // A list's items in its flow, `spacing` apart; a scrollable one shows what fits.
     if (list) {
         const spacing = Number(binding?.spacing ?? element.vars.spacing);
 
@@ -359,8 +352,8 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
         );
     }
 
-    // A container button's windows are its children (`ContainerButtonController`): drawn in the button,
-    // where a press on them - an arrow icon over most of the button - is the button's.
+    // A container button's children draw in the button, so a press on them (an arrow icon over most
+    // of it) is the button's (`ContainerButtonController`).
     if (element.tag === 'container_button') {
         return (
             <Box
@@ -388,14 +381,13 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
 };
 
 /**
- * An element as its parent holds it: drawn through the clip escape layer when it has a graphic
- * context of its own under a clipping window's mask (`ClipEscapeContext`). An item of a list's flow
- * keeps its place in the flow.
+ * A child with its own graphic context under a clipping mask draws through the escape layer
+ * (`ClipEscapeContext`); a flow item keeps its place in the flow.
  */
 const ElementEscape = (props: ElementViewProps) => {
     const clipEscape = useContext(ClipEscapeContext);
-    // Not Flash's: while the extension inspector is on (`inspect`), the element as it finds it - every
-    // box drawn for it notes it. Off, nothing is read or provided.
+    // For the extension inspector: while `inspect` is on, every box drawn for the element notes it.
+    // Off, nothing is read or provided. Not in Flash.
     const content = isTemplateInspecting()
         ? <TemplateInspectContext.Provider value={{ element: props.element, parent: use(TemplateInspectContext) }}><ElementContent {...props} /></TemplateInspectContext.Provider>
         : <ElementContent {...props} />;
@@ -414,10 +406,9 @@ const ElementEscape = (props: ElementViewProps) => {
 export const ElementView = memo(ElementEscape);
 
 /**
- * A `selector`'s child: `SelectorController.select` moves the window it selects to the top of its
- * children, so it draws over the siblings it overlaps (a button group's shared edges). Here the child
- * its code selects (`selected`) draws over the rest while it is; the box sits at the selector's
- * origin, so the child is placed as it would be.
+ * `SelectorController.select` moves the selected child to the top, so it draws over siblings it
+ * overlaps (a button group's shared edges). Here the `selected` child draws over the rest, in a box
+ * at the selector's origin so it is placed as before.
  */
 const SelectorItem = ({ element, context, children }: { element: TemplateElement; context: TemplateViewContext; children: ReactNode }) => {
     const selected = useSyncExternalStore(context.store.subscribe, () => !!context.store.get(element)?.binding?.selected);

@@ -1,19 +1,12 @@
-/**
- * `actiontypes/GiveScore.buildInputs` - the points slider (1 to 1000, with its number input),
- * the "times per game" slider (1 to 10, then unlimited; hidden on a box that was saved as
- * unlimited, the way `onEditStart` hides it) and
- * the add / remove radio.
- */
+/** The "times per game" slider is hidden on a box that was saved as unlimited, as in Flash. */
 import { createSliderConverterCountOrUnlimited, GIVE_SCORE_UNLIMITED_TIMES, GiveScoreActionForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';
 import { WiredSliderSection } from '../../kit/WiredSliderSection';
 
-/** `new SliderValueCountOrUnlimited(§_-V27§)`. */
 const TIMES_CONVERTER = createSliderConverterCountOrUnlimited(GIVE_SCORE_UNLIMITED_TIMES);
 
-/** `createSliderSection("wiredfurni.params.setpoints2", "", CONVERTER_ECHO, 1, 1000, 1)`. */
 const MAX_POINTS = 1000;
 
 export const GiveScoreView: WiredElementView<GiveScoreActionForm> = ({ form, setForm }) => (

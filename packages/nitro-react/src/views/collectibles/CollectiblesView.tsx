@@ -1,19 +1,11 @@
 /**
- * The collectibles hub - `CollectiblesView`, drawn from its template `collectible_view_xml`: the
- * collector header, the tab row and the container of the selected tab (`refresh` shows one of the
- * eight and hides the rest). Each tab (`Collectibles*Tab`) draws its own container out of this
- * template (`CollectiblesTabWindow`), so here the containers are all hidden and the selected tab's
- * is drawn where its own is.
+ * The collectibles hub (`CollectiblesView`): the header with scores, level and balances, the tab row
+ * and the selected tab. Each tab draws its own container out of this template
+ * (`CollectiblesTabWindow`), so all the containers are hidden here.
  *
- * The header: the score and high score and the level badge (`onCollectionsScoreMessage`, which
- * tints both level ribbons by level), `LEVEL` upper-cased from `collectibles.level`, and the silver
- * and emerald balances (`updateBalances`, from the purse).
- *
- * The tab row is the layout's `top_view_select_tab_context`. The minting, transfer and shop tabs
- * show only with `nft.minting.enabled`, `collectibles.transfer.enabled` and `nft.shop.enabled`;
- * the collector profile and levels tabs are hidden in the layout and nothing shows them. A hidden
- * tab takes no room, and `centerTabLayout` centres the rest in the window (`selector.x`), with the
- * dark `tab_bg` under them once they are wider than 350.
+ * The minting, transfer and shop tabs show only with `nft.minting.enabled`,
+ * `collectibles.transfer.enabled` and `nft.shop.enabled`. The collector profile and levels tabs are
+ * hidden in the layout and nothing shows them.
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -31,15 +23,14 @@ import { CollectiblesShopTab } from './CollectiblesShopTab';
 import { COLLECTIBLES_TEMPLATE } from './collectiblesTemplate';
 import { CollectiblesTransferTab } from './CollectiblesTransferTab';
 
-/** The window's width - `centerTabLayout` centres the tabs on half of it. */
+/** The window's width; the tabs are centred on half of it. */
 const WINDOW_WIDTH = 500;
-/** `centerTabLayout` shows `tab_bg` once the visible tabs are wider than this. */
+/** `tab_bg` shows once the visible tabs are wider than this. */
 const TAB_BG_MIN_WIDTH = 350;
 
-/** The tab containers `hideAllTabContainers` hides. */
 const TAB_CONTAINERS = [ 'collectorProfileContainer', 'collectionsContainer', 'levelsContainer', 'mintingContainer', 'transferContainer', 'infoContainer', 'shopContainer', 'rewardsContainer' ];
 
-/** The tab buttons `refresh` can show, with the captions `CollectiblesView` gives them. */
+/** The tab buttons that can show, with their captions. */
 const TABS = [
     { name: COLLECTIBLES_TAB_REWARDS, caption: 'collectibles.claim.title', flag: undefined },
     { name: COLLECTIBLES_TAB_COLLECTIONS, caption: 'collectibles.collections.title', flag: undefined },
@@ -49,10 +40,7 @@ const TABS = [
     { name: COLLECTIBLES_TAB_INFO, caption: 'collectibles.info.title', flag: undefined },
 ] as const;
 
-/**
- * `centerTabLayout`: a hidden tab is made 0 wide, and the selector goes to the middle of the window
- * less half the visible tabs' width (an int). Returns that width.
- */
+/** Makes hidden tabs 0 wide and centres the visible ones. Returns their width. */
 const centerTabLayout = ({ find }: TemplateWindows): number => {
     const selector = find(COLLECTIBLES_TAB_REWARDS)?.parent;
 
@@ -87,7 +75,7 @@ export const CollectiblesView = () => {
 
     const flags: Record<string, boolean> = { 'nft.shop.enabled': shopEnabled, 'nft.minting.enabled': mintingEnabled, 'collectibles.transfer.enabled': transferEnabled };
 
-    // The visible tabs' width as `centerTabLayout` measured it in the last layout, read once it is committed.
+    // The visible tabs' width as measured in the last layout, read once it is committed.
     const tabsWidth = useRef(0);
     const [ tabBgVisible, setTabBgVisible ] = useState(false);
 

@@ -23,7 +23,7 @@ const MAX_CACHED_HEADS = 64;
 
 const headKey = (figure: string): string => `chat:head:${figure}`;
 
-/** The head is a pooled render texture (`getCroppedImage`): it goes back to the pool and out of the asset manager. */
+/** The head is a pooled render texture: it goes back to the pool and out of the asset manager. */
 const releaseHead = (figure: string, entry: ChatAvatarHead) => {
     if (GetAssetManager().getTexture(headKey(figure)) === entry.texture) GetAssetManager().removeTexture(headKey(figure));
 
@@ -52,7 +52,6 @@ const evictAvatarHead = (figure: string) => {
     notify(figure);
 };
 
-/** The head at chat size plus the chest colour (`renderChatHead`), cached per figure across every bubble. */
 const renderAvatarHead = (figure: string, gender: AvatarGenderType): ChatAvatarHead => {
     const cached = cache.get(figure);
 
@@ -83,7 +82,6 @@ const renderAvatarHead = (figure: string, gender: AvatarGenderType): ChatAvatarH
     return entry;
 };
 
-/** The speaker's head for a chat bubble; re-renders once a still-downloading figure arrives. */
 export const useChatAvatarHead = (figure: string | undefined, gender: AvatarGenderType): ChatAvatarHead => {
     const subscribe = (onChange: () => void) => {
         if (!figure) return () => {};

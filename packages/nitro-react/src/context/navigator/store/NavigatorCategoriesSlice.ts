@@ -6,9 +6,8 @@ type State = {
     flatCategories: IFlatCategory[];
     eventCategories: IEventCategory[];
     /*
-     * NavigatorLiftedRoomsMessage - HabboNewNavigator.onLiftedRooms keeps them in its
-     * LiftDataContainer. Nothing shows them: the build never creates its LiftView
-     * (NavigatorView.as:191 is an empty if), and Habbo sends an empty list.
+     * From `NavigatorLiftedRoomsMessage`. Nothing shows them: Flash never creates its view for them,
+     * and Habbo sends an empty list.
      */
     liftedRooms: ILiftedRoomData[];
 };

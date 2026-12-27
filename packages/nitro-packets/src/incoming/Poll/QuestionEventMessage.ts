@@ -1,4 +1,4 @@
-// Body filled by hand from the 2026 client's own parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** The question types the in-room quiz sends; only the two choice kinds carry selections. */

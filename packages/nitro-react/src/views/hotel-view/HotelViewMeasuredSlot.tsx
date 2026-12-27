@@ -1,7 +1,4 @@
-/**
- * A reception widget in its `widget_slot_<n>`, reporting its size: the size the slot takes, as
- * `resize_to_accommodate_children` gives a Flash slot its widget's (`HotelViewWidgetGrid`).
- */
+/** A reception widget in its slot, reporting the size the slot has to take. */
 import { Container as PixiContainer } from 'pixi.js';
 import { ReactNode, useEffect, useState } from 'react';
 

@@ -1,28 +1,26 @@
 /**
- * Where Flash puts a drop menu's expanded view and how tall it is (`DropBaseController`).
- * `populateExpandedMenu` makes it the menu's own rectangle grown to the items plus its 3px padding
- * item plus 4, then `fitToDesktop` moves it back onto the screen and cuts it to the desktop's
- * height less 30, at y 30 - its `scrollable_itemlist_vertical` scrolls what no longer fits.
- * Coordinates are screen pixels: `anchor` from `getGlobalRect` of the closed menu, `itemsHeight`
- * the items' summed height. Draw the result with `Dropmenu expanded`.
+ * Where Flash puts a drop menu's expanded view and how tall it is (`DropBaseController`): the menu's
+ * rectangle grown to the items plus padding, moved back onto the screen and, if too tall, cut to the
+ * desktop's height less 30 at y 30, where the list scrolls. `anchor` is the closed menu's
+ * `getGlobalRect`, `itemsHeight` the items' summed height, both in screen pixels. Draw the result
+ * with `Dropmenu expanded`.
  *
- * The top and left corrections are Flash's as written: a menu above or left of the desktop is
- * offset by `top - desktop.top` (further out, not back in). Nothing opens there in practice - the
- * menu starts on its closed self - so they are kept rather than second-guessed.
+ * The top and left corrections are Flash's as written: a menu above or left of the desktop is pushed
+ * further out. Nothing opens there in practice, so they are kept.
  */
 
-/** `populateExpandedMenu`'s `padding` item (1x3) under the items. */
+/** The padding item (1x3) under the items. */
 export const DROPMENU_EXPANDED_PADDING_ITEM_HEIGHT = 3;
-/** The `+ 4` `populateExpandedMenu` grows the view by, and the list's margin in it. */
+/** Added to the view's height, and the list's margin in it. */
 export const DROPMENU_EXPANDED_MARGIN = 4;
-/** `fitToDesktop`: an expanded menu taller than the desktop minus this is cut to it and put at this y. */
+/** A menu taller than the desktop minus this is cut to it and put at this y. */
 const EXPANDED_DESKTOP_MARGIN = 30;
 
 export interface ExpandedDropmenuPlacement {
     x: number;
     y: number;
     height: number;
-    /** The item list's visible height when the items do not fit and scroll; otherwise undefined. */
+    /** Only when the items do not fit and scroll. */
     listHeight?: number;
 }
 

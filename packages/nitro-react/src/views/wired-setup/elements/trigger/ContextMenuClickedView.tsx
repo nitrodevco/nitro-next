@@ -1,7 +1,3 @@
-/**
- * `UnknownDefaultTriggerConf_ceb21a.buildInputs` (build 140) - the button, out of the room's for the
- * header's type.
- */
 import { contextMenuClickedOptions, type ContextMenuClickedTriggerForm, type WiredElementView } from '#base/wired';
 
 import { WiredDropdown } from '../../kit/WiredDropdown';

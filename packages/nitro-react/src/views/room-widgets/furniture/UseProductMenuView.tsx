@@ -2,7 +2,7 @@ import { TemplateBindings, TemplateWindow } from '#base/theme';
 
 import { useButtonMenu, useMinimizedMenu } from '../object-menu/useButtonMenu';
 
-/** The `use_product_menu` row each product mode shows (`UseProductView.updateButtons`). */
+/** The row of buttons each product mode shows. */
 export type UseProductMenuRow =
     | 'use_product'
     | 'use_product_shampoo'
@@ -22,9 +22,8 @@ export interface UseProductMenuViewProps {
 }
 
 /**
- * The bubble offering a product to one pet - `UseProductView`, drawn from its `use_product_menu`
- * template: the pet's name in `profile_link`, the black rule and the one row of `buttons` the
- * product's mode names. Minimizing collapses it to `minimized_menu`, as the avatar menus do.
+ * The bubble offering a product to one pet (`UseProductView`). Minimizing collapses it, as the
+ * avatar menus do.
  */
 export const UseProductMenuView = ({ name, row, onUse }: UseProductMenuViewProps) => {
     const { showButton } = useButtonMenu();

@@ -1,21 +1,12 @@
 /**
- * The wired menu window ("wired creator tools") - `WiredMenuView`, drawn from its template
- * `wired_menu_view_xml`: the frame, the tab row, the header with the tab's title over the wired box
- * pattern and the Discord link, and the body the active tab fills, with the translucent
- * `loading_view` over it (and "loading" in the caption) while the tab waits for its data
- * (`WiredMenuDefaultTab.updateLoadingState`).
+ * The wired menu window, "wired creator tools" (`WiredMenuView`): the frame, tabs, header and the
+ * active tab's body, under a loading view while the tab waits for its data.
  *
- * `alignTabs`: a disabled tab's button is hidden and 0 wide, the others share the strip equally
- * (`tabItem.parent.width / enabled`, the selector's width - the context's 500 less the 8 it is
- * inset by at either end), and the selector packs them. `initializeTabs` / `setActiveTab`: every
- * tab's `<id>_container` is hidden but the active one's. Each tab (`WiredMenu*Tab`) draws its own
- * container out of this template (`TemplateWindow`'s `part`) with its own bindings, so here the
- * containers are all hidden and the active tab's is drawn in `body_container`, where its own is.
+ * Each tab draws its own `<id>_container` out of this template (`TemplateWindow`'s `part`), so here
+ * the containers are all hidden and the active tab's is drawn in `body_container`.
  *
- * Being up is being viewed: mounting marks the menu as viewed and starts the active tab
- * (`show` -> `startViewing`), a tab switch stops one tab and starts the next (`setActiveTab`), and
- * unmounting stops it (`hide`). The active tab is ticked every 100 ms for its polls, where Flash
- * checked them every frame.
+ * Mounting marks the menu as viewed and starts the active tab, and unmounting stops it. The tab is
+ * ticked every 100 ms for its polls, where Flash checked them every frame.
  */
 import { useEffect } from 'react';
 
@@ -33,11 +24,11 @@ import { WiredMenuOverviewTab } from './WiredMenuOverviewTab';
 import { WiredMenuSettingsTab } from './WiredMenuSettingsTab';
 
 const FRAME_WIDTH = 500;
-/** How often the active tab's `update` runs. */
+/** How often the active tab's `update` runs, in ms. */
 const TAB_TICK_MS = 100;
 /**
- * `alignTabs`: the disabled tabs' buttons take no room; the enabled ones get an equal share of the
- * selector, truncated as Flash's `int` width truncates it.
+ * Disabled tabs' buttons take no room; the enabled ones get an equal share of the selector,
+ * truncated as Flash's `int` width truncates it.
  */
 const alignTabs = ({ find }: TemplateWindows) => {
     const enabled = WIRED_MENU_TABS.filter(tab => tab.enabled).length;
@@ -51,7 +42,6 @@ const alignTabs = ({ find }: TemplateWindows) => {
     }
 };
 
-/** `isLoading` of the active tab: its `isDataReady` is false. */
 const useWiredMenuTabLoading = (tabId: string): boolean => {
     const monitorLoading = useWiredStore(x => (x.monitorStats === null) || (x.monitorErrors === null));
     const overviewLoading = useWiredStore(x => x.overviewVariables === null);
@@ -94,7 +84,7 @@ export const WiredMenuView = () => {
         };
     }, [ send, activeTab ]);
 
-    // After the tab has started: a link may select another tab and act on it.
+    // After the tab has started, as a link may select another tab and act on it.
     useWiredMenuLinkRequest();
 
     return (
@@ -120,7 +110,7 @@ export const WiredMenuView = () => {
                             {(activeTab === WIRED_MENU_TAB_CHESTS) && <WiredMenuChestsTab />}
                             {(activeTab === WIRED_MENU_TAB_SETTINGS) && <WiredMenuSettingsTab />}
                             {loading && (
-                                // `loading_view`: it covers the body and swallows its clicks.
+                                // Covers the body and swallows its clicks.
                                 <Region
                                     backgroundColor="#e9e9e1"
                                     backgroundAlpha={0.6}

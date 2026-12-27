@@ -1,24 +1,6 @@
 /**
- * The habbicon controller - `catalog/habbicons/HabbiconController`'s public side (`§_-cq§`, the
- * interface `IIDHabbiconController` hands to `RoomUI`, `HabboMessenger` and `HabboCatalog`) and
- * the loading half of `habbicons/assets/HabbiconAssetManager`.
- *
- * Every entry point is gated on `habbicons.enabled`, as `habbiconsEnabled()` gates Flash's.
- *
- * Who calls what in Flash:
- * - the hub (`HabbiconView`, its popup, its reward panel, the purchase confirmation):
- *   `getHabbiconInfo`, `claimHabbicon`, `favoriteHabbicon`, `unfavoriteHabbicon`, the purchase
- *   confirmation's open / close and `buyHabbicon` / `buyHabbiconCollection`;
- * - the links: `openHabbiconHub` (`habbicons/open`, also what `HabboCatalog` turns a
- *   `catalog/habbicons` link into);
- * - `HabboCatalog`'s purchase flow: `isHabbiconOwned`, `isHabbiconOfferOwned` and
- *   `showHabbiconAlreadyOwnedAlert`, before it opens its own purchase confirmation;
- * - the chat input's habbicon selector (`HabbiconSelector`, `RoomChatInputView`) and the
- *   messenger's picker (`MessengerHabbiconPicker`, `MainView`): `openHabbiconHub`,
- *   `noteHabbiconUsed`, `isUnseenHabbicon`, `removeUnseenHabbicon`, `resetUnseenHabbicons`,
- *   `getUnseenHabbiconCount`, and the store's `ownedHabbicons` / `recentHabbiconIds` /
- *   `shopItems` / `unseenHabbiconIds`; the selector's pick is `triggerHabbicon`, the picker's
- *   `sendMessengerHabbicon`.
+ * The habbicon actions and the loading of their assets (`HabbiconController`,
+ * `HabbiconAssetManager`). Every entry point is gated on `habbicons.enabled`.
  */
 import { FurnitureTypeEnum, IPurchasableOffer, NitroLogger } from '@nitrodevco/nitro-api';
 import { BuyHabbiconCollectionComposer, BuyHabbiconComposer, ClaimHabbiconComposer, FavoriteHabbiconComposer, GetHabbiconInfoComposer, GetHabbiconShopDataComposer, IHabbiconShopItem, TriggerHabbiconComposer, UnfavoriteHabbiconComposer } from '@nitrodevco/nitro-packets';
@@ -33,13 +15,15 @@ import { cutHabbiconFrame, dimHabbiconPreview, getOfferProduct, HABBICON_COLLECT
 
 import { resetPlacedOfferData } from '../catalog/catalogPlacementCommands';
 
-/** `HabbiconController.habbiconsEnabled`. */
 export const habbiconsEnabled = (): boolean => configBoolean('habbicons.enabled');
 
-/** The asset manager name a habbicon's preview is kept under, for a caller that wants it by name (a notification bubble). */
+/**
+ * The asset manager name of a habbicon's preview, for a caller that wants it by name (a notification
+ * bubble).
+ */
 export const habbiconPreviewAssetName = (habbiconId: number): string => `habbicon_preview_${habbiconId}`;
 
-/** `openHabbiconHub`: the unseen habbicons are seen, and the hub comes up. Nothing is sent since build 128 (`resetUnseenHabbicons`). */
+/** The unseen habbicons are marked seen and the hub comes up. Nothing is sent. */
 export const openHabbiconHub = () => {
     if (!habbiconsEnabled()) return;
 
@@ -47,7 +31,7 @@ export const openHabbiconHub = () => {
     systemStore.getState().showWindow('habbicons');
 };
 
-/** `getShopData`: a request already on its way is not repeated; loaded data is only asked for again when forced. */
+/** A request on its way is not repeated; loaded data is asked for again only when forced. */
 export const getHabbiconShopData = (send: Send, force: boolean = false) => {
     if (!habbiconsEnabled()) return;
 
@@ -65,14 +49,14 @@ export const getHabbiconShopData = (send: Send, force: boolean = false) => {
     setShopDataRequested(true);
 };
 
-/** `getHabbiconInfo`: the answer (`HabbiconInfo`) updates the cached habbicon and its set. */
+/** The answer updates the cached habbicon and its set. */
 export const getHabbiconInfo = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 
     send(new GetHabbiconInfoComposer({ habbiconId }));
 };
 
-/** `noteHabbiconUsed`: the habbicon goes to the front of the recent ones (`hce_recent_habbicons_updated`). */
+/** Goes to the front of the recent ones. */
 export const noteHabbiconUsed = (habbiconId: number) => {
     if (!habbiconsEnabled() || (habbiconId <= 0)) return;
 
@@ -82,33 +66,23 @@ export const noteHabbiconUsed = (habbiconId: number) => {
     notifyHabbiconChange('recent', habbiconId);
 };
 
-/** `isUnseenHabbicon`: the habbicon is in the controller's unseen set (`_ownInventory`). */
 export const isUnseenHabbicon = (habbiconId: number): boolean => habbiconsStore.getState().unseenHabbiconIds.includes(habbiconId);
 
-/** `unseenHabbiconCount`: how many the unseen set holds. */
 export const getUnseenHabbiconCount = (): number => habbiconsStore.getState().unseenHabbiconIds.length;
 
-/**
- * `removeUnseenHabbicon`: the habbicon leaves the unseen set. Build 116 removed it from the
- * inventory's category 8 and told the server once the category was empty; build 128 tells it
- * nothing.
- */
+/** Nothing is told to the server. */
 export const removeUnseenHabbicon = (habbiconId: number) => {
     habbiconsStore.getState().removeUnseenHabbicon(habbiconId);
 };
 
-/**
- * `resetUnseenHabbicons`: the unseen set is emptied, and nothing is sent (build 116 reset the
- * inventory's category 8, which told the server; build 128 has no such category).
- */
+/** Nothing is sent. */
 export const resetUnseenHabbicons = () => {
     habbiconsStore.getState().resetUnseenHabbicons();
 };
 
 /**
- * `HabbiconSelector.onHabbiconClicked`: the habbicon is seen and used (`removeUnseenHabbicon`,
- * `noteHabbiconUsed`), and shown over the user in the room (`TriggerHabbiconMessageComposer`) - the
- * server answers the room with `RoomUseHabbicon`.
+ * Marks it seen and used and shows it over the user in the room; the server answers the room with
+ * `RoomUseHabbicon`.
  */
 export const triggerHabbicon = (send: Send, habbiconId: number) => {
     removeUnseenHabbicon(habbiconId);
@@ -117,7 +91,7 @@ export const triggerHabbicon = (send: Send, habbiconId: number) => {
     send(new TriggerHabbiconComposer({ habbiconId }));
 };
 
-/** `buyHabbicon`: the purchase result that follows is the controller's (`_pendingPurchaseRefresh`). */
+/** The purchase result that follows is handled here (`_pendingPurchaseRefresh`). */
 export const buyHabbicon = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 
@@ -125,7 +99,6 @@ export const buyHabbicon = (send: Send, habbiconId: number) => {
     send(new BuyHabbiconComposer({ habbiconId }));
 };
 
-/** `buyHabbiconCollection`. */
 export const buyHabbiconCollection = (send: Send, collectionId: number) => {
     if (!habbiconsEnabled()) return;
 
@@ -133,7 +106,7 @@ export const buyHabbiconCollection = (send: Send, collectionId: number) => {
     send(new BuyHabbiconCollectionComposer({ collectionId }));
 };
 
-/** `claimHabbicon`: a claim is answered like a purchase. */
+/** A claim is answered like a purchase. */
 export const claimHabbicon = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 
@@ -141,51 +114,46 @@ export const claimHabbicon = (send: Send, habbiconId: number) => {
     send(new ClaimHabbiconComposer({ habbiconId }));
 };
 
-/** `favoriteHabbicon`. */
 export const favoriteHabbicon = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 
     send(new FavoriteHabbiconComposer({ habbiconId }));
 };
 
-/** `unfavoriteHabbicon`. */
 export const unfavoriteHabbicon = (send: Send, habbiconId: number) => {
     if (!habbiconsEnabled()) return;
 
     send(new UnfavoriteHabbiconComposer({ habbiconId }));
 };
 
-/** `openHabbiconPurchaseConfirmation`: only for a habbicon with a price; an open confirmation is replaced. */
+/** Only for a habbicon with a price; an open confirmation is replaced. */
 export const openHabbiconPurchaseConfirmation = (item: HabbiconEntryModel) => {
     if (!habbiconsEnabled() || !item.purchasable) return;
 
     habbiconsStore.getState().openHabbiconPurchase({ mode: 'habbicon', item });
 };
 
-/** `openHabbiconSetPurchaseConfirmation`: only for a set that can be bought. */
+/** Only for a set that can be bought. */
 export const openHabbiconSetPurchaseConfirmation = (set: HabbiconSetModel) => {
     if (!habbiconsEnabled() || !set.canBuy) return;
 
     habbiconsStore.getState().openHabbiconPurchase({ mode: 'set', set });
 };
 
-/** `closeHabbiconPurchaseConfirmation`. */
 export const closeHabbiconPurchaseConfirmation = () => habbiconsStore.getState().closeHabbiconPurchase();
 
-/** `tryGetOwnedHabbicon`: the habbicon's state when the user holds it. */
+/** The habbicon's state when the user holds it. */
 export const tryGetOwnedHabbicon = (habbiconId: number): { habbiconId: number; habbiconState: number } | undefined => {
     const habbiconState = habbiconsStore.getState().ownedHabbicons[habbiconId];
 
     return (habbiconState === undefined) ? undefined : { habbiconId, habbiconState };
 };
 
-/** `tryGetShopItem`. */
 export const tryGetShopItem = (habbiconId: number): IHabbiconShopItem | undefined => habbiconsStore.getState().shopItems[habbiconId];
 
-/** `HabboCatalog.isHabbiconOwned`. */
 export const isHabbiconOwned = (habbiconId: number): boolean => habbiconsEnabled() && (tryGetOwnedHabbicon(habbiconId) !== undefined);
 
-/** `HabboCatalog.isHabbiconOfferOwned`: an offer whose product (`Offer.product`) is a `habbicon`, with its id as the extra param. */
+/** An offer whose product is a `habbicon`, with its id as the extra param. */
 export const isHabbiconOfferOwned = (offer: IPurchasableOffer | undefined): boolean => {
     const product = offer ? getOfferProduct(offer) : undefined;
 
@@ -194,14 +162,13 @@ export const isHabbiconOfferOwned = (offer: IPurchasableOffer | undefined): bool
     return isHabbiconOwned(parseInt(product.extraParam, 10));
 };
 
-/** `HabboCatalog.showHabbiconAlreadyOwnedAlert`: closing it clears a dropped offer (`alertDialogEventProcessor`). */
+/** Closing it clears a dropped offer. */
 export const showHabbiconAlreadyOwnedAlert = () => {
     const { interpolate, showAlert } = systemStore.getState();
 
     showAlert(interpolate('${catalog.alert.purchaseerror.title}'), interpolate('${habbicon.catalog.already_owned}'), { onClose: () => resetPlacedOfferData() });
 };
 
-/** Fetches an image into a bitmap; `undefined` when it cannot be had. */
 const fetchBitmap = async (url: string): Promise<ImageBitmap | undefined> => {
     const response = await fetch(url);
 
@@ -210,7 +177,6 @@ const fetchBitmap = async (url: string): Promise<ImageBitmap | undefined> => {
     return createImageBitmap(await response.blob());
 };
 
-/** Registers a texture in the shared asset manager, as every UI texture is. */
 const keepTexture = (name: string, texture: Texture): Texture => {
     GetAssetManager().setTexture(name, texture);
 
@@ -218,13 +184,10 @@ const keepTexture = (name: string, texture: Texture): Texture => {
 };
 
 /**
- * `HabbiconAssetManager.configure` + `preload` (`ensureLoaded`): `habbicons.json`,
- * `habbicons_spritesheet.png` and `collection_icons_spritesheet.png` from the asset root, all
- * three at once. The metadata or the habbicon sheet failing marks the load failed for good
- * (`markLoadFailed`); the collection icons failing only leaves the sets without icons. Once all
- * three are in (`checkLoadCompletion`), every preview is cut from its sheet, the room's avatar
- * logic learns the name keys (its spinning duck, `AvatarLogic.habbiconNameResolver`), and the
- * hub refreshes (`onHabbiconAssetsLoaded`).
+ * Loads `habbicons.json` and the two spritesheets from the asset root at once. A failure of the
+ * metadata or the habbicon sheet marks the load failed for good; without the collection icons the
+ * sets only lack icons. Once all are in, every preview is cut, the room's avatar logic learns the
+ * name keys (its spinning duck) and the hub refreshes.
  */
 export const loadHabbiconAssets = async () => {
     if (!habbiconsEnabled()) return;
@@ -270,7 +233,7 @@ export const loadHabbiconAssets = async () => {
     if (!collectionSheet) NitroLogger.log('[HabbiconAssetManager] Failed to load habbicon collection icon asset.');
 
     const previews: Record<number, Texture> = {};
-    // The room's bubble draws on canvases, so the cut previews are kept for it as they are.
+    // The room's bubble draws on canvases, so the cut previews are kept for it.
     const previewCanvases = new Map<number, HTMLCanvasElement>();
     const lockedPreviews: Record<number, Texture> = {};
     const collectionIcons: Record<number, Texture> = {};
@@ -294,7 +257,7 @@ export const loadHabbiconAssets = async () => {
             if (!canvas) continue;
 
             collectionIcons[Number(id)] = keepTexture(`habbicon_collection_icon_${id}`, textureFromCanvas(canvas, `habbicon_collection_icon_${id}`));
-            // `getOutlinedCollectionIconBitmap`: the chat bar's set icon, in a 2 px white outline.
+            // With a 2 px white outline, for the chat bar.
             outlinedCollectionIcons[Number(id)] = keepTexture(`habbicon_collection_icon_outlined_${id}`, textureFromCanvas(outlineHabbiconBitmap(canvas, HABBICON_COLLECTION_ICON_OUTLINE), `habbicon_collection_icon_outlined_${id}`));
         }
     }

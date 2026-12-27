@@ -1,7 +1,4 @@
-/**
- * `addons/levelupper/LinearLevelUpper` - every level needs the same `stepSize` xp, up to
- * `maxLevel`.
- */
+/** Every level needs the same `stepSize` xp, up to `maxLevel`. */
 import { toInt } from '../../../common/WiredUtil';
 import { AbstractLevelUpConfig } from './AbstractLevelUpConfig';
 

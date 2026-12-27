@@ -5,8 +5,8 @@ import { useTranslation } from '#base/context/system';
 import { Box, LayoutImage, TemplateBindings, TemplateWindow, ThemeImage, useAvatarImageTexture, useTemplateFrame, useTemplateLibrary } from '#base/theme';
 
 /**
- * Which face of the dialog is showing. Flash cycled one window through the same five, and only
- * the save screen and the way back from it are reached by clicking - the rest is decided on open.
+ * Which face of the dialog is showing. Only the save screen and the way back from it are reached by
+ * clicking; the rest is decided on open.
  */
 export type MannequinScreen = 'main' | 'save' | 'peer' | 'no-club' | 'wrong-gender';
 
@@ -27,7 +27,6 @@ export interface FurnitureMannequinViewProps {
 
 const LIBRARY = 'habbo-room-ui-com';
 
-/** `MannequinWidget.createWindow`: each content's layout. */
 const CONTENT_TEMPLATES: Record<MannequinScreen, string> = {
     main: `${LIBRARY}/mannequin_controller_main_xml`,
     save: `${LIBRARY}/mannequin_controller_save_xml`,
@@ -36,38 +35,25 @@ const CONTENT_TEMPLATES: Record<MannequinScreen, string> = {
     'wrong-gender': `${LIBRARY}/mannequin_wrong_gender_xml`,
 };
 
-/** `NAME_STATE_HINT` / `_WRITING` / `_SAVED`. */
 type NameState = 'hint' | 'writing' | 'saved';
 
-/** `setOutfitNameState`: the field's colour in each state. */
+/** The name field's colour in each state. */
 const NAME_COLORS: Record<NameState, number> = { hint: 0x777777, writing: 0x88aa88, saved: 0x000000 };
 
-/** `updateClubLevelView`: `ICON_STYLE_CLUB` / `ICON_STYLE_VIP`. */
+/** The club icon's style; VIP's is 14. */
 const CLUB_ICON_STYLE = '13';
 const VIP_ICON_STYLE = '14';
 
 /**
- * A mannequin - `MannequinWidget`, which builds `mannequin_widget_frame_xml`, centres it, and
- * replaces the frame's content with one of five layouts (`setWindowContent` / `createWindow`):
- * `mannequin_controller_main_xml` (the dummy's controls, for whoever may decorate the room),
- * `_controller_save_xml`, `mannequin_peer_main_xml` (the offer to wear the outfit), `_no_club_xml`
- * and `_wrong_gender_xml`. Each draws the outfit in `preview_image` and the club level it costs on
- * `club_icon` (style 13, 14 for VIP, hidden for none - `updateClubLevelView`).
+ * A mannequin (`MannequinWidget`, `mannequin_widget_frame_xml`), with one of five contents by
+ * screen. The name field shows a hint until a name is saved. Enter saves it, so does
+ * `configure_button` before it opens the save screen, and so does the field losing the focus with a
+ * changed name.
  *
- * `updatePreviewImage` copies `mannequin_preview_bg_png` into the bitmap and the large avatar image
- * (default direction) centred over it, clipped by the bitmap rather than scaled; the main screen's
- * `write_deco` gets `small_pen` (`updateDecorations`).
+ * The layout's save screen description names `${mannequin.widget.savetext ` with a stray space and
+ * no closing brace, so `mannequin.widget.savetext` is asked for.
  *
- * `outfit_name_set` follows `setOutfitNameState`: the hint `mannequin.widget.set_name_hint` in grey
- * italics until a name is saved, cleared by a click on it; green while typed; black once saved.
- * Enter saves the name (`saveOutfitName`), and so does `configure_button` before it opens the save
- * screen; as before the port also saves a changed name when the field loses the focus.
- * `outfit_name_show` quotes the saved name. `save_button` stores what you wear, `back_region`
- * returns to the controls, `wear_button` checks club then gender (in the widget), and `ok_button`
- * and the header close close. `get_club_button` only closes: Flash opens the club centre
- * (`catalog.openClubCenter`). The save screen's description names `${mannequin.widget.savetext `
- * with a stray space and no closing brace in the layout; the port asks for
- * `mannequin.widget.savetext`.
+ * Not ported: opening the club centre from `get_club_button`, which only closes.
  */
 export const FurnitureMannequinView = ({
     name,
@@ -134,7 +120,7 @@ export const FurnitureMannequinView = ({
                     caption: (nameState === 'hint') ? t('mannequin.widget.set_name_hint') : draft,
                     color: NAME_COLORS[nameState],
                     italic: nameState === 'hint',
-                    // `onMouseClick`'s `outfit_name_set`: the hint is cleared, a saved name is edited.
+                    // A click clears the hint, or edits a saved name.
                     onPointerTap: () => {
                         if (nameState === 'hint') setDraft('');
                         if (nameState !== 'writing') setNameState('writing');

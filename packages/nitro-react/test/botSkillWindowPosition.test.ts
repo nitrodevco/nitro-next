@@ -1,6 +1,6 @@
 /**
- * A bot's Change Name and Setup Speech windows open over the menu they were asked for from
- * (`BotSkillConfigurationViewBase.open`), each skill in a window of its own.
+ * A bot's Change Name and Setup Speech windows open over the menu they were asked for from, each
+ * skill in a window of its own.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

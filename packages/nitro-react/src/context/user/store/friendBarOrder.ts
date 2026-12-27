@@ -1,24 +1,22 @@
 /**
- * The friend bar's list - `HabboFriendBarData`'s friend array, kept as the ids of the friends it
- * holds, in its order. It holds only friends who are online, and it is never sorted
- * (`sortByName` hands its argument back unchanged), so the order is the order they arrived in:
+ * The friend bar's list, as the ids of the friends it holds. It holds only online friends and is
+ * never sorted, so the order is the order they arrived in:
  *
- * - `buildFriendList` (a `FriendListFragment`) appends each online friend.
- * - `onFriendListUpdate` takes the removed ids out, then goes through the updated friends - one
- *   still online stays where it is, one gone offline leaves, and one the list does not hold yet
- *   (they have just come online) goes to the front - and then appends each added friend who is
- *   online and not held yet.
+ * - A `FriendListFragment` appends each online friend.
+ * - A friend list update takes the removed ids out, then goes through the updated friends (one still
+ *   online stays where it is, one gone offline leaves, one just come online goes to the front), then
+ *   appends each added friend who is online and not held yet.
  *
  * Kept free of runtime imports so it can be tested under Node as it stands.
  */
 import type { IMessengerFriend, IMessengerUpdate } from '@nitrodevco/nitro-packets';
 
-/** `FriendListUpdateActionType`'s values, as numbers so this module needs no runtime import. */
+/** As numbers, so this module needs no runtime import. */
 const REMOVED = -1;
 const UPDATED = 0;
 const ADDED = 1;
 
-/** `buildFriendList`: the fragment's online friends after the ones already held. */
+/** Appends the fragment's online friends to the ones already held. */
 export const friendBarAfterFragment = (ids: readonly number[], fragment: readonly IMessengerFriend[]): number[] => {
     const next = [ ...ids ];
 
@@ -29,7 +27,7 @@ export const friendBarAfterFragment = (ids: readonly number[], fragment: readonl
     return next;
 };
 
-/** `onFriendListUpdate`: removals, then updates, then additions, as the parser groups them. */
+/** Removals, then updates, then additions, as the parser groups them. */
 export const friendBarAfterUpdates = (ids: readonly number[], updates: readonly IMessengerUpdate[]): number[] => {
     let next = [ ...ids ];
 
@@ -58,11 +56,11 @@ export const friendBarAfterUpdates = (ids: readonly number[], updates: readonly 
     return next;
 };
 
-/** `setFriendAt(friend, 0)`: a friend moved to the front of the bar, if the bar holds them. */
+/** Moves a friend to the front, if the bar holds them. */
 export const friendBarMovedToFront = (ids: readonly number[], friendId: number): number[] =>
     (ids.includes(friendId) ? [ friendId, ...ids.filter(id => id !== friendId) ] : [ ...ids ]);
 
-/** `FriendNotification`: one of a friend's notifications on the bar. */
+/** One of a friend's notifications on the bar. */
 export interface FriendBarNotification {
     typeCode: number;
     message: string;
@@ -70,18 +68,16 @@ export interface FriendBarNotification {
     viewOnce: boolean;
 }
 
-/** `FriendNotification.TYPE_PLAYING_GAME` / `TYPE_FINISHED_GAME`. */
+/** The playing game and finished game notification types. */
 export const FRIEND_NOTIFICATION_PLAYING_GAME = 3;
 export const FRIEND_NOTIFICATION_FINISHED_GAME = 4;
 
 /**
- * `makeNotification` for a `FriendNotificationMessage`, and what the friend's tab then does with it
- * (`NewFriendEntityTab.addNotificationToken`): a notification of a type the friend already has
- * replaces its message and `viewOnce`, a new one is added, and a finished game takes the playing
- * game notification away with it. Every type but playing a game is shown once, and every type but
- * a finished game moves the friend to the front - except a playing game notification the friend
- * already has, whose message is updated and nothing else (`_arg_6` false). `undefined` when the
- * bar does not hold the friend.
+ * Applies a notification: one of a type the friend already has replaces its message and `viewOnce`,
+ * a new one is added, and a finished game takes the playing game notification away. Every type but
+ * playing a game is shown once. Every type but a finished game moves the friend to the front, except
+ * a playing game notification the friend already has, whose message is updated and nothing else.
+ * `undefined` when the bar does not hold the friend.
  */
 export const friendBarAfterNotification = (ids: readonly number[], notifications: readonly FriendBarNotification[], friendId: number, typeCode: number, message: string): { ids: number[]; notifications: FriendBarNotification[] } | undefined => {
     if (!ids.includes(friendId)) return undefined;

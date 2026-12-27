@@ -1,7 +1,3 @@
-/**
- * `selectors/UsersInTeam.buildInputs` - the team radio (any team on its own row, then the four
- * teams two to a row; `TeamSection`).
- */
 import { UsersInTeamSelectorForm, WiredElementView } from '#base/wired';
 
 import { TeamSection } from '../shared/TeamSection';

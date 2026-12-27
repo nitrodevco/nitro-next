@@ -1,21 +1,10 @@
 /**
- * The club offers, the `clubBuyWidget` of `layout_club_buy.xml` - Flash's `ClubBuyCatalogWidget`
- * as the `ClubBuyController`'s visualisation. `init` attaches `clubBuyWidget` (the layout's
- * container is tagged `EMBEDDED`, so its own children stay), registers with the controller and asks
- * for the offers with source 0.
+ * The club offers (`clubBuyWidget` in `layout_club_buy`), asked for with source 0. Until they come
+ * the layout's captions stand; then the purse's club type (none, HC, VIP) picks the texts. While
+ * `catalog.vip.buy.promo` names months, only offers of those months are listed.
  *
- * Until they come the layout's captions stand; then `initClubType` (the purse's `getClubType`)
- * picks the texts: no club - `header.none` / `info.none`, and `club_remaining` with its
- * `club_remaining_bg` hidden; HC - `header.hc`, `info.hc`, `remaining.hc`; VIP - `header.vip`,
- * `info.vip`, `remaining.vip`, and `showClubInfo` adds `club_buy_info_item` at the top of
- * `item_list_hc`. The remaining texts get `days` = the purse's periods times 31 plus its days.
- * `showOffer` puts every offer with months (only the promoted months while `catalog.vip.buy.promo`
- * names any) into `item_list_vip` or `item_list_hc` as a `ClubBuyItem`.
- *
- * `club_link` opens `link.format.club` behind the "leaving the hotel" alert. Flash registers two
- * listeners on it - this widget's `initLinks` and the page's `LocalizationCatalogWidget.initLinks`
- * (`LAYOUT_LINKS.club_buy`) - which both open the same link, so one click shows the alert twice;
- * the port leaves it to the page's, which opens it once.
+ * `club_link` is left to the page's own link handling (`LAYOUT_LINKS.club_buy`). Flash registers two
+ * listeners on it, so one click shows the "leaving the hotel" alert twice; the port shows it once.
  */
 import { Template, TemplateBindings, TemplateItem } from '@nitrodevco/nitro-theme';
 import { useEffect } from 'react';
@@ -35,10 +24,8 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 type Translate = ReturnType<typeof useTranslation>;
 
 /**
- * Flash's `ClubBuyItem`: `club_buy_vip_item` for a VIP offer, `club_buy_hc_item` otherwise, its
- * `item_header` the `catalog.club.item.header` with `months`, its `item_price` the
- * `catalog.club.price` with `price` (the credits), and `item_buy` opening the purchase
- * confirmation for the offer on the page (`showPurchaseConfirmation(offer, pageId)`).
+ * One offer (`ClubBuyItem`): `club_buy_vip_item` for a VIP offer, `club_buy_hc_item` otherwise; its
+ * `item_buy` opens the purchase confirmation.
  */
 const clubBuyItem = (templates: Record<string, Template>, offer: ClubBuyOfferData, t: Translate, onBuy: () => void): TemplateItem => ({
     key: String(offer.offerId),
@@ -67,7 +54,7 @@ export const CatalogClubBuyWidgetView = ({ page }: CatalogWidgetProps) => {
     const days = String((subscription.clubPeriods * 31) + subscription.clubDays);
     const shown = offers ? getClubOffersToShow(offers, config, false) : [];
 
-    /** `initClubType`'s captions; before the offers, the layout's. */
+    /** The texts for the purse's club type; before the offers, the layout's. */
     const captions = ((): TemplateBindings => {
         switch (clubType) {
             case 0: return {
@@ -98,7 +85,6 @@ export const CatalogClubBuyWidgetView = ({ page }: CatalogWidgetProps) => {
             ...captions,
             item_list_hc: {
                 items: [
-                    // `showClubInfo`.
                     ...((clubType === 2) ? [ { key: 'club_buy_info_item', from: templates[catalogTemplateId('club_buy_info_item')] } ] : []),
                     ...items(false),
                 ],

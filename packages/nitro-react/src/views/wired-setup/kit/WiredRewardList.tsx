@@ -1,15 +1,12 @@
 /**
- * `uibuilder/presets/combinations/RewardListPreset` + `RewardRowPreset` - the reward table of the
- * "give reward" box (`GiveReward`): a header row ("Badge?", "Product/Badge code", "Probability" -
- * Flash's literals) over the first `displayedRewards` of the box's rows (`WiredRewardRow`), all
- * `genericVerticalSpacing` apart.
+ * The reward table of the "give reward" box (`RewardListPreset`): a header row (Flash's literals)
+ * over the first `displayedRewards` of the box's rows (`WiredRewardRow`).
  *
- * `probabilityEnabled` is `setProbabilityEnabled`: when off ("unique rewards") the header's
- * "Probability" and every chance field are disabled, their text kept.
+ * `probabilityEnabled` is off for "unique rewards": the header's "Probability" and every chance
+ * field are disabled, their text kept.
  *
- * Controlled: `rows` are all `maxRewards` rows of the form (`createWiredRewardRows`), hidden ones
- * included - a row that is hidden again keeps what was typed, as the Flash rows outlive their
- * place in the list. `displayedRewards` is the form's count (`clampDisplayedRewards`), grown by
+ * Controlled: `rows` are all `maxRewards` rows of the form, hidden ones included, so a row that is
+ * hidden again keeps what was typed, as in Flash. `displayedRewards` is the form's count, grown by
  * the element's own "Add reward" button. `onRowChange` hands back one changed row.
  */
 import { WiredRewardRowData } from '#base/wired';

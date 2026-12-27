@@ -1,18 +1,15 @@
 /**
- * The carousel of the special items display - `SpecialItemsView`'s rotation fields and the
- * arithmetic of `update`, `navigateTo`, `onNextClick` / `onPreviousClick`,
- * `updatePlaqueAndSpotlight`, the `plaqueAndSpotlightBlend` setter and
- * `SpecialItemElementView.updateRotation` / `updatePointAndFocus`, as pure functions of one state
- * object so the store can step it from the ticker and the view can draw it.
+ * The carousel of the special items display (`SpecialItemsView`, `SpecialItemElementView`), as pure
+ * functions of one state object, so the store can step it from the ticker and the view can draw it.
  *
- * Kept as literal as the Flash code, quirks included: an element's focus is the one its last
- * `updateRotation` computed, so `updatePlaqueAndSpotlight` reads the previous frame's focus; the
- * spotlight's blend is compared against `§_-328§`, which Flash initialises to 1 and never
- * assigns, so it is only re-set while it is more than 0.1 away from 1 or exactly 0.4; and a
- * window's `x`/`y` are `int` locals, so they truncate.
+ * Kept as literal as the Flash code, quirks included: an element's focus is the one computed when it
+ * was last placed, so the plaque and spotlight update reads the previous frame's focus; the
+ * spotlight's blend is compared against a value Flash initialises to 1 and never assigns, so it is
+ * only set again while it is more than 0.1 away from 1 or exactly 0.4; and a window's `x`/`y` are
+ * `int` locals, so they truncate.
  */
 
-/** `SpecialItemElementView`'s point on the ellipse and its focus, for an element at `index`. */
+/** An element's point on the ellipse and its focus. */
 export interface SpecialItemPoint {
     x: number;
     y: number;
@@ -20,36 +17,34 @@ export interface SpecialItemPoint {
 }
 
 export interface SpecialItemsRotation {
-    /** `§_-R5§`: the element the carousel is heading for, and the selected page. */
+    /** The element the carousel is heading for, and the selected page. */
     target: number;
-    /** `§_-92L§`: where the carousel is, in elements (wraps at the element count). */
+    /** Where the carousel is, in elements (wraps at the element count). */
     position: number;
-    /** `§_-E2m§`: the eased speed, in elements per second. */
+    /** The eased speed, in elements per second. */
     speed: number;
-    /** `§_-r1A§`: moving. */
+    /** Moving. */
     animating: boolean;
-    /** `§_-YQ§`: moving backwards. */
+    /** Moving backwards. */
     reverse: boolean;
-    /** `_extraCycles`: whole turns still to make before settling (a click while already on the way). */
+    /** Whole turns still to make before settling (a click while already on the way). */
     extraCycles: number;
-    /** `§_-W26§`: the element the plaque is for, -1 while none is in focus. */
+    /** The element the plaque is for, -1 while none is in focus. */
     plaqueIndex: number;
     /** The element whose title, description and icon the plaque shows - kept while `plaqueIndex` is -1. */
     plaqueItem: number;
-    /** The position the elements were last placed at (`updateRotationAnimation`): their focus values come from it. */
+    /** The position the elements were last placed at: their focus values come from it. */
     placedPosition: number;
-    /** Each element's product image `blend`, as `updateRotation` last applied it. */
+    /** Each element's product image `blend`, as last applied. */
     elementBlends: number[];
-    /** `§_-82x§`: the plaque's texts, icon and scrollbar blend. */
+    /** The blend of the plaque's texts, icon and scrollbar. */
     plaqueBlend: number;
-    /** `spotlightBaseImg.blend` / `spotlightImg.blend`. */
     spotlightBlend: number;
 }
 
-/** `§_-328§`: the value `plaqueAndSpotlightBlend` compares the spotlight's blend to - never written after its initialiser. */
+/** The value the spotlight's blend is compared to; never written after its initialiser. */
 const SPOTLIGHT_COMPARED_BLEND = 1;
 
-/** `SpecialItemElementView.updatePointAndFocus`. */
 export const getSpecialItemPoint = (index: number, position: number, total: number): SpecialItemPoint => {
     let distance = index - position;
 
@@ -72,13 +67,13 @@ export const getSpecialItemPoint = (index: number, position: number, total: numb
     return { x: 0.5 - (0.5 * Math.sin(radians)), y: 0.5 - (0.5 * Math.cos(radians)), focus };
 };
 
-/** `updateRotation`: the product display's `x`/`y` inside `item_rotation` (both `int`). */
+/** The product display's `x`/`y` inside `item_rotation` (both truncated to `int`). */
 export const getSpecialItemWindowPosition = (point: SpecialItemPoint): { x: number; y: number } => ({
     x: Math.trunc(((point.x * 216) - 80) + 42),
     y: Math.trunc((point.y * 73) - 113),
 });
 
-/** `updateRotation`'s blend for an element, applied only past its 0.05 buffering. */
+/** An element's blend, applied only past its 0.05 buffering. */
 const nextElementBlend = (current: number, point: SpecialItemPoint, total: number): number => {
     let blend = point.y;
 
@@ -92,7 +87,7 @@ const nextElementBlend = (current: number, point: SpecialItemPoint, total: numbe
     return changed ? blend : current;
 };
 
-/** `updateRotationAnimation`: every element placed at `position`. */
+/** Every element placed at `position`. */
 const placeElements = (state: SpecialItemsRotation, total: number): SpecialItemsRotation => {
     const elementBlends: number[] = [];
 
@@ -101,16 +96,15 @@ const placeElements = (state: SpecialItemsRotation, total: number): SpecialItems
     return { ...state, elementBlends, placedPosition: state.position };
 };
 
-/** The focus value `SpecialItemElementView` holds for an element: computed at its last placing. */
+/** An element's focus as computed at its last placing. */
 const focusOf = (state: SpecialItemsRotation, index: number, total: number): number => getSpecialItemPoint(index, state.placedPosition, total).focus;
 
-/** The `plaqueAndSpotlightBlend` setter. */
 const applyPlaqueAndSpotlightBlend = (state: SpecialItemsRotation, blend: number): SpecialItemsRotation => {
     let spotlight = 0.4;
 
     if (blend > 0.8) spotlight = 0.4 + (((blend - 0.8) / 0.2) * 0.6);
 
-    // Flash's `|§_-328§ - s| > 0.1 || s == 0.4 && §_-328§ != 0.4 || s == 1 && §_-328§ != 1`, with `§_-328§` forever 1.
+    // Flash's `|c - s| > 0.1 || s == 0.4 && c != 0.4 || s == 1 && c != 1`, with `c` forever 1.
     const spotlightChanged = (Math.abs(SPOTLIGHT_COMPARED_BLEND - spotlight) > 0.1) || (spotlight === 0.4);
     const plaqueChanged = (Math.abs(state.plaqueBlend - blend) > 0.1) || ((blend === 0) && (state.plaqueBlend !== 0)) || ((blend === 1) && (state.plaqueBlend !== 1));
 
@@ -121,10 +115,10 @@ const applyPlaqueAndSpotlightBlend = (state: SpecialItemsRotation, blend: number
     };
 };
 
-/** `setItemPlaque`: nothing when the plaque already shows that element. */
+/** Nothing changes when the plaque already shows that element. */
 const setItemPlaque = (state: SpecialItemsRotation, index: number): SpecialItemsRotation => ((index === state.plaqueIndex) ? state : { ...state, plaqueIndex: index, plaqueItem: index });
 
-/** `resetToFirstElement` (with `selectedPage = 0`): the first element in focus, at rest. */
+/** The first element in focus and selected, at rest. */
 export const createSpecialItemsRotation = (total: number): SpecialItemsRotation => {
     let state: SpecialItemsRotation = {
         target: 0,
@@ -149,7 +143,7 @@ export const createSpecialItemsRotation = (total: number): SpecialItemsRotation 
     return applyPlaqueAndSpotlightBlend(state, 1);
 };
 
-/** `navigateTo(index, fromArrow, reverse)`: `selectedPage` and `markItemVisited` are the caller's. */
+/** The selected page and marking the item visited are the caller's. */
 export const navigateSpecialItems = (state: SpecialItemsRotation, index: number, fromArrow: boolean = false, reverse: boolean = false): SpecialItemsRotation => {
     let next = { ...state, target: index };
 
@@ -167,7 +161,6 @@ export const navigateSpecialItems = (state: SpecialItemsRotation, index: number,
     return next;
 };
 
-/** `onNextClick`. */
 export const nextSpecialItem = (state: SpecialItemsRotation, total: number): SpecialItemsRotation => {
     const wasForward = state.animating && !state.reverse;
     const next = navigateSpecialItems(state, (state.target + 1) % total, true, false);
@@ -178,7 +171,6 @@ export const nextSpecialItem = (state: SpecialItemsRotation, total: number): Spe
     return { ...next, extraCycles };
 };
 
-/** `onPreviousClick`. */
 export const previousSpecialItem = (state: SpecialItemsRotation, total: number): SpecialItemsRotation => {
     const wasReverse = state.animating && state.reverse;
     const next = navigateSpecialItems(state, ((state.target - 1) + total) % total, true, true);
@@ -189,7 +181,6 @@ export const previousSpecialItem = (state: SpecialItemsRotation, total: number):
     return { ...next, extraCycles };
 };
 
-/** `updatePlaqueAndSpotlight`. */
 const updatePlaqueAndSpotlight = (state: SpecialItemsRotation, total: number): SpecialItemsRotation => {
     if (!state.animating) return setItemPlaque(applyPlaqueAndSpotlightBlend(state, 1), state.target);
 
@@ -212,7 +203,7 @@ const updatePlaqueAndSpotlight = (state: SpecialItemsRotation, total: number): S
     return applyPlaqueAndSpotlightBlend(next, focus);
 };
 
-/** `update(deltaTime)`: one frame of the carousel, `deltaTime` in milliseconds. */
+/** One frame of the carousel, `deltaTime` in milliseconds. */
 export const stepSpecialItemsRotation = (state: SpecialItemsRotation, deltaTime: number, total: number): SpecialItemsRotation => {
     if (!state.animating || (deltaTime <= 0)) return state;
 

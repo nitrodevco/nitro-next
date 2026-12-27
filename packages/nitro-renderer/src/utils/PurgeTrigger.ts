@@ -1,15 +1,12 @@
 /**
- * Flash `core/utils/PurgeTrigger`: every `frequencyMilliSeconds` it checks the memory in use and,
- * past `softPurgeTriggerMegaBytes`, runs `Core.purge()` - which reaches the room engine and makes
- * the room content loader release the furni and pet collections nothing has drawn with for a
- * while (`RoomContentLoader.purge`); what is needed again is downloaded again.
+ * Calls `Core.purge()` on an interval, which makes the room content loader release the furni and pet
+ * collections nothing has drawn with for a while (`RoomContentLoader.purge`); what is needed again
+ * is downloaded again.
  *
- * Flash measured `System.totalMemory - freeMemory`, which counts the bitmaps. A browser has no
- * figure like that: `performance.memory` (Chrome only) is the JavaScript heap, and a texture lives
- * on the GPU, outside it. So this runs Flash's own branch for a player without memory data
- * (`isMemoryDataAvailable` false): the interval doubles to 120 seconds and the soft trigger drops
- * to 0, i.e. it purges on every interval. The hard trigger's `pauseForGCIfCollectionImminent` has
- * no counterpart - a page cannot ask for a collection.
+ * Flash purged only past `softPurgeTriggerMegaBytes`, by a memory figure that counts bitmaps. A
+ * browser has none (`performance.memory` is only the JavaScript heap, and a texture lives on the
+ * GPU), so this runs Flash's own branch for a player without memory data: the interval doubles to
+ * 120 seconds and it purges on every interval.
  */
 export class PurgeTrigger {
     /** Flash's `frequencyMilliSeconds` default, doubled when there is no memory data. */
@@ -30,7 +27,7 @@ export class PurgeTrigger {
         return PurgeTrigger._timer !== undefined;
     }
 
-    /** Flash `start`: the first purge one interval from now, then one per interval. */
+    /** The first purge one interval from now, then one per interval. */
     public static start(purge: () => void): void {
         PurgeTrigger._purge = purge;
 
@@ -45,7 +42,7 @@ export class PurgeTrigger {
         PurgeTrigger._timer = undefined;
     }
 
-    /** Flash `trigger`: with no memory data the soft trigger is 0, so it always purges. */
+    /** With no memory data the soft trigger is 0, so it always purges. */
     public static trigger(): void {
         PurgeTrigger._purge?.();
     }

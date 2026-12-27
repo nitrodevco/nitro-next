@@ -1,16 +1,15 @@
 /**
- * The menu a right click opens on a text field - the one Flash Player gave every selectable
- * `TextField`, which Habbo's JavaScript client draws itself from build 137 on: Cut, Copy, Paste,
- * Delete and Select All, in English whatever the hotel speaks, in an HTML popover at the pointer.
+ * The right-click menu of a text field, as Flash Player gave selectable `TextField`s (Cut, Copy,
+ * Paste, Delete, Select All, always in English), drawn in an HTML popover at the pointer as Habbo's
+ * JavaScript client does.
  *
- * Here the field is the hidden native input `TextInput` edits through. It keeps the keyboard while
- * the menu is up, so the caret and the selection stay as they were; the menu reads its keys ahead of
- * the field.
+ * The field is `TextInput`'s hidden native input. It keeps the keyboard while the menu is up, so
+ * caret and selection stay; the menu reads its keys first.
  */
 
 const MENU_CLASS = 'text-context-menu';
 
-/** Habbo's own sheet for it; `.active` stands for its focused button. */
+/** Habbo's own sheet; `.active` is its focused button. */
 const MENU_STYLE = `
 .${MENU_CLASS} { position: fixed; inset: auto; margin: 0; min-width: 154px; max-width: 100vw; max-height: 100vh; box-sizing: border-box; overflow: auto; padding: 3px 0; border: 1px solid #ccc; border-radius: 4px; background: #f7f7f7; color: #141414; box-shadow: 0 2px 6px #0005; }
 .${MENU_CLASS} button { display: block; width: 100%; padding: 4px 14px; border: 0; background: transparent; color: inherit; font: 12px system-ui, sans-serif; text-align: start; }
@@ -18,16 +17,16 @@ const MENU_STYLE = `
 .${MENU_CLASS} button:enabled:hover, .${MENU_CLASS} button.active { background: #dce8f8; }
 `;
 
-/** On a Mac a left press with Ctrl held is a right click (`MouseEvent_2`). */
+/** On a Mac, Ctrl + left press is a right click. */
 const IS_MAC = (typeof navigator !== 'undefined') && /^Mac/u.test(navigator.platform);
 
-/** Whether a press is the one a `contextmenu` event comes with. */
+/** The press a `contextmenu` event comes with. */
 export const isContextMenuPress = (event: { button: number; ctrlKey: boolean }): boolean => (event.button === 2) || (IS_MAC && (event.button === 0) && event.ctrlKey);
 
 export interface TextContextMenuField {
     input: HTMLInputElement | HTMLTextAreaElement;
     password: boolean;
-    /** Gives the field its focus back: the browser's question about the clipboard takes the window's. */
+    /** The browser's clipboard prompt takes the window's focus. */
     focus: () => void;
 }
 
@@ -42,9 +41,8 @@ const addStyleSheet = () => {
 };
 
 /**
- * Opens the menu for `field` where `event` points, kept inside the page, and hands back what closes
- * it; `undefined` in a browser without popovers. An item runs once, and only while the field still
- * holds the text and the selection the menu was opened on.
+ * Kept inside the page; returns the close function, or `undefined` without popover support. An item
+ * runs once, and only while the field still holds the same text and selection.
  */
 export const openTextContextMenu = (event: MouseEvent, { input, password, focus }: TextContextMenuField): (() => void) | undefined => {
     const menu = document.createElement('div');
@@ -58,7 +56,7 @@ export const openTextContextMenu = (event: MouseEvent, { input, password, focus 
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Text editing');
 
-    // Not there on a page that is not served securely.
+    // Missing on an insecure page.
     const clipboard = navigator.clipboard as Clipboard | undefined;
     const text = input.value;
     const start = input.selectionStart ?? 0;
@@ -79,7 +77,7 @@ export const openTextContextMenu = (event: MouseEvent, { input, password, focus 
         return input.isConnected && ((focused === input) || !focused || (focused === document.body)) && (input.value === text) && (input.selectionStart === start) && (input.selectionEnd === end);
     };
 
-    // Through the browser's own editing, so the field's length limit holds and Ctrl+Z takes it back.
+    // Through the browser's editing, so the length limit holds and Ctrl+Z undoes it.
     const replaceSelection = (replacement: string) => {
         if (!isUnchanged()) return;
 
@@ -104,7 +102,7 @@ export const openTextContextMenu = (event: MouseEvent, { input, password, focus 
 
             if (!isUnchanged()) return;
 
-            // A clipboard the user keeps closed leaves the field as it is.
+            // A blocked clipboard leaves the field as is.
             void Promise.resolve(run()).catch(() => undefined);
         });
 
@@ -167,8 +165,7 @@ export const openTextContextMenu = (event: MouseEvent, { input, password, focus 
     };
 
     menu.addEventListener('contextmenu', menuEvent => menuEvent.preventDefault());
-    // A press in the menu leaves the keyboard with the field: it takes no focus, and is no press outside
-    // the field (`useOutsideClick`).
+    // So the menu takes no focus and the press is not outside the field (`useOutsideClick`).
     menu.addEventListener('mousedown', press => press.preventDefault());
     menu.addEventListener('pointerdown', press => press.stopPropagation());
     menu.addEventListener('toggle', () => {

@@ -1,8 +1,8 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseStrings } from '@nitrodevco/nitro-api';
 
 export type GetCustomFilterResultMessageType = {
-    /** `GetCustomFilterResultMessageEventParser.words` - every word the account already filters. */
+    /** Every word the account already filters. */
     words: string[];
 };
 

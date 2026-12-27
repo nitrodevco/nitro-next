@@ -8,7 +8,7 @@ export type RecolorFurnitureComposerType = {
     color: number;
 };
 
-/** Flash `RecolorFurnitureMessageComposer` (WIN63-202610121624): the recolor window's Apply. */
+/** The recolor window's Apply. */
 export class RecolorFurnitureComposer implements IOutgoingPacket<RecolorFurnitureComposerType> {
     public constructor(private params: RecolorFurnitureComposerType) { }
 

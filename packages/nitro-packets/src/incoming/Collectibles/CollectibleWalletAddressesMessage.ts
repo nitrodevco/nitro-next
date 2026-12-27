@@ -1,10 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `CollectibleWalletAddressesMessageEvent` (parser `§_-02y§`): the user's Collector (stardust)
- * wallet, then the wallets linked to the account. `walletAddresses` is the parser's: the stardust
- * wallet first when there is one, then the linked ones.
+ * The user's Collector (stardust) wallet, then the wallets linked to the account. `walletAddresses`
+ * has the stardust wallet first when there is one, then the linked ones.
  */
 export type CollectibleWalletAddressesMessageType = {
     stardustWalletAddress: string;

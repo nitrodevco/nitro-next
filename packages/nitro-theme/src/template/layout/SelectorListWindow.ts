@@ -5,9 +5,9 @@ import { LayoutWindow } from './LayoutWindow';
 import type { TemplateRect } from './templateLayoutTypes';
 
 /**
- * `SelectorListController` (`selector_list`, a tab context's `tab_selector`): on a child added,
- * removed, resized or moved, every child is packed along it - `spacing` apart, across unless `vertical` -
- * whatever the layout placed it at.
+ * `SelectorListController` (`selector_list`, `tab_selector`): packs its children `spacing` apart,
+ * across unless `vertical`, whatever the layout placed them at, on any child added, removed, resized
+ * or moved.
  */
 export class SelectorListWindow extends LayoutWindow {
     private readonly _spacing: number;
@@ -26,7 +26,6 @@ export class SelectorListWindow extends LayoutWindow {
         super.update(source, type, related);
     }
 
-    /** `updateSelectableRegion`. */
     private pack(): void {
         if (this._packing) return;
 

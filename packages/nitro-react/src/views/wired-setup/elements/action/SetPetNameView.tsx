@@ -1,4 +1,3 @@
-/** `UnknownDefaultActionType_b4312b.buildInputs` (build 140) - the pet's name. */
 import { PET_NAME_MAX_LENGTH, type SetPetNameActionForm, type WiredElementView } from '#base/wired';
 
 import { WiredSection } from '../../kit/WiredSection';

@@ -1,4 +1,4 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { GroupOverviewParser, IGroupOverview } from '../Data/GroupOverviewParser';
@@ -20,10 +20,7 @@ export interface IGroupInvitation {
     inviterName: string;
 }
 
-/**
- * Build 140's `UnknownMessageEvent_ad8a79` (parser `UnknownClass_859a3d`): an invitation to a group
- * came in or went away. The header is the port's own (7762).
- */
+/** An invitation to a group came in or went away. The header is the port's own (7762). */
 export type GroupInvitationUpdateMessageType = {
     /** `GROUP_INVITATION_ADDED` or `GROUP_INVITATION_REMOVED`. */
     changeType: number;

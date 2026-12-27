@@ -1,32 +1,27 @@
 /**
- * `RenderRoomMessageComposer.compressData`: the render data the server draws a room picture from,
- * as one JSON text - the planes (`getRoomPlanesDataArray`, an empty `masks` left out), the sprites,
- * the rendering modifiers, the effects (`spritesData`, `[]` unless set), the room id, the zoom when
- * it is not 1, then a status, a timestamp and a checksum the server checks it by - deflated with
- * zlib (`ByteArray.compress("zlib")`).
+ * The render data the server draws a room picture from, as one JSON text deflated with zlib
+ * (`RenderRoomMessageComposer`). It holds the planes (an empty `masks` left out), the sprites, the
+ * rendering modifiers, the effects (`[]` unless set), the room id, the zoom when it is not 1, then a
+ * status, a timestamp and a checksum the server checks it by.
  *
- * The keys come from `StringUtil.makeMagicString` in Flash; they are written out here.
+ * Flash builds the keys with `StringUtil.makeMagicString`; they are written out here.
  */
 import { IPlaneDrawingData } from '@nitrodevco/nitro-api';
 
 export interface RenderRoomMessageSource {
     planes: IPlaneDrawingData[];
-    /** `SpriteDataCollector.getFurniData`. */
     sprites: string;
-    /** `SpriteDataCollector.getRoomRenderingModifiers`. */
     modifiers: string;
     roomId: number;
-    /** `SessionDataManager.topSecurityLevel`. */
     topSecurityLevel: number;
-    /** `setZoom`; 1 is left out. */
+    /** 1 is left out. */
     zoom?: number;
-    /** `addEffectData`. */
     effects?: string;
-    /** `new Date().getTime()` when the composer was made. */
+    /** In milliseconds, taken when the composer was made. */
     time: number;
 }
 
-/** `JsonPlaneDrawingData` (`toJSON` in build 87 gives the key order). */
+/** The keys are in the order of Flash's `toJSON`. */
 const planeJson = (plane: IPlaneDrawingData) => ({
     z: plane.z,
     cornerPoints: plane.cornerPoints.map(point => ({ x: Math.trunc(point.x), y: Math.trunc(point.y) })),
@@ -41,7 +36,7 @@ const planeJson = (plane: IPlaneDrawingData) => ({
     texCols: plane.assetNameColumns.filter(column => column.length).map(assetNames => ({ assetNames })),
 });
 
-/** `CryptoTools.fletcher100` over `stringToByteArray` (each character's low byte). */
+/** Fletcher-100 over each character's low byte. */
 const fletcher100 = (text: string, seed: number, roomId: number) => {
     let a = seed;
     let b = roomId;
@@ -54,7 +49,7 @@ const fletcher100 = (text: string, seed: number, roomId: number) => {
     return (a + b) % 100;
 };
 
-/** `compressData` up to the deflate: the JSON text. */
+/** The JSON text, before the deflate. */
 export const buildRenderRoomMessageText = ({ planes, sprites, modifiers, roomId, topSecurityLevel, zoom = 1, effects = '[]', time }: RenderRoomMessageSource): string => {
     const planesJson = JSON.stringify(planes.map(planeJson), (key, value) => (((key === 'masks') && Array.isArray(value) && !value.length) ? undefined : value));
     let text = `{ "planes" : ${planesJson},"sprites" : ${sprites},"modifiers" : ${modifiers},"filters" : ${effects},"roomid" : ${roomId}`;
@@ -76,7 +71,7 @@ export const buildRenderRoomMessageText = ({ planes, sprites, modifiers, roomId,
     return text;
 };
 
-/** `compressData`: the text, UTF-8, zlib-deflated. */
+/** The text, UTF-8, zlib-deflated. */
 export const buildRenderRoomMessageData = async (source: RenderRoomMessageSource): Promise<Uint8Array> => {
     const stream = new Blob([ new TextEncoder().encode(buildRenderRoomMessageText(source)) ]).stream().pipeThrough(new CompressionStream('deflate'));
 

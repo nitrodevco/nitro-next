@@ -102,15 +102,12 @@ Many generated parsers and composers are empty. To complete one:
 1. Read the candidate body from the corresponding path in the packet generator output directory.
    Keep the repo's id in `packet-manifest.json`; never copy the tool's `IncomingHeader.ts`,
    `OutgoingHeader.ts` or `Get*Packets.ts` maps.
-2. Put the hand-edit marker at the top of the file with the first hand edit, not at the end: a
-   comment beginning `// Body filled by hand` (the `PRESERVE_MARKER` that
-   `packages/nitro-packets/scripts/sync-generated-packets.ts` looks for) that says the generator
-   has no preserve step: `// Body filled by hand from the packet generator output - the generator
-   has no preserve step, so re-apply after a regeneration.` Older markers name a local path; do
-   not introduce one in new comments. Renaming one `param1` is a hand edit: 44 composers once had
-   real names and no marker, so one `--apply` would have reset them all. If the sync script is
-   unavailable, finish the parser against AS3 manually and report that regeneration safety was
-   not checked.
+2. Put the hand-edit marker at the top of the file with the first hand edit, not at the end:
+   `// Body filled by hand: the packet sync must not replace it.` Its first four words are the
+   `PRESERVE_MARKER` that `packages/nitro-packets/scripts/sync-generated-packets.ts` looks for.
+   Renaming one `param1` is a hand edit: 44 composers once had real names and no marker, so one
+   `--apply` would have reset them all. If the sync script is unavailable, finish the parser
+   against AS3 manually and report that regeneration safety was not checked.
 3. Rename generic parameters (`param2`) to what they mean, using the Flash parser or
    `com/sulake/habbo/session/*` for field meanings.
 4. Register the class in `GetIncomingPackets.ts` / `GetOutgoingPackets.ts` and both barrels

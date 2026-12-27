@@ -1,9 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `GetNftStoreOffersMessageComposer`: the collectibles shop's offers.
- */
+/** The collectibles shop's offers. */
 export type GetNftStoreOffersComposerType = object;
 
 export class GetNftStoreOffersComposer implements IOutgoingPacket<GetNftStoreOffersComposerType> {

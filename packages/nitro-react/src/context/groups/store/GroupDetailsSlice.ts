@@ -2,17 +2,13 @@ import { IHabboGroupDetails } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 /**
- * The group details the client has been told about, and which of them the details window is
- * showing - Flash's `DetailsWindowCtrl` plus the `HabboGroupDetailsData` its siblings share.
- *
- * Every window that names a group works from this cache: `HabboGroupsManager.onGroupDetails` hands
- * one answer to the details window, the extended profile and the room banner alike, so one record
- * per group is all there is.
+ * The group details the client has been told about, and which of them the details window shows.
+ * Every window that names a group works from this one record per group.
  */
 type State = {
-    /** By group id - enough to name a group furni's group without asking again. */
+    /** By group id: enough to name a group furni's group without asking again. */
     detailsById: Record<number, IHabboGroupDetails>;
-    /** The group the details window shows; 0 when it is closed (`DetailsWindowCtrl._groupId`). */
+    /** 0 when the details window is closed. */
     infoGroupId: number;
     /** The window's join button is disabled from its click until the group's next answer, or the join failing. */
     infoJoinSent: boolean;
@@ -20,15 +16,13 @@ type State = {
 
 type Actions = {
     /**
-     * `onGroupDetails`: caches the answer, and takes it as the details window's group when the
-     * server asked for the window to open (`openDetails`).
+     * Caches the answer, and takes it as the details window's group when the server asked for the
+     * window to open.
      */
     setGroupDetails: (details: IHabboGroupDetails) => void;
-    /** `GroupDetailsCtrl.onJoin` / `onJoinFailed`: the window's join button pressed, and let go. */
     setGroupInfoJoinSent: (infoJoinSent: boolean) => void;
-    /** `DetailsWindowCtrl.close`. */
     closeGroupInfo: () => void;
-    /** `HabboGroupDeactivatedMessage`: the group is gone, so forget it. */
+    /** The group was deactivated, so forget it. */
     forgetGroup: (groupId: number) => void;
 };
 

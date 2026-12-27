@@ -6,14 +6,12 @@ import { systemStore } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `GenericErrorMessage.errorCode` for being kicked out of the room by its owner. */
+/** The error code for being kicked out of the room by its owner. */
 const KICKED_ERROR_CODE = 4008;
 
 /**
- * Flash's `GenericErrorHandler`: of the generic errors only a kick is about the room session
- * (`RSEME_KICKED`), and `RoomUI.roomSessionDialogEventHandler` shows it as `room.error.kicked`
- * under `generic.alert.title`. With no room there is no session and nothing is shown. The
- * navigator's own errors are `registerNavigatorHandlers`'.
+ * Of the generic errors only a kick concerns the room session; with no room nothing is shown. The
+ * navigator's errors are in `registerNavigatorHandlers`.
  */
 export const registerRoomGenericErrorHandlers = ({ subscribe }: WebSocketConnection) => subscribeAll(subscribe, [
     on(GenericErrorMessage, (data) => {

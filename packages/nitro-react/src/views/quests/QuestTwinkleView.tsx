@@ -1,8 +1,7 @@
 /**
- * The stars that twinkle over a completed campaign's picture: AS3 `HabboQuestEngine.getTwinkleAnimation` -
- * an `Animation` of 15 `Twinkle`s on the dialog's 70x70 `twinkle_bitmap`, the first 800 ms after the
- * dialog shows and each of the others 300 ms after the one before it. Each runs once through
- * `Twinkle.FRAME_SEQUENCE`, 100 ms a frame, at a random place of its own (`onAnimationStart`).
+ * The stars that twinkle over a completed campaign's picture (`Twinkle`): 15 on the 70x70
+ * `twinkle_bitmap`, the first 800 ms after the dialog shows and each next one 300 ms later. Each
+ * runs once, at a random place.
  */
 import { useEffect, useState } from 'react';
 
@@ -10,16 +9,14 @@ import { useConfigData } from '#base/context/system';
 import { Box, ThemeImage } from '#base/theme';
 import { configReader } from '#base/utils';
 
-/** `HabboQuestEngine.TWINKLE_ANIMATION_OBJECT_COUNT`, `TWINKLE_ANIMATION_START_TIME` and `DELAY_BETWEEN_TWINKLE_STARTS`. */
 const TWINKLE_COUNT = 15;
 const FIRST_TWINKLE_MS = 800;
 const TWINKLE_DELAY_MS = 300;
 
-/** `Twinkle.FRAME_DURATION_IN_MSECS` and `FRAME_SEQUENCE`: the `ach_twinkle<n>.png` each frame shows. */
+/** Milliseconds per frame, and the `ach_twinkle<n>.png` each frame shows. */
 const FRAME_MS = 100;
 const FRAME_SEQUENCE = [ 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 ];
 
-/** `TwinkleImages.IMAGE_COUNT`. */
 const IMAGES = [ 1, 2, 3, 4, 5, 6 ];
 
 /** How far from the bitmap's corner a twinkle may be, either way. */
@@ -53,7 +50,7 @@ export const QuestTwinkleView = () => {
 
     return (
         <>
-            {/* `TwinkleImages` fetches all six as it is made, so no frame waits for its image. */}
+            {/* All six images are fetched at once, so no frame waits for its image. */}
             <Box
                 visible={false}
                 layout={{ position: 'absolute' }}

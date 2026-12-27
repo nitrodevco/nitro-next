@@ -1,11 +1,10 @@
 /**
- * Mounts what `CollectiblesController` shows: the hub (`CollectiblesView`) while the `collectibles`
- * window is up - opened by the me menu's collectibles button or a `collectibles/open` link, which
- * both end in `showCollectibleHub` - the NFT reward box while it holds a reward, and the purchase
- * confirmation of a token pack or shop offer while one is open.
+ * Mounts the collectibles hub (`CollectiblesView`) while the `collectibles` window is up, the NFT
+ * reward box while it holds a reward, and the purchase confirmation of a token pack or shop offer
+ * while one is open.
  *
- * The first time the hub comes up it is built (`createCollectiblesHub`: its tabs ask for their
- * data); after that it is only shown and hidden, and keeps what its tabs hold.
+ * The first time the hub comes up it is built and its tabs ask for their data; after that it is only
+ * shown and hidden, and keeps what its tabs hold.
  */
 import { useEffect } from 'react';
 

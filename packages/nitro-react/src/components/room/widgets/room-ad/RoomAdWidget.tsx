@@ -9,15 +9,13 @@ import { openHabboMainPage } from '#base/utils';
 import { RoomAdTooltipView } from '#base/views/room-widgets/room-ad/RoomAdTooltipView';
 
 /**
- * The `RoomDesktop` side of a furni carrying a room ad (`furniture_ad_url`): the
- * `RoomEngineRoomAdEvent`s `useRoomAdHandler` raises, answered as `handleRoomAdClick` and
- * `handleRoomAdTooltip` answered them.
+ * A furni carrying a room ad (`furniture_ad_url`), acting on the events `useRoomAdHandler` raises.
  *
- * - A click opens the ad's web page for a visitor; someone with rights (or staff, who count as a
- *   controller in every room - `isAnyRoomController`) has to double-click, so arranging the room
- *   does not keep throwing them out of it. Only an `http` url is ever opened.
- * - Hovering shows the ad's tooltip: the `<furni type>.tooltip` text, or `${ads.roomad.tooltip}`
- *   when the furni has none. A second one waits for the first to hide.
+ * - A click opens the ad's web page for a visitor; someone with rights (or staff) has to
+ *   double-click, so arranging the room does not keep throwing them out of it. Only an `http` url is
+ *   ever opened.
+ * - Hovering shows the ad's tooltip: `<furni type>.tooltip`, or `${ads.roomad.tooltip}` when the
+ *   furni has none. A second one waits for the first to hide.
  */
 export const RoomAdWidget = () => {
     const room = useRoom();

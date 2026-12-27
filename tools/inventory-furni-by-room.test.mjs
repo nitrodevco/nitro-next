@@ -1,13 +1,8 @@
 /**
- * The inventory's By Room tab of Habbo's build 116 (`UnknownClass_8f8603`): the four packets on
- * the wire (the port's headers 7720 and 7721, the same id both ways), the list's order, filters and
- * status line (`utils/furniByRoom.ts`), and the controller's life over the real slice and commands -
- * the 20 s request throttle, the selected room's details asked 300 ms later and at most once in 5 s
- * while unanswered, the guest room answer they come from, and the pick-up: the refusal for a frozen
- * room, the confirmation, the wait for its answer or 15 s, and the refresh after a success, asked
- * twice before the list is marked failed.
- *
- * Runs the real modules with the stores, the dialogs, the packets and the clock stubbed.
+ * The inventory's By Room tab: the four packets on the wire (the port's headers 7720 and 7721, the
+ * same id both ways), the list's order, filters and status line (`utils/furniByRoom.ts`), and the
+ * request timing and pick-up flow over the real slice and commands. The stores, dialogs, packets and
+ * clock are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -202,7 +197,7 @@ const world = () => {
                     },
                 }),
             },
-            // The hotel's text for the confirmation; every other key falls back to build 116's English.
+            // The hotel's text for the confirmation; every other key gets the fallback given.
             translate: (key, fallback, params) => ((key === 'inventory.furnibyroom.pickupall.description') ? `Pick up all from room: ${params.roomname}?` : fallback),
         },
         '#base/utils': utils,

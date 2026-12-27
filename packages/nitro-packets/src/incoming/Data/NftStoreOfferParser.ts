@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { CollectibleBaseItemParser, ICollectibleBaseItem } from './CollectibleBaseItemParser';
 
 /**
- * Flash `parser/collectibles/NftStoreOffer`: an offer of the collectibles shop - its product code,
- * its price in emeralds, whether it is featured or limited, how many may be minted (-1 for no
- * limit) and have been, and the collectible it sells.
+ * An offer of the collectibles shop: its product code, its price in emeralds, whether it is featured
+ * or limited, how many may be minted (-1 for no limit) and have been, and the collectible it sells.
  */
 export interface INftStoreOffer {
     productCode: string;

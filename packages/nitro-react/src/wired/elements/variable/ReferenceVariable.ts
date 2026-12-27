@@ -1,16 +1,15 @@
 /**
- * `variables/ReferenceVariable` (`wf_var_reference`, code `REFERENCE_VARIABLE`) - makes a variable
- * another room shares (availability `Shared`) usable here under a local name.
+ * Makes a variable another room shares (availability `Shared`) usable here under a local name
+ * (`ReferenceVariable`, `wf_var_reference`).
  *
- * String param: the variable name. Int params: `[ readOnly ]`. Variable ids: `[ referenced
- * variable ]`, `WiredVariable.§_-i8§` (`"n"`) when none is picked. The rooms and their shared
- * variables come in the box's context (`wiredContext.referenceVariablesList`); without that list
- * the whole box is disabled (`setEditable(false)`). The room dropdown lists the rooms sorted by
- * name, the variable dropdown the picked room's variables in the order the server sent them (its
- * ids are indexes into that list). Picking a variable fills the name while it is empty or still
- * the previously picked variable's name. An empty variable dropdown reads as index 0
- * (`DropdownPreset.selectedId`), so a room picked without a variable saves its first variable -
- * the one whose name `onRoomSelected` already put in the name field.
+ * String param: the variable name. Int params: `[ readOnly ]`. Variable ids: `[ referenced variable
+ * ]`, `"n"` when none is picked. The rooms and their shared variables come in the box's context
+ * (`wiredContext.referenceVariablesList`); without that list the whole box is disabled. The room
+ * dropdown lists the rooms sorted by name, the variable dropdown the picked room's variables in the
+ * order the server sent them (its ids are indexes into that list). Picking a variable fills the name
+ * while it is empty or still the previously picked variable's name. An empty variable dropdown reads
+ * as index 0, so a room picked without a variable saves its first variable, whose name picking the
+ * room already put in the name field.
  */
 import { ISharedVariableList, IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -26,7 +25,7 @@ export interface ReferenceVariableRoom {
     name: string;
 }
 
-/** `initRooms`' tables: the rooms sorted by name, and each room's variables (`§_-35§`). */
+/** The rooms sorted by name, and each room's variables. */
 export interface ReferenceVariableRooms {
     rooms: ReferenceVariableRoom[];
     variablesByRoom: Map<number, IWiredVariable[]>;
@@ -34,19 +33,18 @@ export interface ReferenceVariableRooms {
 
 export interface ReferenceVariableForm extends WiredVariableElementForm {
     readOnly: boolean;
-    /** `§_-ww§` - the picked room, -1 for none. */
+    /** The picked room, -1 for none. */
     roomId: number;
-    /** `_variableDropdown.selectedId` - an index into `roomVariableIds`, -1 for none. */
+    /** An index into `roomVariableIds`, -1 for none. */
     variableIndex: number;
-    /** `§_-51a§` - the ids of the picked room's variables, in dropdown order. */
+    /** The ids of the picked room's variables, in dropdown order. */
     roomVariableIds: string[];
-    /** `§_-X10§` - the variable picked last, whose name the name field may still hold. */
+    /** The variable picked last, whose name the name field may still hold. */
     lastVariable: IWiredVariable | null;
-    /** `setEditable(referenceVariablesList != null)`. */
     editable: boolean;
 }
 
-/** `initRooms` - the shared variables grouped by room. */
+/** The shared variables grouped by room. */
 export const getReferenceVariableRooms = (list: ISharedVariableList | undefined): ReferenceVariableRooms => {
     const rooms: ReferenceVariableRoom[] = [];
     const variablesByRoom = new Map<number, IWiredVariable[]>();
@@ -67,10 +65,10 @@ export const getReferenceVariableRooms = (list: ISharedVariableList | undefined)
     return { rooms, variablesByRoom };
 };
 
-/** `§_-w19§` - the variables the variable dropdown lists for `roomId`. */
+/** The variables the variable dropdown lists for `roomId`. */
 export const getReferenceRoomVariables = (tables: ReferenceVariableRooms, roomId: number): IWiredVariable[] => tables.variablesByRoom.get(roomId) ?? [];
 
-/** `onVariableSelected` - the variable at `index` of the room's list (Flash takes `null?.id` as 0). */
+/** Picks the variable at `index` of the room's list (Flash takes `null?.id` as 0). */
 const selectVariable = (form: ReferenceVariableForm, variables: IWiredVariable[], index: number, variableIndex: number): ReferenceVariableForm => {
     const variable = ((index >= 0) && (index < variables.length)) ? variables[index] : null;
     const name = readVariableName(form);
@@ -84,14 +82,13 @@ const selectVariable = (form: ReferenceVariableForm, variables: IWiredVariable[]
     };
 };
 
-/** `onVariableSelected(option)` - the variable dropdown changed. */
 export const selectReferenceVariable = (form: ReferenceVariableForm, tables: ReferenceVariableRooms, variableIndex: number): ReferenceVariableForm =>
     selectVariable(form, getReferenceRoomVariables(tables, form.roomId), variableIndex, variableIndex);
 
 /**
- * `onRoomSelected(option)` - lists the room's variables with nothing picked, then runs
- * `onVariableSelected(null)`, where AS3 turns `null?.id` into index 0: the name follows the room's
- * first variable although the dropdown shows no selection.
+ * Lists the room's variables with nothing picked, then selects as Flash does for no option, where
+ * AS3 turns `null?.id` into index 0: the name follows the room's first variable although the
+ * dropdown shows no selection.
  */
 export const selectReferenceRoom = (form: ReferenceVariableForm, tables: ReferenceVariableRooms, roomId: number): ReferenceVariableForm => {
     if (form.roomId === roomId) return form;
@@ -131,6 +128,6 @@ export const referenceVariable: WiredVariableElementDefinition<ReferenceVariable
         return [ ((index >= 0) && (index < form.roomVariableIds.length)) ? form.roomVariableIds[index] : WIRED_VARIABLE_ID_NONE ];
     },
     initialVariableName: form => form.initialVariableName,
-    /** `§_-D1J§.variableType()`'s default - `ReferenceVariable` does not override it. */
+    /** The base default; Flash's reference variable does not override it. */
     variableType: () => 0,
 };

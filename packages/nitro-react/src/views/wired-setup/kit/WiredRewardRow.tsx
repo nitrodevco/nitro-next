@@ -1,12 +1,9 @@
 /**
- * `uibuilder/presets/combinations/RewardRowPreset` - one line of `WiredRewardList`: the style's
- * bare checkbox (`createCheckboxView` - is the code a badge), the product or badge code
- * (100 characters, filling the row) and the chance to get it (digits only, 3 characters, 50px),
- * `genericHorizontalSpacing` apart. The tooltips are Flash's literals.
+ * One line of `WiredRewardList` (`RewardRowPreset`): a checkbox (is the code a badge), the product
+ * or badge code and the chance to get it. The tooltips are Flash's literals.
  *
- * Controlled: `row` is one `WiredRewardRowData` of the form, `onChange` hands back the changed
- * row. `probabilityEnabled` is `setProbabilityVisible`: off, the chance field is disabled and
- * keeps its text.
+ * Controlled: `onChange` hands back the changed row. With `probabilityEnabled` off the chance field
+ * is disabled and keeps its text.
  */
 import { Box, CheckBox } from '#base/theme';
 import { WiredRewardRowData } from '#base/wired';
@@ -16,10 +13,8 @@ import { WiredSimpleList } from './WiredSimpleList';
 import { useWiredStyle } from './WiredStyleContext';
 import { WiredTextInput } from './WiredTextInput';
 
-/** `TextInputParam("", 3, null, 50, "0-9", true, ...)` of the chance field. */
 const PROBABILITY_WIDTH = 50;
 const PROBABILITY_MAX_CHARACTERS = 3;
-/** `TextInputParam("", 100, ...)` of the code field. */
 const CODE_MAX_CHARACTERS = 100;
 
 export interface WiredRewardRowProps {

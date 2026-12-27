@@ -1,7 +1,7 @@
 /**
- * Mounts the group banner a base room shows - Flash's `GroupRoomInfoCtrl`, which the room's own
- * `habboGroupId` opens and leaving the room closes. It is gated on `groupRoomInfo.enabled` and
- * only drawn for a guild (`refresh` returns early for a group that is not one).
+ * Mounts the group banner a base room shows (`GroupRoomInfoCtrl`), which the room's own
+ * `habboGroupId` opens and leaving the room closes. It is gated on `groupRoomInfo.enabled` and only
+ * drawn for a guild.
  */
 import { joinGroup, openGroupInfo, openGroupManagement } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

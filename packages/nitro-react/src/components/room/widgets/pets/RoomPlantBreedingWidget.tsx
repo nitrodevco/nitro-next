@@ -6,10 +6,9 @@ import { useRoomPetsActions, useRoomStore } from '#base/context/room';
 import { BreedingPlant, PlantBreedingView } from '#base/views/room-widgets/pets/PlantBreedingView';
 
 /**
- * Two monsterplants about to breed - `BreedMonsterPlantsConfirmationView`. Proposing sends the
- * request and, when the other plant is someone else's, tells you to wait for them (a confirmation
- * whose cancel calls it off, `showBreedingPetsWaitingConfirmationAlert`); their side
- * sees the same dialog in accept mode. Either side's cancel calls it off for both.
+ * Two monsterplants about to breed (`BreedMonsterPlantsConfirmationView`). When the other plant is
+ * someone else's, the proposer is told to wait for them, and their side sees the same dialog in
+ * accept mode. Either side's cancel calls it off for both.
  */
 export const RoomPlantBreedingWidget = () => {
     const request = useRoomStore(x => x.plantBreeding);

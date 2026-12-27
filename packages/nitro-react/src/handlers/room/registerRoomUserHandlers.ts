@@ -9,35 +9,21 @@ import { userStore } from '#base/context/user';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The user half of Flash's `RoomMessageHandler` and its `RoomUsersHandler`: avatars, pets and
- * bots arriving, moving, changing and leaving, plus the per-avatar state - dance, expression,
- * effect, sleep, hand item, typing. Each packet updates the room object (which draws it) and the
- * store's `usersByRoomObjectId` (which the widgets read).
+ * Avatars, pets and bots arriving, moving, changing and leaving, plus each avatar's state: dance,
+ * expression, effect, sleep, hand item, typing. Each packet updates the room object (which draws it)
+ * and the store's `usersByRoomObjectId` (which the widgets read).
  *
- * A blocked user is drawn as the generic blocked figure: `RoomEngine.addObjectUser` checked the
- * block list as the avatar arrived, and `RoomMessageHandler.onBlockUserUpdate` swapped it when
- * someone in the room was blocked or unblocked.
- *
- * An ignored user carries the muted bubble while `avatar.ignored.bubble.enabled`: set as the
- * avatar arrives (`onUsers`) and whenever the ignore list changes (`onIgnoreResult`). A game's
- * number over a player's head is `onGamePlayerNumberValue`.
- *
- * Habbo's build 116 keeps what a user wears that is a collectible (`UserData.collectibles`), set as
- * the user arrives (`onUsers`) and on every change of theirs (`onUserChange`); the user infostand
- * lists it.
+ * A blocked user is drawn as the generic blocked figure, set as the avatar arrives and swapped when
+ * someone in the room is blocked or unblocked. An ignored user carries the muted bubble while
+ * `avatar.ignored.bubble.enabled`.
  */
 export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setOwnRoomIndex, setTarget, setIsOwnDancing, updateUsers, updateUserPartial, removeUser } = roomStore.getState();
 
-    /** `configuration.getBoolean("avatar.ignored.bubble.enabled")`. */
     const ignoredBubbleEnabled = () => configBoolean('avatar.ignored.bubble.enabled');
 
     return subscribeAll(subscribe, [
-        /*
-         * RoomUsersHandler.onFavoriteMembershipUpdate: a user in the room chose another favourite
-         * group. The infostand draws that group's badge from here, which is what
-         * `InfoStandWidget.favouriteGroupUpdated` redraws in Flash.
-         */
+        /* A user chose another favourite group; the infostand draws its badge from here. */
         on(FavoriteMembershipUpdateMessage, data => updateUserPartial(data.roomIndex, { groupId: data.habboGroupId, groupName: data.habboGroupName })),
 
         on(UsersMessage, (data) => {
@@ -57,7 +43,7 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
 
                 if (avatar.webId === userStore.getState().userId) {
                     setOwnRoomIndex(avatar.objectId);
-                    // RoomEngine.setOwnUserId assigns the room camera to this avatar.
+                    // The room camera follows your own avatar.
                     setTarget(avatar.objectId, RoomObjectCategoryEnum.Unit);
                     room.updateRoomObjectUserOwn(avatar.objectId);
                 }
@@ -239,10 +225,10 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
 
                 if (update.didMove) target = new Vector3d(update.targetX, update.targetY, update.targetZ);
 
-                // Build 140's `RoomUsersHandler.onUserUpdate`, for the few updates that do change it.
+                // Only a few updates change the group status.
                 if ((update.roomGroupStatus !== null) && (roomStore.getState().usersByRoomObjectId[update.objectId]?.roomGroupStatus !== update.roomGroupStatus)) updateUserPartial(update.objectId, { roomGroupStatus: update.roomGroupStatus });
 
-                // `RoomMessageHandler.onUserUpdate`: a "wf" update (a wired slide still running) leaves the slide alone.
+                // A `wf` update (a wired slide still running) leaves the slide alone.
                 room.updateRoomObjectUser(update.objectId, location, target, update.canStandUp, height, direction, update.headRotation, NaN, update.skipPositionUpdate);
                 room.updateRoomObjectUserFlatControl(update.objectId, '');
 
@@ -322,17 +308,14 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
         }),
 
         /*
-         * `RoomMessageHandler` keeps the own user id off `UserObjectEvent` (`Â§_-78b4feÂ§`) and
-         * reads it in `onUsers`; here that id is `userStore.userId`. The user object is the answer
-         * to the `InfoRetrieveComposer` `MainView` sends, and that send waits behind every packet
-         * queued while the UI mounted - so a room whose `Users` sat in that queue is entered with
-         * the id still -1, and `onUsers`' own-user branch is missed for the whole session. Adopting
-         * the avatar when the user object lands keeps `ownRoomIndex` and the avatar's `own_user`
-         * flag right whichever order the two arrive in.
+         * The user object answers the `InfoRetrieveComposer` that `MainView` sends, which waits
+         * behind every packet queued while the UI mounted. A room whose `Users` sat in that queue is
+         * then entered with the own user id still -1, and the own-user branch is missed for the
+         * whole session. Adopting the avatar when the user object lands keeps `ownRoomIndex` and the
+         * `own_user` flag right whichever order the two arrive in.
          *
-         * First, build 128's `RoomUsersHandler.onUserObject2`: a user object with a name other than
-         * the one the room knows its user by renames that user (`updateNameByIndex`) - the paid name
-         * change asks for the user object again once a change succeeds.
+         * A user object with a name other than the one the room knows also renames that user: the
+         * paid name change asks for the user object again once it succeeds.
          */
         on(UserObjectMessage, (data) => {
             const room = getRoom();
@@ -375,7 +358,6 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
                 gender: data.gender.toUpperCase() as AvatarGenderType,
                 custom: data.customInfo,
                 activityPoints: data.achievementScore,
-                // Build 116's `onUserChange`: `userData.collectibles = event.collectibles`.
                 collectibles: data.collectibles,
                 hasSaddle: false,
                 isRiding: false,
@@ -434,7 +416,7 @@ export const registerRoomUserHandlers = ({ subscribe }: WebSocketConnection) => 
 
         on(GamePlayerValueMessage, data => getRoom()?.updateRoomObjectUserAction(data.userId, RoomObjectVariableEnum.FigureNumberValue, data.value)),
 
-        // `onIgnoreResult`: 1 ignored, 2 ignored with the oldest dropped, 3 unignored.
+        // 1 ignored, 2 ignored with the oldest dropped, 3 unignored.
         on(IgnoreResultMessage, (data) => {
             const room = getRoom();
 

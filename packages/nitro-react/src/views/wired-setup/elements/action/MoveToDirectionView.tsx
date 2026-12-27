@@ -1,8 +1,3 @@
-/**
- * `actiontypes/§_-e1q§.buildInputs` (MOVE_TO_DIRECTION) - the start direction (eight arrow icons,
- * `move_0` to `move_7`, in four columns), the turn rule (`wiredfurni.params.turn.0` to `.6`) and
- * the "user collision" checkbox, each in its own section.
- */
 import { MOVE_TO_DIRECTION_DIRECTIONS, MOVE_TO_DIRECTION_LAST_TURN, MoveToDirectionActionForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

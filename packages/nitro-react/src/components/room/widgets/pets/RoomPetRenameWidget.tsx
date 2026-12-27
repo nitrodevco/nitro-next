@@ -4,11 +4,9 @@ import { useRoomPetsActions, useRoomStore } from '#base/context/room';
 import { InfostandPetRenameView } from '#base/views/room-widgets/object-infostand/InfostandPetRenameView';
 
 /**
- * The pet rename dialog of Habbo's build 116 (`UnknownClass_1e4f20`), which the pet infostand's
- * `rename` button opens (`InfoStandWidget.unk_75caf8`, here `InfostandPet`) and the infostand takes
- * down when it closes. It is the desktop's, not the infostand's corner, so it is mounted with the
- * room's widgets. The name is sent by `submitPetRename`; the answer comes through the room's pet
- * handlers.
+ * The pet rename dialog, opened by the pet infostand's `rename` button and taken down when the
+ * infostand closes. It is the desktop's, not the infostand's corner, so it is mounted with the
+ * room's widgets. The answer to the new name comes through the room's pet handlers.
  */
 export const RoomPetRenameWidget = () => {
     const rename = useRoomStore(x => x.petRename);

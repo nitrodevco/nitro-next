@@ -38,31 +38,30 @@ const freeFace = (cacheKey: string, texture: Texture) => {
 };
 
 /**
- * Least recently used past the cap - but never a face something on screen still shows: it used to
- * be destroyed under the bubble, which stops the ticker. A pet still downloading is replaced by its
- * finished render when that lands (`petFaceStore`).
+ * Least recently used past the cap, but never a face something on screen still shows: destroyed
+ * under a bubble, it stops the ticker.
  */
 const faces = createPetFaceStore<Texture>(MAX_CACHED_FACES, storeFace, freeFace);
 
 /**
  * A pet drawn by the room engine, cached across everything that shows one. Without `options` it is
- * the face a chat bubble shows (`renderChatPetFace`); the infostand and the others that ask for a
- * scale and a direction get the whole pet, which is a different cache entry. A pet whose library is still downloading
- * shows the engine's placeholder until the finished render replaces it.
+ * the face a chat bubble shows; with a scale and a direction it is the whole pet, a different cache
+ * entry. A pet still downloading shows the engine's placeholder until the finished render replaces
+ * it.
  */
 export const useChatPetFace = (figure: string | undefined, posture: string | undefined, options?: PetFaceOptions): ChatPetFace => {
     const room = useRoom();
     const cacheKey = `${figure}|${posture ?? ''}|${options ? `${options.scale}|${options.direction}` : 'chat'}`;
     const canRender = !!room && !!figure;
 
-    // The shared face cache is the source of truth; a hit is moved to the back, the most recent end.
+    // A hit is moved to the back, the most recent end.
     const getSnapshot = () => {
         if (!canRender) return undefined;
 
         return faces.get(cacheKey);
     };
 
-    // Subscribing is what starts the render; a face stored or replaced under the key is the change to re-read.
+    // Subscribing is what starts the render.
     const subscribe = (onChange: () => void) => {
         if (!canRender) return () => {};
 

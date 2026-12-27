@@ -1,10 +1,3 @@
-/**
- * `LinkDataframeReceivePreset` (WIN63-202610201032) - "Number of rows" (0 to 12) over one
- * `LinkDataframeReceiveRowPreset` section per row in use ("Row N"): the key with the destination
- * dropdown, then the text placeholder's name or the context variable to capture into (a picker
- * limited to user-created context variables the box may create and write). The three names are as
- * wide as the widest (`createLabel`).
- */
 import {
     getWiredRoomVariables,
     LINK_DATAFRAME_KEY_MAX_LENGTH,
@@ -38,7 +31,6 @@ export const ReceiveLinkDataframeView: WiredElementView<ReceiveLinkDataframeForm
     const caption = useWiredCaption();
     const variables = getWiredRoomVariables(triggerable);
 
-    // `createLabel`: the three names, as wide as the widest.
     const labelFormat = wiredTextFormat(style.templates.text);
     const labelWidth = [ KEY_LABEL, PLACEHOLDER_LABEL, VARIABLE_LABEL ].reduce((width, label) => Math.max(width, measureWiredText(caption(label), labelFormat) ?? 0), 0);
 

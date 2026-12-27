@@ -1,14 +1,12 @@
-// Body filled by hand from the AS3 (`CfhTopicsInitMessageParser`, `CallForHelpCategoryData`, `CallForHelpTopicData`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `CallForHelpTopicData`. */
 export interface ICallForHelpTopic {
     name: string;
     id: number;
     consequence: string;
 }
 
-/** `CallForHelpCategoryData`. */
 export interface ICallForHelpCategory {
     name: string;
     topics: ICallForHelpTopic[];

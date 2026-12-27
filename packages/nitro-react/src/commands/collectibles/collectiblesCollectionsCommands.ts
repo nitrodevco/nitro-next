@@ -1,7 +1,4 @@
-/**
- * The collectibles hub's collections tab - Flash `tabs/CollectionsTab` and its `subviews/CollectionView`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The collectibles hub's collections tab (`CollectionsTab`, `CollectionView`). */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetNftCollectionsComposer, ICollectibleItem, INftCollection, NftCollectiblesClaimBonusItemComposer, NftCollectiblesClaimRewardItemComposer } from '@nitrodevco/nitro-packets';
 
@@ -36,14 +33,13 @@ import { translate as t } from '#base/context/system';
 import { controllerPreviewImage, getCollectibleProductName, getCollectibleProductType, notifyCollectibles } from './collectiblesCommands';
 import { setCollectiblesActiveWalletIndex } from './collectiblesHubCommands';
 
-/** The `collectibles.sort.*` options `populateSortOptions` fills the sort menu with. */
 export const getCollectionsSortOptions = (): string[] => [
     t('collectibles.sort.default', 'Default'),
     t('collectibles.sort.progress', 'Progress'),
     t('collectibles.sort.score', 'Score'),
 ];
 
-/** The collections tab's `activeWallet` setter: a wallet not in the list is refused; the sets are asked for again. */
+/** A wallet not in the list is refused. */
 export const setCollectionsActiveWallet = (send: Send, wallet: string | null) => {
     const { walletAddresses } = collectiblesStore.getState();
     const index = walletAddresses ? walletAddresses.indexOf(wallet ?? '') : -1;
@@ -56,15 +52,13 @@ export const setCollectionsActiveWallet = (send: Send, wallet: string | null) =>
 
     collectiblesStore.getState().patchCollectiblesCollections({ collectionsReady: false });
 
-    // `requestCollections`: `clearNavigationList`, then the request.
     collectiblesStore.getState().patchCollectiblesCollections({ activeCollectionId: null, collectionsOrder: [], collectionsWaiting: true });
     send(new GetNftCollectionsComposer({ walletAddress: wallet ?? '' }));
 };
 
-/** `onWalletSelectAction`. */
 export const selectCollectionsWallet = (send: Send, index: number) => setCollectiblesActiveWalletIndex(send, index);
 
-/** `sortCollectionsByBonus`: claimable bonus first, then a bonus still to come, then the rest. */
+/** Claimable bonus first, then a bonus still to come, then the rest. */
 const sortCollectionsByBonus = (collections: CollectiblesCollection[], now: number): CollectiblesCollection[] => {
     const claimable: CollectiblesCollection[] = [];
     const pending: CollectiblesCollection[] = [];
@@ -80,9 +74,8 @@ const sortCollectionsByBonus = (collections: CollectiblesCollection[], now: numb
 };
 
 /**
- * `sortCollectionsByProgress` / `sortCollectionsByScore`: the started ones by `Array.sort` with a
- * comparator that answers -1 for ties as well, then the rest in their order. Flash's sort is not
- * stable under such a comparator; the port's is, so ties keep their order.
+ * The started ones are sorted with a comparator that answers -1 for ties too, the rest keep their
+ * order. Unlike Flash's sort, ours is stable, so ties keep their order.
  */
 const sortCollectionsBy = (collections: CollectiblesCollection[], value: (collection: CollectiblesCollection) => number): CollectiblesCollection[] => {
     const started = collections.filter(collection => value(collection) > 0);
@@ -93,7 +86,6 @@ const sortCollectionsBy = (collections: CollectiblesCollection[], value: (collec
     return [ ...started, ...rest ];
 };
 
-/** `onSortSelectAction`: the navigation list is refilled in the new order. */
 export const selectCollectionsSort = (index: number) => {
     const { collections, patchCollectiblesCollections } = collectiblesStore.getState();
     const now = Date.now();
@@ -103,20 +95,17 @@ export const selectCollectionsSort = (index: number) => {
     else if (index === COLLECTIONS_SORT_SCORE) sorted = sortCollectionsBy(collections, collection => collection.data.collectionScore);
     else sorted = sortCollectionsByBonus(collections, now);
 
-    // `clearNavigationList`, then the new nodes.
     patchCollectiblesCollections({ collectionsSort: index, activeCollectionId: null, collectionsOrder: sorted.map(collection => collection.data.collectionId) });
 };
 
-/** `onFilterChangeAction`: the list hides what the text does not match (`filterSearchResults`). */
 export const setCollectionsSearch = (text: string) => collectiblesStore.getState().patchCollectiblesCollections({ collectionsSearch: text });
 
-/** `filterSearchResults`: the name, lower-cased, has to contain the text as typed. */
+/** The name, lower-cased, has to contain the text as typed. */
 export const isCollectionShownBySearch = (collection: CollectiblesCollection, search: string) => ((search.length > 0) ? (collection.data.collectionName.toLowerCase().indexOf(search) !== -1) : true);
 
 /**
- * `onNftCollectionsMessage`: only the answer that is waited for, and only into an empty list.
- * Setting the sort menu to its first option fills the list (`onSortSelectAction`), and the first
- * set is opened.
+ * Only the answer waited for, and only into an empty list. Setting the sort menu to its first option
+ * fills the list and opens the first set.
  */
 export const onNftCollections = (send: Send, nftCollections: INftCollection[]) => {
     const { collectionsWaiting, collectionsOrder, patchCollectiblesCollections } = collectiblesStore.getState();
@@ -134,7 +123,6 @@ export const onNftCollections = (send: Send, nftCollections: INftCollection[]) =
     patchCollectiblesCollections({ collectionsReady: true });
 };
 
-/** `activateCollection`: a new `CollectionView` for the set. */
 export const activateCollection = (send: Send, collectionId: string) => {
     const { activeCollectionId, patchCollectiblesCollections } = collectiblesStore.getState();
 
@@ -169,8 +157,8 @@ const getActiveCollection = (): CollectiblesCollection | undefined => {
 };
 
 /**
- * `initRewardItem` for the set's completion box: the bonus or reward item it names, whether it may
- * be claimed now, and the button - enabled while the item is not being claimed.
+ * The set's completion box: the reward item, whether it may be claimed now, and the button, enabled
+ * while not being claimed.
  */
 const initRewardItem = (collection: CollectiblesCollection, item: ICollectibleItem, claimable: boolean, isBonus: boolean): Partial<CollectiblesCollectionView> => ({
     previewStatus: isBonus ? COLLECTION_PREVIEW_STATUS_BONUS : COLLECTION_PREVIEW_STATUS_REWARD,
@@ -181,8 +169,8 @@ const initRewardItem = (collection: CollectiblesCollection, item: ICollectibleIt
 });
 
 /**
- * `initRewardClaim`: the item the completion box shows - a claimable bonus, a claimable reward, a
- * bonus not yet claimed, a reward not yet claimed - or no box.
+ * The completion box shows a claimable bonus, else a claimable reward, else an unclaimed bonus, else
+ * an unclaimed reward, else nothing.
  */
 const initRewardClaim = (collection: CollectiblesCollection): { patch: Partial<CollectiblesCollectionView>; item: ICollectibleItem | null } => {
     const { bonusItem, rewardItem } = collection.data;
@@ -197,10 +185,7 @@ const initRewardClaim = (collection: CollectiblesCollection): { patch: Partial<C
     return { patch: { previewStatus: COLLECTION_PREVIEW_STATUS_COLLECTION, completionItem: null }, item: null };
 };
 
-/**
- * `initCollectionPreview`: the set's own preview - its XP and completion texts, the completion
- * box, and the bonus or reward item in the previewer (the placeholder when there is none).
- */
+/** The previewer shows the placeholder when there is no item. */
 const initCollectionPreview = (send: Send) => {
     const collection = getActiveCollection();
 
@@ -212,7 +197,7 @@ const initCollectionPreview = (send: Send) => {
     collectiblesStore.getState().patchCollectiblesCollectionView({ ...patch, preview, productInfoVisible: false });
 };
 
-/** `CollectionView.selectItem`: the item's own preview, or - picking it again, or nothing - back to the set's. */
+/** Picking the item again, or nothing, goes back to the set's preview. */
 export const selectCollectionItem = (send: Send, index: number) => {
     const { collectionView, patchCollectiblesCollectionView } = collectiblesStore.getState();
     const collection = getActiveCollection();
@@ -226,7 +211,6 @@ export const selectCollectionItem = (send: Send, index: number) => {
         return;
     }
 
-    // `initMintedItemPreview`.
     const item = collection.data.items[index];
     const info = wrapCollectionItem(item);
 
@@ -237,7 +221,6 @@ export const selectCollectionItem = (send: Send, index: number) => {
     patchCollectiblesCollectionView({
         preview,
         productName: getCollectibleProductName(info),
-        // `initInfoEntries`.
         productInfoEntries: [
             { key: t('collectibles.item.type'), value: getCollectibleProductType(info) },
             { key: t('collectibles.item.rarity'), value: item.rarity },
@@ -246,10 +229,9 @@ export const selectCollectionItem = (send: Send, index: number) => {
     });
 };
 
-/** `onProductNameHover` / `onProductNameUnhover`. */
 export const setCollectionProductInfoVisible = (visible: boolean) => collectiblesStore.getState().patchCollectiblesCollectionView({ productInfoVisible: visible });
 
-/** `onClickClaim`: no wallet, nothing; the bonus or reward is claimed for the active wallet and the "wait" bubble shown. */
+/** Nothing without a wallet. */
 export const claimCollectionItem = (send: Send) => {
     const { activeWallet, collectionView, updateCollectiblesCollection, patchCollectiblesCollectionView } = collectiblesStore.getState();
 
@@ -273,9 +255,8 @@ export const claimCollectionItem = (send: Send) => {
 };
 
 /**
- * `onBonusClaimResult` / `onRewardClaimResult`: the success or failure bubble (`sendClaimNotification`,
- * which `HabboNotifications` turns into one); for the active wallet, the set leaves its claiming
- * state, a success counts the claim, and an open view of it redraws its preview (`claimingFinished`).
+ * Shows the success or failure bubble. For the active wallet, the set leaves its claiming state, a
+ * success counts the claim, and an open view of it redraws.
  */
 export const onCollectionClaimResult = (send: Send, isBonus: boolean, collectionId: string, walletAddress: string, success: boolean) => {
     notifyCollectibles(t(success ? 'collectibles.claiming.success' : 'collectibles.claiming.failed'));
@@ -284,7 +265,6 @@ export const onCollectionClaimResult = (send: Send, isBonus: boolean, collection
 
     if (activeWallet !== walletAddress) return;
 
-    // `getCollectionById` looks through the navigation list.
     if (!collectionsOrder.includes(collectionId) || !collections.some(collection => collection.data.collectionId === collectionId)) return;
 
     updateCollectiblesCollection(collectionId, collection => (isBonus
@@ -294,5 +274,4 @@ export const onCollectionClaimResult = (send: Send, isBonus: boolean, collection
     if (collectionView && (collectionView.collectionId === collectionId) && ((collectionView.previewStatus === COLLECTION_PREVIEW_STATUS_REWARD) || (collectionView.previewStatus === COLLECTION_PREVIEW_STATUS_BONUS))) initCollectionPreview(send);
 };
 
-/** `hasBonusClaimWindow`. */
 export const hasCollectionBonusClaimWindow = (released: number, snapshot: number) => !isNaN(released) && !isNaN(snapshot) && (released !== -1) && (snapshot !== -1);

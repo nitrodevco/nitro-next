@@ -1,9 +1,7 @@
 /**
- * The engine's render of a furni type, taken as a texture (`getGenericRoomObjectTexture`) -
- * the render texture the engine drew into is the one the sprite shows, nothing is read back
- * or re-uploaded. When the furni's asset is still downloading the engine calls back through
- * `textureReady` once it can render, so the image fills in rather than staying blank. The
- * textures' life cycle is `useOwnedEngineTexture`'s.
+ * The engine's render of a furni type as a texture: the render texture the engine drew into is the
+ * one shown, nothing is read back or re-uploaded. A furni whose asset is still downloading fills in
+ * through `textureReady`. The textures' life cycle is `useOwnedEngineTexture`'s.
  */
 import { IObjectData, MapDataType, RoomGeometryScaleType, StringDataType, Vector3d } from '@nitrodevco/nitro-api';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';

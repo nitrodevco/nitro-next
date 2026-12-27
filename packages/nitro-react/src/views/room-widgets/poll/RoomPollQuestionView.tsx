@@ -1,26 +1,12 @@
 /**
- * One question of a poll - Flash `PollContentDialog`, on `habbo-room-ui-com`'s `poll_question` layout,
- * centred (`_window.center()`), its `poll_question_headline` the poll's headline.
+ * One question of a poll (`PollContentDialog`, layout `poll_question`). As in Flash, there is one
+ * question per window and each answer is sent as it is given, so a poll abandoned halfway still
+ * counts what was answered. The window grows with its content.
  *
- * `nextQuestion` writes the question into `poll_question_text`, `poll_question_number` as
- * `poll_question_number` with `%number%` / `%count%`, and refills `poll_question_answer_container`
- * with the answer layout of the question's type:
+ * Unlike Flash, Close and Cancel give up the poll at once, and the frame is centred when it opens,
+ * not again after each question's resize.
  *
- * - single choice: `poll_answer_radiobutton_input` (`populateRadionButtonType`), multiple choice:
- *   `poll_answer_checkbox_input` (`populateCheckBoxType`) - `poll_answer_entity` cloned once per choice
- *   into `poll_answer_itemlist`, its `poll_answer_entity_text` the choice and its `POLL_SELECTABLE_ITEM`
- *   (the radio button or checkbox) the one that selects it (`populateSelectionList`);
- * - text line and text area: `poll_answer_text_input` (`populateTextLineType`, which
- *   `populateTextAreaType` calls), its `poll_answer_input` the answer.
- *
- * It then grows the window by what `poll_content_wrapper` holds beyond its own height
- * (`scrollableRegion.height - visibleRegion.height`). `poll_question_button_ok` answers (`onOk`).
- *
- * Flash asked one question per window and sent each answer as it was given, so a poll abandoned
- * halfway still counts whatever was answered - the same here. What differs: Flash's close button and
- * `poll_question_cancel` open `poll_cancel_confirm` before giving up the poll (`showCancelConfirm`);
- * the port has no confirm and gives it up at once. Flash re-centres the window after each question's
- * resize; the port's frame is centred when it opens.
+ * Not ported: the `poll_cancel_confirm` window.
  */
 import { IPollQuestion, PollQuestionType } from '@nitrodevco/nitro-packets';
 
@@ -78,7 +64,7 @@ export const RoomPollQuestionView = ({
     const isText = (question.questionType === PollQuestionType.TextLine) || (question.questionType === PollQuestionType.TextArea);
     const isSingle = question.questionType === PollQuestionType.SingleChoice;
 
-    /** `populateSelectionList`: `poll_answer_entity` once per choice, its selectable the choice's. */
+    /** One `poll_answer_entity` per choice, with its radio button or checkbox. */
     const selectionInput = (template: Template, selectable: string): TemplateItem => {
         const entity = findTemplateChild(template.elements, 'poll_answer_entity');
 

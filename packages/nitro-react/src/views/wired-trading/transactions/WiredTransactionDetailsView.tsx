@@ -1,24 +1,15 @@
 /**
- * One transaction in detail - Flash `transactions/details/WiredTransactionDetailsView`, drawn from
- * its template `transaction_details_xml` (400x394).
+ * One transaction in detail, drawn from its Flash template `transaction_details_xml`
+ * (`WiredTransactionDetailsView`): its properties, the withdrawals and deposits as item grids, and
+ * the "i" button's extra info bubble, which the wired trading bubble draws in place of the
+ * template's own.
  *
- * - `updateUI` fills the value of each `<property>_pair` - the pair's second item
- *   (`getValueWindow`: `getListItemAt(1)`): the transaction type, its readable time, the room id,
- *   the chest ids joined by ", ", the user and the definition's extra info ("-" when empty).
- * - `TransactionOverviewView.itemsInitialize`, once per side (`withdrawals_container`,
- *   `deposits_container`): `item_grid` gets a clone of `furni_template` per cell - a coins cell
- *   first when coins moved, then one per furni type with its amount, then, when the server says
- *   the data is incomplete and the listed furni fall short of the transaction's count, a "+N" cell
- *   for the rest; `empty_text` shows on an empty side.
- * - `TransactionItemView`: the cell's tooltip names it (the furni, `wiredcontracts.element.type.0`
- *   for coins, `wiredchests.log_details.incomplete_data`), the border follows the pointer, the
- *   count shows from two up; the coins icon and the "+N" text show on their own cells.
- * - `extra_info_button` opens the "i" bubble. Flash moves the template's `extra_info_bubble` onto
- *   the desktop beside the button (`relocateBubbleFocus`); here the wired trading bubble does that,
- *   so the template's own bubble stays hidden.
+ * A grid has a coins cell first when coins moved, then one per furni type with its amount, then a
+ * "+N" cell for the rest when the server says the data is incomplete and the listed furni fall short
+ * of the transaction's count.
  *
- * The cells never show the `limited_item_overlay_grid` / `rarity_item_overlay_grid` widgets:
- * `TransactionChestItemWrapper` gives `initChestBasedIconUI` empty stuff data and special type 1.
+ * The cells never show the limited item or rarity widgets, as Flash gives them empty stuff data and
+ * special type 1.
  *
  * Not drawn: the "+N" text's 12px size from 1000 up (the template binding has no font size).
  */
@@ -33,25 +24,22 @@ import { ChestItemIcon } from '#base/views/wired-trading/chests/WiredChestFurniC
 import { getWiredTradingBubbleAnchor, WiredTradingBubbleAnchor } from '#base/views/wired-trading/common/wiredTradingBubbleAnchor';
 import { WiredTradingInfoBubble } from '#base/views/wired-trading/common/WiredTradingInfoBubble';
 
-/** `TransactionChestItemWrapper.specialType`: every listed item is named as a plain furni. */
+/** Every listed item is named as a plain furni. */
 const TRANSACTION_ITEM_SPECIAL_TYPE = 1;
-/** `FurniChestItemView.NOT_HOVERED_COLOR` / `§_-KJ§`. */
 const NOT_HOVERED_COLOR = 13355979;
 const HOVERED_COLOR = 14079702;
 const EXTRA_DESCRIPTIONS = [ 1, 2, 3 ];
-/** `extra_info_bubble`: 325x179 around a 147 high text list at 8,8 of its content area. */
+/** The bubble is 325x179, around a 147 high text list at 8,8 of its content area. */
 const EXTRA_BUBBLE_WIDTH = 325;
 const EXTRA_BUBBLE_HEIGHT = 179;
 const EXTRA_BUBBLE_TEXTS_HEIGHT = 147;
 const EXTRA_TEXTS_WIDTH = 293;
 
-/** `TransactionItemView`'s three kinds. */
 type TransactionCell =
     | { kind: 'coins'; count: number }
     | { kind: 'furni'; count: number; furni: IWiredTransactionFurniAmount }
     | { kind: 'incomplete'; count: number };
 
-/** `TransactionOverviewView.itemsInitialize`. */
 const cellsOf = (coins: number, furnis: IWiredTransactionFurniAmount[], furniCount: number, isIncompleteData: boolean): TransactionCell[] => {
     const cells: TransactionCell[] = [];
 
@@ -84,7 +72,7 @@ export const WiredTransactionDetailsView = ({ details, onClose }: WiredTransacti
     const extraTextsHeight = useLayoutSize(extraTextsNode).height;
     const info = details.transactionInfo;
 
-    // `updateUI` hides the bubble for the next transaction.
+    // The bubble is hidden for the next transaction.
     if (bubbleFor !== details) {
         setBubbleFor(details);
         setExtraAnchor(undefined);
@@ -92,7 +80,6 @@ export const WiredTransactionDetailsView = ({ details, onClose }: WiredTransacti
 
     const loc = (key: string) => t(key, key);
 
-    /** `TransactionItemView.initialize` / `updateUI` / `updateColoring`, on a clone of `furni_template`. */
     const cellItem = (side: string, cell: TransactionCell, index: number): TemplateItem => {
         const key = `${side}-${index}`;
         let tooltip: string;
@@ -151,7 +138,7 @@ export const WiredTransactionDetailsView = ({ details, onClose }: WiredTransacti
                     height={(extraTextsHeight > 0) ? (EXTRA_BUBBLE_HEIGHT - EXTRA_BUBBLE_TEXTS_HEIGHT + extraTextsHeight) : EXTRA_BUBBLE_HEIGHT}
                     onClose={() => setExtraAnchor(undefined)}
                 >
-                    {/* `extra_info_bubble_texts`: title, a 7px spacer, the three descriptions, 1 apart. */}
+                    {/* Title, a 7px spacer and the three descriptions, 1 apart. */}
                     <Box
                         ref={setExtraTextsNode}
                         layout={{ flexDirection: 'column', width: EXTRA_TEXTS_WIDTH, gap: 1 }}

@@ -1,6 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.StaticHeightPreset` (`WiredUIPreset.staticHeight(n)`) - a child
- * that fills the width in a box of a fixed height, whatever its own height is.
+ * A child that fills the width in a box of a fixed height, whatever its own height is
+ * (`StaticHeightPreset`).
  */
 import { ReactNode } from 'react';
 

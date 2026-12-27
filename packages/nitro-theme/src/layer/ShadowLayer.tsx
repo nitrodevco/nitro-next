@@ -9,21 +9,14 @@ import { BackgroundLayerConfig } from './BackgroundLayer';
 import { insetLayout } from './layerLayout';
 
 /**
- * A layout's `<DropShadowFilter>` (`flash.filters.DropShadowFilter`), baked instead of
- * filtered: a Pixi `DropShadowFilter` re-renders its whole subject into offscreen textures
- * every frame, which for a window-sized frame was the single largest GPU allocation the UI
- * made. Two bakes, one draw each:
+ * A layout's `<DropShadowFilter>`, baked: Pixi's filter re-renders its subject offscreen every
+ * frame, the UI's largest GPU allocation for a window-sized frame.
+ * - With the host's nine-slice skin (`layer` and `plain`), the skin's silhouette, blurred, offset
+ *   and sliced the same way, so it follows the rounded corners.
+ * - Without one (a region, a composite), the shadow of the box's rectangle.
  *
- * - Given the host's nine-slice skin (`layer`, with its untintable `plain` pieces over it), the
- *   shadow is that skin's own silhouette, blurred and offset, drawn as a nine-slice through the
- *   same slicing - so it follows the art's rounded corners exactly like the filter did (the
- *   corners are in the corner slices, the straight runs stretch). One recoloured slice per
- *   skin + shadow settings.
- * - Without a skin (a region, a composite), the shadow is of the box's rectangle.
- *
- * Flash's defaults apply where the layout left an attribute out (`WindowParser`): no offset,
- * 45 degrees, black, opaque, no blur. The blur is Flash's `quality = 1` box blur, `blur` px
- * wide - see utils/boxBlur.ts.
+ * Attributes a layout leaves out take Flash's defaults (`WindowParser`): no offset, 45 degrees,
+ * black, opaque, no blur. The blur is Flash's `quality = 1` box blur (utils/boxBlur.ts).
  */
 export type ShadowLayerProps = DropShadowConfig & {
     /** The host's skin, when it has one - a nine-slice casts the shadow of its art. */
@@ -50,10 +43,8 @@ const offsetOf = (distance: number, angle: number): { x: number; y: number } => 
 const blurPad = (blur: number): number => Math.max(1, Math.ceil(blur / 2));
 
 /**
- * The shadow of a rectangle as a nine-slice: a solid core `2 * pad + 1` wide, blurred on a
- * canvas padded `pad` more each side, so a `2 * pad` corner holds the whole edge falloff (the
- * `pad` outside the rectangle and the `pad` inside it) and the 1px middle stretches. One per
- * blur + colour + alpha, kept in the `AssetManager`.
+ * A rectangle's shadow as a nine-slice: a blurred solid core on a padded canvas, so each `2 * pad`
+ * corner holds the whole edge falloff and the 1px middle stretches. One per blur, colour and alpha.
  */
 const rectShadowTexture = (blur: number, color: string, alpha: number): { texture: Texture; pad: number } | undefined => {
     const pad = blurPad(blur);
@@ -96,9 +87,8 @@ const rectShadowTexture = (blur: number, color: string, alpha: number): { textur
 };
 
 /**
- * The box, grown by `pad` on every side and shifted by the offset - what both bakes fill. The
- * nine-slice takes it itself: its size is `'auto'`, so Yoga sizes it from the insets rather than
- * from the leaf default, its texture's own size (see `insetLayout`).
+ * The box grown by `pad` and shifted by the offset. The nine-slice must take this layout itself so
+ * Yoga sizes it from the insets, not its texture (see `insetLayout`).
  */
 const shadowBoxLayout = (x: number, y: number, pad: number) => insetLayout({ left: x - pad, top: y - pad, right: -x - pad, bottom: -y - pad });
 
@@ -119,13 +109,9 @@ const skinEffect = ({ color, alpha, blur }: ResolvedShadow, pad: number): ThemeS
 type NineSliceSkin = Extract<BackgroundLayerConfig, { kind: 'nineSlice' }>;
 
 /**
- * The sheets the silhouette is taken from. A skin's shape is not always in one of them: the
- * ubuntu frames (`habbo_skin_frame_3`, `_7`) keep the title bar in the colorizing sheet and the
- * whole body - rounded bottom corners included - in the `colorize="false"` one, cut to the same
- * size and metrics beside it. Flash filtered the rendered window, so both are drawn over one
- * another before the silhouette is blurred; shadowing the colorizing sheet alone cast a
- * square-bottomed shadow under a round-bottomed window. A `plain` sliced differently is not the
- * same shape stretched the same way, so it is left out rather than unioned wrongly.
+ * The sheets the silhouette is taken from. The ubuntu frames (`habbo_skin_frame_3`, `_7`) keep the
+ * title bar in the colorizing sheet and the body, rounded bottom included, in the plain one, so both
+ * are drawn together before blurring. A `plain` sliced differently is left out.
  */
 const skinShadowKeys = (skin: NineSliceSkin, plain: BackgroundLayerConfig | undefined): string[] => (
     ((plain?.kind === 'nineSlice') && (plain.leftWidth === skin.leftWidth) && (plain.topHeight === skin.topHeight) && (plain.rightWidth === skin.rightWidth) && (plain.bottomHeight === skin.bottomHeight))

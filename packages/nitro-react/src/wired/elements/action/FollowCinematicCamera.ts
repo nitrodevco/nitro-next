@@ -1,7 +1,6 @@
 /**
- * Build 140's `UnknownDefaultActionType_9c7dc3` (the camera follows a furni or a user) and
- * `UnknownDefaultActionType_35e05e`, built on it (closes the speech of a furni or a user). No inputs; int
- * params: `[ the subject is a user ]`.
+ * Making the camera follow a furni or a user, and closing the speech of a furni or a user. No
+ * inputs; int params: `[ the subject is a user ]`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean } from '../../WiredTriggerable';

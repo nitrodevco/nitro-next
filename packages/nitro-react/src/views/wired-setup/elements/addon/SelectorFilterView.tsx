@@ -1,8 +1,4 @@
-/**
- * `addons/SelectorFilter.buildInputs` (both `§_-515§` and `§_-Fk§`) - one value-or-variable
- * section (`setfilter`, 1 to 1000) on merged input source 0, its source types offered as
- * `mergedSourceOptions(0)` for the target the box was saved with.
- */
+/** Both selector filters. The source types offered are for the target the box was saved with. */
 import { setWiredMergedSourceType } from '#base/commands';
 import { getWiredInt, getWiredRoomVariables, SELECTOR_FILTER_MAX, SELECTOR_FILTER_MIN, SelectorFilterAddonForm, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 

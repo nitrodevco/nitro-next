@@ -1,10 +1,9 @@
 /**
- * The sample content the preview host's design window draws the game's own views with (`DESIGN_STATES`):
- * what a user would have - badges, furni, friends, conversations, rooms, currencies - fed to the stores as
- * the packets would fill them. Each `fill` returns what puts its stores back as they were, and a view
- * hands it to `usePreviewSample`, which puts them back before the next view fills its own; a view that
- * changes its samples with its state keeps the store when it opens (`keepUser`, `keepNavigator`) and
- * fills it on each state. Nothing is sent. Not a Flash feature.
+ * Sample content for the preview host's design window (`DESIGN_STATES`), fed to the stores as the
+ * packets would fill them. Each `fill` returns what puts its stores back, and `usePreviewSample`
+ * runs that before the next view fills its own. A view whose samples change with its state keeps the
+ * store when it opens (`keepUser`, `keepNavigator`) and fills it on each state. Nothing is sent. Not
+ * a Flash feature.
  */
 import { AvatarGenderType, LegacyDataType } from '@nitrodevco/nitro-api';
 import { FriendRequestStateType, IFriendRequest, IFurniListAddOrUpdateFurni, IMessengerFriend, MessengerFriendRelationType } from '@nitrodevco/nitro-packets';
@@ -102,7 +101,7 @@ const sampleFurni = (): Map<number, IFurniListAddOrUpdateFurni> => {
     } ]));
 };
 
-/** The user owns badges and furni: what the inventory's tabs show (`onBadges`, `onFurniList` fill it in the game). */
+/** For the inventory's tabs. */
 export const fillSampleInventory = () => {
     const putBack = keep(inventoryStore);
     const { initBadges, insertFurniture } = inventoryStore.getState();
@@ -139,9 +138,9 @@ export const fillSampleMessenger = (name: string, messenger: Partial<MessengerSt
 };
 
 /**
- * The stores as the packets would fill them in a room: the user's friends and `user` over their own
- * (with `uiFlags` added to theirs), the room `room` gives, and the hotel view gone. The system store is
- * put back only where this changed it: a draft applied meanwhile changes its config.
+ * The user's friends and `user` over their own (with `uiFlags` added to theirs), the room `room`
+ * gives, and the hotel view gone. The system store is put back only where this changed it: a draft
+ * applied meanwhile changes its config.
  */
 export const fillSampleRoom = ({ user, uiFlags, room }: { user: Partial<UserState>; uiFlags: number; room: Partial<RoomState> }) => {
     const putBackUser = keep(userStore);

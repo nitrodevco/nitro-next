@@ -11,17 +11,10 @@ import { CATALOG_LIBRARY, findCatalogListPrototype } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * The Builders Club add-ons list - the `builderAddonsWidget` container of
- * `layout_builders_club_addons.xml`, Flash's `BuilderAddonsCatalogWidget`, which attaches no view:
- * it works on the layout's own children. `init` takes the first row out of `addons_list` and adds a
- * clone of it for every offer of the page: `item_header` the offer's name (`localizationName`, the
- * furni's name in the active language first since build 136), `item_price` its
- * credits, and for an offer with an activity point price `diamonds_price` and `diamonds_icon`
- * shown; `item_buy` opens the purchase confirmation for the offer (`windowProcedure`).
- *
- * `init` reads the membership once: a trial user (no seconds left) sees `trial_warning` and every
- * `item_buy` disabled. Flash's widget does not listen for `CWE_BUILDER_SUBSCRIPTION_UPDATED`, so
- * neither does this; the page shows the state it was built in.
+ * The Builders Club add-ons list (`builderAddonsWidget` in `layout_builders_club_addons`): a copy of
+ * the first row of `addons_list` for every offer of the page, its `item_buy` opening the purchase
+ * confirmation. A trial user (no seconds left) sees `trial_warning` and every `item_buy` disabled.
+ * The membership is read once: as in Flash, the page does not follow later subscription updates.
  */
 export const CatalogBuilderAddonsWidgetView = ({ page }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();

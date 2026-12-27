@@ -1,9 +1,9 @@
 /**
- * `selectors/InArea` - the base of `FurniInArea` (FURNI_IN_AREA) and `UsersInArea`
- * (USERS_IN_AREA): selects what is inside a rectangle of the room's floor, drawn in the room
- * itself through the room engine's area selection manager (see `InAreaView`).
+ * The base of `FurniInArea` and `UsersInArea`: selects what is inside a rectangle of the room's
+ * floor, drawn in the room itself through the room engine's area selection manager (see
+ * `InAreaView`).
  *
- * Int params: `[ root x, root y, width, height ]` - clearing the area makes them all 0.
+ * Int params: `[ root x, root y, width, height ]`. Clearing the area makes them all 0.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt, WiredTriggerable } from '../../WiredTriggerable';
@@ -15,7 +15,6 @@ export interface InAreaSelectorForm {
     height: number;
 }
 
-/** `onEditStart`. */
 const createInAreaForm = (triggerable: WiredTriggerable): InAreaSelectorForm => ({
     rootX: getWiredInt(triggerable, 0),
     rootY: getWiredInt(triggerable, 1),
@@ -23,7 +22,7 @@ const createInAreaForm = (triggerable: WiredTriggerable): InAreaSelectorForm => 
     height: getWiredInt(triggerable, 3),
 });
 
-/** An `InArea` subclass: only the code differs. */
+/** Subclasses differ only in the code. */
 export const createInAreaSelector = (code: number): WiredElementDefinition<InAreaSelectorForm> => ({
     holder: 'selector',
     code,

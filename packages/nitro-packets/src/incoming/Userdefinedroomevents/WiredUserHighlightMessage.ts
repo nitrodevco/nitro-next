@@ -14,10 +14,7 @@ export type WiredUserHighlightMessageType = {
     easingMode: number;
 };
 
-/**
- * Flash `WiredUserHighlightMessageParser` (WIN63-202610201032): a WIRED Set Highlight on users, pets and bots;
- * `RoomMessageHandler.onWiredUserHighlight` hands it to `RoomEngine.updateWiredUserHighlight`.
- */
+/** A wired Set Highlight on users, pets and bots. */
 export class WiredUserHighlightMessage implements IIncomingPacket<WiredUserHighlightMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredUserHighlightMessageType {
         const roomIndices = parseWiredIdList(wrapper);

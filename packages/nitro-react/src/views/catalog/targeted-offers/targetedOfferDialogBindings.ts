@@ -2,10 +2,8 @@ import { TargetedOfferDialogModel } from '#base/hooks';
 import { TemplateBindings } from '#base/theme';
 
 /**
- * What `TargetedOfferDialogView` writes into the elements both of its layouts have
- * (`targeted_offer_dialog_xml`, `targeted_offer_dialog_variation_xml`): the frame's title,
- * `bmp_illustration`, `cnt_time_left` (`setTimeLeft`), and the button bar (`updateButtonStates`,
- * `onQuantityInputEvent`, `onInput`). See `useTargetedOfferDialog` for what goes into each.
+ * What goes into the elements both targeted offer dialog layouts have. See `useTargetedOfferDialog`
+ * for what goes into each.
  */
 export const targetedOfferDialogBindings = (model: TargetedOfferDialogModel): TemplateBindings => ({
     '': { caption: model.title },

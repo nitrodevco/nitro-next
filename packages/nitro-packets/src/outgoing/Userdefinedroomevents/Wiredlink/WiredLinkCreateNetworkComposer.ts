@@ -5,7 +5,6 @@ export type WiredLinkCreateNetworkComposerType = {
     name: string;
 };
 
-/** Creates a network (`WiredLinkController.createNetwork`). Flash `wiredlink._-In`. */
 export class WiredLinkCreateNetworkComposer implements IOutgoingPacket<WiredLinkCreateNetworkComposerType> {
     public constructor(private params: WiredLinkCreateNetworkComposerType) { }
 

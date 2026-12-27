@@ -17,9 +17,9 @@ export type PetPackageData = {
 };
 
 /**
- * Opening a pet package is a naming conversation: the server asks for a name, checks whatever
- * comes back, and either lets the box open or says why not. Nothing here is driven by the
- * furni's own logic, so this is what puts the dialog up and takes it down.
+ * Opening a pet package is a naming conversation: the server asks for a name, checks it, and lets
+ * the box open or says why not. None of it comes from the furni's own logic, so this puts the dialog
+ * up and takes it down.
  */
 export const registerRoomPetPackageHandlers = ({ subscribe }: WebSocketConnection) => {
     const { openRoomWidget, updateRoomWidgetData, closeRoomWidget } = roomStore.getState();
@@ -45,9 +45,8 @@ export const registerRoomPetPackageHandlers = ({ subscribe }: WebSocketConnectio
             updateRoomWidgetData(PET_PACKAGE_WIDGET, {
                 objectId: data.objectId,
                 /*
-                 * The server answers with a localization key when it has one and a plain reason when
-                 * it does not, so the dialog translates it if it can and shows it as it stands if
-                 * it cannot.
+                 * A localization key when the server has one, else a plain reason: the dialog
+                 * translates it if it can and shows it as it is if not.
                  */
                 error: data.nameValidationInfo.length
                     ? data.nameValidationInfo

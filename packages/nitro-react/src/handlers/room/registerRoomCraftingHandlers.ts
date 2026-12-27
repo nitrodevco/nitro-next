@@ -7,9 +7,8 @@ import { inventoryStore } from '#base/context/inventory';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * `CraftingWidgetHandler.addMessageEvents`: the table's four answers, plus the inventory's
- * `FurniListInvalidate` a craft waits for (`registerForFurniListInvalidate`) and its furni list
- * arriving (`HFLPE_FURNI_LIST_PARSED`), which the products wait for when the table opened before it.
+ * The crafting table's answers, plus the inventory invalidation a craft waits for and the furni list
+ * arriving, which the products wait for when the table opened before it.
  */
 export const registerRoomCraftingHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const unsubscribePackets = subscribeAll(subscribe, [

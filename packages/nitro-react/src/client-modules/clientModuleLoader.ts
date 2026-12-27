@@ -2,10 +2,9 @@
  * Not Flash's: runs the client modules Turbo's `client.modules` extension names
  * (`TurboClientModulesMessage`, the whole set each time). A module is an ES module: the loader
  * `import()`s it and calls its `activate(api)` with the `ClientModuleApi`, and its `deactivate()`
- * when the server drops it or names another version or file - then the module's next version starts.
+ * when the server drops it or names another version or file; then the module's next version starts.
  *
  * What runs is checked first:
- *
  * - The URL is resolved against the page and must be `http(s)`. One on another origin than the
  *   client's is refused unless its origin or host is in `client.modules.hosts` (a list, or one
  *   comma-separated text).
@@ -18,7 +17,7 @@
  *
  * A module refused or failing is said loudly: a console warning (the logger's are quiet by default)
  * naming what to change, and a report to the server (`reportClientExtension`), whose log and
- * extension inspector name it too - a refused module otherwise just never runs.
+ * extension inspector name it too. A refused module otherwise just never runs.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { ITurboClientModule } from '@nitrodevco/nitro-packets';
@@ -135,7 +134,6 @@ const importModule = async (owner: string, url: URL, sha256: string): Promise<Cl
     }
 };
 
-/** `activate` / `deactivate`, off the default export or the named ones. */
 const readExports = (namespace: Record<string, unknown>): ClientModuleExports => {
     const fallback = namespace.default;
     const holder = ((typeof fallback === 'object') && fallback) ? fallback as ClientModuleExports : namespace as ClientModuleExports;

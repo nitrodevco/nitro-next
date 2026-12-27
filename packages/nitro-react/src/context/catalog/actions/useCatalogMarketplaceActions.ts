@@ -1,8 +1,7 @@
 import { useCatalogStoreApi } from '../useCatalogStoreApi';
 
 /**
- * `CatalogMarketplaceSlice`'s actions, read off the store once (they never change). The marketplace
- * widgets and the purchase confirmation talk to the server through
+ * The marketplace widgets and the purchase confirmation talk to the server through
  * `commands/catalog/catalogMarketplaceCommands`; what they set themselves is the dialog on show.
  */
 export const useCatalogMarketplaceActions = () => {

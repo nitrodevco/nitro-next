@@ -1,17 +1,15 @@
 /**
- * Not Flash's: changes an extension (a theme, a client module) makes to a window template as data,
- * applied where the client reads the template - not to a copy of the library it ships. Several
- * extensions may change one template; each change names an element as a binding names it
- * (`'name'`, `'panel/name'`, `'#TAG'`, `'@N'`, `''` for the window), so a patch addresses exactly what
- * the window's own code reaches with `findChildByName`.
+ * Changes an extension (a theme, a client module) makes to a window template as data, applied where
+ * the client reads the template, not to a copy of the library it ships. Not in Flash. Elements are
+ * named as bindings name them (`'name'`, `'panel/name'`, `'#TAG'`, `'@N'`, `''` for the window), so
+ * a patch addresses exactly what `findChildByName` reaches.
  *
- * Applying is pure and deterministic: patches run by `order`, then by owner, then in the order they
- * were added. Two owners setting one property of one element is a conflict - the later one wins, as a
- * later stylesheet does, and the report names both - and a change whose element the template does not
- * have (a renamed element in a new client release) is reported as unmatched rather than guessed at.
+ * Applying is pure and deterministic: patches run by `order`, then owner, then the order added. When
+ * two owners set one property the later wins, as a later stylesheet does, and the report names both.
+ * A change whose element is missing (renamed in a new client release) is reported as unmatched
+ * rather than guessed at.
  *
- * Kept free of runtime imports beyond the template helpers, so a build script or a test can run it
- * under Node.
+ * No runtime imports beyond the template helpers, so a build script or a test can run it under Node.
  */
 import { findTemplateChild, resolveTemplateNames, TemplateBinding, TemplateBindings, TemplateWindows } from './templateBindings';
 import type { Template, TemplateElement, TemplateParams, TemplateValue } from './templateData';
@@ -36,34 +34,31 @@ export interface TemplateElementChanges {
     /** Merged into the element's `<variables>` by key (`asset_uri`, `text_color`, ...). */
     vars?: Record<string, TemplateValue>;
     /**
-     * Merged into the element's layout flags by key, as `vars` are: `scale` (how it follows its
-     * parent's resize - a widened element stops stretching with `[ 'fixed', 'fixed' ]`), `align`,
-     * `accommodate`, ... (`TemplateParams`).
+     * Layout flags, merged by key as `vars` are (`TemplateParams`). `scale` is how the element
+     * follows its parent's resize: `[ 'fixed', 'fixed' ]` stops a widened one stretching.
      */
     params?: Partial<TemplateParams>;
     /**
-     * Its size limits, the layout's `width_min`, `width_max`, `height_min`, `height_max` in that order
-     * (`null` for none), replaced whole: a window the layout pins to one width (`[ 578, 578, ... ]`)
-     * takes another only with its limits.
+     * `width_min`, `width_max`, `height_min`, `height_max` in that order, `null` for none. Replaced
+     * whole: a window pinned to one width (`[ 578, 578, ... ]`) takes another only with new limits.
      */
     limits?: TemplateElement['limits'];
     /**
-     * The window itself (`''`) only, when it is a frame: where it first opens, in whole pixels from the
-     * desktop's top left, as `frame.overrides`' `position` (`utils/frameOverrides.ts`).
+     * Only for the window itself (`''`) when it is a frame: where it first opens, in whole pixels
+     * from the desktop's top left, as `frame.overrides`' `position` (`utils/frameOverrides.ts`).
      */
     position?: { x: number; y: number };
 }
 
 /**
- * An element a patch adds. With `like` it starts as a copy of an element the template has (named as
- * an op's `element` is, `'help_button'`, `'help_button/@0'`): its type, look, input flags and children
- * - a button "like the help button" - and the fields given replace the copy's (`vars` merged). Without
- * `like` it is built from the fields alone (`tag` then needed), the rest Flash's defaults.
+ * An element a patch adds. With `like` it starts as a copy of an existing element (named as an op's
+ * `element` is, `'help_button/@0'`), children included, and the given fields replace the copy's
+ * (`vars` merged). Without `like` it is built from the fields alone (`tag` then needed), the rest
+ * Flash's defaults.
  *
- * `bindAs` gives it a name the window's code fills that the template lacks (the catalogue's
- * `ctlg_txt1`, the page text a layout has no field for): it takes that name rather than an owned one,
- * so the code's binding of the name (the page's text, as a panel edits it) reaches it. A name the
- * template (or an earlier patch) already has is a conflict, reported, and the element keeps its owned name.
+ * `bindAs` gives it a name the window's code fills but the template lacks (the catalogue's
+ * `ctlg_txt1`), instead of an owned one, so the code's binding reaches it. A name the template or an
+ * earlier patch already has is a conflict, reported, and the element keeps its owned name.
  */
 export type TemplateElementInput = Partial<Omit<TemplateElement, 'children' | 'name' | 'tag'>> & ({ name: string; bindAs?: string } | { name?: string; bindAs: string }) & { tag?: string; like?: string; children?: TemplateElementInput[] };
 
@@ -74,49 +69,49 @@ export type TemplatePatchOp =
     | { element: string; remove: true }
     | { element: string; insert: TemplateInsertPosition; add: TemplateElementInput }
         /**
-         * Moves the element - its children with it - `before` / `after` the element `to` names, or
-         * `first` / `last` inside it. It keeps its name, so the window's code still reaches it with
-         * `findChildByName` and its bindings still apply; its `x` / `y` are now its new parent's.
+         * Moves the element and its children `before` / `after` the element `to` names, or `first` /
+         * `last` inside it. It keeps its name, so bindings still apply; its `x` / `y` are now its
+         * new parent's.
          */
     | { element: string; move: TemplateInsertPosition; to: string }
         /**
-         * Puts a new element (`add`, as `insert` builds it) in the element's place and the element - its
-         * children with it, its name kept - inside it at (0, 0). The new one takes the element's rect
-         * unless `add` gives its own: wrapping a part of a window in a `frame` makes it a separately
-         * framed pane of the window (`docs/template-patches.md`). The window itself (`''`) is not wrapped.
+         * Puts a new element (`add`, built as for `insert`) in the element's place, and the element
+         * inside it at (0, 0) with its name kept. The new one takes the element's rect unless `add`
+         * gives its own. Wrapping in a `frame` makes a separately framed pane
+         * (`docs/template-patches.md`). The window itself (`''`) is not wrapped.
          */
     | { element: string; wrap: TemplateElementInput }
         /**
-         * Binds the element as `api.templates.bind` does, its values data with placeholders
-         * (`templatePatchBind.ts`): it changes no template - the binding is added beside the patch - and
-         * counts as applied when the patched template has the element.
+         * As `api.templates.bind`, its values data with placeholders (`templatePatchBind.ts`). It
+         * changes no template, and counts as applied when the patched template has the element.
          */
     | TemplateBindOp
         /**
-         * Moves and sizes the element after the window's own `arrange`, as `api.templates.arrange` does,
-         * its rect data - numbers and formulas over what the layout measured (`templatePatchArrange.ts`):
-         * it changes no template, and counts as applied when the patched template has the element and
-         * every element its formulas read.
+         * As `api.templates.arrange`, run after the window's own `arrange`, its rect data
+         * (`templatePatchArrange.ts`). It changes no template, and counts as applied when the
+         * patched template has the element and every element its formulas read.
          */
     | TemplateArrangeOp;
 
 /**
- * What a window tells patches about what it shows, read-only: the infostand's user id, type and
- * figure, whether it is the own user (`docs/template-patches.md` lists each window's keys). Flat
- * values only, so two contexts with the same values are the same context.
+ * What a window tells patches about what it shows, such as the infostand's user id
+ * (`docs/template-patches.md` lists each window's keys). Flat values only, so two contexts with the
+ * same values are the same context.
  */
 export type TemplateContext = Readonly<Record<string, string | number | boolean | null | undefined>>;
 
-/** A patch's ops, or what they are for a window's context (called once per context, not per render). */
+/**
+ * A patch's ops, or a function giving them for a window's context (called once per context, not per
+ * render).
+ */
 export type TemplatePatchOps = readonly TemplatePatchOp[] | ((context: TemplateContext) => readonly TemplatePatchOp[]);
 
 export interface TemplatePatch {
     /** Who made it: a plugin's key. Elements it adds are named `<owner>:<name>`. */
     owner: string;
     /**
-     * The template's id, `<library>/<asset>` (`habbo-friend-list-com/friend_list_xml`), or a pattern
-     * where `*` stands for any run of characters (`habbo-catalog-com/layout_*`: every catalogue page
-     * layout) - one patch for a family of templates.
+     * `<library>/<asset>` (`habbo-friend-list-com/friend_list_xml`), or a pattern where `*` stands
+     * for any run of characters (`habbo-catalog-com/layout_*`), to patch a family of templates.
      */
     template: string;
     ops: TemplatePatchOps;
@@ -128,7 +123,7 @@ export interface TemplatePatchConflict {
     template: string;
     element: string;
     property: string;
-    /** Every owner that set it, in the order they ran; the last one's value is kept. */
+    /** In the order they ran; the last one's value is kept. */
     owners: string[];
 }
 
@@ -138,7 +133,10 @@ export interface TemplatePatchUnmatched {
     element: string;
 }
 
-/** An extension's code that threw - the ops for a context, a post-layout hook, a binding - and was skipped; the rest still applied. */
+/**
+ * An extension's code (a context's ops, a post-layout hook, a binding) that threw and was skipped.
+ * The rest still applied.
+ */
 export interface TemplatePatchError {
     template: string;
     owner: string;
@@ -147,19 +145,18 @@ export interface TemplatePatchError {
 
 export interface TemplatePatchReport {
     applied: number;
-    /** The ops each owner's patches gave this template (for a context, what its functions gave), by owner. */
+    /** How many ops each owner gave this template, function results included. */
     ops: Record<string, number>;
     conflicts: TemplatePatchConflict[];
     unmatched: TemplatePatchUnmatched[];
     errors: TemplatePatchError[];
-    /** Ops that matched but change nothing the window draws, once it has been drawn (`TemplatePatchIneffective`). */
+    /** Ops that matched but change nothing drawn; filled once the window has been drawn. */
     ineffective?: TemplatePatchIneffective[];
 }
 
 /**
- * A `set` that matched its element but changes nothing the window draws: the window's code binds the
- * same field of that element (`property`), and what the code binds is drawn - a caption its code
- * sets, say. Not counted as applied.
+ * A `set` that matched but changes nothing drawn, because the window's code binds the same field
+ * (`property`) and the code's value is drawn. Not counted as applied.
  */
 export interface TemplatePatchIneffective {
     template: string;
@@ -168,12 +165,12 @@ export interface TemplatePatchIneffective {
     property: string;
 }
 
-/** No context: what a window that passes none is patched with. */
+/** For a window that passes no context. */
 export const EMPTY_TEMPLATE_CONTEXT: TemplateContext = Object.freeze({});
 
 const patterns = new Map<string, RegExp>();
 
-/** Whether a patch's `template` names `id`: the id itself, or a pattern with `*`s matching it whole. */
+/** `template` is the id itself, or a `*` pattern matching the whole id. */
 export const templatePatchMatches = (template: string, id: string): boolean => {
     if (template === id) return true;
 
@@ -186,15 +183,14 @@ export const templatePatchMatches = (template: string, id: string): boolean => {
     return pattern.test(id);
 };
 
-/** Whether `id`'s patches depend on the window's context: any of them gives its ops as a function. */
+/** True when any of `id`'s patches gives its ops as a function. */
 export const templatePatchesUseContext = (patches: readonly TemplatePatch[], id: string) => patches.some(patch => templatePatchMatches(patch.template, id) && typeof patch.ops === 'function');
 
 const contextKeys = new WeakMap<TemplateContext, string>();
 
 /**
- * A context's identity by its values (`TemplateContext` is flat): what a cache of patched templates
- * is keyed by, so a window that builds its context anew each render still finds its copy. Worked
- * out once per context object.
+ * A context's identity by its values, to key cached patched templates, so a window that builds a new
+ * context each render still finds its copy.
  */
 export const templateContextKey = (context: TemplateContext): string => {
     let key = contextKeys.get(context);
@@ -207,10 +203,9 @@ export const templateContextKey = (context: TemplateContext): string => {
     return key;
 };
 
-/** A thrown value as a report's message. */
 export const templatePatchErrorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** The ops of `patch` for `context`: its list, or what its function gives; a throw is reported, not raised. */
+/** A throwing ops function is reported, not raised. */
 const opsOf = (patch: TemplatePatch, context: TemplateContext, errors: TemplatePatchError[]): readonly TemplatePatchOp[] => {
     if (typeof patch.ops !== 'function') return patch.ops;
 
@@ -225,13 +220,13 @@ const opsOf = (patch: TemplatePatch, context: TemplateContext, errors: TemplateP
     }
 };
 
-/** The name an element added by `owner` carries in the template: its owner's, so two owners' names never meet. */
+/** Prefixed with the owner, so two owners' names never meet. */
 export const ownedElementName = (owner: string, name: string) => `${owner}:${name}`;
 
-/** Patches in the order they apply: `order`, then owner, then as given (the sort is stable). */
+/** By `order`, then owner, then as given (the sort is stable). */
 export const sortTemplatePatches = <T extends TemplatePatch>(patches: readonly T[]): T[] => [ ...patches ].sort((a, b) => ((a.order ?? 0) - (b.order ?? 0)) || (a.owner < b.owner ? -1 : a.owner > b.owner ? 1 : 0));
 
-/** A copy of an element `owner` adds: its named descendants take owned names, so they never meet the template's. */
+/** Named descendants take owned names, so they never meet the template's. */
 const ownCopy = (owner: string, element: TemplateElement): TemplateElement => ({
     ...structuredClone(element),
     ...(element.name !== undefined ? { name: ownedElementName(owner, element.name) } : {}),
@@ -239,8 +234,8 @@ const ownCopy = (owner: string, element: TemplateElement): TemplateElement => ({
 });
 
 /**
- * The element an input describes, or the `like` it names that the template does not have. `claim`
- * gives an input's `bindAs` name to it, false when the template has the name already.
+ * Returns `missing` when `like` names an element the template does not have. `claim` takes an
+ * input's `bindAs` name, false when it is already taken.
  */
 const toElement = (owner: string, input: TemplateElementInput, find: (key: string) => TemplateElement | undefined, claim: (name: string) => boolean): TemplateElement | { missing: string } => {
     const { like, children, vars, bindAs, ...fields } = input;
@@ -275,8 +270,7 @@ const toElement = (owner: string, input: TemplateElementInput, find: (key: strin
         children: children ? ownChildren : (copy?.children ?? []),
     };
 
-    // A style it is given is its own; with none, it takes its parent's, as a window its layout names
-    // no style for does (`inheritStyles`).
+    // With no style of its own it inherits its parent's (`inheritStyles`).
     if (fields.style !== undefined) delete element.styleInherited;
     else if (element.style === undefined) element.styleInherited = true;
 
@@ -284,9 +278,8 @@ const toElement = (owner: string, input: TemplateElementInput, find: (key: strin
 };
 
 /**
- * `WindowParser.parseAndConstruct`'s inheritance over a patched template: an element its layout (or
- * the patch that added it) gives no style has its parent's, the new one where a patch restyled the
- * parent or moved the element.
+ * An element with no style of its own takes its parent's, the new one if a patch restyled the parent
+ * or moved the element (`WindowParser.parseAndConstruct`).
  */
 const inheritStyles = (elements: readonly TemplateElement[], parentStyle: string) => {
     for (const element of elements) {
@@ -296,7 +289,6 @@ const inheritStyles = (elements: readonly TemplateElement[], parentStyle: string
     }
 };
 
-/** The list holding `target` (the window's roots or a parent's children), found by identity. */
 const findContainer = (list: TemplateElement[], target: TemplateElement): TemplateElement[] | undefined => {
     if (list.includes(target)) return list;
 
@@ -309,10 +301,9 @@ const findContainer = (list: TemplateElement[], target: TemplateElement): Templa
     return undefined;
 };
 
-/** Whether `inner` is `outer` or inside it. */
 const contains = (outer: TemplateElement, inner: TemplateElement): boolean => outer === inner || outer.children.some(child => contains(child, inner));
 
-/** Puts `element` `position` the element `target`; false when `target` is in no list. */
+/** False when `target` is in no list. */
 const place = (elements: TemplateElement[], element: TemplateElement, position: TemplateInsertPosition, target: TemplateElement) => {
     const into = (position === 'first' || position === 'last') ? target.children : findContainer(elements, target);
 
@@ -325,13 +316,12 @@ const place = (elements: TemplateElement[], element: TemplateElement, position: 
     return true;
 };
 
-/** An element key as the template has it: names an owner added are looked up by their owned name. */
+/** Names the owner added are looked up by their owned name. */
 const elementKey = (owner: string, key: string, owned: ReadonlySet<string>) => key.split('/').map(part => (owned.has(ownedElementName(owner, part)) ? ownedElementName(owner, part) : part)).join('/');
 
 /**
- * The template with `patches` applied (those for other templates are skipped), and what happened.
- * A patch whose ops are a function is given `context`, the window's. The template passed in is never
- * changed: with any op to apply, a copy is made and changed.
+ * Patches for other templates are skipped. The template passed in is never changed: with any op to
+ * apply, a copy is changed.
  */
 export const applyTemplatePatches = (template: Template, templateId: string, patches: readonly TemplatePatch[], context: TemplateContext = EMPTY_TEMPLATE_CONTEXT): { template: Template; report: TemplatePatchReport } => {
     const report: TemplatePatchReport = { applied: 0, ops: {}, conflicts: [], unmatched: [], errors: [] };
@@ -344,18 +334,18 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
     if (!own.length) return { template, report };
 
     const result = structuredClone(template);
-    // Who set each property of each element, to report a second owner setting it.
+    // Who set each property, to report a second owner.
     const setters = new Map<TemplateElement, Map<string, string[]>>();
     const owned = new Set<string>();
-    // Who took each `bindAs` name, to report a second owner (or the template's own element) wanting it.
+    // Who took each `bindAs` name, to report a conflict.
     const boundAs = new Map<string, string>();
-    // The `bind` ops, checked against the template once every op has changed it: they bind it as drawn.
+    // Checked once every op has changed the template: they bind it as drawn.
     const binds: { owner: string; op: TemplateBindOp }[] = [];
-    // The `arrange` ops, checked the same way: they move the window as drawn.
+    // Checked the same way as `binds`: they move the window as drawn.
     const arranges: { owner: string; op: TemplateArrangeOp }[] = [];
 
     for (const patch of own) {
-        // The names this op's elements took: given back when the op places nothing.
+        // Given back when the op places nothing.
         let claimed: string[] = [];
         const release = () => claimed.forEach(name => boundAs.delete(name));
         const claim = (name: string) => {
@@ -375,7 +365,7 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
             claimed = [];
 
             if (isTemplateBindOp(op)) {
-                // Its binding is added with the patch's list; one a function gives for a context has none.
+                // Bind ops must be in the patch's list, not come from a function of the context.
                 if (patch.ofContext) report.errors.push({ template: templateId, owner: patch.owner, message: `a bind op of '${op.element}' is given in the patch's list, not by a function of the context: its values read \${ctx.<key>}.` });
                 else binds.push({ owner: patch.owner, op });
 
@@ -417,7 +407,7 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
                         continue;
                     }
 
-                    // Merged by key as `vars` are: a patch that pins `scale` keeps the layout's `align`.
+                    // A patch that pins `scale` keeps the layout's `align`.
                     if (property === 'params') {
                         const params: Record<string, unknown> = { ...target.params };
 
@@ -435,11 +425,11 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
 
                     byProperty.set(property, [ ...(byProperty.get(property) ?? []), patch.owner ]);
 
-                    // A style a patch sets is the element's own: its children take it, it no longer takes its parent's.
+                    // A style a patch sets is the element's own: its children take it.
                     if (property === 'style') delete target.styleInherited;
 
-                    // The window's size is its layout's: resizing the window itself (`''`, its one root)
-                    // resizes the layout by as much, or it would be drawn and hit-tested at the old size.
+                    // Resizing the window itself (`''`, the one root) resizes the layout as much, or
+                    // it would be drawn and hit-tested at the old size.
                     if (target === result.elements[0] && result.elements.length === 1 && (property === 'width' || property === 'height')) result[property] += (value as number) - target[property];
 
                     (target as unknown as Record<string, unknown>)[property] = value;
@@ -489,7 +479,7 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
                 const destination = resolveTemplateNames(result.elements, [ toKey ]).targets.get(toKey);
                 const from = findContainer(result.elements, target);
 
-                // Into itself or its own children, or the window's one root out of its place: nowhere to go.
+                // Nowhere to go: into itself or its own children, or moving the window's one root.
                 if (!destination || contains(target, destination) || !from || (from === result.elements && result.elements.length === 1)) {
                     report.unmatched.push({ template: templateId, owner: patch.owner, element: op.to });
 
@@ -534,7 +524,7 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
         else report.applied++;
     }
 
-    // Who arranges each field of each element: two owners are a conflict, the later one's rect kept.
+    // Two owners arranging one field is a conflict; the later one's rect is kept.
     const arrangers = new Map<string, Map<string, string[]>>();
 
     for (const { owner, op } of arranges) {
@@ -572,35 +562,33 @@ export const applyTemplatePatches = (template: Template, templateId: string, pat
         }
     }
 
-    // The window is built on its own: its roots' parent style is 0.
+    // The roots' parent style is 0.
     inheritStyles(result.elements, '0');
 
     return { template: result, report };
 };
 
-/** Who the window's own code is, in a conflict an override binding reports. */
+/** The window's own code, as an owner in a binding conflict. */
 export const WINDOW_CODE_OWNER = '(window)';
 
-/** The template's own element, in a conflict over a `bindAs` name it already has. */
+/** The template's element, as an owner in a `bindAs` conflict. */
 export const TEMPLATE_OWNER = '(template)';
 
 /** A binding an extension gives the elements of a template's windows (`api.templates.bind`). */
 export interface TemplateBindingEntry {
     owner: string;
-    /** The element's owned name, `<owner>:<name>`; with `override`, the name as the window's code has it. */
+    /** The owned name, `<owner>:<name>`; with `override`, the name as the window's code has it. */
     element: string;
     /** Laid over the window's own binding of the element, for the fields it sets. */
     override: boolean;
 }
 
 /**
- * The bindings a window is drawn with: the window's `own`, the extensions' for elements they added
- * under them (an owned name never meets one of the window's), and their overrides over them - for
- * each field an override sets, its value is used. Laying it over the window's code is what an
- * override asks for; a field two extensions' overrides set is a conflict, its owners listed in order
- * (the window's code first, as `WINDOW_CODE_OWNER`, when it sets it too). `resolve` gives an
- * entry's binding as it is for the window (a function of its context made, or `undefined` when it
- * threw); `own` itself is returned while no extension binds the template.
+ * The window's `own` bindings, plus extensions' for elements they added, with extensions' overrides
+ * laid over field by field. An override replacing the code's value is intended; two extensions
+ * overriding one field is a conflict, its owners in order (`WINDOW_CODE_OWNER` first if the code
+ * sets it too). `resolve` gives an entry's binding for this window, `undefined` if it threw. With no
+ * entries, `own` is returned as is.
  */
 export const mergeTemplateBindings = <T extends TemplateBindingEntry>(templateId: string, own: TemplateBindings | undefined, entries: readonly T[], resolve: (entry: T) => TemplateBinding | undefined): { bindings: TemplateBindings | undefined; conflicts: TemplatePatchConflict[] } => {
     if (!entries.length) return { bindings: own, conflicts: [] };
@@ -650,7 +638,7 @@ export const mergeTemplateBindings = <T extends TemplateBindingEntry>(templateId
     return { bindings: merged, conflicts };
 };
 
-/** Per prototype, whether it has the element each key names: a list's every clone shares its prototype. */
+/** Cached per prototype, which every clone of a list shares. */
 const prototypeKeys = new WeakMap<TemplateElement, Map<string, boolean>>();
 
 const prototypeHas = (prototype: TemplateElement, key: string) => {
@@ -666,17 +654,15 @@ const prototypeHas = (prototype: TemplateElement, key: string) => {
 };
 
 /**
- * The bindings one clone of a list (a `TemplateItem`) is drawn with: the code's for it (`own`) and the
- * extensions' item bindings merged over them as `mergeTemplateBindings` merges a window's - only the
- * `entries` naming an element the clone's `prototype` has, so a binding for another list's rows is
- * neither drawn nor a miss here.
+ * As `mergeTemplateBindings`, for one clone of a list (a `TemplateItem`). Only `entries` naming an
+ * element in the clone's `prototype` are used, so another list's rows' bindings are not a miss here.
  */
 export const mergeTemplateItemBindings = <T extends TemplateBindingEntry>(templateId: string, prototype: TemplateElement, own: TemplateBindings | undefined, entries: readonly T[], resolve: (entry: T) => TemplateBinding | undefined) => mergeTemplateBindings(templateId, own, entries.filter(entry => prototypeHas(prototype, entry.element)), resolve);
 
 /**
- * The pane an extension's `wrap` put `window` in - its nearest ancestor of the template, past a frame's
- * content area - or `undefined` while it is where its layout has it. A window's code that places a part
- * from its parent's size (the catalogue right-aligns its page) asks this before placing it in a pane.
+ * The pane a `wrap` put `window` in (past a frame's content area), or `undefined` if it is not
+ * wrapped. Code that places a part from its parent's size (the catalogue right-aligns its page)
+ * checks this first.
  */
 export const templateWrapperOf = (window: LayoutWindow): LayoutWindow | undefined => {
     let parent = window.parent;
@@ -690,9 +676,8 @@ export const templateWrapperOf = (window: LayoutWindow): LayoutWindow | undefine
 export type TemplateExtensionArrange = (windows: TemplateWindows, context: TemplateContext) => void;
 
 /**
- * The window's `arrange` with the extensions' `hooks` run after it in the order given, each with the
- * window's model and `context`; one that throws is passed to `onError` and the others still run. The
- * window's own as it is while there is none.
+ * The window's `arrange`, then the extensions' `hooks` in order. A hook that throws goes to
+ * `onError` and the others still run. With no hooks, `own` is returned.
  */
 export const chainTemplateArranges = <T extends { owner: string; arrange: TemplateExtensionArrange }>(own: ((windows: TemplateWindows) => void) | undefined, hooks: readonly T[], context: TemplateContext, onError: (hook: T, error: unknown) => void): ((windows: TemplateWindows) => void) | undefined => {
     if (!hooks.length) return own;

@@ -1,10 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IPrizeLevelMessageData } from './Data/IPrizeLevelMessageData';
 import { PrizeLevelMessageDataParser } from './Data/PrizeLevelMessageDataParser';
 
-/** Flash `RecyclerPrizesMessageEvent` (`RecyclerPrizesMessageParser`): the recycler's prize table, one entry per level. */
+/** The recycler's prize table, one entry per level. */
 export type RecyclerPrizesMessageType = {
     prizeLevels: IPrizeLevelMessageData[];
 };

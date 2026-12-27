@@ -1,13 +1,9 @@
 /**
- * The controller half of the group windows - `HabboGroupsManager` and the window controllers it
- * owns (`GroupDetailsCtrl`, `GuildMembersWindowCtrl`, `GuildManagementWindowCtrl`,
- * `GroupCreatedWindowCtrl`, `HcRequiredWindowCtrl`, `GroupRoomInfoCtrl`). Their state is
- * `context/groups`; every function here takes the socket, because the manager is a component and
- * these are its methods.
+ * What the group windows do (`HabboGroupsManager` and its window controllers); state is in
+ * `context/groups`.
  *
- * `ApproveAllMembershipRequestsComposer` has no caller here because it has none in the client
- * either: `GuildMembersWindowCtrl.onAcceptAll` is written but never bound, and
- * `guild_members_window` has no control to bind it to.
+ * As in the client, `ApproveAllMembershipRequestsComposer` has no caller: no control of
+ * `guild_members_window` accepts all.
  */
 import { ClubLevelEnum } from '@nitrodevco/nitro-api';
 import {
@@ -66,55 +62,49 @@ import { goToRoom, performNavigatorSearch } from '../navigator/navigatorCommands
 import { openClientLink } from '../system/clientLinkCommands';
 import { cancelGroupInvitation } from './groupsOverviewCommands';
 
-/** `GROUPS_TRACKING_CATEGORY` - every group action logs against the same category. */
+/** Every group action logs against this category. */
 const GROUPS_TRACKING_CATEGORY = 'HabboGroups';
 
-/** `HabboGroupsManager.hasVip` - `SessionDataManager.hasVip`, which is the VIP club level. */
+/** The VIP club level. */
 export const hasGroupVip = (): boolean => Number(userStore.getState().clubLevel) >= Number(ClubLevelEnum.Vip);
 
-/** `GroupDetailsCtrl.onDeleteGuild`: a moderator may delete a group they do not own. */
+/** A moderator may delete a group they do not own. */
 export const canDeleteAnyGroup = (): boolean => hasClientGate(ClientGates.DeleteAnyGroup);
 
-/** `HabboGroupsManager.openGroupInfo`: asks for the details *and* for the window to open. */
+/** Asks for the details and for the window to open. */
 export const openGroupInfo = (send: Send, groupId: number) => send(new GetHabboGroupDetailsComposer({ groupId, openDetails: true }));
 
-/** The same answer without the window - a refresh, or a group only being named. */
+/** The details without the window: a refresh, or a group only being named. */
 export const requestGroupDetails = (send: Send, groupId: number) => send(new GetHabboGroupDetailsComposer({ groupId, openDetails: false }));
 
-/** `HabboGroupsManager.showGroupBadgeInfo`: a group badge was clicked. */
+/** A group badge was clicked. */
 export const showGroupBadgeInfo = (send: Send, groupId: number) => {
     openGroupInfo(send, groupId);
     send(new EventLogComposer({ event: GROUPS_TRACKING_CATEGORY, data: `${groupId}`, action: 'badge clicked', extraString: '', extraInt: 0 }));
 };
 
-/** `ExtendedProfileWindowCtrl.onSelectGroup`: a group in the profile's list was picked. */
+/** A group in the profile's list was picked. */
 export const selectProfileGroup = (send: Send, groupId: number) => {
     requestGroupDetails(send, groupId);
     send(new EventLogComposer({ event: GROUPS_TRACKING_CATEGORY, data: `${groupId}`, action: 'select', extraString: '', extraInt: 0 }));
 };
 
-/** `ExtendedProfileWindowCtrl.onMakeFavourite` / `onClearFavourite`. */
 export const toggleProfileFavouriteGroup = (send: Send, groupId: number, favourite: boolean) => {
     send(favourite ? new DeselectFavouriteHabboGroupComposer({ groupId }) : new SelectFavouriteHabboGroupComposer({ groupId }));
     send(new EventLogComposer({ event: GROUPS_TRACKING_CATEGORY, data: `${groupId}`, action: favourite ? 'clear favourite' : 'make favourite', extraString: '', extraInt: 0 }));
 };
 
-/** `GroupDetailsCtrl.onJoin` / `GroupRoomInfoCtrl.onJoin`. */
 export const joinGroup = (send: Send, groupId: number) => {
     send(new JoinHabboGroupComposer({ groupId }));
     send(new EventLogComposer({ event: GROUPS_TRACKING_CATEGORY, data: `${groupId}`, action: 'join', extraString: '', extraInt: 0 }));
 };
 
-/** `GroupDetailsCtrl.onRoomLink`. */
 export const goToGroupBaseRoom = (send: Send, groupId: number, roomId: number) => {
     goToRoom(send, roomId);
     send(new EventLogComposer({ event: GROUPS_TRACKING_CATEGORY, data: `${groupId}`, action: 'base', extraString: '', extraInt: 0 }));
 };
 
-/**
- * `ExtendedProfileWindowCtrl`'s link to the groups' rooms -> `performGuildBaseSearch`, which the
- * transitional navigator turns into the new navigator's `performSearch("groups")`.
- */
+/** The navigator's `performSearch("groups")`. */
 export const showGroupBases = (send: Send) => {
     const { setFilterType, setSearchFilter } = navigatorStore.getState();
 
@@ -124,10 +114,10 @@ export const showGroupBases = (send: Send) => {
     performNavigatorSearch(send, 'groups');
 };
 
-/** The details window's owner line: that user's profile, asked for by the name the group gives. */
+/** The details window's owner line; the profile is asked for by the name the group gives. */
 export const openGroupOwnerProfile = (send: Send, ownerName: string) => send(new GetExtendedProfileByNameComposer({ userName: ownerName }));
 
-/** Build 140's `UnknownComponent_d092c5.createGroup`: the groups window's create button. Without the club it leads there. */
+/** The groups window's create button. Without the club it leads to the club centre. */
 export const createGroupFromOverview = (send: Send) => {
     if (!hasGroupVip()) {
         openClientLink(send, 'habboUI/open/hccenter');
@@ -139,33 +129,27 @@ export const createGroupFromOverview = (send: Send) => {
     send(new GetGuildCreationInfoComposer({}));
 };
 
-/** `GroupDetailsCtrl.onBuyFurni` -> `openCatalog(CATALOG_PAGE_GROUP_FURNITURE)`. */
 export const openGroupFurniCatalog = () => systemStore.getState().showWindow('catalog', { pageName: 'guild_custom_furni' });
 
-/** `HabboGroupsManager.openGroupForum`: a `groupforum/<id>` link, which `GroupForumController` answers. */
 export const openGroupForum = (send: Send, groupId: number) => openClientLink(send, `groupforum/${groupId}`);
 
-/** `GroupDetailsCtrl.onDeleteGuild` + `onDeleteGuildConfirmation`. */
 export const deleteGroup = (send: Send, groupId: number) => {
     systemStore.getState().showConfirm(t('group.deleteconfirm.title'), t('group.deleteconfirm.desc'), () => send(new DeactivateGuildComposer({ groupId })));
 };
 
-/**
- * `HabboGroupsManager.handleUserKick` / `handleUserBlock`: the furniture count comes first, and
- * the confirmation it raises is what actually sends the kick (`onKickConfirmation`).
- */
+/** The furniture count comes first; the confirmation it raises sends the kick. */
 export const requestGroupMemberKick = (send: Send, groupId: number, userId: number, blocked: boolean = false) => {
     groupStore.getState().setGroupPendingKick({ guildId: groupId, userId, blocked });
 
     send(new GetMemberGuildItemCountComposer({ groupId, userId }));
 };
 
-/** `GroupDetailsCtrl.onLeave`: leaving is kicking yourself. */
+/** Leaving is kicking yourself. */
 export const leaveGroup = (send: Send, groupId: number) => requestGroupMemberKick(send, groupId, userStore.getState().userId);
 
 /**
- * `HabboGroupsManager.onKickConfirmation`: the furniture count arrived, so the confirmation can
- * name it. Leaving has its own wording, and blocking a member its own again.
+ * The furniture count arrived, so the confirmation can name it. Leaving and blocking have their own
+ * wording.
  */
 export const confirmGroupMemberKick = (send: Send, userId: number, furniCount: number) => {
     const { pendingKick, members, setGroupPendingKick } = groupStore.getState();
@@ -194,17 +178,14 @@ export const confirmGroupMemberKick = (send: Send, userId: number, furniCount: n
 
             const { infoGroupId, closeGroupInfo } = groupStore.getState();
 
-            // `onKickConfirmationClose`: a group just left is not shown on.
+            // A group just left is not shown on.
             if (isSelf && (infoGroupId === pendingKick.guildId)) closeGroupInfo();
         },
         { onClose: () => setGroupPendingKick(undefined) },
     );
 };
 
-/**
- * `GuildMembersWindowCtrl.onMembersClick`: gated on `groupMembers.enabled`, and a second click on
- * the group already shown closes the window instead of asking again.
- */
+/** Needs `groupMembers.enabled`; a second click on the group shown closes the window. */
 export const toggleGroupMembers = (send: Send, groupId: number, searchType: number = GUILD_MEMBER_SEARCH_MEMBERS) => {
     if (!configBoolean('groupMembers.enabled')) return;
 
@@ -221,10 +202,7 @@ export const toggleGroupMembers = (send: Send, groupId: number, searchType: numb
     send(new GetGuildMembersComposer({ groupId, pageIndex: 0, searchText: '', searchType }));
 };
 
-/**
- * `GuildMembersWindowCtrl.onActionLinkClick`: the one link every row carries, whose meaning is the
- * member's own type. An owner's row has no action.
- */
+/** The one link every row carries; its meaning is the member's type. An owner's row has no action. */
 export const applyGroupMemberAction = (send: Send, member: IMemberData) => {
     const { members } = groupStore.getState();
 
@@ -238,7 +216,7 @@ export const applyGroupMemberAction = (send: Send, member: IMemberData) => {
     else send(new ApproveMembershipRequestComposer({ groupId, userId: member.userId }));
 };
 
-/** `GuildMembersWindowCtrl.onRemoveMouseClick`: a member is kicked, an invitation taken back, a pending request turned down. */
+/** A member is kicked, an invitation taken back, a pending request turned down. */
 export const removeGroupMember = (send: Send, member: IMemberData) => {
     const { members } = groupStore.getState();
 
@@ -249,7 +227,6 @@ export const removeGroupMember = (send: Send, member: IMemberData) => {
     else send(new RejectMembershipRequestComposer({ groupId: members.groupId, userId: member.userId }));
 };
 
-/** `GuildMembersWindowCtrl.onBlockMouseClick`. */
 export const blockGroupMember = (send: Send, member: IMemberData) => {
     const { members } = groupStore.getState();
 
@@ -258,20 +235,18 @@ export const blockGroupMember = (send: Send, member: IMemberData) => {
     requestGroupMemberKick(send, members.groupId, member.userId, true);
 };
 
-/** `HabboGroupsManager.requestGuildEditorData` - asked for once a session, whichever window needs it. */
+/** Asked for once a session, whichever window needs it. */
 export const requestGuildEditorData = (send: Send) => {
     if (groupStore.getState().editorData) return;
 
     send(new GetGuildEditorDataComposer({}));
 };
 
-/** `GroupDetailsCtrl.onManageGuild` / `GroupRoomInfoCtrl.onManage`. */
 export const openGroupManagement = (send: Send, groupId: number) => send(new GetGuildEditInfoComposer({ groupId }));
 
 /**
- * `GuildManagementWindowCtrl.validateView`: what a step has to hold before it may be left. It
- * raises the step's own alert and answers false, exactly as Flash does; the badge step has nothing
- * to check beyond closing the part picker (`onViewChange`).
+ * What a step has to hold before it may be left: raises the step's alert and answers false, as in
+ * Flash. The badge step only closes the part picker.
  */
 const validateGroupManagementView = (): boolean => {
     const { session, step, pickingLayerIndex, closeBadgePartPicker, setGroupWarnedControllersRoom } = groupStore.getState();
@@ -332,10 +307,9 @@ const validateGroupManagementView = (): boolean => {
 };
 
 /**
- * `GuildManagementWindowCtrl.saveView`: an existing group saves the step being left (only its
- * owner sends). The creation wizard saves nothing - everything it collects goes out at once in
- * `CreateGuildComposer`. Leaving the identity, badge or colour step also raises
- * `GSCIME_GUILD_VISUAL_SETTINGS_CHANGED`, which the catalogue's guild selector answers.
+ * An existing group saves the step being left (only its owner sends). The creation wizard saves
+ * nothing: it all goes out in `CreateGuildComposer`. Leaving the identity, badge or colour step also
+ * tells the catalogue's guild selector.
  */
 const saveGroupManagementView = (send: Send) => {
     const { session, step, editorData } = groupStore.getState();
@@ -377,10 +351,7 @@ const saveGroupManagementView = (send: Send) => {
     }
 };
 
-/**
- * `onTab` (an existing group) and `onPreviousStep` / `onNextStep` (the wizard): validate, save what
- * is being left, then move. A step that does not validate stays put.
- */
+/** Validates, saves what is being left, then moves. A step that does not validate stays put. */
 export const goToGroupManagementStep = (send: Send, step: number) => {
     const { session, step: current, setGroupManagementStep, seedGroupColorsFromBadge } = groupStore.getState();
 
@@ -390,11 +361,11 @@ export const goToGroupManagementStep = (send: Send, step: number) => {
 
     setGroupManagementStep(session.exists ? step : limitGroupManagementStep(step));
 
-    // `refresh`: the colour step of a new group starts from the badge's own colours.
+    // The colour step of a new group starts from the badge's colours.
     if (groupStore.getState().step === GROUP_MANAGEMENT_VIEW_COLORS) seedGroupColorsFromBadge();
 };
 
-/** `onCloseWindow`: an existing group saves the open tab first, and a tab that does not validate keeps the window open. */
+/** An existing group saves the open tab first, and a tab that does not validate keeps the window open. */
 export const closeGroupManagement = (send: Send) => {
     const { session, closeGroupManagement: close } = groupStore.getState();
 
@@ -407,7 +378,6 @@ export const closeGroupManagement = (send: Send) => {
     close();
 };
 
-/** `onBuy` -> `sendCreateGuildMessage`. */
 export const buyGroup = (send: Send) => {
     const { session, editorData, setGroupWarnedControllersRoom } = groupStore.getState();
 
@@ -429,5 +399,4 @@ export const buyGroup = (send: Send) => {
     }));
 };
 
-/** `HcRequiredWindowCtrl.onOpenCatalog` and `GuildManagementWindowCtrl.onGetVip` - `openVipPurchase` -> `openClubCenter`. */
 export const openGroupVipPurchase = (send: Send) => openClubCenter(send);

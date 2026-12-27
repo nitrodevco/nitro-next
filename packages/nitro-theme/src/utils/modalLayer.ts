@@ -1,8 +1,7 @@
 /**
- * The state behind `ModalDialog` / `ModalLayer`: the one container that is context 3's desktop
- * (`ModalDialog.modalContext` - `getWindowContext(3)`), and the open modals in the order they were
- * built, which is the order Flash adds their background and dialog to its container. The newest
- * is the one whose background shows (`refresh()`'s `visible = i >= numChildren - 2`).
+ * The state behind `ModalDialog` / `ModalLayer`: the one container that is context 3's desktop, and
+ * the open modals in the order built, which is the order Flash adds them. The newest one's
+ * background shows.
  */
 import { Container } from 'pixi.js';
 
@@ -13,7 +12,7 @@ const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach(listener => listener());
 
-/** For `useSyncExternalStore`: told whenever the layer or the stack changes. */
+/** Told whenever the layer or stack changes. */
 export const subscribeModalLayer = (listener: () => void) => {
     listeners.add(listener);
 
@@ -30,7 +29,7 @@ export const setModalLayer = (node: Container | null) => {
     emit();
 };
 
-/** The open modals' ids, oldest first. */
+/** Oldest first. */
 export const getModalStack = (): readonly string[] => modalStack;
 
 export const pushModal = (id: string) => {
@@ -45,7 +44,7 @@ export const removeModal = (id: string) => {
     emit();
 };
 
-/** The containers `ModalDialog` has moved into the modal layer - where a `FloatingPopup` inside one stops. */
+/** A `FloatingPopup` inside one stops at it. */
 const modalDialogContainers = new WeakSet<Container>();
 
 export const markModalDialogContainer = (node: Container, isModal: boolean) => {
@@ -53,5 +52,4 @@ export const markModalDialogContainer = (node: Container, isModal: boolean) => {
     else modalDialogContainers.delete(node);
 };
 
-/** Whether `node` is the container of an open modal dialog. */
 export const isModalDialogContainer = (node: Container): boolean => modalDialogContainers.has(node);

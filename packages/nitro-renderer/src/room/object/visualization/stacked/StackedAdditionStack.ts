@@ -447,7 +447,7 @@ export class StackedAdditionStack {
     private sortEntries(): void {
         this._entries.sort((a, b) => {
             if (a.layer !== b.layer) return a.layer < b.layer ? -1 : 1;
-            // WIN63-202610121624 `sortEntries`: a higher "Order in FX stack" comes first.
+            // A higher "Order in FX stack" comes first.
             if (a.stackOrder !== b.stackOrder) return a.stackOrder > b.stackOrder ? -1 : 1;
             if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1;
             if (a.configId !== b.configId) return a.configId < b.configId ? -1 : 1;

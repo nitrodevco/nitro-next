@@ -1,8 +1,6 @@
 /**
- * `addons/§_-226§.buildInputs` - the usage note and the "Categories" checkboxes, the import
- * add-on's whole form; `VariableAddonShareAddon.buildInputs` adds the "Synchronize" button under
- * them, inset by `sectionLeftRightMargin`, disabled without wired write permission
- * (`onEditInitialized`).
+ * The usage note and "Categories" checkboxes are the import add-on's whole form. The share add-on
+ * adds "Synchronize", disabled without wired write permission.
  */
 import { synchronizeSharedAddons } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

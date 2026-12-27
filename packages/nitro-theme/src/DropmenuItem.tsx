@@ -13,10 +13,7 @@ export interface DropmenuItemProps extends ThemeProps<DropmenuItemVariant> {
     children?: ReactNode;
 }
 
-/**
- * Flash's `DropMenuItemController` (`dropmenu_item`): one entry of an open `Dropmenu`, the state's
- * skin behind its caption, at the height `dropmenuItemHeight` gives it.
- */
+/** One entry of an open `Dropmenu`, at the height `dropmenuItemHeight` gives it. */
 export const DropmenuItem: ForwardRefExoticComponent<DropmenuItemProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, DropmenuItemProps>(
     ({
         variant,

@@ -1,7 +1,6 @@
 /**
- * The chatlog list both moderation windows show (`ChatlogCtrl`): its items and the arrange that sizes
- * its lines and hides its scroller - for `ModChatlogView`'s own frame and the issue handler's embedded
- * `evidence_list`. Kept apart from the views so each view module exports only its component (Fast Refresh).
+ * The chatlog list of `ModChatlogView` and the issue handler's `evidence_list`. Kept apart from the
+ * views so each view module exports only its component (Fast Refresh).
  */
 import { IRoomChatlogData } from '@nitrodevco/nitro-packets';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -9,18 +8,18 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ModerationWindow } from '#base/context/moderation';
 import { findLayoutChildByName, getLayoutListItems, TemplateBindings, TemplateElement, TemplateItem, TemplateWindows } from '#base/theme';
 
-/** `ChatlogCtrl.populateContentLine`'s alternating row colours (`4291030266`, `4294967295`), the first line the shaded one. */
+/** Alternating row colours, the first row the shaded one. */
 const ROW_COLORS = [ 0xFFC3ECFA, 0xFFFFFFFF ];
 
-/** `populateContentLine` / `refreshListDims`: a line is its message's `textHeight + 5` tall. */
+/** A line is its message's `textHeight` plus this. */
 const LINE_TEXT_MARGIN = 5;
 
-/** `refreshScrollBarVisibility`: the list takes the scroller's 22px while the scroller is hidden. */
+/** The scroller's width, which the list takes while the scroller is hidden. */
 const SCROLLER_SPACE = 22;
 
 /**
- * `populateContentLine`, before the line goes into the list: its message, time and chatter as tall as
- * the larger of the time and the message's `textHeight + 5` (the message wrapped at its layout width).
+ * Before the line goes into the list: makes its message, time and chatter as tall as the larger of
+ * the time and the message's `textHeight + 5`.
  */
 const arrangeLine = ({ find, root }: TemplateWindows) => {
     const line = root();
@@ -38,7 +37,7 @@ const arrangeLine = ({ find, root }: TemplateWindows) => {
     line.setHeight(height);
 };
 
-/** A room record's header (`populateEvidence`, record type 1): "Room: name", or "Room #id" without one. */
+/** "Room: name", or "Room #id" without a name. */
 const headerCaption = (record: IRoomChatlogData) => {
     const roomName = record.context.get('roomName');
 
@@ -48,10 +47,9 @@ const headerCaption = (record: IRoomChatlogData) => {
 };
 
 /**
- * `ChatlogCtrl.populateEvidence`: each record the list's first item cloned as a header ("Room: name" with
- * its "Room tool" button, and for a room "View room" when `viewRoom` is given) and its lines the second
- * (`chatline`): time, chatter (a link to their user info; "Bot / pet" for 0) and message, rows in alternating shades. Windows it opens go beside `caller`.
- * A call for help's evidence passes its `issueId`, which the user info it opens holds (`ChatlogCtrl.onUserClick`).
+ * Each record as a header and its chat lines; windows they open go beside `caller`. A call for
+ * help's evidence passes its `issueId`, which the user info it opens holds. "View room" shows when
+ * `viewRoom` is given.
  */
 export const chatlogItems = (records: IRoomChatlogData[], header: TemplateElement, line: TemplateElement, caller: string, showWindow: (window: ModerationWindow, caller?: string) => void, viewRoom?: (roomId: number) => void, issueId?: number) => {
     const items: TemplateItem[] = [];
@@ -65,14 +63,13 @@ export const chatlogItems = (records: IRoomChatlogData[], header: TemplateElemen
             bindings: {
                 text: { caption: headerCaption(record) },
                 btnHeaderAction: (roomId > 0) ? { caption: 'Room tool', onPointerTap: () => showWindow({ kind: 'roomTool', roomId }, caller) } : { visible: false },
-                // `OpenRoomInSpectatorMode`: "View room" goes to the room (`ModerationManager.goToRoom`).
                 btnHeaderAction2: ((record.recordType === 1) && (roomId > 0) && viewRoom) ? { caption: 'View room', onPointerTap: () => viewRoom(roomId) } : { visible: false },
             },
         });
 
         record.chatlog.forEach((entry, index) => {
             const color = ROW_COLORS[index % 2];
-            // The time, chatter and message take the line's colour (`_loc4_.color = _loc7_.color`).
+            // The time, chatter and message take the line's colour.
             const fill = color & 0xFFFFFF;
 
             items.push({
@@ -95,12 +92,10 @@ export const chatlogItems = (records: IRoomChatlogData[], header: TemplateElemen
 };
 
 /**
- * `ChatlogCtrl.onResizeTimer`, run once the chatlog is in (and again on each resize): `refreshListDims`
- * widens each `chatline`'s message to the line's right edge and makes the line its message's
- * `textHeight + 5` tall; `refreshScrollBarVisibility` hides the list's sibling `scroller` while the
- * lines fit, the list taking its 22px - its lines stretch with it, their messages keep their width.
- * Returns the bindings that hide the scroller and the window's `arrange`, for the frame and for the
- * issue handler, which shows the chatlog in its own `evidence_list` (`_embedded`).
+ * The bindings that hide the scroller while the lines fit, and the window's `arrange`, which widens
+ * each message to the line's right edge and sets the line's height. It runs once the chatlog is in
+ * and on each resize. The list takes the hidden scroller's space; its lines stretch with it and
+ * their messages keep their width.
  */
 export const useChatlogArrange = (): { bindings: TemplateBindings; arrange: (windows: TemplateWindows) => void } => {
     const [ scrollerHidden, setScrollerHidden ] = useState(false);

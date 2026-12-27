@@ -1,13 +1,11 @@
 /**
- * The wired menu's inspection tab - `WiredMenuInspectionTab`, with the parts of its
- * `VariableHolderPreviewer` and `VariableHoldersHighlighter` that are not drawing. What is
- * inspected is picked in the room (`WiredMenuController.furniSelected` / `userSelected`) or by a
- * `wiredmenu/open/inspection/<source>/<id>` link; the tab asks for the object's variable values,
- * waits for the synchronizer to know every variable they belong to, and then shows them, polling
- * every 500 ms while it is viewed. The state is `WiredMenuInspectionSlice`.
+ * The wired menu's inspection tab (`WiredMenuInspectionTab`). What is inspected is picked in the
+ * room or by a `wiredmenu/open/inspection/<source>/<id>` link; the tab asks for the object's
+ * variable values, waits for the synchronizer to know every variable they belong to, and then shows
+ * them, polling every 500 ms while it is viewed. The state is `WiredMenuInspectionSlice`.
  *
- * The reference server (turbo-cloud) always sends `configuredInWireds` empty, so "highlight
- * wireds" stays disabled against it, and it never sends `WiredMenuError`.
+ * The reference server (turbo-cloud) always sends `configuredInWireds` empty, so "highlight wireds"
+ * stays disabled against it, and it never sends `WiredMenuError`.
  */
 import { RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import type { IWiredObjectInspectionData, IWiredVariable } from '@nitrodevco/nitro-packets';
@@ -20,12 +18,11 @@ import { addToVariablePickerHistory, getIntFromString, sortVariables, WIRED_INT_
 
 import { getAllWiredVariables } from './wiredSynchronizerCommands';
 
-/** `WiredMenuInspectionTab.POLL_VARIABLES_MS`. */
 const POLL_VARIABLES_MS = 500;
 
 const patch: WiredStore['patchWiredInspection'] = changes => wiredStore.getState().patchWiredInspection(changes);
 
-/** `getObjectIdForType` - the user's room index, the furni's id (negative for a wall item), or 0 for the globals. */
+/** The user's room index, the furni's id (negative for a wall item), or 0 for the globals. */
 const getObjectIdForType = (data: IWiredObjectInspectionData): number => {
     if (Number(data.type) === WIRED_SOURCE_USER) return data.userIndex ?? 0;
     if (Number(data.type) === WIRED_SOURCE_FURNI) return data.objectId ?? 0;
@@ -33,7 +30,6 @@ const getObjectIdForType = (data: IWiredObjectInspectionData): number => {
     return 0;
 };
 
-/** The rows of the variable values table (see `WiredVariableValueRow`). */
 export const getWiredInspectionRows = (data: IWiredObjectInspectionData | null, variablesById: Record<string, IWiredVariable>): WiredVariableValueRow[] => {
     if (!data) return [];
 
@@ -50,14 +46,13 @@ export const getWiredInspectionRows = (data: IWiredObjectInspectionData | null, 
         .map(variable => ({ variable, value: data.variableValues.get(variable.variableId) ?? 0 }));
 };
 
-/** `requestVariablesForObject`. */
 const requestVariablesForObject = (send: Send, sourceType: number, objectId: number) => {
     patch({ inspectionRequestedAt: performance.now() });
 
     send(new WiredGetVariablesForObjectComposer({ sourceType, objectId }));
 };
 
-/** `maybePollNewVariables` - only while displaying; `keepState` false puts the loading view up again. */
+/** Only while displaying; `keepState` false puts the loading view up again. */
 const maybePollNewVariables = (send: Send, keepState: boolean = true) => {
     const { inspectionState, inspectionData } = wiredStore.getState();
 
@@ -68,7 +63,6 @@ const maybePollNewVariables = (send: Send, keepState: boolean = true) => {
     requestVariablesForObject(send, Number(inspectionData.type), getObjectIdForType(inspectionData));
 };
 
-/** `VariableHoldersHighlighter.clear` for this tab's highlighter, and `_highlightingForFurni` back to none. */
 export const clearWiredInspectionHighlights = () => {
     const { inspectionHighlightedWireds } = wiredStore.getState();
     const highLighter = getRoom()?.objectHighLighter;
@@ -78,7 +72,6 @@ export const clearWiredInspectionHighlights = () => {
     patch({ inspectionHighlightedWireds: [], inspectionHighlightingFor: -1 });
 };
 
-/** `onDataChanged`. */
 const onDataChanged = (previous: IWiredObjectInspectionData | null, next: IWiredObjectInspectionData | null) => {
     const { inspectionHighlightingFor } = wiredStore.getState();
 
@@ -89,7 +82,7 @@ const onDataChanged = (previous: IWiredObjectInspectionData | null, next: IWired
     if (!previous || !next || (Number(previous.type) !== Number(next.type)) || (previous.objectId !== next.objectId) || (previous.userIndex !== next.userIndex)) patch({ inspectionCreateBubble: false });
 };
 
-/** `updateTableUI` - the rows are only replaced while displaying, and cleared with nothing inspected. */
+/** The rows are only replaced while displaying, and cleared with nothing inspected. */
 const updateTableUI = () => {
     const { inspectionState, inspectionData, inspectionVariablesById, inspectionShownObjectId, inspectionShownType } = wiredStore.getState();
 
@@ -111,7 +104,6 @@ const updateTableUI = () => {
     });
 };
 
-/** `updatePreviewUI` - what `VariableHolderPreviewer` shows. */
 const updatePreviewUI = () => {
     const { inspectionType, inspectionState, inspectionData, inspectionPreview } = wiredStore.getState();
 
@@ -127,7 +119,6 @@ const updatePreviewUI = () => {
     patch({ inspectionPreview: preview });
 };
 
-/** `clearDataAndState`. */
 const clearDataAndState = () => {
     const previous = wiredStore.getState().inspectionData;
 
@@ -137,9 +128,8 @@ const clearDataAndState = () => {
 };
 
 /**
- * `onAllVariables` - the synchronizer's answer. The variables are kept whatever the state; the
- * table only follows when the tab was waiting for them. A module-level function, so that asking
- * twice before the answer queues one callback.
+ * The variables are kept whatever the state; the table only follows when the tab was waiting for
+ * them. A module-level function, so that asking twice before the answer queues one callback.
  */
 const onInspectionVariables = (variables: IWiredVariable[]) => {
     patch({ inspectionVariablesById: Object.fromEntries(variables.map(variable => [ variable.variableId, variable ])) });
@@ -151,16 +141,13 @@ const onInspectionVariables = (variables: IWiredVariable[]) => {
     updatePreviewUI();
 };
 
-/** `WiredMenuInspectionTab.startViewing`. */
 export const startViewingWiredInspection = (send: Send) => maybePollNewVariables(send, false);
 
-/** `WiredMenuInspectionTab.stopViewing`. */
 export const stopViewingWiredInspection = () => {
     clearWiredInspectionHighlights();
     patch({ inspectionCreateBubble: false });
 };
 
-/** `WiredMenuInspectionTab.update`. */
 export const pollWiredInspection = (send: Send) => {
     const { inspectionRequestedAt, inspectionState } = wiredStore.getState();
     const isDataReady = (inspectionState === WIRED_INSPECTION_STATE_NOTHING) || (inspectionState === WIRED_INSPECTION_STATE_DISPLAYING);
@@ -168,7 +155,7 @@ export const pollWiredInspection = (send: Send) => {
     if ((inspectionRequestedAt < (performance.now() - POLL_VARIABLES_MS)) && isDataReady) maybePollNewVariables(send);
 };
 
-/** `onWiredVariablesForObject` - an answer for another source type than the selected one is dropped. */
+/** An answer for another source type than the selected one is dropped. */
 export const onWiredVariablesForObject = (send: Send, data: IWiredObjectInspectionData) => {
     const { menuInitialized, inspectionState, inspectionType, inspectionData, inspectionVariablesById } = wiredStore.getState();
 
@@ -180,13 +167,13 @@ export const onWiredVariablesForObject = (send: Send, data: IWiredObjectInspecti
     onDataChanged(inspectionData, data);
     patch({ inspectionState: WIRED_INSPECTION_STATE_AWAITING_VARIABLES });
 
-    // `allVariablesAvailable`: a variable the tab has never seen means the cache has to be refreshed.
+    // A variable the tab has never seen means the cache has to be refreshed.
     const allVariablesAvailable = [ ...data.variableValues.keys() ].every(variableId => !!inspectionVariablesById[variableId]);
 
     getAllWiredVariables(send, onInspectionVariables, !allVariablesAvailable);
 };
 
-/** `onWiredMenuError` - a failed inspection takes a fetch that is still out back to nothing. */
+/** A failed inspection takes a fetch that is still out back to nothing. */
 export const onWiredInspectionMenuError = (errorCode: number) => {
     const { menuInitialized, inspectionState } = wiredStore.getState();
 
@@ -196,7 +183,7 @@ export const onWiredInspectionMenuError = (errorCode: number) => {
     updatePreviewUI();
 };
 
-/** `onSelectVariableType` - a click on the type picker. The globals need no object and are fetched at once. */
+/** A click on the type picker. The globals need no object and are fetched at once. */
 export const selectWiredInspectionType = (send: Send, sourceType: number) => {
     if (wiredStore.getState().inspectionType === sourceType) return;
 
@@ -212,8 +199,8 @@ export const selectWiredInspectionType = (send: Send, sourceType: number) => {
 };
 
 /**
- * `inspectFurni` / `inspectUser`. A selection in the room does nothing to a pinned inspection
- * that is showing; `forced` (a link) pins it, switching the type picker over if it has to.
+ * A selection in the room does nothing to a pinned inspection that is showing; `forced` (a link)
+ * pins it, switching the type picker over if it has to.
  */
 const inspect = (send: Send, sourceType: number, id: number, forced: boolean) => {
     if (!isViewingWiredMenuTab(WIRED_MENU_TAB_INSPECTION)) return;
@@ -227,7 +214,7 @@ const inspect = (send: Send, sourceType: number, id: number, forced: boolean) =>
     if (inspectionType !== sourceType) {
         if (!forced) return;
 
-        // `selectedType = ...` goes around `onSelectVariableType`: nothing is cleared.
+        // Sets the type without `selectWiredInspectionType`, so nothing is cleared.
         patch({ inspectionType: sourceType });
         updatePreviewUI();
     }
@@ -240,33 +227,29 @@ const inspect = (send: Send, sourceType: number, id: number, forced: boolean) =>
     requestVariablesForObject(send, sourceType, id);
 };
 
-/** `inspectFurni` - `stuffId` is negative for a wall item. */
+/** `stuffId` is negative for a wall item. */
 export const inspectWiredFurni = (send: Send, stuffId: number, forced: boolean = false) => inspect(send, WIRED_SOURCE_FURNI, stuffId, forced);
 
-/** `inspectUser` - by room index. */
+/** By room index. */
 export const inspectWiredUser = (send: Send, roomIndex: number, forced: boolean = false) => inspect(send, WIRED_SOURCE_USER, roomIndex, forced);
 
-/** `WiredMenuController.furniSelected` - the menu is built and on the inspection tab. */
 export const wiredMenuFurniSelected = (send: Send, stuffId: number) => {
     const { menuInitialized, menuActiveTab } = wiredStore.getState();
 
     if (menuInitialized && (menuActiveTab === WIRED_MENU_TAB_INSPECTION)) inspectWiredFurni(send, stuffId);
 };
 
-/** `WiredMenuController.userSelected`. */
 export const wiredMenuUserSelected = (send: Send, roomIndex: number) => {
     const { menuInitialized, menuActiveTab } = wiredStore.getState();
 
     if (menuInitialized && (menuActiveTab === WIRED_MENU_TAB_INSPECTION)) inspectWiredUser(send, roomIndex);
 };
 
-/** The pin checkbox. */
 export const setWiredInspectionPinned = (inspectionPinned: boolean) => patch({ inspectionPinned });
 
 /**
- * `onHighlightWiredsClicked` - lights up the wired boxes the inspected furni is configured in, or
- * puts them out when they are lit. A box that is not in the room is skipped, as
- * `VariableHoldersHighlighter.highlightObject` does.
+ * Lights up the wired boxes the inspected furni is configured in, or puts them out when they are
+ * lit. A box that is not in the room is skipped.
  */
 export const toggleWiredInspectionHighlights = () => {
     const { inspectionHighlightingFor, inspectionData } = wiredStore.getState();
@@ -291,8 +274,8 @@ export const toggleWiredInspectionHighlights = () => {
 };
 
 /**
- * The table's selection - `TableView.trySelect` and `onRowSelected`. When the selected row leaves
- * the table because it was deleted, the row that took its index is selected instead.
+ * When the selected row leaves the table because it was deleted, the row that took its index is
+ * selected instead.
  */
 export const selectWiredInspectionRow = (variableId: string | null) => {
     const { inspectionDeleteIndex, inspectionRows } = wiredStore.getState();
@@ -306,7 +289,7 @@ export const selectWiredInspectionRow = (variableId: string | null) => {
     patch({ inspectionSelectedId: variableId });
 };
 
-/** `onCellEdit` - a value cell was edited; anything that is not a number is ignored. */
+/** A value cell was edited; anything that is not a number is ignored. */
 export const setWiredInspectedValue = (send: Send, variable: IWiredVariable, text: string) => {
     const { inspectionData } = wiredStore.getState();
 
@@ -319,7 +302,6 @@ export const setWiredInspectedValue = (send: Send, variable: IWiredVariable, tex
     send(new WiredSetObjectVariableValueComposer({ variableTarget: variable.variableTarget, objectId: getObjectIdForType(inspectionData), variableId: variable.variableId, value, operation: WiredSetObjectVariableValueOperation.SetValue }));
 };
 
-/** `onDeleteVariableClicked`. */
 export const deleteWiredInspectedVariable = (send: Send) => {
     const { inspectionData, inspectionSelectedId, inspectionRows } = wiredStore.getState();
 
@@ -335,7 +317,7 @@ export const deleteWiredInspectedVariable = (send: Send) => {
     send(new WiredSetObjectVariableValueComposer({ variableTarget: variable.variableTarget, objectId: getObjectIdForType(inspectionData), variableId: variable.variableId, value: 0, operation: WiredSetObjectVariableValueOperation.Delete }));
 };
 
-/** `onAddVariableClicked` - the bubble closes, or opens once the room's variables are fresh (`initializeCreateVariableBubble`). */
+/** The bubble closes, or opens once the room's variables are fresh. */
 export const toggleWiredInspectionCreateBubble = (send: Send) => {
     if (wiredStore.getState().inspectionCreateBubble) {
         patch({ inspectionCreateBubble: false });
@@ -346,10 +328,10 @@ export const toggleWiredInspectionCreateBubble = (send: Send) => {
     getAllWiredVariables(send, variables => patch({ inspectionCreateVariables: variables, inspectionCreateBubble: true }), true);
 };
 
-/** `windowProcedure` - a click anywhere but the bubble and the add button closes it. */
+/** A click anywhere but the bubble and the add button closes it. */
 export const closeWiredInspectionCreateBubble = () => patch({ inspectionCreateBubble: false });
 
-/** `onCreateVariableClicked` - the variable is given to the object, with the typed value when it has one. */
+/** The variable is given to the object, with the typed value when it has one. */
 export const createWiredInspectedVariable = (send: Send, variable: IWiredVariable, valueText: string) => {
     const { inspectionData } = wiredStore.getState();
 
@@ -357,7 +339,7 @@ export const createWiredInspectedVariable = (send: Send, variable: IWiredVariabl
 
     const value = variable.hasValue ? getIntFromString(valueText, 0) : 0;
 
-    // `NewVariablePicker.finalize`: the variable goes into the picker's "recent" history.
+    // The variable goes into the picker's "recent" history.
     addToVariablePickerHistory(getRoom()?.roomId ?? 0, variable);
 
     send(new WiredSetObjectVariableValueComposer({ variableTarget: variable.variableTarget, objectId: getObjectIdForType(inspectionData), variableId: variable.variableId, value, operation: WiredSetObjectVariableValueOperation.Create }));

@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** Flash `CancelMarketplaceOfferMessageComposer`: take an own offer back (`HabboCatalog.redeemExpiredMarketPlaceOffer`). */
+/** Take an own offer back. */
 export type CancelMarketplaceOfferComposerType = {
     offerId: number;
 };

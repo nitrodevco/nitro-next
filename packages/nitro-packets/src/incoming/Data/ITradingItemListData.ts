@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IObjectData } from '@nitrodevco/nitro-api';
 
-/** Flash `ItemDataStructure` as a trade sends it: the inventory item without its rent and recycle fields. */
+/** An item as a trade sends it: the inventory item without its rent and recycle fields. */
 export interface ITradingItemListData {
     itemId: number;
     /** `S` or `I`, upper-cased as Flash does. */

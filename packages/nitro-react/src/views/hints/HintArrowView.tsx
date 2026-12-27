@@ -1,26 +1,19 @@
 /**
- * The arrow of `window/HintManager`: a `common_green_arrow_vertical` (style 1) or
- * `common_green_arrow_horizontal` bitmap pointing at the element registered under the active key,
- * following it every frame (`update`, an update receiver) and shown only while the element is.
+ * The green arrow pointing at the element registered under the active hint key (`HintManager`). It
+ * follows the element every frame and shows only while the element does, and is never a mouse
+ * target.
  *
- * - Style 1 sits 10 above the element, centred on it, pointing down - or, without room above it
- *   (`y - height - 10 <= 0`), under it, mirrored to point up (`zoomY = -1`). It first slides in, 15 a
- *   frame, from 400 above (below) its spot, then bobs `5 * |sin(t * 0.003)|` away from the element.
- * - Any other style sits 10 left of an element in the desktop's right half, pointing right, or 10 right
- *   of one in the left half, mirrored (`zoomX = -1`), centred on it vertically, and bobs the same way.
+ * - Style 1 sits above the element pointing down, or under it, mirrored, when there is no room
+ *   above. It slides in, then bobs.
+ * - Other styles sit left of an element in the desktop's right half, or right of one in the left
+ *   half, mirrored, and bob too.
  *
- * `showHint` with a start rectangle (`animateHint`) first flies the arrow from there, at 40% of its
- * size, to its spot as it is then (`getTargetRect`): `Combo(EaseOut(MoveTo, 1), ResizeTo)`, rate 1 being
- * linear, over `500 - |1 / distance * 100 * 500 * 0.5|` ms - shown whether or not the element is - and
- * only then starts following. An element at the desktop's very corner (0, 0) is taken as not placed
- * yet: the arrow is not moved that frame.
+ * With a start rectangle the arrow first flies from there to the element, whether or not the element
+ * shows, and only then follows it. An element at (0, 0) is taken as not placed yet.
  *
- * Flash creates the arrow in the element's own window context (`_loc3_.window.context.create(..)`,
- * HintManager.as:88), on top of that context's desktop. So one is mounted per desktop: the window
- * layer's (context 1) draws it over every window, under the tooltips, for an element in that layer -
- * the toolbar, the purse, the chat input; the room's (context 0) draws it over the room and under
- * every window for an element there - the own name bubble of a room entry, which `ContextInfoView`
- * adds to `getDesktop(0)` (ContextInfoView.as:217). It is never a mouse target.
+ * One arrow is mounted per desktop, as Flash creates it in the element's own window context. The
+ * window layer's draws over every window and under the tooltips (toolbar, purse, chat input); the
+ * room's draws over the room and under every window (the own name bubble).
  */
 import { GetTicker } from '@nitrodevco/nitro-renderer';
 import { Container as PixiContainer, Sprite, Ticker } from 'pixi.js';
@@ -41,10 +34,9 @@ const SLIDE_STEP = 15;
 const SLIDE_STOP = SLIDE_STEP + GAP;
 /** The top a slide down may start from. */
 const SLIDE_MIN_TOP = 15;
-/** `animateHint`: the arrow flies in at 40% of its size. */
+/** The arrow flies in at 40% of its size. */
 const START_SCALE = 0.4;
 
-/** The bob: `5 * |sin(getTimer() * 0.003)|`. */
 const bob = () => 5 * Math.abs(Math.sin(performance.now() * 0.003));
 
 /** The window context whose desktop holds the element: the window layer's (1), or the room's (0) under it. */
@@ -58,7 +50,7 @@ const contextOf = (node: PixiContainer): number => {
     return 0;
 };
 
-/** `IWindow.visible` up the tree: a box that is not drawn, or one under a hidden one, does not show. */
+/** A box that is not drawn, or one under a hidden one, does not show. */
 const isShown = (node: PixiContainer): boolean => {
     for (let current: PixiContainer | null = node; current; current = current.parent) {
         if (!current.visible || !current.renderable) return false;
@@ -96,7 +88,7 @@ export const HintArrowView = ({ context }: HintArrowViewProps) => {
     useEffect(() => {
         if (!activeHint || !texture) return;
 
-        // `fitSizeToContents`: the window is the bitmap's size; it starts hidden at the desktop's corner.
+        // The window is the bitmap's size; it starts hidden at the desktop's corner.
         const hint: HintGeometry = { x: 0, y: 0, width: texture.width, height: texture.height, zoomX: 1, zoomY: 1, visible: false };
         const target = () => {
             const current = nodeRef.current;
@@ -104,7 +96,7 @@ export const HintArrowView = ({ context }: HintArrowViewProps) => {
             return (current && !current.destroyed) ? current : undefined;
         };
 
-        // `getTargetRect`: where the arrow comes to rest, without the bob.
+        // Where the arrow comes to rest, without the bob.
         const targetRect = (element: GlobalRect): { x: number; y: number } => {
             if (vertical) {
                 const y = ((element.y - hint.height - GAP) > 0) ? (element.y - hint.height - GAP) : (element.y + element.height + GAP);
@@ -117,7 +109,6 @@ export const HintArrowView = ({ context }: HintArrowViewProps) => {
             return { x, y: element.y + ((element.height - hint.height) / 2) };
         };
 
-        // `update`.
         const follow = () => {
             const element = target();
 
@@ -181,7 +172,7 @@ export const HintArrowView = ({ context }: HintArrowViewProps) => {
             sprite.scale.set(hint.zoomX * (hint.width / texture.width), hint.zoomY * (hint.height / texture.height));
         };
 
-        // `animateHint`: the flight in from the start rectangle, when there is one and somewhere to go.
+        // The flight in from the start rectangle, when there is one and somewhere to go.
         const start = activeHint.startRect;
         const element = target();
         let flight: { fromX: number; fromY: number; toX: number; toY: number; durationMs: number; elapsed: number } | undefined;
@@ -217,7 +208,7 @@ export const HintArrowView = ({ context }: HintArrowViewProps) => {
                 hint.width = Math.trunc(texture.width * scale);
                 hint.height = Math.trunc(texture.height * scale);
 
-                // `motionComplete`: following from here on.
+                // Following from here on.
                 if (progress >= 1) {
                     flight = undefined;
                     follow();

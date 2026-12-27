@@ -3,15 +3,15 @@ import { IAvatarFigureContainer, IAvatarImageListener, IFigureMapLibrary } from 
 import { AvatarAssetDownloadLibrary } from './AvatarAssetDownloadLibrary';
 import { AvatarStructure } from './AvatarStructure';
 
-/** Port of Flash `AvatarAssetDownloadManager`. */
 export class AvatarAssetDownloadManager {
     /** The libraries every figure needs (Flash `LIB_BODY`, `LIB_ITEMS`); the manager is not ready until they are in. */
     public static readonly MANDATORY_LIBRARIES: string[] = [ 'hh_human_body', 'hh_human_item' ];
     /**
-     * Flash downloads 6 libraries at once, and 16 from a host that can take it (`//rumba.sulake.com`).
-     * Every figure library is a request of its own - a clothing tab asks for one per part shown - so
-     * the waves of 6 were what an editor tab spent waiting on; the asset host serves HTTP/2 and 3,
-     * which carry every request on the one connection, so it is the fast host's 16.
+     * Flash downloads 6 libraries at once, and 16 from a host that can take it
+     * (`//rumba.sulake.com`). Every figure library is a request of its own (a clothing tab asks for
+     * one per part shown), so the waves of 6 were what an editor tab spent waiting on. The asset
+     * host serves HTTP/2 and 3, which carry every request on the one connection, so it is the fast
+     * host's 16.
      */
     private static MAX_SIMULTANEOUS_DOWNLOADS: number = 16;
 
@@ -130,10 +130,11 @@ export class AvatarAssetDownloadManager {
     }
 
     /**
-     * Flash `purge` unloaded every downloaded library except the mandatory ones - safe there only
-     * because nothing called it. Here it runs on the purge interval, so it keeps what is still in
-     * use: the libraries of `inUse` (every live figure) and of the figures still downloading, whose
-     * completion waits on all of theirs being loaded. The next figure needing a purged one downloads it again.
+     * Unloads downloaded libraries on the purge interval, keeping the mandatory ones and what is
+     * still in use: the libraries of `inUse` (every live figure) and of the figures still
+     * downloading, whose completion waits on all of theirs being loaded. The next figure needing a
+     * purged one downloads it again. Flash's `purge` kept only the mandatory ones, safe there only
+     * because nothing called it.
      */
     public purge(inUse: Iterable<IAvatarFigureContainer>): void {
         const keep = new Set<AvatarAssetDownloadLibrary>();
@@ -152,10 +153,10 @@ export class AvatarAssetDownloadManager {
     }
 
     /**
-     * `IAvatarRenderManager.getUndrawableFigureParts`: the figure's sets, as `type-set`, that do not
-     * draw - unknown to the figure data, with no part any library holds, or needing a library that
-     * is not loaded. A set naming some parts no library holds still draws: Habbo's figure data lists
-     * layers that have no art (`rs`, `lc`, `hrb` ...), and the renderer skips them as Flash did.
+     * The figure's sets, as `type-set`, that do not draw: unknown to the figure data, with no part
+     * any library holds, or needing a library that is not loaded. A set naming some parts no library
+     * holds still draws: Habbo's figure data lists layers that have no art (`rs`, `lc`, `hrb` ...),
+     * and the renderer skips them as Flash did.
      */
     public getUndrawableParts(container: IAvatarFigureContainer): string[] {
         const undrawable: string[] = [];
@@ -230,9 +231,10 @@ export class AvatarAssetDownloadManager {
         while (this._pendingDownloadQueue.length && (this._currentDownloads.length < AvatarAssetDownloadManager.MAX_SIMULTANEOUS_DOWNLOADS)) {
             const library = this._pendingDownloadQueue.shift();
 
-            // Ready while it waited (`downloadAvatarFigureAsync` fetches outside the queue): there is no
-            // download to finish, so a slot taken for it would never be given back - enough of those and
-            // the queue stops for good (the avatar editor's part thumbnails stayed on the download icon).
+            // Ready while it waited (`downloadAvatarFigureAsync` fetches outside the queue): there
+            // is no download to finish, so a slot taken for it would never be given back. Enough of
+            // those and the queue stops for good (the avatar editor's part thumbnails stayed on the
+            // download icon).
             if (!library || library.isReady) continue;
 
             this._currentDownloads.push(library);

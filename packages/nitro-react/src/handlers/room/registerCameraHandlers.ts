@@ -1,4 +1,3 @@
-/** `CameraWidgetHandler`'s packets. */
 import { CameraPublishStatusMessage, CameraPurchaseOKMessage, CameraStorageUrlMessage, InitCameraMessage } from '@nitrodevco/nitro-packets';
 
 import { onCameraPublishStatus, onCameraPurchaseOK, onCameraStorageUrl, onInitCamera } from '#base/commands';

@@ -1,24 +1,19 @@
 /**
- * Flash's `getProperty` / `getBoolean` over the client config, which stands in for the hotel's
- * `external_variables`:
+ * Reads the client config, which stands in for the hotel's `external_variables`, as Flash does:
  *
- * - `configString`: the value as text with every `${key}` placeholder filled from the other values
- *   (`${image.library.url}reception/...`), `''` when the key is unset - `getProperty`. Every
- *   external variable is text to Flash, so a number or a flag in the JSON reads as its text
- *   (`true` as `"true"`).
- * - `configBoolean`: `"1"` and `"true"` in any case (a JSON `true` or `1` alike); anything else, an
- *   unset key included, is Flash's `false` default - `HabboConfigurationManager.getBoolean`.
- * - `configInteger`: AS3's `int()` of the value, `fallback` when the key is unset -
- *   `HabboConfigurationManager.getInteger(key, default)`. Text that is no number is 0, as `int`
- *   makes it, and no placeholder is filled.
- * - `resolve`: the placeholders of any string filled the same way - a layout's own `asset_uri`,
- *   which Flash expands against the same variables.
+ * - `configString`: the value as text with `${key}` placeholders filled from other values, `''` when
+ *   unset. A number or flag in the JSON reads as its text (`true` as `"true"`).
+ * - `configBoolean`: true for `"1"` and `"true"` in any case (a JSON `true` or `1` alike); anything
+ *   else, unset included, is false.
+ * - `configInteger`: AS3's `int()` of the value, `fallback` when unset. Text that is no number is 0,
+ *   and no placeholder is filled.
+ * - `resolve`: fills the placeholders of any string, such as a layout's `asset_uri`.
  *
- * The methods keep those names so `scripts/drift/config_keys.py` sees every literal key read
- * through them: destructure the reader and call `configString('landing.view.bgtiming')`.
+ * The method names matter: `scripts/drift/config_keys.py` sees every literal key read through them,
+ * so destructure the reader and call `configString('landing.view.bgtiming')`.
  */
 export const configReader = (config: Record<string, unknown>) => {
-    /** The variable as the text Flash holds it, undefined when it is unset. */
+    /** Undefined when unset. */
     const text = (key: string): string | undefined => {
         const value = config[key];
 
@@ -42,11 +37,10 @@ export const configReader = (config: Record<string, unknown>) => {
     const configInteger = (key: string, fallback: number): number => {
         const value = text(key);
 
-        // `int(String)`: `Number` of the text cut to 32 bits, 0 for anything that is no number.
         return (value === undefined) ? fallback : (Number(value) | 0);
     };
 
-    /** Whether the variable is set at all - Flash's `getProperty` returning non-null (an empty value is set). */
+    /** An empty value counts as set. */
     const configHas = (key: string): boolean => text(key) !== undefined;
 
     return { configString, configBoolean, configInteger, configHas, resolve };

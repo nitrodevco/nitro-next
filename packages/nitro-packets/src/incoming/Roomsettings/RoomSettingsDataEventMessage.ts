@@ -1,4 +1,4 @@
-// Body filled by hand from the 2026 client's own parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, IRoomModerationSettings, RoomChatFloodSensitivityType, RoomDoorModeEnum, RoomThicknessType, RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 
 import { RoomModerationParser } from '../Navigator/Data/RoomModerationParser';

@@ -3,9 +3,9 @@ import { test } from 'node:test';
 
 import { createLoader } from './load-source.mjs';
 
-// The WIN63-202610121624 message editor (`MessageEditor*Preset`, `TextAreaPreset.insertText` /
-// `wrapSelection`) and the boxes that use it: Show Message (400 characters) and the bot talk
-// boxes (400 characters, int param 2 = hide bot name).
+// The message editor (`MessageEditor*Preset`, `TextAreaPreset.insertText` / `wrapSelection`) and the
+// boxes that use it: Show Message and the bot talk boxes (400 characters each; in the bot talk boxes
+// int param 2 = hide bot name).
 
 const loadFile = createLoader();
 

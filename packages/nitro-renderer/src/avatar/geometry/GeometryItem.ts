@@ -3,7 +3,6 @@ import { AvatarFigurePartType, IAssetAvatarBodyPartItem } from '@nitrodevco/nitr
 import { Node3D } from './Node3D';
 import { Vector3D } from './Vector3D';
 
-/** Port of Flash `GeometryItem`. */
 export class GeometryItem extends Node3D {
     private _id: AvatarFigurePartType;
     private _radius: number;

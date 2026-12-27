@@ -1,13 +1,9 @@
 /**
- * The frame's quick menu - `presets/menu/MenuPreset` with the items `FramePreset.createMenuPreset`
- * gives it, drawn from the style's `quick_menu` template: a black outline around two tinted
- * borders, one `itemHeight` row per `MenuItem` (a checkbox at the template's place for the one
- * item that has it, the caption at `x = 28`), and a 3px ruled `SPACER` between groups. The menu is
- * as wide as its widest caption plus `menuRightOffset` (`requestedMinWidth`).
+ * The frame's quick menu (`MenuPreset`), drawn from the style's `quick_menu` template, as wide as
+ * its widest caption plus `menuRightOffset`.
  *
- * A row is highlighted under the pointer unless disabled (`MenuItemView.updateUI`); a click on a
- * row without a checkbox runs it and closes the menu, a click on the checkbox row flips the box
- * and keeps it open. Clicking anywhere else closes it (`WE_DEACTIVATED`).
+ * A click on a row runs it and closes the menu, except on the checkbox row, which flips the box and
+ * keeps the menu open. A click anywhere else closes it.
  */
 import { Container } from 'pixi.js';
 import { Fragment, useRef, useState } from 'react';
@@ -19,7 +15,7 @@ import { useWiredCaption } from './kit/useWiredCaption';
 import { WiredDisabled } from './kit/WiredDisabled';
 import { WiredText } from './kit/WiredText';
 
-/** `MenuItem` - a `SPACER` is `null`. */
+/** A `SPACER` is `null`. */
 export interface WiredSetupQuickMenuItem {
     /** A `${key}` caption, or a literal (`Erase from existence`). */
     name: string;

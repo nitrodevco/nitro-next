@@ -1,12 +1,9 @@
 /**
- * The page the catalogue shows - Flash's `CatalogViewer`: the page it asked the server for
- * (`loadCatalogPage`, with the busy flag the window shows while it waits), the `CatalogPage` it
- * built from the answer, `_forceRefresh`, and the front page items that answer carried.
+ * The page the catalogue shows (`CatalogViewer`): the one asked for, the busy flag while it waits,
+ * the `CatalogPage` built from the answer, the forced refresh and the front page items.
  *
- * `setActivePage` disposes the page it replaces, as `CatalogViewer.disposeCurrentPage` does, so
- * the old page's widget events go with it, and clears the forced refresh. `pageSerial` counts the
- * pages built: the view keys the layout on it, so a new page mounts new widgets even when it has
- * the same id (a forced refresh).
+ * `setActivePage` disposes the page it replaces, so its widget events go with it. The view keys the
+ * layout on `pageSerial`, so a new page mounts new widgets even when it has the same id.
  */
 import { ICatalogFrontPageItem } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -18,7 +15,7 @@ type State = {
     activePageId: number;
     activePage: CatalogPage | undefined;
     pageSerial: number;
-    /** `CatalogViewer._forceRefresh`: rebuild the page even when the server sends the one on show (a link opened it). */
+    /** Rebuild the page even when the server sends the one on show (a link opened it). */
     forceRefresh: boolean;
     frontPageItems: ICatalogFrontPageItem[];
 };

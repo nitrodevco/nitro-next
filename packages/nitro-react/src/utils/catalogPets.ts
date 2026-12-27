@@ -1,15 +1,10 @@
 /**
- * The helpers `PetsCatalogWidget` and `NewPetsCatalogWidget` each carry a copy of - the pet type
- * read off an offer's localization id, the breed's text key, the palettes a type may be bought in,
- * the purchase's extra parameter and the name approval's error text keys - and the old pet page's
- * colour table (`PetsCatalogWidget.updateAvailableColors`, checked by `drift/constants.py`).
+ * What the two pet catalogue widgets share, and the old pet page's colour table (checked by
+ * `drift/constants.py`).
  */
 import type { CatalogSellablePetPalette } from '#base/context/catalog';
 
-/**
- * `updateAvailableColors`: the colours the old pet page (`petsWidget`, pet types 0-7) offers, per
- * type; any other type has none.
- */
+/** Per pet type, the colours the old pet page (`petsWidget`, types 0-7) offers; other types have none. */
 export const PET_AVAILABLE_COLORS: readonly (readonly number[])[] = [
     [ 16743226, 16750435, 16764339, 16094464, 16498012, 16704690, 15586304, 16115545, 16513201, 8694111, 11585939, 14413767, 6664599, 9553845, 12971486, 8358322, 10002885, 13292268, 10780600, 12623573, 14403561, 12418717, 14327229, 15517403, 14515069, 15764368, 16366271, 11250603, 13948116, 16777215, 14256481, 14656129, 15848130, 14005087, 14337152, 15918540, 15118118, 15531929, 9764857, 11258085 ],
     [ 16743226, 16750435, 16764339, 16094464, 16498012, 16704690, 15586304, 16115545, 16513201, 8694111, 11585939, 14413767, 6664599, 9553845, 12971486, 8358322, 10002885, 13292268, 10780600, 12623573, 14403561, 12418717, 14327229, 15517403, 14515069, 15764368, 16366271, 11250603, 13948116, 16777215, 14256481, 14656129, 15848130, 14005087, 14337152, 15918540, 15118118, 15531929, 9764857, 11258085 ],
@@ -21,12 +16,12 @@ export const PET_AVAILABLE_COLORS: readonly (readonly number[])[] = [
     [ 13421772, 11447982, 16751331, 10149119, 16763290, 16743786 ],
 ];
 
-/** `PetsCatalogWidget` sells the pet types below this, `NewPetsCatalogWidget` this one and up. */
+/** The old pet page sells the pet types below this, the new one this one and up. */
 export const CATALOG_NEW_PETS_FIRST_TYPE = 8;
 
 /**
- * `getPetTypeIndexFromProduct`: the digits the localization id ends in (`a0 pet12` -> 12), 0 for
- * an empty id and -1 when the digits are the whole id.
+ * The digits the localization id ends in (`a0 pet12` is 12), 0 for an empty id and -1 when the
+ * digits are the whole id.
  */
 export const getPetTypeIndexFromProduct = (productCode: string): number => {
     if (!productCode.length) return 0;
@@ -44,26 +39,23 @@ export const getPetTypeIndexFromProduct = (productCode: string): number => {
     return -1;
 };
 
-/** `getRaceLocalizationKey`: `pet.breed.<type>.<breed>`. */
 export const getPetRaceLocalizationKey = (petType: number, breedId: number) => `pet.breed.${petType}.${breedId}`;
 
-/** `parseSellablePalettes`: the palettes of this pet type that are for sale, in the server's order. */
+/** The pet type's palettes that are for sale, in the server's order. */
 export const parseSellablePetPalettes = (palettes: readonly CatalogSellablePetPalette[] | undefined, petType: number): CatalogSellablePetPalette[] | undefined => {
     if (!palettes) return undefined;
 
     return palettes.filter(palette => (palette.type === petType) && palette.sellable);
 };
 
-/** `addZeroPadding(color.toString(16).toUpperCase(), 6)`. */
 const colorHex = (color: number) => color.toString(16).toUpperCase().padStart(6, '0');
 
-/** `getPurchaseParameters`' extra parameter: the name, the palette id and the colour, one per line. */
+/** The name, palette id and colour, one per line. */
 export const getPetPurchaseParameter = (name: string, paletteId: number, color: number) => `${name}\n${paletteId}\n${colorHex(color)}`;
 
 /**
- * `onApproveNameResult`'s cases (`event.result - 1`): the name is too long, too short, has
- * characters it may not, or is filtered - each has its `catalog.alert.petname.<reason>` text.
- * Any other result buys.
+ * Name approval results that are errors (too long, too short, forbidden characters, filtered), each
+ * with its `catalog.alert.petname.<reason>` text. Any other result buys.
  */
 export const PET_NAME_ERRORS: Readonly<Record<number, string>> = {
     1: 'long',

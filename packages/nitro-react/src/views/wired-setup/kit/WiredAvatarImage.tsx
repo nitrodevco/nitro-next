@@ -1,9 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.AvatarImagePreset` - the `avatar_image_view` layout: a 90x120
- * box around the avatar image widget (90x130, ten pixels up, facing south). Static width: 90.
- *
- * The widget renders a figure string alone; the avatar renderer here also wants the gender, so
- * it is a prop with the widget's own default.
+ * The avatar widget in a 90x120 box, facing south. The avatar renderer needs the gender as well as
+ * the figure, so it is a prop.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
@@ -13,12 +10,11 @@ import { Box } from '#base/theme';
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 
 export interface WiredAvatarImageProps {
-    /** `AvatarImagePreset.figure`. */
     figure: string;
     gender?: AvatarGenderType;
 }
 
-/** `AvatarImageWidget`'s direction list index of `south`. */
+/** South, in the avatar widget's direction list. */
 const DIRECTION_SOUTH = 3;
 
 export const WiredAvatarImage = ({ figure, gender = AvatarGenderType.Male }: WiredAvatarImageProps) => {

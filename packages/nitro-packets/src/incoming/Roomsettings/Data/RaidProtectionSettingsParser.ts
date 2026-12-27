@@ -2,7 +2,7 @@ import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IRaidProtectionSettings } from './IRaidProtectionSettings';
 
-/** `RaidProtectionSettingsSnapshot.readAfterRoomId`: everything after the room id. */
+/** Everything after the room id. */
 export const RaidProtectionSettingsAfterRoomIdParser = (roomId: number, wrapper: IMessageDataWrapper): IRaidProtectionSettings => ({
     roomId,
     enabled: wrapper.readBoolean(),
@@ -16,5 +16,4 @@ export const RaidProtectionSettingsAfterRoomIdParser = (roomId: number, wrapper:
     lastRaidAtEpochSeconds: wrapper.readInt(),
 });
 
-/** `RaidProtectionSettingsSnapshot.readFromMessage`. */
 export const RaidProtectionSettingsParser = (wrapper: IMessageDataWrapper): IRaidProtectionSettings => RaidProtectionSettingsAfterRoomIdParser(wrapper.readInt(), wrapper);

@@ -1,21 +1,11 @@
 /**
- * Build 128's paid name change - the methods of its controller `_unmatched/UnknownClass_b2d590`
- * (`HabboAvatarEditorManager.initComponent` makes it): opening and closing the window, the field's
- * edits, turning between the name form and the reserved names (`unk_08653d`), checking a name
- * (`checkName`) and hearing the answer (`unk_835799`), the change with its confirmation (`unk_686dc4`)
- * and its result (`unk_ed8c84`), releasing a reserved name with its confirmation (`unk_22cddb`) and
- * the list that ends it - and what `refresh` does to the state: a change blocked meanwhile drops a
- * check under way or done, and the confirmation of a checked name.
+ * The paid name change (`PaidNameChangeView`): the window, checking a name, changing to it and
+ * releasing a reserved name.
  *
- * Build 128 refreshes on the purse's updates while the window is up (`PurseUpdateEvent`) and on
- * every `UserRightsMessageEvent`, as well as on its own packets; the offer, the reserved names, the
- * club and the purse are all the user store's here, so the window open watches that store.
+ * The offer, the reserved names, the club and the purse are in the user store, so the open window
+ * watches that store.
  *
- * The confirmation up is this module's, as it is the controller's own field; the offer, the reserved
- * names and the window's state are `UserPaidNameChangeSlice`'s. The window is
- * `views/avatar-editor/PaidNameChangeView`; the own profile's `change_own_name`
- * (`avatareditor/namechange`) opens it. Build 128 also refuses to check or send without a
- * connection; the port's `send` says nothing of that, so a request is taken as sent.
+ * `send` does not say whether it succeeded, so a request counts as sent.
  */
 import { ClubLevelEnum } from '@nitrodevco/nitro-api';
 import { CheckUserNameComposer, GetExtendedProfileComposer, InfoRetrieveComposer, IPaidNameChangeOffer, IReservedName, PurchaseNameChangeComposer, ReleaseReservedNameComposer } from '@nitrodevco/nitro-packets';
@@ -27,16 +17,18 @@ import { PAID_NAME_CHANGE_MIN_LENGTH, PAID_NAME_CHANGE_MIN_LENGTH_KEY, PAID_NAME
 
 const IDLE: PaidNameChangeState = { kind: 'idle' };
 
-/** The activity point type `price` calls "Diamonds" when the catalogue has no name for it, and `costs` shows with `currency_icon`. */
+/**
+ * The activity point type that is called "Diamonds" when the catalogue has no name for it, and that
+ * is shown with `currency_icon`.
+ */
 export const PAID_NAME_CHANGE_DIAMONDS_TYPE = 5;
 
-/** Build 128's `localize(key, fallback, ...params)`: a text key, its English, and the parameters it fills. */
+/** A text key, its English, and the parameters it fills. */
 export type PaidNameChangeLocalizer = (key: string, fallback: string, parameters?: Record<string, string>) => string;
 
 /**
- * Build 128's `localize`: the English for a key the hotel's texts do not have - not the key itself,
- * as a key with parameters would otherwise read - and for a text that comes back as its own key or
- * `${key}`; else the hotel's text with the parameters filled.
+ * The English is used for a key the hotel's texts do not have (a key with parameters would otherwise
+ * read as the key itself) and for a text that comes back as its own key or `${key}`.
  */
 export const createPaidNameChangeLocalizer = (localizations: Readonly<Record<string, string>>, getText: (key: string, fallback: string, parameters?: Record<string, string>) => string): PaidNameChangeLocalizer => (key, fallback, parameters) => {
     if (localizations[key] === undefined) return fallback;
@@ -46,19 +38,19 @@ export const createPaidNameChangeLocalizer = (localizations: Readonly<Record<str
     return (text && (text !== key) && (text !== `\${${key}}`)) ? text : fallback;
 };
 
-/** What a change costs, as `refresh` and the confirmation word it. */
+/** What a change costs. */
 export interface PaidNameChangePrice {
-    /** `unk_368e6a`: "n Credits", or empty when it costs none. */
+    /** "n Credits", or empty when it costs none. */
     credits: string;
-    /** `unk_ba4dad`: "n <activity points>", or empty when it costs none. */
+    /** "n <activity points>", or empty when it costs none. */
     points: string;
-    /** `price`: both, joined with " + ", or free. */
+    /** Both, joined with " + ", or free. */
     total: string;
 }
 
 /**
- * `unk_368e6a`, `unk_ba4dad` and `price`: the activity points by the catalogue's name for their type
- * (`activityPointName`, `getActivityPointName`), else "Diamonds" for type 5 and "points" for any other.
+ * The activity points go by the catalogue's name for their type, else "Diamonds" for type 5 and
+ * "points" for any other.
  */
 export const getPaidNameChangePrice = (offer: IPaidNameChangeOffer | null, activityPointName: string, localize: PaidNameChangeLocalizer): PaidNameChangePrice => {
     const credits = (offer && (offer.credits > 0)) ? `${offer.credits} ${localize('purse_coins', 'Credits')}` : '';
@@ -68,29 +60,26 @@ export const getPaidNameChangePrice = (offer: IPaidNameChangeOffer | null, activ
     return { credits, points, total: [ credits, points ].filter(Boolean).join(' + ') || localize('catalog.purchase.price.none', 'Free!') };
 };
 
-/** `unk_ef8f99`: the confirmation while it is up; there is one at a time. */
+/** The confirmation while it is up; there is one at a time. */
 let confirmId: number | undefined;
 
 /** The window's watch on the user store, while it is open. */
 let unwatch: (() => void) | undefined;
 
-/** `localize`, over the texts as they are now. */
 const localize: PaidNameChangeLocalizer = (key, fallback, parameters) => createPaidNameChangeLocalizer(systemStore.getState().localizations, translate)(key, fallback, parameters);
 
-/** `_window != null`. */
 const isPaidNameChangeOpen = () => !!systemStore.getState().visibleWindows.paid_name_change;
 
-/** `idle` or `checked`: nothing sent that waits for its answer. */
+/** Nothing sent that waits for its answer. */
 const isPaidNameChangeIdle = (state: PaidNameChangeState) => (state.kind === 'idle') || (state.kind === 'checked');
 
-/** `requirements`, over what the store holds now. */
 const requirements = () => {
     const { paidNameChangeOffer, reservedNames, clubLevel, credits, activityPoints } = userStore.getState();
 
     return getPaidNameChangeRequirements(paidNameChangeOffer, reservedNames?.length ?? null, clubLevel >= ClubLevelEnum.Club, { credits, activityPoints });
 };
 
-/** `price`, the activity points by `getActivityPointName`: the text of the key `activitypoint.name.<type>` names. */
+/** The total price, the activity points named by the text of the key `activitypoint.name.<type>` names. */
 const price = () => {
     const offer = userStore.getState().paidNameChangeOffer;
     const nameKey = offer ? configString(`activitypoint.name.${offer.activityPointType}`) : '';
@@ -98,7 +87,7 @@ const price = () => {
     return getPaidNameChangePrice(offer, translate(nameKey, nameKey), localize).total;
 };
 
-/** `unk_27657d`: why the server refused a checked name. */
+/** Why the server refused a checked name. */
 const checkFailureText = (resultCode: number) => {
     switch (resultCode) {
         case PAID_NAME_CHANGE_CHECK_RESULT.TooShort:
@@ -117,7 +106,7 @@ const checkFailureText = (resultCode: number) => {
     }
 };
 
-/** `confirm`: a modal confirmation under the window's title, unless one is up already; `onOk` runs on its OK. */
+/** A modal confirmation, unless one is up already; `onOk` runs on its OK. */
 const confirmPaidNameChangeStep = (message: string, onOk: () => void) => {
     if (confirmId !== undefined) return;
 
@@ -129,7 +118,6 @@ const confirmPaidNameChangeStep = (message: string, onOk: () => void) => {
     });
 };
 
-/** `unk_ef8f99?.dispose()`. */
 const closeConfirmation = () => {
     if (confirmId !== undefined) systemStore.getState().closeDialog(confirmId);
 
@@ -137,9 +125,8 @@ const closeConfirmation = () => {
 };
 
 /**
- * `refresh`, for what it does to the state: with a change blocked, the confirmation of a checked name
- * goes (unless the reserved names show, where a release may be confirming), and a check under way or
- * done is dropped with its message.
+ * With a change blocked, the confirmation of a checked name goes (unless the reserved names show,
+ * where a release may be confirming), and a check under way or done is dropped with its message.
  */
 const refreshPaidNameChange = () => {
     if (!isPaidNameChangeOpen() || (requirements().blocker === undefined)) return;
@@ -152,9 +139,8 @@ const refreshPaidNameChange = () => {
 };
 
 /**
- * `open`: the window up already comes to the front; otherwise it opens centred on the name form with
- * `new_name` empty, and is refreshed as what it reads changes until it closes. It opens with or
- * without an offer - without one it says changes are unavailable.
+ * A window already up comes to the front. It opens with or without an offer; without one it says
+ * changes are unavailable.
  */
 export const openPaidNameChange = () => {
     const { visibleWindows, showWindow, bringWindowToFront } = systemStore.getState();
@@ -173,11 +159,7 @@ export const openPaidNameChange = () => {
     refreshPaidNameChange();
 };
 
-/**
- * `close`: the watch, the confirmation and the window go, back on the name form for the next
- * opening, and - unless a change or a release is under way, which is still answered - the state and
- * the message with them.
- */
+/** A change or a release under way is still answered, so then the state and the message stay. */
 export const closePaidNameChange = () => {
     unwatch?.();
     unwatch = undefined;
@@ -190,7 +172,7 @@ export const closePaidNameChange = () => {
     updatePaidNameChange({ paidNameChangeReservations: false, ...(answered && { paidNameChangeState: IDLE, paidNameChangeMessage: '' }) });
 };
 
-/** `onWindowEvent`'s `WE_CHANGE` on `new_name`: the field holds what was typed, a check is dropped and the message goes. */
+/** A new value in the field drops a check and the message. */
 export const editPaidNameChangeName = (text: string) => {
     const { paidNameChangeState, updatePaidNameChange } = userStore.getState();
 
@@ -201,13 +183,10 @@ export const editPaidNameChangeName = (text: string) => {
     });
 };
 
-/** `unk_08653d`: the reserved names (`manage_reserved`, `show_reserved`), or the name form again (`back_reservations`). */
+/** Shows the reserved names, or the name form again. */
 export const showPaidNameChangeReservations = (shown: boolean) => userStore.getState().updatePaidNameChange({ paidNameChangeReservations: shown });
 
-/**
- * `checkName`: with nothing waiting and nothing blocking a change, the trimmed name - at least
- * `register.name.min_length` long - is asked about, unless it is the user's own name exactly.
- */
+/** The user's own name, matched exactly, is not asked about. */
 export const checkPaidNameChangeName = (send: Send) => {
     const { paidNameChangeState, paidNameChangeInput, name: userName, updatePaidNameChange } = userStore.getState();
 
@@ -228,9 +207,9 @@ export const checkPaidNameChangeName = (send: Send) => {
 };
 
 /**
- * `unk_835799`: the answer to the window's check, for the name asked about (case aside). An
- * available name (`isPaidNameChangeNameAvailable`) goes into the field in the answer's spelling and
- * is checked - while the window is up; one closed meanwhile is left unchecked. A refused one says why.
+ * The answer to the window's check, for the name asked about (case aside). An available name goes
+ * into the field in the answer's spelling and is checked, but only while the window is up; one
+ * closed meanwhile is left unchecked. A refused one says why.
  */
 export const onPaidNameChangeNameChecked = (resultCode: number, name: string) => {
     const { paidNameChangeState, reservedNames, name: userName, updatePaidNameChange } = userStore.getState();
@@ -247,11 +226,7 @@ export const onPaidNameChangeNameChecked = (resultCode: number, name: string) =>
     });
 };
 
-/**
- * `unk_686dc4`: the checked name, while the field still holds it (case aside) and nothing blocks a
- * change, is confirmed with its price; the OK - for the same check, at the same price, still
- * unblocked - sends the change.
- */
+/** The OK sends the change only for the same check, at the same price and still unblocked. */
 export const confirmPaidNameChange = (send: Send) => {
     const { paidNameChangeState, paidNameChangeInput } = userStore.getState();
 
@@ -278,11 +253,7 @@ export const confirmPaidNameChange = (send: Send) => {
     });
 };
 
-/**
- * `unk_22cddb`: the reserved name of the row's `free_name`, by its id, with nothing waiting, is
- * confirmed; the OK - for a name the list still holds - sends the release, which the next list ends
- * (`onReservedNames`).
- */
+/** The OK sends the release for a name the list still holds; the next list ends it (`onReservedNames`). */
 export const releaseReservedName = (send: Send, reservedNameId: number) => {
     const { paidNameChangeState, reservedNames } = userStore.getState();
 
@@ -304,7 +275,7 @@ export const releaseReservedName = (send: Send, reservedNameId: number) => {
     });
 };
 
-/** The reserved names listener: the list as it arrives (the window's rows follow it), and a release under way is over. */
+/** A new list also ends a release under way. */
 export const onReservedNames = (reservedNames: IReservedName[]) => {
     const { paidNameChangeState, setReservedNames, updatePaidNameChange } = userStore.getState();
 
@@ -314,9 +285,9 @@ export const onReservedNames = (reservedNames: IReservedName[]) => {
 };
 
 /**
- * `unk_ed8c84`, for a change under way only: a success closes the window and asks for the user object
- * again and for the user's own profile (`InfoRetrieve`, `GetExtendedProfile(own id, false)`); anything
- * else says why in the window - a name in use or reserved is taken, anything else went wrong.
+ * Only for a change under way. A success closes the window and asks again for the user object and
+ * the user's own profile. Anything else says why in the window: a name in use or reserved is taken,
+ * anything else went wrong.
  */
 export const onPaidNameChangeResult = (send: Send, result: number) => {
     const { paidNameChangeState, updatePaidNameChange } = userStore.getState();

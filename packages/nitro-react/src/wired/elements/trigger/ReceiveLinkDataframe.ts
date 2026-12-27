@@ -1,15 +1,13 @@
 /**
- * `triggerconfs/ReceiveLinkDataframe` (`wf_trg_receive_dataframe`, code 30, WIN63-202610201032) -
- * WIRED Trigger: Receive Link Dataframe: fires when a dataframe arrives over the WIRED Link
- * networks of the picked Links, and puts each wanted key's value into a text placeholder or a
- * context variable. Its editor is `LinkDataframeReceivePreset`: "Number of rows" and one
- * `LinkDataframeReceiveRowPreset` per row - a key, where it goes, and the placeholder or variable.
+ * Fires when a dataframe arrives over the WIRED Link networks of the picked Links, and puts each
+ * wanted key's value into a text placeholder or a context variable (`ReceiveLinkDataframe`,
+ * `wf_trg_receive_dataframe`).
  *
- * Int params: `[ row count, destination x 12 ]` - 13 ints; the destination is
- * `LINK_DATAFRAME_PLACEHOLDER_DESTINATION` or `_VARIABLE_DESTINATION`. String param:
- * `[[key, placeholder], ...]` for the rows in use (the placeholder in lower case, `""` for a
- * variable). Variable ids: one per row, 12. A box whose params do not hold that opens with no
- * rows and refuses to save (`wiredfurni.error.link.invalid_dataframe`) until it is reopened.
+ * Int params: `[ row count, destination x 12 ]`, 13 ints; the destination is
+ * `LINK_DATAFRAME_PLACEHOLDER_DESTINATION` or `_VARIABLE_DESTINATION`. String param: `[[key,
+ * placeholder], ...]` for the rows in use (the placeholder in lower case, `""` for a variable).
+ * Variable ids: one per row, 12. A box whose params do not hold that opens with no rows and refuses
+ * to save (`wiredfurni.error.link.invalid_dataframe`) until it is reopened.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { VariableType } from '@nitrodevco/nitro-packets';
@@ -30,47 +28,40 @@ import type { WiredElementContext, WiredElementDefinition } from '../../WiredEle
 import { getWiredRoomVariables } from '../../WiredTriggerable';
 import { TriggerConfCodes } from './triggerCodes';
 
-/** `LinkDataframeReceivePreset.initialize`'s int count: the row count and one per row. */
 const RECEIVE_DATAFRAME_INT_COUNT = 1 + LINK_DATAFRAME_MAX_ROWS;
-/** The context target (`VariablePickerPreset.init(..., -20)`). */
 const CONTEXT_TARGET = -20;
 
-/** The destination dropdown's options (`_-n1q`). */
 export const LINK_DATAFRAME_RECEIVE_KIND_OPTIONS = [
     { id: LINK_DATAFRAME_PLACEHOLDER_DESTINATION, label: '${wiredfurni.params.link.destination.placeholder}' },
     { id: LINK_DATAFRAME_VARIABLE_DESTINATION, label: '${wiredfurni.params.link.destination.variable}' },
 ];
 
-/** `LinkDataframeReceiveRowPreset.variableFilter`: a user-created context variable with a value the box may create and write. */
+/** A user-created context variable with a value the box may create and write. */
 export const linkDataframeReceiveVariableFilter = (variable: IWiredVariable): boolean =>
     (Number(variable.variableType) === Number(VariableType.UNKNOWN_0)) && (Number(variable.variableTarget) === CONTEXT_TARGET) && variable.hasValue && variable.canCreateAndDelete && variable.canWriteValue;
 
 export interface LinkDataframeReceiveRow {
     key: string;
-    /** `_-n1q.selectedId`. */
     kind: number;
     placeholder: string;
-    /** `variable`, on the context target. */
+    /** On the context target. */
     picker: WiredVariablePickerState;
-    /** The id the row opened with (`variableId`), kept for a placeholder row. */
+    /** The id the row opened with, kept for a placeholder row. */
     variableId: string;
 }
 
 export interface ReceiveLinkDataframeForm {
     count: number;
     rows: LinkDataframeReceiveRow[];
-    /** `_loadError`. */
     loadError: string | null;
 }
 
-/** `LinkDataframeReceiveRowPreset.text`. */
 const rowText = (row: LinkDataframeReceiveRow): string => ((row.kind === LINK_DATAFRAME_PLACEHOLDER_DESTINATION) ? row.placeholder.toLowerCase() : '');
 
-/** `LinkDataframeReceiveRowPreset.variableId`. */
 const rowVariableId = (row: LinkDataframeReceiveRow, variables: readonly IWiredVariable[] | null | undefined): string =>
     (((row.kind === LINK_DATAFRAME_VARIABLE_DESTINATION) && getPickerSelectedVariable(variables, row.picker)?.variableId) || row.variableId);
 
-/** `LinkDataframeReceiveRowPreset.validationError` - a text key, or `null`. */
+/** A text key, or `null`. */
 const rowValidationError = (row: LinkDataframeReceiveRow, variables: readonly IWiredVariable[] | null | undefined): string | null => {
     const keyError = linkDataframeKeyError(row.key);
 
@@ -92,7 +83,7 @@ const readIntParams = (form: ReceiveLinkDataframeForm): number[] => [ form.count
 const readStringParam = (form: ReceiveLinkDataframeForm): string =>
     encodeLinkDataframe(form.rows.slice(0, form.count).map(row => [ normalizeLinkDataframeKey(row.key), rowText(row) ]));
 
-/** `readVariableIds`: the variable rows in use are finalized first (`finalizeVariable`). */
+/** The variable rows in use are finalized first. */
 const readVariableIds = (form: ReceiveLinkDataframeForm, ctx: WiredElementContext): string[] => form.rows.map((row, index) =>
     (((index < form.count) && (row.kind === LINK_DATAFRAME_VARIABLE_DESTINATION)) ? finalizePickerSelection(ctx.roomVariables, row.picker) : rowVariableId(row, ctx.roomVariables)));
 
@@ -119,7 +110,6 @@ export const receiveLinkDataframeTrigger: WiredElementDefinition<ReceiveLinkData
     readIntParams,
     readStringParam,
     readVariableIds,
-    // `LinkDataframeReceivePreset.validationError`.
     validate: (form, ctx) => {
         if (form.loadError) return ctx.localize(form.loadError);
 

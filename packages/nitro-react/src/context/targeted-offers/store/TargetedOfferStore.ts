@@ -1,8 +1,7 @@
 /**
- * The targeted offer store - the state of Flash's `catalog/targetedoffers/OfferController`, a
- * session-lifetime part of `HabboCatalog`: the offer and which of its views is up. An app-wide
- * singleton, because the offer arrives whether the catalogue is open or not and its minimized
- * view lives in the toolbar's extension column.
+ * The targeted offer store (`OfferController`): the offer and which of its views is up. An app-wide
+ * singleton, because the offer arrives whether the catalogue is open or not and its minimized view
+ * lives in the toolbar's extension column.
  */
 import { createStore } from 'zustand';
 

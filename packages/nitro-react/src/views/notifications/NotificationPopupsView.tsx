@@ -7,16 +7,15 @@ import { LayoutImage, ModalDialog, TemplateWindow, useTemplateFrame } from '#bas
 import { openHabboMainPage } from '#base/utils';
 
 /**
- * Every open `NotificationPopup` (`com/sulake/habbo/notifications/NotificationPopup`), each a
- * modal dialog built from `habbo-notifications-com/layout_notification_popup_xml`. Mounted once,
- * in `MainView`'s window layer.
+ * Every open notification popup (`NotificationPopup`, `layout_notification_popup_xml`), each a modal
+ * dialog.
  */
 const TEMPLATE = 'habbo-notifications-com/layout_notification_popup_xml';
 
-/** `NotificationPopup.CRITICAL_COLOR`, the frame's colour for `alertStyle` `critical`. */
+/** The frame's colour for `alertStyle` `critical`. */
 const CRITICAL_COLOR = 0xffc42f3d;
 
-/** A notifications library bitmap by name as `LayoutImage` names it, else the url as it is. */
+/** A notifications library bitmap by name, else the url as it is. */
 const illustrationSource = (image: string) => {
     const file = NOTIFICATION_ASSETS[image as NotificationAssetName];
 
@@ -39,14 +38,9 @@ export const NotificationPopupsView = () => {
 };
 
 /**
- * One `NotificationPopup` over `layout_notification_popup`, built as a modal dialog
- * (`buildModalDialogFromXML`): the frame captioned with the `title` - `CRITICAL_COLOR` for
- * `alertStyle` `critical` - the `illustration`, and the `message`.
- *
- * With an `event:` url the `action` button shows, captioned with the `linkTitle` (the url when it
- * has none): it goes to the client's link bus (`createLinkEvent`) and closes the popup. Any other
- * url shows the `link`, which opens the page (`HabboWebTools.openWebPage`) and leaves the popup up.
- * The header close disposes it. The layout's item lists grow the frame with what they hold.
+ * One popup: the title, illustration and message. An `event:` url shows the `action` button, which
+ * follows the link in the client and closes the popup. Any other url shows the `link`, which opens
+ * the page and leaves the popup up.
  */
 const NotificationPopupView = ({ popup }: { popup: NotificationPopupItem }) => {
     const { removeNotificationPopup } = useNotificationActions();
@@ -72,7 +66,7 @@ const NotificationPopupView = ({ popup }: { popup: NotificationPopupItem }) => {
                     action: {
                         visible: hasLink && isEventLink,
                         caption: linkTitle,
-                        // `createLinkEvent(linkUrl.substr(6))`, then `dispose()`.
+                        // Sends the link without its `event:` prefix, then closes.
                         onPointerTap: () => {
                             if (popup.linkUrl) openClientLink(send, notificationEventLink(popup.linkUrl));
 
@@ -82,7 +76,7 @@ const NotificationPopupView = ({ popup }: { popup: NotificationPopupItem }) => {
                     link: {
                         visible: hasLink && !isEventLink,
                         caption: linkTitle,
-                        // `HabboWebTools.openWebPage(linkUrl, "habboMain")`; the popup stays.
+                        // The popup stays.
                         onPointerTap: () => {
                             openHabboMainPage(popup.linkUrl ?? '');
                         },

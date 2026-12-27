@@ -1,35 +1,33 @@
 /**
- * The message editor of WIN63-202610121624 (`uibuilder/presets/applications/MessageEditor*Preset`):
- * what its buttons do to the text, as pure functions of the text and its selection
- * (`TextAreaPreset.insertText` / `wrapSelection`), and the palette's colours.
+ * The wired message editor: what its buttons do to the text, as pure functions of the text and its
+ * selection, and the palette's colours.
  */
 
-/** `MessageEditorPopupPreset.WIDTH` / `EDITOR_HEIGHT`. */
 export const MESSAGE_EDITOR_POPUP_WIDTH = 700;
 export const MESSAGE_EDITOR_HEIGHT = 140;
 
-/** `createPaddedContainerPreset(list, 8, 8, 8, 8)`. */
 export const MESSAGE_EDITOR_PADDING = 8;
 
-/** `MessageEditorToolbarPreset`: the colour indicator's first colour (the palette's red) and the align / placeholder buttons' gap. */
+/**
+ * The colour indicator's first colour (the palette's red), and the gap between the align and
+ * placeholder buttons.
+ */
 export const MESSAGE_EDITOR_DEFAULT_COLOR = 9115929;
 export const MESSAGE_EDITOR_REFERENCE_BUTTON_SPACING = 5;
 export const MESSAGE_EDITOR_REFERENCE_DROPDOWN_WIDTH = 180;
 
-/** `MessageEditorPreviewPreset.EXPANDED_BOTTOM_PADDING`. */
 export const MESSAGE_EDITOR_PREVIEW_EXPANDED_PADDING = 5;
 
 export interface MessageEditorColorOption {
     /** The markup tag (`[red]`). */
     tag: string;
-    /** The colour the tag draws in on a light bubble - what the toolbar's "A" takes once picked. */
+    /** The colour the tag draws in on a light bubble. The toolbar's "A" takes it once picked. */
     color: number;
     /** The swatch's own colour. */
     swatchColor: number;
     tooltip: string;
 }
 
-/** `MessageEditorPalettePreset.COLOR_OPTIONS`. */
 export const MESSAGE_EDITOR_COLOR_OPTIONS: readonly MessageEditorColorOption[] = [
     { tag: 'red', color: 9115929, swatchColor: 10239036, tooltip: '${wiredfurni.params.message_editor.color.red.tooltip}' },
     { tag: 'orange', color: 10238720, swatchColor: 11229215, tooltip: '${wiredfurni.params.message_editor.color.orange.tooltip}' },
@@ -49,8 +47,8 @@ export interface MessageEditorEdit {
 }
 
 /**
- * `TextAreaPreset.insertText`: the selection replaced by `insert`, the caret after it; `null`
- * (nothing changes) when the result would pass `maxCharacters`.
+ * Replaces the selection with `insert` and puts the caret after it. `null` (nothing changes) when
+ * the result would pass `maxCharacters`.
  */
 export const insertMessageEditorText = (text: string, start: number, end: number, insert: string, maxCharacters: number): MessageEditorEdit | null => {
     if ((maxCharacters > 0) && (((text.length - (end - start)) + insert.length) > maxCharacters)) return null;
@@ -61,9 +59,8 @@ export const insertMessageEditorText = (text: string, start: number, end: number
 };
 
 /**
- * `TextAreaPreset.wrapSelection`: a selection already between `open` and `close` is unwrapped,
- * any other is wrapped; the selection stays on the same text. `null` when wrapping would pass
- * `maxCharacters`.
+ * Unwraps a selection already between `open` and `close`, and wraps any other. The selection stays
+ * on the same text. `null` when wrapping would pass `maxCharacters`.
  */
 export const wrapMessageEditorSelection = (text: string, start: number, end: number, open: string, close: string, maxCharacters: number): MessageEditorEdit | null => {
     if ((start >= open.length) && ((end + close.length) <= text.length) && (text.substring(start - open.length, start) === open) && (text.substring(end, end + close.length) === close)) {
@@ -79,19 +76,18 @@ export const wrapMessageEditorSelection = (text: string, start: number, end: num
     return { text: text.substring(0, start) + open + text.substring(start, end) + close + text.substring(end), selectionStart: from, selectionEnd: from + (end - start) };
 };
 
-/** `MessageEditorPopupPreset.applyTag`: `[tag]` ... `[/tag]` around the selection. */
+/** Puts `[tag]` and `[/tag]` around the selection. */
 export const applyMessageEditorTag = (text: string, start: number, end: number, tag: string, maxCharacters: number): MessageEditorEdit | null => wrapMessageEditorSelection(text, start, end, `[${tag}]`, `[/${tag}]`, maxCharacters);
 
-/** `MessageEditorPopupPreset.onAlign`: an `[a]` column marker at the caret. */
+/** An `[a]` column marker, inserted at the caret. */
 export const MESSAGE_EDITOR_ALIGN_MARKER = '[a]';
 
-/** `onPlaceholderSelected`: `$(name)` at the caret. */
 export const messageEditorPlaceholderToken = (name: string): string => `$(${name})`;
 
 /**
- * `MessageEditorPreviewPreset.setBitmap`: how a bubble of `width` x `height` fits a preview area
- * `areaWidth` wide whose height is at least `minHeight` - scaled down to the width, never up,
- * the area growing (plus a bottom padding) for a taller bubble.
+ * How a bubble of `width` x `height` fits a preview area `areaWidth` wide whose height is at least
+ * `minHeight`: scaled down to the width, never up, with the area growing (plus a bottom padding) for
+ * a taller bubble.
  */
 export const messageEditorPreviewFit = (width: number, height: number, areaWidth: number, minHeight: number): { scale: number; areaHeight: number; bottomPadding: number } => {
     const widthScale = Math.min(1, areaWidth / width);

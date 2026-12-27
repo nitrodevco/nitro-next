@@ -1,20 +1,18 @@
 /**
- * Not Flash's, development builds only: what a theme author's `asset.overlays` entries of the theme
- * sheet (`habbo-window-manager-com/theme-...`) re-skin, said on the console once the windows settle -
- * five seconds after the last window drew a sprite it had not drawn before:
+ * Not in Flash, development builds only: reports on the console what a theme author's
+ * `asset.overlays` entries of the theme sheet (`habbo-window-manager-com/theme-...`) re-skin, five
+ * seconds after the last window drew a sprite it had not drawn before:
  *
- * - one that names a sprite no skin draws is warned about;
- * - one no window drawn since the page loaded draws is warned about, with the skins it is the art of,
- *   the windows that draw them (`skins.json`) and the sprites the windows drawn so far draw of that
- *   kind instead - the frame the author looked at;
- * - one that is drawn is noted with every window it re-skins: an overlay replaces the sprite for every
- *   skin cut from it, so every window drawing that skin, not only the one the author looked at;
+ * - a name that no skin draws is warned about;
+ * - one that no window drawn since page load draws is warned about, with its skins, the windows that
+ *   draw them (`skins.json`) and the sprites of that kind drawn instead (the frame the author looked
+ *   at);
+ * - one that is drawn is listed with every window it re-skins, since it replaces the sprite for
+ *   every skin cut from it;
  * - a skin's `-plain` twin opaque over much of its tinted art is warned about (`warnPlainOverTint`).
  *
- * Said on the console whatever `log.warn` is, as the text fallback report is: it is for the author at
- * the development server. An overlay of another size than its sprite is warned about as it loads
- * (`utils/assetOverlays.ts`). A production build compiles all of this out: nothing watches what is
- * drawn (`watchThemeDraws`).
+ * Reported whatever `log.warn` is, as it is for the author. An overlay of the wrong size is warned
+ * about as it loads (`utils/assetOverlays.ts`).
  */
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { getTextureAlpha, plainCoverOfTint, skinSpriteOf, THEME_SKIN_LIBRARY, themeSheetFrames, themeSkinSprites, themeSpriteSkins, themeTextureAliases, themeVariantsData, watchThemeDraws } from '@nitrodevco/nitro-theme';
@@ -26,20 +24,19 @@ const SETTLE_MS = 5000;
 
 const LOG = '[AssetOverlays]';
 
-/** A skin id as a line names it: `frame 3`. */
+/** A skin id as a line names it, such as `frame 3`. */
 const skinName = (id: string) => id.replace(':', ' ');
 
 /** How much of a skin's tinted art an overlaid `-plain` twin may cover before it is warned about. */
 const PLAIN_COVER_WARNED = 0.25;
 
 /**
- * Warns when `sprite`, overlaid, is the `plain` twin of a skin (`skins`) and opaque over much of the
- * skin's tinted `layer`: the plain pieces are drawn over the tint, so the window's colour does not show
- * there - S3's opaque copy of the frame, reported applied while the colour stayed hidden.
+ * Warns when an overlaid `plain` twin of a skin is opaque over much of the tinted `layer`: plain
+ * pieces are drawn over the tint, so the window's colour does not show there.
  */
 const warnPlainOverTint = (theme: ReturnType<typeof themeVariantsData>, sprite: string, skins: readonly string[]) => {
     const assets = GetAssetManager();
-    // The skins it is the plain twin of, by their tinted sprite: skins cut from the same pair are said once.
+    // By tinted sprite, so skins cut from the same pair are reported once.
     const byLayer = new Map<string, string[]>();
 
     for (const id of skins) {
@@ -65,8 +62,8 @@ const warnPlainOverTint = (theme: ReturnType<typeof themeVariantsData>, sprite: 
 };
 
 /**
- * Starts the check for the theme sheet sprites `assets` (the window manager library's `asset.overlays`
- * entries, by asset name). Development builds only; once.
+ * Starts the check for the theme sheet sprites `assets` (the window manager library's
+ * `asset.overlays` entries, by asset name). Development builds only; once.
  */
 export const checkThemeOverlays = (assets: Iterable<string>): void => {
     if (!import.meta.env.DEV) return;

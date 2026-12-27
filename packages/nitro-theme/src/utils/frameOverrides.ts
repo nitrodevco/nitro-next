@@ -1,14 +1,16 @@
 /**
- * Not Flash's: `frame.overrides`, the hotel variable a theme restyles windows with that Nitro draws
- * with a `Frame` of their own rather than from a template (the wired setup window), below the template
- * patches that name such a frame by its id or a template's root (`useFrameOverride` layers them).
- * `{ "<frame id or window name>": { "variant": "<style>", "color": "#rrggbb" } }`,
- * the object or the object as JSON text; each plugin adds its entries (Turbo merges them per plugin, as
- * `templates.patches`). `variant` is the frame style (`FrameProps.variant`), `color` its tint: `#rrggbb`,
- * `0xRRGGBB` / `0xAARRGGBB` text or a number. `position` (`{ "x": 84, "y": 153 }`, from the desktop's
- * top left) is where the window first opens, for any window with a frame, a template's root frame too:
- * where the player left it still wins, as it does over the code's own first position. What the
- * window's code passes is the default; an entry replaces only what it gives.
+ * `frame.overrides`: the hotel variable a theme uses to restyle windows Nitro draws with a `Frame`
+ * of their own, not from a template (wired setup). Template patches naming the frame or a template's
+ * root go over it (`useFrameOverride`). Not in Flash.
+ *
+ * `{ "<frame id or window name>": { "variant": "<style>", "color": "#rrggbb" } }`, the object or its
+ * JSON text; Turbo merges each plugin's entries.
+ * - `variant`: the frame style (`FrameProps.variant`).
+ * - `color`: its tint, `#rrggbb`, `0xRRGGBB` / `0xAARRGGBB` text or a number.
+ * - `position` (`{ "x": 84, "y": 153 }`, from the desktop's top left): where any framed window,
+ *   template ones included, first opens; where the player left it still wins.
+ *
+ * An entry replaces only what it gives of the code's values.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -20,26 +22,24 @@ import { parseCssHexColor, toCssHexColor } from './cssHexColor';
 export const FRAME_OVERRIDES_KEY = 'frame.overrides';
 
 /**
- * Not Flash's: the frame style that draws no frame. A frameless window has no skin, shadow, header or
- * scaler and does not crop what it holds; it is still a window - raised on a press, dragged by any
- * press its content does not take (and by a `useDragTrigger` element in it), kept where it was left.
- * A theme makes a core window frameless with `frame.overrides` (`{ "variant": "none" }`) or a
- * template patch (`set: { style: 'none' }` on the window).
+ * The frame style with no skin, shadow, header or scaler, and no cropping. It is still a window:
+ * raised on press, dragged by any press its content does not take, and kept where left. Set with
+ * `frame.overrides` (`{ "variant": "none" }`) or a template patch (`set: { style: 'none' }`). Not in
+ * Flash.
  */
 export const FRAMELESS_VARIANT = 'none';
 
-/** Whether a frame style is `FRAMELESS_VARIANT`. */
 export const isFramelessVariant = (variant: unknown) => variant === FRAMELESS_VARIANT;
 
 export interface FrameOverride {
     variant?: string;
     /** `#rrggbb`. */
     color?: string;
-    /** Where the window first opens, in whole pixels; over the code's `defaultPosition` and `centered`. */
+    /** In whole pixels; wins over the code's `defaultPosition` and `centered`. */
     position?: { x: number; y: number };
 }
 
-/** `#rgb`, `#rrggbb`, `0xRRGGBB`, `0xAARRGGBB`: what `parseCssHexColor` reads, and nothing it would half-read (`blue`). */
+/** What `parseCssHexColor` reads, rejecting what it would half-read (`blue`). */
 const HEX_COLOR = /^(#|0x)?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const colorOf = (value: unknown): string | undefined => {
@@ -86,10 +86,10 @@ const read = (value: unknown): ReadonlyMap<string, FrameOverride> => {
     return overrides;
 };
 
-/** The last value read and what it says: the variable is the same value render after render. */
+/** Cached, as the variable is the same value render after render. */
 let last: { value: unknown; overrides: ReadonlyMap<string, FrameOverride> } | undefined;
 
-/** `frame.overrides` as a map by key; an empty one for no value or one that is not an object. */
+/** Empty for no value or a non-object. */
 export const parseFrameOverrides = (value: unknown): ReadonlyMap<string, FrameOverride> => {
     const cached = last;
 
@@ -102,7 +102,7 @@ export const parseFrameOverrides = (value: unknown): ReadonlyMap<string, FrameOv
     return overrides;
 };
 
-/** The override for a frame, by its id first, then its window's name. */
+/** By id first, then window name. */
 export const frameOverrideOf = (value: unknown, id: string | undefined, name?: string): FrameOverride | undefined => {
     if (value === undefined || value === null || value === '') return undefined;
 
@@ -112,10 +112,9 @@ export const frameOverrideOf = (value: unknown, id: string | undefined, name?: s
 };
 
 /**
- * The look a template patch gives a framed window through its root (`''`): what the root's `set` ops
- * say of the frame - `style` (its variant), `color` (`0xAARRGGBB`, its tint) and `position` (where it
- * first opens). These go over what the window's code binds and over `frame.overrides`, so one patch
- * restyles a window whose code colours its own frame (the catalogue's `refreshCatalogWindowChrome`).
+ * The `set` ops' look for a framed window from its root (`''`): `style`, `color` (`0xAARRGGBB`) and
+ * `position`. They go over the code's bindings and `frame.overrides`, so one patch restyles a window
+ * whose code colours its own frame (the catalogue's).
  */
 export interface TemplatePatchSet {
     owner: string;
@@ -124,7 +123,7 @@ export interface TemplatePatchSet {
     set: TemplateElementChanges;
 }
 
-/** Every `set` op of `patches` for the template or frame `id`, in the order they apply (`applyTemplatePatches`'). */
+/** In the order they apply. */
 export const templatePatchSets = (patches: readonly TemplatePatch[], id: string, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT): TemplatePatchSet[] => sortTemplatePatches(patches.filter(patch => templatePatchMatches(patch.template, id)))
     .flatMap((patch) => {
         let ops: readonly TemplatePatchOp[];
@@ -139,7 +138,7 @@ export const templatePatchSets = (patches: readonly TemplatePatch[], id: string,
         return ops.flatMap(op => (('set' in op) ? [ { owner: patch.owner, element: op.element, set: op.set } ] : []));
     });
 
-/** What the root's `set` ops among `sets` give the frame, the later over the earlier; `undefined` for nothing. */
+/** Later ops win; `undefined` for nothing. */
 export const rootFrameOverride = (sets: readonly TemplatePatchSet[]): FrameOverride | undefined => {
     let override: FrameOverride | undefined;
 
@@ -158,17 +157,15 @@ export const rootFrameOverride = (sets: readonly TemplatePatchSet[]): FrameOverr
     return override;
 };
 
-/** The root frame fields `rootFrameOverride` takes from a root `set`: the window draws them whatever its code binds. */
+/** The window draws these whatever its code binds. */
 export const ROOT_FRAME_FIELDS: readonly (keyof TemplateElementChanges)[] = [ 'style', 'color', 'position' ];
 
 /** `undefined` when neither has anything; `over`'s fields replace `under`'s. */
 export const layerFrameOverrides = (under: FrameOverride | undefined, over: FrameOverride | undefined): FrameOverride | undefined => ((under && over) ? { ...under, ...over } : (over ?? under));
 
 /**
- * Template patches that name a window Nitro draws with a `Frame` of its own (no template) by the
- * frame's id (`{ "template": "wired-setup", "ops": [ { "element": "", "set": { ... } } ] }`): what
- * their root ops give a frame, by id. The app sets it as its patches change (`setFramePatchLooks`);
- * left unset, no frame takes one.
+ * What patches naming an untemplated frame by id (`{ "template": "wired-setup", ... }`) give it. The
+ * app sets it (`setFramePatchLooks`); unset, no frame takes one.
  */
 export type FramePatchLooks = (id: string) => FrameOverride | undefined;
 
@@ -184,14 +181,13 @@ const subscribeFramePatchLooks = (listener: () => void) => {
 
 const getFramePatchLooks = () => framePatchLooks;
 
-/** Hands the frames what the app's patches give them by frame id; every `Frame` draws again. */
+/** Every `Frame` draws again. */
 export const setFramePatchLooks = (looks: FramePatchLooks | undefined) => {
     framePatchLooks = looks ?? NO_LOOKS;
 
     for (const listener of lookListeners) listener();
 };
 
-/** What patches naming the frame `id` give it (`setFramePatchLooks`), as a hook. */
 export const useFramePatchLook = (id: string | undefined): FrameOverride | undefined => {
     const looks = useSyncExternalStore(subscribeFramePatchLooks, getFramePatchLooks);
 
@@ -199,8 +195,8 @@ export const useFramePatchLook = (id: string | undefined): FrameOverride | undef
 };
 
 /**
- * A frame's look, lowest first: what its code passes, the hotel's `frame.overrides` (by id, then
- * window name), a patch naming the frame by its id, and a patch on its template's root (`patch`).
+ * Lowest first: the code's values, `frame.overrides` (by id, then window name), a patch naming the
+ * frame id, a patch on the template's root (`patch`).
  */
 export const useFrameOverride = (id: string | undefined, name: string | undefined, patch?: FrameOverride): FrameOverride | undefined => layerFrameOverrides(
     layerFrameOverrides(frameOverrideOf(useThemeConfigValue<unknown>(FRAME_OVERRIDES_KEY), id, name), useFramePatchLook(id)),

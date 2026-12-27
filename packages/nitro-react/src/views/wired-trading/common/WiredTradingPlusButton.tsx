@@ -1,17 +1,13 @@
 /**
- * The ubuntu skin's 22x22 "+" button - a Flash `iconbutton` of style 3 (`plus_button_skin_3`,
- * `habbo_skin_button_plus_3_xml`), which the theme's `IconButton` draws. The chest's
- * `upgrade_capacity_btn` and the rule editor's `add_more` are both this button.
- *
- * `interactive_cursor_disabled` is set on the chest's, so no hand cursor. The region around it
- * carries the tooltip, which a disabled button still shows (`upgrade_capacity_region`), at once:
- * its `tool_tip_delay` is 0.
+ * The ubuntu skin's 22x22 "+" button (`plus_button_skin_3`), used by the chest's capacity upgrade
+ * and the rule editor. It shows no hand cursor, as Flash disables it on the chest's. The region
+ * around it carries the tooltip, which shows at once, even when the button is disabled.
  */
 import { IconButton, Region } from '#base/theme';
 
 export interface WiredTradingPlusButtonProps {
     disabled?: boolean;
-    /** Already translated; the region's `toolTipCaption`. */
+    /** Already translated. */
     tooltip?: string;
     onPress: () => void;
 }

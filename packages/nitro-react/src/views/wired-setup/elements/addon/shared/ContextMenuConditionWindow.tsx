@@ -1,11 +1,9 @@
 /**
- * The window of one variable condition of a context menu button (build 140's
- * `UnknownWiredUIPreset_2b0b17`): the variable with its input source, whether it has to exist, be
- * absent or compare, and for the last the comparison and the value or variable to compare with. Every
- * change counts at once; "OK" only closes it.
+ * The window of one variable condition of a context menu button. Every change counts at once; "OK"
+ * only closes it.
  *
  * The view claims the conditions' input sources for as long as the dialog is there, so the value's
- * section must not claim its own - it would give it back when this window closes.
+ * section must not claim its own: it would give it back when this window closes.
  */
 import { useContext } from 'react';
 
@@ -74,7 +72,7 @@ export const ContextMenuConditionWindow = ({ index, title, form, onChange, onClo
                                 filter={contextMenuVariableFilter}
                                 roomId={ctx.roomId}
                             />
-                            {/* `refreshClaimedSourceVisibility`: a global variable has no holder to choose. */}
+                            {/* A global variable has no holder to choose. */}
                             {(picker.target >= 0) && claims?.render(variableSource).control}
                             <WiredDropdown
                                 options={MODE_OPTIONS}

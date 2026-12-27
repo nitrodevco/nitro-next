@@ -1,19 +1,18 @@
 /**
  * Server gaps: the packets the client uses that the Turbo checkout does not answer. For every
- * composer the client sends, whether Turbo registers a parser for it and a handler for the
- * message the parser builds; for every message the client listens to, whether Turbo registers a
- * serializer for it and refers to that composer anywhere outside the protocol's
- * registration, the message primitives and the tests (a composer nothing refers to is never sent).
- * Packets are matched by name, as the packet manifest names them on both sides: the client's
- * `XComposer` is Turbo's `XMessageEvent`, its `XMessage` Turbo's `XMessageComposer`.
+ * composer the client sends, whether Turbo registers a parser and a handler for it; for every
+ * message the client listens to, whether Turbo registers a serializer and refers to that composer
+ * anywhere outside the protocol's registration, the message primitives and the tests. Packets are
+ * matched by name, as the packet manifests name them: the client's `XComposer` is Turbo's
+ * `XMessageEvent`, its `XMessage` Turbo's `XMessageComposer`.
  *
  * It first compares the two manifests (`nitro-packets/packet-manifest.json`, Turbo's
- * `Turbo.Protocol/default-manifest.json`): a name or a stock id only one of them has is drift that
- * a build against a hotel fails on, so it is reported before anything else and exits 1.
+ * `Turbo.Protocol/default-manifest.json`): a name or stock id only one has is drift that a build
+ * against a hotel fails on, so it is reported first and exits 1.
  *
- * A packet counts as used by the client when its class name appears in nitro-react's source. A
- * Turbo composer counts as sent when anything refers to it, which can over-count (a method nothing
- * calls) but never misses a target-typed `new()`. See docs/server-gaps.md for how to read it.
+ * A packet counts as used by the client when its class name appears in nitro-react's source. A Turbo
+ * composer counts as sent when anything refers to it, which can over-count (a method nothing calls)
+ * but never misses a target-typed `new()`. See docs/server-gaps.md for how to read it.
  *
  *   node tools/server-gaps.mjs <turbo-cloud checkout>      (or TURBO_ROOT=<checkout>)
  *   node tools/server-gaps.mjs <checkout> --json

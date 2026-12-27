@@ -25,10 +25,6 @@ import { PlaneTextureCache } from './PlaneTextureCache';
 import { RoomPlane } from './RoomPlane';
 import { RoomVisualizationData } from './RoomVisualizationData';
 
-/**
- * Port of Flash `RoomVisualization`, the visualization `RoomObjectVisualizationFactory` builds for
- * `room`.
- */
 export class RoomVisualization extends RoomObjectSpriteVisualization implements IPlaneVisualization {
     private static FLOOR_COLOR: number = 0xffffff;
     private static FLOOR_COLOR_LEFT: number = 0xdddddd;
@@ -72,7 +68,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     private _landscapeType: string | undefined = undefined;
     private _typeVisibility: boolean[] = [];
     private _assetUpdateCounter: number = 0;
-    /** When `update` last brought the planes up to date (Flash `_lastUpdateTime`). */
+    /** When `update` last brought the planes up to date. */
     private _lastUpdateTime: number = -1000;
     /** Whether a plane was left undrawn by the last pass's raster budget (`RoomPlane.rasterPending`). */
     private _rasterPending: boolean = false;
@@ -157,10 +153,10 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
         if (this.updateMasksAndColors(objectModel)) needsUpdate = true;
 
-        // Flash: with the geometry, masks and colours as they were, the planes are brought up to date
-        // at most every 250 ms. Not Flash's: a changed model (a new floor or wall type, a hidden wall)
-        // is taken at once, as are planes the last pass left undrawn - the raster budget spreads a
-        // room's drawing over frames, which waiting 250 ms between them would stretch out.
+        // As in Flash, with the geometry, masks and colours unchanged the planes are brought up to
+        // date at most every 250 ms. Unlike Flash, a changed model (a new floor or wall type, a
+        // hidden wall) is taken at once, as are planes the last pass left undrawn: the raster budget
+        // spreads a room's drawing over frames, which waiting 250 ms between them would stretch out.
         if (!needsUpdate && !this._rasterPending && (objectModel.updateCounter === this.updateModelCounter) && (time < (this._lastUpdateTime + 250))) return;
 
         if (this.updatePlaneTexturesAndVisibilities(objectModel)) needsUpdate = true;
@@ -184,7 +180,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
                     const red = (((color >> 16) & 0xff) * this._backgroundRed) / 0xff;
                     const alpha = color >> 24;
 
-                    // `uint(...)`: the sum truncated and read unsigned.
+                    // The sum is truncated and read unsigned.
                     sprite.texture = plane.getColoredTexture(Math.trunc((alpha << 24) + (red << 16) + (green << 8) + blue) >>> 0) ?? Texture.EMPTY;
                     sprite.color = 0xFFFFFF;
                 }
@@ -192,7 +188,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
                 index++;
             }
 
-            // Flash `increaseUpdateId` only here: unchanged planes leave the canvas their sprites as placed.
+            // Only here: unchanged planes leave the canvas their sprites as placed.
             this.updateSpriteCounter++;
         }
 
@@ -234,8 +230,8 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
         const floorThickness = model.getValue<number>(RoomObjectVariableEnum.RoomFloorThickness);
         const wallThickness = model.getValue<number>(RoomObjectVariableEnum.RoomWallThickness);
 
-        // Flash `updatePlaneThicknesses` tests the values the model now holds, not the ones kept: kept
-        // ones start NaN, so testing those left every room at the thickness it was built with.
+        // As in Flash, this tests the values the model now holds, not the ones kept: kept ones start
+        // NaN, so testing those left every room at the thickness it was built with.
         if (!isNaN(floorThickness) && !isNaN(wallThickness) && (floorThickness !== this._floorThickness || wallThickness !== this._wallThickness)) {
             this._floorThickness = floorThickness;
             this._wallThickness = wallThickness;
@@ -360,14 +356,13 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     }
 
     /**
-     * A plane draws into a texture the size of its whole rectangle on screen, (L + R) tiles across
-     * at 32 px and half that high at the largest scale. For a long thin floor plane - the edge
-     * under a 64-tile stair strip, 64 by a quarter tile - that is 2056x1028 pixels for a diagonal
-     * line of them, and a big stepped room ran the GPU out of memory (5.2 GB for a 63x64 ramp).
-     * Past this many pixels a plane that fills less than an eighth of its rectangle is drawn as
-     * pieces along its long side: a tile long when it is a tile wide or less, so the pieces share
-     * their textures (`PlaneTextureCache`), else four times its width. Smaller planes, which is
-     * every plane of an ordinary room, are left whole.
+     * A plane draws into a texture the size of its whole rectangle on screen. For a long thin floor
+     * plane (the edge under a 64-tile stair strip, 64 by a quarter tile) that is 2056x1028 pixels
+     * for a diagonal line of them, and a big stepped room ran the GPU out of memory (5.2 GB for a
+     * 63x64 ramp). Past this many pixels, a plane that fills less than an eighth of its rectangle is
+     * drawn as pieces along its long side: a tile long when it is a tile wide or less, so the pieces
+     * share their textures (`PlaneTextureCache`), else four times its width. Every plane of an
+     * ordinary room is left whole.
      */
     public static PLANE_SPLIT_PIXELS = 1 << 20;
 
@@ -769,9 +764,9 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
     /**
      * How long one update may spend drawing plane textures. A large irregular room has hundreds of
-     * planes; drawn in one frame they stall it for seconds (black on a phone). Past the budget the
-     * rest are drawn in the next frames - every plane still takes its geometry each pass, so its
-     * visibility and screen rectangle (and the room's bounds) are right from the first.
+     * planes, which drawn in one frame stall it for seconds (black on a phone). The rest are drawn
+     * in the next frames. Every plane still takes its geometry each pass, so its visibility and
+     * screen rectangle (and the room's bounds) are right from the first.
      */
     private static readonly PLANE_RASTER_BUDGET_MS: number = 12;
 
@@ -970,9 +965,9 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
     /**
      * The room's screen rectangle, from its planes' geometry rather than their drawn sprites: the
-     * planes are drawn over several frames (`PLANE_RASTER_BUDGET_MS`), and bounds taken from the ones
-     * drawn so far would centre the entry camera on a half-drawn room. Before any plane has its
-     * geometry, the sprites'.
+     * planes are drawn over several frames (`PLANE_RASTER_BUDGET_MS`), and bounds taken from the
+     * ones drawn so far would centre the entry camera on a half-drawn room. Before any plane has its
+     * geometry, the sprites' bounds.
      */
     public override getBoundingRectangle(): Rectangle {
         if (!this._boundingRectangle) this._boundingRectangle = this.getPlaneBounds() ?? super.getBoundingRectangle();

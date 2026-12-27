@@ -1,16 +1,13 @@
 /**
- * Hit testing a rendered text block - `TextField.getCharIndexAtPoint` and the link lookup a
- * `TextField` makes when a click lands on it, read off the layout the block was drawn from, so
- * a link answers exactly on its own glyphs. Coordinates are in the rendered bitmap's own space,
- * gutter included, as `flashTextCaret`'s are.
+ * Hit testing a rendered text block (characters and links) on the layout it was drawn from.
+ * Coordinates are in the bitmap's space, gutter included.
  */
 import { FlashTextCanvas } from './flashTextCanvas';
 import { FlashTextRenderer } from './FlashTextRenderer';
 
 /**
- * `getCharIndexAtPoint`: the index, in the block's text, of the character whose box holds the
- * point - its line's band, its advance across - or -1 when the point is on none (the gutter, past
- * a line's end, below the last line).
+ * The index of the character whose box (line height by advance width) holds the point, or -1 when
+ * none does (the gutter, past a line's end, below the last line).
  */
 export const flashTextCharIndexAtPoint = ({ lineLayout, lineOffsets, lineHeight, lineTops, textHeight, gutter }: FlashTextCanvas, x: number, y: number): number => {
     if (y < gutter || lineHeight <= 0 || (lineTops && ((y - gutter) >= textHeight))) return -1;
@@ -48,10 +45,7 @@ export const flashTextCharIndexAtPoint = ({ lineLayout, lineOffsets, lineHeight,
 /** `TextEvent.text`: an `event:` link's text after the prefix; any other href as it is. */
 export const flashLinkText = (href: string) => (href.startsWith('event:') ? href.substring(6) : href);
 
-/**
- * The `href` of the `<a>` whose glyphs hold the point, or `undefined` - what a Flash `TextField`
- * resolves a click on it to before it dispatches the link.
- */
+/** The `href` of the `<a>` whose glyphs hold the point, or `undefined`. */
 export const flashTextLinkAtPoint = (rendered: FlashTextCanvas, x: number, y: number): string | undefined => {
     if (!rendered.links?.length) return undefined;
 

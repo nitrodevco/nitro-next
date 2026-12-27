@@ -4,15 +4,13 @@ import { HabboMusicPrioritiesEnum } from '../HabboMusicPrioritiesEnum';
 import type { HabboMusicController } from './HabboMusicController';
 
 /**
- * A room's jukeboxes - Flash's `JukeboxPlayListController`. The server keeps the jukebox's list and
- * says what it plays (`NowPlayingMessage`), and the controller plays that song at the room
- * priority from where the room is in it, asking ahead for the info (and samples) of the next. Since
- * build 137 it stops only what it started: a jukebox that plays nothing leaves the sound machine's
- * song, at the same priority, alone.
+ * A room's jukeboxes (`JukeboxPlayListController`). The server keeps the list and says what plays;
+ * this plays that song at the room priority from where the room is in it, and asks ahead for the
+ * info and samples of the next. It stops only what it started, so a jukebox that plays nothing
+ * leaves a sound machine's song, at the same priority, alone.
  *
- * Only the playback half is here. The disk list Flash kept on this controller
- * (`JukeboxSongDisksMessage`, `JukeboxPlayListFullMessage`, the `PlayListStatusEvent`s) feeds the
- * playlist editor, which reads it from the room store (`registerRoomJukeboxHandlers`).
+ * Only the playback half is here; the playlist editor reads the disk list from the room store
+ * (`registerRoomJukeboxHandlers`).
  */
 export class JukeboxPlayListController {
     private _disposed = false;
@@ -57,7 +55,7 @@ export class JukeboxPlayListController {
         this._isPlaying = false;
     }
 
-    /** `onNowPlayingMessage`: Flash takes the start position from `syncCount`, in milliseconds. */
+    /** The start position comes from `syncCount`, in milliseconds. */
     public onNowPlaying(data: NowPlayingMessageType): void {
         if (data.currentSongId >= 0) {
             this._isPlaying = true;

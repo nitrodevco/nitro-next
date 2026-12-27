@@ -1,14 +1,12 @@
 /**
- * A head drawn into a template's `avatar_image` widget (`AvatarImageWidget` with `only_head`,
- * optionally `cropped`), at the widget's `avatar_image:direction` - southeast unless the layout
- * names another. The help window's reported users, the group members' rows and the extended
- * profile's relationships use it.
+ * A head drawn into a template's `avatar_image` widget (`only_head`, optionally `cropped`), facing
+ * the widget's `avatar_image:direction`: southeast unless the layout names another.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
 import { useAvatarImageTexture } from '#base/theme';
 
-/** `AvatarImageWidget`'s default direction, `southeast`. */
+/** Southeast. */
 const DEFAULT_DIRECTION = 2;
 
 export interface AvatarImageWidgetHeadProps {

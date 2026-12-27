@@ -1,18 +1,15 @@
 /**
- * The style's `input_template` around a text field - what `WiredStyle.createTextInputView`
- * clones for `TextInputPreset`, `NumberInputPreset` and `TextAreaPreset`: illumina's and
- * ubuntu's input border with the field inset inside it, the volters' bare field with a one
- * pixel outline (the field's `border_color`) around the template's fill - white for the light
- * volters, none for the dark one, where the panel shows through the field as it does in Flash.
+ * The style's `input_template` around a text field: illumina's and ubuntu's input border with the
+ * field inset inside it, or the volters' bare field with a 1px outline around the template's fill.
+ * The fill is white for the light volters and none for the dark one, where the panel shows through
+ * as in Flash. Internal to the kit.
  *
- * `fieldWidth` is the params' `width`: the field's own width, to which the template adds what
- * it puts around the field (Flash's `extraWidth = template.width - field.width`). Without it
- * the frame fills. `invalid` recolours the template with the style's
- * `invalidInputBackgroundColor` (`NumberInputPreset.updateInvalidState`). Internal to the kit.
+ * `fieldWidth` is the field's own width, to which the template adds what it puts around the field.
+ * Without it the frame fills. `invalid` recolours the template with the style's
+ * `invalidInputBackgroundColor`.
  *
- * The volters' outline is the field's own `border` var: `TextField` strokes it on the field's
- * edge, inside its box, and the text keeps its 2px gutter from that same edge - so the field is
- * not inset by the outline's pixel.
+ * The field is not inset by the volters' outline: `TextField` strokes it on the field's edge, inside
+ * its box, and the text keeps its 2px gutter from that same edge.
  */
 import { ReactNode } from 'react';
 
@@ -30,7 +27,7 @@ const OUTLINE_EDGES: BoxLayout[] = [
 ];
 
 export interface WiredInputFrameProps {
-    /** The field's width; absent (or negative, as Flash's -1) the frame fills. */
+    /** The field's width; absent (or negative, as Flash's -1), the frame fills. */
     fieldWidth?: number;
     /** The template's height, replaced by a text area's. */
     height?: number;
@@ -38,7 +35,7 @@ export interface WiredInputFrameProps {
     alpha?: number;
     /** Already resolved. */
     tooltip?: string;
-    /** Drawn over the frame without taking room - the character limit bubble. */
+    /** Drawn over the frame without taking room, such as the character limit bubble. */
     overlay?: ReactNode;
     children?: ReactNode;
 }

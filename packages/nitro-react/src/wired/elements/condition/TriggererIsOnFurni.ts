@@ -1,8 +1,8 @@
 /**
- * `conditions/§_-Q1I§` (TRIGGERER_IS_ON_FURNI, `wf_cnd_trggrer_on_frn`) - the user who triggered the stack stands on one of
- * the picked furni; inverted (`NOT_TRIGGERER_IS_ON_FURNI`), on none of them.
+ * The user who triggered the stack stands on one of the picked furni (`wf_cnd_trggrer_on_frn`);
+ * inverted (`NOT_TRIGGERER_IS_ON_FURNI`), on none of them.
  *
- * No params and no inputs (`INPUTS_TYPE_NONE`): the box is its furni selection.
+ * No params and no inputs: the box is its furni selection.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { ConditionCodes } from './conditionCodes';

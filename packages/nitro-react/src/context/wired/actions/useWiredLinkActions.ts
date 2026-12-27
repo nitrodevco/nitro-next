@@ -1,6 +1,6 @@
 /**
- * `WiredLinkSlice`'s action: patching the WIRED Link window's state. Read off the store once: a
- * component using these re-renders for nothing.
+ * `WiredLinkSlice`'s action: patching the WIRED Link window's state. Read off the store once, so
+ * using these causes no re-renders.
  */
 import { wiredStore } from '../store/WiredStore';
 

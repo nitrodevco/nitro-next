@@ -1,6 +1,6 @@
 /**
- * `addons/CarryUsers` (`wf_xtra_mov_carry_users`) - whether the furni the stack moves carry the
- * users standing on them, in one of two carry modes (`carry_mode.0` / `.1`).
+ * Whether the furni the stack moves carry the users standing on them, in one of two carry modes
+ * (`wf_xtra_mov_carry_users`, `carry_mode.0` / `.1`).
  *
  * Int params: `[ carry mode ]`. The user source is titled `...users.title.carry`, and the advanced
  * settings are always open.

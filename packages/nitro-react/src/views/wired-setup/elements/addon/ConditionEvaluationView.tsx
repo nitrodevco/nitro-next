@@ -1,8 +1,3 @@
-/**
- * `addons/§_-H2d§.buildInputs` - the usage note, then the evaluation mode radio: all, any, none,
- * not all, and the three comparisons, each with its number input (`NumberInputParam(0, 0, 1000,
- * 35)`) continuing its row.
- */
 import { CONDITION_EVALUATION_COMPARE_TYPES, CONDITION_EVALUATION_FIRST_COMPARISON, CONDITION_EVALUATION_MAX_VALUE, ConditionEvaluationAddonForm, WiredElementView } from '#base/wired';
 
 import { WiredNumberInput } from '../../kit/WiredNumberInput';
@@ -10,7 +5,6 @@ import { WiredRadioGroup, WiredRadioOption } from '../../kit/WiredRadioGroup';
 import { WiredSection } from '../../kit/WiredSection';
 import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';
 
-/** The comparison inputs' width. */
 const VALUE_WIDTH = 35;
 
 const PLAIN_MODES = [ 0, 1, 2, 3 ];

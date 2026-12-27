@@ -1,6 +1,6 @@
 /**
- * `selectors/§_-Yu§` (SELECTED_FURNIS) - selects the picked furni. No params and no inputs
- * (`INPUTS_TYPE_NONE`); it forces furni picking whatever its input sources allow.
+ * Selects the picked furni (`SELECTED_FURNIS`). No params and no inputs; it forces furni picking
+ * whatever its input sources allow.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { SelectorCodes } from './selectorCodes';

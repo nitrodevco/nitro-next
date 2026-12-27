@@ -1,13 +1,12 @@
 /**
- * The trigger boxes - Flash's `triggerconfs.TriggerConfs`, the holder `UserDefinedRoomEventsCtrl` asks for the
- * element serving a `TriggerDefinition`'s code (`getElementByCode`, which also answers to an element's
- * `negativeCode`). One `defineWiredElement(definition, View)` per Flash element class, in the
- * order TriggerConfs pushes them; an element with `INPUTS_TYPE_NONE` is registered without a view.
+ * The trigger boxes (`TriggerConfs`): one `defineWiredElement(definition, View)` per Flash element
+ * class, in Flash's order; an element with `INPUTS_TYPE_NONE` is registered without a view. A lookup
+ * by code also answers to an element's `negativeCode`.
  *
- * `TriggerConfs` pushes 27 classes; `§_-H1T§`, the second one returning AVATAR_CAUGHT, is never
- * found by `getByCode` (the first match wins) and has no entry - see `AvatarCaught`.
+ * Flash has a second class for AVATAR_CAUGHT that its lookup never finds (the first match wins); it
+ * has no entry, see `AvatarCaught`.
  *
- * A code with no entry here opens nothing, the way Flash's `createWindow` gives up on a null element.
+ * A code with no entry here opens nothing, as in Flash.
  *
  * This file imports views, so it is kept out of the `#base/wired` barrel (see
  * `WiredElementRegistry`); inside `src/wired`, import by relative path.

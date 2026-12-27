@@ -1,18 +1,10 @@
 /**
- * The pet training window - `PetCommandTool`: `pet_commands`, at 100,70, opened by its owner's
- * `train` (`openTrainingView`) on that pet.
- * - `avatar_image` the pet's picture centred, `pet_name` its name; a click on the picture asks for
- *   the pet's info again (`RWUAM_REQUEST_PET_UPDATE`).
- * - `commands_container`: a clone of `pet_command_template` per command the pet has
- *   (`allCommandIds`), two to a row 86 apart, rows 25 apart, each `pet.command.<id>`, enabled when
- *   the pet can do it; all disabled until the commands are in (`requestEnabledCommands`). A press
- *   speaks `<name> <command>` at the pet as chat (`RWPCM_PET_COMMAND`) and disables every button for
- *   1.1 s (`BUTTONS_DISABLED_MS`). The container is as tall as its rows, the window that plus 160 -
- *   180 with `pet.enhancements.enabled`.
- * - `status_skill_container` only for a horse with `pet.enhancements.enabled` (`updateStateElement`):
- *   `(level - lower + experience share) * 100` of `(upper - lower) * 100`, as text and as a 162 x 16
- *   bar (border 0xDADADA, background 0x3A3A3A, the share in 0x8547BE under a 4 px 0xA06AD2 strip).
- * - The header's close hides it.
+ * The pet training window (`PetCommandTool`, layout `pet_commands`), opened by the owner's `train`
+ * on that pet: a button per command the pet has, and a horse's skill bar with
+ * `pet.enhancements.enabled`.
+ *
+ * A press speaks `<name> <command>` at the pet as chat and disables every button for a moment. All
+ * are disabled until the commands are in. A click on the picture asks for the pet's info again.
  */
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { useEffect, useState } from 'react';
@@ -31,12 +23,12 @@ const DEFAULT_POSITION = { x: 100, y: 70 };
 const BUTTONS_DISABLED_MS = 1100;
 const COLUMN_X = 86;
 const ROW_HEIGHT = 25;
-/** `pet_commands`' `avatar_image`. */
+/** `avatar_image`'s width. */
 const IMAGE_WIDTH = 71;
 const IMAGE_HEIGHT = 90;
 const PET_TYPE_HORSE = 15;
 
-/** `getLowerSkillTreshold`: the last threshold not above the level. */
+/** The last threshold not above the level. */
 const lowerThreshold = (level: number, thresholds: number[]) => {
     let lower = 0;
 
@@ -49,7 +41,7 @@ const lowerThreshold = (level: number, thresholds: number[]) => {
     return lower;
 };
 
-/** `getUpperSkillTreshold`: the threshold after the lower one, or the lower one when it is the last. */
+/** The threshold after the lower one, or the lower one when it is the last. */
 const upperThreshold = (level: number, thresholds: number[]) => {
     const lower = lowerThreshold(level, thresholds);
     const index = thresholds.indexOf(lower);
@@ -79,12 +71,10 @@ const PetTrainingWindow = ({ petId }: { petId: number }) => {
     const { texture } = useChatPetFace(figure, 'std', { scale: RoomGeometryScaleType.ZoomedIn, direction: 2 });
     const name = info?.name ?? user?.name ?? '';
 
-    // `showCommandToolForPet`: the commands asked for when they are not known yet.
     useEffect(() => {
         if (!commands) requestPetCommands(send, petId);
     }, [ commands, petId, send ]);
 
-    // `onButtonDisableTimeout`: the buttons back as the pet's commands say, 1.1 s after a press.
     useEffect(() => {
         if (!disabledUntil) return;
 
@@ -105,7 +95,6 @@ const PetTrainingWindow = ({ petId }: { petId: number }) => {
                 caption: t(`pet.command.${id}`),
                 disabled: !commands?.enabled.includes(id) || (disabledUntil > 0),
                 onPointerTap: () => {
-                    // `onTrainButtonMouseClick`: spoken at the pet, then every button disabled for a moment.
                     sayChat(send, `${name} ${t(`pet.command.${id}`)}`, 0);
                     setDisabledUntil(Date.now() + BUTTONS_DISABLED_MS);
                 },
@@ -136,7 +125,6 @@ const PetTrainingWindow = ({ petId }: { petId: number }) => {
             arrange={arrange}
             bindings={{
                 avatar_image: {
-                    // `onCommandWindowAvatarImageClick`: `RWUAM_REQUEST_PET_UPDATE`.
                     onPointerTap: () => requestPetInfo(send, petId),
                     children: texture && (
                         <Box layout={{ position: 'absolute', left: 0, top: 0, width: IMAGE_WIDTH, height: IMAGE_HEIGHT, overflow: 'hidden' }}>

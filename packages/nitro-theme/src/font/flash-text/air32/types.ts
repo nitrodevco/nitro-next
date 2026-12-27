@@ -13,11 +13,11 @@ export type GridFitType = 'pixel' | 'subpixel' | 'none';
 export type StageQuality = 'high' | 'low';
 
 /**
- * Where `layoutNormalText` puts each glyph of a normal anti-aliased run. `twips` is Sulake's
- * JavaScript layout: every advance floored to whole twips on its own, so Volter 9's 6 px
- * advances (13653/20480 em) become 5.95 px and a long string drifts left of the pixel grid.
- * `units` keeps the pen in font units and only rounds where a glyph lands, which is what Adobe
- * AIR draws in `HabboAir`'s windows - every Volter glyph on a whole pixel, 6 px apart.
+ * Where `layoutNormalText` puts each glyph of a normal anti-aliased run. `twips` is the layout of
+ * Habbo's JavaScript client: every advance floored to whole twips on its own, so Volter 9's 6 px
+ * advances (13653/20480 em) become 5.95 px and a long string drifts left of the pixel grid. `units`
+ * keeps the pen in font units and only rounds where a glyph lands, which is what Adobe AIR draws in
+ * `HabboAir`'s windows: every Volter glyph on a whole pixel, 6 px apart.
  */
 export type NormalPenLayout = 'twips' | 'units';
 

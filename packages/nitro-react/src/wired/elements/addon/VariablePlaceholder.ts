@@ -1,18 +1,17 @@
 /**
- * `addons/§_-L2e§` (VARIABLE_PLACEHOLDER, `wf_xtra_text_output_variable`) - a `$(name)`
- * placeholder the stack's texts can use, replaced by a variable of the selected furni or users,
- * of the room (global) or of the context (merged input source 0): its value, or the text its
- * text connector gives that value, for one holder or for all of them joined by a delimiter.
+ * A `$(name)` placeholder the stack's texts can use, replaced by a variable of the selected furni or
+ * users, of the room (global) or of the context (merged input source 0): its value, or the text its
+ * text connector gives that value, for one holder or for all of them joined by a delimiter
+ * (`wf_xtra_text_output_variable`).
  *
- * String param: the name, then `\t` and the delimiter when it shows them all. Int params:
- * `[ show all, variable target, text mode ]`. Variable ids: `[ the variable ]`.
+ * String param: the name, then `\t` and the delimiter when it shows them all. Int params: `[ show
+ * all, variable target, text mode ]`. Variable ids: `[ the variable ]`.
  *
- * Picking a variable (`onChangeVariable`) names the placeholder after it while the name is empty
- * or still the previous variable's name, and turns the text mode off (and unavailable) for a
- * variable without a text connector. A global or context variable has one holder, so "show all"
- * is off and unavailable for them (`updateMultipleOptionVisibility`). Switching the target
- * retargets the picker, which reports the variable it restores through the same callback - so
- * `setMergedType` runs both.
+ * Picking a variable names the placeholder after it while the name is empty or still the previous
+ * variable's name, and turns the text mode off (and unavailable) for a variable without a text
+ * connector. A global or context variable has one holder, so "show all" is off and unavailable for
+ * them. Switching the target retargets the picker, which reports the variable it restores through
+ * the same callback, so `setMergedType` runs both.
  */
 import { type IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -25,25 +24,23 @@ import { VARIABLE_REFERENCE_CUSTOM_SOURCES } from '../action/ActionVariableRefer
 import { AddonCodes } from './addonCodes';
 import { readWiredPlaceholderAddonFields, type WiredPlaceholderAddonFields, writeWiredPlaceholderAddonString } from './addonShared';
 
-/** `§_-L2e§.variableSelectionFilter` - only a variable with a value. */
+/** Only a variable with a value. */
 export const variablePlaceholderFilter = (variable: IWiredVariable): boolean => variable.hasValue;
 
-/** `§_-L2e§.prettifiedName` / `§_-M29§.prettifiedName` - the name a placeholder gets from its variable. */
 export const variablePlaceholderName = (variable: IWiredVariable | null): string => (variable ? flatVariableName(variable) : '');
 
 export interface VariablePlaceholderAddonForm extends WiredPlaceholderAddonFields {
     picker: WiredVariablePickerState;
-    /** `VariablePlaceholderModeSection.isTextMode`. */
     textMode: boolean;
-    /** `§_-X2p§.get(1).disabled` - the chosen variable has no text connector. */
+    /** The chosen variable has no text connector. */
     textModeDisabled: boolean;
-    /** `prettifiedName(§_-X10§)` - the name the previously chosen variable gave the placeholder. */
+    /** The name the previously chosen variable gave the placeholder. */
     previousVariableName: string;
     /** The room's variables, for the retarget in `setMergedType`. */
     variables: readonly IWiredVariable[];
 }
 
-/** `onChangeVariable` - the fields that follow the chosen variable (`textMode` must be set before). */
+/** The fields that follow the chosen variable (`textMode` must be set before). */
 export const changeVariablePlaceholderVariable = <F extends { name: string; textMode: boolean; textModeDisabled: boolean; previousVariableName: string }>(form: F, variable: IWiredVariable | null): F => {
     const textModeDisabled = !variable || !variable.textConnector;
     const variableName = variablePlaceholderName(variable);
@@ -58,7 +55,7 @@ export const changeVariablePlaceholderVariable = <F extends { name: string; text
     };
 };
 
-/** `updateMultipleOptionVisibility` - a global or context variable cannot show several holders. */
+/** A global or context variable cannot show several holders. */
 export const isVariablePlaceholderMultipleDisabled = (target: number): boolean =>
     (target === Number(VariableExtraSourceTypes.CONTEXT_SOURCE)) || (target === Number(VariableExtraSourceTypes.GLOBAL_SOURCE));
 

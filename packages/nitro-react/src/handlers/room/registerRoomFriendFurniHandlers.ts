@@ -15,12 +15,11 @@ export type LockConfirmData = {
 
 /**
  * Sealing a friend furni is a conversation between two people and the server: it starts the
- * confirmation on both sides, says when one of them has agreed, and calls the whole thing off
- * if either walks away. None of it comes from the furni's own logic, so this is what opens and
- * closes the dialog.
+ * confirmation on both sides, says when one has agreed, and calls it off if either walks away. None
+ * of it comes from the furni's own logic, so this opens and closes the dialog.
  *
- * The lock is named in every message, and the open request is the lock being answered, so a
- * second lock elsewhere in the room cannot talk over the dialog on screen.
+ * The lock is named in every message, so a second lock in the room cannot talk over the dialog on
+ * screen.
  */
 export const registerRoomFriendFurniHandlers = ({ subscribe }: WebSocketConnection) => {
     const getRequest = () => roomStore.getState().openWidgets[RoomObjectWidgetRequestEvent.FRIEND_FURNITURE_CONFIRM] as IRoomWidgetRequest<LockConfirmData> | undefined;

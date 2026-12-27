@@ -1,11 +1,11 @@
 /**
- * Mounts the group management window - Flash's `GuildManagementWindowCtrl`, opened by the answer to
+ * Mounts the group management window (`GuildManagementWindowCtrl`), opened by the answer to
  * `GetGuildCreationInfoComposer` (the purchase wizard) or `GetGuildEditInfoComposer` (the editor)
  * and closed by its own buttons, or by the group being created.
  *
- * Stepping and closing go through `goToGroupManagementStep` / `closeGroupManagement`, which are
- * `validateView` + `saveView`: an editor tab sends what the tab being left changed, and a step that
- * does not validate raises its alert and stays put.
+ * Stepping and closing go through `goToGroupManagementStep` / `closeGroupManagement`: an editor tab
+ * sends what the tab being left changed, and a step that does not validate raises its alert and
+ * stays put.
  */
 import { GUILD_MEMBER_SEARCH_MEMBERS } from '@nitrodevco/nitro-packets';
 
@@ -39,7 +39,7 @@ export const GroupManagementComponent = () => {
 
     if (!session) return null;
 
-    /** Every layer edit is the row's own options with one field changed - `BadgeLayerCtrl.setLayerOptions`. */
+    /** Every layer edit is the row's own options with one field changed. */
     const layerOf = (layerIndex: number) => session.layers.find(layer => layer.layerIndex === layerIndex);
 
     return (
@@ -54,7 +54,6 @@ export const GroupManagementComponent = () => {
             onName={setGroupManagementName}
             onDescription={setGroupManagementDescription}
             onBaseRoom={setGroupManagementBaseRoom}
-            // `onCreateRoomLink` -> `navigator.startRoomCreation`.
             onCreateRoom={() => showWindow('navigator_room_create')}
             onMembers={() => toggleGroupMembers(send, session.groupId, GUILD_MEMBER_SEARCH_MEMBERS)}
             onPickPart={openBadgePartPicker}

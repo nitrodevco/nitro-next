@@ -1,13 +1,13 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** The three constants on Flash `WiredSetObjectVariableValueMessageComposer`, named by how `WiredMenuInspectionTab` uses them. */
+/** Named by how the inspection tab uses them. */
 export enum WiredSetObjectVariableValueOperation {
-    /** `_-B23`: a value cell was edited. */
+    /** A value cell was edited. */
     SetValue = 0,
-    /** `_-An`: the variable is given to the object, with `value` when it has one. */
+    /** The variable is given to the object, with `value` when it has one. */
     Create = 1,
-    /** `_-d10`: the variable is taken away from the object; `value` is 0. */
+    /** The variable is taken away from the object; `value` is 0. */
     Delete = 2,
 }
 
@@ -22,7 +22,6 @@ export type WiredSetObjectVariableValueComposerType = {
     operation: WiredSetObjectVariableValueOperation;
 };
 
-/** Flash `WiredSetObjectVariableValueMessageComposer`, sent by `WiredMenuInspectionTab`. */
 export class WiredSetObjectVariableValueComposer implements IOutgoingPacket<WiredSetObjectVariableValueComposerType> {
     public constructor(private params: WiredSetObjectVariableValueComposerType) { }
 

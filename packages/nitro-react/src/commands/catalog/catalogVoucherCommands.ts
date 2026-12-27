@@ -1,7 +1,4 @@
-/**
- * `HabboCatalog.redeemVoucher`: send a voucher code. The answer is an alert
- * (`registerCatalogVoucherHandlers`).
- */
+/** Sends a voucher code. The answer is an alert (`registerCatalogVoucherHandlers`). */
 import { RedeemVoucherComposer } from '@nitrodevco/nitro-packets';
 
 import { Send } from '#base/context/communication';

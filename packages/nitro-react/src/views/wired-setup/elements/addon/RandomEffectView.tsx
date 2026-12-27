@@ -1,7 +1,3 @@
-/**
- * `addons/§_-S1S§.buildInputs` - the "pick amount" slider (1 to 100) above the "skip actions"
- * slider (0 to 100), neither with a number input.
- */
 import { RANDOM_EFFECT_MAX, RandomEffectAddonForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

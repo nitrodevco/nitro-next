@@ -1,8 +1,4 @@
-/**
- * `conditions/§_-je§.buildInputs` (input source quantity) - the `comparison_selection` section and
- * the `setamount2` slider (0 to 100, with its number input). The merged source it counts is the
- * dialog's merged input source section.
- */
+/** The merged source it counts is the dialog's merged input source section. */
 import { INPUT_SOURCE_QUANTITY_MAX, InputSourceQuantityConditionForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

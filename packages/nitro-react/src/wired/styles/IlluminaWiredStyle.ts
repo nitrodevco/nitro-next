@@ -1,12 +1,9 @@
 /**
- * `wired_setup.uibuilder.styles.IlluminaWiredStyle` with its template `wired_style_illumina_xml`
- * - the light default style (`UserDefinedRoomEventsCtrl.STYLE_DEFAULT`).
+ * The light default wired style (`IlluminaWiredStyle`, `wired_style_illumina_xml`).
  *
- * Ported from the 2026 revision of the template (`WIN63-202609091217`), which added `border`
- * (style 105 tinted `0xdadada`) and the input's `warning_display`. The template still has no
- * `container_button` or `ruler_view_vertical`; Flash only builds those under the ubuntu style
- * (the trading windows), so they are given illumina's own skins: the plain illumina button and
- * the ruler's dark line.
+ * The template has no `container_button` or `ruler_view_vertical`; Flash only builds those under the
+ * ubuntu style (the trading windows), so they are given illumina's own skins: the plain illumina
+ * button and the ruler's dark line.
  */
 import { WiredStyle } from './WiredStyle';
 
@@ -145,7 +142,6 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
         innerBorder: null,
         border: { variant: '105', color: '#dadada' },
         containerButton: { variant: '102' },
-        // WIN63-202610121624 `wired_style_illumina` lines 311-435.
         messageEditor: {
             toolbar: {
                 width: 368,

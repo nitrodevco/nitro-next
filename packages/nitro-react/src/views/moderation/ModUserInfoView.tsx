@@ -8,12 +8,9 @@ import { TemplateWindow, useTemplate } from '#base/theme';
 import { userInfoBindings, userInfoButtons } from './userInfoBindings';
 
 /**
- * Flash's `moderation/UserInfoFrameCtrl` with its `UserInfoCtrl`: the `user_info_frame` window
- * ("User Info") holding `user_info`, which shows "Loading..." until `ModeratorUserInfo` for the
- * player arrives (`load` asks it). Its buttons open the player's chatlog and the send-message
- * window, its room visits, and the mod action window (`onModActionButton`), which is off for "No
- * identity". Its housekeeping links (`userInfoBindings`) open the hotel's configured pages. Opened from a
- * call for help's evidence chatlog (`ChatlogCtrl.onUserClick`) it holds that issue for its actions.
+ * The user info window (`UserInfoFrameCtrl`), "Loading..." until the player's info arrives. Mod
+ * action is off for "No identity". Opened from a call for help's evidence chatlog, it holds that
+ * issue for its actions.
  */
 export const ModUserInfoView = ({ userId, issueId }: { userId: number; issueId?: number }) => {
     const { send } = useWebSocketContext();
@@ -27,8 +24,8 @@ export const ModUserInfoView = ({ userId, issueId }: { userId: number; issueId?:
         requestModeratorUserInfo(send, userId);
     }, [ send, userId ]);
 
-    // `UserInfoCtrl.prepare`: `user_info` built and added to the frame's content (`_-bg.addChild`); the
-    // frame's layout has no children of its own, so the clone is its one child, laid out in its content area.
+    // The frame's layout has no children of its own, so the `user_info` clone is its one child, laid
+    // out in its content area.
     if (!userInfoTemplate) return null;
 
     return (
@@ -43,7 +40,7 @@ export const ModUserInfoView = ({ userId, issueId }: { userId: number; issueId?:
                         from: userInfoTemplate,
                         bindings: {
                             ...userInfoBindings(user),
-                            // `UserInfoFrameCtrl`: its tools open below it.
+                            // Its tools open below it.
                             ...userInfoButtons(user, showWindow, key, true, issueId),
                         },
                     } ],

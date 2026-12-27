@@ -37,15 +37,13 @@ import { VariableLeaderboardWidget } from './variable-leaderboard';
 export const RoomWidgets = () => {
     return (
         <>
-            {/* Under everything else: the frame `createRoomView` adds to the room view itself. */}
+            {/* Under everything else: the frame that is part of the room view itself. */}
             <RoomSpectatorModeWidget />
-            {/* `UnknownClass_6a3629`, which the cinematic camera adds to the room view once wired takes the camera. */}
+            {/* Added to the room view once wired takes the camera. */}
             <CinematicCameraWidget />
-            {/* The WIRED leaderboard panels, which `VariableLeaderboardController` adds to the same background widgets
-                (`attachToBackgroundLayer`). */}
+            {/* The WIRED leaderboard panels, among the same background widgets. */}
             <VariableLeaderboardWidget />
-            {/* `RWE_FURNITURE_LABEL`: the WIRED labels over their furni, in the desktop's background widgets under
-                the rest of the room UI (1318 `DesktopLayoutManager.as` 95). */}
+            {/* The WIRED labels over their furni, under the rest of the room UI. */}
             <FurnitureLabelWidget />
             <RoomChatWidget />
             {/* The button alone lies over the chat; the rest of its window is under it. */}

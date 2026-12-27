@@ -1,21 +1,11 @@
 /**
- * The trade docked in `inventory_xml`'s `subContentArea` - what Flash's `InventoryMainView` does
- * with `TradingModel.getWindowContainer` while a trade is open: the full `inventory_trading_xml`
- * dialog, or the `inventory_trading_minimized_xml` strip while it is minimised, at 0,0 of the area.
- * The model also attaches two lifecycle rules to the window:
+ * The trade docked in the inventory's `subContentArea`: the full dialog, or the strip while
+ * minimised. Without a user trade, a running wired trade docks here instead.
  *
- * - leaving the furni page minimises the trade rather than ending it (`TradingModel.categorySwitch`),
- *   which is why the dock watches the active tab rather than the view doing it;
- * - unmounting the window is `closingInventoryView`, which closes the trade unless a web3 trade is
- *   waiting on its confirmation.
- *
- * How tall it is - and so how much the inventory window grows by - is `inventoryTradingLayout`'s,
- * the same `getLowestPoint` the dialog's `arrange` takes its height from.
- *
- * Without a user trade, a running wired trade docks here instead (`WiredTradingModel.getWindowContainer`,
- * `inventory_trading_wired_xml`): the inventory going cancels it (`WiredTradingModel.closingInventoryView`
- * -> `close(true, true)`). Leaving the furni page does nothing to it (`categorySwitch` is empty);
- * the other tabs are disabled while it runs anyway.
+ * A tab other than furni or collectibles minimises a user trade rather than ending it, and does
+ * nothing to a wired one. Unmounting closes a user trade, unless a web3 trade is waiting on its
+ * confirmation, and cancels a wired one. The dock's height comes from `inventoryTradingLayout`, as
+ * the dialog's does.
  */
 import { useEffect } from 'react';
 
@@ -31,7 +21,7 @@ import { InventoryTradingMinimizedView } from './InventoryTradingMinimizedView';
 import { InventoryTradingView } from './InventoryTradingView';
 
 interface InventoryTradingDockProps {
-    /** The inventory's selected tab - a trade only survives on the furni page. */
+    /** The inventory's selected tab. */
     activeTab: string;
 }
 
@@ -42,12 +32,12 @@ export const InventoryTradingDock = ({ activeTab }: InventoryTradingDockProps) =
     const wiredTradeRunning = useWiredTradingStore(x => x.tradeRunning);
     const height = useInventoryTradingDockHeight();
 
-    // `TradingModel.categorySwitch`: the trade does not survive the user leaving the furni page.
+    // A trade survives a tab change: it is only minimised off the furni and collectibles pages.
     useEffect(() => {
         minimizeTradingForTab(activeTab);
     }, [ activeTab ]);
 
-    // `closingInventoryView`, on the window going rather than on a packet.
+    // Closes the trade on the window going rather than on a packet.
     useEffect(() => () => {
         closeTradingWithInventory(send);
         closeWiredTrade(send, true);

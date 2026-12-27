@@ -1,12 +1,7 @@
 /**
- * The avatar editor's NFT outfits - `NftAvatarsModel` / `NftAvatarsView` / `NftWardrobeParamView`, and
- * the look `HabboAvatarEditor` swaps as the tab changes while an NFT outfit is worn or picked:
- * - `NftAvatarsView.update`: `nfts` holds an `Outfit` per outfit (`NftOutfit`), and picking one
- *   (`selectNftAvatar`) loads its look and names it in `collectible_avatar_info`.
- * - `AvatarEditorView.windowEventProc`'s `WE_SELECTED`: the worn outfit, the fallback look or the
- *   rollback look (`followCategory`).
- *
- * The save that wears a picked outfit: `useAvatarEditorSave`.
+ * The avatar editor's NFT outfits (`NftAvatarsView`), and the look swapped as the tab changes while
+ * an NFT outfit is worn or picked (`followCategory`). The save that wears a picked outfit is
+ * `useAvatarEditorSave`.
  */
 import { AvatarEditorCategory } from '@nitrodevco/nitro-api';
 import { INftWardrobeItem } from '@nitrodevco/nitro-packets';
@@ -18,7 +13,7 @@ import { TemplateBindings, TemplateItem, useTemplate } from '#base/theme';
 
 import { AvatarEditorOutfitImage } from './AvatarEditorOutfitImage';
 
-/** `NftOutfit.initNftColors`: `button`'s colour and `outfit_gradient`'s, each plain and picked (`0` for no gradient). */
+/** `button`'s colour and `outfit_gradient`'s per contract, each plain and picked (`0` for no gradient). */
 const NFT_OUTFIT_COLORS: Record<string, [ number, number, number, number ]> = {
     'habbo:avatar': [ 0xFFFF6800, 0xFFFF8823, 0, 0 ],
     'habbo:clothes': [ 0xFFA09AB3, 0xFFB3ADC5, 0, 0 ],
@@ -26,7 +21,7 @@ const NFT_OUTFIT_COLORS: Record<string, [ number, number, number, number ]> = {
 };
 const NFT_OUTFIT_DEFAULT_COLORS: [ number, number, number, number ] = [ 0xFFFFFFFF, 0xFFFFFFFF, 0, 0 ];
 
-/** `NftWardrobeParamView.getLocalizedCollectionName` / `getCollectionTextColor`: `avatar_info_text`'s name and colour per contract. */
+/** `avatar_info_text`'s name and colour per contract. */
 const NFT_COLLECTION_NAMES: Record<string, string> = {
     'habbo:avatar': 'wardrobe.token.avatar.name',
     'habbo:clothes': 'wardrobe.token.clothing.name',
@@ -49,11 +44,11 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
     const nftFallbackGender = useAvatarEditorStore(x => x.nftFallbackGender);
     const nftRollbackFigure = useAvatarEditorStore(x => x.nftRollbackFigure);
     const nftRollbackGender = useAvatarEditorStore(x => x.nftRollbackGender);
-    // `NftWardrobeParamView`: the outfit `collectible_avatar_info` names, until the category changes.
+    // The outfit `collectible_avatar_info` names, until the category changes.
     const [ nftInfoOutfit, setNftInfoOutfit ] = useState<INftWardrobeItem | null>(null);
     const t = useTranslation();
 
-    /** `NftAvatarsModel.selectNftAvatar`: an outfit with a look is put on, remembered for the save and named. */
+    /** An outfit with a look is put on, remembered for the save and named. */
     const selectNftOutfit = (outfit: INftWardrobeItem) => {
         if (outfit.figureString === '') return;
 
@@ -62,7 +57,7 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
         setNftInfoOutfit(outfit);
     };
 
-    /** `HabboAvatarEditor.loadNftFigure`: the picked outfit, else the worn one (which it then picks). */
+    /** The picked outfit, else the worn one (which it then picks). */
     const loadNftFigure = () => {
         if (selectedNftOutfitId !== null) {
             const picked = nftOutfits.find(outfit => outfit.id === selectedNftOutfitId);
@@ -83,9 +78,9 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
     };
 
     /**
-     * `AvatarEditorView.windowEventProc`'s `WE_SELECTED`, for a category just selected: the look
-     * follows the tab while an NFT outfit is worn or picked (not for hot looks or effects, except
-     * that effects show the worn outfit), and the outfit named is forgotten.
+     * For a category just selected: the look follows the tab while an NFT outfit is worn or picked
+     * (not for hot looks or effects, except that effects show the worn outfit), and the outfit named
+     * is forgotten.
      */
     const followCategory = (category: AvatarEditorCategory) => {
         const hasNftOutfit = nftCurrentTokenId !== null;
@@ -105,7 +100,7 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
         setNftInfoOutfit(null);
 
         if (fallback) {
-            // `loadFallbackFigure`: only a look that is not empty.
+            // Only a look that is not empty.
             if (nftFallbackFigure !== '') loadFigure(nftFallbackFigure, nftFallbackGender);
         } else if (rollback) {
             loadFigure(nftRollbackFigure, nftRollbackGender);
@@ -124,7 +119,7 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
                     from: outfitTemplate,
                     bindings: {
                         '': { onPointerTap: () => selectNftOutfit(outfit) },
-                        // `OutfitView`: a look-less outfit's button is disabled.
+                        // An outfit without a look has its button disabled.
                         button: { color: active ? activeBackground : background, disabled: outfit.figureString === '' },
                         outfit_gradient: { visible: gradient !== 0, color: active ? activeGradient : gradient },
                         bitmap: {
@@ -142,9 +137,9 @@ export const useAvatarEditorNfts = (outfitTemplate: ReturnType<typeof useTemplat
         : [];
 
     const bindings: TemplateBindings = {
-        // `NftAvatarsView.update` - the grid, not the tab of the same name.
+        // The grid, not the tab of the same name.
         'nfts_content/nfts': { items: nftItems },
-        // `NftWardrobeParamView.updateView`: the contract's name (`null` for one it does not know) and the outfit's id.
+        // The contract's name (`null` for one it does not know) and the outfit's id.
         collectible_avatar_info: { visible: nftInfoOutfit !== null },
         avatar_info_text: nftInfoOutfit
             ? {

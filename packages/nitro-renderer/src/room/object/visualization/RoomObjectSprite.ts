@@ -1,7 +1,6 @@
 import { AlphaTolerance, IRoomObjectSprite, RoomObjectSpriteTypeEnum } from '@nitrodevco/nitro-api';
 import { BLEND_MODES, Filter, Texture } from 'pixi.js';
 
-/** Port of Flash `RoomObjectSprite`. */
 export class RoomObjectSprite implements IRoomObjectSprite {
     private static SPRITE_COUNTER: number = 0;
 
@@ -310,7 +309,7 @@ export class RoomObjectSprite implements IRoomObjectSprite {
         return this._skipMouseHandling;
     }
 
-    /** Flash bumps the update id on a change, so the canvas copies it over (RoomObjectSprite.as:421-428). */
+    /** As in Flash, a change bumps the update id, so the canvas copies it over. */
     public set skipMouseHandling(flag: boolean) {
         if (this._skipMouseHandling === flag) return;
 

@@ -1,6 +1,6 @@
 /**
  * The transaction windows' close buttons; paging and details requests go through
- * `wiredTradingCommands`. Read off the store once: a component using these re-renders for nothing.
+ * `wiredTradingCommands`. Read off the store once, so using these causes no re-renders.
  */
 import { wiredTradingStore } from '../store/WiredTradingStore';
 

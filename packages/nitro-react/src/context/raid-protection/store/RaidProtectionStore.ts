@@ -1,34 +1,33 @@
 /**
- * The raid protection store - the state of Flash's `navigator/raidprotection/RaidProtectionSettingsController`
- * and its one `RaidProtectionSettingsView`, a session-lifetime part of the navigator.
+ * The state of the raid protection settings and their one window
+ * (`RaidProtectionSettingsController`), which lasts the session.
  *
- * - `capabilities` (`_capabilities`): the rooms the server said the user may manage
- *   (`RaidProtectionCapabilityMessage` with `canManage`). Only the live current room is ever kept.
- * - `settings` (`settings`): each room's settings as the server last sent them.
- * - `requestedRoomId` (`§_-c2N§`): the room whose settings `openFromLink` asked for; the answer for
- *   it opens the window.
- * - `savingRoomId` (`roomId`): the room a save is out for, 0 when none is; a second save waits.
- * - `confirmation` (`§_-F1d§` / `§_-W2T§` and the dialog): turning protection on asks first.
- * - `view`: what the window shows - the settings it was updated with (`uSER`) and its controls -
- *   while it is up; `saveOutstanding` (`§_-f2N§`) disables its save button.
+ * - `capabilities`: the rooms the server said the user may manage. Only the live current room is
+ *   ever kept.
+ * - `settings`: each room's settings as the server last sent them.
+ * - `requestedRoomId`: the room whose settings a link asked for; the answer for it opens the window.
+ * - `savingRoomId`: the room a save is out for, 0 when none is; a second save waits.
+ * - `confirmation`: turning protection on asks first.
+ * - `view`: what the window shows while it is up, the settings it was updated with and its controls;
+ *   `saveOutstanding` disables its save button.
  */
 import type { IRaidProtectionSettings } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** What `collectDraft` reads off the window's controls. */
+/** What is read off the window's controls. */
 export type RaidProtectionDraft = Pick<IRaidProtectionSettings, 'enabled' | 'detectionSensitivity' | 'actionType' | 'banDurationSeconds' | 'guardEnabled' | 'guardDurationSeconds' | 'guardSensitivity'>;
 
 export interface RaidProtectionView {
-    /** `uSER`: the settings the window was last updated with. */
+    /** The settings the window was last updated with. */
     settings: IRaidProtectionSettings;
-    /** The controls, as `update` set them and the user changed them since. */
+    /** The controls, as set on update and changed by the user since. */
     draft: RaidProtectionDraft;
 }
 
 export interface RaidProtectionConfirmation {
-    /** `§_-F1d§`: the settings to save once confirmed. */
+    /** The settings to save once confirmed. */
     draft: IRaidProtectionSettings;
-    /** `§_-W2T§`: the stored settings the confirmation was asked against. */
+    /** The stored settings the confirmation was asked against. */
     previous: IRaidProtectionSettings;
     /** The confirm dialog's id. */
     dialogId: number;
@@ -51,11 +50,11 @@ type Actions = {
     setRequestedRoomId: (roomId: number) => void;
     setSavingRoomId: (roomId: number) => void;
     setConfirmation: (confirmation: RaidProtectionConfirmation | undefined) => void;
-    /** `RaidProtectionSettingsView.update` and `show`: the controls put back to `settings`. */
+    /** Puts the controls back to `settings`. */
     showView: (settings: IRaidProtectionSettings) => void;
-    /** `update` on a window that is already up. */
+    /** Updates a window that is already up. */
     updateView: (settings: IRaidProtectionSettings) => void;
-    /** A control changed (`onControlChanged`). */
+    /** A control changed. */
     setDraft: (changes: Partial<RaidProtectionDraft>) => void;
     hideView: () => void;
     setSaveOutstanding: (saveOutstanding: boolean) => void;

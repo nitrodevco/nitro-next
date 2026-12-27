@@ -8,21 +8,19 @@ import { FurniAreaMenuView } from '#base/views/room-widgets/chooser/FurniAreaMen
 import { FurniChooserView } from '#base/views/room-widgets/chooser/FurniChooserView';
 
 /**
- * The furni chooser - Flash's `FurniChooserWidget` (`:furni`, `roomChatCommands`): while it is
- * open, a furni that comes into the room joins its list and one that leaves it goes
- * (`onUpdateFurniChooser`), and a chosen row is selected in the room
- * (`FurniChooserWidgetHandler` `RWROM_SELECT_OBJECT`), opening its infostand.
+ * The furni chooser (`FurniChooserWidget`, `:furni`): while it is open, furni that comes into the
+ * room joins its list and one that leaves goes, and a chosen row is selected in the room, opening
+ * its infostand.
  *
- * Build 116's widget holds the furni area menu as well (`unk_89b029`, `_furniView3`), which a right
- * click on the room opens (`openFurniAreaMenu`): a furni that leaves the room drops its row there
- * too, and a row's click closes the menu - unless `overlapping.furni.selector.closeafterclick.desktop.enabled`
- * was set off as it opened - and then selects that furni as a chooser row does (`UnknownClass_2b0901.open`).
- * Build 128 lists the users, pets and bots there too: one that leaves the room drops its row
- * (`_furniView32` on `RWROUE_USER_REMOVED`), and a unit's row selects nothing while the room has the
- * user chooser off for this user (`isChooserDisabled`), though its click still closes the menu.
- * Since build 135 the row under the pointer, in either, tints its object in the room (`hoverChooserRow`).
- * Since build 140 the chosen furni is lightened until something else is selected, nothing is, or it
- * leaves the room (`useChosenHighlight`) - closing the chooser leaves it.
+ * The furni area menu that a right click on the room opens is handled here too. A furni or unit that
+ * leaves the room drops its row there. A row's click closes the menu (unless
+ * `overlapping.furni.selector.closeafterclick.desktop.enabled` was off as it opened) and then
+ * selects as a chooser row does; a unit's row selects nothing while the room has the user chooser
+ * off for this user, though its click still closes the menu.
+ *
+ * In either, the row under the pointer tints its object in the room, and the chosen furni is
+ * lightened until something else is selected, nothing is, or it leaves the room (closing the chooser
+ * leaves it).
  */
 interface ChosenObject {
     id: number;
@@ -30,8 +28,8 @@ interface ChosenObject {
 }
 
 /**
- * Build 140's `FurniChooserWidget.choose`, `onSelectionChanged` and `clearHighlight`: the object last
- * chosen carries the chosen look while it stays the selected one. Returns what marks a new one.
+ * The object last chosen carries the chosen look while it stays the selected one. Returns what marks
+ * a new one.
  */
 const useChosenHighlight = () => {
     const room = useRoom();
@@ -65,7 +63,7 @@ export const RoomFurniChooserWidget = () => {
     const { selectObject } = useRoomObjectSelect();
     const highlightChosen = useChosenHighlight();
 
-    /** `choose`: selected in the room, then marked. */
+    /** Selected in the room, then marked. */
     const choose = (id: number, category: RoomObjectCategoryEnum) => {
         selectObject(id, category);
         highlightChosen(id, category);

@@ -1,14 +1,16 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type LockAllChestsComposerType = {
     /** True locks the room's chests, false unlocks them. */
     lock: boolean;
-    /** The "lock all" button, sent only as `(true, true)` after a confirm; the plain lock and unlock buttons send false. */
+    /**
+     * Only the "lock all" button sends true, as `(true, true)` after a confirm; the plain lock and
+     * unlock buttons send false.
+     */
     all: boolean;
 };
 
-/** Flash `LockAllChestsMessageComposer`, sent by the three chest control buttons of `WiredMenuChestsTab`. */
 export class LockAllChestsComposer implements IOutgoingPacket<LockAllChestsComposerType> {
     public constructor(private params: LockAllChestsComposerType) { }
 

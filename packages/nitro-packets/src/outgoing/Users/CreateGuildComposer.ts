@@ -1,18 +1,17 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type CreateGuildComposerType = {
     groupName: string;
     groupDescription: string;
-    /** The room that becomes the group's base - it must be one the user owns. */
+    /** The room that becomes the group's base; it must be one the user owns. */
     roomId: number;
     primaryColorId: number;
     secondaryColorId: number;
-    /** The badge as `BadgeEditorCtrl.getBadgeSettings` builds it: `partId, colorId, position` per layer. */
+    /** The badge as `partId, colorId, position` per layer. */
     badgeSettings: number[];
 };
 
-/** `GuildManagementWindowCtrl.sendCreateGuildMessage`. */
 export class CreateGuildComposer implements IOutgoingPacket<CreateGuildComposerType> {
     public constructor(private params: CreateGuildComposerType) { }
 

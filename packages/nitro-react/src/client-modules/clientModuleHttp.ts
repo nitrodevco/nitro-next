@@ -1,8 +1,8 @@
 /**
- * Not Flash's: what `api.http` does for a client module - calls its own plugin's web routes on the
- * hotel's public web host (`/api/plugins/<key>/<path>`, Turbo's `docs/plugin-web-routes.md`) signed in
- * as the player. The token comes over the socket (`web.session`), is kept here until it nearly runs
- * out, and is asked for again when a route answers 401; a module never sees it.
+ * Not Flash's: `api.http` for a client module, which calls its own plugin's web routes on the
+ * hotel's public web host (`/api/plugins/<key>/<path>`, Turbo's `docs/plugin-web-routes.md`) signed
+ * in as the player. The token comes over the socket (`web.session`), is kept here until it nearly
+ * runs out, and is asked for again when a route answers 401; a module never sees it.
  */
 import { TurboWebSessionMessage, TurboWebSessionRequestComposer } from '@nitrodevco/nitro-packets';
 

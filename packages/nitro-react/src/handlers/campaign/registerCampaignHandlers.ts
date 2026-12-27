@@ -1,4 +1,4 @@
-/** `HabboCampaigns`' two packets: the calendar, sent unasked, and a door's answer. */
+/** The campaign calendar's two packets: the calendar, sent unasked, and a door's answer. */
 import { CampaignCalendarDataMessage, CampaignCalendarDoorOpenedMessage } from '@nitrodevco/nitro-packets';
 
 import { onCampaignCalendarData, onCampaignCalendarDoorOpened } from '#base/commands';

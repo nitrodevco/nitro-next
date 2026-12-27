@@ -1,7 +1,4 @@
-/**
- * A template as the patches added make it (`patchedTemplate`, what `useTemplate` reads every template
- * through), and the look they give its window's root frame.
- */
+/** Templates as the added patches make them, and the look they give a window's root frame. */
 import { applyTemplatePatches, EMPTY_TEMPLATE_CONTEXT, FrameOverride, rootFrameOverride, Template, TemplateContext, templateContextKey, TemplateItem, TemplatePatch, templatePatchesUseContext, TemplatePatchReport } from '@nitrodevco/nitro-theme';
 
 import { reports } from '#base/client-modules/templates/patches/templatePatchRecords';
@@ -9,14 +6,14 @@ import { announceReport } from '#base/client-modules/templates/patches/templateP
 import { setsOf } from '#base/client-modules/templates/patches/templatePatchSets';
 import { getPatches } from '#base/client-modules/templates/patches/templatePatchStore';
 
-/** How many patched copies of one template are kept for the contexts last drawn (a context is a user shown, say). */
+/** Patched copies kept per template, for the contexts last drawn (a user shown, say). */
 const CONTEXTS_KEPT = 16;
 
-/** A source template's patched copies for the patch list they were made from, by context key (`''` for any). */
+/** By source template, with the patch list they were made from and then by context key (`''` for any). */
 const patched = new WeakMap<Template, { patches: readonly TemplatePatch[]; byContext: Map<string, Template> }>();
 /**
- * Each template's id, the patched copies' too: a clone drawn from another template (a catalogue
- * widget's view in its page, a grid item) gets the bindings extensions give that template.
+ * Kept for patched copies too: a clone drawn from another template (a catalogue widget's view in its
+ * page, a grid item) gets the bindings extensions give that template.
  */
 const templateIds = new WeakMap<Template, string>();
 
@@ -26,15 +23,14 @@ export const itemTemplateIdOf = (from: TemplateItem['from']) => ((typeof from ==
 const sameReport = (a: TemplatePatchReport | undefined, b: TemplatePatchReport) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The look template patches give the root frame of `id`'s window (`rootFrameOverride`: the `style`,
- * `color` and `position` of its root `set` ops), over its code's and `frame.overrides`; `undefined` for none.
+ * The `style`, `color` and `position` of the root `set` ops, which apply over the code's look and
+ * `frame.overrides`; `undefined` for none.
  */
 export const templateRootLook = (id: string, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT, list: readonly TemplatePatch[] = getPatches()): FrameOverride | undefined => (list.length ? rootFrameOverride(setsOf(list, id, context)) : undefined);
 
 /**
- * The template `id` as `list` (the patches added, `useTemplatePatchList`) makes it for the window's
- * `context`: the source itself while none applies to it. Made once per patch list and - only when a
- * patch reads it - per context, kept for the last few contexts; never copied per render.
+ * The source itself while no patch applies to it. Made once per patch list, and per context only
+ * when a patch reads it, so it is never copied per render.
  */
 export const patchedTemplate = (id: string, source: Template | undefined, context: TemplateContext = EMPTY_TEMPLATE_CONTEXT, list: readonly TemplatePatch[] = getPatches()): Template | undefined => {
     if (source && !templateIds.has(source)) templateIds.set(source, id);

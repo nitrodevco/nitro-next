@@ -1,7 +1,4 @@
-/**
- * The keys of wired's on-screen keyboard, by their key codes - build 140's `UnknownClass_7b52f2`, with the
- * keyboard layouts of `UnknownClass_4371cd`.
- */
+/** The keys of wired's on-screen keyboard, by their key codes, and the keyboard layouts. */
 
 /** The account's keyboard layout (`SessionDataManager.keyboardLayout`). */
 export const WIRED_KEYBOARD_QWERTY = 0;
@@ -15,7 +12,7 @@ export const WIRED_KEY_UP = 38;
 /** T: moves the typing to the chat field, so no wired can have it. */
 export const WIRED_KEY_CHAT = 84;
 
-/** W, A, S and D, and the arrows they stand for - up, left, down and right. */
+/** W, A, S and D, and the arrows they stand for (up, left, down and right). */
 export const WIRED_KEYS_WASD: readonly number[] = [ 87, 65, 83, 68 ];
 export const WIRED_KEYS_ARROWS: readonly number[] = [ 38, 37, 40, 39 ];
 

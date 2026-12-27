@@ -1,9 +1,9 @@
 /**
- * `variables/§_-51K§` (`wf_var_furni`, code `FURNI_VARIABLE`) - creates a variable held by furni.
+ * Creates a variable held by furni (`wf_var_furni`).
  *
- * String param: the variable name. Int params: `[ hasValue, availability ]` - `hasValue` 1 gives
- * the variable a number value, and the availability is `WiredVariableAvailability.RoomActive` (1,
- * while the room is loaded) or `Persistent` (10).
+ * String param: the variable name. Int params: `[ hasValue, availability ]`; `hasValue` 1 gives the
+ * variable a number value, and the availability is `WiredVariableAvailability.RoomActive` (1, while
+ * the room is loaded) or `Persistent` (10).
  */
 import { WiredVariableTarget } from '@nitrodevco/nitro-packets';
 

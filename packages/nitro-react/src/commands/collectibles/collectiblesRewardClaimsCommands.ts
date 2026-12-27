@@ -1,7 +1,4 @@
-/**
- * The collectibles hub's rewards tab - Flash `tabs/RewardClaimsTab`.
- * Part of Flash `catalog/collectibles/CollectiblesController` - see `collectiblesCommands`.
- */
+/** The collectibles hub's rewards tab (`RewardClaimsTab`). */
 import { ClaimNftClaimsComposer, GetNftClaimsComposer, INftClaim } from '@nitrodevco/nitro-packets';
 
 import { collectiblesStore } from '#base/context/collectibles';
@@ -10,12 +7,12 @@ import { translate as t } from '#base/context/system';
 
 import { notifyCollectibles } from './collectiblesCommands';
 
-/** `RewardClaimsTab`'s request timer: `Timer(600)`. */
+/** In milliseconds. */
 const CLAIMS_REQUEST_INTERVAL = 600;
 
 let claimsRequestTimer: ReturnType<typeof setInterval> | undefined;
 
-/** `requestRewardClaims` / `requestClaimsForWallet`: every wallet is queued and the timer started. */
+/** Every wallet is queued and the timer started. */
 export const requestRewardClaims = (send: Send, wallets: string[]) => {
     if (!wallets.length) return;
 
@@ -26,7 +23,7 @@ export const requestRewardClaims = (send: Send, wallets: string[]) => {
     if (!claimsRequestTimer) claimsRequestTimer = setInterval(() => processNextClaimsRequest(send), CLAIMS_REQUEST_INTERVAL);
 };
 
-/** `processNextRequest`: one wallet at a time, the next only once the last was answered. */
+/** One wallet at a time, the next only once the last was answered. */
 const processNextClaimsRequest = (send: Send) => {
     const { claimsRequestInProgress, claimsQueue, patchCollectiblesClaims } = collectiblesStore.getState();
 
@@ -45,14 +42,14 @@ const stopClaimsRequestTimer = () => {
     claimsRequestTimer = undefined;
 };
 
-/** `updateClaimButtonState`: something to claim, no claim on its way and no request out. */
+/** Needs something to claim, no claim on its way and no request out. */
 const updateClaimsButtonState = () => {
     const { claims, claimsClaiming, claimsRequestInProgress, patchCollectiblesClaims } = collectiblesStore.getState();
 
     patchCollectiblesClaims({ claimsButtonEnabled: (claims.length > 0) && !claimsClaiming && !claimsRequestInProgress });
 };
 
-/** `onNftClaimsMessage`: the claims not yet claimed to their limit are listed; the last wallet answered makes the tab ready. */
+/** Lists the claims not yet claimed to their limit; the last wallet answered makes the tab ready. */
 export const onNftClaims = (nftClaims: INftClaim[]) => {
     const { claims, claimsQueue, patchCollectiblesClaims } = collectiblesStore.getState();
 
@@ -65,13 +62,12 @@ export const onNftClaims = (nftClaims: INftClaim[]) => {
     }
 };
 
-/** `onClaimClicked`. */
 export const claimAllRewards = (send: Send) => {
     collectiblesStore.getState().patchCollectiblesClaims({ claimsButtonEnabled: false, claimsClaiming: true, claimsReady: false });
     send(new ClaimNftClaimsComposer({}));
 };
 
-/** `onNftClaimResultMessage`: the bubble; a success clears the list. */
+/** A success clears the list. */
 export const onNftClaimResult = (resultCode: number) => {
     const success = resultCode === 0;
 

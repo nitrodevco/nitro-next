@@ -7,7 +7,7 @@ export type WiredLinkConfigurationInvalidatedMessageType = {
     deletedNetworkId: string;
 };
 
-/** A network the open link window shows was deleted elsewhere. Flash parser `WiredLinkConfigurationInvalidatedMessageParser`. */
+/** A network the open link window shows was deleted elsewhere. */
 export class WiredLinkConfigurationInvalidatedMessage implements IIncomingPacket<WiredLinkConfigurationInvalidatedMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredLinkConfigurationInvalidatedMessageType {
         const roomId = wrapper.readInt();

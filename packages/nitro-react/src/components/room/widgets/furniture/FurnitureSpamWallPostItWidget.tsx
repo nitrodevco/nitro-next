@@ -7,18 +7,15 @@ import { useRoomWidget, useRoomWidgetActions } from '#base/context/room';
 import { SpamWallPostItData } from '#base/handlers';
 import { FurnitureStickieView } from '#base/views/room-widgets/furniture/FurnitureStickieView';
 
-/** `SpamWallPostItFurniWidget.onEditPostItRequest`: a new note is yellow and empty. */
+/** A new note is yellow and empty. */
 const NEW_NOTE_COLOR = 'FFFF33';
 
 /**
- * The spam wall's note - `SpamWallPostItFurniWidget`, `StickieFurniWidget`'s `stickie` layout opened
- * by the server rather than by a placed post-it. Each request is a fresh note
- * (`onEditPostItRequest`): yellow, empty, and editable with its colours (`controller = true`).
+ * The spam wall's note: the `stickie` layout, opened by the server rather than by a placed post-it.
+ * Each request is a fresh note, yellow, empty and editable with its colours.
  *
- * Nothing is sent until the note closes: a colour press only recolours it (`sendSetColor`), and the
- * close button sends what is written in the colour picked (`hideInterface(true)` ->
- * `RoomWidgetSpamWallPostItFinishEditingMessage` -> `AddSpamWallPostItMessageComposer`). The bin
- * only closes it (`sendDelete`).
+ * Nothing is sent until the note closes: a colour press only recolours it, and the close button
+ * sends what is written in the colour picked. The bin only closes it.
  */
 export const FurnitureSpamWallPostItWidget = () => {
     const request = useRoomWidget<SpamWallPostItData>(RoomWidgetEnum.SPAMWALL_POSTIT_WIDGET);

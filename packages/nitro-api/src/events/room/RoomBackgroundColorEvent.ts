@@ -29,7 +29,7 @@ export class RoomBackgroundColorEvent extends RoomEngineEvent {
         return this._bgOnly;
     }
 
-    /** Build 116: the colour is for everything in the room but its lights. */
+    /** The colour is for everything in the room but its lights. */
     public get keepLights(): boolean {
         return this._keepLights;
     }

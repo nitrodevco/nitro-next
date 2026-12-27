@@ -5,7 +5,6 @@ export type WiredLinkDeleteNetworkComposerType = {
     networkId: string;
 };
 
-/** Deletes a network (`WiredLinkController.deleteNetwork`). Flash `wiredlink._-E3`. */
 export class WiredLinkDeleteNetworkComposer implements IOutgoingPacket<WiredLinkDeleteNetworkComposerType> {
     public constructor(private params: WiredLinkDeleteNetworkComposerType) { }
 

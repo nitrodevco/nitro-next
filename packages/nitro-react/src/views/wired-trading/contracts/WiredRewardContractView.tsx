@@ -1,12 +1,7 @@
 /**
- * The reward contract - Flash `contracts/subcontrollers/RewardContract`, an ubuntu wired window
- * 262 wide titled `wiredcontracts.reward_contract.title`:
- *
- * - the reward (`TradeRuleEditorPreset` titled `wiredcontracts.reward_rule`, not removable);
- * - the reward popup: its text (3 lines, 200 characters) and whether it opens by itself;
- * - the earnings category (collapsed; 11 or 13, `wiredfurni.params.earnings_category.<n>`),
- *   disabled unless the reward has a coins node (`onRulesChange` -> `hasCreditNode`);
- * - the footer ("ready" needs the wired write permission).
+ * The reward contract window (`RewardContract`): the reward rule, the reward popup's text and
+ * whether it opens by itself, and the earnings category, disabled unless the reward has a coins
+ * node.
  */
 import type { IWiredContractContents } from '@nitrodevco/nitro-packets';
 import { TradeRequirementNodeType } from '@nitrodevco/nitro-packets';

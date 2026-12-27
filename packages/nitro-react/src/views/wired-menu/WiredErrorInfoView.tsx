@@ -1,9 +1,7 @@
 /**
- * `WiredErrorInfoView` on `error_info_view_xml` - what an error of the monitor tab's log means:
- * its category's icon, its name, and the explanation `wiredmenu.error_info.<errorId>`, drawn from
- * the Flash template (`initialize`). The explanation's text grows the `contents` container, and the
- * window follows it (`_window.height = contents.height + 48`). It belongs to the monitor tab and
- * goes when the menu's view does.
+ * What an error of the monitor tab's log means: its category's icon, its name and the explanation
+ * `wiredmenu.error_info.<errorId>` (`WiredErrorInfoView`). The window's height follows the
+ * explanation. It belongs to the monitor tab and goes when the menu's view does.
  */
 import type { IWiredErrorLogsError } from '@nitrodevco/nitro-packets';
 
@@ -15,7 +13,7 @@ export interface WiredErrorInfoViewProps {
     onClose: () => void;
 }
 
-/** `initialize`'s last line: the frame's caption bar and padding around `contents`. */
+/** The frame's caption bar and padding around `contents`. */
 const FRAME_EXTRA_HEIGHT = 48;
 
 const arrange = ({ find, root }: TemplateWindows) => {

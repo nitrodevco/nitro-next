@@ -9,9 +9,9 @@ import { FurnitureBackgroundColorView } from '#base/views/room-widgets/furniture
 
 /**
  * The background toner. Its three channels live on the furni's model, so the dialog opens with
- * whatever the room is wearing; changing a slider only moves the swatch, and Apply is what
- * sends the colour on. The room itself is tinted by the toner's own state event coming back,
- * never by the dialog - the same one-way street Flash used.
+ * whatever the room is wearing; changing a slider only moves the swatch, and Apply is what sends the
+ * colour on. The room itself is tinted by the toner's own state event coming back, never by the
+ * dialog.
  */
 export const FurnitureBackgroundColorWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.BACKGROUND_COLOR);

@@ -1,11 +1,3 @@
-/**
- * `actiontypes/Chat.buildInputs` (WIN63-202610121624 `_-01l`) - the usage info (folded), the
- * message editor (`createMessageEditor(TextAreaParam(40, -1, 8, -1, 400), ...)`: 40 high, at most
- * 8 lines and 400 characters; it previews the picked style and width as a talk), and three
- * folded sections: who sees it (the selected users or everyone), the bubble style
- * (`NOTIFICATION_STYLES`, each captioned `wiredfurni.params.show_message.style_selection.<id>`)
- * and the bubble width.
- */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 
 import { CHAT_MESSAGE_MAX_LENGTH, CHAT_NOTIFICATION_STYLES, ChatActionForm, WiredElementView } from '#base/wired';
@@ -17,7 +9,7 @@ import { WiredSection } from '../../kit/WiredSection';
 import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';
 import { WiredBubbleWidthSection } from './shared/WiredBubbleWidthSection';
 
-/** `TextAreaParam(40, -1, 8, ...)`: the field's height and line limit. */
+/** The message field's height. */
 const MESSAGE_HEIGHT = 40;
 const MESSAGE_MAX_LINES = 8;
 

@@ -1,9 +1,8 @@
 /**
- * The time for a view that redraws as it passes - an epoch clock (`Date.now`) for times the server
- * sent, or a monotonic one (`performance.now`) for times the client measured - sampled every
- * `periodMs` by one interval that every view on that clock and period shares. While `enabled` is
- * false (a window that is hidden) the view does not follow the clock; it reads the time afresh
- * when it is enabled again.
+ * The time for a view that redraws as it passes: an epoch clock (`Date.now`) for times the server
+ * sent, or a monotonic one (`performance.now`) for times the client measured. Sampled every
+ * `periodMs` by one interval shared by every view on that clock and period. While `enabled` is false
+ * (a hidden window) the view does not follow the clock, and reads it afresh when enabled again.
  */
 import { useSyncExternalStore } from 'react';
 

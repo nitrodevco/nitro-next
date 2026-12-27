@@ -14,32 +14,25 @@ import { ClientToStage, LayoutImage, useLatest, useTextureFromUrl } from '#base/
 import { clamp } from '#base/utils';
 import { CHAT_HISTORY_LEFT_MARGIN, ChatHistoryEntryMeasure, ChatHistoryEntryView } from '#base/views/room-widgets/chat/ChatHistoryEntryView';
 
-/** `ChatHistoryTray._openedWidth`: `350 + 62 + 1`. */
 const OPENED_WIDTH = 413;
-/** `ChatHistoryTray.ANIMATION_DURATION_MS`. */
 const ANIMATION_DURATION_MS = 140;
-/** `TRAY_TOOLBAR_BOTTOM_MARGIN` / `TRAY_HANDLE_OFFSET_FROM_BOTTOM`. */
 const TOOLBAR_BOTTOM_MARGIN = 50;
 const HANDLE_OFFSET_FROM_BOTTOM = 215;
-/** `moveIgnore`: the ignore icon goes this far right of its line. */
 const IGNORE_ICON_GAP = 5;
-/** `ENTRY_DEFAULT_BOTTOM_PADDING`: the latest line rests this far above the view's bottom. */
+/** The latest line rests this far above the view's bottom. */
 const DEFAULT_BOTTOM_PADDING = 300;
-/** `ChatHistoryScrollView.MOST_RECENT_HISTORY_BOTTOM_PADDING_THRESHOLD`. */
 const MOST_RECENT_PADDING_THRESHOLD = 100;
-/** `SPRINGBACK_DURATION_MS` / `AUTO_SCROLL_TO_LATEST_DURATION_MS`; the wheel's own run is shorter than either. */
+/** The wheel's own run is shorter than either of these. */
 const SPRINGBACK_DURATION_MS = 180;
 const AUTO_SCROLL_DURATION_MS = 140;
 const WHEEL_DURATION_MS = 120;
 /** How far one notch of the wheel moves the history. */
 const WHEEL_STEP = 60;
-/** `getSpringbackTargetTopY`: at most this much of the history may leave the view at either end. */
+/** At most this much of the history may leave the view at either end. */
 const OVERSCROLL = 200;
 /** A drag shorter than this is a tap on a line, not a scroll. */
 const TAP_SLOP = 3;
-/** `ChatHistoryEntry` stacking: `height - overlap.y - 8`. */
 const ENTRY_GAP = 8;
-/** `tray_bg`: `new BitmapData(1, 1, true, 0xa224231e)`. */
 const BACKGROUND_COLOR = 0x24231e;
 const BACKGROUND_ALPHA = 0xa2 / 255;
 
@@ -52,7 +45,7 @@ interface Anim {
     springback: boolean;
 }
 
-/** The renderer's screen, which `ChatHistoryTray.resize` reads off the stage. */
+/** The renderer's screen size. */
 const useScreenSize = () => {
     const [ size, setSize ] = useState(() => ({ width: GetRenderer().screen.width, height: GetRenderer().screen.height }));
 
@@ -70,20 +63,16 @@ const useScreenSize = () => {
 };
 
 /**
- * The chat history tray - Flash's `freeflowchat/history/visualization/ChatHistoryTray` around its
- * `ChatHistoryScrollView` and `ChatHistoryScrollBar`: a dark panel that slides in from the left edge
- * (413 wide, 140 ms), its `tray_bar` and a handle on the right to close it, and in it every line of the
- * `ChatHistoryBuffer` - a bubble with its timestamp, or the room it moved to. The lines stack
- * `height - overlap.y - 8` apart, newest at the bottom, with the view scrolled so the latest rests 300
- * above the bottom (`scrollToBottom`); the wheel, a drag or the scroll bar's thumb scroll it, a
- * history pulled past either end springs back (`startSpringbackIfNeeded`), and a new line scrolls
- * to the latest while the view is at the most recent chats. A tap on a line selects its speaker
- * and puts the `close_x` ignore icon beside it (`moveIgnore`), when its speaker can be ignored and
- * is not yet; a tap on the icon asks to ignore them (`hitIgnore`).
+ * The chat history tray (`ChatHistoryTray`): a dark panel that slides in from the left edge, with a
+ * bar and a close handle, listing every line of the chat history (a bubble with its timestamp, or
+ * the room it moved to), newest at the bottom. The wheel, a drag or the scroll bar's thumb scroll
+ * it, a history pulled past either end springs back, and a new line scrolls to the latest while the
+ * view is at the most recent chats. A tap on a line selects its speaker and puts the ignore icon
+ * beside it, when the speaker can be ignored and is not yet; a tap on the icon asks to ignore them.
  *
- * A cinematic sequence closes it and keeps it shut (build 140's `HabboFreeFlowChat.unk_cfa24f`).
+ * A cinematic sequence closes it and keeps it shut.
  *
- * Not carried: the room engine's `mouseEventsDisabledLeftToX` - the panel and its handle take the
+ * Not ported: the room engine's `mouseEventsDisabledLeftToX`; the panel and its handle take the
  * pointer themselves.
  */
 export const ChatHistoryTray = () => {
@@ -95,7 +84,7 @@ export const ChatHistoryTray = () => {
     const screen = useScreenSize();
     const { selectObject } = useRoomObjectSelect();
     const trayWidth = Math.round(useTween(open ? OPENED_WIDTH : 0, ANIMATION_DURATION_MS, easeOutCubic));
-    // `activateView` / `deactivateView`: the lines exist only while the tray shows.
+    // The lines exist only while the tray shows.
     const active = open || (trayWidth > 0);
     const viewHeight = screen.height - TOOLBAR_BOTTOM_MARGIN;
 
@@ -104,7 +93,7 @@ export const ChatHistoryTray = () => {
     const [ topY, setTopYState ] = useState(0);
     const topYRef = useRef(0);
     const anim = useRef<Anim | undefined>(undefined);
-    // `_-31h`, `_-HU`, `_hasOpenedInRoom`, `_-41J`.
+    // Whether the view is following the most recent chats.
     const mostRecent = useRef(false);
     const bottomPadding = useRef(DEFAULT_BOTTOM_PADDING);
     const hasOpenedInRoom = useRef(false);
@@ -112,7 +101,7 @@ export const ChatHistoryTray = () => {
     const scrollToBottomPending = useRef(false);
     const lastEntryCount = useRef(entries.length);
     const [ clipMask, setClipMask ] = useState<Graphics | null>(null);
-    // `_-21L`: the line the ignore icon is beside.
+    // The line the ignore icon is beside.
     const [ ignoreEntryId, setIgnoreEntryId ] = useState<number | undefined>(undefined);
     const ignoredUserIds = useUserStore(x => x.ignoredUserIds);
     const { showConfirm } = useWindowActions();
@@ -163,7 +152,7 @@ export const ChatHistoryTray = () => {
         });
     }, []);
 
-    // `ChatHistoryScrollView.topY` / `bufferHeight`: where each line starts and how far the history runs.
+    // Where each line starts and how far the history runs.
     const { positions, bufferHeight } = useMemo(() => {
         const result = new Map<number, number>();
         let cursor = 0;
@@ -189,7 +178,6 @@ export const ChatHistoryTray = () => {
         setTopYState(value);
     }, []);
 
-    /** `getSpringbackTargetTopY`. */
     const springbackTarget = () => {
         const buffer = bufferHeightRef.current;
 
@@ -206,10 +194,8 @@ export const ChatHistoryTray = () => {
         return undefined;
     };
 
-    /** `isViewingMostRecentChatsWithBuffer`. */
     const isViewingMostRecent = () => ((topYRef.current - bufferHeightRef.current + viewHeightRef.current) >= MOST_RECENT_PADDING_THRESHOLD);
 
-    /** `startSpringbackIfNeeded`. */
     const startSpringback = () => {
         if (isViewingMostRecent()) {
             mostRecent.current = true;
@@ -223,13 +209,12 @@ export const ChatHistoryTray = () => {
         if (target !== undefined) anim.current = { from: topYRef.current, to: Math.round(target), duration: SPRINGBACK_DURATION_MS, elapsed: 0, springback: true };
     };
 
-    /** `beginUserScrollInteraction`. */
     const beginUserScroll = () => {
         mostRecent.current = false;
         anim.current = undefined;
     };
 
-    // `update`: the springback, auto scroll and wheel runs share the ticker while the tray shows.
+    // The springback, auto scroll and wheel runs share the ticker while the tray shows.
     useEffect(() => {
         if (!active) return;
 
@@ -249,7 +234,6 @@ export const ChatHistoryTray = () => {
             setTopY(run.to);
             anim.current = undefined;
 
-            // `onWheelScrollCompleted`.
             if (!run.springback) startSpringback();
         };
 
@@ -261,7 +245,6 @@ export const ChatHistoryTray = () => {
         // `startSpringback` reads refs only.
     }, [ active, setTopY ]);
 
-    // `startOpening` / `startClosing`.
     const wasOpen = useRef(false);
 
     useEffect(() => {
@@ -283,7 +266,8 @@ export const ChatHistoryTray = () => {
         }
     }, [ open ]);
 
-    // `scrollToBottom`, once the lines have measured themselves; and the auto scroll a new line starts.
+    // Scrolls to the bottom once the lines have measured themselves, and starts the auto scroll for
+    // a new line.
     useEffect(() => {
         if (!active) return;
 
@@ -310,7 +294,6 @@ export const ChatHistoryTray = () => {
         }
     }, [ active, bufferHeight, viewHeight, entries.length, setTopY ]);
 
-    // The wheel.
     const onWheel = (event: FederatedWheelEvent) => {
         event.stopPropagation();
         beginUserScroll();
@@ -321,7 +304,7 @@ export const ChatHistoryTray = () => {
         anim.current = { from, to, duration: WHEEL_DURATION_MS, elapsed: 0, springback: false };
     };
 
-    // `mouseDragEventHandler`: pull the history with the pointer, then let it spring back.
+    // Pull the history with the pointer, then let it spring back.
     const dragged = useRef(false);
     const pointerDrag = useWindowPointerDrag();
 
@@ -350,7 +333,6 @@ export const ChatHistoryTray = () => {
         });
     };
 
-    /** `ChatHistoryScrollBar.mouseDownEventHandler`. */
     const onThumbPointerDown = (event: FederatedPointerEvent) => {
         event.stopPropagation();
         beginUserScroll();
@@ -371,21 +353,21 @@ export const ChatHistoryTray = () => {
     const onEntryTap = useCallback((entry: ChatHistoryEntry) => {
         if (dragged.current || (entry.kind !== 'chat')) return;
 
-        // `moveIgnore`: beside a line whose speaker can be ignored and is not yet, else nowhere.
+        // Beside a line whose speaker can be ignored and is not yet, else nowhere.
         setIgnoreEntryId((entry.ignore && !ignoredUserIds.includes(entry.ignore.webId)) ? entry.id : undefined);
 
-        // `selectAvatar(roomId, userIndex)`: only a speaker of the room that is up can be selected.
+        // Only a speaker of the room that is up can be selected.
         if (entry.data.roomId === room?.roomId) selectObjectRef.current(entry.data.objectId, RoomObjectCategoryEnum.Unit);
     }, [ room, ignoredUserIds ]);
 
     const closeIcon = useTextureFromUrl(LayoutImage('habbo-free-flow-chat-com/close_x.png'));
-    // `deactivateView` takes the icon down with the lines.
+    // The icon goes away with the lines.
     const ignoreEntry = active ? entries.find(entry => entry.id === ignoreEntryId) : undefined;
     const ignoreTarget = (ignoreEntry?.kind === 'chat') ? ignoreEntry.ignore : undefined;
     const ignoreMeasure = ignoreEntry && measures.get(ignoreEntry.id);
     const ignoreY = ignoreEntry && positions.get(ignoreEntry.id);
 
-    /** `hitIgnore`: confirms with a modal, and ignores the speaker on OK; the icon goes either way. */
+    /** Confirms with a modal and ignores the speaker on OK; the icon goes either way. */
     const onIgnoreTap = (event: FederatedPointerEvent) => {
         event.stopPropagation();
 
@@ -399,7 +381,6 @@ export const ChatHistoryTray = () => {
         }, { modal: true, onCancel: done });
     };
 
-    // `ChatHistoryScrollBar.updateThumbTrack`.
     const barTexture = useTextureFromUrl(LayoutImage('habbo-free-flow-chat-com/scrollbar_back.png'));
     const thumbTexture = useTextureFromUrl(LayoutImage('habbo-free-flow-chat-com/scrollbar_thumb.png'));
     const trackHeight = viewHeight;

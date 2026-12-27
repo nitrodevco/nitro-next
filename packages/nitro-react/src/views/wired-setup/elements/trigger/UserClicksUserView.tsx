@@ -1,7 +1,3 @@
-/**
- * `triggerconfs/UserClicksUser.buildInputs` - the `click_user.settings` section with its two
- * checkboxes: block the user menu from opening, do not rotate.
- */
 import { setWiredFlag, USER_CLICKS_USER_OPTIONS, UserClicksUserTriggerForm, WiredElementView } from '#base/wired';
 
 import { FlagsSection } from '../shared/FlagsSection';

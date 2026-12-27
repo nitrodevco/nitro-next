@@ -1,20 +1,14 @@
 /**
- * The offer centre's behaviour - `catalog/offers/OfferCenter` (`IOfferCenter`: `showRewards`,
- * `showVideo`; `showingVideo` is the store's `getOfferCenterShowingVideo`) and its providers `SupersonicProvider` and `SponsorPayProvider`,
- * whose state is `offerCenterStore`.
+ * The offer centre's behaviour (`OfferCenter`) and its Supersonic and SponsorPay providers, whose
+ * state is `offerCenterStore`.
  *
- * A provider is a script on the hotel's web page, reached through `ExternalInterface.call`: the
- * port calls the same global functions by the same names (`supersonicAdsLoadCampaigns`,
- * `SponsorPay.loadIntegration`, ...) the way Sulake's own JavaScript client does
- * (`flash/external/ExternalInterface`), and a function the page does not have throws, which each
- * provider catches and logs exactly where Flash does. `ExternalInterface.available` is always true
- * in a browser, so `offers.supersonic.enabled` alone enables Supersonic, and a non-empty
- * `offers.sponsorpay.appid` SponsorPay.
+ * A provider is a script on the hotel's web page: the same global functions are called by the same
+ * names as in Flash, and a function the page does not have throws, which each provider catches and
+ * logs. `offers.supersonic.enabled` alone enables Supersonic, and a non-empty
+ * `offers.sponsorpay.appid` enables SponsorPay.
  *
- * `VideoOfferManager` (the SuperSaver ads behind the toolbar's `VideoOfferExtension`) is not here:
- * its `enabled` flag is only ever assigned `false` - in its constructor and again on every
- * `UserRightsMessage` - so `load` and `launch` return at once and the extension is never shown.
- * There is nothing of it to port.
+ * The SuperSaver video ads (`VideoOfferManager`) are left out: Flash only ever sets their `enabled`
+ * flag to `false`, so they are never shown.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 
@@ -22,24 +16,21 @@ import { OFFER_PROVIDERS, offerCenterStore, OfferProviderName } from '#base/cont
 import { configBoolean, configString, systemStore } from '#base/context/system';
 import { callPageFunction } from '#base/utils';
 
-/** `SponsorPayProvider`'s `SponsorPay.loadIntegration` argument: `offers.sponsorpay.appid`. */
+/** `offers.sponsorpay.appid`, the argument of `SponsorPay.loadIntegration`. */
 const getSponsorPayAppId = (): string => {
     return configString('offers.sponsorpay.appid');
 };
 
-/** `ExternalInterface.available`: a page to call into. */
+/** A page to call into. */
 const externalInterfaceAvailable = (): boolean => (typeof window !== 'undefined');
 
-/** `SupersonicProvider.enabled`. */
 const supersonicEnabled = (): boolean => (configBoolean('offers.supersonic.enabled')) && externalInterfaceAvailable();
 
-/** `SponsorPayProvider.enabled`. */
 const sponsorPayEnabled = (): boolean => (getSponsorPayAppId() !== '') && externalInterfaceAvailable();
 
-/** `IOfferProvider.enabled`. */
 export const isOfferProviderEnabled = (provider: OfferProviderName): boolean => ((provider === 'supersonic') ? supersonicEnabled() : sponsorPayEnabled());
 
-/** `OfferCenter.updateVideoStatus`: the first enabled provider with a video, told to the extension. */
+/** Tells the extension about the first enabled provider with a video. */
 export const updateOfferVideoStatus = () => {
     const state = offerCenterStore.getState();
     const provider = OFFER_PROVIDERS.find(name => isOfferProviderEnabled(name) && ((name === 'supersonic') ? (state.supersonic.offerCount > 0) : state.sponsorPay.videoAvailable)) ?? null;
@@ -47,7 +38,6 @@ export const updateOfferVideoStatus = () => {
     state.setVideoStatus(provider, provider !== null);
 };
 
-/** `SupersonicProvider.load`. */
 const loadSupersonic = () => {
     if (!supersonicEnabled() || offerCenterStore.getState().supersonic.loaded) return;
 
@@ -59,7 +49,7 @@ const loadSupersonic = () => {
     }
 };
 
-/** `SponsorPayProvider.sponsorPayLoaded`: the integration is in, the page is asked to fetch an offer in the background. */
+/** The integration is in; the page is asked to fetch an offer in the background. */
 export const onSponsorPayLoaded = () => {
     const { sponsorPay, setSponsorPay } = offerCenterStore.getState();
 
@@ -75,7 +65,6 @@ export const onSponsorPayLoaded = () => {
     }
 };
 
-/** `SponsorPayProvider.load`. */
 const loadSponsorPay = () => {
     if (offerCenterStore.getState().sponsorPay.loaded) {
         onSponsorPayLoaded();
@@ -93,31 +82,29 @@ const loadSponsorPay = () => {
     }
 };
 
-/** `OfferCenter.onPollTimer`: every enabled provider loads. */
 export const loadOfferProviders = () => {
     if (supersonicEnabled()) loadSupersonic();
     if (sponsorPayEnabled()) loadSponsorPay();
 };
 
-/** `SupersonicProvider.onCampaignsReady` - the page script's `supersonicAdsOnCampaignsReady(count)`. */
+/** The page script's `supersonicAdsOnCampaignsReady(count)`. */
 export const onSupersonicCampaignsReady = (count: string) => {
     offerCenterStore.getState().setSupersonic({ offerCount: Math.trunc(Number(count)) || 0 });
     updateOfferVideoStatus();
 };
 
-/** `SupersonicProvider.onCampaignOpen` / `onCampaignClose`. */
 export const onSupersonicPopup = (showingPopup: boolean) => {
     offerCenterStore.getState().setSupersonic({ showingPopup });
     updateOfferVideoStatus();
 };
 
-/** `SponsorPayProvider.sponsorPayOnStart` / `sponsorPayNoOffers`: an offer is ready, or there is none. */
+/** An offer is ready, or there is none. */
 export const onSponsorPayOffer = (videoAvailable: boolean) => {
     offerCenterStore.getState().setSponsorPay({ videoAvailable });
     updateOfferVideoStatus();
 };
 
-/** `SponsorPayProvider.sponsorPayOnClose` (also its 150 second reset timer): the popup is gone, a new offer is fetched. */
+/** The popup is gone and a new offer is fetched. The 150 second reset timer runs this too. */
 export const onSponsorPayClose = () => {
     offerCenterStore.getState().setSponsorPay({ showingPopup: false });
 
@@ -132,9 +119,8 @@ export const onSponsorPayClose = () => {
 };
 
 /**
- * `IOfferCenter.showVideo`: the picked provider plays its video - `SupersonicProvider.showVideo`
- * (one campaign used up) or `SponsorPayProvider.showVideo` (its popup up, the reset timer
- * started by `bridgeOfferCenter`).
+ * The picked provider plays its video: Supersonic uses up one campaign; SponsorPay puts its popup
+ * up, and `bridgeOfferCenter` starts the reset timer.
  */
 export const showOfferVideo = () => {
     const { activeProvider, supersonic, sponsorPay, setSupersonic, setSponsorPay } = offerCenterStore.getState();
@@ -166,9 +152,8 @@ export const showOfferVideo = () => {
 };
 
 /**
- * `IOfferCenter.showRewards`: the `offer_center` window, its list built now. No Flash code path
- * calls it in this revision - its one caller, the toolbar's `OfferExtension`, is never
- * constructed - so it is the offer centre's API for a caller that does, as in Flash.
+ * Opens the `offer_center` window with its list built now. Nothing calls this in Flash, where the
+ * toolbar's `OfferExtension` is never constructed.
  */
 export const showOfferRewards = () => {
     offerCenterStore.getState().stampOfferRewards(new Date().toLocaleString());

@@ -1,8 +1,6 @@
 /**
- * A notification token's icon on a friend's tab - the window `Token.prepare` makes in code rather than
- * from a layout: a 25x25 region (`ICON_<type>`, `Token.ICON_RECTANGLE`) holding a static bitmap of the
- * token's art, which drops in when it is made (`DropBounce(icon, 600, 32)`). Pressing it is the tab's
- * own `onMouseClick`.
+ * A notification token's icon on a friend's tab. It drops in when first drawn, and pressing it is
+ * the tab's own click.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
@@ -10,16 +8,15 @@ import { useEffect, useState } from 'react';
 import { useTween } from '#base/hooks';
 import { LayoutImage, Region, ThemeImage } from '#base/theme';
 
-/** `Token.ICON_RECTANGLE`. */
 export const TOKEN_ICON_SIZE = 25;
-/** `Token.prepare`'s `DropBounce(_icon, 600, 32)`. */
+/** How long the drop takes, in milliseconds. */
 const DROP_MS = 600;
 const DROP_HEIGHT = 32;
 
-/** `FriendNotification.TYPE_PLAYING_GAME`: the one token whose icon is the game's. */
+/** The one token whose icon is the game's. */
 export const GAME_TOKEN_TYPE = 3;
 
-/** `DropBounce.getBounceOffset`: the classic bounce ease-out. */
+/** The classic bounce ease-out. */
 const bounceOffset = (progress: number): number => {
     if (progress < 0.364) return 7.5625 * progress * progress;
 
@@ -43,9 +40,8 @@ const bounceOffset = (progress: number): number => {
 const linear = (progress: number) => progress;
 
 /**
- * The icons that have dropped in already, by friend, tag and message: Flash's icon is one window that
- * drops once when its token is made, while a tab here is drawn afresh as the bar repopulates, so an
- * icon only drops the first time it is drawn.
+ * The icons that have dropped in, by friend, tag and message. A tab is drawn afresh as the bar
+ * repopulates, so an icon drops only the first time it is drawn, as in Flash.
  */
 const droppedIcons = new Set<string>();
 

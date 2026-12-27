@@ -4,19 +4,13 @@ import { useTranslation } from '#base/context/system';
 import { FurnitureTemplatePanel } from '#base/views/room-widgets/furniture/FurnitureTemplatePanel';
 
 /**
- * The pet infostand's rename dialog - `UnknownClass_1e4f20` of Habbo's build 116, drawn from the
- * layout it builds (`habbo-room-ui-com/name_configuration_xml`, the bots' name bubble) and centres
- * on the desktop.
+ * The pet infostand's rename dialog (layout `name_configuration_xml`, the bots' name bubble). Save
+ * is enabled while the trimmed name is not empty, is not the pet's name, and no name is with the
+ * server. Cancel or Escape closes, unless a name is with the server. A refused name puts the pet's
+ * own back in the field.
  *
- * `open` is the bindings: the title and the label take the rename's texts over the layout's bot
- * ones, `name_input` starts on the pet's name, focused, with all of it selected, and `save_button`
- * starts disabled. `onWindowEvent`: the save button is enabled while the trimmed text is not empty,
- * not the pet's name and no name is with the server; a click on it or Enter submits; `cancel_button`
- * or Escape closes, unless a name is with the server. `onResult`: a refused name puts the pet's own
- * back in the field (once per `rejections`), which disables the save button again.
- *
- * Flash hears Enter and Escape on the whole window; here they are the field's keys, which holds
- * the focus from the start.
+ * Flash hears Enter and Escape on the whole window; here they are keys of the field, which holds the
+ * focus from the start.
  */
 export interface InfostandPetRenameViewProps {
     /** The pet's name as the dialog opened. */
@@ -25,7 +19,6 @@ export interface InfostandPetRenameViewProps {
     pending: boolean;
     /** How many names the server has refused. */
     rejections: number;
-    /** `submit`, with the field's text. */
     onSave: (text: string) => void;
     onCancel: () => void;
 }
@@ -36,7 +29,7 @@ export const InfostandPetRenameView = ({ name, pending, rejections, onSave, onCa
     const [ focused, setFocused ] = useState(true);
     const [ restoredFor, setRestoredFor ] = useState(rejections);
 
-    // `onResult`: `_input.text = _petName` after a refusal.
+    // After a refusal the field goes back to the pet's name.
     if (restoredFor !== rejections) {
         setRestoredFor(rejections);
         setText(name);
@@ -63,7 +56,6 @@ export const InfostandPetRenameView = ({ name, pending, rejections, onSave, onCa
                     onKeyDown: (key) => {
                         if (key === 'Escape') cancel();
                     },
-                    // `_input.focus()` and `_input.setSelection(0, _petName.length)`.
                     focused,
                     onFocus: () => setFocused(true),
                     onBlur: () => setFocused(false),

@@ -1,7 +1,7 @@
 /**
- * Flash's friend bar `HabboEpicPopupView`: an `EpicPopupMessage` shows `epic_popup_frame_xml` with
- * the packet's picture, replacing one that is up (`showPopup` disposes the active frame first), until
- * its close button or header close disposes it. App-wide: the view listens on the connection.
+ * The epic popup (`HabboEpicPopupView`): an `EpicPopupMessage` shows `epic_popup_frame_xml` with the
+ * packet's picture, replacing one that is up, until it is closed. App-wide: the view listens on the
+ * connection.
  */
 import { StateCreator } from 'zustand';
 
@@ -11,9 +11,7 @@ type State = {
 };
 
 type Actions = {
-    /** `showPopup`. */
     showEpicPopup: (imageUri: string) => void;
-    /** `close_button` / `header_button_close`. */
     closeEpicPopup: () => void;
 };
 

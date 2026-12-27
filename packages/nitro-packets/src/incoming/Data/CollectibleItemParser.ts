@@ -1,13 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseInts } from '@nitrodevco/nitro-api';
 
 import { ICollectibleBaseItem } from './CollectibleBaseItemParser';
 
 /**
- * Flash `parser/collectibles/CollectibleItem`: a `CollectibleBaseItem` whose
- * `readAdditionalParams` reads how many of it the wallet holds - after the score, before the pet
- * figure. Spelled out rather than calling `CollectibleBaseItemParser` with a hook, so the reads
- * stand in the order they happen on the wire.
+ * A `CollectibleBaseItem` with how many of it the wallet holds, read after the score and before the
+ * pet figure. Spelled out rather than calling `CollectibleBaseItemParser` with a hook, so the reads
+ * stand in wire order.
  */
 export interface ICollectibleItem extends ICollectibleBaseItem {
     amount: number;

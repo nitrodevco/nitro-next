@@ -2,7 +2,6 @@ import { AvatarActionStateType, AvatarGeometryType, AvatarScaleType, IActiveActi
 
 import { ActionDefinition } from './ActionDefinition';
 
-/** Port of Flash `AvatarActionManager`. */
 export class AvatarActionManager {
     private _actions: Map<string, ActionDefinition> = new Map();
     private _defaultAction: ActionDefinition | undefined = undefined;
@@ -20,10 +19,9 @@ export class AvatarActionManager {
             }
         }
 
-        // `AvatarActionManager.updateActions` runs `parseActionOffsets` over every action after each
-        // update. The offsets are client assets (`action_offset_lay`, `action_offset_swim`), not part of
-        // the downloaded actions, so they are kept and re-applied - the downloaded set replaces the
-        // definitions the first pass put them on.
+        // The offsets are client assets (`action_offset_lay`, `action_offset_swim`), not part of the
+        // downloaded actions, so they are kept and re-applied after each update: the downloaded set
+        // replaces the definitions the first pass put them on.
         if (data.actionOffsets) for (const offset of data.actionOffsets) this._actionOffsets.set(offset.action, offset);
 
         this.parseActionOffsets([ ...this._actionOffsets.values() ]);

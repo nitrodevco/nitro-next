@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UpdateGuildColorsComposerType = {
@@ -7,7 +7,6 @@ export type UpdateGuildColorsComposerType = {
     secondaryColorId: number;
 };
 
-/** `GuildManagementWindowCtrl.saveView` for the colours step. */
 export class UpdateGuildColorsComposer implements IOutgoingPacket<UpdateGuildColorsComposerType> {
     public constructor(private params: UpdateGuildColorsComposerType) { }
 

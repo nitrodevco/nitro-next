@@ -6,11 +6,9 @@ import { useSystemStore } from '#base/context/system';
 import { FurnitureEcotronBoxView } from '#base/views/room-widgets/furniture/FurnitureEcotronBoxView';
 
 /**
- * What came out of a recycler prize box - `FurnitureEcotronBoxWidgetHandler.processEvent`'s
- * `RSPE_PRESENT_OPENED` and `EcotronBoxFurniWidget`'s `RWEBDUE_CONTENTS`. Floor furni (`s`) is its
- * furni icon (`getFurnitureIcon`), wall furni (`i`) its wall icon (`getWallItemIcon`), each with its
- * furni name (`localizedName`); anything else sends nothing, so the card stays down. It is drawn on
- * the box's own card, which close takes down with the open.
+ * What came out of a recycler prize box. Floor furni (`s`) is shown as its furni icon, wall furni
+ * (`i`) as its wall icon, each with its furni name; anything else shows nothing. It is drawn on the
+ * box's own card, which close takes down with the open.
  */
 export const FurnitureEcotronBoxOpenedWidget = () => {
     const request = useRoomWidget<EcotronBoxOpenedData>(ECOTRONBOX_OPENED_WIDGET);

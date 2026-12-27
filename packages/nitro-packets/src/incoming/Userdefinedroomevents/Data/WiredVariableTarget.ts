@@ -1,8 +1,8 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 /**
- * Flash `_-YB._-32X`: what a wired variable is held by - `IWiredVariable.variableTarget`, and the
- * first value of `WiredSetObjectVariableValueComposer`. `FURNI` and `USER` are Flash's names and
- * equal `WiredInputSourcePicker`'s furni and user source; the two negative ones equal
+ * What a wired variable is held by (`_-YB._-32X`): `IWiredVariable.variableTarget`, and the first
+ * value of `WiredSetObjectVariableValueComposer`. `FURNI` and `USER` are Flash's names and equal
+ * `WiredInputSourcePicker`'s furni and user source; the two negative ones equal
  * `VariableExtraSourceTypes.GLOBAL_SOURCE` and `CONTEXT_SOURCE`.
  */
 export enum WiredVariableTarget {

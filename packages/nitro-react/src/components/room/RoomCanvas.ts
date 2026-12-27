@@ -1,10 +1,9 @@
 /**
  * Room canvas lifecycle and input bridge, including RoomEngine camera updates on each render tick.
- * Build 116's `RoomDesktop.canvasMouseHandler` sits between the pointer and the room: a press closes
- * the furni area menu (`_hideTransientSelectors`), a right click opens it, and a press held on the
- * own avatar may turn it (`roomAvatarTurnCommands`), the clicks after such a turn not reaching the room.
- * Its `mouseWheelHandler` turns the floor item being placed or moved, and with Ctrl zooms the room
- * about the pointer.
+ * `RoomDesktop` sits between the pointer and the room: a press closes the furni area menu, a right
+ * click opens it, and a press held on the own avatar may turn it (`roomAvatarTurnCommands`), the
+ * clicks after such a turn not reaching the room. The wheel turns the floor item being placed or
+ * moved, and with Ctrl zooms the room about the pointer.
  */
 import { IRoomObject, MouseEventType, RoomDragEvent, RoomDraggedEvent, RoomEngineEvent, RoomGeometryScaleType, RoomObjectMouseEvent, RoomRenderedEvent } from '@nitrodevco/nitro-api';
 import { GetRenderer, GetRoomStage, GetTicker, GetTickerFrameTime, RoomAreaSelectionManager } from '@nitrodevco/nitro-renderer';
@@ -36,17 +35,17 @@ type MouseData = {
 const DRAG_THRESHOLD: number = 15;
 
 /**
- * Build 145's `shouldProcessZoomScroll`: a wheel step this small (a touchpad's) zooms at most once
- * per `ZOOM_SCROLL_COOLDOWN_MS`; a mouse notch (3) always does.
+ * A wheel step this small (a touchpad's) zooms at most once per `ZOOM_SCROLL_COOLDOWN_MS`; a mouse
+ * notch (3) always does.
  */
 const ZOOM_SCROLL_BYPASS_DELTA = 1;
 const ZOOM_SCROLL_COOLDOWN_MS = 400;
 
 /**
- * A touch while an object follows the pointer - placed from the inventory or the catalogue, or moved.
- * Flash's placement is a mouse's: the ghost follows the hover (`ROE_MOUSE_MOVE`) and a later click
- * drops it where the ghost is. A finger has no hover, so for it the press puts the ghost under the
- * finger, dragging moves it rather than the room, and lifting drops it there.
+ * A touch while an object follows the pointer (placed from the inventory or the catalogue, or
+ * moved). Flash's placement is a mouse's: the ghost follows the hover and a later click drops it
+ * where the ghost is. A finger has no hover, so for it the press puts the ghost under the finger,
+ * dragging moves it rather than the room, and lifting drops it there.
  */
 const isTouchPlacing = (event: FederatedPointerEvent) => (event.pointerType === 'touch') && !!getRoomObjectBeingPlaced();
 
@@ -65,9 +64,9 @@ export const RoomCanvas = () => {
     const isDecorating = useRoomStore(x => x.isDecorating);
     const isPlayingGame = useRoomStore(x => x.isPlayingGame);
     const { updateRoomCamera } = useRoomCamera();
-    // The ticker and the pointer listeners outlive renders; own-avatar targeting and follow settings,
-    // and whether a drag may start (decorating, a game), must stay current.
-    // Whether the press being handled is a finger placing an object (`isTouchPlacing`).
+    // The ticker and the pointer listeners outlive renders; own-avatar targeting and follow
+    // settings, and whether a drag may start (decorating, a game), must stay current. Whether the
+    // press being handled is a finger placing an object (`isTouchPlacing`).
     const touchPlacingRef = useRef(false);
 
     const updateCameraRef = useLatest(updateRoomCamera);
@@ -96,7 +95,7 @@ export const RoomCanvas = () => {
 
         const mouseData = mouseDataRef.current;
 
-        // Build 140's `handleRoomDragging`: the cinematic camera has the room, which is not dragged.
+        // The cinematic camera has the room, which is not dragged.
         if (room.isCinematicCameraControlled) return false;
 
         if (room.areaSelection.areaSelectionState === RoomAreaSelectionManager.SELECTING) {
@@ -110,8 +109,8 @@ export const RoomCanvas = () => {
         let offsetY = y - mouseData.mouseXY.y;
 
         if (type === MouseEventType.MOUSE_DOWN) {
-            // `RoomEngine.handleRoomDragging` (`isDecorateMode`): decorating, a press starts no room drag.
-            // Nor does a finger placing an object: it drags the object, not the room (see `isTouchPlacing`).
+            // While decorating, a press starts no room drag. Nor does a finger placing an object: it
+            // drags the object, not the room (see `isTouchPlacing`).
             if (!altKey && !ctrlKey && !shiftKey && !isDecoratingRef.current && !touchPlacingRef.current) {
                 mouseData.isDragged = true;
                 mouseData.wasDragged = false;
@@ -150,10 +149,10 @@ export const RoomCanvas = () => {
                     room.dispatchEvent(new RoomDragEvent(room.roomId, -(room.canvas.screenOffsetX - offsetX), -(room.canvas.screenOffsetY - offsetY)));
 
                     /*
-                     * `RoomEngine.handleRoomDragging` moves the canvas here, in the mouse event, so the
-                     * frame's room render draws it there. Moved after that render instead, the room
-                     * is drawn a frame behind everything placed over it (the menu and name bubbles),
-                     * which then swim about over it for as long as the drag lasts.
+                     * The canvas moves here, in the mouse event, so the frame's room render draws it
+                     * there. Moved after that render instead, the room is drawn a frame behind
+                     * everything placed over it (the menu and name bubbles), which then swim about
+                     * over it for as long as the drag lasts.
                      */
                     room.setRoomInstanceRenderingCanvasOffset({ x: (room.canvas.screenOffsetX + offsetX), y: (room.canvas.screenOffsetY + offsetY) });
                 }
@@ -171,7 +170,10 @@ export const RoomCanvas = () => {
         return false;
     };
 
-    /** What the room hit nothing with goes to the client modules listening (`api.room.onUnhandledPointer`): whether one took it. */
+    /**
+     * What the room hit nothing with goes to the client modules listening
+     * (`api.room.onUnhandledPointer`); returns whether one took it.
+     */
     const offerToClientModules = (x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean) => {
         const pointerType = MODULE_POINTER_TYPES[type];
 
@@ -200,12 +202,12 @@ export const RoomCanvas = () => {
     ) => {
         if (!room?.canvas) return;
 
-        // `RoomEngine.handleRoomCanvasMouseEvent`: a click with Ctrl and Alt zooms in on the pointer, and out
-        // with Shift held as well - `setRoomCanvasScale`, which wants `zoom.enabled` and rests on 0.5 or a whole scale.
+        // A click with Ctrl and Alt zooms in on the pointer, and out with Shift held as well. It
+        // wants `zoom.enabled` and rests on 0.5 or a whole scale.
         if ((type === MouseEventType.MOUSE_CLICK) && ctrlKey && altKey) {
             if (!zoomEnabledRef.current || !room.isManualZoomAllowed) return;
 
-            // Build 140: the user's own zoom ends the cinematic camera's.
+            // The user's own zoom ends the cinematic camera's.
             room.dispatchEvent(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, room.roomId));
 
             const scale = room.canvas.scale;
@@ -226,9 +228,9 @@ export const RoomCanvas = () => {
             sprite.y = y - rectangle.height / 2;
         }
 
-        // `RoomEngine.handleMouseEvent`: the click that ends an area drag finishes the selection (its
-        // callback hands the area to whoever asked for it - a wired "in area" box, the area hide furni)
-        // and is not handled as anything else: it neither walks nor selects.
+        // The click that ends an area drag finishes the selection (its callback hands the area to
+        // whoever asked for it: a wired "in area" box, the area hide furni) and is not handled as
+        // anything else: it neither walks nor selects.
         if (type === MouseEventType.MOUSE_CLICK && room.areaSelection.finishSelecting()) {
             mouseDataRef.current.mouseXY = { x, y };
 
@@ -294,10 +296,10 @@ export const RoomCanvas = () => {
             const height = Math.floor(renderer.screen.height);
 
             /*
-             * `RoomEngine.modifyRoomCanvas` only re-initializes the canvas; the next tick's camera
-             * update sees the new size and eases to it. Updating with time -1 here marked the scale
-             * as changed, so every resize event snapped the camera onto its half-tile-rounded
-             * target and the room jittered from side to side while the window was dragged.
+             * Only re-initializes the canvas; the next tick's camera update sees the new size and
+             * eases to it. Updating with time -1 here marked the scale as changed, so every resize
+             * event snapped the camera onto its half-tile-rounded target and the room jittered from
+             * side to side while the window was dragged.
              */
             room.canvas.initialize(width, height);
             cinematic.resize();
@@ -305,8 +307,8 @@ export const RoomCanvas = () => {
 
         renderer.on('resize', resizeCanvas);
 
-        // The room itself is advanced by the engine's HIGH-priority tick; this NORMAL-priority
-        // one only does the presentation that follows it (camera, cursor, DOM blit).
+        // The room itself is advanced by the engine's HIGH-priority tick; this NORMAL-priority one
+        // only does the presentation that follows it (camera, cursor, DOM blit).
         const tick = (ticker: Ticker) => {
             if (!room || !canvas || !container) return;
 
@@ -325,8 +327,8 @@ export const RoomCanvas = () => {
             if (hasAndResetCursorUpdate()) container.cursor = hasCursorOwners() ? 'pointer' : 'auto';
 
             /*
-             * Everything that sits over the room - the name and menu bubbles, friend requests, quiz
-             * thumbs - repositions itself off this, once the camera and any drag have moved the
+             * Everything that sits over the room (the name and menu bubbles, friend requests, quiz
+             * thumbs) repositions itself off this, once the camera and any drag have moved the
              * canvas for the frame. The time is the frame delta, which is what their fades count in.
              */
             room.dispatchEvent(new RoomRenderedEvent(room.roomId, ticker.deltaTime));
@@ -334,7 +336,7 @@ export const RoomCanvas = () => {
 
         GetTicker().add(tick);
 
-        // `RoomEngine.unk_dffc59`: a drag under way ends where the room is.
+        // A drag under way ends where the room is.
         const dropDrag = () => {
             mouseDataRef.current.isDragged = false;
             mouseDataRef.current.wasDragged = false;
@@ -344,11 +346,12 @@ export const RoomCanvas = () => {
 
         let didMouseMove = false;
         let isMouseDown = false;
-        // Build 116's drag to turn, for this room: the press held on the own avatar, and whether it turned it.
+        // Drag to turn for this room: the press held on the own avatar, and whether it turned it.
         const avatarTurn: AvatarTurnState = { tracker: undefined, turned: false };
-        // Flash's room double click is the native `doubleClick` (`RoomSpriteCanvas` listens for it): the second click
-        // within the OS's double-click time and distance, counted by the OS when the presses happen. A mouse press's
-        // own `detail` is that count; a press with none (a finger) is timed by its input stamps against the default.
+        // Flash's room double click is the native `doubleClick`: the second click within the OS's
+        // double-click time and distance, counted by the OS when the presses happen. A mouse press's
+        // own `detail` is that count; a press with none (a finger) is timed by its input stamps
+        // against the default.
         let pressStamp = -1;
         let nativePress: { detail: number; timeStamp: number } | null = null;
         let lastTapStamp = -Infinity;
@@ -398,7 +401,7 @@ export const RoomCanvas = () => {
             if (event.target !== container) dragElsewhere(event, MouseEventType.MOUSE_MOVE);
         };
 
-        // `canvasMouseHandler`'s `WME_UP_OUTSIDE`: a turn is let go of off the room, so it is not sent.
+        // A turn let go of off the room is not sent.
         const handlePointerUpOutside = (event: FederatedPointerEvent) => {
             if (event.isPrimary) cancelAvatarTurn(avatarTurn);
 
@@ -406,8 +409,8 @@ export const RoomCanvas = () => {
         };
 
         /*
-         * `canvasMouseHandler`'s `WME_OUT`, which goes on only while a press on the own avatar is held:
-         * the pointer leaving the room ends the turn unsent, and the room hears it as the release.
+         * While a press on the own avatar is held, the pointer leaving the room ends the turn
+         * unsent, and the room hears it as the release.
          */
         const handlePointerLeave = (event: FederatedPointerEvent) => {
             if (!event.isPrimary || !avatarTurn.tracker) return;
@@ -419,13 +422,13 @@ export const RoomCanvas = () => {
         };
 
         /*
-         * Build 145's `RoomDesktop.mouseWheelHandler`, on the room view's `WME_WHEEL` - the wheel over a
-         * window above the room is that window's. With no key held it turns the floor item being placed
-         * or moved, forward for a wheel turned away from the user; with Ctrl alone it zooms the room a
-         * step about the pointer, in for a wheel turned away. A touchpad's small steps zoom at most once
-         * per `ZOOM_SCROLL_COOLDOWN_MS` (`shouldProcessZoomScroll`). Build 145 zooms nothing in a game
-         * session, which only SnowWar opens and which is not ported. The browser's own Ctrl+wheel page
-         * zoom is held back by `PixiApplicationRoot`, as `main.js`'s canvas listener holds it back.
+         * The wheel over the room; over a window above the room it is that window's. With no key
+         * held it turns the floor item being placed or moved, forward for a wheel turned away from
+         * the user; with Ctrl alone it zooms the room a step about the pointer, in for a wheel
+         * turned away. A touchpad's small steps zoom at most once per `ZOOM_SCROLL_COOLDOWN_MS`. The
+         * browser's own Ctrl+wheel page zoom is held back by `PixiApplicationRoot`.
+         *
+         * Not ported: no zoom in a game session, which only SnowWar opens.
          */
         let lastZoomScrollMillis = 0;
 
@@ -435,7 +438,7 @@ export const RoomCanvas = () => {
 
             if (delta === 0) return;
 
-            // `shouldRotateActiveFurnitureWithScroll`; `rotateActiveObjectPreview` checks the selection itself.
+            // `rotateActiveObjectPreview` checks the selection itself.
             if (!ctrlKey && !altKey && !shiftKey) {
                 rotatePreviewRef.current(delta > 0);
 
@@ -459,7 +462,7 @@ export const RoomCanvas = () => {
             lastZoomScrollMillis = now;
         };
 
-        // Build 135's `RoomDesktop._ownRoomEngine3` on the stage's `MOUSE_LEAVE` and `pointerCancel`: a chooser row's highlight goes.
+        // The pointer leaving the stage or being cancelled drops a chooser row's highlight.
         const handleStageLeave = () => clearChooserHighlight();
 
         // Pixi does not pass the browser's `pointercancel` on: a touch the browser takes over ends the drag here.
@@ -537,7 +540,7 @@ export const RoomCanvas = () => {
             // position, threw the room about, and its release ended the first finger's drag.
             if (!room || !event.isPrimary) return;
 
-            // `canvasMouseHandler`: any press on the room hides the transient selectors, the furni area menu among them.
+            // Any press on the room hides the transient selectors, the furni area menu among them.
             if (event.type === 'pointerdown') closeFurniAreaMenu();
 
             if (isTouchPlacing(event) && handleTouchPlacing(event)) return;
@@ -576,10 +579,10 @@ export const RoomCanvas = () => {
             const { x, y } = roomPointerPoint(event.global);
             const ctrlKey = event.ctrlKey || event.metaKey;
 
-            // `canvasMouseHandler` and `unk_5d91aa`: what the drag to turn and the furni area menu take before the room.
+            // What the drag to turn and the furni area menu take before the room.
             switch (eventType) {
                 case MouseEventType.MOUSE_DOWN:
-                    // Flash's `WME_DOWN` is the main button's; another button's press turns nothing.
+                    // Only the main button turns, as in Flash.
                     if (event.button === 0) pressAvatarTurn(avatarTurn, x, y, event.altKey, ctrlKey, event.shiftKey);
                     break;
                 case MouseEventType.MOUSE_MOVE:
@@ -596,8 +599,8 @@ export const RoomCanvas = () => {
                     cancelAvatarTurn(avatarTurn);
                     break;
                 case MouseEventType.RIGHT_CLICK:
-                    // Build 116 hands the room no right click. One that opens no menu goes on as before,
-                    // for the client modules a right click on the room's empty space is offered to.
+                    // A right click that opens no menu goes on to the room, for the client modules a
+                    // right click on the room's empty space is offered to.
                     if (openFurniAreaMenu(x, y)) return;
                     break;
             }

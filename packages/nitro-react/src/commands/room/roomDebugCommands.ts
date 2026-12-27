@@ -1,15 +1,7 @@
 /**
- * The room engine's side of four chat commands of `ChatInputWidgetHandler`, each reading the room
- * it acts on itself:
- *
- * - `:showstats` - `RoomEngine.setFpsCounterEnabled(true)`: the active canvas's fps counter;
- * - `:hidemouse` - `Mouse.hide()` / `Mouse.show()` and `RoomEngine.toggleTileCursorVisibility`;
- * - `:screenshot` / `:ss` - `RoomEngine.objectInitialized` (build 147's `createScreenShot`): the
- *   room canvas saved as a PNG;
- * - `:demonictriggers` - every wired trigger's sprites inverted, or no longer.
- *
- * `:hidemouse` and `:demonictriggers` toggle flags the handler holds. Flash makes a handler for
- * each room it shows, so both start over in every room; they do here too.
+ * The room side of the `:showstats`, `:hidemouse`, `:screenshot` / `:ss` and `:demonictriggers` chat
+ * commands. The flags `:hidemouse` and `:demonictriggers` toggle start over in every room, as in
+ * Flash.
  */
 import { IRoom, IRoomObjectSpriteVisualization, IRoomScreenShotObject, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectUserTypeUtils, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { AvatarVisualization, FurnitureVisualization, ObjectTileCursorUpdateMessage, Room, TextureUtils } from '@nitrodevco/nitro-renderer';
@@ -24,11 +16,9 @@ import { userStore } from '#base/context/user';
 
 import { getLatencyPingMs } from '../system/latencyCommands';
 
-/** The room the two flags below belong to - a new room is a new handler, with its flags as they start. */
+/** The room the two flags below belong to; a new room starts them over. */
 let flagsRoom: IRoom | undefined = undefined;
-/** The handler's `_-JH` (true: the mouse is shown). */
 let mouseShown = true;
-/** The handler's `_demonicTriggers`. */
 let demonicTriggers = false;
 
 const roomWithFlags = () => {
@@ -43,10 +33,7 @@ const roomWithFlags = () => {
     return room;
 };
 
-/**
- * `RoomEngine.setFpsCounterEnabled(true)`: the active room's canvas shows its fps counter from its
- * next sample, with the latest latency (`RoomEngine.update`'s `pingMs`; later answers update it).
- */
+/** The active room's canvas shows its fps counter from its next sample, with the latest latency. */
 export const enableRoomFpsCounter = () => {
     const canvas = getRoom()?.canvas;
 
@@ -57,8 +44,8 @@ export const enableRoomFpsCounter = () => {
 };
 
 /**
- * Flash `Mouse.hide()`: no cursor anywhere over the client. Pixi sets the canvas's own `cursor`
- * as the pointer moves over things, so the cursor is hidden by a rule that outranks it.
+ * Pixi sets the canvas's own `cursor` as the pointer moves over things, so the cursor is hidden by a
+ * rule that outranks it.
  */
 let hiddenMouseStyle: HTMLStyleElement | undefined = undefined;
 
@@ -77,14 +64,12 @@ const setMouseHidden = (hidden: boolean) => {
 };
 
 /**
- * `:hidemouse`: the mouse hidden, or shown again, and the room's tile cursor with it -
- * `RoomEngine.toggleTileCursorVisibility`, a `RoomObjectTileCursorUpdateMessage` that flips the
- * cursor logic's own hidden flag. Its source event id is Flash's empty one, which no mouse event
- * carries, so the logic never takes it for a move it has already handled.
+ * Hides the mouse and the room's tile cursor, or shows them again. The message's source event id is
+ * empty, which no mouse event carries, so the cursor logic never takes it for a move it has already
+ * handled.
  *
- * Flash also calls `setTileCursorState` (0 to hide, 1 to show), which hands the cursor a
- * `RoomObjectDataUpdateMessage`; `RoomTileCursorLogic` only reads tile cursor messages and drops
- * it, so it is not sent.
+ * Flash also calls `setTileCursorState`, but `RoomTileCursorLogic` drops that message, so it is not
+ * sent.
  */
 export const toggleRoomMouseHidden = () => {
     const room = roomWithFlags();
@@ -98,34 +83,31 @@ export const toggleRoomMouseHidden = () => {
     mouseShown = !mouseShown;
 };
 
-/** `objectInitialized`'s `/[:\/\\*?"<>|%]/g`: what a file name may not hold. */
+/** What a file name may not hold. */
 const FILE_NAME_INVALID = /[:/\\*?"<>|%]/g;
 
-/** Build 145's `RoomEngine.unk_c454f8`: `YYYY-MM-DD HH-MM-SS.mmm`, the month from 1, each part zero padded. */
+/** `YYYY-MM-DD HH-MM-SS.mmm`, the month from 1, each part zero padded. */
 const screenShotDateStamp = (date: Date) => {
     const pad = (value: number, length: number = 2) => String(value).padStart(length, '0');
 
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
 };
 
-/** Which of the room's objects `:screenshot` draws; the others only size the picture. */
 export type RoomScreenshotLayer = 'all' | 'me' | 'avatars' | 'noavatars';
 
-/** Build 147's options for `RoomEngine.objectInitialized`, as `ChatInputWidgetHandler` reads them off the command. */
 export type RoomScreenshotOptions = {
-    /** `bgColor`: the ARGB ground, 0 (transparent) without `bg`. */
+    /** The ARGB ground, 0 (transparent) without `bg`. */
     backgroundColor: number;
-    /** `unk_67c1ba` (build 147): the room view's colorizer, multiplied over the picture; white is none. */
+    /** The room view's colorizer, multiplied over the picture; white is none. */
     overlayColor: number;
-    /** `unk_ec13df` (`view`): the canvas as it shows instead of the whole room. */
+    /** The canvas as it shows instead of the whole room (`view`). */
     view: boolean;
-    /** `layer`: `all` without one of `me`, `avatars` or `noavatars`. */
+    /** `all` without one of `me`, `avatars` or `noavatars`. */
     layer: RoomScreenshotLayer;
-    /** `unk_812267`: `RoomSession.ownUserRoomId`. */
     ownUserRoomId: number;
-    /** `unk_a9d7cf` (`nome`): the user's own avatar only sizes the picture. */
+    /** `nome`: the user's own avatar only sizes the picture. */
     noMe: boolean;
-    /** `unk_d21889` (`noshadows`): the avatars' shadows only size it. */
+    /** `noshadows`: the avatars' shadows only size it. */
     noShadows: boolean;
     /** `crop`: cut to the drawn pixels, the ground filled in after. */
     crop: boolean;
@@ -134,11 +116,9 @@ export type RoomScreenshotOptions = {
 const SCREENSHOT_LAYERS: readonly string[] = [ 'me', 'avatars', 'noavatars' ];
 
 /**
- * Build 147's `ChatInputWidgetHandler` for `:ss` / `:screenshot`: the words after the command,
- * lowercased, are its options - `bg` / `background` (the background toner's backdrop as the ground,
- * opaque: `RoomDesktop.roomBackgroundFill`), `view`, the first of `me` / `avatars` / `noavatars`,
- * `nome`, `noshadows`, `crop`. The room view's colorizer goes over the picture whatever the options
- * (`RoomDesktop.roomOverlayColor`).
+ * Reads the words after the command, lowercased: `bg` / `background` (the background toner's
+ * backdrop as the ground, opaque), `view`, the first of `me` / `avatars` / `noavatars`, `nome`,
+ * `noshadows`, `crop`. The room view's colorizer goes over the picture whatever the options.
  */
 export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOptions => {
     const options = words.map(word => word.toLowerCase());
@@ -150,7 +130,7 @@ export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOption
         overlayColor: GetRoomOverlayColor(),
         view: options.includes('view'),
         layer: (options.find(option => SCREENSHOT_LAYERS.includes(option)) ?? 'all') as RoomScreenshotLayer,
-        // The own avatar by the user's web id, as `useOwnRoomObjectId` finds it: the index alone can stay -1.
+        // Found by the user's web id, as the index alone can stay -1.
         ownUserRoomId: objectIdsByWebId[roomUserWebIdKey(RoomObjectUserType.User, userStore.getState().userId)] ?? ownRoomIndex,
         noMe: options.includes('nome'),
         noShadows: options.includes('noshadows'),
@@ -159,8 +139,8 @@ export const readRoomScreenshotOptions = (words: string[]): RoomScreenshotOption
 };
 
 /**
- * Build 147's static `RoomEngine.takeScreenShot`: the picture multiplied by `overlayColor`, channel by
- * channel, as `colorTransform` with those multipliers rounds it - its alpha kept. White leaves it as it is.
+ * Multiplies the picture by `overlayColor` channel by channel, keeping its alpha. White leaves it as
+ * it is.
  */
 const tintScreenshot = (image: HTMLCanvasElement, overlayColor: number): HTMLCanvasElement => {
     if ((overlayColor & 0xFFFFFF) === 0xFFFFFF) return image;
@@ -195,7 +175,7 @@ const tintScreenshot = (image: HTMLCanvasElement, overlayColor: number): HTMLCan
     return tinted;
 };
 
-/** Flash's `FileReference.save` asks where to save; a browser downloads it. */
+/** Flash asks where to save; a browser downloads it. */
 const saveScreenshot = (image: HTMLCanvasElement, fileName: string) => image.toBlob((blob) => {
     if (!blob) return;
 
@@ -210,21 +190,17 @@ const saveScreenshot = (image: HTMLCanvasElement, fileName: string) => image.toB
 }, 'image/png');
 
 /**
- * `:screenshot` / `:ss` and build 147's `RoomEngine.objectInitialized`: the room canvas
- * (`takeScreenShot`) saved as `<room name> YYYY-MM-DD HH-MM-SS.mmm.png` - the room's name trimmed
- * and stripped of what a file name may not hold, `Habbo` without one.
+ * Saves the room canvas as `<room name> YYYY-MM-DD HH-MM-SS.mmm.png`, the name trimmed and stripped
+ * of what a file name may not hold, `Habbo` without one.
  *
- * Each object answers the canvas how it goes in: the tile cursor and the selection arrow are left
- * out; a user, bot or rentable bot is drawn unless the layer is `noavatars`, anything else only
- * for `all` and `noavatars`; `me` draws the own avatar alone and `nome` everything else. What is
- * not drawn still sizes the picture. An avatar's typing bubble is left out, its shadow left undrawn
- * under `noshadows`, and a drawn avatar loses its hover glow or variable holder look. A furni loses
- * its own filters (the chooser's tint, the wired looks); anything else the chooser's tint, which
- * only furni carry here.
+ * The tile cursor and the selection arrow are left out. A user, bot or rentable bot is drawn unless
+ * the layer is `noavatars`, anything else only for `all` and `noavatars`; `me` draws the own avatar
+ * alone and `nome` everything else. What is not drawn still sizes the picture. An avatar's typing
+ * bubble is left out, its shadow left undrawn under `noshadows`, and a drawn avatar loses its hover
+ * glow or variable holder look. A furni loses its own filters (the chooser's tint, the wired looks).
  *
- * With `crop` the canvas cuts the picture to what was drawn and lays it over the ground (build 147:
- * the canvas's `takeScreenShot`, not `RoomEngine`'s). The room view's colorizer is then multiplied
- * over it, ground and all, as the room shows it under a dimmer.
+ * With `crop` the picture is cut to what was drawn and laid over the ground. The room view's
+ * colorizer is then multiplied over it, ground and all, as the room shows it under a dimmer.
  */
 export const createRoomScreenshot = (options: RoomScreenshotOptions) => {
     const canvas = getRoom()?.canvas;
@@ -269,10 +245,7 @@ export const createRoomScreenshot = (options: RoomScreenshotOptions) => {
     saveScreenshot(image, name + suffix);
 };
 
-/**
- * `:demonictriggers`' `ColorMatrixFilter([-1,0,0,0,255, 0,-1,0,0,255, 0,0,-1,0,255, 0,0,0,1,0])`,
- * the colours inverted - with the offsets brought from Flash's 0-255 to Pixi's 0-1.
- */
+/** Inverts the colours; Flash's 0-255 offsets are 0-1 in Pixi. */
 let invertFilters: Filter[] | undefined = undefined;
 
 const getInvertFilters = () => {
@@ -288,11 +261,10 @@ const getInvertFilters = () => {
 };
 
 /**
- * `:demonictriggers`: every sprite of every wired trigger in the room (a floor furni whose class
- * starts `wf_trg_`) but its additive ones inverted, or - the second time - its filters cleared.
- * Like Flash it sets the sprites' filters directly, once: a trigger placed afterwards is not
- * inverted, and a trigger's own visualization puts its filters back whenever it redraws its
- * sprites (a state change, a zoom).
+ * Inverts every sprite but the additive ones of every wired trigger (a floor furni whose class
+ * starts `wf_trg_`), or the second time clears their filters. As in Flash the filters are set
+ * directly, once: a trigger placed afterwards is not inverted, and a trigger's own visualization
+ * puts its filters back whenever it redraws its sprites (a state change, a zoom).
  */
 export const toggleDemonicTriggers = () => {
     const room = roomWithFlags();

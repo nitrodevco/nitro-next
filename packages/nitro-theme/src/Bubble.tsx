@@ -1,26 +1,14 @@
 /**
- * The Flash `bubble` window (`BubbleController`, a `FrameController` with one pointer child per
- * direction): the skin of `habbo_skin_bubble(_7)_xml` with the pointer of its `direction`.
+ * The Flash `bubble` window (`BubbleController`), with a pointer for its `direction`. Two shapes, by
+ * what the caller gives:
+ * - with `margins` or `pointerOffset` (what a layout port passes) it is the Flash window: the box is
+ *   the window's rect, with the body, pointer and content placed inside it as in Flash;
+ * - without either it is the body alone, sized by its content, with the pointer appended outside it
+ *   in flow.
  *
- * Two shapes, by what the caller gives:
- *
- * - with `margins` or `pointerOffset` (what a layout port passes) it is the Flash window itself:
- *   the box is the window's rect, and the body, pointer and content sit inside it exactly where
- *   `habbo_window_layout_bubble(_7)_xml` and `BubbleController.pointerOffset` put them;
- * - without either (the hand-written bubbles) it is the body alone, sized by its content, with
- *   the pointer appended outside it in flow.
- *
- * `habbo_element_description_xml` has `bubble` rows for styles 0 and 7 only - in the bundles and
- * in the decompiled client alike - while layouts also ask for 1 (`new_user_help`), 5
- * (`avatar_info_widget`, `variable_value_info_bubble`) and 100 (`chatter_configuration`,
- * `name_configuration`, `high_score_display`). Flash draws those as style 0:
- * `SkinContainer.getSkinRendererByTypeAndStyle`, `getWindowLayoutByTypeAndStyle` and
- * `getDefaultAttributesByTypeAndStyle` all fall back to the style 0 entry of the type when the
- * style has none. So does this: `useThemeVariant` takes the variant 0 skin, the window layout is
- * style 0's, and the pointers, which a style without a row cascades nothing to, keep their own
- * style 0 art.
- * There is no style 100 art to cut. The text style still follows the id asked for
- * (`themeDefaultTextStyle`), as `ThemeManager` picks the theme from the window's own style.
+ * Only styles 0 and 7 have `bubble` rows and art. Layouts also ask for 1, 5 and 100, which Flash
+ * draws as style 0, and so do we (skin, window layout and pointers). The text style still follows
+ * the id asked for (`themeDefaultTextStyle`), as Flash picks the theme from the window's own style.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { forwardRef, ForwardRefExoticComponent, ReactNode, RefAttributes, useState } from 'react';
@@ -65,10 +53,10 @@ interface BubbleWindowLayout {
 }
 
 /**
- * `habbo_window_layout_bubble_xml` and `habbo_window_layout_bubble_7_xml`: the pointer rows
- * (params 208 = centre / fixed, 1232 = centre / move, 3088 = fixed / centre, 3152 = move /
- * centre, each with 16) and the `content_area` of each style. Both skins carry the transparent border
- * their layouts keep around the body (6px in from every edge), so the art covers the whole rect.
+ * The pointer rows (params 208 = centre / fixed, 1232 = centre / move, 3088 = fixed / centre, 3152 =
+ * move / centre, each with 16) and the `content_area` of each style, from
+ * `habbo_window_layout_bubble_xml` and `habbo_window_layout_bubble_7_xml`. Both skins keep a
+ * transparent border around the body (6px in from every edge), so the art covers the whole rect.
  */
 const BUBBLE_WINDOW_LAYOUTS: Record<'0' | '7', BubbleWindowLayout> = {
     0: {
@@ -96,13 +84,10 @@ const BUBBLE_WINDOW_LAYOUTS: Record<'0' | '7', BubbleWindowLayout> = {
 };
 
 /**
- * `WindowController.updateScaleRelativeToParent` for one axis of a pointer: `move` keeps its
- * distance to the far edge, `center` is `floor(parent / 2) - floor(size / 2)` - or 0 when the
- * pointer is larger than its bubble, which param 16 on every pointer row asks for.
- *
- * Only `pointerOffset` needs this: a `move` or `fixed` axis is the same distance from one of the
- * bubble's edges whatever its size, and a `center` one is flex centring - see `pointerLayout`,
- * which places the pointer without knowing how big the bubble is.
+ * One axis of a pointer's place, as Flash scales it: `move` keeps its distance to the far edge,
+ * `center` is `floor(parent / 2) - floor(size / 2)`, or 0 when the pointer is larger than its bubble
+ * (param 16). Only `pointerOffset` needs this; otherwise `pointerLayout` places the pointer without
+ * knowing the bubble's size.
  */
 const placePointerAxis = (scale: PointerScale, position: number, size: number, parent: number, template: number): number => {
     if (scale === 'move') return position + (parent - template);
@@ -113,10 +98,10 @@ const placePointerAxis = (scale: PointerScale, position: number, size: number, p
 };
 
 /**
- * How far a pointer laid out beside its bubble (the flow path: no `margins`, no `pointerOffset`)
- * reaches back over it: the part of its pointer row inside the window's rect, so the pointer sits on
- * the body where the window layout puts it. Both skins keep a 6px transparent border, so style 0's
- * down pointer reaches 9 back, 3 of them over the body.
+ * How far a pointer in flow (no `margins`, no `pointerOffset`) reaches back over its bubble: the
+ * part of its pointer row inside the window's rect, so it sits on the body where the window layout
+ * puts it. Both skins keep a 6px transparent border, so style 0's down pointer reaches 9 back, 3 of
+ * them over the body.
  */
 const pointerOverlap = (pointer: PointerDirection, windowLayout: BubbleWindowLayout): BoxLayout => {
     const template = windowLayout.pointers[pointer];
@@ -131,15 +116,11 @@ const pointerOverlap = (pointer: PointerDirection, windowLayout: BubbleWindowLay
 };
 
 /**
- * Where the pointer sits, as insets Yoga resolves on the first pass: `fixed` is its distance to
- * the near edge, `move` its distance to the far one (`template - position - size`, which the
- * scaling keeps), and the `center` axis - the other one, on every row of both tables - is a box
- * spanning that axis with the pointer centred in it.
- *
- * Measuring the bubble to place the pointer, as Flash's own arithmetic does, means placing it
- * from a size that is 0 until something reports one; this needs no size at all. (A bubble
- * narrower than its own pointer centres it instead of Flash's flush-left, which no bubble the
- * client draws is.)
+ * Where the pointer sits, as insets Yoga resolves on the first pass: `fixed` is its distance to the
+ * near edge, `move` its distance to the far one (`template - position - size`), and the `center`
+ * axis is a box spanning that axis with the pointer centred in it. This needs no measured size,
+ * which is 0 until something reports one. (A bubble narrower than its pointer centres it, where
+ * Flash puts it flush left; the client draws no such bubble.)
  */
 const pointerLayout = (template: PointerTemplate, windowLayout: BubbleWindowLayout): BoxLayout => {
     const horizontal = (template.horizontal === 'fixed')
@@ -164,17 +145,16 @@ export interface BubbleProps extends ThemeProps<BubbleVariant> {
     /** The Flash window `blend`: a bubble draws into its own graphic context, so this is the opacity of the whole bubble, children included. */
     alpha?: number;
     /**
-     * The content margins - left, top, right, bottom, as `FrameController.margins` keeps them.
-     * Given (or with `pointerOffset`), the bubble is the Flash window: its box is the window's
-     * rect, and the children are laid out in the content box at `left, top`, sized
-     * `width - left - right` x `height - top - bottom`. With `pointerOffset` alone they are the
-     * style's `content_area` (8, 8, 8, 8 for style 0; 8, 8, 10, 10 for style 7).
+     * The content margins (left, top, right, bottom). Given these or `pointerOffset`, the bubble is
+     * the Flash window: its box is the window's rect, and the children sit in a content box at
+     * `left, top`, sized `width - left - right` x `height - top - bottom`. With `pointerOffset`
+     * alone they are the style's `content_area` (8, 8, 8, 8 for style 0; 8, 8, 10, 10 for style 7).
      */
     margins?: readonly [ number, number, number, number ];
     /**
-     * `BubbleController.pointerOffset`: when non-zero the pointer's left edge (up/down) is at
-     * `int(width / 2 + offset)`, its top edge (left/right) at `int(height / 2 + offset)`; at 0 it
-     * stays where its template row centres it.
+     * When non-zero, the pointer's left edge (up/down) is at `int(width / 2 + offset)`, or its top
+     * edge (left/right) at `int(height / 2 + offset)`. At 0 it stays where its template row centres
+     * it.
      */
     pointerOffset?: number;
     children?: ReactNode;
@@ -267,13 +247,12 @@ export const Bubble: ForwardRefExoticComponent<BubbleProps & RefAttributes<PixiC
                 {...handlers}
             >
                 {/*
-                  * The body is placed by insets rather than by a measured width and height - a
-                  * bubble whose layout states no size (the name bubble, which its text sizes) drew
-                  * a 0x0 body until something reported one, leaving a bubble that was all pointer.
-                  * The insets go on a plain container and the skin fills it: `@pixi/layout`
-                  * defaults a leaf's size to `intrinsic`, so insets on the nine-slice itself leave
-                  * it at its texture's own size - a small blob in the corner of the bubble.
-                  */}
+                 * The body is placed by insets, not a measured size: a bubble whose layout states no
+                 * size (the name bubble, sized by its text) drew a 0x0 body until something reported
+                 * one, leaving all pointer. The insets go on a plain container that the skin fills:
+                 * `@pixi/layout` sizes a leaf `intrinsic`, so insets on the nine-slice itself leave
+                 * it at its texture's size.
+                 */}
                 <Box
                     // Art, like the layer it holds: it answers no press of its own.
                     pointerTransparent

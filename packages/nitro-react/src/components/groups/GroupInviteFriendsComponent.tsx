@@ -1,4 +1,4 @@
-/** Mounts the friends to invite to a group - build 140's `UnknownClass_cc4d70`. Each opening starts over. */
+/** Mounts the friends to invite to a group. Each opening starts over. */
 import { closeGroupInviteFriends, inviteFriendToGroup, openProfile } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useGroupStore } from '#base/context/groups';

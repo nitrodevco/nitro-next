@@ -1,27 +1,19 @@
 /**
- * Not Flash's: the client half of the `clienterrors` extension of Turbo's client errors plugin. Once
- * the server accepts the extension (`setClientErrorReporting`) the client reports, one JSON report
- * per error (`TurboClientErrorReportComposer`), what it catches:
+ * Not Flash's: the client half of Turbo's client errors plugin (the `clienterrors` extension). Once
+ * the server accepts it, the client sends one JSON report per error it catches:
  *
- * - `error`: an uncaught exception (`window` `error`), Flash's `uncaughtError`;
- * - `rejection`: a promise rejected with no handler (`unhandledrejection`);
- * - `react`: an error a view threw while drawing, from its `ViewErrorBoundary` (`reportReactError`),
- *   with React's component stack;
- * - `logged`: anything the renderer or the UI caught and logged (`NitroLogger.error`), logged to the
- *   console or not;
- * - `renderer`: the GPU device or context lost (`reportRendererError`), with what the renderer held
- *   then (`gpu`: the GPU's name, the browser's reason, the page's visibility, the textures and their
- *   estimated bytes, the JS heap); when the client starts again for it, the report waits in the
- *   tab's session storage, with the lost session's room, uptime and breadcrumbs, and goes with the
- *   next session.
+ * - `error`: an uncaught exception;
+ * - `rejection`: a promise rejected with no handler;
+ * - `react`: an error a view threw while drawing, with the component stack;
+ * - `logged`: anything caught and logged through `NitroLogger.error`, logged to the console or not;
+ * - `renderer`: the GPU device or context lost, with what the renderer held then. When the client
+ *   starts again for it, the report waits in the tab's session storage and goes with the next
+ *   session.
  *
- * Each report carries the error's message and its stack as the browser wrote it (resolved against
- * the build's source maps on the server's side, never here), the client build and
- * `production.version`, the browser, the room id, and the last outgoing message names as
- * breadcrumbs (`recordClientErrorBreadcrumb`) - never their content, so never chat text. The page is
- * sent without its query, which carries the login ticket. Limits on the client's side as on the
- * server's: 10 reports a minute, 100 a session, 5 of one error. Until the extension is accepted
- * nothing is recorded, listened to or sent.
+ * Stacks are sent as the browser wrote them and resolved on the server, never here. Breadcrumbs are
+ * message names, never their content, so never chat text. The page is sent without its query, which
+ * carries the login ticket. The client limits reports as the server does: 10 a minute, 100 a
+ * session, 5 of one error. Until the extension is accepted nothing is recorded, listened to or sent.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { TurboClientErrorReportComposer } from '@nitrodevco/nitro-packets';
@@ -32,8 +24,6 @@ import { getRoom } from '#base/context/room';
 import { configString } from '#base/context/system';
 import type { GpuLoss } from '#base/theme';
 import { clientBuild, clientPage, clientUptimeMs, clientViewport, describeDiagnosticValue } from '#base/utils';
-
-/** The build's name, replaced at build time (vite.config.ts `buildId`); undefined outside Vite. */
 
 export const TURBO_CLIENT_ERRORS_CAPABILITY = 'clienterrors';
 
@@ -205,7 +195,7 @@ const onError = (event: ErrorEvent) => {
 
 const onRejection = (event: PromiseRejectionEvent) => report(caughtOf('rejection', event.reason), event.reason);
 
-/** `NitroLogger.error(...)`: the first error among its values, its strings before it as the message. */
+/** The first error among its values, with the strings before it as the message. */
 const onLogged = (messages: unknown[]) => {
     const error = messages.find(x => x instanceof Error);
     const text = messages.filter(x => !(x instanceof Error)).map(x => cut(describe(x), 200)).join(' ');
@@ -280,9 +270,8 @@ export const recordClientErrorBreadcrumb = (category: string, name: string) => {
 export const reportReactError = (error: unknown, componentStack?: string | null) => report(caughtOf('react', error, { componentStack: componentStack ?? undefined }), error);
 
 /**
- * The renderer lost its GPU (`loss`). When the client is about to start again for it (`reloading`),
- * the report is kept in the tab's session storage, with this session's state, and sent by the next
- * session, which the reload would otherwise cut off.
+ * The renderer lost its GPU. When the client is about to start again for it (`reloading`), the
+ * report is kept for the next session, as the reload would otherwise cut it off.
  */
 export const reportRendererError = (message: string, reloading = false, loss: GpuLoss = {}) => {
     if (!send) return;

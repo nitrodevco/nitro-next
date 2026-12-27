@@ -1,23 +1,16 @@
 /**
- * Draws the application's frame only when something on it changed - Flash's player redrew only the
- * regions that had; Pixi otherwise redraws the whole stage on every tick, so an idle room still cost
- * ~76 draw calls 60 times a second (and a laptop its battery).
+ * Draws the app's frame only when something changed, as Flash redrew only changed regions; otherwise
+ * Pixi redraws everything every tick (an idle room cost ~76 draw calls at 60 fps).
  *
- * Pixi already records every change to the scene for its next render, per render group: a child
- * added, removed or re-ordered (`structureDidChange`), a transform, alpha, tint or visibility
- * changed (`childrenToUpdate`), a sprite's texture or a text or graphic changed
- * (`childrenRenderablesToUpdate`); a container with an `onRender` callback asks for every frame.
- * The render clears them all. What changes the pixels without touching the scene is caught
- * besides: a render into a texture (an avatar frame, a plane, a thumbnail - shown by a sprite whose
- * texture did not change), a texture source's content updated (a canvas redrawn), a layout change
- * waiting for the stage's walk, and a resize. As a backstop the frame is drawn at least once a
- * second, so a change that slipped past all of them is late, never lost.
+ * Pixi already records scene changes per render group (`structureDidChange`, `childrenToUpdate`,
+ * `childrenRenderablesToUpdate`, `onRender`). Also caught: renders into textures, texture source
+ * updates, pending layout walks and resizes. As a backstop a frame is drawn at least once a second,
+ * so a missed change is late, never lost.
  */
 import { Application, Container, RenderGroup, TextureSource, UPDATE_PRIORITY } from 'pixi.js';
 
 import { isLayoutWalkPending } from './layoutWalkGate';
 
-/** The longest the frame goes undrawn, whatever the signals say. */
 const MAX_IDLE_MS = 1000;
 
 let dirty = true;
@@ -63,8 +56,8 @@ const patchTextureSources = (): void => {
 };
 
 /**
- * Replaces the ticker's per-tick `app.render` with one drawn only when the frame is dirty. The
- * renderer's other renders - into a texture - still run whenever they are asked for, and dirty it.
+ * Gates the ticker's `app.render` on the dirty flag. Renders into textures still run when asked, and
+ * dirty it.
  */
 export const gateRendering = (app: Application): void => {
     const renderer = app.renderer;
@@ -96,7 +89,8 @@ export const gateRendering = (app: Application): void => {
 
         app.render();
 
-        // After, not before: what the frame drew into textures itself (a text's canvas) is on it.
+        // After the render, so what it drew into textures itself (a text's canvas) does not dirty
+        // the next.
         dirty = false;
     };
 

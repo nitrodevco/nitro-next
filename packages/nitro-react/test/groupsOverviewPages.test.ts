@@ -1,6 +1,6 @@
 /**
- * The pages behind the groups window as build 140's `UnknownClass_b27045` keeps them: a hundred groups
- * to a request, what is held shown at once, the next hundred asked for before it is needed.
+ * The pages behind the groups window: a hundred groups to a request, what is held shown at once, the
+ * next hundred asked for before it is needed.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

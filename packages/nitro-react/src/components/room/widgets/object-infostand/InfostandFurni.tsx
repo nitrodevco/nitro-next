@@ -1,17 +1,16 @@
 /**
- * The infostand for furniture - `InfoStandFurniView` and its crackable, jukebox and song disk
- * variants. It works out what you may do with the object - move, rotate, pick up or eject, use,
- * wired inspect - the way `InfoStandFurniView.update` did, and gathers what the variants show. In
- * wired play test mode (`playTestMode`) only what a visitor could do is offered.
+ * The infostand for furniture, including its crackable, jukebox and song disk variants. It works out
+ * what you may do with the object (move, rotate, pick up or eject, use, wired inspect) and gathers
+ * what the variants show. In wired play test mode (`playTestMode`) only what a visitor could do is
+ * offered.
  *
- * The Builders Club parts: the place more button (`bcOfferId >= 0 && availableForBuildersClub &&
- * canPlaceWithBC()`, under `infostand.place_more.enabled`) starts placing another from the
- * Builders Club (`InfoStandWidget.requestItemToMover`); the owner line of a Builders Club furni opens
- * that catalogue at the furni's offer, or just the catalogue (`onOwnerRegion`); and picking up a
- * Builders Club furni the Builders Club no longer offers asks first (`pickupObjectWithConfirmation`).
+ * The Builders Club parts: the place more button (under `infostand.place_more.enabled`) starts
+ * placing another from the Builders Club; the owner line of a Builders Club furni opens that
+ * catalogue at the furni's offer, or just the catalogue; and picking up a Builders Club furni the
+ * Builders Club no longer offers asks first.
  *
- * Build 116's `relink` button opens the teleport relink dialog on the furni
- * (`InfoStandWidget.unk_c24306`, here `openTeleportRelink`), which `RoomTeleportRelinkWidget` draws.
+ * The `relink` button opens the teleport relink dialog on the furni (`openTeleportRelink`), which
+ * `RoomTeleportRelinkWidget` draws.
  */
 import { CatalogTypeEnum, CrackableDataType, FurniId, FurnitureLabelData, FurnitureSpecialType, FurnitureUsagePolicyEnum, ISimpleRoomObjectData, MapDataType, RoomControllerLevelEnum, RoomObjectCategoryEnum, RoomObjectOperationType, RoomObjectVariableEnum, RoomWidgetEnumItemExtradataParameter } from '@nitrodevco/nitro-api';
 import { SetObjectDataComposer } from '@nitrodevco/nitro-packets';
@@ -36,12 +35,12 @@ type InfostandFurniProps = {
     onClose: () => void;
 };
 
-/** `handleGetFurniInfoMessage`: a furni whose picture is larger than this shows its icon. */
+/** A furni whose picture is larger than this shows its icon. */
 const MAX_PICTURE_SIZE = { width: 140, height: 200 };
 
 /**
- * `InfoStandWidget.onFurniInfo`'s choice of view, by the furni's infostand extra param: the jukebox,
- * a song disk, a crackable, or the plain furni view.
+ * The view is chosen by the furni's infostand extra param: the jukebox, a song disk, a crackable, or
+ * the plain furni view.
  */
 const furniVariant = (extraParam: string): InfostandFurniVariant => {
     if (extraParam === RoomWidgetEnumItemExtradataParameter.JUKEBOX) return 'jukebox';
@@ -55,13 +54,13 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const { objectId, category } = objectData;
     const room = useRoom();
     const furniData = useRoomFurnitureData(objectId, category);
-    // `handleGetFurniInfoMessage`: the room object itself is drawn (`getRoomObjectImage`), so a recolorable shows its colour and state.
+    // The room object itself is drawn, so a recolorable shows its colour and state.
     const texture = useRoomFurnitureImageTexture(objectId, category, MAX_PICTURE_SIZE);
     const ownUserId = useOwnUserId();
     const isAnyRoomController = useClientGate(ClientGates.AnyRoomController);
     const canStealFurni = useClientGate(ClientGates.FurniSteal);
     const canSaveBranding = useClientGate(ClientGates.FurniBranding);
-    // `createWindow` disposes `custom_variables` without `hasSecurity(5)`.
+    // Only shown with `hasSecurity(5)`.
     const canSeeCustomVariables = useClientGate(ClientGates.FurniCustomVariables);
     const controllerLevel = useOwnControllerLevel();
     const isRoomOwner = useIsRoomOwner();
@@ -90,14 +89,14 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     const songToName = (songDiskId >= 0) ? songDiskId : ((extraParam === RoomWidgetEnumItemExtradataParameter.JUKEBOX) ? nowPlayingSongId : -1);
     const songKnown = !!songInfoById[songToName];
 
-    // `handleGetFurniInfoMessage`: a guild furni asks who its guild is, without opening anything.
+    // A guild furni asks who its guild is, without opening anything.
     useEffect(() => {
         if (groupId <= 0) return;
 
         requestGroupDetails(send, groupId);
     }, [ groupId, send ]);
 
-    // A disk or a playing jukebox names its song; the names only come on request (`getSongInfo`).
+    // A disk or a playing jukebox names its song; the names only come on request.
     useEffect(() => {
         if ((songToName <= 0) || songKnown) return;
 
@@ -121,7 +120,8 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
 
     const isOwner = furniData.ownerId === ownUserId;
     const hasRights = controllerLevel >= RoomControllerLevelEnum.Guest;
-    // Free furni movements mode (a wired configuration item) hands move, rotate and use to everyone; play test mode takes them from the rest.
+    // Free furni movements mode (a wired configuration item) hands move, rotate and use to everyone;
+    // play test mode takes them from the rest.
     const canMove = isFreeFurniMovementsMode || (!playTestMode && (hasRights || isOwner || isRoomOwner || isAnyRoomController));
     const variant = furniVariant(extraParam);
     const isCrackable = (variant === 'crackable');
@@ -152,21 +152,21 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
     // A recolorable floor furni's colour (`furniture_recolorable_color`); undefined for any other furni.
     const recolorableColor = (category === RoomObjectCategoryEnum.Floor) ? roomObject.model.getValue<number>(RoomObjectVariableEnum.FurnitureRecolorableColor) : undefined;
     const isRecolorable = (recolorableColor !== undefined) && !isNaN(recolorableColor);
-    // `update`: the recolor button, outside play test mode, for a room owner or controller.
+    // The recolor button shows outside play test mode, for a room owner or controller.
     const canRecolor = isRecolorable && !playTestMode && (hasRights || isRoomOwner || isAnyRoomController);
-    // `InfoStandWidget`'s place more: a recolorable is placed again in its own colour, `r,g,b`.
+    // A recolorable is placed again in its own colour, `r,g,b`.
     const placeMoreParam = isRecolorable ? [ (recolorableColor >> 16) & 0xff, (recolorableColor >> 8) & 0xff, recolorableColor & 0xff ].join(',') : extraParam;
 
-    // `update`: the label settings button for a WIRED label (`furniture_label_data` of type 0), outside play test
-    // mode, for whoever may modify the room's wired (`wiredMenu.hasWritePermission`).
+    // The label settings button is for a WIRED label (`furniture_label_data` of type 0), outside
+    // play test mode, for whoever may modify the room's wired.
     const labelData = roomObject.model.getValue<FurnitureLabelData | undefined>(RoomObjectVariableEnum.FurnitureLabelData);
     const canLabelSettings = !playTestMode && !!labelData && (labelData.type === FurnitureLabelData.TYPE_LABEL) && hasWiredWritePermission;
 
-    // `update` (build 116): the relink button, outside play test mode, on your own floor furni whose furnidata says
-    // `canrelink` (`UnknownClass_0f9d2a.unk_056db1`).
+    // The relink button is offered outside play test mode, on your own floor furni whose furnidata
+    // says `canrelink`.
     const canRelink = !furniData.isWallItem && !playTestMode && isOwner && (relinkableTeleportName(roomObject, ownUserId, floorItems) !== null);
 
-    // `RWFAM_WIRED_INSPECT`: a floor item by its id, a wall item by its negative id.
+    // A floor item by its id, a wall item by its negative id.
     const wiredInspectId = (category === RoomObjectCategoryEnum.Floor) ? objectId : ((category === RoomObjectCategoryEnum.Wall) ? -objectId : undefined);
 
     const expirySeconds = roomObject.model.getValue<number>(RoomObjectVariableEnum.FurnitureExpiryTime) ?? -1;
@@ -186,7 +186,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
 
     const furnitureData = furniData.furnitureData;
     const ownerKind = FurniId.isBuilderClubId(objectId) ? 'builders_club' : (FurniId.isTempId(objectId) ? 'temporary' : 'user');
-    // `set expiration`: shown while the owner line names you - never on a builders club or temporary furni.
+    // Shown while the owner line names you; never on a builders club or temporary furni.
     const showsExpiration = (ownerKind === 'user') && isOwner && (expiration >= 0);
     const bcOfferId = furnitureData?.bcOfferId ?? -1;
     const isCoins = (furnitureData?.specialType === FurnitureSpecialType.CoinsChest);
@@ -208,7 +208,8 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
         expiration: showsExpiration ? expiration : -1,
         group: (groupId > 0) ? { name: groupDetails?.groupName ?? '', badge: groupDetails?.badgeCode ?? '' } : undefined,
         uniqueSerial: stuffData.isUnique ? { number: stuffData.uniqueNumber, series: stuffData.uniqueSeries } : undefined,
-        // `showChestData`: a furni or coins chest (`FurniCategory` 24 / 25 - the furnidata's special type) with map data, named or not.
+        // A furni or coins chest (`FurniCategory` 24 / 25, the furnidata's special type) with map
+        // data, named or not.
         chest: (mapData && isChest) ? { name: mapData.chestName, contents: mapData.getValue('contents_count'), isCoins, isWiredEnabled: mapData.getValue('is_wired_enabled') === '1', isLocked: mapData.getValue('locked') === '1' } : undefined,
         customVariables: !canSeeCustomVariables ? undefined : customVariableNames.map(name => ({ name, value: furnitureDataMap[name] ?? '' })),
         staffDetails: isAnyRoomController ? { id: objectId, branding: brandingOptions } : undefined,
@@ -218,7 +219,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
         canPlaceMore: placeMoreEnabled && (bcOfferId >= 0) && !!furnitureData?.availableForBuildersClub && canPlaceWithBuildersClub,
         canBuy: !((isOwner && (expiration >= 0))) && ((furniData.furnitureData?.purchaseOfferId ?? -1) >= 0),
         canRent: !((isOwner && (expiration >= 0))) && ((furniData.furnitureData?.rentOfferId ?? -1) >= 0),
-        // `updatePurchaseButtonVisibility`: your own running rental can be extended or bought out when its type allows it.
+        // Your own running rental can be extended or bought out when its type allows it.
         canExtend: isOwner && (expiration >= 0) && !!furniData.furnitureData?.rentCouldBeUsedForBuyout,
         canBuyout: isOwner && (expiration >= 0) && !!furniData.furnitureData?.purchaseCouldBeUsedForBuyout,
     };
@@ -232,13 +233,12 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
             canUse={canUse}
             canWiredInspect={!playTestMode && showWiredInspectButton}
             pickupMode={pickupMode}
-            // `update`: `button_list.visible = move || rotate || pickupMode != 0 || use || recolor` - rotate only ever with move.
+            // The button list is visible with move, rotate, pick up, use or recolor; rotate only
+            // ever comes with move.
             canRecolor={canRecolor}
             onRecolor={() => openRoomWidget({ type: FURNITURE_RECOLOR_WIDGET, objectId, category, objectType: roomObject.type })}
-            // `RWFAM_LABEL_SETTINGS`: `RWFLE_FURNITURE_LABEL_SETTINGS_OPEN` for the label widget.
             canLabelSettings={canLabelSettings}
             onLabelSettings={() => openRoomWidget({ type: FURNITURE_LABEL_SETTINGS_WIDGET, objectId, category, objectType: roomObject.type })}
-            // `onButtonClicked`'s `relink`: `InfoStandWidget.unk_c24306`.
             canRelink={canRelink}
             onRelink={() => openTeleportRelink(objectId)}
             buttonsVisible={canMove || (pickupMode !== PICKUP_NONE) || canUse || canLabelSettings || canRecolor || (moduleButtons.length > 0)}
@@ -255,7 +255,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
                     return;
                 }
 
-                // `pickupObjectWithConfirmation`: a builders club furni the Builders Club no longer has is gone once picked up.
+                // A builders club furni the Builders Club no longer has is gone once picked up.
                 if (FurniId.isBuilderClubId(objectId) && buildersClubEnabled && !furnitureData?.availableForBuildersClub) {
                     showConfirm(t('generic.alert.title'), t('room.confirm.not_in_warehouse'), () => modifyRoomObject(objectId, category, RoomObjectOperationType.OBJECT_PICKUP));
 
@@ -264,8 +264,8 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
 
                 modifyRoomObject(objectId, category, RoomObjectOperationType.OBJECT_PICKUP);
             }}
-            // `RWFAM_USE` -> `RoomEngine.useRoomObjectInActiveRoom`: the object's own logic uses it, so a
-            // jukebox or a dimmer opens its widget where a plain furni changes state.
+            // The object's own logic uses it, so a jukebox or a dimmer opens its widget where a
+            // plain furni changes state.
             onUse={() => roomObject.logic?.useObject()}
             onWiredInspect={() => (wiredInspectId !== undefined) && openClientLink(send, `wiredmenu/open/inspection/0/${wiredInspectId}`)}
             onBuy={() => showWindow('catalog', { offerId: furniData.furnitureData?.purchaseOfferId })}
@@ -274,7 +274,7 @@ export const InfostandFurni = ({ objectData, onClose }: InfostandFurniProps) => 
             onBuyout={() => furniData.furnitureData && openRentConfirmationWindow(send, furniData.furnitureData, true, objectId)}
             onPlaceMore={() => requestInfostandItemToMover({ bcOfferId, category, classId: furnitureData?.id ?? 0, extraParam: placeMoreParam })}
             onOpenOwner={() => {
-                // `onOwnerRegion`: a builders club furni opens that catalogue - at its offer while it still has one.
+                // A builders club furni opens that catalogue, at its offer while it still has one.
                 if (ownerKind === 'builders_club') {
                     if (furnitureData?.availableForBuildersClub && (furnitureData.purchaseOfferId >= 0)) {
                         hideWindow('catalog');

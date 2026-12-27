@@ -1,8 +1,7 @@
 /**
- * `actiontypes/§_-P1o§` (CLICK_SETTINGS, Flash `ActionTypeCodes.§_-J4§`) - changes what a click on
- * a user or on a furni does in the room.
+ * Changes what a click on a user or on a furni does in the room (`CLICK_SETTINGS`).
  *
- * Int params: `[ user option, furni option ]` - the ids of the two dropdowns,
+ * Int params: `[ user option, furni option ]`, the ids of the two dropdowns,
  * `wiredfurni.params.click_settings.user.0` to `.2` and `...furni.0` to `.1`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';

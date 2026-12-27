@@ -1,14 +1,10 @@
 /**
- * `wired_setup.uibuilder.presets.MiniAssetIconButtonPreset` and its two faces, picked by the
- * style as `PresetManager.createMiniAssetIconButtonPreset` does: the volters'
- * `VolterMiniAssetIconButtonPreset` (a flat coloured region between two end caps) and
- * `PressedButtonMiniAssetIconButtonPreset` for the rest (a container button that stays pressed,
- * tinted, while selected). It is the pair of "furni picks" toggles of the input source sections.
+ * The pair of "furni picks" toggles of the input source sections (`MiniAssetIconButtonPreset`). The
+ * style picks the face: the volters' flat coloured region between two end caps, or for the rest a
+ * container button that stays pressed and tinted while selected.
  *
- * The highlight colour belongs to the asset: `furni_picks_1` is the yellow pick, `furni_picks_2`
- * the blue one, any other asset (the delay modes' `delay_standard` / `delay_precise`) white
- * (`selectedColor` / `hoverColor`'s last branch). A press on the selected button does nothing
- * (`iconClicked`).
+ * The highlight colour belongs to the asset: `furni_picks_1` is the yellow pick, `furni_picks_2` the
+ * blue one, any other white. A press on the selected button does nothing.
  */
 import { useState } from 'react';
 
@@ -21,7 +17,7 @@ import { wiredPressedLayer } from './wiredPressedLayers';
 import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredMiniAssetIconButtonProps {
-    /** The asset's short name - `furni_picks_1`, `furni_picks_2`, `delay_standard`, ... */
+    /** The asset's short name, such as `furni_picks_1` or `delay_standard`. */
     asset: string;
     /** A literal or `${key}`. */
     tooltip?: string;
@@ -30,16 +26,14 @@ export interface WiredMiniAssetIconButtonProps {
     disabled?: boolean;
 }
 
-/** `COLOR_YELLOW_CLICKED` / `COLOR_BLUE_CLICKED`, and the volter face's `COLOR_*_HOVERED`. */
 const ASSET_COLORS: Record<string, { selected: number; hovered: number }> = {
     furni_picks_1: { selected: 0x6A6E31, hovered: 0x545727 },
     furni_picks_2: { selected: 0x434980, hovered: 0x333861 },
 };
 
-/** `selectedColor` / `COLOR_NEUTRAL_HOVERED` - every other asset. */
+/** Every other asset. */
 const NEUTRAL_COLORS = { selected: 0xFFFFFF, hovered: 0xFFFFFF };
 
-/** `VolterMiniAssetIconButtonPreset.COLOR_INACTIVE`. */
 const VOLTER_INACTIVE = 0x222222;
 
 export const WiredMiniAssetIconButton = ({ asset, tooltip, selected = false, onPress, disabled = false }: WiredMiniAssetIconButtonProps) => {
@@ -55,7 +49,7 @@ export const WiredMiniAssetIconButton = ({ asset, tooltip, selected = false, onP
     };
 
     if (template.kind === 'flat') {
-        // `updateUI`: hovered wins over selected, and the two end caps take the same colour.
+        // Hovered wins over selected, and the two end caps take the same colour.
         const fill = uintToHexColor(hovered ? colors.hovered : (selected ? colors.selected : VOLTER_INACTIVE));
         const innerHeight = template.height - 2;
 
@@ -108,7 +102,7 @@ export const WiredMiniAssetIconButton = ({ asset, tooltip, selected = false, onP
         );
     }
 
-    // `PressedButtonMiniAssetIconButtonPreset.updateUI`: untinted at rest, otherwise the asset's colour lightened by 1.38 (1.6 while only hovered).
+    // Untinted at rest, otherwise the asset's colour lightened by 1.38 (1.6 while only hovered).
     const tint = (hovered || selected) ? uintToHexColor(lightenColor(colors.selected, (hovered && !selected) ? 1.6 : 1.38)) : undefined;
     const pressedLayer = selected ? wiredPressedLayer(template.variant) : undefined;
 

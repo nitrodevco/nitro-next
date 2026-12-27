@@ -3,7 +3,7 @@ import { ExpressionAddition } from './ExpressionAddition';
 import { FloatingHeartAddition } from './FloatingHeartAddition';
 import { IExpressionAddition } from './IExpressionAddition';
 
-/** Port of Flash's obfuscated `§_-B2y§`: `make` builds the addition an avatar expression draws. */
+/** `make` builds the addition an avatar expression draws. */
 export class ExpressionAdditionFactory {
     public static WAVE: number = 1;
     public static BLOW: number = 2;

@@ -1,9 +1,9 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Not Habbo's: the `bugreport` extension - this client's capture for a report, as UTF-8 JSON,
- * then an image of the room view (empty when none was asked for or none could be read), each as
- * one byte array.
+ * Not Habbo's: the `bugreport` extension. This client's capture for a report, as UTF-8 JSON, then an
+ * image of the room view (empty when none was asked for or none could be read), each as one byte
+ * array.
  */
 export type TurboBugReportCaptureComposerType = {
     reportId: number;

@@ -1,6 +1,6 @@
 /**
- * The chat "types" the Flash `RoomSessionChatEvent` carried (its `CHAT_TYPE_*` constants) - the kind
- * of bubble a message renders as. Checked against that class by `scripts/drift/enums.py`.
+ * The kind of bubble a chat message renders as, the `CHAT_TYPE_*` values of `RoomSessionChatEvent`.
+ * Checked against that class by `scripts/drift/enums.py`.
  */
 export enum RoomChatTypeEnum {
     Speak = 0,

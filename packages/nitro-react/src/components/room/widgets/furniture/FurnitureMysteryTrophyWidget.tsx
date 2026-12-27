@@ -9,11 +9,9 @@ import { isFurnitureOwnedBy } from '#base/utils';
 import { FurnitureBannerDialogView } from '#base/views/room-widgets/furniture/FurnitureBannerDialogView';
 
 /**
- * A mystery trophy, engraved as it is opened - `MysteryTrophyOpenDialogView` on the `mysterytrophy`
- * layout, whose `input` takes the inscription (its `max_chars` 500). Whatever is typed here is what
- * the trophy will say for good - there is no second dialog, which is why the box asks so plainly.
- * From build 137 (`FurnitureContextMenuWidgetHandler.onMysteryTrophyOpenDialogRequested`) only for
- * its owner.
+ * A mystery trophy, engraved as it is opened (`mysterytrophy` layout, at most 500 characters).
+ * Whatever is typed here is what the trophy will say for good; there is no second dialog, which is
+ * why the box asks so plainly. Only for its owner.
  */
 export const FurnitureMysteryTrophyWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.MYSTERYTROPHY_OPEN_DIALOG);

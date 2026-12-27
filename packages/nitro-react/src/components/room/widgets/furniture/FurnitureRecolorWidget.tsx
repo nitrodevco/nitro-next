@@ -10,9 +10,9 @@ import { configReader, FURNITURE_RECOLOR_WIDGET, FurnitureRecolorData, getRecolo
 import { FurnitureRecolorView } from '#base/views/room-widgets/furniture/FurnitureRecolorView';
 
 /**
- * A recolorable furni's colour, read from its model as of `_reading`; undefined for any other furni
- * (Flash's NaN). The room and the id stay the same over a recolor, and the React Compiler keeps a
- * read until something it is given changes: `_reading` is what does.
+ * A recolorable furni's colour, read from its model as of `_reading`; undefined for any other furni.
+ * The room and the id stay the same over a recolor, and the React Compiler keeps a read until
+ * something it is given changes: `_reading` is what does.
  */
 const recolorableColor = (room: IRoom, objectId: number, _reading: string): number | undefined => {
     const value = room.getRoomObject(objectId, RoomObjectCategoryEnum.Floor)?.model.getValue<number>(RoomObjectVariableEnum.FurnitureRecolorableColor);
@@ -20,10 +20,7 @@ const recolorableColor = (room: IRoom, objectId: number, _reading: string): numb
     return ((value === undefined) || isNaN(value)) ? undefined : value;
 };
 
-/**
- * `collectRoomColors`: every floor furni's recolorable colour that the palette holds, once each,
- * in numeric order (`sort(Array.NUMERIC)`).
- */
+/** Every floor furni's recolorable colour that the palette holds, once each, in numeric order. */
 const collectRoomColors = (room: IRoom, allowedColors: readonly number[], reading: string): number[] => {
     const colors = new Set<number>();
 
@@ -37,12 +34,11 @@ const collectRoomColors = (room: IRoom, allowedColors: readonly number[], readin
 };
 
 /**
- * The recolor window (WIN63-202610121624 `FurnitureRecolorController`), opened by the infostand's
- * recolor button on a recolorable floor furni. Only a room owner or controller outside play test
- * mode may use it (`hasRights`), and only on a furni whose model has a recolorable colour. The
- * palette is the furni class's (`getRecolorableColors`); Apply sends `RecolorFurniture` with the
- * picked colour and scope and keeps the colour pending until a `FurniRecolorUpdate` names this
- * furni with it, which moves `FurnitureRecolorData.confirmed` on: the before preview and the room's
+ * The recolor window, opened by the infostand's recolor button on a recolorable floor furni. Only a
+ * room owner or controller outside play test mode may use it, and only on a furni whose model has a
+ * recolorable colour. The palette is the furni class's; Apply sends `RecolorFurniture` with the
+ * picked colour and scope and keeps the colour pending until a `FurniRecolorUpdate` names this furni
+ * with it, which moves `FurnitureRecolorData.confirmed` on: the before preview and the room's
  * colours are then read again. The furni leaving the room closes it, as every furniture widget.
  */
 export const FurnitureRecolorWidget = () => {
@@ -59,7 +55,7 @@ export const FurnitureRecolorWidget = () => {
     const objectId = request?.objectId ?? -1;
     const roomObject = room?.getRoomObject(objectId, RoomObjectCategoryEnum.Floor);
     const furnitureData = useFurnitureData(roomObject?.model.getValue<number>(RoomObjectVariableEnum.FurnitureTypeId), false);
-    // `open` picks the furni's own colour and scope 0 each time the window opens on a furni.
+    // The furni's own colour and scope 0 are picked each time the window opens on a furni.
     const [ picked, setPicked ] = useState<{ objectId: number; sequence: number; color: number; scope: number } | undefined>(undefined);
 
     const close = () => closeRoomWidget(FURNITURE_RECOLOR_WIDGET);

@@ -1,16 +1,10 @@
 /**
- * Where you are in the line into a full room - Flash `RoomQueueWidget`, on `habbo-room-ui-com`'s
- * `room_queue` layout (`createWindow`), opened where the layout places it (47, 33). `showInterface`
- * sets `info_text` to the line's position text - `room.queue[.spectator].position[.hc]`, with the
- * position registered as its `%position%` (`onQueueStatus`). The frame's `close` tag and
- * `cancel_button` both leave the line (`exitQueue`); leaving the line is leaving the room.
+ * Where you are in the line into a full room (`RoomQueueWidget`, layout `room_queue`). The frame's
+ * close and Cancel leave the line, which is leaving the room.
  *
- * The layout's `spectator_info` and `change_button` are `visible="false"` and Flash's widget never
- * shows them; the port shows `spectator_info` in the spectator line and `change_button` (`changeQueue`)
- * when the server offers another line. Their layout rects overlap `cancel_button` (and `change_button`
- * lies below the frame), so while either is up `arrange` stacks them as the port always has - the
- * cancel button centred at the bottom, the change button under it in a frame grown to 176; with neither,
- * every control is at the layout's pixels.
+ * Unlike Flash, which never shows them, `spectator_info` shows in the spectator line and
+ * `change_button` when the server offers another line. Their layout places overlap `cancel_button`,
+ * so while either is up `arrange` restacks them.
  */
 import { TemplateWindow, TemplateWindows } from '#base/theme';
 
@@ -30,16 +24,19 @@ export interface RoomQueueViewProps {
 
 const QUEUE_TEMPLATE = 'habbo-room-ui-com/room_queue';
 
-/** The layout's frame position: `buildFromXML` puts the window on the desktop there. */
+/** The frame's position in the layout. */
 const LAYOUT_POSITION = { x: 47, y: 33 };
 
-/** The port's frame height with `change_button` under `cancel_button`. */
+/** The frame's height with `change_button` under `cancel_button`. */
 const CHANGE_FRAME_HEIGHT = 176;
 
 /** The gap the port keeps under `cancel_button` for `change_button`. */
 const CHANGE_ROW_HEIGHT = 34;
 
-/** Where the port puts `spectator_info` in the content area (the layout's 21, 68, 266 lie under the cancel button and past the frame). */
+/**
+ * Where `spectator_info` goes in the content area, since its layout place lies under the cancel
+ * button and past the frame.
+ */
 const SPECTATOR_INFO_RECT = [ 14, 58, 200, 29 ] as const;
 
 export const RoomQueueView = ({ position, spectator, clubQueue, canChangeQueue, onChangeQueue, onExit }: RoomQueueViewProps) => {

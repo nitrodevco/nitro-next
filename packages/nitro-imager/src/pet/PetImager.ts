@@ -22,11 +22,10 @@ export interface PetTypeInfo {
 }
 
 /**
- * Pet images, drawn by the renderer's own pet object: the pet's library is loaded by the room
- * content loader (`asset.bundles.pets`, the type names from `renderer.petTypes`), and the pet -
- * given its figure, posture and gesture as the room's pet logic gives them - is drawn by
- * `AnimatedPetVisualization` at the room's full scale (`drawRoomObject`). `drawFrames` puts the
- * frames on one canvas, `l` doubled and `s` halved as the avatars are.
+ * Pet images, drawn by the renderer's own pet object (`AnimatedPetVisualization`) at the room's full
+ * scale. The room content loader loads the pet's library (`asset.bundles.pets`, type names from
+ * `renderer.petTypes`), and the pet is given its figure, posture and gesture as the room's pet logic
+ * gives them.
  */
 export class PetImager {
     public constructor(private readonly _types: readonly string[]) {}

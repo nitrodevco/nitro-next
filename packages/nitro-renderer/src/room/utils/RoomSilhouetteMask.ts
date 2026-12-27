@@ -9,9 +9,9 @@ class SilhouetteSprite extends Sprite {
 }
 
 /**
- * Build 140's `RoomSpriteCanvas.unk_7c0eb2`: the room drawn as flat silhouettes on black, back to
- * front - each sprite in the grey of its object's level (0 black, 1 white), so an object in front of
- * a lit one hides it. Lights (additive sprites) cast no silhouette.
+ * The room drawn as flat silhouettes on black, back to front: each sprite in the grey of its
+ * object's level (0 black, 1 white), so an object in front of a lit one hides it. Lights (additive
+ * sprites) cast no silhouette.
  */
 export class RoomSilhouetteMask {
     private readonly _container: Container = new Container({ eventMode: 'none', interactiveChildren: false });

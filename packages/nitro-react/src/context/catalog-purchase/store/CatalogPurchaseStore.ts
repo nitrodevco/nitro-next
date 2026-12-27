@@ -1,13 +1,9 @@
 /**
- * The catalogue's purchase flows that reach past the catalogue window - what Flash's
- * `HabboCatalog` keeps for the whole session rather than per catalogue window: dragging an offer
- * into the room (`CatalogPlacementSlice`), the rent and buyout confirmation the infostand and the
- * inventory open (`CatalogRentSlice`), and the gift receiver the present widget names
- * (`CatalogGiftReceiverSlice`).
+ * The catalogue's purchase flows that reach past the catalogue window: dragging an offer into the
+ * room, the rent and buyout confirmation, and the gift receiver.
  *
- * An app-wide singleton, unlike the window-scoped catalogue store (`context/catalog`): the room
- * widgets and the inventory call into these flows, and a drag hides the catalogue window it
- * started from.
+ * An app-wide singleton, unlike the window-scoped catalogue store: the room widgets and the
+ * inventory call into these flows, and a drag hides the catalogue window it started from.
  */
 import { createStore } from 'zustand';
 

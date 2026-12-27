@@ -1,6 +1,6 @@
 /**
- * Your session in the room - Flash's `RoomSession`: rights and ownership, the modes the room
- * runs in (door, trade, pets), and the moderation and chat settings the widgets gate on.
+ * Your session in the room (`RoomSession`): rights and ownership, the modes the room runs in (door,
+ * trade, pets), and the moderation and chat settings the widgets gate on.
  */
 import { IRoomChatSettings, IRoomModerationSettings, RoomChatFloodSensitivityType, RoomControllerLevelEnum, RoomDoorModeEnum, RoomModerationType, RoomTradeModeEnum } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -8,23 +8,19 @@ import { StateCreator } from 'zustand';
 type State = {
     doorMode: RoomDoorModeEnum;
     tradeMode: RoomTradeModeEnum;
-    /**
-     * `RoomSession.roomControllerLevel` (the getter): the level the server gave, or `None` while
-     * `playTestMode` is on - the level every rights check reads.
-     */
+    /** The level the server gave, or `None` while `playTestMode` is on. Every rights check reads this. */
     controllerLevel: RoomControllerLevelEnum;
-    /** `RoomSession.roomControllerLevel` (the setter's field `§_-G1z§`) - the level the server gave. */
+    /** The level the server gave. */
     grantedControllerLevel: RoomControllerLevelEnum;
     /**
-     * `RoomSession.playTestMode` - the wired menu's play test mode, copied onto the session when it
-     * starts and whenever the mode changes (`WiredMenuController.setPlayTestMode`). The room is
-     * used as a visitor would: no rights, no moving furni, no use of furni a visitor may not use.
+     * The wired menu's play test mode: the room is used as a visitor would, with no rights, no
+     * moving furni and no use of furni a visitor may not use.
      */
     playTestMode: boolean;
     /**
-     * `RoomSession.ownUserRoomId` - which room object you stand as, from `Users` or from the user
-     * object, whichever names you last. Handlers and commands read it here; React asks
-     * `useOwnRoomObjectId`, which resolves it by web id and so never lags either packet.
+     * Which room object you stand as, from `Users` or from the user object, whichever names you
+     * last. Handlers and commands read it here; React asks `useOwnRoomObjectId`, which resolves it
+     * by web id and so never lags either packet.
      */
     ownRoomIndex: number;
     allowPets: boolean;
@@ -34,9 +30,8 @@ type State = {
     isSpectator: boolean;
     isPlayingGame: boolean;
     /**
-     * The room's wired click settings make avatars click-and-walk-behind - Flash's
-     * `IHabboUserDefinedRoomEvents.isGameMode`, which `RoomEngine.getIsPlayingGame` counts as
-     * playing a game. Written by the wired environment; read through `useRoomIsPlayingGame`.
+     * The room's wired click settings make avatars click-and-walk-behind, which counts as playing a
+     * game. Written by the wired environment; read through `useRoomIsPlayingGame`.
      */
     isWiredGameMode: boolean;
     isOwnDancing: boolean;
@@ -72,7 +67,7 @@ export const RoomSessionSliceInitialState: State = {
     doorMode: RoomDoorModeEnum.Open,
     tradeMode: RoomTradeModeEnum.Disabled,
     allowPets: false,
-    // Nobody has rights until the server says so - `YouAreControllerMessage` on entry.
+    // Nobody has rights until the server says so (`YouAreControllerMessage` on entry).
     controllerLevel: RoomControllerLevelEnum.None,
     grantedControllerLevel: RoomControllerLevelEnum.None,
     playTestMode: false,

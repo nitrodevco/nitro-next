@@ -1,11 +1,11 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type TriggerHabbiconComposerType = {
     habbiconId: number;
 };
 
-/** `TriggerHabbiconMessageComposer`: the habbicon the user picked in the chat bar, shown over them in the room. */
+/** The habbicon the user picked in the chat bar, shown over them in the room. */
 export class TriggerHabbiconComposer implements IOutgoingPacket<TriggerHabbiconComposerType> {
     public constructor(private params: TriggerHabbiconComposerType) { }
 

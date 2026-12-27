@@ -1,14 +1,11 @@
 /**
- * The wired menu's monitor tab - `WiredMenuMonitorTab` on `monitor_container` of
- * `wired_menu_view_xml`: the room's wired statistics (each line coloured green, orange or red by how
- * close it is to its limit), Frank, who panics when anything is not green or there are errors, the
- * error log table (`ErrorDataTableObject`) in `log_table_container`, and the buttons to clear the
- * log and to open the room's wired log.
+ * The wired menu's monitor tab (`WiredMenuMonitorTab`): the room's wired statistics, each line
+ * coloured by how close it is to its limit, Frank, who panics when anything is not green or there
+ * are errors, the error log, and buttons to clear it and open the room's wired log.
  *
- * `updateRoomStatsUI`: each `statistics_*_html` caption is Flash `htmlText` built from
- * localizations with `%color%`, `%amount%` and `%limit%` (`getLocalizationWithParams(key, "", ...)` -
- * an unknown key shows nothing). Until the data is in, the layout's own captions stand under the
- * menu's loading view.
+ * The `statistics_*_html` captions are Flash `htmlText` built from localizations with `%color%`,
+ * `%amount%` and `%limit%`; an unknown key shows nothing. Until the data is in, the layout's own
+ * captions stand under the menu's loading view.
  */
 import type { IWiredErrorLogsError, IWiredRoomStatsData } from '@nitrodevco/nitro-packets';
 import { FederatedPointerEvent } from 'pixi.js';
@@ -26,12 +23,12 @@ const COLOR_RED = 'ff5733';
 const COLOR_ORANGE = 'BD7800';
 const COLOR_GREEN = '008000';
 
-/** `THRESHOLD_*` - the share of a limit at which a statistic turns orange, then red. */
+/** The shares of a limit at which a statistic turns orange, then red. */
 const THRESHOLD_USAGE = [ 0.3, 0.7 ];
 const THRESHOLD_FURNI = [ 0.6, 0.85 ];
 const THRESHOLD_VARS = [ 0.5, 0.8 ];
 
-/** `colorize`: its amount and limit are `int`s, so a fractional execution cost is truncated first. */
+/** Flash's amount and limit are `int`s, so a fractional execution cost is truncated first. */
 const colorize = (amount: number, limit: number, [ first, second ]: number[]): string => {
     const share = Math.trunc(amount) / Math.trunc(limit);
 
@@ -41,7 +38,6 @@ const colorize = (amount: number, limit: number, [ first, second ]: number[]): s
     return COLOR_RED;
 };
 
-/** `isFrankPanicking`. */
 const isFrankPanicking = (stats: IWiredRoomStatsData, errors: IWiredErrorLogsError[]): boolean => {
     if (stats.isHeavy) return true;
 
@@ -52,7 +48,6 @@ const isFrankPanicking = (stats: IWiredRoomStatsData, errors: IWiredErrorLogsErr
     return errors.some(error => error.throwCount > 0);
 };
 
-/** `ErrorDataTableObject.convertTimestamp`. */
 const convertTimestamp = (time: number): string => {
     const date = new Date(time);
 
@@ -73,7 +68,6 @@ export const WiredMenuMonitorTab = () => {
     const loc = (key: string) => t(key, '');
     const statText = (key: string, color: string, amount: number, limit: number) => t(key, '', { color, amount: String(amount), limit: String(limit) });
 
-    // `updateRoomStatsUI`.
     const statBindings = (): TemplateBindings => {
         if (!stats) return {};
 
@@ -90,7 +84,6 @@ export const WiredMenuMonitorTab = () => {
         };
     };
 
-    // `createLogTable`.
     const columns: TableColumn[] = [
         { id: 'type', title: loc('wiredmenu.monitor.column.type'), widthFactor: 0.33 },
         { id: 'category', title: loc('wiredmenu.monitor.column.category'), widthFactor: 0.22 },
@@ -98,7 +91,6 @@ export const WiredMenuMonitorTab = () => {
         { id: 'latest', title: loc('wiredmenu.monitor.column.latest'), widthFactor: 0.3 },
     ];
 
-    // `ErrorDataTableObject.getTableCell`.
     const getCell = (error: IWiredErrorLogsError, columnId: string): TableCell => {
         switch (columnId) {
             case 'type': return { type: 'link', text: error.errorName, onLinkClick: () => showWiredErrorInfo(error) };
@@ -114,7 +106,7 @@ export const WiredMenuMonitorTab = () => {
         }
     };
 
-    // `onClickMonitor`: only Frank's face is the easter egg.
+    // Only a click on Frank's face is the easter egg.
     const onClickMonitor = (event: FederatedPointerEvent) => {
         const local = event.getLocalPosition(event.currentTarget);
 
@@ -123,7 +115,7 @@ export const WiredMenuMonitorTab = () => {
         progressWiredMonitorTreasureHunt(send);
     };
 
-    // `updateImageUI`, once the stats are in; until then the layout's own (`monitor_image_2`) shows.
+    // Set once the stats are in; until then the layout's `monitor_image_2` shows.
     const panicking = stats ? isFrankPanicking(stats, errors ?? []) : undefined;
 
     return (
@@ -135,7 +127,6 @@ export const WiredMenuMonitorTab = () => {
                 ...statBindings(),
                 monitor_image_1: { visible: (panicking === undefined) ? undefined : !panicking },
                 monitor_image_2: { visible: panicking, onPointerTap: onClickMonitor },
-                // `updateErrorLogsUI`.
                 log_table_container: {
                     children: (
                         <TableView
@@ -148,7 +139,6 @@ export const WiredMenuMonitorTab = () => {
                         />
                     ),
                 },
-                // `updateButtonsUI`.
                 clear_log_btn: { disableSection: !hasWritePermission || clearing, onPointerTap: () => clearWiredErrorLogs(send) },
                 log_overview_btn: { disableSection: !hasReadPermission, onPointerTap: () => openWiredRoomLogs(send) },
             }}

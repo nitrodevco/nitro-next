@@ -1,8 +1,6 @@
 /**
- * `actiontypes/§_-d22§.buildInputs` (SET_FURNI_HIGHLIGHT, WIN63-202610201032): who sees it, the type (with the
- * steady-tint warning under it), the strength, the colour (two palettes, the tint's without white), the
- * animation and the easing, which only a steady highlight uses. Choosing "everyone" the first time tells the
- * builder to stack it with Room Initialized (`onAudienceChanged`).
+ * Choosing "everyone" the first time tells the builder to stack it with Room Initialized. Only a
+ * steady highlight uses the easing.
  */
 import { useWindowActions } from '#base/context/system';
 import { getAnimationOptions, getHighlightPalette, getStrengthOptions, isDarkeningAvailable, SET_FURNI_HIGHLIGHT_TYPE_BRIGHTEN, SET_FURNI_HIGHLIGHT_TYPE_DARKEN, SET_FURNI_HIGHLIGHT_TYPE_TINT, SetFurniHighlightActionForm, WiredElementView, withHighlightType } from '#base/wired';
@@ -27,7 +25,7 @@ export const SetFurniHighlightView: WiredElementView<SetFurniHighlightActionForm
     const typeOptions = [ 0, 1, 2, 3, 4, 5 ]
         .filter(id => (id !== SET_FURNI_HIGHLIGHT_TYPE_DARKEN) || isDarkeningAvailable(ctx))
         .map(id => ({ id, label: `\${wiredfurni.params.set_furni_highlight.type.${id}}` }));
-    // `levelLabel`: Darken's levels count by their place in the list, the tint's by quarter.
+    // Darken's levels are numbered by their place in the list, the tint's by quarter.
     const strengthOptions = getStrengthOptions(form.type, ctx).map((id, index) => ({
         id,
         label: (id === 0)
@@ -67,7 +65,7 @@ export const SetFurniHighlightView: WiredElementView<SetFurniHighlightActionForm
                         onSelect={type => setForm(current => withHighlightType(current, type, ctx))}
                         caption="${wiredfurni.params.set_furni_highlight.type}"
                     />
-                    {/* `updateHighlightWarning`: the tint on furni. */}
+                    {/* The warning is for the tint on furni. */}
                     {!form.targetUsers && (form.type === SET_FURNI_HIGHLIGHT_TYPE_TINT) && (
                         <WiredText
                             text="${wiredfurni.params.set_furni_highlight.normal_furni_warning}"

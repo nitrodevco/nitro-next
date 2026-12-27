@@ -12,14 +12,17 @@ import { CATALOG_LIBRARY } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceBoxItem } from './catalogPrice';
 
-/** `TrophyCatalogWidget.gold` / `silver` / `bronze`: the colour grid's three swatches, in the order its index picks the type. */
+/** The colour grid's three swatches, in the order its index picks the type. */
 const TROPHY_COLOURS: readonly number[] = [ 16763904, 13421772, 13395456 ];
-/** The trophy type each colour index stands for (`onColourIndex`). */
+/** The trophy type of each colour index. */
 const TROPHY_TYPES: readonly string[] = [ 'g', 's', 'b' ];
-/** `getFurnitureImage(classId, new Vector3d(2, 0, 0), 64, ...)`: the preview's direction and scale. */
+/** The preview's direction. */
 const PREVIEW_DIRECTION = 2;
 
-/** `getTrophyTypeFromProduct`: the `g` / `s` / `b` a trophy's localization id ends in after its last `_`, or '' for none (and for every `prizetrophy_2011_`). */
+/**
+ * The `g`, `s` or `b` after the last `_` of a trophy's localization id, or '' for none (and for
+ * every `prizetrophy_2011_`).
+ */
 const getTrophyTypeFromProduct = (localizationId: string): string => {
     if (localizationId.indexOf('prizetrophy_2011_') !== -1) return '';
 
@@ -34,7 +37,7 @@ const getTrophyTypeFromProduct = (localizationId: string): string => {
     return type;
 };
 
-/** `getBaseNameFromProduct`: the localization id without its `_<type>`. */
+/** The localization id without its `_<type>`. */
 const getBaseNameFromProduct = (localizationId: string): string => {
     const type = getTrophyTypeFromProduct(localizationId);
 
@@ -44,9 +47,8 @@ const getBaseNameFromProduct = (localizationId: string): string => {
 };
 
 /**
- * `init`'s `_trophyOffers`: the page's offers by model (base name), each model's offers by type,
- * both in page order. A `com.sulake.core.utils.Map` keeps the first value added under a key, so a
- * second offer with the same model and type is not one.
+ * The page's offers by model (base name), then by type, both in page order. The first offer of a
+ * model and type wins.
  */
 const groupTrophyOffers = (offers: IPurchasableOffer[]): Map<string, Map<string, IPurchasableOffer>> => {
     const models = new Map<string, Map<string, IPurchasableOffer>>();
@@ -65,7 +67,7 @@ const groupTrophyOffers = (offers: IPurchasableOffer[]): Map<string, Map<string,
     return models;
 };
 
-/** The offer of model `modelIndex` in `type`, or that model's first offer (`getWithIndex(0)`). */
+/** The offer of the model in `type`, or that model's first offer. */
 const getTrophyOffer = (models: Map<string, Map<string, IPurchasableOffer>>, modelIndex: number, type: string): IPurchasableOffer | undefined => {
     const types = [ ...models.values() ][modelIndex];
 
@@ -75,34 +77,17 @@ const getTrophyOffer = (models: Map<string, Map<string, IPurchasableOffer>>, mod
 };
 
 /**
- * The trophy page's model picker, Flash's `TrophyCatalogWidget` - it attaches no view and binds
- * `layout_trophies`' `EMBEDDED` container: the `ctlg_teaserimg_1` bitmap and the
- * `ctlg_prevmodel_button` / `ctlg_nextmodel_button` buttons (`WME_CLICK`: `onClickPrev` /
- * `onClickNext`).
+ * The trophy page's model picker (`TrophyCatalogWidget`). The offers are trophy models in three
+ * metals: the buttons step through the models (wrapping round) and the colour grid picks the metal,
+ * taking the model's first offer when it has none in that metal. The inscription becomes the
+ * purchase's extra parameter.
  *
- * The page's offers are trophy models in three metals: `init` groups them by the localization id
- * without its `_g` / `_s` / `_b` (`getBaseNameFromProduct`) and by that letter. The buttons step
- * through the models (wrapping round), the colour grid's pick (`COLOUR_INDEX`: gold, silver,
- * bronze) picks the metal, and either selects the model's offer in that metal - or the model's
- * first offer when it has none. `WIDGETS_INITIALIZED` selects the first model in gold and hands
- * the colour grid its three swatches (`CatalogWidgetColoursEvent` with the `ctlg_clr_40x32_*` art).
- * The inscription typed into the text input widget (`TEXT_INPUT`) becomes the purchase's extra
- * parameter.
+ * With only one offer both buttons hide, and the colour grid too when the offer cannot be coloured.
+ * A builders club page has no price box. Until the first preview the bitmap shows the page's second
+ * image.
  *
- * Whatever selects a product, the preview follows it (`onSelectProduct`): the offer's furniture
- * drawn at direction 2 and scale 64 (`getFurnitureImage`), centred in the bitmap, with the
- * `priceDisplayWidget` box added to the container
- * (`showPriceOnProduct(offer, window, _, ctlg_teaserimg_1, 0, false, 0)`) in the bitmap's bottom
- * right corner; a builders club page has no price box. A page with one offer hides both buttons.
- * `init` then also hides the page's `colourGridWidget` (found through the container's parent) when
- * that offer cannot be coloured.
- *
- * Until the first preview the bitmap shows the page's second image, which
- * `LocalizationCatalogWidget.setElementImage` puts in it; the preview replaces it
- * (`setPreviewImage` clears the bitmap first). Flash's catalogue images load in the background, so
- * one that finishes after the first preview would cover it until the next selection - the port
- * does not reproduce that race. `§_-L1t§.PRODUCT_IMAGES` names no trophy, so its branch is not
- * taken here.
+ * Flash loads catalogue images in the background, so one finishing after the first preview would
+ * cover it until the next selection. That race is not reproduced.
  */
 export const CatalogTrophyWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ modelIndex, setModelIndex ] = useState(0);
@@ -159,7 +144,7 @@ export const CatalogTrophyWidgetView = ({ page }: CatalogWidgetProps) => {
         ? priceBoxItem(templates, offer, { config, builder: page.isBuilderPage, placement: { reference: 'ctlg_teaserimg_1', dx: 0, top: false, dy: 0 } })
         : undefined;
 
-    // `init()`: a page of one offer that cannot be coloured (`Product.isColorable`: no `*` in its full name) hides the page's colour grid.
+    // A page of one offer that cannot be coloured (no `*` in its full name) hides the colour grid.
     const single = (page.offers.length === 1) ? getOfferProduct(page.offers[0]) : undefined;
     const colourable = !!single?.furnitureData?.fullName?.includes('*');
 
@@ -167,7 +152,7 @@ export const CatalogTrophyWidgetView = ({ page }: CatalogWidgetProps) => {
         page: (single && !colourable) ? { colourGridWidget: { visible: false } } : undefined,
         bindings: {
             '': { added: box ? [ box ] : [] },
-            // `setPreviewImage`: the bitmap cleared and the furniture centred in it; the page's image until then.
+            // The page's image until there is a furniture picture.
             ctlg_teaserimg_1: offer
                 ? {
                         asset: '',

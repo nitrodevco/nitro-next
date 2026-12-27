@@ -1,9 +1,10 @@
 /**
- * Build 140's sample picker (`UnknownAbstractSectionPreset_9ff764`): the pack, the number of its sample
- * or a variable that holds it, and nine buttons that play the pack's samples. "Use this sample" types
- * the one heard last into the field, and is off until one was heard; another pack starts over.
+ * The sample picker: the pack, the number of its sample or a variable that holds it, and nine
+ * buttons that play the pack's samples.
  *
- * The sound stops when another one is asked for, the pack changes or the dialog goes.
+ * "Use this sample" types the one heard last into the field, and is off until one was heard; another
+ * pack starts over. The sound stops when another one is asked for, the pack changes or the dialog
+ * goes.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';

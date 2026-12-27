@@ -1,9 +1,8 @@
 /**
  * Not Flash's: what the client modules of Turbo's `client.modules` extension have added to the
- * client - their windows and which are open, their toolbar icons and me menu entries, the link
- * prefixes they handle, what they draw over the avatars in the room and in the reception, their notification
- * layouts and the pictures they give alerts, their context menu buttons and chat commands. Each entry carries the key of the module that added it, so a module that stops takes
- * everything it added with it (`removeModule`). The loader is `client-modules`.
+ * client (windows, toolbar icons and me menu entries, link prefixes, overlays, notification layouts,
+ * context menu buttons, chat commands). Each entry carries its module's key, so a module that stops
+ * takes everything with it (`removeModule`). The loader is `client-modules`.
  */
 import { ComponentType, ReactNode } from 'react';
 import { createStore } from 'zustand/vanilla';
@@ -114,14 +113,17 @@ export interface ClientModuleAlert {
     kind: 'alert' | 'popup';
     caption: string;
     message: string;
-    /** Its picture as the client (or a hook before this one) gives it: a bitmap's asset name or a URL; `undefined` for none. */
+    /**
+     * The alert's picture as given so far, by the client or an earlier hook: an asset name or a URL;
+     * `undefined` for none.
+     */
     illustration?: string;
 }
 
 export interface ClientModuleAlertIllustration {
     moduleKey: string;
     key: number;
-    /** The alert's picture - an asset name or a URL - or `undefined` to leave it as it is. */
+    /** The alert's picture (an asset name or a URL), or `undefined` to leave it as it is. */
     resolve: (alert: ClientModuleAlert) => string | undefined;
 }
 

@@ -1,18 +1,17 @@
 /**
- * How nitro-react reaches its stores, against [Client code conventions](../docs/client-conventions.md)
- * ("Stores"):
+ * How nitro-react reaches its stores, against [Client code
+ * conventions](../docs/client-conventions.md) ("Stores"):
  *
- * - a view or a component never calls `xStore.getState()` - that belongs to handlers and commands;
+ * - a view or a component never calls `xStore.getState()`, which belongs to handlers and commands;
  * - an action is taken from the feature's action hook (`useXActions`), read off the store once,
  *   never through a selector (`useXStore(x => x.setFoo)`), so an action user never re-renders.
  *
- * Nothing fails when either is broken, which is how three components came to select `setGiftReceiver`
- * and `setInventoryMoverRequested` from their stores, one of them from a slice with no action hook.
+ * Nothing else fails when either is broken.
  *
  *   node tools/store-access.mjs
  *
- * Prints `ok` or one `DRIFT` line per finding (the format of the local drift checks) and exits 1 when
- * it found anything.
+ * Prints `ok` or one `DRIFT` line per finding (the format of the local drift checks) and exits 1
+ * when it found anything.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

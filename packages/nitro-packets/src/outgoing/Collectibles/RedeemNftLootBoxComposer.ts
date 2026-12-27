@@ -1,11 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `RedeemNftLootBoxMessageComposer` (header 3624, which the tool still calls
- * `UnknownOutgoing_41HComposer`): open the NFT reward box standing in the room with this id.
- * `RoomObjectEventHandler.useObject` sends it once the user confirms; the result comes back as
- * `RedeemNftLootBoxStateMessage` / `RedeemNftLootBoxResultMessage`.
+ * Open the NFT reward box standing in the room with this id (header 3624), once the user confirms.
+ * The result comes back as `RedeemNftLootBoxStateMessage` / `RedeemNftLootBoxResultMessage`.
  */
 export type RedeemNftLootBoxComposerType = {
     objectId: number;

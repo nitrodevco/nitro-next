@@ -1,7 +1,4 @@
-/**
- * `UserInfoSlice`'s actions - who you are: the user object, name, figure, safety lock and email.
- * Read off the store once: a component using these re-renders for nothing.
- */
+/** `UserInfoSlice`'s actions. Read off the store once, so using these causes no re-renders. */
 import { userStore } from '../store/UserStore';
 
 const state = userStore.getState();

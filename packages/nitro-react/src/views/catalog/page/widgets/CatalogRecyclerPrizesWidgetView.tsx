@@ -14,10 +14,9 @@ import { Box, ThemeImage, useTemplateLibrary } from '#base/theme';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `RecyclerPrizesCatalogWidget.STAR_LEVELS`: the star each level's header shows (`star_small_<name>`). */
+/** The star each level's header shows (`star_small_<name>`). */
 const STAR_LEVELS = [ 'bronze', 'silver', 'gold', 'diamond', 'ruby', 'pink', 'green', 'grey' ];
 
-/** `RecycleRewardDisplayWrapper.productTypeId`: what the product image widget draws. */
 const PRODUCT_TYPE_CHAT_STYLE = 9;
 const PRODUCT_TYPE_WALL = 0;
 const PRODUCT_TYPE_FLOOR = 1;
@@ -31,17 +30,14 @@ const getProductTypeId = (prize: RecyclerPrize) => {
     }
 };
 
-/** Engine-drawn content centred in the element it is injected into (`setIconImage` / the product image widget). */
+/** Centres engine-drawn content in the element it is injected into. */
 const Centred = ({ children }: { children: ReactNode }) => (
     <Box layout={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
         {children}
     </Box>
 );
 
-/**
- * `PrizeGridItem.initProductIcon`: a floor or wall item's icon, or a chat style's selector preview
- * at half size, centred in `image` (`setIconImage`).
- */
+/** A floor or wall item's icon, or a chat style's selector preview at half size. */
 const prizeIcon = (prize: RecyclerPrize) => {
     if (prize.productItemType === 'chat_style') {
         const preview = GetChatStyleLibrary().getStyle(prize.productItemTypeId)?.selectorPreviewTexture;
@@ -71,13 +67,7 @@ const prizeIcon = (prize: RecyclerPrize) => {
     );
 };
 
-/**
- * `createPrizeItem`: a `gridItem` clone with its `clubLevelIcon` hidden (`ProductGridItem.set view`
- * hides `ITEM_HILIGHT` and `multiContainer`), the icon set by `PrizeContainer.setIcon` - for a deal
- * (`DealPrizeContainer.setIcon`) `ctlg_pic_deal_icon_narrow` and the product count in
- * `bundleCounter` - and `ITEM_HILIGHT` while it is the one selected (`activate`). `WME_DOWN`
- * selects it (`ProductGridItem.eventProc`).
- */
+/** One prize's grid item; pressing it selects it. A deal shows the narrow deal icon and its product count. */
 const prizeGridItem = (from: Template, prize: RecyclerPrize, key: string, active: boolean, onSelect: (prize: RecyclerPrize) => void): TemplateItem => ({
     key,
     from,
@@ -91,12 +81,7 @@ const prizeGridItem = (from: Template, prize: RecyclerPrize, key: string, active
     },
 });
 
-/**
- * `createLevelItem`: a `recyclerPrizesWidgetLevelItem` clone - its `level_title`
- * (`recycler.prizes.category.<level>`), above level 1 the `level_splitter` and the `level_chances`
- * (`recycler.prizes.odds`, `1:<denominator>`), the level's star, and a prize item per prize in
- * its `itemGrid`.
- */
+/** One level's header and prizes; level 1 has no splitter or odds. */
 const prizeLevelItem = (templates: Record<string, Template>, level: RecyclerPrizeLevel, selected: RecyclerPrize | undefined, onSelect: (prize: RecyclerPrize) => void, t: ReturnType<typeof useTranslation>): TemplateItem => ({
     key: String(level.prizeLevelId),
     from: templates[catalogTemplateId('recyclerPrizesWidgetLevelItem')],
@@ -126,17 +111,14 @@ const PrizeFurnitureImage = ({ className, colorIndex }: { className: string; col
 };
 
 /**
- * `recyclerPrizesWidget` - Flash's `RecyclerPrizesCatalogWidget` on `layout_recycler_prizes`
- * (the container is tagged `WIDE`, and the widget works with the layout's own `productView` and
- * `itemList`): the prize table (`RecyclerLogic.getPrizeTable`, asked for once and kept) as one
- * `recyclerPrizesWidgetLevelItem` per level in `itemList`, the first prize of the first level
- * selected, and the selected prize in `productView` (`viewProduct`) - the `product_image` widget
- * (`RecycleRewardDisplayWrapper`) and its name (`PrizeContainer.title`: the furni's name, a chat
- * style's product name, nothing for a deal); the description is always empty.
+ * The recycler's prize table by level, with the selected prize shown in `productView`
+ * (`RecyclerPrizesCatalogWidget`). The table is asked for once and kept. The description is always
+ * empty.
  *
- * The product image widget draws a floor or wall item at 64 facing 90 degrees; for a chat style
- * Flash renders a sample bubble (`createChatItemPreview`), which this client does not have, so the
- * style's selector preview stands in; a deal is the widget's unknown image, which is not drawn.
+ * Flash renders a sample bubble for a chat style; this client cannot, so the style's selector
+ * preview stands in.
+ *
+ * Not ported: the unknown image a deal shows in the product view.
  */
 export const CatalogRecyclerPrizesWidgetView = () => {
     const { send } = useWebSocketContext();
@@ -146,12 +128,11 @@ export const CatalogRecyclerPrizesWidgetView = () => {
     const templates = useTemplateLibrary(CATALOG_LIBRARY);
     const [ selected, setSelected ] = useState<RecyclerPrize | undefined>(undefined);
 
-    // `init` -> `getPrizeTable(onPrizesReceived)`.
     useEffect(() => {
         requestRecyclerPrizeTable(send);
     }, [ send ]);
 
-    // `onPrizesReceived`: the first prize of the first level.
+    // The first prize of the first level until one is picked.
     const shown = selected ?? prizes?.[0]?.prizes[0];
 
     let title = '';

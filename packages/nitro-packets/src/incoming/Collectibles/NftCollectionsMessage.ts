@@ -1,12 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { INftCollection, NftCollectionParser } from '../Data/NftCollectionParser';
 
-/**
- * Flash `NftCollectionsMessageEvent` (parser `§_-Vw§`): the collection sets of the wallet asked for
- * (`CollectionsTab.onNftCollectionsMessage`).
- */
+/** The collection sets of the wallet asked for. */
 export type NftCollectionsMessageType = {
     nftCollections: INftCollection[];
 };

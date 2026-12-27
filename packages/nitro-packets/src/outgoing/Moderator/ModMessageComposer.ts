@@ -1,7 +1,7 @@
-// Body filled by hand from the AS3 (`ModMessageMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `ModMessageMessageComposer(userId, message, topicId, issueId)`: two empty strings sit between the message and the topic.
+// Two empty strings sit between the message and the topic.
 export type ModMessageComposerType = {
     userId: number;
     message: string;

@@ -1,9 +1,3 @@
-/**
- * `addons/chests/§_-72L§.buildInputs` - the usage warning, then the payment and the reward
- * (both collapsed): each an "enable" checkbox with, under it and with no spacing of its own, the
- * element type radio (two columns), a `sectionSpacing` gap and the amount's value-or-variable
- * section (merged input source 0 for the payment, 1 for the reward); then a splitter.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { CUSTOM_CONTRACT_AMOUNT_MAX, CUSTOM_CONTRACT_AMOUNT_MIN, CustomContractAddonForm, CustomContractPart, getWiredInt, getWiredRoomVariables, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 

@@ -6,7 +6,6 @@ import { Plane } from '../basic/Plane';
 /**
  * One landscape type (`1.1`, `default`, ...): its visualizations by size, turned from world units
  * into pixels for the one picked. It is animated while that visualization has an animation layer.
- * Ports Flash's obfuscated `§_-a2s§`, the `Plane` of `LandscapeRasterizer`.
  */
 export class LandscapePlane extends Plane {
     public static DEFAULT_COLOR: number = 0xFFFFFF;

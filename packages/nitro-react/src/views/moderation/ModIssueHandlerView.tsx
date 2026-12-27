@@ -17,23 +17,17 @@ const TEMPLATE = 'habbo-moderation-com/issue_handler_xml';
 /** `issue_handler.xml`'s frame: 750 wide (`width_min` = `width_max`), 650 tall. */
 const HANDLER_SIZE = { width: 750, height: 650 };
 
-/** `IssueHandler.update`: the window's place is sent only 5 s after it opened, once it changed. */
+/** The window's place is sent only this long after it opened, once it changed. */
 const PREFERENCES_DELAY_MS = 5000;
 
 /**
- * Flash's `moderation/IssueHandler`: the `issue_handler` frame for a bundle this moderator handles,
- * where they last left one (`ModeratorToolPreferences`). The bundle's issues (reporter, topic,
- * source, open time; the highest priority one bold when there are more) and their messages
- * ("reporter: message"), the caller's and the reported player's user info (`UserInfoCtrl`, the
- * reported one taken out when the bundle names no one), and the call's chat
- * (`GetCfhChatlogMessageComposer` -> "Call For Help Evidence"). Close as useless (1) or resolved (3)
- * (`CloseIssuesMessageComposer`), close with the default sanction (`CloseIssueDefaultActionMessageComposer`:
- * the highest priority issue, the rest, -1) or release; then, with "Automatically open next issue"
- * ticked (it starts ticked), the next open bundle is picked (`checkAutoHandling`). The topic menu lists
- * every call for help topic as `help.cfh.topic.<id>` (`initializeTopicDropdown`), on the issue's own
- * (disabled for 27, "Useless reports"); opening and every topic picked ask the default sanction
- * (`ModToolSanctionComposer`), shown as `sanction_label` once `CfhSanction` comes. An issue still on
- * topic 28 ("Auto-triggered") cannot be closed with the sanction ("Topic missing").
+ * The window for a bundle this moderator handles (`IssueHandler`): its issues and messages, the
+ * caller's and the reported player's user info, and the call's chat.
+ *
+ * It can be closed as useless or resolved, closed with the default sanction, or released. With
+ * "Automatically open next issue" ticked (it starts ticked), the next open bundle is then picked. An
+ * issue still on topic 28 ("Auto-triggered") cannot be closed with the sanction. The topic menu is
+ * disabled for topic 27 ("Useless reports").
  */
 export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
     const { send } = useWebSocketContext();
@@ -42,7 +36,7 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
     const preferencesRef = useLatest(preferences);
     const { removeHandler } = useModerationIssueActions();
     const { showWindow, moveWindow, placeFrame } = useModerationActions();
-    // The rect the windows its user infos and evidence open go beside (`WindowTracker.show(window, _window)`).
+    // The windows its user infos and evidence open go beside this one.
     const callerKey = `issueHandler:${bundleId}`;
     const { showSimpleAlert } = useWindowActions();
     const template = useTemplate(TEMPLATE);
@@ -60,15 +54,15 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
     const categories = useHelpStore(x => x.callForHelpCategories);
     const sanctionLabel = useModerationIssueStore(x => x.sanctionTexts[bundleId]);
     const issueTopic = issue?.reportedCategoryId ?? 0;
-    // `initializeTopicDropdown`: every topic of every category, in order; the issue's own selected.
+    // Every topic of every category, in order; the issue's own is selected.
     const topicIds = categories.flatMap(category => category.topics.map(topic => topic.id));
-    // `show`: an automatic report (source 3) still on topic 28 starts on topic 1.
+    // An automatic report (source 3) still on topic 28 starts on topic 1.
     const autoTriggered = (issue?.categoryId === 3) && (issueTopic === 28);
     const [ topicSelection, setTopicSelection ] = useState<number | undefined>(undefined);
     const evidenceArrange = useChatlogArrange();
     const selectedTopic = topicSelection ?? topicIds.indexOf(autoTriggered ? 1 : issueTopic);
 
-    // `show`: requestSanctionData(bundle, -1), then topic 1 for an automatic report on 28.
+    // Asks for the default sanction, then for topic 1's on an automatic report still on 28.
     useEffect(() => {
         if (!issueId) return;
 
@@ -100,7 +94,7 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
         placeFrame(callerKey, { x: preferencesRef.current.x, y: preferencesRef.current.y, ...HANDLER_SIZE });
     }, [ placeFrame, callerKey, preferencesRef ]);
 
-    // `registerUpdateReceiver(this, 1000)`: the open times move on each second.
+    // The open times move on each second.
     const now = useClock('monotonic', 1000);
 
     useEffect(() => {
@@ -121,7 +115,6 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
     const evidence = evidenceTemplate && findTemplateChild(evidenceTemplate.elements, 'evidence_list');
     const [ header, line ] = evidence?.children ?? [];
 
-    // `checkAutoHandling` then `dispose`.
     const done = () => {
         if (handleNext) autoPickModerationBundle(send, 'issue handler pick next');
 
@@ -148,7 +141,7 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
                 bindings: { '': { caption: `${item.reporterUserName}: ${item.message}`, background: (index % 2) === 0 } },
             }))
         : [];
-    // `IssueHandler.show`: both `UserInfoCtrl`s hold the highest priority issue; their tools open beside the handler.
+    // Both user infos hold the highest priority issue, and their tools open beside the handler.
     const userInfo = (user: Parameters<typeof userInfoBindings>[0]) => (userInfoTemplate ? [ { key: 'user_info', from: userInfoTemplate, bindings: { ...userInfoBindings(user), ...userInfoButtons(user, showWindow, callerKey, false, issueId || undefined) } } ] : []);
 
     return (
@@ -193,7 +186,6 @@ export const ModIssueHandlerView = ({ bundleId }: { bundleId: number }) => {
                     : {
                             options: topicIds.map(id => `\${help.cfh.topic.${id}}`),
                             selection: (selectedTopic >= 0) ? selectedTopic : undefined,
-                            // `refreshSanctionDataForSelectedTopic`.
                             onSelect: (index: number) => {
                                 setTopicSelection(index);
                                 requestSanctionData(send, issueId, -1, topicIds[index]);

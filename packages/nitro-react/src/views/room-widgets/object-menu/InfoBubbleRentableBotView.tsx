@@ -7,17 +7,13 @@ import { useButtonMenu, useMinimizedMenu } from './useButtonMenu';
 import { useRentableBotButtons } from './useRentableBotButtons';
 
 /**
- * The menu over a rentable bot - `RentableBotMenuView`, drawn from the
- * `habbo-room-ui-com/avatar_menu_widget` template it shares with `AvatarMenuView`. What it offers
- * is what the bot can do: each of its skills adds a button, some only for its owner, and a few
- * skills carry a label and a target in their command data that become buttons of their own - clones
- * of the layout's `link_template` and `nux_proceed_1`, which the layout keeps hidden.
+ * The menu over a rentable bot (`RentableBotMenuView`, layout `avatar_menu_widget`, shared with the
+ * user menu). Each of the bot's skills adds a button, some only for its owner. A few carry a label
+ * and a target in their command data that become buttons of their own, cloned from the layout's
+ * hidden `link_template` and `nux_proceed_1`.
  *
- * The list's items are the shown rows in the layout's child order (`useRentableBotButtons`), each a clone of
- * its layout row: hiding the rest and adding the clones, as `updateButtons` does, comes to that.
- * The captions are the layout's: `nux_take_tour` is `${avatar.widget.nux.take.tour}` and
- * `nux_proceed_1` `${avatar.widget.nux.proceed}`. Neither text file defines them today; they are
- * Flash's keys all the same, so they stay.
+ * Neither text file defines `${avatar.widget.nux.take.tour}` or `${avatar.widget.nux.proceed}`
+ * today. They are Flash's keys all the same, so they stay.
  */
 export interface InfoBubbleRentableBotViewProps {
     objectData: ISimpleRoomObjectData;

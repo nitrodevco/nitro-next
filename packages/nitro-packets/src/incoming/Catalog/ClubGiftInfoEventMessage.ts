@@ -1,13 +1,13 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { ICatalogOffer, IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { ClubGiftDataParser, IClubGiftData } from '../Data/ClubGiftDataParser';
 import { CatalogOfferParser } from './Data/CatalogOfferParser';
 
 /**
- * Flash's `ClubGiftInfoParser`: the days until the next gift, how many can be picked now, the
- * gifts as catalogue offers (`CatalogPageMessageOfferData`), and each gift's requirement
- * (`ClubGiftData`) keyed by its offer id.
+ * The days until the next gift, how many can be picked now, the gifts as catalogue offers
+ * (`CatalogPageMessageOfferData`), and each gift's requirement (`ClubGiftData`) keyed by its offer
+ * id.
  */
 export type ClubGiftInfoEventMessageType = {
     daysUntilNextGift: number;

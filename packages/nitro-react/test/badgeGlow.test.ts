@@ -1,7 +1,7 @@
 /**
- * `badgeGlow`: `BadgeImageWidget.playGlow`'s timing, curve and filter arguments - a `Timer(16, n)`
- * of `max(1, int(duration / 16))` ticks, `clamp01(1 - (1.75t - 0.7)^2)` per tick, and the outer
- * glow, inner glow and tint built from that strength.
+ * The badge glow's timing, curve and filter arguments (`BadgeImageWidget`): a 16 ms timer of `max(1,
+ * int(duration / 16))` ticks, `clamp01(1 - (1.75t - 0.7)^2)` per tick, and the outer glow, inner
+ * glow and tint built from that strength.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

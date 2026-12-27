@@ -1,8 +1,7 @@
 /**
- * The darkness of build 140's cinematic camera (`UnknownClass_d54ca2`, and
- * `UnknownClass_0e5e59.unk_c06bf3` and `unk_8e8ff6`, which set and fade it): black over the room but
- * for a light around an object - a circle, or an ellipse on the floor, which may light the object
- * itself as well, or everything that stands in reach. `CinematicRoomLayers` draws it.
+ * The cinematic camera's darkness: black over the room but for a light around an object. The light
+ * is a circle, or an ellipse on the floor, which may light the object itself as well, or everything
+ * that stands in reach. `CinematicRoomLayers` draws it.
  */
 import { CinematicTween } from './cinematicTween';
 
@@ -17,7 +16,7 @@ export const CINEMATIC_LIGHT_OBJECTS_IN_RADIUS = 3;
 /** Where the light starts to fall off, of 255, for the packet's softness: a hard edge, a soft one, else all of it. */
 const INNER_RATIOS: Record<number, number> = { 0: 224, 1: 64 };
 
-/** The two speeds a change takes, in ms (`unk_b7deea` the slow one). */
+/** The packet's `speed` for a slow change, and the time each of the two speeds takes, in ms. */
 const SLOW_TRANSITION = 1;
 const SLOW_TRANSITION_TIME = 1000;
 const TRANSITION_TIME = 200;
@@ -45,10 +44,10 @@ export const createCinematicDarkness = (): CinematicDarkness => {
     return darkness;
 };
 
-/** `unk_8f5713`: room objects are lit as well, in their own shape. */
+/** Room objects are lit as well, in their own shape. */
 export const isObjectShapedLight = (darkness: CinematicDarkness): boolean => (darkness.shape === CINEMATIC_LIGHT_OBJECT) || (darkness.shape === CINEMATIC_LIGHT_OBJECTS_IN_RADIUS);
 
-/** `unk_8e8ff6`: fades the darkness to an opacity, its light moving onto its object meanwhile. */
+/** Fades the darkness to an opacity, its light moving onto its object meanwhile. */
 export const fadeCinematicDarkness = (darkness: CinematicDarkness, opacity: number, time: number = TRANSITION_TIME): void => {
     darkness.transition = new CinematicTween(darkness, time).animate('opacity', opacity).animate('centerOffsetX', 0).animate('centerOffsetY', 0);
 };
@@ -66,9 +65,9 @@ export interface CinematicDarknessSettings {
 export const cinematicDarknessTime = (speed: number): number => ((speed === SLOW_TRANSITION) ? SLOW_TRANSITION_TIME : TRANSITION_TIME);
 
 /**
- * `unk_c06bf3` with the darkness switched on. `centerOf` is where the light's centre is on screen for
- * the darkness as it stands, and `unit` a room pixel's size there: a light already showing glides from
- * the object it was on to its new one.
+ * Switches the darkness on. `centerOf` is where the light's centre is on screen for the darkness as
+ * it stands, and `unit` a room pixel's size there: a light already showing glides from the object it
+ * was on to its new one.
  */
 export const setCinematicDarkness = (darkness: CinematicDarkness, settings: CinematicDarknessSettings, centerOf: () => { x: number; y: number } | undefined, unit: number): void => {
     fadeCinematicDarkness(darkness, settings.opacity, cinematicDarknessTime(settings.speed));
@@ -101,10 +100,10 @@ export const setCinematicDarkness = (darkness: CinematicDarkness, settings: Cine
     darkness.transition.animate('radius', settings.radius).animate('verticalScale', verticalScale).animate('innerRatio', innerRatio);
 };
 
-/** `unk_b56d68`: the light's falloff, a smootherstep. */
+/** The light's falloff, a smootherstep. */
 export const cinematicFalloff = (progress: number): number => Math.pow(progress, 3) * ((progress * ((progress * 6) - 15)) + 10);
 
-/** `unk_f87dd5`: how much light falls `distance` radii from the centre, 1 for all of it. */
+/** How much light falls `distance` radii from the centre, 1 for all of it. */
 export const cinematicLightAt = (darkness: CinematicDarkness, distance: number): number => {
     const inner = Math.round(darkness.innerRatio);
 

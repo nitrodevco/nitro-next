@@ -1,6 +1,5 @@
 /**
- * `actiontypes/BotMove` (`wf_act_bot_move`), a bot action (`§_-P1d§`) - walks the bot named in
- * the box to one of the picked furni.
+ * A bot action that walks the bot named in the box to one of the picked furni (`wf_act_bot_move`).
  *
  * String param: the bot's name (at most 32 characters). No int params.
  */

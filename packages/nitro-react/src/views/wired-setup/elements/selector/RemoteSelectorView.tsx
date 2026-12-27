@@ -1,8 +1,3 @@
-/**
- * `selectors/§_-01b§.buildInputs` - the `remote_selection.type` radio, then the
- * `remote_selection.filter` radio whose second option carries the number to filter by
- * (`NumberInputParam(0, 0, 2147483647, 40, 0, false)`, disabled while not chosen).
- */
 import { REMOTE_SELECTOR_FILTER_MAX, REMOTE_SELECTOR_FILTER_WIDTH, RemoteSelectorForm, WiredElementView } from '#base/wired';
 
 import { WiredNumberInput } from '../../kit/WiredNumberInput';

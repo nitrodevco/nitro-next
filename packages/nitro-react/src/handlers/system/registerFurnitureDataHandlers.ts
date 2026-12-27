@@ -1,8 +1,6 @@
 /**
- * The furnidata again when the server says it changed: `CatalogPublishedMessage` carries the new
- * file's hash after a publish that moved any item's offers, as `HabboCatalog.onCatalogPublished`
- * hands it to the session's furniture data. Registered once, not by each catalogue window's
- * store, so the file is fetched once; `loadFurnitureData` does the loading.
+ * Loads the furnidata again when a catalogue publish says it changed. Registered once, not by each
+ * catalogue window's store, so the file is fetched once.
  */
 import { CatalogPublishedMessage } from '@nitrodevco/nitro-packets';
 

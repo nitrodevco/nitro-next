@@ -1,8 +1,7 @@
 /**
- * `conditions/chests/§_-229§` (CHEST_HAS_ITEM_TYPES) - `ChestHasAmount` for the number of items of
- * the picked types: the furni selection 0 is the item types (`sources.furni.title.item_types`),
- * the others the chests, and the merged section pairs the furni selection 2 with the user
- * selection 0. Params as `ChestHasAmount`.
+ * `ChestHasAmount` for the number of items of the picked types (`CHEST_HAS_ITEM_TYPES`): furni
+ * selection 0 is the item types (`sources.furni.title.item_types`), the others the chests, and the
+ * merged section pairs furni selection 2 with user selection 0. Params as `ChestHasAmount`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { chestHasAmountCondition, ChestHasAmountConditionForm } from './ChestHasAmount';

@@ -1,10 +1,9 @@
 import { ColorConverter } from '@nitrodevco/nitro-api';
 
 /**
- * `com.sulake.room.utils.ColorTransitioner`: a colour and a brightness faded linearly to a target
- * over a transition (1500 ms unless told otherwise). The colour it hands out is the faded colour
- * with its lightness replaced by the faded brightness. `RoomLogic` fades the room planes'
- * background colour with one, `RoomDesktop` the room view's colorizer with another.
+ * A colour and a brightness faded linearly to a target over a transition (1500 ms unless told
+ * otherwise). The colour it hands out is the faded colour with its lightness replaced by the faded
+ * brightness.
  */
 export class ColorTransitioner {
     private _color: number;

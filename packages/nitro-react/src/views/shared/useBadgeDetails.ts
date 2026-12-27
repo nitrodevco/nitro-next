@@ -1,9 +1,6 @@
 /**
- * `populateBadgeDetails`' texts for a user badge (`BadgeDetailsPopup`): its name and description
- * (`getBadgeName` / `getBadgeDesc`), and - with the slot's `SelectedBadgeData` - its rarity tag
- * (`badge.rarity.badge` with the tier's `BadgeRarity.getLabelLocalizationKey` text, on the tier's
- * `BadgeRarity.getWhiteBackgroundTagColor`) and owner count (`badge.owner_count`, for 1-999 owners:
- * `shouldShowOwnerCount`).
+ * The badge details window's texts for a user badge: its name and description and, with the slot's
+ * `SelectedBadgeData`, its rarity tag and owner count (for 1-999 owners).
  */
 import { getBadgeRarityLabelKey, getBadgeRarityWhiteBackgroundTagColor } from '@nitrodevco/nitro-api';
 
@@ -18,14 +15,9 @@ export interface BadgeDetails {
     ownerCount?: string;
 }
 
-/**
- * `populateBadgeDetails`' texts for a user badge: its name and description, and - with the slot's
- * selected-badge data - its rarity tag and owner count.
- */
 export const useBadgeDetails = () => {
     const t = useTranslation();
     const badgePointLimits = useBadgePointLimits();
-    // `isUncommonBadgeRarityEnabled`.
     const uncommonRarityEnabled = useConfigBoolean('badge_rarity.uncommon');
 
     return (code: string, ownerCount?: number, rarityId?: number): BadgeDetails => {

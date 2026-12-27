@@ -5,23 +5,18 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useRoom } from '#base/context/room';
 import { useSystemActions, useWindowActions } from '#base/context/system';
 
-/** `RoomObjectEventHandler.handleObjectRoomAdEvent`: a click url that opens the games window. */
+/** A click url that opens the games window. */
 const NAVIGATOR_GAMES = 'NAVIGATOR_GAMES';
 
 /** A double-click url naming a catalogue page to open. */
 const CATALOG_PAGE_PREFIX = 'CATALOG_PAGE:';
 
 /**
- * A furni with an ad on it being clicked or hovered - Flash's
- * `RoomObjectEventHandler.handleObjectRoomAdEvent`. What the logic's own click url asks for is
- * done here: `NAVIGATOR_GAMES` toggles the games window, a billboard's in-client link goes to
- * `createLinkEvent` (`openClientLink`), and a double click on `CATALOG_PAGE:<name>` opens that
- * catalogue page. Every one of them is then raised as a `RoomEngineRoomAdEvent` on the room,
- * which `RoomAdWidget` (the `RoomDesktop` half) answers with the ad's web page and its tooltip.
+ * A furni with an ad on it being clicked or hovered. What the logic's own click url asks for is done
+ * here, then each event is raised as a `RoomEngineRoomAdEvent` on the room, which `RoomAdWidget`
+ * answers with the ad's web page and its tooltip.
  *
- * `RORAE_ROOM_AD_LOAD_IMAGE` never arrives: the branding logic downloads its own image
- * (`FurnitureRoomBrandingLogic.downloadBackground`) instead of asking
- * `RoomEngine.requestRoomAdImage` to.
+ * `RORAE_ROOM_AD_LOAD_IMAGE` never arrives: the branding logic downloads its own image.
  */
 export const useRoomAdHandler = () => {
     const room = useRoom();
@@ -29,11 +24,7 @@ export const useRoomAdHandler = () => {
     const { setToolbarMenu } = useSystemActions();
     const { send } = useWebSocketContext();
 
-    /**
-     * `HabboToolbar.toggleWindowVisibility("GAMES")`: what a click on the toolbar's games icon does,
-     * whether the toolbar shows the icon or not - its open menu hidden, `HabboGameManager.onToolbarClick`
-     * and the click's `EventLog`.
-     */
+    /** What a click on the toolbar's games icon does, whether the toolbar shows the icon or not. */
     const toggleGames = () => {
         setToolbarMenu(undefined);
         checkGameDirectory(send);

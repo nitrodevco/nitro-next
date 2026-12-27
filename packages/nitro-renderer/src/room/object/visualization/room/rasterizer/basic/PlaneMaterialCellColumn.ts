@@ -6,11 +6,11 @@ import { PlaneMaterialCell } from './PlaneMaterialCell';
 
 /**
  * A column of a material cell matrix: its cells stacked top to bottom and repeated to the plane's
- * height by `repeatMode`, drawn into a canvas `width` wide. Ports Flash `PlaneMaterialCellColumn`,
- * repeat modes and their quirks included.
+ * height by `repeatMode`, drawn into a canvas `width` wide. Flash's repeat modes are kept, quirks
+ * included.
  *
  * Where Flash repeats one end cell until the canvas is full, the loop here also stops when the cell
- * draws nothing - a cell with no bitmap for the plane's normal hung the Flash loop for good.
+ * draws nothing: a cell with no bitmap for the plane's normal hung the Flash loop for good.
  */
 export class PlaneMaterialCellColumn {
     public static REPEAT_MODE_NONE: number = 0;
@@ -50,12 +50,11 @@ export class PlaneMaterialCellColumn {
         return this._isStatic;
     }
 
-    /** Flash `isRepeated`: the cells repeat down the column. */
+    /** The cells repeat down the column. */
     public isRepeated(): boolean {
         return this._repeatMode !== PlaneMaterialCellColumn.REPEAT_MODE_NONE;
     }
 
-    /** Flash `getCells`. */
     public getCells(): PlaneMaterialCell[] {
         return this._cells;
     }

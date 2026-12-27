@@ -1,6 +1,9 @@
 import { ChatBubbleSimulationEntity } from './ChatBubbleSimulationEntity';
 
-/** Two overlapping simulation entities, with the Flash `ChatBubbleCollisionEvent`'s helpers for which is where. Pooled by the stage - `set` re-points an instance at a new pair. */
+/**
+ * Two overlapping simulation entities, with helpers for which is where. Pooled by the stage; `set`
+ * re-points an instance at a new pair.
+ */
 export class ChatBubbleCollisionEvent {
     private _first!: ChatBubbleSimulationEntity;
     private _second!: ChatBubbleSimulationEntity;
@@ -40,7 +43,7 @@ export class ChatBubbleCollisionEvent {
         return (this._first.x >= this._second.x) ? this._first : this._second;
     }
 
-    /** Both bubbles sit on the same pixel row - the older one has to give way upward. */
+    /** Both bubbles sit on the same pixel row, so the older one has to give way upward. */
     public get isSameRow(): boolean {
         return Math.trunc(this._first.y) === Math.trunc(this._second.y);
     }

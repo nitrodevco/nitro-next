@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ChestItemTypeParser } from '../Chests/Data/ChestItemTypeParser';
 import { ITradeRequirementNode } from './ITradeRequirementNode';
 import { TradeRequirementNodeType } from './TradeRequirementNodeType';
 
-/** Flash `TradeRequirementNode.readFromMessage`: the type is a byte, and the item type only follows a furni node. */
+/** The type is a byte, and the item type only follows a furni node. */
 export const TradeRequirementNodeParser = (wrapper: IMessageDataWrapper): ITradeRequirementNode => {
     const type: TradeRequirementNodeType = wrapper.readByte();
     const amount = wrapper.readInt();

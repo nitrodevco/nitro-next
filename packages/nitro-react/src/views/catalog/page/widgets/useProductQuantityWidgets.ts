@@ -5,18 +5,13 @@ import { CatalogPage, CatalogWidgetBundleDisplayExtraInfoEvent, CatalogWidgetEve
 import { useConfigBoolean } from '#base/context/system';
 import { useCatalogWidgetEvent } from '#base/hooks';
 
-/** `ExtraInfoItemData.TYPE_RESET_MESSAGE`: the row `setBundleInfoWidgetToOffer` resets the bundle info with. */
+/** The row type that resets the bundle info. */
 const EXTRA_INFO_TYPE_RESET_MESSAGE = 5;
 
 /**
- * The quantity half of `ProductViewCatalogWidget.onPreviewProduct`, which
- * `SongDiskProductViewCatalogWidget` inherits: an offer bought in bulk
- * (`catalog.multiple.purchase.enabled`, off on builder pages, and the offer's
- * `bundlePurchaseAllowed`) once the total price widget is there resets and shows the spinner -
- * `setSpinnerToBundleRuleset` with the ruleset's flat price steps (not on builder pages), maximum
- * and minimum - and resets the bundle info to the offer (`setBundleInfoWidgetToOffer`); any other
- * offer hides both. Returns the function to call with the selected offer, which answers whether
- * the offer is bought in bulk - the product view then leaves its price box off.
+ * For an offer bought in bulk, resets and shows the spinner and the bundle info; any other offer
+ * hides both. Returns the function to call with the selected offer, which answers whether it is
+ * bought in bulk (the product view then leaves its price box off).
  */
 export const useProductQuantityWidgets = (page: CatalogPage) => {
     const totalPriceWidgetInitialized = useRef(false);

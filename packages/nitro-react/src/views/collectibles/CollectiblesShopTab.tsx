@@ -1,13 +1,6 @@
 /**
- * The shop tab - `tabs/ShopTab` in `shopContainer` of `collectible_view.xml`: the category list
- * (`ShopNavigationNodeRenderer` per localized category), and the category's `collection_content` -
- * the previewer of the offer picked, its name, the mint count (`mintlimit_container`, shown for
- * offers with a mint limit), the emerald price and the buy button (disabled once the limit is
- * reached) - over the category's offers (`ShopCollectibleItemRenderer`: the product's icon, its
- * price and the emerald icon). While the offers are asked for, `loading_contents` covers it.
- *
- * A shop node's highlight is the `SELECTION_HILIGHT` strip alone: the layout hides its
- * `item_hilight_outer`, which nothing shows.
+ * The collectibles hub's shop tab (`ShopTab`): the categories, the picked category's offers, and a
+ * preview of the picked offer with its price and buy button.
  */
 import { activateShopCategory, buySelectedShopOffer, selectShopItem } from '#base/commands';
 import { useCollectiblesStore, wrapBaseItem } from '#base/context/collectibles';

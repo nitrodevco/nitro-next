@@ -1,6 +1,3 @@
-/**
- * `triggerconfs/§_-p6§.buildInputs` - only the usage info (expanded).
- */
 import { WiredElementView } from '#base/wired';
 
 import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';

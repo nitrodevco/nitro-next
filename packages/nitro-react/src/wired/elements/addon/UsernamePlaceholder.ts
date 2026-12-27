@@ -1,10 +1,9 @@
 /**
- * `addons/§_-gh§` (USERNAME_PLACEHOLDER, `wf_xtra_text_output_username`) - a `$(name)` placeholder
- * the stack's texts can use, replaced by the selected users' names: one of them, or all of them
- * joined by a delimiter.
+ * A `$(name)` placeholder the stack's texts can use, replaced by the selected users' names: one of
+ * them, or all of them joined by a delimiter (`wf_xtra_text_output_username`).
  *
- * String param: the name, then `\t` and the delimiter when it shows them all. Int params:
- * `[ show all ]`.
+ * String param: the name, then `\t` and the delimiter when it shows them all. Int params: `[ show
+ * all ]`.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { AddonCodes } from './addonCodes';

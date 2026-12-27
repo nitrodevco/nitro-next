@@ -1,14 +1,11 @@
-/**
- * What the achievement resolution furni's windows ask and do - AS3 `AchievementsResolutionController`:
- * its save and reset confirmations, and the progress asked for again while its window is up.
- */
+/** What the achievement resolution furni's windows ask and do (`AchievementsResolutionController`). */
 import { GetResolutionAchievementsComposer, ResetResolutionAchievementComposer } from '@nitrodevco/nitro-packets';
 
 import { achievementResolutionsStore } from '#base/context/achievements';
 import { Send } from '#base/context/communication';
 import { systemStore } from '#base/context/system';
 
-/** `_onMouseClick` on `save_button`: the picker makes way for the confirmation and is back when that is not confirmed. */
+/** The picker makes way for the confirmation and comes back when that is not confirmed. */
 export const saveAchievementResolution = (send: Send) => {
     const { interpolate, showConfirm } = systemStore.getState();
     const { setPickerVisible } = achievementResolutionsStore.getState();
@@ -22,8 +19,8 @@ export const saveAchievementResolution = (send: Send) => {
 };
 
 /**
- * `AchievementResolutionProgressView.onResetButton` -> `resetResolution`: once confirmed the furni starts
- * over and is opened again, on its achievements. The progress window closes either way.
+ * Once confirmed, the furni starts over and is opened again on its achievements. The progress window
+ * closes either way.
  */
 export const resetAchievementResolution = (send: Send) => {
     const { progress, closeProgress } = achievementResolutionsStore.getState();
@@ -40,7 +37,7 @@ export const resetAchievementResolution = (send: Send) => {
     closeProgress();
 };
 
-/** `onLevelUp` and `onAchievement`: the progress window's achievement moved, so its progress is asked for again. */
+/** The progress window's achievement moved, so its progress is asked for again. */
 export const refreshAchievementResolution = (send: Send, achievementId: number) => {
     const { progress, progressVisible } = achievementResolutionsStore.getState();
 

@@ -1,8 +1,7 @@
 /**
- * `selectors/FurniWithAltitude` (FURNI_WITH_ALTITUDE) - selects the furni whose altitude compares
- * to the given one as chosen.
+ * Selects the furni whose altitude compares to the given one as chosen (`FURNI_WITH_ALTITUDE`).
  *
- * Int params: `[ altitude, comparison ]` - the altitude in hundredths of a tile (0 to 80.00), the
+ * Int params: `[ altitude, comparison ]`. The altitude is in hundredths of a tile (0 to 80.00), the
  * comparison `comparison.0` to `.2`.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
@@ -10,7 +9,6 @@ import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { SelectorCodes } from './selectorCodes';
 
-/** `createSliderSection("wiredfurni.params.setaltitude", "altitude", new SliderValueHundredth(), 0, 8000, 1)`. */
 export const FURNI_WITH_ALTITUDE_MAX = 8000;
 
 export interface FurniWithAltitudeSelectorForm {

@@ -1,29 +1,12 @@
 /**
- * The unseen item tracker's side that talks to the server - Flash `inventory/UnseenItemTracker`
- * (`resetCategory`, `resetCategoryIfEmpty`, `removeUnseen`) and the models' `resetUnseenItems`
- * that call it. Its `setUnseenItem` is the store's `addUnseenItems`: build 116's habbicon controller
- * used it for category 8, build 128's keeps its own set, and the one caller left is the moderation
- * tool's badge (`newModerationToolCommands`).
- *
- * - `resetCategory` sends `ResetUnseenItemsComposer` only when the category held anything;
- *   `resetCategoryIfEmpty` sends it only when it holds nothing (which is how a removal that
- *   empties a category tells the server).
- * - `InventoryMainView.resetUnseenCounters` resets the page being left - on a tab switch
- *   (`windowEventProc`'s `WE_SELECTED`) and, through each model's `closingInventoryView`, the
- *   page that is showing when the window closes: furni (and rentables) `FurniModel`, pets, badges,
- *   collectibles and bots.
- * - `FurniListRemove` resets the furni page whatever is showing (`onFurniListRemove` ->
- *   `FurniModel.resetUnseenItems`): picking something up, placing it or trading it away clears
- *   every "new" furni mark.
- * - `removeUnseenFurniCounter` is what the gift card's place button does with the gifted item
- *   (`PresentFurniWidget.onPlaceInRoom`).
- *
- * `BadgesModel.resetUnseenItems` also returns while the inventory is not the active window
- * (`isMainViewActive`, the window's active state flag): here, while it is not the window the
- * system store last brought to the front (`topId`), which a frame takes when it opens and when it
- * is pressed.
- * `HabboUnseenItemsUpdatedEvent` is not sent anywhere: its readers (the toolbar, the tab
- * counters) read the counts from `inventoryStore`.
+ * The inventory's unseen item marks, on the side that tells the server (`UnseenItemTracker`).
+ * - A category reset is sent only when it held anything.
+ * - A reset-if-empty is sent only when the category holds nothing, which is how a removal that
+ *   empties a category tells the server.
+ * - A page is reset when the user switches away from it and when the window closes while it is
+ *   showing.
+ * - `FurniListRemove` resets the furni page whatever is showing, so picking up, placing or trading
+ *   furni clears every "new" mark.
  */
 import { ResetUnseenItemsComposer } from '@nitrodevco/nitro-packets';
 
@@ -31,33 +14,29 @@ import { Send } from '#base/context/communication';
 import { inventoryStore, isUnseenItem, UnseenItemCategory } from '#base/context/inventory';
 import { systemStore } from '#base/context/system';
 
-/** `InventoryView`'s frame id: the window `isMainViewActive` asks about. */
+/** The inventory window's frame id. */
 const INVENTORY_FRAME_ID = 'inventory';
 
-/** The inventory's pages (`InventoryMainView`'s tab names) whose unseen items a switch away resets; `furni_by_room` has none. */
+/** The inventory's pages whose unseen items a switch away resets; `furni_by_room` has none. */
 export type InventoryUnseenPage = 'furni' | 'furni_by_room' | 'rentables' | 'pets' | 'badges' | 'collectibles' | 'bots';
 
-/** `UnseenItemTracker.resetCategory`: the category is seen, and the server told so if it held anything. */
+/** The server is told only if the category held anything. */
 export const resetInventoryUnseenCategory = (send: Send, category: number) => {
     if (inventoryStore.getState().resetUnseenCategory(category)) send(new ResetUnseenItemsComposer({ category }));
 };
 
-/** `UnseenItemTracker.resetCategoryIfEmpty`. */
 export const resetInventoryUnseenCategoryIfEmpty = (send: Send, category: number) => {
     if (inventoryStore.getState().resetUnseenCategoryIfEmpty(category)) send(new ResetUnseenItemsComposer({ category }));
 };
 
-/** `UnseenItemTracker.removeUnseen`: true when the id was unseen. The server is not told. */
+/** True when the id was unseen. The server is not told. */
 export const removeInventoryUnseenItem = (category: number, id: number): boolean => inventoryStore.getState().removeUnseenItem(category, id);
 
 /**
- * `FurniModel.resetUnseenItems`: the furni page is always `furni` here (the rentables page is not
- * shown, `mergeRentFurni`), so category 1 is reset and every group loses its mark.
- *
- * Flash resets category 2 when its rentables page is left. That page is merged into this one, so
- * the rented furni it lists are seen here too, and category 2 goes with category 1 - otherwise a
- * rental would hold the toolbar count above zero for good. `resetCategory` only sends for a
- * category that holds something, so a hotel without rentals sends nothing more.
+ * The furni page is always `furni` here, because the rentables page is merged into it. The rented
+ * furni it lists are seen here too, so category 2 is reset with category 1. Otherwise a rental would
+ * hold the toolbar count above zero for good. A reset is only sent for a category that holds
+ * something, so a hotel without rentals sends nothing more.
  */
 export const resetInventoryFurniUnseenItems = (send: Send) => {
     resetInventoryUnseenCategory(send, UnseenItemCategory.OWNED_FURNI);
@@ -65,7 +44,6 @@ export const resetInventoryFurniUnseenItems = (send: Send) => {
     inventoryStore.getState().resetFurniUnseenItems();
 };
 
-/** `InventoryMainView.resetUnseenCounters(page)`: the models' `resetUnseenItems`. */
 export const resetInventoryUnseenCounters = (send: Send, page: InventoryUnseenPage) => {
     switch (page) {
         case 'furni':
@@ -76,7 +54,8 @@ export const resetInventoryUnseenCounters = (send: Send, page: InventoryUnseenPa
             resetInventoryUnseenCategory(send, UnseenItemCategory.PET);
             return;
         case 'badges':
-            // `BadgesModel.resetUnseenItems`: nothing at all unless the inventory is the active window.
+            // Nothing at all unless the inventory is the active window, the one last brought to the
+            // front.
             if (systemStore.getState().topId !== INVENTORY_FRAME_ID) return;
 
             resetInventoryUnseenCategory(send, UnseenItemCategory.BADGE);
@@ -91,9 +70,8 @@ export const resetInventoryUnseenCounters = (send: Send, page: InventoryUnseenPa
 };
 
 /**
- * `HabboInventory.removeUnseenFurniCounter` -> `FurniModel.removeUnseenFurniCounter`: when a group
- * holds the strip id and the id is unseen in the page's category (always 1 here), it is no longer,
- * and the server hears once the category is empty. True when it was unseen.
+ * Unmarks the item if a group holds the strip id, and tells the server once the category is empty.
+ * True when it was unseen.
  */
 export const removeInventoryUnseenFurniCounter = (send: Send, stripId: number): boolean => {
     const { furniGroups, unseenItems } = inventoryStore.getState();
@@ -107,10 +85,7 @@ export const removeInventoryUnseenFurniCounter = (send: Send, stripId: number): 
     return true;
 };
 
-/**
- * `HabboInventory.removeUnseenPetCounter` -> `PetsModel.removeUnseenFurniCounter`: an unseen pet is
- * no longer, and the server hears once the pets' category is empty. True when it was unseen.
- */
+/** Unmarks an unseen pet, and tells the server once the pets' category is empty. True when it was unseen. */
 export const removeInventoryUnseenPetCounter = (send: Send, petId: number): boolean => {
     if (!isUnseenItem(inventoryStore.getState().unseenItems, UnseenItemCategory.PET, petId) || !removeInventoryUnseenItem(UnseenItemCategory.PET, petId)) return false;
 

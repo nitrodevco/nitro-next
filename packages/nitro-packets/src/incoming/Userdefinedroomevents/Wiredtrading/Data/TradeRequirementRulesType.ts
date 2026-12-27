@@ -1,8 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/**
- * Flash `wiredtrading.trade.requirements.rules._-GD`, named by how `WiredTradeRequirementsView`
- * reads it (the packet tool calls this `WiredTradeInitiateEnum`).
- */
+// Body filled by hand: the packet sync must not replace it.
+/** `wiredtrading.trade.requirements.rules._-GD`; the packet tool calls this `WiredTradeInitiateEnum`. */
 export enum TradeRequirementRulesType {
     /** `_-h1F`: the rule is met once. */
     Single = 0,

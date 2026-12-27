@@ -1,9 +1,8 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `DiscordPreferencesMessageEvent` (`parser/discord/DiscordPreferences.readFromData`): the
- * Discord settings window's four boxes and the settings version they were saved under. Version 0
- * is never saved; `DiscordSettingsController.onDiscordPreferences` then ticks every box itself.
+ * The Discord settings window's four boxes and the settings version they were saved under. Version 0
+ * is never saved; the client then ticks every box itself.
  */
 export type DiscordPreferencesMessageType = {
     version: number;

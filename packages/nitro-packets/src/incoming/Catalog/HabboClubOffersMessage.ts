@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { ClubOfferDataParser, IClubOfferData } from './Data/ClubOfferDataParser';
 
 /**
- * Flash's `HabboClubOffersMessageParser`: the club offers, then the `source` the request named
- * (`GetClubOffersComposer`'s `requestSource`), which `HabboCatalog.onHabboClubOffers` filters on.
+ * The club offers, then the `source` the request named (`requestSource`), which `onHabboClubOffers`
+ * filters on.
  */
 export type HabboClubOffersMessageType = {
     offers: IClubOfferData[];

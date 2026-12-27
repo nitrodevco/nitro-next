@@ -1,10 +1,9 @@
 /**
- * `PresetManager.createFramePreset` with a static width - a small window of the box's own style that a
- * preset opens on window context 1's desktop, beside the dialog (build 140: the trax pack picker, a
- * context menu condition). Its elements stand `sectionSpacing` apart (`FramePreset.createListView`),
- * and the window is as high as they need.
+ * A small window of the box's own style that a preset opens on window context 1's desktop, beside
+ * the dialog (the trax pack picker, a context menu condition). Its elements stand `sectionSpacing`
+ * apart, and the window is as high as they need.
  *
- * Rendered while open, so it opens centred each time, where the build keeps the window and its place.
+ * Rendered while open, so it opens centred each time, where Flash keeps the window and its place.
  */
 import type { ReactNode } from 'react';
 

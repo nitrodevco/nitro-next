@@ -1,22 +1,16 @@
 /**
- * The masked, scrollable window `ScrollArea` draws its content in: a fixed-size viewport clips a
- * content container translated by `-scrollOffset` (on top of its own layout position, as
- * `useFrameDrag`'s offset is), and the scroll state lives in the caller's `useScrollController`.
+ * The masked viewport `ScrollArea` draws its content in: the content is translated by
+ * `-scrollOffset`, with the state in the caller's `useScrollController`.
  *
- * - The clip is a plain Pixi mask, the viewport's own child (`FillLayout`): @pixi/layout's
- *   `overflow: 'hidden'` only masks its own `LayoutContainer`, and a mask that is a *sibling* of
- *   what it clips renders it invisible ("Mask bounds, renderable is not inside the root
- *   container") - pixi.js's `addMaskLocalBounds` walks the mask's parents to the masked object.
- * - `alignItems: 'flex-start'` on the viewport is load-bearing: Yoga's default `stretch` would size
- *   the content container to the viewport across its row axis - the height, for a vertical
- *   scroller - so the content would measure exactly the viewport's height and never scroll.
- * - The mask and the content are both `roundPixels`: the offset is routinely fractional, and
- *   `FlashText` rounds its own sprites, so a mask edge on another sub-pixel than the text it clips
- *   shaves a hairline off the tallest glyphs.
- * - The viewport is a hit target over its whole box (`attachBoxHitArea`), so the wheel scrolls it
- *   wherever the pointer is over it, as a Flash scrollable list takes the mouse over all of it - a
- *   list whose items let presses through (a template's `pointerTransparent` windows) would
- *   otherwise not scroll over the gaps between them.
+ * - The mask is the viewport's own child (`FillLayout`): `overflow: 'hidden'` only masks a
+ *   `LayoutContainer`, and a sibling mask renders what it clips invisible ("Mask bounds, renderable
+ *   is not inside the root container").
+ * - `alignItems: 'flex-start'` is required: Yoga's `stretch` would size the content to the
+ *   viewport's height, so it would never scroll.
+ * - Mask and content are both `roundPixels`: the offset is often fractional and `FlashText` rounds
+ *   its sprites, so otherwise the mask shaves the tallest glyphs.
+ * - The whole box is a hit target (`attachBoxHitArea`), so the wheel also scrolls over the gaps
+ *   between items that let presses through (`pointerTransparent`).
  */
 import { Container as PixiContainer, FederatedWheelEvent, Graphics as PixiGraphics } from 'pixi.js';
 import { ReactNode, useState } from 'react';
@@ -32,7 +26,7 @@ export interface ScrollViewportProps {
     scrollOffset: number;
     vertical: boolean;
     layout?: BoxLayout;
-    /** The content container's layout - how the scrolled children stack. */
+    /** How the scrolled children stack. */
     contentLayout: BoxLayout;
     children?: ReactNode;
 }

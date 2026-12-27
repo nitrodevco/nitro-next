@@ -1,7 +1,6 @@
 /**
- * Flash `VariableLeaderboardController`: asks for the room's leaderboards when the room is entered,
- * applies the snapshot that answers, subscribes each leaderboard to the chunks its page needs and
- * takes in the chunks the server sends for them.
+ * The room's variable leaderboards: asks for them on room entry, applies the snapshot that answers,
+ * subscribes each leaderboard to the chunks its page needs and takes in those chunks.
  */
 import { CloseConnectionMessage, IVariableLeaderboardDescriptor, RoomEntryInfoMessage, VariableLeaderboardChunkUpdateMessage, VariableLeaderboardReplaceSubscriptionComposer, VariableLeaderboardSnapshotMessage } from '@nitrodevco/nitro-packets';
 
@@ -12,7 +11,6 @@ import { VARIABLE_LEADERBOARD_COLUMN_USERNAME, VARIABLE_LEADERBOARD_MAX_COLUMNS,
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `VariableLeaderboardController.isDescriptorStructurallyValid`. */
 const isStructurallyValid = (descriptor: IVariableLeaderboardDescriptor) => {
     const { columns, choices, defaultVariableId, pageSizeOption } = descriptor;
 
@@ -30,7 +28,7 @@ const isStructurallyValid = (descriptor: IVariableLeaderboardDescriptor) => {
     return (choices.length === 0) ? (defaultVariableId === VARIABLE_LEADERBOARD_NULL_VARIABLE_ID) : ids.has(defaultVariableId);
 };
 
-/** `VariableLeaderboardController.resolveSelection`: the variable still offered, else the default. */
+/** The selected variable if still offered, else the default. */
 const resolveSelection = (descriptor: IVariableLeaderboardDescriptor, selected: string | null) => {
     if (!descriptor.choices.length) return null;
 
@@ -38,9 +36,9 @@ const resolveSelection = (descriptor: IVariableLeaderboardDescriptor, selected: 
 };
 
 /**
- * `refreshView`'s page size: the edited leaderboard pages by the size its editor describes, the rest
- * by their descriptor's. A size that changed starts the leaderboard over at its first page
- * (`VariableLeaderboardPagingState.entriesPerPage`) and subscribes to the chunks that page needs.
+ * The edited leaderboard pages by the size its editor describes, the rest by their descriptor's. A
+ * changed size starts the leaderboard over at its first page and subscribes to the chunks that page
+ * needs.
  */
 const syncEntriesPerPage = (send: Send) => {
     const { leaderboards, leaderboardLocationEdit, leaderboardLocationEditId, setLeaderboardSnapshot } = wiredStore.getState();
@@ -66,7 +64,7 @@ export const registerWiredVariableLeaderboardHandlers = ({ send, subscribe }: We
     });
 
     const unsubscribePackets = subscribeAll(subscribe, [
-        // `onRoomEntryInfo`: a new room forgets the last one's leaderboards and asks for its own.
+        // A new room forgets the last one's leaderboards and asks for its own.
         on(RoomEntryInfoMessage, (data) => {
             const roomId = data.roomId;
 
@@ -76,10 +74,8 @@ export const registerWiredVariableLeaderboardHandlers = ({ send, subscribe }: We
             send(new VariableLeaderboardReplaceSubscriptionComposer({ overlayInstanceId: 0, queryRevision: 0, selectedVariableId: VARIABLE_LEADERBOARD_NULL_VARIABLE_ID, chunkIndices: [] }));
         }),
 
-        // `onRoomConnectionClosed`.
         on(CloseConnectionMessage, () => wiredStore.getState().setLeaderboardRoom(0)),
 
-        // `onSnapshot` + `applyDescriptor` / `applyRemoval`.
         on(VariableLeaderboardSnapshotMessage, (data) => {
             const { leaderboardRoomId, leaderboards, setLeaderboardSnapshot } = wiredStore.getState();
 
@@ -118,7 +114,6 @@ export const registerWiredVariableLeaderboardHandlers = ({ send, subscribe }: We
             setLeaderboardSnapshot(wiredStore.getState().leaderboards.map(overlay => changed.has(overlay.descriptor.overlayInstanceId) ? reconcileLeaderboardSubscription(send, overlay) : overlay));
         }),
 
-        // `onChunkUpdate`.
         on(VariableLeaderboardChunkUpdateMessage, (data) => {
             const { leaderboardRoomId, leaderboardSnapshotReceived, leaderboards, setLeaderboard } = wiredStore.getState();
 
@@ -131,7 +126,7 @@ export const registerWiredVariableLeaderboardHandlers = ({ send, subscribe }: We
             const updated = { ...overlay, chunks: { ...overlay.chunks, [data.chunkIndex]: data.rows }, totalCount: Math.max(0, data.totalCount) };
             const lastPage = leaderboardPageCount(updated) - 1;
 
-            // `applyExactTotal`: a total that shrank below the page moves the page back.
+            // A total that shrank below the page moves the page back.
             setLeaderboard(reconcileLeaderboardSubscription(send, (updated.page > lastPage) ? { ...updated, page: lastPage, direction: -1 } : updated));
         }),
     ]);

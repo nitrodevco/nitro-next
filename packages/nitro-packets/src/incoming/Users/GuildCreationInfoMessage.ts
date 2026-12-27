@@ -1,13 +1,12 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IRoomEntryData } from '../Catalog/RoomAdPurchaseInfoEventMessage';
 import { GuildBadgeSettingsParser, IGuildBadgeSettings } from '../Data/GuildBadgeSettingsParser';
 
 /**
- * Flash `GuildCreationData` - what the creation wizard starts from. Its `exists` is false, which
- * is how `GuildManagementWindowCtrl` tells creating from editing, and every group field it answers
- * is the empty default rather than a wire value.
+ * What the creation wizard starts from. `exists` is false, which is how the management window tells
+ * creating from editing, and every group field is the empty default rather than a wire value.
  */
 export interface IGuildCreationData {
     costInCredits: number;
@@ -21,7 +20,7 @@ export type GuildCreationInfoMessageType = {
     data: IGuildCreationData;
 };
 
-/** The answer to `GetGuildCreationInfoComposer` - `HabboGroupsManager.onGuildCreationInfo`. */
+/** The answer to `GetGuildCreationInfoComposer`. */
 export class GuildCreationInfoMessage implements IIncomingPacket<GuildCreationInfoMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildCreationInfoMessageType {
         return {

@@ -12,7 +12,7 @@ export type WiredLinkConfigurationMessageType = {
     networks: WiredLinkNetworkType[];
 };
 
-/** A WIRED Link's configuration and the player's networks - what the link window opens with. Flash parser `wiredlink._-e1E`. */
+/** A WIRED Link's configuration and the player's networks: what the link window opens with. */
 export class WiredLinkConfigurationMessage implements IIncomingPacket<WiredLinkConfigurationMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredLinkConfigurationMessageType {
         const roomId = wrapper.readInt();

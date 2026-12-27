@@ -1,8 +1,3 @@
-/**
- * `addons/§_-L2e§.buildInputs` - the placeholder's name (`$` prefix), the variable (merged input
- * source 0, its source type selector in the section header), the display mode (value or text) and
- * the placeholder type, whose "show all" is unavailable for a global or context variable.
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { changeVariablePlaceholderVariable, getWiredInt, getWiredRoomVariables, isVariablePlaceholderMultipleDisabled, VariablePlaceholderAddonForm, variablePlaceholderFilter, variableReferenceSourceOptions, WiredElementView } from '#base/wired';
 

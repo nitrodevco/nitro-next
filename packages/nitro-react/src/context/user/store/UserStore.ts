@@ -12,102 +12,90 @@ import { createUserSocialSlice, UserSocialSlice } from './UserSocialSlice';
 import { createUserSoundSettingsSlice, UserSoundSettingsSlice } from './UserSoundSettingsSlice';
 import { createUserWordFilterSlice, UserWordFilterSlice } from './UserWordFilterSlice';
 
-/**
- * The user store: everything about the logged-in account - `SessionDataManager`'s rights, perks,
- * preferences and availability, plus the info, friends, purse, effects, social, sound settings,
- * word filter, chat command and paid name change slices.
- */
+/** The user store: everything about the logged-in account. */
 type State = {
     tags: string[];
     clubLevel: ClubLevelEnum;
     securityLevel: SecurityLevelEnum;
     isAmbassador: boolean;
     /**
-     * Not Flash's: the client-facing permission nodes a Turbo server says the user holds (its
-     * `permission.nodes` extension), or `null` when the server never sent them - any other server,
-     * or a Turbo that declined. With them, every `ClientGate` asks its node; without, its
-     * `securityLevel` threshold, as Flash does.
+     * Not in Flash: the permission nodes a Turbo server says the user holds (its `permission.nodes`
+     * extension), or `null` when the server never sent them (any other server, or a Turbo that
+     * declined). With them, every `ClientGate` asks its node; without, its `securityLevel`
+     * threshold, as Flash does.
      */
     permissionNodes: ReadonlySet<string> | null;
-    /** Not Flash's: the Turbo extensions the server accepted (`TurboServerCapabilitiesMessage`), by name, at the agreed version. */
+    /** Not in Flash: the Turbo extensions the server accepted, by name, at the agreed version. */
     turboCapabilities: ReadonlyMap<string, number>;
-    /** `PerkManager` - every perk the server sent, by code. */
+    /** Every perk the server sent, by code. */
     perks: ReadonlyMap<string, IPerk>;
     noobnessLevel: number;
     isEmailVerified: boolean;
     systemOpen: boolean;
     systemShutdown: boolean;
     isAuthenticHabbo: boolean;
-    /** `SessionDataManager.isRoomCameraFollowDisabled` - `AccountPreferences.roomCameraFollowDisabled`: the room camera stays put when the avatar walks. */
+    /** The room camera stays put when the avatar walks. */
     isRoomCameraFollowDisabled: boolean;
-    /** `HabboMessenger.getRoomInvitesIgnored` - `AccountPreferences.roomInvitesIgnored`. */
     roomInvitesIgnored: boolean;
     /**
-     * "Click through avatars", build 116's `habbo.avatarContextMenu.collapsed`: a plain click on a
-     * user goes to what is behind them. Kept in this browser, as that client keeps it, not on the account.
+     * "Click through avatars": a plain click on a user goes to what is behind them. Kept in this
+     * browser, not on the account.
      */
     avatarActionsCollapsed: boolean;
-    /** `HabboMessenger.getOnlineIndicatorPreference` - `AccountPreferences.onlineIndicatorPreference`: who is told when this user comes online. */
+    /** Who is told when this user comes online. */
     onlineIndicatorPreference: number;
-    /** `SessionDataManager.keyboardLayout` (build 140) - `AccountPreferences.keyboardLayout`: 0 qwerty, 1 azerty, 2 qwertz; which letter a wired window's movement keys name. */
+    /** 0 qwerty, 1 azerty, 2 qwertz: which letter a wired window's movement keys name. */
     keyboardLayout: number;
-    /**
-     * `DiscordSettingsController.preferences` - `DiscordPreferencesMessage`, asked for once at
-     * start; `null` until it answers.
-     */
+    /** Asked for once at start; `null` until it answers. */
     discordPreferences: DiscordPreferencesMessageType | null;
     /**
-     * `AccountPreferencesEventMessage.uiFlags`: the account's remembered UI switches, one bit
-     * each, kept whole because `SetUIFlagsComposer` sends the whole word back.
+     * The account's remembered UI switches, one bit each, kept whole because `SetUIFlagsComposer`
+     * sends the whole word back.
      */
     uiFlags: number;
     /**
-     * `RoomToolsToolbarCtrl.isCollapsed`: the room tools folded to their strip. Set once as the room's tools are
-     * built (`RoomToolsWidget`), then only by their own strip; `RoomToolsCtrlBase` starts it collapsed.
+     * The room tools folded to their strip. Set once as the room's tools are built, then only by
+     * their own strip. Starts collapsed.
      */
     roomToolsCollapsed: boolean;
-    /** `AccountPreferencesEventMessage.preferedChatStyle` - the bubble style the user's own messages are sent with. */
+    /** The bubble style the user's own messages are sent with. */
     preferredChatStyle: number;
-    /**
-     * `HabboFreeFlowChat.chatFontSizeMode` - `AccountPreferencesEventMessage.chatSizePreference`,
-     * clamped to 0 (S) - 4 (XXL): how much larger the bubbles' text is drawn (`chatFontSizeScale`).
-     */
+    /** Clamped to 0 (S) to 4 (XXL): how much larger the bubbles' text is drawn (`chatFontSizeScale`). */
     chatSizePreference: number;
-    /** The account-level FreeFlow settings the newer client moved out of the room settings: `chatMode` / `chatBubbleWidth` / `chatScrollSpeed`. */
+    /** Account-level chat settings, which the newer client moved out of the room settings. */
     chatMode: RoomChatModeType;
     chatBubbleWidth: RoomChatBubbleWidthType;
     chatScrollSpeed: RoomChatScrollSpeedType;
-    /** `SessionDataManager.hasNftChatStyle` - the NFT chat styles (ids 1000-9999) the account holds (`UserNftChatStylesMessage`). */
+    /** The NFT chat styles (ids 1000-9999) the account holds. */
     nftChatStyles: number[];
     /**
-     * `BuildersClubSubscriptionStatusMessage` - how long the account's Builder's Club has left, in
-     * seconds. `BCFloorPlanEditor` counts it down for the whole session from the first status and
-     * disables the save once it runs out, so it is the account's fact rather than the room's.
+     * Seconds left of the Builders Club subscription. The floor plan editor counts it down for the
+     * whole session and disables the save once it runs out, so it is kept for the account rather
+     * than the room.
      */
     buildersClubSecondsLeft: number;
-    /** The same subscription with its grace period, which is what the catalogue's Builder's Club page shows. */
+    /** The same subscription with its grace period, which the catalogue's Builders Club page shows. */
     buildersClubSecondsLeftWithGrace: number;
     /** How many furni the subscription currently allows, and the most it ever would. */
     buildersClubFurniLimit: number;
     buildersClubMaxFurniLimit: number;
-    /** `SessionDataManager.hasPurchasableChatStyle` - the bought chat styles (`UserPurchasableChatStylesMessage`, then one at a time). */
+    /** The bought chat styles: a list, then one at a time. */
     purchasableChatStyles: number[];
     /**
-     * `SessionDataManager.mysteryBoxColor` / `mysteryKeyColor` (`onMysteryBoxKeys`): the colour of
-     * the mystery box and of the key the account is collecting, as the server names them
+     * The colours of the mystery box and key the account is collecting, as the server names them
      * (`MYSTERY_BOX_KEY_COLORS`); empty for none.
      */
     mysteryBoxColor: string;
     mysteryKeyColor: string;
 };
 
-/** The bits of `uiFlags` this client knows about (`SessionDataManager.setUIFlag`). */
+/** The bits of `uiFlags` this client knows about. */
 export enum UiFlagEnum {
-    /** Set while the friend bar is open; cleared while it is folded to its tools (`setFriendBarState`). */
+    /** Set while the friend bar is open; cleared while it is folded to its tools. */
     FriendBarExpanded = 1,
     /** Set while the room tools are expanded; cleared while they are collapsed. */
     RoomToolsExpanded = 2,
-    /** Build 147's `setWiredUIWarningIgnored`: no warning before a room's own windows, in any room. */
+    /** No warning before a room's own windows, in any room. */
     WiredUiWarningIgnored = 4,
 }
 
@@ -121,19 +109,18 @@ export interface UserChatPreferences {
 
 type Actions = {
     setTags: (tags: string[]) => void;
-    /** `SessionDataManager.onAvailabilityStatus`: whether the hotel is open, shutting down, and the account authentic. */
     setAvailabilityStatus: (systemOpen: boolean, systemShutdown: boolean, isAuthenticHabbo: boolean) => void;
     setRights: (clubLevel: ClubLevelEnum, securityLevel: SecurityLevelEnum, isAmbassador: boolean) => void;
     setPermissionNodes: (permissionNodes: ReadonlySet<string> | null) => void;
     setTurboCapabilities: (turboCapabilities: ReadonlyMap<string, number>) => void;
-    /** `PerkManager.onPerkAllowances` merges: a message carrying some perks updates those and keeps the rest. */
+    /** Merges: a message carrying some perks updates those and keeps the rest. */
     mergePerks: (perks: IPerk[]) => void;
     setNoobnessLevel: (noobnessLevel: NoobnessLevelEnum) => void;
     increasePetRespects: () => void;
     decreasePetRespects: () => void;
     setChatPreferences: (preferences: UserChatPreferences) => void;
     setPreferredChatStyle: (preferredChatStyle: number) => void;
-    /** `HabboFreeFlowChat.chatFontSizeMode = mode` - the caller clamps it, as the setter does. */
+    /** The caller clamps it. */
     setChatSizePreference: (chatSizePreference: number) => void;
     setUiFlags: (uiFlags: number) => void;
     setRoomToolsCollapsed: (roomToolsCollapsed: boolean) => void;
@@ -147,12 +134,14 @@ type Actions = {
     setUiFlag: (flag: UiFlagEnum, on: boolean) => number;
     setNftChatStyles: (nftChatStyles: number[]) => void;
     setPurchasableChatStyles: (purchasableChatStyles: number[]) => void;
-    /** `SessionDataManager.onPurchasableChatStyleChanged`: one style bought or taken away. */
+    /** One style bought or taken away. */
     setPurchasableChatStyleOwned: (styleId: number, owned: boolean) => void;
     setBuildersClubSubscription: (secondsLeft: number, secondsLeftWithGrace: number, furniLimit: number, maxFurniLimit: number) => void;
-    /** The editor's own ten-second countdown (`BCFloorPlanEditor.onBcCountdownTimerEvent`), so the save stops working the moment the subscription does. */
+    /**
+     * The floor plan editor's ten-second countdown, so the save stops working the moment the
+     * subscription does.
+     */
     decreaseBuildersClubSecondsLeft: (seconds: number) => void;
-    /** `SessionDataManager.onMysteryBoxKeys`: both colours at once, as `MysteryBoxKeysUpdateEvent` carries them. */
     setMysteryBoxKeys: (mysteryBoxColor: string, mysteryKeyColor: string) => void;
 };
 
@@ -227,7 +216,7 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
         try {
             window.localStorage.setItem(AVATAR_ACTIONS_COLLAPSED_KEY, String(avatarActionsCollapsed));
         } catch {
-            // Without storage the switch lasts for the session, as in that client.
+            // Without storage the switch lasts for the session, as in Habbo's JavaScript client.
         }
 
         set({ avatarActionsCollapsed });
@@ -264,8 +253,7 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
 }));
 
 /**
- * The one UserStore for the whole client. It lives as long as the app does, so there is nothing a
- * provider would add: components read it through their hooks, and code outside React - packet
- * handlers, commands - reads and writes it through `getState()`, which is always current.
+ * The one UserStore, alive as long as the app, so it needs no provider. Components read it through
+ * their hooks; code outside React uses `getState()`, which is always current.
  */
 export const userStore = createUserStore();

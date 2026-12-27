@@ -1,7 +1,4 @@
-/**
- * `addons/§_-412§.buildInputs` - the executions slider (1 to 100) and the time window slider (1 to
- * 20 pulses, shown in seconds), neither with a number input.
- */
+/** The time window is in pulses and shown in seconds. */
 import { EXECUTION_LIMIT_MAX_EXECUTIONS, EXECUTION_LIMIT_MAX_TIME_WINDOW, ExecutionLimitAddonForm, SLIDER_CONVERTER_ECHO, SLIDER_CONVERTER_PULSES, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

@@ -1,4 +1,4 @@
 import { useCatalogStore } from '../useCatalogStore';
 
-/** The catalogue index's root node, `undefined` until the index arrives; inside `CatalogContextProvider`. */
+/** `undefined` until the index arrives. Use inside `CatalogContextProvider`. */
 export const useCatalogRootNode = () => useCatalogStore(x => x.rootNode);

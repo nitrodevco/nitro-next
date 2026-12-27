@@ -1,8 +1,8 @@
-// Body filled by hand from the AS3 (GetHotLooksMessageComposer) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { Byte, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetHotLooksComposerType = {
-    /** How many looks to send: `HotLooksModel.MAXIMUM_HOT_LOOKS`, 20. The official client sends it as one byte. */
+    /** How many looks to send (20). The official client sends it as one byte. */
     amount: number;
 };
 

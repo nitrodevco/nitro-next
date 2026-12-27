@@ -1,16 +1,15 @@
 /**
- * `conditions/TeamHasScore` (`wf_cnd_team_has_score`) - a team's score compares to a number.
+ * A team's score compares to a number (`wf_cnd_team_has_score`).
  *
- * Int params: `[ team, score, comparison ]` - the team is 0 for the triggering user's team
- * (`team.triggerer`) or 1 to 4, the score 0 to 1000 (`setscore2` slider) and the comparison
- * 0 less than, 1 equal, 2 greater than (`comparison.0` to `.2`).
+ * Int params: `[ team, score, comparison ]`. The team is 0 for the triggering user's team
+ * (`team.triggerer`) or 1 to 4, the score 0 to 1000 and the comparison 0 less than, 1 equal, 2
+ * greater than (`comparison.0` to `.2`).
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createSliderSection("wiredfurni.params.setscore2", "points", new §_-L3§(), 0, 1000, 1)`. */
 export const TEAM_HAS_SCORE_MAX = 1000;
 
 export interface TeamHasScoreConditionForm {

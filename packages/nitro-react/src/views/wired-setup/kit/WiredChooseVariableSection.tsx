@@ -1,22 +1,14 @@
 /**
- * `uibuilder/presets/sections/ChooseVariableSection` - a section around one variable picker,
- * titled `variables.variable_selection` unless the box names it, with a source type selector in
- * its header when the box passes source type options.
+ * A section around one variable picker (`ChooseVariableSection`), with a source type selector in its
+ * header when the box passes source type options. `onChange` is the picker's selection callback,
+ * through which some boxes derive other fields.
  *
- * Controlled: `state` is the picker's `WiredVariablePickerState` in the form
- * (`createVariablePickerState` is `init`; `state.target` is the `target` getter) and `onChange`
- * is the picker's selection callback - Flash's `param4`, through which the boxes derive other
- * fields from the chosen variable (the placeholder addon names the placeholder after it and
- * disables the text mode for a variable without a text connector). `filter` is `param3`.
- *
- * The selector's `sourceType` setter: for a merged section (Flash's `mergedId` other than -1)
- * the view passes `onSourceTypeSelect={type => setWiredMergedSourceType(mergedId, type)}`, and the
- * definition's `setMergedType` retargets the picker (`setPickerTarget`). Without
- * `onSourceTypeSelect` the section retargets the picker itself - `target = type`, what Flash does
- * for `mergedId` -1; either way the retargeted picker selects what that target had before, and
- * Flash reports that selection through the callback - so an element whose callback derives
- * fields does the same derivation in its `setMergedType`. `readVariableIds` returns
- * `finalizePickerSelection(ctx.roomVariables, state)` (`finalizeSelection`).
+ * - A merged section passes `onSourceTypeSelect` (`setWiredMergedSourceType`), and the definition's
+ *   `setMergedType` retargets the picker (`setPickerTarget`).
+ * - Without it the section retargets the picker itself.
+ * - Either way the retargeted picker selects what that target had before and reports it through the
+ *   callback, so a box that derives fields does the same in its `setMergedType`.
+ * - `readVariableIds` returns `finalizePickerSelection(ctx.roomVariables, state)`.
  */
 import { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -26,19 +18,19 @@ import { WiredSection } from './WiredSection';
 import { WiredVariablePicker } from './WiredVariablePicker';
 
 export interface WiredChooseVariableSectionProps {
-    /** `param5` - a literal or `${key}`. Default `${wiredfurni.params.variables.variable_selection}`. */
+    /** A literal or `${key}`. Default `${wiredfurni.params.variables.variable_selection}`. */
     title?: string;
-    /** `param2` - the header selector's source types; none, no selector. */
+    /** The header selector's source types; with none there is no selector. */
     sourceTypeOptions?: readonly number[] | null;
-    /** A merged section's `setMergedSourceType` - see the docblock. */
+    /** A merged section's source type change; see above. */
     onSourceTypeSelect?: (sourceType: number) => void;
     filter?: WiredVariableFilter;
     state: WiredVariablePickerState;
     onChange: (state: WiredVariablePickerState, variable: IWiredVariable | null) => void;
-    /** `wiredContext.roomVariablesList.variables` (`getWiredRoomVariables`). */
+    /** The room's variables (`getWiredRoomVariables`). */
     variables: readonly IWiredVariable[] | null | undefined;
     roomId: number;
-    /** `section.disabled` - the whole section greyed out. */
+    /** Greys out the whole section. */
     disabled?: boolean;
 }
 

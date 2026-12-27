@@ -1,13 +1,8 @@
 /**
- * The `groupselection` section of `conditions/ActorIsGroupMember`, the identical
- * `selectors/UsersInGroup` and build 140's "joins or leaves a group" trigger: the room's group
- * (`grouptype.0`) or a group of the editing user's (`grouptype.1`, with the group dropdown under
- * the option, `wiredfurni.tooltip.group` as its caption).
+ * The group section: the room's group, or one of the editing user's groups.
  *
- * `onEditStart`'s `maybeGetGuildMemberships` is the effect below (`requestWiredGuildMemberships`):
- * on every edit it asks for the user's groups, unless the element did less than `requestTimeout`
- * seconds ago. The answer lands in the wired store (`registerWiredSetupHandlers`) and reaches the
- * dropdown as `ctx.guildMemberships` - Flash's `onGuildMemberships` -> `initGuilds`.
+ * Every edit asks for the user's groups, unless the element did less than `requestTimeout` seconds
+ * ago. The answer reaches the dropdown as `ctx.guildMemberships`.
  */
 import { useEffect } from 'react';
 

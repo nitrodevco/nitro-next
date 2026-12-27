@@ -1,14 +1,13 @@
 /**
- * Build 140's `UnknownDefaultActionType_0b1060` - moves the picked furni towards a furni or a user.
+ * Moves the picked furni towards a furni or a user.
  *
- * Int params: `[ the target is a user, tiles to move ]`. The moving furni is furni source 0, the target
- * the merged section of furni source 1 and user source 0.
+ * Int params: `[ the target is a user, tiles to move ]`. The moving furni is furni source 0, the
+ * target the merged section of furni source 1 and user source 0.
  */
 import { WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, type WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `NumberInputParam(1, 1, 100)`. */
 export const MOVE_TOWARDS_MIN_TILES = 1;
 export const MOVE_TOWARDS_MAX_TILES = 100;
 

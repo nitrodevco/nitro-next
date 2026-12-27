@@ -1,12 +1,11 @@
 /**
- * A furni's WIRED label - `com.sulake.habbo.room.object.data.FurnitureLabelData`
- * (WIN63-202610121624): the text in its bubble, the bubble's colour, who may see it and whether
- * it stays open. The base of `FurnitureRegionData`, whose text is its title.
+ * A furni's WIRED label: the text in its bubble, the bubble's colour, who may see it and whether it
+ * stays open. The base of `FurnitureRegionData`, whose text is its title.
  */
 export class FurnitureLabelData {
     public static TYPE_LABEL = 0;
     public static TYPE_REGION = 1;
-    /** `DEFAULT_COLOR`, the settings window's "Blue" (#414A80). */
+    /** The settings window's "Blue" (#414A80). */
     public static DEFAULT_COLOR = 4278912;
     public static VISIBILITY_EVERYONE = 0;
     public static VISIBILITY_WIRED_INSPECTORS = 1;
@@ -25,7 +24,7 @@ export class FurnitureLabelData {
     }
 }
 
-/** One rectangle of a region (Flash reads four ints into a `Rectangle`). */
+/** One rectangle of a region. */
 export interface IFurnitureRegionArea {
     x: number;
     y: number;
@@ -34,9 +33,8 @@ export interface IFurnitureRegionArea {
 }
 
 /**
- * A furni's WIRED region - `FurnitureRegionData`: a title, a description, an offset, a minimum
- * size, a colour (a string) and its areas. The client keeps it in the furni's model and draws
- * nothing for it in this build.
+ * A furni's WIRED region: a title, a description, an offset, a minimum size, a colour (a string) and
+ * its areas. The client keeps it in the furni's model and draws nothing for it.
  */
 export class FurnitureRegionData extends FurnitureLabelData {
     constructor(

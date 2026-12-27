@@ -1,7 +1,4 @@
-/**
- * `conditions/FurniHasAltitude.buildInputs` - the `comparison_selection` section and the
- * `setaltitude` slider (0 to 8000 hundredths, `SliderValueHundredth`, with its number input).
- */
+/** The altitude slider counts hundredths. */
 import { FURNI_HAS_ALTITUDE_MAX, FurniHasAltitudeConditionForm, SLIDER_CONVERTER_HUNDREDTH, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

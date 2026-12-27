@@ -1,7 +1,7 @@
 import { GetTicker } from '@nitrodevco/nitro-renderer';
 import { useEffect, useState } from 'react';
 
-/** `PREVIEW_ZOOM_NORMAL` / `PREVIEW_ZOOM_IN`, and the zoom animation's constants. */
+/** The zoom levels and the zoom animation's constants. */
 export const PREVIEW_ZOOM_NORMAL = 1;
 export const PREVIEW_ZOOM_IN = 2;
 export const PREVIEW_ZOOM_IN_CAMERA_OFFSET_Y = 41;
@@ -9,24 +9,21 @@ const PREVIEW_ZOOM_MOVE_SPEED_DENOMINATOR = 9;
 const PREVIEW_ZOOM_SPEED_SLOW = 0.12;
 const PREVIEW_ZOOM_SPEED_MIN = 0.06;
 
-/** `applyRoomCanvasZoom`'s scale above 1: `(PREVIEW_ZOOM_IN - PREVIEW_ZOOM_NORMAL) * progress`. */
+/** How much the zoom adds above normal at `progress`. */
 export const progressScale = (progress: number) => ((PREVIEW_ZOOM_IN - PREVIEW_ZOOM_NORMAL) * progress);
 
-/**
- * The product view's avatar preview zoom (`ProductViewCatalogWidget`): `zoomProgress` runs from 0
- * (1x) to 1 (2x) and eases towards `setZoomTarget`'s target; `setZoom` puts both there at once.
- */
+/** The avatar preview's zoom: `zoomProgress` runs from 0 (1x) to 1 (2x) and eases towards its target. */
 export const useProductPreviewZoom = () => {
     const [ zoomProgress, setZoomProgress ] = useState(0);
     const [ zoomTarget, setZoomTarget ] = useState(0);
 
-    /** Zoom straight to `value`, without the animation. */
+    /** Zooms straight to `value`, without the animation. */
     const setZoom = (value: number) => {
         setZoomTarget(value);
         setZoomProgress(value);
     };
 
-    // `onPreviewZoomAnimationFrame`: ease the zoom towards its target, fast in the middle.
+    // Eases the zoom towards its target, fast in the middle.
     useEffect(() => {
         if (zoomProgress === zoomTarget) return;
 

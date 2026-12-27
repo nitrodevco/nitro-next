@@ -1,7 +1,7 @@
 /**
- * A notification, warning or confirmation a wired opened for the user - build 140's `UnknownClass_32d2ac`
- * over `wired_ui_dialog_xml`. It opens in the middle of the screen, and its buttons and its close button each
- * send their input; whether that also takes it down is the room's to say (`sendWiredUiInput`).
+ * A notification, warning or confirmation a wired opened for the user (`wired_ui_dialog_xml`), in
+ * the middle of the screen. Its buttons and close button each send their input; whether that also
+ * takes it down is the room's to say (`sendWiredUiInput`).
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 

@@ -1,11 +1,9 @@
 /**
- * Mounts Flash's moderation tool (`ModerationManager`) for a moderator: the start panel once
- * `ModeratorInit` came, and the windows its `WindowTracker` holds - user info, room tool, chatlog
- * send message, mod action and room visits - each once per kind and id, the newest on top; and the
- * call for help queue (`IssueManager`): its browser and an issue handler per bundle handled. The
- * user classification windows (`UserClassificationCtrl`) are no tracked window and need no init:
- * Flash's message handler opens one for whoever gets `UserClassification`. `NewModerationTool`,
- * an easter egg every user has, shows while its store says so.
+ * Mounts the moderation tool (`ModerationManager`) for a moderator: the start panel once
+ * `ModeratorInit` came, its windows (each once per kind and id, the newest on top) and the call for
+ * help queue. The user classification windows need no init: one opens for whoever gets
+ * `UserClassification`. `NewModerationTool`, an easter egg every user has, shows while its store
+ * says so.
  */
 import { moderationWindowKey, useModerationIssueStore, useModerationStore, useNewModerationToolStore } from '#base/context/moderation';
 import { ModActionView } from '#base/views/moderation/ModActionView';

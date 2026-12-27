@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredTradeAddDeleteItemsComposerType = {
@@ -8,7 +8,7 @@ export type WiredTradeAddDeleteItemsComposerType = {
     itemIds: number[];
 };
 
-/** Flash `WiredTradeAddDeleteItemsMessageComposer`, sent by `WiredTradingModel`; answered by `WiredTradeItemsUpdateMessage`. */
+/** Answered by `WiredTradeItemsUpdateMessage`. */
 export class WiredTradeAddDeleteItemsComposer implements IOutgoingPacket<WiredTradeAddDeleteItemsComposerType> {
     public constructor(private params: WiredTradeAddDeleteItemsComposerType) { }
 

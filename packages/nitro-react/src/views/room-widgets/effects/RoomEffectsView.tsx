@@ -1,30 +1,14 @@
 /**
- * The effects the user owns - Flash `EffectsWidget`, on `habbo-room-ui-com`'s `effects_widget` layout
- * (`open`), its bottom-left corner 2 right of the toolbar at the toolbar's bottom
- * (`toolbar.getRect().right + TOOLBAR_MARGIN`, `bottom - height`). `close` hides it (`onClose`).
+ * The effects the user owns (`EffectsWidget`, `effects_widget` layout), its bottom left corner 2
+ * right of the toolbar at the toolbar's bottom.
  *
- * `update` puts one `EffectView` per effect into `list` and sets the list's height to what it holds,
- * between `LIST_HEIGHT_MIN` and `LIST_HEIGHT_MAX`, which the window follows; `no_effects` shows while
- * there are none. An `EffectView` (`update`) is built from `memenu_effect_selected` for the effect
- * being worn, `memenu_effect_unselected` for one that is running, and `memenu_effect_inactive` for one
- * not switched on yet:
+ * `time_left` and `loader_bar` count down once a second from when the server last said how long was
+ * left, stop at zero and wait for the server's expiry. A permanent effect shows no time left. A row
+ * is rebuilt whenever its effect changes, so a hover's hilite is kept only for the state it began
+ * in.
  *
- * - `effect_name` is `${fx_<type>}`, `effect_icon` the effect's icon, `effect_amount` how many there
- *   are, its `effect_amount_bg1` hidden under two.
- * - inactive: `activate_effect` switches it on (`AvatarEffectActivatedComposer`).
- * - running: a click on the row wears it or takes it off (`selectEffect`: `AvatarEffectSelectedComposer`);
- *   `effect_hilite` holds `memenu_fx_pause` over the worn effect or `memenu_fx_play` over the other,
- *   hidden, and an active effect's row shows it while the pointer is over it (`onMouseEvent`). `update`
- *   rebuilds the row - hilite hidden again - whenever the effect changes, so a hover is kept for the
- *   state it began in.
- * - `time_left` and `loader_bar` (its width the share of the duration left of its layout 94,
- *   `onUpdate`) count down once a second from when the server last said how long was left
- *   (`secondsLeftOf`), as `EffectView`'s one-second timer does. The count stops at zero and waits for
- *   the server's expiry. A permanent effect shows no time left, as the port always has.
- *
- * The icons are the inventory library's (`habbo-inventory-com`, `fx_icon_<type>`), as `EffectsModel`
- * draws them; it is not in the boot preload, so the first of these to be drawn pulls its bundle in.
- * `effect_selector`, in the room UI's library, is built by no class of this revision.
+ * The icons are in `habbo-inventory-com`, which is not in the boot preload, so the first one drawn
+ * pulls its bundle in.
  */
 import { useState } from 'react';
 
@@ -42,7 +26,7 @@ export interface RoomEffectsViewProps {
     /** Wearing one that is already running, or taking it off again. */
     onToggleWear: (type: number, isInUse: boolean) => void;
     onClose: () => void;
-    /** `EffectsWidget.open`: `toolbar.getRect().right + 2` - the toolbar's width, plus the two it stands off. */
+    /** The toolbar's width plus the 2 it stands off. */
     left: number;
 }
 
@@ -51,17 +35,16 @@ const SELECTED_TEMPLATE = 'habbo-room-ui-com/memenu_effect_selected';
 const UNSELECTED_TEMPLATE = 'habbo-room-ui-com/memenu_effect_unselected';
 const INACTIVE_TEMPLATE = 'habbo-room-ui-com/memenu_effect_inactive';
 
-/** `EffectView.update`: the hilite's art over the worn effect and over one only running. */
+/** The hilite's art over the worn effect and over one only running. */
 const FX_PAUSE = LayoutImage('habbo-room-ui-com/memenu_fx_pause.png');
 const FX_PLAY = LayoutImage('habbo-room-ui-com/memenu_fx_play.png');
 
-/** `EffectsWidget.LIST_HEIGHT_MAX` / `LIST_HEIGHT_MIN`. */
 const LIST_HEIGHT_MAX = 320;
 const LIST_HEIGHT_MIN = 48;
 
 /**
- * `update`: the list as high as what it holds, within its limits. `IScrollableListWindow.scrollableRegion`
- * is its inner list's, which the template's scrollable window does not hand on, so it is read there.
+ * The template's scrollable window does not hand on `scrollableRegion`, so it is read from its inner
+ * list.
  */
 const arrange = ({ find }: TemplateWindows) => {
     const list = find('list');
@@ -82,7 +65,7 @@ export const RoomEffectsView = ({ effects, onActivate, onToggleWear, onClose, le
     /** The row the pointer is over, with the state `EffectView.update` last built it in. */
     const [ hovered, setHovered ] = useState<{ type: number; isInUse: boolean; isActive: boolean } | null>(null);
     const anyCounting = effects.some(effect => effect.isActive && !effect.isPermanent);
-    // `EffectView`'s timer: one tick a second, only while something is counting down.
+    // One tick a second, only while something is counting down.
     const now = useClock('epoch', 1000, anyCounting);
 
     if (!selectedTemplate || !unselectedTemplate || !inactiveTemplate) return null;
@@ -128,7 +111,6 @@ export const RoomEffectsView = ({ effects, onActivate, onToggleWear, onClose, le
                 effect_hilite: { asset: effect.isInUse ? FX_PAUSE : FX_PLAY, visible: hiliteVisible },
                 time_left: effect.isPermanent ? { visible: false } : { caption: timeLeftText(effect) },
             },
-            // `onUpdate`: the bar the share left of its layout width (`_maxWidth`).
             arrange: ({ find }) => {
                 const bar = find('loader_bar');
 

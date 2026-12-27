@@ -1,8 +1,6 @@
 /**
- * The preview host's chat bubble (`window: 'chatbubble'`, `chatBubblePreview.ts`): a line said in a
- * chat style's draft, drawn as the room's bubble draws it - the style's base tinted by the speaker's
- * colour, its pointer, face, emblem and text - at the room's bubble width, on the host's desktop.
- * Not a Flash feature.
+ * The preview host's chat bubble (`window: 'chatbubble'`): a line in a chat style's draft, drawn as
+ * the room's bubble draws it, on the host's desktop. Not a Flash feature.
  */
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 

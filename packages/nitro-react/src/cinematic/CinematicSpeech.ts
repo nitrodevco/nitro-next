@@ -1,9 +1,9 @@
 /**
- * One speech of build 140's cinematic camera (`UnknownClass_bb7890`): a line said by a user or a furni
- * in a card beside it, letter by letter when asked to, until its time is up, its "Next" is clicked, its
- * speaker leaves or wired closes it - which the server is told, once per line. It finds its own place
- * every frame: over the speaker, under it or beside it, wherever it covers the least of the speaker
- * and of the other cards. `CinematicSpeechView` draws it, from `getView` and, every frame, `position`.
+ * One speech of the cinematic camera: a line said by a user or a furni in a card beside it, letter
+ * by letter when asked to, until its time is up, its "Next" is clicked, its speaker leaves or wired
+ * closes it. The server is told which, once per line. The card finds its own place every frame: over
+ * the speaker, under it or beside it, wherever it covers the least of the speaker and of the other
+ * cards. `CinematicSpeechView` draws it, from `getView` and, every frame, `position`.
  */
 import { IRoom, RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import { IWiredCinematicOperation, WiredCinematicSpeechDoneComposer } from '@nitrodevco/nitro-packets';
@@ -13,18 +13,18 @@ import type { Send } from '#base/context/communication';
 import { cinematicFigureBounds, CinematicRect, intersectionArea, isEmptyRect, rectsIntersect } from './cinematicGeometry';
 import { cinematicFlag, cinematicNumber } from './cinematicOperation';
 
-/** `unk_d83861`: the card's fade, in ms. */
+/** The card's fade, in ms. */
 const FADE_TIME = 160;
-/** `unk_622a82`: a letter's time when the line is revealed gradually, in ms. */
+/** A letter's time when the line is revealed gradually, in ms. */
 const LETTER_TIME = 30;
-/** `unk_75ac84` and `unk_8c084f`: how long the speaker's highest place counts, in ms, and how fast the card sinks after it, per second. */
+/** How long the speaker's highest place counts, in ms, and how fast the card sinks after it, per second. */
 const HEAD_MEMORY = 3000;
 const HEAD_SINK_SPEED = 1.5;
 /** How far the card stays from its speaker, and how much lower it starts as it fades in. */
 const GAP = 10;
 const FADE_DROP = 5;
 
-/** `UnknownClass_f7d470`: why a speech ended. */
+/** Why a speech ended. */
 const REASON_NEXT = 0;
 const REASON_TIMEOUT = 1;
 const REASON_CANCEL = 2;
@@ -45,7 +45,7 @@ export interface CinematicSpeechContent {
 export interface CinematicSpeechLayout {
     width: number;
     height: number;
-    /** `unk_301bfd`: the card without what its pointer needs. */
+    /** The card without what its pointer needs. */
     bodyHeight: number;
     text: { x: number; width: number; height: number; fontSize: number };
     /** The line as markup, and where in it each number of letters ends. */
@@ -245,7 +245,7 @@ export class CinematicSpeech {
         taken.push(rect);
     }
 
-    /** `begin`: a line starts, or is over at once when its speaker is not in the room. */
+    /** A line starts, or is over at once when its speaker is not in the room. */
     private begin(operation: IWiredCinematicOperation): void {
         this._operation = operation;
         this._queued = undefined;
@@ -302,8 +302,8 @@ export class CinematicSpeech {
     }
 
     /**
-     * `unk_62f502`: the top of the speaker the card stands on - the highest of the last three seconds,
-     * so a wave or a hop does not bounce it, which it rises to at once and sinks from slowly.
+     * The top of the speaker the card stands on: the highest of the last three seconds, so a wave or
+     * a hop does not bounce it. The card rises to it at once and sinks from it slowly.
      */
     private trackHead(y: number, flipped: boolean, time: number): number {
         if (flipped !== this._flipped) {
@@ -329,7 +329,7 @@ export class CinematicSpeech {
         return this._headY;
     }
 
-    /** `unk_29413a`: the speaker's bounds on screen, an avatar's without its bubbles and shadow. */
+    /** The speaker's bounds on screen, an avatar's without its bubbles and shadow. */
     private getScreenBounds(location: { x: number; y: number }, scale: number): CinematicRect | undefined {
         const visualization = this._host.room.getRoomObject(this._objectId, this._category)?.visualization;
         const bounds = visualization && cinematicFigureBounds(visualization, true);
@@ -344,7 +344,6 @@ export class CinematicSpeech {
         };
     }
 
-    /** `UnknownClass_b4aa8d.render`. */
     private show(rect: CinematicRect, anchor: { x: number; y: number }, layout: CinematicSpeechLayout, letters: number): void {
         this.position.x = Math.round(rect.x);
         this.position.y = Math.round(rect.y + ((1 - this._fade) * FADE_DROP));
@@ -362,7 +361,10 @@ export class CinematicSpeech {
     }
 }
 
-/** `place`: over the speaker, under it, or beside it - the first that covers nothing, else the one that covers least. */
+/**
+ * Over the speaker, under it, or beside it: the first that covers nothing, else the one that covers
+ * least.
+ */
 const placeSpeech = (anchor: { x: number; y: number }, bounds: CinematicRect, { width, height }: CinematicSpeechLayout, area: CinematicRect, taken: readonly CinematicRect[]): CinematicRect => {
     const above = anchor.y - height - GAP;
     const places = [

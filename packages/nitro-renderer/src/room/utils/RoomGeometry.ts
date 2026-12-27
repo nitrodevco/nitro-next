@@ -1,7 +1,6 @@
 import { IRoomGeometry, IVector3D, RoomGeometryScaleType, Vector3d } from '@nitrodevco/nitro-api';
 import { Point } from 'pixi.js';
 
-/** Port of Flash `RoomGeometry`. */
 export class RoomGeometry implements IRoomGeometry {
     private _updateId: number = 0;
     private _x: IVector3D = new Vector3d();

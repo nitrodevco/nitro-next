@@ -1,25 +1,22 @@
 /**
- * A port of the Flash `ChatTabLayout` (`freeflowchat/viewer/visualization/ChatTabLayout.as`,
- * WIN63-202610121624): a notification bubble whose text has `[a]` markers lines its cells up in
- * columns. Every cell but each row's last is measured on its own line, unwrapped; a column's tab
- * stop is the widest cell so far plus `COLUMN_GAP` (scaled with the chat font). The markers then
- * become tab characters that the text block advances to those stops.
+ * A notification bubble whose text has `[a]` markers lines its cells up in columns
+ * (`ChatTabLayout`). Every cell but each row's last is measured on its own line, unwrapped; a
+ * column's tab stop is the widest cell so far plus `COLUMN_GAP` (scaled with the chat font). The
+ * markers then become tab characters that the text block advances to those stops.
  */
 import type { FlashTextLine } from '../font/flash-text/flashTextBlock';
 import type { FlashTextFormat } from '../font/flash-text/flashTextFormat';
 import { CHAT_TABLE_TAB_MARKER } from './ChatMarkup';
 
-/** `ChatTabLayout.COLUMN_GAP`. */
 const COLUMN_GAP = 8;
 
-/** `ChatTabLayout.LITERAL_TAB_SPACES`: a tab the user typed is four spaces, so only markers make columns. */
+/** A tab the user typed is four spaces, so only markers make columns. */
 const LITERAL_TAB_SPACES = '    ';
 
-/** `ChatTabLayout.MEASUREMENT_GUARD_BASE`. */
 const MEASUREMENT_GUARD_BASE = '|';
 
 export interface ChatTabLayoutResult {
-    /** The markup with every marker a tab character (`createRenderedHtml`). */
+    /** The markup with every marker a tab character. */
     markup: string;
     /** `TextFormat.tabStops` for the bubble's text. */
     tabStops: number[];
@@ -41,8 +38,8 @@ const createMeasurementGuard = (text: string): string => {
 const lastFormat = (line: FlashTextLine): FlashTextFormat | undefined => line.segments[line.segments.length - 1]?.format;
 
 /**
- * `ChatTabLayout.apply` with table tabs on: the column stops for `markup` and the markup to
- * render with them. `null` when a cell cannot be measured (the caller draws the text as it is).
+ * The column stops for `markup` and the markup to render with them. `null` when a cell cannot be
+ * measured (the caller draws the text as it is).
  */
 export const layoutChatTabs = (markup: string, fontSizeScale: number, measureLayout: ChatTabMeasureLayout): ChatTabLayoutResult | null => {
     const text = markup.split('\t').join(LITERAL_TAB_SPACES).replace(/\r\n?/g, '\n');
@@ -65,7 +62,7 @@ export const layoutChatTabs = (markup: string, fontSizeScale: number, measureLay
 
             if (!line) return null;
 
-            // `getCellWidth`: where the guard starts is the cell's width.
+            // Where the guard starts is the cell's width.
             const format = lastFormat(line);
             const guardWidth = format ? measure(guard, format) : 0;
 
@@ -75,7 +72,7 @@ export const layoutChatTabs = (markup: string, fontSizeScale: number, measureLay
 
             if ((cellIndex < (cells.length - 1)) && ((columnWidths[cellIndex] === undefined) || (cellWidth > columnWidths[cellIndex]))) columnWidths[cellIndex] = cellWidth;
 
-            // `hasVisibleContent`: a row whose last cell is blank ends on its last marker.
+            // A row whose last cell is blank ends on its last marker.
             if ((cellIndex === (cells.length - 1)) && (cells.length > 1)) terminalRows[rowIndex] = (line.text.slice(0, line.text.lastIndexOf(guard)).search(/[^ \t]/) === -1);
         }
     }
@@ -89,7 +86,6 @@ export const layoutChatTabs = (markup: string, fontSizeScale: number, measureLay
         tabStops.push(stop);
     }
 
-    // `createRenderedHtml`.
     const rendered = text.split('\n').map((row, rowIndex) => {
         if (terminalRows[rowIndex]) {
             const index = row.lastIndexOf(CHAT_TABLE_TAB_MARKER);

@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One Link connected to a network. Flash `WiredLinkConnection`. */
+/** One Link connected to a network. */
 export type WiredLinkConnectionType = {
     roomId: number;
     roomName: string;
@@ -16,7 +16,7 @@ export type WiredLinkConnectionsMessageType = {
     connections: WiredLinkConnectionType[];
 };
 
-/** The Links connected to one network - the "Connected rooms" window. Flash parser `wiredlink._-7s`. */
+/** The Links connected to one network, for the "Connected rooms" window. */
 export class WiredLinkConnectionsMessage implements IIncomingPacket<WiredLinkConnectionsMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredLinkConnectionsMessageType {
         const roomId = wrapper.readInt();

@@ -1,50 +1,12 @@
 /**
- * The room chat commands of `ChatInputWidgetHandler` (`RWCM_MESSAGE_CHAT`) that open a chooser or
- * manage the room's furni: a message whose first word is one of these is a command, and is not said.
+ * The room chat commands (`ChatInputWidgetHandler`): a message whose first word is one of these is a
+ * command, and is not said.
  *
- * - `:chooser` - the user chooser, unless the room disabled it (`activeRoomHasChooserDisabled`)
- *   for someone without rights;
- * - `:furni` - the furni chooser, for rights, security 2 or an ambassador;
- * - `:pickall`, `:pickallbc`, `:resetscores`, `:ejectall` - `SessionDataManager.pickAllFurniture`,
- *   `pickAllBuilderFurniture`, `resetScores` and `ejectAllFurniture`: for the owner, a controller of
- *   any room or rights, a confirmation and then the command sent as chat
- *   (`sendSpecialCommandMessage`) - `:ejectall` as typed;
- * - `:ejectpets` - `ejectPets`, sent straight away for the owner or a controller of any room.
+ * Without the rights a command asks for, it does nothing and is not said either, unless Flash lets
+ * it through as chat. Staff (security 4) have `:kick`, `:mute` and `:shutup` said, for the server's
+ * own commands. `:d` and `;d` laugh for VIP and are said as well.
  *
- * - `o/`, `_o/`, `_b`, `:idle` - the wave, respect and idle expressions; `:kiss`, `:jump` (and
- *   `:67` under `avatar.expression.67.enabled`) the VIP ones, said as chat without VIP; `:d` / `;d`
- *   laugh for VIP and are said as well;
- * - `:sign <n>`, `:drop` / `:dropitem` - a sign, the hand item dropped;
- * - `:kick`, `:mute` / `:shutup <name>` - for rights (a 2 minute mute); staff (security 4) have
- *   them said, for the server's own commands;
- * - `:ignore`, `:unignore <name>`; `:visit <name>`, `:roomid <id>` (not the room the user is in);
- * - `:aalert <name>`, `:avisit [group]` - for an ambassador or security 4;
- * - `:reload`, `:rollback` - the room's wired, after a confirmation, for the owner or security 5;
- * - `:floor` / `:bcfloor` - the floor plan editor for a group admin or the owner;
- * - `:moonwalk`, `:habnam`, `:yyxxabxa`, `:mutepets`, `:mpgame` - `sendSpecialCommandMessage`;
- * - `:fps <n>`, `:cam` / `:camera` (the `CAMERA` perk), `:fs` / `:fullscreen`, `:donate`;
- * - `:shake`, `:iddqd` / `:flip` - the room shaking or turned over (the special room effects');
- * - `:ping` - the latency as a chat bubble; `:showstats` - the canvas's fps counter;
- * - `:screenshot` / `:ss` (build 145, with `bg`, `view`, `me` / `avatars` / `noavatars`, `nome`,
- *   `noshadows`, `crop` after it), `:hidemouse`, `:demonictriggers` - the room saved as a PNG, the
- *   mouse and tile cursor hidden or shown, the wired triggers inverted or not (`roomDebugCommands`);
- * - `:lang <name>` - the texts of another `localization.<n>` definition;
- * - `:uc <type>`, `:uc hotel <type>` - the room's or the hotel's users of a classification, for
- *   security 4; `:anew` the room's new users, for an ambassador or security 4;
- * - `:news` - the community news page under `client.news.embed.enabled`; `:mail` under
- *   `client.minimail.embed.enabled` - with no page around the client, neither opens an embed.
- *
- * A command's second word `x` is the selected avatar's name (`withSelectedAvatarName`).
- *
- * Without the rights each asks for, the command does nothing and is not said either - unless
- * Flash breaks out of its switch for it, when it is said as chat.
- *
- * What is said instead - chat, a shout, a whisper - and the typing state go out through
- * `RoomSession`'s `sendChatMessage`, `sendShoutMessage`, `sendWhisperMessage` and
- * `sendChatTypingMessage` (`sayChat`, `shoutChat`, `whisperChat`, `sendChatTyping`).
- *
- * Not carried: `:csmm` (`GameManager.generateChecksumMismatch`, for the game centre, which is not
- * ported).
+ * Not ported: `:csmm`, a game centre checksum command.
  */
 import { AvatarExpressionEnum, ClubLevelEnum, RoomControllerLevelEnum, RoomZoomEvent } from '@nitrodevco/nitro-api';
 import { AvatarExpressionComposer, CancelTypingComposer, ChatComposer, PeerUsersClassificationComposer, RoomUsersClassificationComposer, ShoutComposer, SignComposer, StartTypingComposer, VisitUserComposer, WhisperComposer, WiredUpdateRoomComposer } from '@nitrodevco/nitro-packets';
@@ -66,34 +28,30 @@ import { openFurniChooser, openUserChooser } from './roomChooserCommands';
 import { createRoomScreenshot, enableRoomFpsCounter, readRoomScreenshotOptions, toggleDemonicTriggers, toggleRoomMouseHidden } from './roomDebugCommands';
 import { ambassadorAlert, dropCarryItem, ignoreUser, kickUser, muteUser, unignoreUser } from './roomUserCommands';
 
-/** `sendSpecialCommandMessage`: the command goes to the server as a chat message. */
+/** The command goes to the server as a chat message. */
 const sendSpecialCommand = (send: Send, text: string) => send(new ChatComposer({ text, styleId: 0 }));
 
-/** `isRoomOwner || isAnyRoomController || roomControllerLevel >= 1`. */
 const mayManageFurni = () => {
     const { isRoomOwner, controllerLevel } = roomStore.getState();
 
     return isRoomOwner || hasClientGate(ClientGates.AnyRoomController) || (Number(controllerLevel) >= Number(RoomControllerLevelEnum.Guest));
 };
 
-/** `windowManager.confirm("${generic.alert.title}", message)`, sending the command on OK. */
+/** Confirms, then sends the command on OK. */
 const confirmSpecialCommand = (send: Send, messageKey: string, text: string) => {
     const { interpolate, showConfirm } = systemStore.getState();
 
     showConfirm(interpolate('${generic.alert.title}'), interpolate(`\${${messageKey}}`), () => sendSpecialCommand(send, text));
 };
 
-/** `getUserDataByName`. */
 const roomUserByName = (name: string) => Object.values(roomStore.getState().usersByRoomObjectId).find(user => user.name === name);
 
 const hasVip = () => Number(userStore.getState().clubLevel) >= Number(ClubLevelEnum.Vip);
 
-/** `isAmbassador || hasSecurity(4)`. */
 const isAmbassadorOrStaff = () => userStore.getState().isAmbassador || hasClientGate(ClientGates.ChatStaffCommands);
 
 const expression = (send: Send, type: AvatarExpressionEnum) => send(new AvatarExpressionComposer({ expressionType: type }));
 
-/** `onReloadConfirmed` / `onRollbackConfirmed`: `WiredUpdateRoomComposer(rollback)` after the confirmation. */
 const confirmWiredRoomState = (send: Send, rollback: boolean) => {
     const { interpolate, showConfirm } = systemStore.getState();
     const key = rollback ? 'wiredmenu.settings.room_state.roll_back' : 'wiredmenu.settings.room_state.reload';
@@ -101,23 +59,19 @@ const confirmWiredRoomState = (send: Send, rollback: boolean) => {
     showConfirm(interpolate(`\${${key}}`), interpolate(`\${${key}.warning}`), () => send(new WiredUpdateRoomComposer({ rollback })));
 };
 
-/**
- * `HabboWebTools.openNews` without a page around the client: `openWebHabblet('news')`, the
- * community news under `url.prefix` in the hotel's main window.
- */
+/** With no page around the client, the community news under `url.prefix` opens in the hotel's main window. */
 const openNews = () => {
     openHabboMainPage(`${configString('url.prefix')}/community/category/all/1/`);
 };
 
-/** `windowManager.toggleFullScreen`. */
 const toggleFullScreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     else void document.documentElement.requestFullscreen().catch(() => undefined);
 };
 
 /**
- * `ChatInputWidgetHandler`: a command's second word `x` is the selected avatar's name - `:kick x`
- * kicks whoever is selected. The line as it is to be run, and said.
+ * A command's second word `x` is the selected avatar's name: `:kick x` kicks whoever is selected.
+ * Returns the line as it is to be run, and said.
  */
 export const withSelectedAvatarName = (text: string): string => {
     const words = text.split(' ');
@@ -147,7 +101,7 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
             RoomShakingEffect.turnVisualizationOn();
             return true;
         case ':ping':
-            // A ping chat of the user's own with `HabboTracking.latencyPingMs`.
+            // The user's own ping chat, showing the latency.
             showOwnPingChat();
             return true;
         case ':showstats':
@@ -168,16 +122,15 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
             openNews();
             return true;
         case ':mail':
-            // `HabboWebTools.openMinimail`: with no page around the client, `openWebHabblet('minimail')`
-            // knows no such habblet and opens nothing.
+            // With no page around the client, the minimail embed opens nothing.
             return configBoolean('client.minimail.embed.enabled');
         case ':iddqd':
         case ':flip':
-            // `RoomEngineZoomEvent(activeRoomId, -1, true)`: the room turned upside down.
+            // The room turned upside down.
             room.eventDispatcher.dispatchEvent(new RoomZoomEvent(room.roomId, -1, true));
             return true;
         case ':lang':
-            // `activateLocalizationDefinition`: the texts of the hotel definition `localization.<n>` names.
+            // The texts of the hotel definition `localization.<n>` names.
             activateLocalizationDefinition(argument);
             return true;
         case ':uc':
@@ -286,7 +239,7 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
             send(new VisitUserComposer({ playerName: argument }));
             return true;
         case ':roomid': {
-            // Build 145: the room the user is in is not entered again.
+            // The room the user is in is not entered again.
             const roomId = parseInt(argument, 10);
 
             if (roomId !== room.roomId) goToRoom(send, roomId);
@@ -330,14 +283,13 @@ export const runRoomChatCommand = (send: Send, text: string): boolean => {
     return false;
 };
 
-/** `RoomSession.sendChatMessage`: a line said in the chat style, with the tracking id its echo is timed by (`chatLagDetected`). */
+/** Sent with the tracking id its echo is timed by (`chatLagDetected`). */
 export const sayChat = (send: Send, text: string, styleId: number) => send(new ChatComposer({ text, styleId, trackingId: nextChatTrackingId() }));
 
-/** `RoomSession.sendShoutMessage`. */
 export const shoutChat = (send: Send, text: string, styleId: number) => send(new ShoutComposer({ text, styleId }));
 
-/** `RoomSession.sendWhisperMessage`: to the named user only. */
+/** To the named user only. */
 export const whisperChat = (send: Send, recipientName: string, text: string, styleId: number) => send(new WhisperComposer({ recipientName, text, styleId }));
 
-/** `RoomSession.sendChatTypingMessage`: the typing bubble shown or taken away. */
+/** Shows or takes away the typing bubble. */
 export const sendChatTyping = (send: Send, typing: boolean) => send(typing ? new StartTypingComposer({}) : new CancelTypingComposer({}));

@@ -6,7 +6,7 @@ export type SeasonalQuestsMessageType = {
     quests: IQuestMessageData[];
 };
 
-/** Flash `SeasonalQuestsMessageParser`: the quests, with no `openWindow` after them. */
+/** The quests, with no `openWindow` after them. */
 export class SeasonalQuestsMessage implements IIncomingPacket<SeasonalQuestsMessageType> {
     public parse(wrapper: IMessageDataWrapper): SeasonalQuestsMessageType {
         const quests: IQuestMessageData[] = [];

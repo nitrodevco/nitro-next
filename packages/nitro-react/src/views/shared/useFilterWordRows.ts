@@ -2,17 +2,16 @@ import { useState } from 'react';
 
 import { TemplateItem, useTemplate } from '#base/theme';
 
-/** `refreshBadWords` gives every visible row this height, whatever its layout declares. */
+/** Every visible row gets this height, whatever its layout declares. */
 const ROW_HEIGHT = 20;
 
-/** `getBgColor` of `RoomFilterCtrl` and `WordFilterSettingsView`. */
 const ROW_COLOR_SELECTED = 0x9ab8d9;
 const ROW_COLOR_HOVERED = 0xb6d9ff;
 const ROW_COLOR_ODD = 0xffffff;
 const ROW_COLOR_EVEN = 0xe9e9e1;
 
 interface FilterWordRowsOptions {
-    /** The row's template - `ros_badword_xml`, `custom_word_filter_item_xml`. */
+    /** The row's template: `ros_badword_xml` or `custom_word_filter_item_xml`. */
     rowTemplate: string;
     /** The row's text window. */
     textName: string;
@@ -22,10 +21,8 @@ interface FilterWordRowsOptions {
 }
 
 /**
- * The word list of the room's word filter (`RoomFilterCtrl`) and the account's
- * (`WordFilterSettingsView`), which Flash builds the same way: one row per word, 20 high
- * (`refreshBadWords`), coloured by `getBgColor` - the selection over the hover, the hover over the
- * row's own stripe - and a click on its `bg_region` selects it. Returns the list's items.
+ * The rows of a word list, for the room's filter and the account's, which Flash builds the same way.
+ * The selection's colour wins over the hover's, and the hover's over the row's stripe.
  */
 export const useFilterWordRows = ({ rowTemplate, textName, words, selectedIndex, onSelect }: FilterWordRowsOptions): TemplateItem[] => {
     const row = useTemplate(rowTemplate);

@@ -7,12 +7,10 @@ import { getValidRoomObjectDirection } from '#base/utils';
 import { useRoomObjectValidation } from './useRoomObjectValidation';
 
 /**
- * `RoomObjectEventHandler.rotateActiveObjectPreview`, which the wheel over the room calls while a
- * floor item is being placed or moved (`RoomDesktop.mouseWheelHandler`): the ghost turns to its
- * next (or, going back, previous) allowed direction if it fits on its tiles facing that way
- * (`validateFurnitureDirection`), the selection takes the ghost's place and new direction
- * (`updateSelectedObjectData`), and the last mouse move is handled again (`recalibrateMovements`)
- * so the ghost is where the next move would put it. Whether it turned.
+ * Turns the floor item being placed or moved to its next (or previous) allowed direction, if it fits
+ * its tiles facing that way (`rotateActiveObjectPreview`, the wheel over the room). The last mouse
+ * move is then handled again, so the ghost is where the next move would put it. Returns whether it
+ * turned.
  */
 export const useRotateActiveObjectPreview = () => {
     const room = useRoom();

@@ -1,21 +1,7 @@
 /**
- * One WIRED leaderboard panel (WIN63-202610131318 `VariableLeaderboardView`, layout
- * `variable_leaderboard_panel` of `HabboUserDefinedRoomEventsCom`): the title, with the variable
- * shown after it when the leaderboard offers more than one, the description, the column headers,
- * the page's rows and the pager.
- *
- * - The constructor takes `header_template` out of `headers_container`, `row_template` out of
- *   `rows_list` and `choice_template` out of `choice_list`; the headers and rows are clones of them
- *   (`VariableLeaderboardColumnHeaderView`, `VariableLeaderboardRowView`).
- * - `applyPresentation` sizes the window to its columns, `max(250, 38 + column widths + 20)` wide, and
- *   to its page, `rows_list` one 25 px row per entry with the rest of the layout (150 px) around it.
- * - A row (`VariableLeaderboardRowView`): the rank, the holder's face (`focusUserFace(head, 2, 0.5)`
- *   in the 24x24 `face_bitmap`) and name in `profile_region` - a click opens the profile - and one
- *   text per further column (`formatColumn`).
- * - `setBodyState`: the rows, or "Loading..." / "No entries" in their place; `setPager`.
- * - `choice_toggle` (shown with more than one variable) opens `choice_dropdown`, one
- *   `VariableLeaderboardChoiceRowView` per variable: the selected one bold with its tick, the row
- *   under the pointer lighter; a click selects it.
+ * One WIRED leaderboard panel (`VariableLeaderboardView`, layout `variable_leaderboard_panel`): the
+ * title, description, column headers, the page's rows, the pager and, with more than one variable, a
+ * menu to choose one. The window is as wide as its columns and as tall as its page.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { IVariableLeaderboardDescriptor, IVariableLeaderboardRow } from '@nitrodevco/nitro-packets';
@@ -29,49 +15,42 @@ import { VARIABLE_LEADERBOARD_COLUMN_CREATION, VARIABLE_LEADERBOARD_COLUMN_LAST_
 
 const TEMPLATE = 'habbo-user-defined-room-events-com/variable_leaderboard_panel_xml';
 
-/** `VariableLeaderboardView.MIN_WINDOW_WIDTH`. */
 const MIN_WINDOW_WIDTH = 250;
 
-/** `VariableLeaderboardView.RANK_GUTTER_WIDTH`: the rank column every row and the headers start with. */
+/** The rank column that every row and the headers start with. */
 const RANK_GUTTER_WIDTH = 38;
 
-/** The headers the view builds (`_-U2m`), one per column a leaderboard may have. */
+/** One header per column a leaderboard may have. */
 const HEADER_COUNT = 4;
 
-/** `VariableLeaderboardPagingState.MAX_CLIENT_PAGE_SIZE`: the rows the view builds. */
+/** The rows the view builds. */
 const VARIABLE_LEADERBOARD_ROW_COUNT = 20;
 
-/** `VariableLeaderboardRowView`'s `row_background` colours. */
 const ROW_COLOR_LIGHT = 0xff242424;
 const ROW_COLOR_DARK = 0xff1c1c1c;
 
-/** `VariableLeaderboardChoiceRowView.NORMAL_BACKGROUND_COLOR` and the colour under the pointer. */
+/** A choice row's colour, and under the pointer. */
 const CHOICE_COLOR = 0xffeeeeee;
 const CHOICE_HOVER_COLOR = 0xffd7d7d7;
 
-/** `VariableLeaderboardRowView.CELL_HORIZONTAL_PADDING`. */
 const CELL_HORIZONTAL_PADDING = 6;
 
 /** `profile_region`'s `username_text` starts at 31 and keeps 3 px from the region's right edge. */
 const USERNAME_RIGHT_GAP = 3;
 
-/** `focusUserFace(image, "head", 2, 0.5, 24, 24)`. */
 const FACE_DIRECTION = 2;
 const FACE_SCALE = 0.5;
 
 const MINUTE_MS = 60000;
 const HOUR_MS = 3600000;
 
-/** `_-g1H.pixelWidth`: a column's width option in pixels. */
+/** A column's width option in pixels. */
 const leaderboardColumnWidth = (width: number) => [ 70, 90, 120, 170 ][width] ?? 70;
 
 /** `getBodyState`: 0 loading, 1 rows, 2 no entries. */
 export type VariableLeaderboardBodyState = 0 | 1 | 2;
 
-/**
- * `VariableLeaderboardRowView.formatValue`: a whole number gets a comma between each group of three
- * digits (after its sign); anything else is shown as it is.
- */
+/** A whole number gets a comma between each group of three digits; anything else is shown as it is. */
 const formatLeaderboardValue = (value: string | null | undefined) => {
     if (!value) return '';
 
@@ -89,8 +68,8 @@ const formatLeaderboardValue = (value: string | null | undefined) => {
 };
 
 /**
- * `formatTime`: "-" for no time, "Nm ago" within the hour, the time of day today, else the month
- * (without its dot) and day, with the year when it is another year.
+ * "-" for no time, "Nm ago" within the hour, the time of day today, else the month (without its dot)
+ * and day, with the year when it is another year.
  */
 const formatLeaderboardTime = (time: number, now: number) => {
     if (time <= 0) return '-';
@@ -113,7 +92,7 @@ const formatLeaderboardTime = (time: number, now: number) => {
     return (date.getFullYear() === today.getFullYear()) ? day : `${day}, ${date.getFullYear()}`;
 };
 
-/** `formatColumn`: a row's text in a column of a type. */
+/** A row's text in a column of a type. */
 const formatColumn = (type: number, row: IVariableLeaderboardRow, now: number) => {
     switch (type) {
         case VARIABLE_LEADERBOARD_COLUMN_VALUE: {
@@ -134,7 +113,7 @@ const formatColumn = (type: number, row: IVariableLeaderboardRow, now: number) =
     }
 };
 
-/** `VariableLeaderboardColumnHeaderView.setColumn`: a value column's header is centred, the username's not. */
+/** A value column's header is centred, the username's is not. */
 const createHeaderPrototype = (header: TemplateElement, centred: boolean): TemplateElement => ({
     ...header,
     children: header.children.map(child => ((child.name === 'header_text') ? { ...child, vars: { ...child.vars, auto_size: centred ? 'center' : 'none' } } : child)),
@@ -160,9 +139,9 @@ export interface VariableLeaderboardViewProps {
     bodyState: VariableLeaderboardBodyState;
     /** The page's rows, from its first. */
     rows: readonly IVariableLeaderboardRow[];
-    /** The time the rows' times are told against (`refreshRelativeTimes`). */
+    /** The time the rows' times are told against. */
     now: number;
-    /** The rest default to a leaderboard nothing can be done with (`projectDraftView`'s): page 1 of 1, the choices closed. */
+    /** The rest default to a leaderboard nothing can be done with: page 1 of 1, the choices closed. */
     page?: number;
     pageCount?: number;
     canPrevious?: boolean;
@@ -186,7 +165,7 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
 
     const { columns, choices } = descriptor;
     const columnWidths = columns.map(column => leaderboardColumnWidth(column.width));
-    // The constructor's `width` / `height`: the layout around `rows_list`.
+    // The size of the layout around `rows_list`.
     const rowsList = findTemplateChild(template.elements, 'rows_list');
     const chromeWidth = template.width - (rowsList?.width ?? 0);
     const chromeHeight = template.height - (rowsList?.height ?? 0);
@@ -195,10 +174,9 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
     const entriesPerPage = leaderboardPageSize(descriptor);
     const multipleChoices = choices.length > 1;
     const selectedChoice = choices.find(choice => choice.variableId === selectedVariableId);
-    // `updateTitle`.
     const title = (multipleChoices && selectedChoice) ? `${descriptor.title}: ${selectedChoice.displayName}` : descriptor.title;
 
-    // `applyPresentation`: each header at its column's place, past the rank gutter.
+    // Each header at its column's place, past the rank gutter.
     const headers: TemplateItem[] = [];
     let headerX = RANK_GUTTER_WIDTH;
 
@@ -229,10 +207,10 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
         headerX += width;
     }
 
-    // `configureColumns` + `setData` / `clear`: each row's cells by its leaderboard's columns.
     const rowItems: TemplateItem[] = Array.from({ length: VARIABLE_LEADERBOARD_ROW_COUNT }, (_, index): TemplateItem => {
         const row = (bodyState === 1) && (index < entriesPerPage) ? rows[index] : undefined;
-        // Inference: the decompiled constructor loses which of its 20 rows take the lighter colour; every other one from the first.
+        // Inference: the decompiled constructor loses which rows take the lighter colour, so every
+        // other one from the first does.
         const light = (index % 2) === 0;
 
         if (!row) return { key: String(index), from: 'row_template', bindings: { '': { visible: false } } };
@@ -265,7 +243,6 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
         return { key: String(index), from: 'row_template', bindings };
     });
 
-    // `rebuildChoices` + `refreshChoiceRows`.
     const choiceItems: TemplateItem[] = choices.map((choice) => {
         const selected = choice.variableId === selectedVariableId;
 
@@ -293,9 +270,7 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
         headers_container: { added: headers },
         header_template: { visible: false },
         rows_list: { visible: bodyState === 1, items: rowItems },
-        // `setBodyState`.
         body_state_text: { visible: bodyState !== 1, caption: (bodyState === 0) ? '${wiredfurni.variable_leaderboard.loading}' : (bodyState === 2) ? '${wiredfurni.variable_leaderboard.no_entries}' : '' },
-        // `setPager`.
         page_text: { caption: translate('wiredfurni.variable_leaderboard.page', 'Page %page% / %pages%', { page: String(page + 1), pages: String(pageCount) }) },
         previous_button: { disabled: !canPrevious, onPointerTap: props.onPrevious },
         next_button: { disabled: !canNext, onPointerTap: props.onNext },
@@ -313,7 +288,6 @@ export const VariableLeaderboardView = (props: VariableLeaderboardViewProps) => 
         list.setHeight(entriesPerPage * rowHeight);
         window.setHeight(list.height + chromeHeight);
 
-        // `configureColumns`, on every row once the window has its width.
         for (let index = 0; index < VARIABLE_LEADERBOARD_ROW_COUNT; index++) {
             const row = `rows_list/@${index}`;
 

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IChestItemType, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type SelfDonateItemComposerType = {
@@ -7,10 +7,9 @@ export type SelfDonateItemComposerType = {
 };
 
 /**
- * Flash `_-vc.SelfDonateItemMessageComposer`, sent by `roomevents/misc/SelfDonationTool.onDonate`
- * (sandbox hotels only) with the three fields of the chosen `ChestItemType` and an amount; a null
- * poster id goes out as the empty string. Answered by `SelfDonationResultMessage`. The packet tool
- * files it under `Users/`.
+ * Sent by `roomevents/misc/SelfDonationTool` (sandbox hotels only) with the three fields of the
+ * chosen `ChestItemType` and an amount; a null poster id goes out as the empty string. Answered by
+ * `SelfDonationResultMessage`. The packet tool files it under `Users/`.
  */
 export class SelfDonateItemComposer implements IOutgoingPacket<SelfDonateItemComposerType> {
     public constructor(private params: SelfDonateItemComposerType) { }
@@ -21,7 +20,7 @@ export class SelfDonateItemComposer implements IOutgoingPacket<SelfDonateItemCom
             this.params.type.typeId,
             this.params.type.legacyPosterId ?? '',
             this.params.amount,
-            // Build 140: the furni's state, which only a picker its release leaves out fills.
+            // The furni's state, which only a picker left out of Habbo's release fills.
             '',
         ];
     }

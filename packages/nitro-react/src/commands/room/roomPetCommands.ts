@@ -1,9 +1,6 @@
 /**
- * Monsterplant breeding: `BreedPetsMessageComposer`'s states, and `AvatarInfoWidget`'s waiting
- * confirmation shown to whoever proposed it, which calls the breeding off when cancelled - and a
- * pet's commands and info asked for (`RoomSession.requestPetCommands`, `UserDataManager.requestPetInfo`),
- * a dead monsterplant's revival offer, and the pet infostand's rename dialog of Habbo's build 116
- * (`UnknownClass_1e4f20`) sending its name and hearing the answer.
+ * Pet requests: monsterplant breeding and its waiting confirmation, a pet's commands and info, a
+ * dead monsterplant's revival offer, and the pet infostand's rename dialog.
  */
 import { FurnitureSpecialType } from '@nitrodevco/nitro-api';
 import { BreedPetsComposer, GetPetCommandsComposer, GetPetInfoComposer, RenamePetComposer } from '@nitrodevco/nitro-packets';
@@ -12,16 +9,14 @@ import { Send } from '#base/context/communication';
 import { roomStore } from '#base/context/room';
 import { systemStore, translate as t } from '#base/context/system';
 
-/** `BreedPetsMessageComposer`'s states: ask the other plant's owner, call it off, accept. */
+/** Ask the other plant's owner, call it off, accept. */
 export const BREED_ASK = 0;
 export const BREED_CANCEL = 1;
 export const BREED_ACCEPT = 2;
 
 /**
- * `AvatarInfoWidget.showBreedingPetsWaitingConfirmationAlert`: after proposing to breed your
- * monsterplant with someone else's, a `confirm` of `breedpets.confirmation.notification.*` says to
- * wait for them. Its ok only closes it; cancelling it (the cancel link or the header close,
- * `WE_CANCEL` in `onWaitingConfirmationAlert`) calls the breeding off - `cancelBreedPets`. A
+ * After proposing to breed your monsterplant with someone else's, a confirm says to wait for them.
+ * Ok only closes it; cancelling it (the cancel link or the header close) calls the breeding off. A
  * newer proposal replaces it.
  */
 export const showBreedingPetsWaitingConfirmationAlert = (send: Send, petId: number, otherPetId: number) => {
@@ -45,8 +40,8 @@ export const showBreedingPetsWaitingConfirmationAlert = (send: Send, petId: numb
 };
 
 /**
- * `AvatarInfoWidget.removeBreedingPetsWaitingConfirmationAlert`: the waiting confirmation goes
- * without an answer - when the breeding is called off, or a newer one replaces it.
+ * The waiting confirmation goes without an answer, when the breeding is called off or a newer one
+ * replaces it.
  */
 export const removeBreedingPetsWaitingConfirmationAlert = () => {
     const { plantBreedingWaitingDialogId, setPlantBreedingWaitingDialogId } = roomStore.getState();
@@ -57,16 +52,19 @@ export const removeBreedingPetsWaitingConfirmationAlert = () => {
     setPlantBreedingWaitingDialogId(undefined);
 };
 
-/** `RoomSession.requestPetCommands`: the commands the pet knows, for the training window. */
+/** For the training window. */
 export const requestPetCommands = (send: Send, petId: number) => send(new GetPetCommandsComposer({ petId }));
 
-/** `UserDataManager.requestPetInfo`: the pet's level and experience (`RWUAM_REQUEST_PET_UPDATE`). */
+/** The pet's level and experience. */
 export const requestPetInfo = (send: Send, petId: number) => send(new GetPetInfoComposer({ petId }));
 
-/** `findFurnitureData(20, 16)`: the furniture of category (`specialtype`) 20, the monsterplant revival, whose first custom parameter is pet type 16. */
+/**
+ * Furniture category (`specialtype`) 20 is the monsterplant revival, whose first custom parameter is
+ * pet type 16.
+ */
 const REVIVAL_PET_TYPE = '16';
 
-/** `RWUAM_REVIVE_PET`'s `openCatalogPage(findFurnitureData(20, 16))`: the revival's offer, when the catalogue sells one. */
+/** The revival's offer, when the catalogue sells one. */
 export const openPetRevivalOffer = () => {
     const { floorItems, showWindow } = systemStore.getState();
     const revival = Object.values(floorItems).find(furniture => (furniture.specialType === FurnitureSpecialType.MonsterplantRevival) && (furniture.customParams.split(' ')[0] === REVIVAL_PET_TYPE) && (furniture.purchaseOfferId >= 0));
@@ -75,8 +73,8 @@ export const openPetRevivalOffer = () => {
 };
 
 /**
- * The rename dialog's `submit` (`UnknownClass_1e4f20`, build 116): the trimmed name is sent unless
- * it is empty, the pet's own, or a name is already with the server; the dialog then waits.
+ * The trimmed name is sent unless it is empty, the pet's own, or a name is already with the server;
+ * the dialog then waits.
  */
 export const submitPetRename = (send: Send, text: string) => {
     const { petRename, setPetRenamePending } = roomStore.getState();
@@ -89,10 +87,8 @@ export const submitPetRename = (send: Send, text: string) => {
 };
 
 /**
- * The rename dialog's `onResult`, for the pet it is waiting on: a name the server took closes it
- * and asks for the pet's info again (the callback `InfoStandWidget.unk_75caf8` hands it, which asks
- * while the pet's panel is still up - and the dialog only lives while it is); a refused one hands
- * the field back on the pet's name, under the alert.
+ * For the pet the dialog is waiting on: a name the server took closes it and asks for the pet's info
+ * again; a refused one hands the field back on the pet's name, under the alert.
  */
 export const onPetRenameResult = (send: Send, petId: number, success: boolean) => {
     const { petRename, closePetRename, setPetRenamePending } = roomStore.getState();

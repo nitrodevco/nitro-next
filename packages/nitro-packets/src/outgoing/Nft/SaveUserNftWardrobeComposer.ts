@@ -1,6 +1,6 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `SaveUserNftWardrobeMessageComposer(id)`: the NFT outfit to wear. */
+/** The NFT outfit to wear. */
 export type SaveUserNftWardrobeComposerType = {
     id: string;
 };

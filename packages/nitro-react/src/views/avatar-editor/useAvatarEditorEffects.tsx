@@ -1,25 +1,12 @@
 /**
- * The avatar editor's effects tab - `EffectsModel` / `EffectsView` / `AvatarEditorGridViewEffects` /
- * `EffectsParamView` (`effects.in.avatar.editor`):
- * - The tab shows `grid_container` as the parts do (`_effectsGridView` is built on the same
- *   `grid_container`), its `thumbs` a clone of `avatar_editor_effect_griditem` per effect after a
- *   first "remove" item (`avatar_editor_generic_remove_selection`); no palettes. With no effects,
- *   `content_title` and `content_notification` instead.
- * - An item (`AvatarEditorGridItemEffect`): the effect's icon, `effect_amount` over
- *   `effect_amount_bg1` from two copies up, `duration_container` with a black `progress_bar` filled
- *   0x20BF20 for the share of time left (full for a permanent one); `BG_COLOR` full while selected,
- *   at half under the pointer.
- * - A press (`EffectsModel.selectPart`) picks the effect - the first item none - and
- *   `effectParamsContainer` names it (`${fx_<type>}`): `save_to_activate` for one not running yet,
- *   else `time_left_bg` with the time left counting down each second; `get_more_button` opens
- *   `avatareditor.effects.buy.button.catalog.page.name`.
- * - The pick is `figureData.avatarEffectType` in the editor store, which the preview wears; the
- *   editor opens on the effect last worn (`getLastActivatedEffect`), and the server's effect
- *   messages move it too (`registerAvatarEditorHandlers`). A pick (`setAvatarEffectType`) marks it
- *   for the save, which wears it (`HabboInventory.setEffectSelected` -> `EffectsModel.useEffect`:
- *   switched on first when not running, then selected) or takes every effect off
- *   (`deselectAllEffects(true)`: selected -1). Flash keeps that mark until a save, so a pick in an
- *   editor closed without saving is still worn by the next save.
+ * The avatar editor's effects tab (`effects.in.avatar.editor`): in the parts' grid, a first "remove"
+ * item and then one per effect; `effectParamsContainer` names the pick.
+ *
+ * The pick is `figureData.avatarEffectType` in the editor store, which the preview wears; the editor
+ * opens on the effect last worn, and the server's effect messages move it too
+ * (`registerAvatarEditorHandlers`). A pick marks it for the save, which wears it (switched on first
+ * when not running, then selected) or takes every effect off (selected -1). Flash keeps that mark
+ * until a save, so a pick in an editor closed without saving is still worn by the next save.
  */
 import { useState } from 'react';
 
@@ -35,14 +22,14 @@ import { avatarEffectIcon } from '#base/views/shared/avatarEffectIcon';
 
 const GRID_ITEM_TEMPLATE = 'habbo-avatar-editor-com/avatar_editor_effect_griditem_xml';
 const REMOVE_ICON = LayoutImage('habbo-window-manager-com/avatar_editor_generic_remove_selection.png');
-/** `fillRect(..., 2146080)` over a black bitmap. */
+/** The time-left fill, over a black bar. */
 const PROGRESS_COLOR = '#20bf20';
 const PROGRESS_BACKGROUND = '#000000';
 const HOVER_ALPHA = 0.5;
-/** `selectPart(-1)` with no effect worn, and the remove item's pick: no effect. */
+/** No effect: none worn, or the remove item picked. */
 const NO_EFFECT = -1;
 
-/** A black bar `width` wide with its first `share` filled - `progress_bar` / `progress_bar_bitmap`. */
+/** A black bar `width` wide with its first `share` filled. */
 const progressBar = (share: number, width: number, height: number) => (
     <>
         <ColorLayer
@@ -62,7 +49,7 @@ const shareOf = (effect: UserAvatarEffect, now: number) => {
     return (effect.duration > 0) ? (secondsLeftOf(effect, now) / effect.duration) : 0;
 };
 
-/** `progress_bar`'s size in `avatar_editor_effect_griditem`; `progress_bar_bitmap`'s in `effectParamsContainer`. */
+/** The bars' sizes in the grid item and in `effectParamsContainer`. */
 const ITEM_BAR = { width: 40, height: 3 };
 const PARAM_BAR = { width: 120, height: 16 };
 
@@ -80,7 +67,7 @@ export const useAvatarEditorEffects = (shown: boolean) => {
     const [ hovered, setHovered ] = useState<number | null>(null);
     const selected = effects.find(effect => effect.type === avatarEffectType) ?? null;
 
-    // `onSecondsTimer`: the time left counts down each second while the tab is up.
+    // The time left counts down each second while the tab is up.
     const now = useClock('epoch', 1000, shown);
 
     const item = (from: Template, key: string, type: number, effect: UserAvatarEffect | null): TemplateItem => {
@@ -120,7 +107,6 @@ export const useAvatarEditorEffects = (shown: boolean) => {
 
     const running = !!selected && (selected.isActive || selected.isPermanent);
 
-    // `EffectsParamView.updateView`.
     const paramBindings: TemplateBindings = {
         effectParamsContainer: { visible: shown },
         effect_name: selected ? { visible: true, caption: `\${fx_${selected.type}}` } : { visible: false },
@@ -131,7 +117,7 @@ export const useAvatarEditorEffects = (shown: boolean) => {
         get_more_button: { onPointerTap: () => showWindow('catalog', buyPage ? { pageName: buyPage } : {}) },
     };
 
-    /** `HabboAvatarEditor.saveCurrentSelection`'s effect part: only when an effect was picked. */
+    /** Only when an effect was picked. */
     const save = () => {
         if (!avatarEffectPicked) return;
 

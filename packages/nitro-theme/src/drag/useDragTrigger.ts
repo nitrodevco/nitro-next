@@ -4,12 +4,10 @@ import { useContext } from 'react';
 import { DragTargetContext, DragTargetController } from './DragTargetContext';
 
 /**
- * Whether a press on `event.target` reached `event.currentTarget` unclaimed. In the client a
- * `WME_DOWN` goes to the window under the pointer and climbs to its parent only while no window
- * handles it (`MouseEventProcessor.passMouseEvent`), so a button inside a drag bar is pressed, not
- * dragged. A Pixi press bubbles past a button that handles it unless the button stops it, so
- * the claim is read off the path instead: a node between the two with a press or click handler
- * of its own takes the press.
+ * Whether a press on `event.target` reached `event.currentTarget` unclaimed. In Flash a press climbs
+ * to the parent only while no window handles it, so a button inside a drag bar is pressed, not
+ * dragged. A Pixi press bubbles past a button that handles it unless the button stops it, so a node
+ * between the two with a press or click handler of its own takes the press.
  */
 export const reachedUnclaimed = (event: FederatedPointerEvent): boolean => {
     let node = event.target as PixiContainer | null;
@@ -24,12 +22,9 @@ export const reachedUnclaimed = (event: FederatedPointerEvent): boolean => {
 };
 
 /**
- * A window with Flash's `mouse_dragging_trigger` flag (257): the press handler that starts a drag
- * of the nearest `mouse_dragging_target` - `WindowController.update`'s `WME_DOWN` case walks up
- * from the trigger itself to the first ancestor-or-self with flag 32768 and hands it to
- * `getMouseDraggingService().begin`. `ownTarget` is the trigger's own controller when the same
- * window carries both flags (the self in ancestor-or-self); otherwise it is the nearest
- * `DragTargetContext`. Returns `undefined` when disabled, so a non-trigger adds no handler.
+ * The press handler of a `mouse_dragging_trigger` window: drags the nearest `mouse_dragging_target`,
+ * which is `ownTarget` when the same window carries both flags, else the nearest
+ * `DragTargetContext`. `undefined` when disabled, so a non-trigger adds no handler.
  */
 export const useDragTrigger = (enabled: boolean, ownTarget?: DragTargetController | null): ((event: FederatedPointerEvent) => void) | undefined => {
     const inherited = useContext(DragTargetContext);
@@ -38,7 +33,7 @@ export const useDragTrigger = (enabled: boolean, ownTarget?: DragTargetControlle
     if (!enabled || !target) return undefined;
 
     return (event: FederatedPointerEvent) => {
-        // Flash drags on `mouseDown`, the primary button's.
+        // The primary button only, as in Flash.
         if (event.button !== 0 || !reachedUnclaimed(event)) return;
 
         target.begin(event);

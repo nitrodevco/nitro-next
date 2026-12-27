@@ -1,11 +1,8 @@
 /**
- * The preview host's live overlays: a draft's `asset.overlays` entries (an uploaded skin set, one
- * sprite's replacement) drawn before they are saved, with no bundle loaded again. The client applies
- * overlays once, as a library's bundle loads (`utils/assetOverlays.ts`); here each bitmap a draft
- * replaces is swapped in the asset manager, the library's own kept to put back when a later draft
- * (or Habbo's own) leaves it, and the theme's sprites are registered again from the asset manager when
- * one of the theme sheet's changed (`preloadThemeAssets`, after `resetThemeArtCaches`). Only the
- * preview host calls it. Not a Flash feature.
+ * Draws a preview draft's `asset.overlays` entries (an uploaded skin set, a replaced sprite) before
+ * they are saved, with no bundle loaded again. Each replaced bitmap is swapped in the asset manager,
+ * and the library's own is kept to put back when a later draft leaves it. Only the preview host
+ * calls it. Not a Flash feature.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { GetAssetManager, TextureUtils } from '@nitrodevco/nitro-renderer';
@@ -32,10 +29,9 @@ const loadOne = async (name: string, url: string): Promise<Texture | undefined> 
 };
 
 /**
- * Draws the bitmaps `draft` (the draft's `asset.overlays`) replaces where it differs from `hotel` (the
- * hotel's own value), and puts back each one an earlier draft replaced that this one leaves. Resolves
- * true when any bitmap changed (the window is drawn again), once the theme's sprites are registered
- * again if one of them did; never rejects.
+ * Draws the bitmaps where `draft` differs from `hotel` (the hotel's own `asset.overlays`), and puts
+ * back those an earlier draft replaced that this one leaves. Resolves true when any bitmap changed,
+ * after registering the theme's sprites again if one of them did. Never rejects.
  */
 export const applyDesignOverlays = async (hotel: unknown, draft: unknown): Promise<boolean> => {
     const hotels = parseAssetOverlays(hotel) ?? new Map<string, Map<string, string>>();
@@ -78,7 +74,7 @@ export const applyDesignOverlays = async (hotel: unknown, draft: unknown): Promi
 
         if (!texture) return;
 
-        // A draft's own bitmaps are left to the collector, not destroyed: Pixi's batches may still hold them.
+        // A draft's own bitmaps are not destroyed: Pixi's batches may still hold them.
         if (!own.has(name)) own.set(name, current);
 
         assetManager.setTexture(name, texture);

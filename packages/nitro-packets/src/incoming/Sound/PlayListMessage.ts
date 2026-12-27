@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IPlayListData } from './Data/IPlayListData';
@@ -6,8 +6,8 @@ import { PlayListDataParser } from './Data/PlayListDataParser';
 
 export type PlayListMessageType = {
     /**
-     * Milliseconds the machine has played its list for: `SoundMachinePlayListController.onPlayListMessage`
-     * takes it modulo the list's total length to find the song and the point in it the room is at.
+     * Milliseconds the machine has played its list for. Modulo the list's total length, it gives the
+     * song and the point in it the room is at.
      */
     synchronizationCount: number;
     playList: IPlayListData[];

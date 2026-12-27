@@ -1,9 +1,8 @@
 import { useCatalogStoreApi } from '../useCatalogStoreApi';
 
 /**
- * The catalogue store's actions, every slice's. Zustand actions are created once and never
- * change, so they are read off the store rather than subscribed to: a component using these
- * re-renders for nothing.
+ * Every slice's actions. Actions never change, so they are read off the store: subscribing would
+ * re-render for nothing.
  */
 export const useCatalogActions = () => {
     const state = useCatalogStoreApi().getState();

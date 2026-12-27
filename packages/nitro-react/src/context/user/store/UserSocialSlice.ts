@@ -2,8 +2,7 @@ import { StateCreator } from 'zustand';
 
 /**
  * Who the user has ignored, blocked and already asked to be friends with, and the badges of the
- * groups seen so far - what Flash's `SessionDataManager` kept in its `IgnoredUsersManager`,
- * `BlockedUsersManager` and `HabboGroupInfoManager`, and what the avatar menu asks it about.
+ * groups seen so far. The avatar menu asks it about them.
  */
 type State = {
     ignoredUserIds: number[];
@@ -16,14 +15,14 @@ type State = {
 
 type Actions = {
     setIgnoredUsers: (userIds: number[]) => void;
-    /** `IgnoredUsersManager.onIgnoreResult`: 1 ignored, 2 ignored and the oldest dropped, 3 unignored. */
+    /** Results: 1 ignored, 2 ignored and the oldest dropped, 3 unignored. */
     applyIgnoreResult: (result: number, userId: number) => void;
     setBlockedUsers: (userIds: number[]) => void;
-    /** `BlockedUsersManager.onBlockUpdate`: 1 blocked, 0 unblocked. */
+    /** Results: 1 blocked, 0 unblocked. */
     applyBlockUpdate: (result: number, userId: number) => void;
     mergeGroupBadges: (badges: Map<number, string>) => void;
     markFriendRequestSent: (userId: number) => void;
-    /** `SessionDataManager.giveRespect` counts the respect down as it sends it. */
+    /** Counts the respect down as it is sent. */
     spendRespect: () => void;
 };
 

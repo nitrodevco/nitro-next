@@ -1,9 +1,8 @@
 /**
- * Mounts the wired menu (`WiredMenuController`) and the windows it owns. The menu is the
- * `wired_menu` window - the toolbar icon toggles it, a `wiredmenu/...` link opens it - and it is
- * only shown with the menu enabled (`wired.menu.enabled`) and the read permission (`showView`).
- * The error info, room log and variable management windows open from what the server sends and
- * live in the wired store; the value bubbles of "highlight holders" are drawn over the room.
+ * Mounts the wired menu and the windows it owns (`WiredMenuController`). The menu is the
+ * `wired_menu` window, opened by the toolbar icon or a `wiredmenu/...` link, and only shown with
+ * `wired.menu.enabled` and the read permission. The error info, room log and variable management
+ * windows open from what the server sends and live in the wired store.
  */
 import { showWiredErrorInfo } from '#base/commands';
 import { useIsWindowVisible } from '#base/context/system';

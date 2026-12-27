@@ -11,13 +11,10 @@ import { FURNITURE_RECOLOR_WIDGET, FurnitureRecolorData } from '#base/utils';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The furniture half of Flash's `RoomMessageHandler`: floor and wall items arriving, updating
- * and leaving, the sliding and wired movement bundles, dice values and one-way doors. Every
- * packet ends in a call on the room, which owns the objects; the store only learns what the
- * widgets need.
+ * Floor and wall items arriving, updating and leaving, movement bundles, dice values and one-way
+ * doors. The room owns the objects; the store only learns what the widgets need.
  *
- * The furni aliases (`onFurnitureAliases`) are the content loader's, not a room's: a type drawn
- * from another type's asset (`RoomEngine.setRoomObjectAlias`).
+ * Furni aliases go to the content loader, not a room: a type drawn from another type's asset.
  */
 export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConnection) => {
     const addRoomObjectFloor = (item: IRoomFloorItem) => {
@@ -109,7 +106,6 @@ export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConn
             room.updateRoomObjectFloor(data.objectId, undefined, undefined, data.stuffData.state, data.stuffData);
         }),
 
-        // `onFurniRecolorUpdate`: each entry's colour goes into the map data of the furni it names.
         on(FurniRecolorUpdateMessage, (data) => {
             const room = getRoom();
 
@@ -117,8 +113,8 @@ export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConn
 
             for (const { objectIds, red, green, blue } of data.updates) room.updateFurnitureColor(objectIds, red, green, blue);
 
-            // `FurnitureRecolorController.onFurniRecolorUpdate`: the update that names the open
-            // window's furni with the colour it sent ends the wait, and the window reads again.
+            // The update naming the open window's furni with the colour it sent ends the wait, and
+            // the window reads again.
             const { openWidgets, mergeRoomWidgetData } = roomStore.getState();
             const recolor = openWidgets[FURNITURE_RECOLOR_WIDGET] as IRoomWidgetRequest<FurnitureRecolorData> | undefined;
             const pendingColor = recolor?.data?.pendingColor;
@@ -135,8 +131,8 @@ export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConn
         }),
 
         /*
-         * `RoomMessageHandler.onObjectRemoveConfirm`: the server asks before a pickup - its title and
-         * text are localization keys - and OK sends the pickup again, confirmed.
+         * The server asks before a pickup (title and text are localization keys); OK sends the
+         * pickup again, confirmed.
          */
         on(ObjectRemoveConfirmMessage, ({ id, category, confirmTitle, confirmBody }) => {
             const { interpolate, showConfirm } = systemStore.getState();
@@ -149,7 +145,7 @@ export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConn
 
             if (!room) return;
 
-            // `onObjectRemove`: an expired item was picked up by no one.
+            // An expired item was picked up by no one.
             const pickerId = data.isExpired ? -1 : data.pickerId;
 
             const remove = (room: IRoom) => {
@@ -178,7 +174,7 @@ export const registerRoomFurnitureHandlers = ({ subscribe, send }: WebSocketConn
                 room.removeRoomObjectFloor(objectId, data.byInvisibleFurniManager);
             }
 
-            // RoomMessageHandler.onObjectRemoveMultiple refreshes the tile map once, after the last one.
+            // The tile map is refreshed once, after the last one.
             room.refreshTileObjectMap();
         }),
 

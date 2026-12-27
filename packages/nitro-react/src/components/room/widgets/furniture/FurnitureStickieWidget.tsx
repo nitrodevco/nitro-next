@@ -8,14 +8,12 @@ import { parseStickieData } from '#base/utils';
 import { FurnitureStickieView } from '#base/views/room-widgets/furniture/FurnitureStickieView';
 
 /**
- * The post-it dialog, and the one widget that proves the bridge runs in both directions: a save
- * goes out as `SetItemDataComposer`, the server answers with an item-data update, the logic
- * re-fires its widget request, and the request's bumped sequence brings us back here to re-read
- * the model. Nothing has to subscribe to the packet.
+ * The post-it dialog. A save goes out as `SetItemDataComposer`, the server answers with an item-data
+ * update, the logic re-fires its widget request, and the request's bumped sequence brings us back
+ * here to re-read the model. Nothing has to subscribe to the packet.
  *
- * `furniture_itemdata` holds the colour and the text in one string, split at the first space -
- * the same parse Flash's `FurnitureStickieWidgetHandler` did, down to the six-character floor
- * below which there is nothing worth showing.
+ * `furniture_itemdata` holds the colour and the text in one string, split at the first space, with a
+ * six-character floor below which there is nothing worth showing.
  */
 export const FurnitureStickieWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.STICKIE);
@@ -53,7 +51,7 @@ export const FurnitureStickieWidget = () => {
             objectType={roomObject.type}
             colorHex={colorHex}
             text={text}
-            // `FurnitureStickieWidgetHandler`: `isRoomOwner || isAnyRoomController` edits and deletes; rights do not.
+            // The room owner or any room controller edits and deletes; rights do not.
             canModify={isRoomOwner || isAnyRoomController}
             onSave={onSave}
             onDelete={onDelete}

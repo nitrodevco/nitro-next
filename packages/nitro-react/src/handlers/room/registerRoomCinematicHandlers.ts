@@ -6,7 +6,7 @@ import { inRoomStoreScope } from '#base/context/room';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** Build 140's `UnknownClass_0e5e59.unk_d1b9d6`: what the room's wired do to the user's camera. A room drawn beside the user's own has none. */
+/** What the room's wired do to the user's camera. A room drawn beside the user's own has none. */
 export const registerRoomCinematicHandlers = ({ subscribe }: WebSocketConnection) => {
     return subscribeAll(subscribe, [
         on(WiredCinematicMessage, (data) => {

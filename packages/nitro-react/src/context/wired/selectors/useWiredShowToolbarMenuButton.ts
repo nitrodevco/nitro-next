@@ -2,7 +2,7 @@ import { useWiredStore } from '../useWiredStore';
 import { useWiredHasReadPermission } from './useWiredHasReadPermission';
 import { useWiredMenuEnabled } from './useWiredMenuEnabled';
 
-/** `HabboUserDefinedRoomEvents.showToolbarMenuButton` - `BottomBarLeft` shows the wired menu icon by it, in a room only. */
+/** Whether the bottom bar shows the wired menu icon; only in a room. */
 export const useWiredShowToolbarMenuButton = () => {
     const menuEnabled = useWiredMenuEnabled();
     const hasReadPermission = useWiredHasReadPermission();

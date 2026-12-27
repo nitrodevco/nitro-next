@@ -1,7 +1,6 @@
 /**
- * One of the nine sample buttons of `UnknownAbstractSectionPreset_9ff764.refreshButtons` (build 140):
- * a tile of the trax editor, 21x21 - the pack's colour in its rounded square, the module's shading
- * over it and the sample's own sign, out of the strip of nine.
+ * One of the nine sample buttons of the trax editor: a 21x21 tile in the pack's colour, with the
+ * sample's own sign.
  */
 import { useTranslation } from '#base/context/system';
 import { ColorLayer, LayoutImage, Region, ThemeImage } from '#base/theme';

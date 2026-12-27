@@ -41,12 +41,13 @@ export class TextureUtils {
     }
 
     /**
-     * Destroys a texture that a room may have drawn. Pixi v8 keeps each render group's batches - and
-     * the texture sources a batch binds - until the group's structure changes; a sprite moved onto a
-     * texture whose source is already in its batch (`Texture.EMPTY`, another frame of the same sheet)
-     * changes nothing structural, so the old source stays in the cached bind group. Destroyed, that
-     * source is bound again on the next draw and Pixi throws (`addressModeU` of null), which stops the
-     * ticker - a mannequin whose outfit changed froze its room. So every watched group is rebuilt first.
+     * Destroys a texture that a room may have drawn. Pixi v8 keeps each render group's batches, and
+     * the texture sources a batch binds, until the group's structure changes. A sprite moved onto a
+     * texture whose source is already in its batch (`Texture.EMPTY`, another frame of the same
+     * sheet) changes nothing structural, so the old source stays in the cached bind group.
+     * Destroyed, that source is bound again on the next draw and Pixi throws (`addressModeU` of
+     * null), which stops the ticker: a mannequin whose outfit changed froze its room. So every
+     * watched group is rebuilt first.
      */
     public static destroyTexture(texture: Texture, destroySource: boolean = true): void {
         if (!texture || texture.destroyed) return;
@@ -58,7 +59,7 @@ export class TextureUtils {
         texture.destroy(destroySource);
     }
 
-    /** `destroyTexture` for a bare source - a collection's sheet, once its frames are gone. */
+    /** `destroyTexture` for a bare source: a collection's sheet, once its frames are gone. */
     public static destroySource(source: TextureSource): void {
         if (!source || source.destroyed) return;
 
@@ -70,9 +71,9 @@ export class TextureUtils {
 
     /**
      * Rebuilds the batches of every watched container (the room canvases and the UI stage) before a
-     * texture they may draw is destroyed. A pooled texture can be drawn by either - an avatar head
-     * shows in the room and in a chat bubble - so every destroy path rebuilds them all. A render group
-     * only rebuilds its own instructions, so the nested groups under each are marked as well.
+     * texture they may draw is destroyed. A pooled texture can be drawn by either (an avatar head
+     * shows in the room and in a chat bubble), so every destroy path rebuilds them all. A render
+     * group only rebuilds its own instructions, so the nested groups under each are marked as well.
      */
     public static rebuildWatchedBatches(): void {
         const markGroup = (group: RenderGroup): void => {
@@ -95,13 +96,14 @@ export class TextureUtils {
     }
 
     /**
-     * Detaches a source, and its style, from Pixi's batch bind groups before the source is destroyed.
-     * The WebGPU batcher caches a bind group for every texture combination it has drawn and never evicts
-     * one, so a pooled texture reused across frames ends up subscribed to hundreds of them. Destroying the
-     * source then warns once per group (`a 'textureSampler' was destroyed while still bound`), flooding the
-     * console and stalling the frame. This does what `BindGroup.onResourceChange` would - empties the slot
-     * and moves the group's key off it (`_rekey` to -1) - without the warning. An emptied texture batch
-     * group counts as dead, so a batch still holding it builds a new one instead of binding it.
+     * Detaches a source, and its style, from Pixi's batch bind groups before the source is
+     * destroyed. The WebGPU batcher caches a bind group for every texture combination it has drawn
+     * and never evicts one, so a pooled texture reused across frames ends up subscribed to hundreds
+     * of them. Destroying the source then warns once per group (`a 'textureSampler' was destroyed
+     * while still bound`), flooding the console and stalling the frame. This does what
+     * `BindGroup.onResourceChange` would (empties the slot and moves the group's key off it,
+     * `_rekey` to -1) without the warning. An emptied texture batch group counts as dead, so a batch
+     * still holding it builds a new one instead of binding it.
      */
     private static releaseBatchBindGroups(source: TextureSource): void {
         if (!source || source.destroyed) return;
@@ -149,12 +151,13 @@ export class TextureUtils {
     }
 
     /**
-     * Lets textures the room no longer draws be garbage collected. Pixi's WebGPU batcher caches a bind
-     * group for every texture combination it has drawn and never evicts one, so every avatar frame,
-     * chat bubble and furniture texture of a busy room stayed reachable - with its pixels and hit map -
-     * for the rest of the session, even after leaving. The patched `pixi.js` (`.yarn/patches`) adds
-     * `pruneTextureBatchBindGroups`, which drops the groups not drawn recently; a dropped group that is
-     * drawn again rejoins the cache, so nothing still on screen is affected.
+     * Lets textures the room no longer draws be garbage collected. Pixi's WebGPU batcher caches a
+     * bind group for every texture combination it has drawn and never evicts one, so every avatar
+     * frame, chat bubble and furniture texture of a busy room stayed reachable, with its pixels and
+     * hit map, for the rest of the session, even after leaving. The patched `pixi.js`
+     * (`.yarn/patches`) adds `pruneTextureBatchBindGroups`, which drops the groups not drawn
+     * recently; a dropped group that is drawn again rejoins the cache, so nothing still on screen is
+     * affected.
      */
     public static pruneBatchBindGroups(): number {
         return pruneTextureBatchBindGroups(performance.now(), BATCH_BIND_GROUP_MAX_IDLE);
@@ -185,7 +188,7 @@ export class TextureUtils {
         bitmap.close();
     }
 
-    /** Decodes an encoded image straight into a texture. A `Blob` is handed to the decoder as is - no intermediate byte copy. */
+    /** A `Blob` is handed to the decoder as is, with no intermediate byte copy. */
     public static async textureFromEncodedBytes(bytes: ArrayBuffer | Uint8Array | Blob, mimeType: string = 'image/png', label?: string): Promise<Texture> {
         const bitmap = await createImageBitmap(bytes instanceof Blob ? bytes : new Blob([ bytes as BlobPart ], { type: mimeType }));
         const texture = new Texture({ source: new ImageSource({ resource: bitmap, label }) });
@@ -279,14 +282,14 @@ export class TextureUtils {
     /**
      * A copy of `source` drawn at `scale`, the way the Flash `AvatarImage` reduced its renders:
      * `BitmapData.draw` with smoothing (an area-averaged resample), then a 3x3 sharpen
-     * (`ConvolutionFilter(3, 3, [-0.08 x 8, 1.64], 1)`) with Flash's defaults - `preserveAlpha`
-     * (only RGB is sharpened, so a cut-out avatar gets no halo) and `clamp` (edge pixels sample
-     * themselves outward). Pixel art scaled down with nearest-neighbour sampling drops whole rows
-     * and columns and looks squashed; this keeps it legible and matches the SWF pixel for pixel.
+     * (`ConvolutionFilter(3, 3, [-0.08 x 8, 1.64], 1)`) with Flash's defaults, `preserveAlpha` (only
+     * RGB is sharpened, so a cut-out avatar gets no halo) and `clamp` (edge pixels sample themselves
+     * outward). Pixel art scaled down with nearest-neighbour sampling drops whole rows and columns
+     * and looks squashed; this keeps it legible and matches the SWF pixel for pixel.
      *
      * Done on a 2D canvas rather than as a GPU filter: a shader convolution runs on premultiplied
-     * RGBA (alpha gets sharpened too, fringing the edges) and its texel size drifts with the
-     * render target's resolution. The result is a pooled render texture the caller owns
+     * RGBA (alpha gets sharpened too, fringing the edges) and its texel size drifts with the render
+     * target's resolution. The result is a pooled render texture the caller owns
      * (`TexturePool.releaseTexture` when done).
      *
      * `region` copies that part of `source` alone (`getDrawnBounds`: without its empty edges), at a
@@ -341,7 +344,7 @@ export class TextureUtils {
         return drawnBounds(pixels, width, height);
     }
 
-    /** The Flash `AvatarImage` sharpen: 3x3 kernel, divisor 1, alpha preserved, edges clamped. */
+    /** 3x3 kernel, divisor 1, alpha preserved, edges clamped. */
     private static sharpen(image: ImageData): ImageData {
         const { width, height, data } = image;
         const edge = REDUCED_TEXTURE_SHARPEN / -100;
@@ -378,8 +381,8 @@ export class TextureUtils {
     }
 
     /**
-     * `Canvas.averageColor(bitmap)`. The texture is drawn to be read, as its frame may be in a sheet
-     * that is only on the GPU; the sprite drawn is destroyed, with the render group it was given.
+     * The texture is drawn to be read, as its frame may be in a sheet that is only on the GPU. The
+     * sprite drawn is destroyed, with the render group it was given.
      */
     public static getAverageColor(texture: Texture | undefined): number {
         if (!texture || (texture === Texture.EMPTY)) return 0xFFFFFF;

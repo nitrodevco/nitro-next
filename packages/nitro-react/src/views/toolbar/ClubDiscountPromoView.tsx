@@ -7,57 +7,44 @@ import { useConfigBoolean } from '#base/context/system';
 import { getPurseClubType, useOwnClubSubscription } from '#base/context/user';
 import { Box, TemplateWindow, TemplateWindows } from '#base/theme';
 
-/** `ClubDiscountPromoExtension.onTextRegionMouseOver` / `onTextRegionMouseOut`: `promo_text`'s colours. */
+/** The text's colour under the pointer. */
 const TEXT_COLOR_HIGHLIGHT = 0xbae1f9;
 const TEXT_COLOR_NORMAL = 0xffffff;
 
-/** `ClubDiscountPromoExtension.assignState`: the style `club_icon` gets. */
 const ICON_STYLE_CLUB = '14';
 
-/** `createWindow`: the glint `flashing_animation` draws, `extend_hilite_png`. */
+/** The glint's bitmap. */
 const GLINT_ASSET = 'habbo-toolbar-com-extend_hilite';
-/** `extend_hilite_png`'s size, which `resetAnimationVariables` and `onAnimationTimer` read off the bitmap. */
+/** The glint bitmap's width. */
 const GLINT_WIDTH = 46;
 const GLINT_HEIGHT = 28;
-/** `club_discount_promotion_xml`'s size: the bar's, which nothing resizes. */
+/** The bar's width, which nothing resizes. */
 const BAR_WIDTH = 192;
 const BAR_HEIGHT = 44;
-/** `_animBlockMoveAmount`. */
 const GLINT_MOVE_AMOUNT = BAR_WIDTH - 7 - GLINT_WIDTH;
-/** `animate`: the timer that starts the glint, every 15 s. */
+/** The glint starts this long after the bar is built. */
 const GLINT_TRIGGER_DELAY = 15000;
-/** `startAnimationTimer`: `Timer(25, 26)`. */
+/** Between the glint's steps, in milliseconds. */
 const GLINT_STEP_DELAY = 25;
 const GLINT_STEPS = 26;
 
-/**
- * Flash's `toolbar/extensions/ClubDiscountPromoExtension` over `habbo-toolbar-com/club_discount_promotion_xml`:
- * the bar `HabboToolbar.initVipExtendExtension` creates while `club.membership.extend.vip.promotion.enabled`,
- * docked as `club_promo` at priority 10 - under the purse, above the targeted offer (13) - while the
- * membership is expiring and VIP (`onClubChanged`: `clubIsExpiring` and `isExtensionEnabled`, club level 2).
- * With under a day left it goes when the membership does (`onExtendOfferExpire`). The VIP quests promo
- * detaches it while that is docked (`CitizenshipVipQuestsPromoExtension.onCitizenshipQuestPromoEnabled`).
- *
- * `promo_text` and its shadow read `discount.bar.vip.expiring`; a click on `text_region` asks for the
- * extension offer (`onTextRegionClicked`), whose dialog `showClubExtendOffer` puts up. The text turns
- * `0xbae1f9` under the pointer.
- *
- * The glint (`animate`, `onTriggerTimer`, `onAnimationTimer`): 15 s after the bar is built,
- * `flashing_animation` shows `extend_hilite_png` at 3,3, as tall as the bar less 6, and slides it
- * right over 26 steps 25 ms apart - `x = 3 + step / 20 * (width - 7 - 46)`; once it passes that
- * distance the window narrows to what is left of the bar and draws the bitmap's left part
- * (`copyPixels`) - then `clearAnimation` hides it. `clearAnimation` also drops the window
- * reference, so the 15 s timer's later ticks find nothing to show: the glint plays once per bar.
- */
-/** `onAnimationTimer`: where `flashing_animation` is at a step, and the part of the bitmap it draws. */
+/** Where the glint is at a step, and the part of the bitmap it draws. */
 const glintAt = (step: number) => {
-    // `IWindow.x` is an int.
+    // Flash window positions are integers.
     const x = Math.trunc(3 + ((step / 20) * GLINT_MOVE_AMOUNT));
     const width = (x > GLINT_MOVE_AMOUNT) ? (BAR_WIDTH - 4 - x) : GLINT_WIDTH;
 
     return { x, width, frame: { x: 0, y: 0, width, height: GLINT_HEIGHT } };
 };
 
+/**
+ * The club discount bar under the purse (`ClubDiscountPromoExtension`), shown while a VIP membership
+ * is expiring and `club.membership.extend.vip.promotion.enabled` is on. With under a day left it
+ * goes when the membership does. It is detached while the VIP quests promo is docked. A click on the
+ * text asks for the extension offer.
+ *
+ * A glint slides across the bar once, 15 s after it is built.
+ */
 export const ClubDiscountPromoView = () => {
     const enabled = useConfigBoolean('club.membership.extend.vip.promotion.enabled');
     const vipQuestsPromoAttached = useQuestsStore(x => x.vipQuestsPromoAttached);
@@ -66,7 +53,6 @@ export const ClubDiscountPromoView = () => {
     // The countdown the bar was taken down for; a new subscription status brings it back.
     const [ expiredAt, setExpiredAt ] = useState<number | null>(null);
 
-    // `onClubChanged`: a membership with under a day left takes the bar down when it runs out.
     useEffect(() => {
         if ((minutesLeft <= 0) || (minutesLeft >= 1440)) return;
 
@@ -83,15 +69,14 @@ export const ClubDiscountPromoView = () => {
 const ClubDiscountPromoContent = () => {
     const { send } = useWebSocketContext();
     const [ hover, setHover ] = useState(false);
-    // `§_-n1X§` of the step drawn; null while `flashing_animation` is hidden.
+    // The step drawn; null while the glint is hidden.
     const [ glintStep, setGlintStep ] = useState<number | null>(null);
 
     useEffect(() => {
         let stepTimer: ReturnType<typeof setInterval> | undefined = undefined;
 
-        // `onTriggerTimer` -> `resetAnimationVariables` (step 0) and `startAnimationTimer`. Each tick
-        // places the window for the step it counts, then counts on; the last tick's step is cleared
-        // at once by `onAnimationTimerComplete`, so it is never drawn.
+        // Each tick places the glint for the step it counts. The last step is cleared at once, so it
+        // is never drawn.
         const trigger = setTimeout(() => {
             let ticks = 0;
 

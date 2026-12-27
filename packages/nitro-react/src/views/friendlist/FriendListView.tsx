@@ -28,55 +28,41 @@ import { buttonImage, FRIEND_LIST_PAGE_SIZE, FriendCategoryRow, friendListImage,
 import { FriendListRelationshipChooser } from './FriendListRelationshipChooser';
 
 /**
- * The friend list window - `habbo-friend-list-com/main_window_xml` as `FriendListView` and
- * `FriendListTabsView` fill it: a `flt_<id>` per tab in `main_content`, each its 18px `header` and,
- * while it is the open tab, the `tab_content` holding its list and footer; the window's `footer`
- * under them carries the `info_text` `showInfo` fills with the hovered control's tip, and the
- * `open_edit_ctgs_but` `prepare` shows only with `friendship.category.management.enabled` on and
- * `spaweb` not 1: it opens the hotel's `link.format.friendlist.pref` page.
+ * The friend list window (`FriendListView`, `FriendListTabsView`): the tabs, each with a header and,
+ * while open, its list and footer, then the window's footer with the hovered control's tip.
  *
- * With every tab closed the window is as tall as its headers; with one open its height comes from
- * the window - 350 at first, then what the user resizes it to - and the open tab takes what the
- * headers leave (`onWindow`'s `tabContentHeight`), so the scaler only works with a tab open. Where
- * Flash grows the window when the requests tab appears, this keeps the window and shortens the
- * open tab.
+ * With every tab closed the window is as tall as its headers. With one open its height is 350 at
+ * first, then what the user resizes it to, and only then does the scaler work. Where Flash grows the
+ * window when the requests tab appears, this keeps the window and shortens the open tab.
  */
 type FriendListTabName = Exclude<WindowParams<'friendlist'>['tab'], '' | undefined>;
 
 const LIBRARY = 'habbo-friend-list-com';
 
-/** `FriendListView.DEFAULT_LOCATION`. */
 const DEFAULT_LOCATION = { x: 110, y: 50 };
 
-/**
- * `FriendListTabs`: the three tabs by their `flt_<id>` in `main_window`, with the footer each adds
- * to its `tab_content` and its header bitmap. `FriendListLaf.getTabTextColor` / `getTabBgColor`
- * give the caption's and the content's colours.
- */
+/** The three tabs, with each one's footer, header bitmap and caption and content colours. */
 const TABS: readonly { name: FriendListTabName; id: number; caption: string; footer: string; header: string; textColor: number; background: number }[] = [
     { name: 'friends', id: 1, caption: '${friendlist.friends}', footer: 'friends_footer', header: 'hdr_friends', textColor: 0x000000, background: 0xffffffff },
     { name: 'requests', id: 2, caption: '${friendlist.tab.friendrequests}', footer: 'friend_requests_footer', header: 'hdr_friend_requests', textColor: 0xf6f6f6, background: 0xffffffff },
     { name: 'search', id: 3, caption: '${generic.search}', footer: 'search_footer', header: 'hdr_search', textColor: 0xefefef, background: 0xffb6b6b6 },
 ];
 
-/** `OpenedToWebPopup.show`: how long the "opened in the web" note stays, in ms. */
+/** How long the "opened in the web" note stays, in milliseconds. */
 const OPENED_TO_WEB_DURATION = 2000;
 
-/** `FriendListTabs._windowWidth`, and the least `onWindow` lets a resize leave it. */
+/** The window's width, and the narrowest a resize can make it. */
 const WINDOW_WIDTH = 230;
 const MIN_WINDOW_WIDTH = 147;
-/** `FriendListView.prepare`'s `height = 350`, the window with a tab open. */
+/** The window's height with a tab open, at first. */
 const WINDOW_HEIGHT = 350;
-/** The least `onWindow` lets a resize leave `tabContentHeight`. */
+/** The least a resize can leave the open tab's content. */
 const MIN_TAB_CONTENT_HEIGHT = 100;
-/** A tab's `header`: its header bitmap's height. */
+/** The height of a tab's header bitmap. */
 const TAB_HEADER_HEIGHT = 18;
-/**
- * What the window is around its tabs: `main_content` starts them at y 1 and ends a pixel under the
- * last, the 30px `footer` follows, and the window is its content plus 30 (`refreshWindowSize`).
- */
+/** The window's height around its tabs, the 30px `footer` included. */
 const WINDOW_CHROME_HEIGHT = 62;
-/** `refreshScrollBarVisibility`: the list is 22 narrower while it scrolls; the rows are 20 high. */
+/** The list is this much narrower while it scrolls. */
 const SCROLLBAR_ROOM = 22;
 const ENTRY_HEIGHT = 20;
 
@@ -110,23 +96,23 @@ export const FriendListView = () => {
     const messagesPersisted = configBoolean('friend_list.persistent_message_status.enabled');
     const relationshipsEnabled = configBoolean('relationship.status.enabled');
     const selectAllEnabled = configBoolean('friend_list.select_all.enabled');
-    /** `FriendListView.prepare`: the edit categories button, for a hotel that manages them on its site. */
+    /** The edit categories button, for a hotel that manages them on its site. */
     const editCategoriesShown = configBoolean('friendship.category.management.enabled') && (configInteger('spaweb', 0) !== 1);
 
-    /** `FriendCategory.open` and `pageIndex`, by category. */
+    /** The open categories and each one's page. */
     const [ openCategories, setOpenCategories ] = useState<number[]>([ 0 ]);
     const [ pageIndexes, setPageIndexes ] = useState<Record<number, number>>({});
-    /** The row whose `user_info_region` eye shows its hover state (`setUserInfoState`). */
+    /** The row whose eye shows its hover state. */
     const [ hoveredInfo, setHoveredInfo ] = useState<number | undefined>(undefined);
     const [ searchValue, setSearchValue ] = useState('');
-    /** `friend_search.focus()`: the filter input holds the focus from when it opens until it loses it. */
+    /** The filter input holds the focus from when it opens until it loses it. */
     const [ filterFocused, setFilterFocused ] = useState(false);
     const [ chooserAt, setChooserAt ] = useState<GlobalRect | null>(null);
     /** Where `OpenedToWebPopup` shows, while it does. */
     const [ openedToWebAt, setOpenedToWebAt ] = useState<{ x: number; y: number } | null>(null);
-    /** The size the user gave the window, which `onWindow` turns into the tab's and the window's. */
+    /** The size the user gave the window. */
     const [ frameSize, setFrameSize ] = useState<{ width: number; height: number } | null>(null);
-    /** Where the window is, for the alerts that open over it (`Util.getLocationRelativeTo`). */
+    /** Where the window is, for the alerts that open over it. */
     const [ position, setPosition ] = useState(() => {
         const stored = getStoredFramePosition('friendlist');
 
@@ -144,17 +130,17 @@ export const FriendListView = () => {
         search_footer: useTemplate(`${LIBRARY}/search_footer_xml`),
     };
 
-    // `FriendRequestsView.fillList`: the requests list exists from the first time the tab is shown.
+    // The requests list exists from the first time the tab is shown.
     useEffect(() => {
         if (activeTab === 'requests') markFriendRequestsListShown();
     }, [ activeTab, markFriendRequestsListShown ]);
 
-    // `FriendListTab.setSelected(true)`: an opened tab is no longer highlighted.
+    // An opened tab is no longer highlighted.
     useEffect(() => {
         if ((activeTab === 'friends') || (activeTab === 'requests')) setFriendListTabHighlighted(activeTab, false);
     }, [ activeTab, setFriendListTabHighlighted ]);
 
-    // `OpenedToWebPopup.show`: a `Timer(2000, 1)` closes it, restarted by every show.
+    // The note closes itself, and every show restarts the timer.
     useEffect(() => {
         if (!openedToWebAt) return;
 
@@ -179,7 +165,7 @@ export const FriendListView = () => {
         return { onPointerOver: handlers.onMouseEnter, onPointerOut: handlers.onMouseLeave };
     };
 
-    // `FriendListTabsView.isTabVisible`: the requests tab only while there are requests.
+    // The requests tab shows only while there are requests.
     const tabs = TABS.filter(tab => (tab.name !== 'requests') || (requests.length > 0));
     const windowWidth = Math.max(MIN_WINDOW_WIDTH, frameSize?.width ?? WINDOW_WIDTH);
     const tabContentWidth = windowWidth - 2;
@@ -193,9 +179,9 @@ export const FriendListView = () => {
     }, [ position, windowWidth, windowHeight, setWindowRect ]);
 
     /**
-     * `FriendListTabsView.onTabClick`: every tab hears it - the requests tab lets its answered
-     * requests go once its list was built, the friends tab drops the relationship chooser - and the
-     * tab opens, or closes when it was the open one.
+     * Every tab hears a click: the requests tab lets its answered requests go once its list was
+     * built, and the friends tab drops the relationship chooser. Then the tab opens, or closes if it
+     * was open.
      */
     const clickTab = (name: FriendListTabName) => {
         if (friendRequestsListShown) clearAnsweredFriendRequests();
@@ -204,13 +190,13 @@ export const FriendListView = () => {
         updateWindowParams('friendlist', { tab: (activeTab === name) ? '' : name });
     };
 
-    // `HabboFriendList`'s two categories, named with `getText`.
+    // The two categories.
     const categories: FriendCategoryRow[] = [
         { id: 0, name: t('friendlist.friends'), friends: onlineFriends },
         { id: -1, name: t('friendlist.friends.offlinecaption'), friends: offlineFriends },
     ].map((category) => {
         const friends = !filterValue ? category.friends : category.friends.filter((friend: IMessengerFriend) => friend.name.toLowerCase().includes(filterValue));
-        // `FriendCategory.getPageCount` / `checkPageIndex`: a page past the end falls back to the last one.
+        // A page past the end falls back to the last one.
         const pageCount = Math.ceil(friends.length / FRIEND_LIST_PAGE_SIZE);
         const pageIndex = Math.max(0, Math.min(pageIndexes[category.id] ?? 0, pageCount - 1));
 
@@ -295,11 +281,9 @@ export const FriendListView = () => {
         }
     };
 
-    /** Each tab's `fillFooter`. */
     const footerBindings = (name: FriendListTabName): TemplateBindings => {
         switch (name) {
             case 'friends':
-                // `FriendsView.refreshButtons` and its buttons' procedures.
                 return {
                     button_room_invite: {
                         disabled: selectedFriendIds.length < 1,
@@ -311,7 +295,7 @@ export const FriendListView = () => {
                     'button_room_invite/icon': buttonImage('room_invite'),
                     button_open_homepage: { disabled: selectedFriendIds.length !== 1, ...tip('friendlist.tip.home') },
                     'button_open_homepage/icon': buttonImage('open_homepage'),
-                    // `onSearchButtonClick`: the button gives way to the filter input and its clear region.
+                    // The button gives way to the filter input and its clear region.
                     button_search: {
                         visible: !showListSearchInput,
                         ...tip('friendlist.tip.search'),
@@ -329,7 +313,7 @@ export const FriendListView = () => {
                         onBlur: () => setFilterFocused(false),
                         ...tip('friendlist.tip.search'),
                         onChange: setListSearchValue,
-                        // `searchInputProcedure`: Enter applies the filter, Escape clears it.
+                        // Enter applies the filter, Escape clears it.
                         onEnter: () => setFilterValue(listSearchValue.toLowerCase()),
                         onKeyDown: (key) => {
                             if (key === 'Escape') toggleListSearchInput(false);
@@ -344,7 +328,7 @@ export const FriendListView = () => {
                     'button_remove_friend/icon': buttonImage('remove_friend'),
                 };
             case 'requests': {
-                // `refreshButtons`: both only while a request is open.
+                // Both only while a request is open.
                 const anyOpen = requests.some(request => request.state === FriendRequestStateType.Open);
 
                 return {
@@ -354,7 +338,7 @@ export const FriendListView = () => {
             }
             case 'search':
                 return {
-                    // `onSearchStrInput`: Enter searches; the text is cut at 25 characters.
+                    // Enter searches; the text is cut at 25 characters.
                     search_str: { caption: searchValue, maxChars: 25, ...tip('friendlist.tip.searchstr'), onChange: setSearchValue, onEnter: () => searchAvatar(send, searchValue) },
                     search_but: { ...tip('friendlist.tip.search'), onPointerTap: () => searchAvatar(send, searchValue) },
                     'search_but/search': buttonImage('search'),
@@ -364,11 +348,11 @@ export const FriendListView = () => {
 
     const footerTemplate = openTab && templates[openTab.footer as keyof typeof templates];
     const rows = openTab ? rowsOf(openTab.name) : [];
-    // `refreshScrollBarVisibility`: the list scrolls when its rows reach past it.
+    // The list scrolls when its rows reach past it.
     const listHeight = Math.max(0, tabContentHeight - 5 - (footerTemplate?.elements[0]?.height ?? 0));
     const scrolls = (rows.length * ENTRY_HEIGHT) > listHeight;
 
-    /** `getTabContent`: `tab_content` in the tab's colour, its footer added and its list filled. */
+    /** `tab_content` in the tab's colour, its footer added and its list filled. */
     const tabContent = (tab: typeof TABS[number]): TemplateItem[] => ((templates.tabContent && footerTemplate)
         ? [ {
                 key: `tab_content:${tab.name}`,
@@ -382,8 +366,8 @@ export const FriendListView = () => {
         : []);
 
     const bindings: TemplateBindings = {
-        // `onEditCategoriesButtonClick`: its tip on hover, and a click opens the page in the
-        // hotel's main browser window (`openHabboWebPage`) with `OpenedToWebPopup` at the pointer.
+        // A click opens the page in the hotel's main browser window, with the "opened in the web"
+        // note at the pointer.
         open_edit_ctgs_but: editCategoriesShown
             ? {
                     ...tip('friendlist.tip.preferences'),
@@ -393,7 +377,7 @@ export const FriendListView = () => {
                     },
                 }
             : { visible: false },
-        // `refreshButton(_-72D, "open_edit_ctgs", true, ...)`: the button's icon.
+        // The button's icon.
         'open_edit_ctgs_but/open_edit_ctgs': buttonImage('open_edit_ctgs'),
         info_text: { caption: tooltip ? `\${${tooltip}}` : '' },
     };
@@ -401,9 +385,8 @@ export const FriendListView = () => {
     for (const tab of TABS) {
         const visible = tabs.includes(tab);
         const selected = tab === openTab;
-        // `refreshHeader`: a tab a new message arrived for shows `hdr_hilite` in place of its own
-        // header, its caption white (`getTabTextColor(true)`); the black arrows are the friends tab's
-        // while it is not highlighted.
+        // A tab a new message arrived for shows `hdr_hilite` with a white caption. The black arrows
+        // are the friends tab's while it is not highlighted.
         const highlighted = (tab.name !== 'search') && highlightedTabs[tab.name];
         const black = (tab.id === 1) && !highlighted;
         const prefix = `flt_${tab.id}`;
@@ -412,8 +395,8 @@ export const FriendListView = () => {
         bindings[`${prefix}/header`] = { ...tip(`friendlist.tip.tab.${tab.id}`), onPointerTap: () => clickTab(tab.name) };
         bindings[`${prefix}/header/hdr_hilite`] = { visible: highlighted, asset: friendListImage('hdr_hilite') };
         bindings[`${prefix}/header/${tab.header}`] = { visible: !highlighted, asset: friendListImage(tab.header) };
-        // `refreshTabText` sets `name + " (" + getEntryCount() + ")"`, and a text starting with `${`
-        // shows only its key's text: the count never shows (official-20261009/friends.png).
+        // Flash appends the entry count, but it never shows there: a text starting with `${` shows
+        // only its key's text.
         bindings[`${prefix}/header/caption_text`] = { caption: tab.caption, color: highlighted ? 0xffffff : tab.textColor };
         bindings[`${prefix}/header/arrow_down_black`] = { visible: selected && black, ...buttonImage('arrow_down_black') };
         bindings[`${prefix}/header/arrow_right_black`] = { visible: !selected && black, ...buttonImage('arrow_right_black') };
@@ -421,7 +404,7 @@ export const FriendListView = () => {
         bindings[`${prefix}/header/arrow_right_white`] = { visible: !selected && !black, ...buttonImage('arrow_right_white') };
     }
 
-    /** `FriendListTabsView.refresh`, `refreshTabContentDims`, `refreshScrollBarVisibility` and `FriendListView.refreshWindowSize`. */
+    /** Lays out the tabs, their contents and scrollbars, and sizes the window. */
     const arrange = ({ find }: TemplateWindows) => {
         const content = find('main_content');
         const background = find('main_content/bg');
@@ -445,7 +428,7 @@ export const FriendListView = () => {
             container.setY(y);
             header.setWidth(tabContentWidth);
             header.setHeight(TAB_HEADER_HEIGHT);
-            // `showBgImage`: the header bitmap shown - its own or `hdr_hilite` - as wide as the tab.
+            // The header bitmap shown is as wide as the tab.
             for (const bitmap of [ picture, find(`flt_${tab.id}/header/hdr_hilite`) ]) {
                 bitmap?.setWidth(tabContentWidth);
                 bitmap?.setHeight(TAB_HEADER_HEIGHT);
@@ -486,7 +469,8 @@ export const FriendListView = () => {
             for (const row of getLayoutListItems(listContent)) {
                 row.setWidth(rowWidth);
 
-                // `refreshPager`: the page links laid out in the pager's width, the row as tall as what it shows.
+                // The page links are laid out in the pager's width, and the row is as tall as what
+                // it shows.
                 const pager = getLayoutChildByName(row, 'pager');
 
                 if (pager?.visible) {
@@ -497,7 +481,7 @@ export const FriendListView = () => {
             }
         }
 
-        // `refreshWindowSize`: the footer under the tabs.
+        // The footer goes under the tabs.
         find('footer')?.setY(content.y + content.height);
     };
 

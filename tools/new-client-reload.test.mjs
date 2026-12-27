@@ -1,10 +1,8 @@
 /**
  * The disconnect a hotel sends when it starts speaking new packet ids, reason 122
  * (`commands/system/connectionCommands.ts`, Turbo's `docs/packet-ids.md`): the page loads again to
- * get the client built with them, once - a page that comes back as the old build is turned away
- * again within the minute, and then the alert is shown as for any other reason.
- *
- * Runs the real module with the store, the page and the clock stubbed.
+ * get the client built with them, once. A page that comes back as the old build is turned away again
+ * within the minute, and then the alert shows as for any other reason.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

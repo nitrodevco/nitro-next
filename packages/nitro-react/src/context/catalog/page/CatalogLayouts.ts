@@ -1,19 +1,15 @@
 /**
- * The catalogue page layouts and the widgets each one gets - the data half of Flash's
- * `CatalogPage.createWindow` / `createWidgets`.
+ * The catalogue page layouts and the widgets each one gets (`CatalogPage`).
  *
- * `createWindow(layoutCode)` builds the asset `layout_<code>` (`frontpage4` is built from
- * `layout_frontpage_featured`), and the component manifest points a few codes at another layout
- * (`<asset name="layout_bots" ref="layout_default_3x3"/>` - `CATALOG_LAYOUT_ALIASES`). A code with
- * no asset builds no window: Flash logs it and the page area stays empty, and so does the port
- * (`resolveCatalogLayout` answers `undefined`).
+ * - A layout is built from the asset `layout_<code>`, except where the manifest points a code at
+ *   another (`CATALOG_LAYOUT_ALIASES`; `frontpage4` uses `layout_frontpage_featured`). A code with
+ *   no asset builds no window and the page area stays empty, as in Flash.
+ * - `CATALOG_LAYOUT_WIDGETS` lists each layout's elements named as a `CatalogWidgetEnum` value, in
+ *   depth-first order, which is also the order the widgets initialise and subscribe in.
+ * - Every page also gets `LocalizationCatalogWidget`, here through `PageLocalization`.
  *
- * `createWidgetsRecursion` then walks the built window depth first and creates a widget for every
- * element whose name is a `CatalogWidgetEnum` value; `CATALOG_LAYOUT_WIDGETS` is that walk's result
- * for each layout, in walk order, which is also the order the widgets initialise and subscribe in.
- * `LocalizationCatalogWidget` is created on every page on top of these (`initializeLocalizations`),
- * which the port does through `PageLocalization`. `drift/catalog_layouts.py` holds both tables to
- * the layout XML and the manifest of `habbo-catalog-com`.
+ * `drift/catalog_layouts.py` holds both tables to the layout XML and the manifest of
+ * `habbo-catalog-com`.
  */
 import { CatalogWidgetEnum as W, CatalogWidgetId } from './CatalogWidgetEnum';
 
@@ -36,7 +32,8 @@ export const CATALOG_LAYOUT_WIDGETS = {
     loyalty_vip_buy: [ W.LOYALTY_VIP_BUY ],
     marketplace: [ W.MARKET_PLACE ],
     marketplace_own_items: [ W.MARKET_PLACE_OWN_ITEMS ],
-    // Build 116's private marketplace page: its one container is a widget only that build creates.
+    // The private marketplace page of Habbo's JavaScript client, whose one container is a widget
+    // only it creates.
     marketplace_private: [ W.MARKET_PLACE_PRIVATE ],
     monkey: [],
     petcustomization: [ W.ITEM_GRID, W.PET_PREVIEW, W.PURCHASE ],
@@ -70,7 +67,6 @@ export const CATALOG_LAYOUT_ALIASES: Readonly<Record<string, CatalogLayoutName>>
 
 const isCatalogLayoutName = (name: string): name is CatalogLayoutName => Object.hasOwn(CATALOG_LAYOUT_WIDGETS, name);
 
-/** The layout `CatalogPage.createWindow` builds for a page's layout code, or `undefined` when it builds none. */
 export const resolveCatalogLayout = (layoutCode: string): CatalogLayoutName | undefined => {
     const code = (layoutCode === 'frontpage4') ? 'frontpage_featured' : layoutCode;
     const name = CATALOG_LAYOUT_ALIASES[code] ?? code;

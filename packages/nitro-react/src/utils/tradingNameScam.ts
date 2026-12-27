@@ -1,25 +1,22 @@
 /**
- * Whether the person you are trading with has taken a name that only *looks* like someone else's -
- * Flash's name-scam detector in `inventory/trading/namescam`, which the trade dialog warns about
- * when it opens.
+ * Whether the person you are trading with has taken a name that only looks like someone else's; the
+ * trade dialog warns about it when it opens (`inventory/trading/namescam`).
  *
- * Two names are "confusable" when one can be walked into the other using only changes a reader
- * would skim past:
- *
+ * Two names are "confusable" when one can be walked into the other using only changes a reader would
+ * skim past:
  * - the same character (free);
  * - a letter that differs only in case, at most `MAX_CASE_CHANGES` times;
- * - a character from the same look-alike group - zero for a capital o, one for a lower-case L, and
- *   the accented vowels beside their plain ones (free, because a reader cannot tell them apart at
- *   all);
- * - a full stop, comma or colon skipped on either side, at most
- *   `MAX_SMALL_PUNCTUATION_DEVIATIONS` times.
+ * - a character from the same look-alike group, such as zero for a capital o, one for a lower-case
+ *   L, and the accented vowels beside their plain ones (free, because a reader cannot tell them
+ *   apart at all);
+ * - a full stop, comma or colon skipped on either side, at most `MAX_SMALL_PUNCTUATION_DEVIATIONS`
+ *   times.
  *
  * Either name having a character outside the allowed set rules the pair out, as does the two names
- * being equal - an exact match is the same person, not an impostor.
+ * being equal: an exact match is the same person, not an impostor.
  *
- * The walk is a memoised search over both strings, because a skipped punctuation mark on either
- * side branches; `compareNames` keys its memo on the four counters so a pair is only ever walked
- * once per state.
+ * The walk is memoised over both strings and the four counters, because a skipped punctuation mark
+ * on either side branches.
  */
 
 /** How far the walk may bend before the names stop counting as look-alikes. */
@@ -67,7 +64,7 @@ const areConfusable = (a: string, b: string): boolean => {
     return !!group && (group === CONFUSABLE_GROUP_BY_CHARACTER.get(b));
 };
 
-/** The memoised walk: can `a` from `aIndex` still be bent into `b` from `bIndex` within budget? */
+/** Whether `a` from `aIndex` can still be bent into `b` from `bIndex` within budget. Memoised. */
 const compareNames = (a: string, b: string, aIndex: number, bIndex: number, punctuationDeviations: number, caseChanges: number, memo: Map<string, boolean>): boolean => {
     if ((punctuationDeviations > MAX_SMALL_PUNCTUATION_DEVIATIONS) || (caseChanges > MAX_CASE_CHANGES)) return false;
 
@@ -103,7 +100,7 @@ const compareNames = (a: string, b: string, aIndex: number, bIndex: number, punc
     return matched;
 };
 
-/** `isPotentialScamName`: `name` is a look-alike of `other` without being it. */
+/** Whether `name` is a look-alike of `other` without being it. */
 export const isPotentialScamName = (name: string, other: string): boolean => {
     if (!name || !other || (name === other)) return false;
 
@@ -112,7 +109,7 @@ export const isPotentialScamName = (name: string, other: string): boolean => {
     return compareNames(name, other, 0, 0, 0, 0, new Map<string, boolean>());
 };
 
-/** `collectMatchingNames`: the names in `candidates` that `name` could be mistaken for, each once. */
+/** The names in `candidates` that `name` could be mistaken for, each once. */
 export const collectScamMatchingNames = (name: string, candidates: readonly string[]): string[] => {
     if (!name) return [];
 
@@ -131,17 +128,15 @@ export const collectScamMatchingNames = (name: string, candidates: readonly stri
     return matches;
 };
 
-/** `TradingNameScamDetectionResult`: who the other user's name resembles, in the room and among your friends. */
+/** Who the other user's name resembles, in the room and among your friends. */
 export interface TradingNameScamResult {
     similarInRoom: string[];
     similarInFriends: string[];
 }
 
-/** `§_-51J§.detect`. */
 export const detectTradingNameScam = (otherUserName: string, roomUserNames: readonly string[], friendNames: readonly string[]): TradingNameScamResult => ({
     similarInRoom: collectScamMatchingNames(otherUserName, roomUserNames),
     similarInFriends: collectScamMatchingNames(otherUserName, friendNames),
 });
 
-/** `TradingNameScamDetectionResult.nameScamDetected`. */
 export const hasTradingNameScamMatches = (result: TradingNameScamResult): boolean => (result.similarInRoom.length > 0) || (result.similarInFriends.length > 0);

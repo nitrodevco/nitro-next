@@ -6,12 +6,8 @@ import { catalogTemplateId } from '../page/catalogTemplates';
 import { targetedOfferDialogBindings } from './targetedOfferDialogBindings';
 
 /**
- * Flash's `TargetedOfferDialogView` built from
- * `habbo-catalog-com/targeted_offer_dialog_variation_xml` - the layout
- * `OfferController.maximizeOffer` takes when `targeted.offer.override.layout.<id>` names it -
- * centred. It has no title, description or price elements (`buildWindow` finds none): the picture
- * carries them, and the frame's title is the offer's. The wiring is `useTargetedOfferDialog`, the
- * same as the default layout's.
+ * The targeted offer dialog in its variation layout, used when `targeted.offer.override.layout.<id>`
+ * names it. It has no title, description or price elements: the picture carries them.
  */
 export interface TargetedOfferDialogVariationViewProps {
     offer: TargetedOffer;

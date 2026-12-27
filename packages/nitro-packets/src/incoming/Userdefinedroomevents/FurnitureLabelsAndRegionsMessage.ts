@@ -9,9 +9,8 @@ export type FurnitureLabelsAndRegionsMessageType = {
 };
 
 /**
- * Flash `FurnitureLabelsAndRegionsMessageParser` (WIN63-202610121624): every label and region of
- * the room, sent on each entry (empty when there are none); `RoomMessageHandler` hands them to
- * `RoomEngine.replaceFurnitureLabelsAndRegions`. A message that does not parse is not valid.
+ * Every label and region of the room, sent on each entry (empty when there are none). A message that
+ * does not parse is not valid.
  */
 export class FurnitureLabelsAndRegionsMessage implements IIncomingPacket<FurnitureLabelsAndRegionsMessageType> {
     public parse(wrapper: IMessageDataWrapper): FurnitureLabelsAndRegionsMessageType {

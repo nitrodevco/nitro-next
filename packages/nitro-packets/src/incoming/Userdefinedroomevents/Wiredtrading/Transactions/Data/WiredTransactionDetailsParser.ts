@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray, ParseInts } from '@nitrodevco/nitro-api';
 
 import { ChestItemTypeParser } from '../../Chests/Data/ChestItemTypeParser';
@@ -13,7 +13,6 @@ const readFurniAmount = (wrapper: IMessageDataWrapper): IWiredTransactionFurniAm
     return { itemType, amount };
 };
 
-/** Flash `WiredTransactionDetails`. */
 export const WiredTransactionDetailsParser = (wrapper: IMessageDataWrapper): IWiredTransactionDetails => {
     const transactionInfo = WiredTransactionInfoParser(wrapper);
     const chestIds = ParseInts(wrapper);

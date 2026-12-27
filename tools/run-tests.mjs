@@ -1,16 +1,15 @@
 /**
- * `yarn test`: every package's tests (`packages/<name>/test/*.test.ts`; Nitro Studio's suites are its own)
- * and the tools tests (`tools/*.test.mjs`), in one `node --test`.
+ * `yarn test`: every package's tests (`packages/<name>/test/*.test.ts`; Nitro Studio's suites are
+ * its own) and the tools tests (`tools/*.test.mjs`), in one `node --test`.
  *
- * The package tests are bundled with esbuild first, in one pass that splits the code they share into
- * chunks. Run through tsx, each test file was a process that resolved and transpiled the workspace
- * packages from their sources - their barrels reach thousands of modules - so a file of a few tests took
- * 2 to 8 seconds; bundled, one takes a fifth of a second.
+ * The package tests are bundled with esbuild first, shared code split into chunks. Through tsx, each
+ * test file resolved and transpiled the workspace packages from source, so a file of a few tests
+ * took 2 to 8 seconds; bundled, a fifth of a second.
  *
- * A bundle runs from `node_modules/.cache/nitro-tests`, not beside its source, so `import.meta.url`,
- * `.dirname` and `.filename` in the repository's own code are written in as their source file's: a module
- * that reads a file beside itself (nitro-imager's badge parts, the SDK test's fixture) still finds it.
- * esbuild, which a test runs, and native packages stay external. Stack traces map to the sources.
+ * A bundle runs from `node_modules/.cache/nitro-tests`, not beside its source, so the repository's
+ * own `import.meta.url`, `.dirname` and `.filename` are written in as the source file's: a module
+ * that reads a file beside itself still finds it. esbuild, which a test runs, and native packages
+ * stay external. Stack traces map to the sources.
  *
  *   node tools/run-tests.mjs [filter...] [--test-<option>...]
  *

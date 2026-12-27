@@ -1,7 +1,6 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { UpdateWiredComposer, UpdateWiredComposerType } from './UpdateWiredComposer';
 
 export type UpdateAddonComposerType = UpdateWiredComposerType;
 
-/** Flash `UpdateAddonMessageComposer`: the shared wire with no definition specifics. */
 export class UpdateAddonComposer extends UpdateWiredComposer<UpdateAddonComposerType> { }

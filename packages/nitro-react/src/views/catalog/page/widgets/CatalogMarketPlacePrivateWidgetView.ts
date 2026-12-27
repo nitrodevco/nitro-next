@@ -16,23 +16,23 @@ import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { fitWidgetView, useCatalogWidgetView } from '../catalogWidgetView';
 import { createPrivateMarketplaceTexts, getPrivateMarketplaceButton, getPrivateMarketplaceRows, getPrivateMarketplaceStatusText, PrivateMarketplaceRow } from './privateMarketplaceRows';
 
-/** The texts `render` cuts before the row's button: their `autoSize` is `none` and their overflow `...`. */
+/** The texts cut with `...` before the row's button (`autoSize` `none`). */
 const ROW_TEXTS = [ 'item_name', 'item_desc', 'item_price', 'item_usage_state', 'offer_count' ];
 
-/** `render`'s `item_desc.y` and `item_usage_state.y`: the description shown under the name, the usage state under the price. */
+/** Where a row shows the description, under the name, and the usage state, under the price. */
 const ROW_DESCRIPTION_Y = 19;
 const ROW_USAGE_STATE_Y = 42;
 
-/** `render`'s `offer_count.y + 12`: the usage state under an open offer's time left. */
+/** How far under an open offer's time left the usage state goes. */
 const ROW_USAGE_STATE_UNDER_TIME_LEFT = 12;
 
-/** `render`'s `buy_button.width = 75`, set before its caption, which the button grows to fit (`expand_to_accommodate`). */
+/** The buy button's width before its caption, which it grows to fit. */
 const ROW_BUTTON_WIDTH = 75;
 
-/** `unk_34fdd32`'s 6 pixels between the header's controls, and between the status and the control beside it. */
+/** The gap between the header's controls, and between the status and the control beside it. */
 const HEADER_GAP = 6;
 
-/** `unk_34fdd32`'s `status.height`: two wrapped lines for the load failure, one otherwise. */
+/** The status's height when the list failed to load, for two wrapped lines. */
 const STATUS_FAILED_HEIGHT = 50;
 const STATUS_HEIGHT = 20;
 
@@ -51,7 +51,7 @@ const getRowPrototype = (row: TemplateElement): TemplateElement => {
     return prototype;
 };
 
-/** `offers.visibleRegion`: the scrollable list's `_ITEMLIST`, narrowed while its scrollbar shows. */
+/** A scrollable list's `_ITEMLIST`, narrowed while its scrollbar shows. */
 const innerList = (list: LayoutWindow | undefined): LayoutWindow | undefined => {
     if (!list || !('list' in list)) return undefined;
 
@@ -59,20 +59,16 @@ const innerList = (list: LayoutWindow | undefined): LayoutWindow | undefined => 
 };
 
 /**
- * The rows' width, as `render` takes it: the row template's, or the list's visible part when that is
- * narrower. The window's setup works it out and its rows' setups, which run after it, read it.
+ * The rows' width: the row template's, or the list's visible part when that is narrower. The
+ * window's setup works it out and its rows' setups, which run after it, read it.
  */
 interface RowLayout {
     width: number;
 }
 
 /**
- * `render`'s two passes over a row, done as the row is set up - before its list takes it, where Flash
- * makes the second once all are in. The first: the description under the name, the usage state under
- * the price - under an open offer's time left in build 128 - and a usable offer's row grown to hold it.
- * The second: the row at the rows' width; `buy_button` at least 75 wide, against the row's right edge,
- * in by the image's inset, and centred down it; the texts as wide as the room before the button leaves
- * them.
+ * Lays a row out as it is set up, before the list takes it, where Flash makes its second pass once
+ * all rows are in.
  */
 const arrangeRow = (layout: RowLayout, row: PrivateMarketplaceRow) => ({ find, root }: TemplateWindows) => {
     const item = root();
@@ -109,12 +105,6 @@ const arrangeRow = (layout: RowLayout, row: PrivateMarketplaceRow) => ({ find, r
     }
 };
 
-/**
- * `render`: one clone of the row template for a listed offer (`getPrivateMarketplaceRows`) - its name,
- * who it is to or from, its price in credits, an open offer's time left in `offer_count`, a usable
- * offer's usage state, the icon and its overlays, without `view more` - and its button
- * (`getPrivateMarketplaceButton`).
- */
 const offerRow = (from: TemplateElement, layout: RowLayout, row: PrivateMarketplaceRow, button: ReturnType<typeof getPrivateMarketplaceButton>, t: (key: string) => string, onBuy: () => void, onTakeBack: () => void): TemplateItem => {
     let onPointerTap: (() => void) | undefined = undefined;
 
@@ -136,32 +126,18 @@ const offerRow = (from: TemplateElement, layout: RowLayout, row: PrivateMarketpl
 };
 
 /**
- * `marketPlacePrivateWidget` - build 116's `UnknownCatalogWidget_38c375`, the one widget of the
- * `marketplace_private` page `loadCatalogPage` shows for a private marketplace page. Its `init`
- * opens the private offer list (`UnknownClass_7924a9.open`) in its container for the page's
- * direction - `received` for "Private for me", `sent` for "My private offers" - and fails, the
- * container removed, for a page that is neither or when the `private_marketplace_offers` window or
- * the row template is missing. Its `dispose` closes the list. What the list does is
- * `catalogMarketplaceCommands`', as build 128 has it.
+ * The private marketplace list (`marketPlacePrivateWidget`), the one widget of a
+ * `marketplace_private` page: the offers received ("Private for me") or sent ("My private offers"),
+ * as the page says. For another page, or with a template missing, the container is removed. What the
+ * list does is in `catalogMarketplaceCommands`.
+ * - The header has the search (the button or Enter; emptying the text while a search is on searches
+ *   again for nothing), `clear_search` and `refresh`. The received list has `price_sort` and the
+ *   sent one `recall_all_button`, neither once the list failed to load.
+ * - Buy opens the purchase confirmation; take back and recall all confirm first. A button whose
+ *   request is waiting for its answer is disabled.
  *
- * - The window is `private_marketplace_offers`, sized to the container. Build 128's header:
- *   `search_input` (`unk_deb31b`) searches with `search_button` (`generic.search`) or Enter, and its
- *   text emptied while a search is on searches again for nothing; `clear_search` shows while it holds
- *   text and empties it; `refresh` (`generic.refresh`) asks for the list again; the received list has
- *   `price_sort` ("Sort by:", "Most expensive", "Least expensive") and the sent list
- *   `recall_all_button` (`shop.marketplace.recall.all.button`), neither once the list failed to load.
- * - `status` always shows (`statusText`): failed, loading, how many rows the search left, or none;
- *   `offers` lists the rows while there are any.
- * - The rows are `marketplace_offer_row`, the ubuntu viewer's (the port's catalogue is the ubuntu
- *   one), filled as `offerRow` says. `unk_34fdd32` lays the header out from where the rows end: the
- *   refresh, search button and the search field's border to its left; the sort or recall button there;
- *   the status as wide as the room beside it, taller for the load failure. Build 128 also wraps that
- *   failure's text, which the template's text cannot be told to do: it draws on one line.
- * - Buy opens the purchase confirmation for a received open offer (`buyPrivateMarketplaceOffer`);
- *   take back and recall all confirm first (`takeBackPrivateMarketplaceOffer`,
- *   `recallAllPrivateMarketplaceOffers`). A button whose request is waiting for its answer is
- *   disabled, the sent rows' too while the recall is; the recall button is enabled only as
- *   `canRecallAllPrivateMarketplaceOffers` says.
+ * Habbo's JavaScript client wraps the load failure's text; the template's text cannot be told to, so
+ * it draws on one line.
  */
 export const CatalogMarketPlacePrivateWidgetView = ({ page }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();
@@ -176,16 +152,16 @@ export const CatalogMarketPlacePrivateWidgetView = ({ page }: CatalogWidgetProps
     const pending = useCatalogStore(x => x.marketplacePrivatePending);
     const query = useCatalogStore(x => x.marketplacePrivateQuery);
     const sortSelection = useCatalogStore(x => x.marketplacePrivateSort);
-    // `search_input`'s text: only a search makes it the list's `_query`. The window, and so the field, is built anew for each page.
+    // Only a search makes this text the list's query. The window, and so the field, is built anew
+    // for each page.
     const [ searchText, setSearchText ] = useState('');
-    // `m3(page.pageId)`: while the list is up, its `_direction` is always the page's.
+    // While the list is up, its direction is always the page's.
     const direction = getPrivateMarketplacePage(page.pageId)?.direction;
     const windowTemplate = templates?.[catalogTemplateId('private_marketplace_offers')];
     const rowTemplate = templates?.[catalogTemplateId('marketplace_offer_row')];
     const rowElement = rowTemplate ? findTemplateChild(rowTemplate.elements, 'offer_item') : undefined;
     const ready = !!(windowTemplate && rowElement && direction);
 
-    // `init` -> `open`, `dispose` -> `close`.
     useEffect(() => {
         if (!ready || !direction) return;
 
@@ -214,28 +190,25 @@ export const CatalogMarketPlacePrivateWidgetView = ({ page }: CatalogWidgetProps
         }
     }
 
-    // `refresh`: the list of the window's direction asked for again.
     const refreshList = () => {
         if (direction) requestPrivateMarketplaceOffers(send, store, direction);
     };
 
-    // `unk_deb31b`'s `WE_CHANGE`: `clear_search` follows the text, and emptying it ends a search that is on.
+    // `clear_search` follows the text, and emptying it ends a search that is on.
     const changeSearchText = (text: string) => {
         setSearchText(text);
 
         if (!text.length && (query !== '')) searchPrivateMarketplaceOffers(store, text);
     };
 
-    // `clear_search`'s click: the field emptied, and searched.
     const clearSearch = () => {
         setSearchText('');
         searchPrivateMarketplaceOffers(store, '');
     };
 
     /**
-     * `open`'s `width` / `height` to the container, then `render`'s rows' width and `unk_34fdd32` from
-     * where the rows end. The list's visible part is read before the rows go in, so without a scrollbar
-     * they may bring - which the bundled one's 17 pixels leave at the template's 340 all the same.
+     * The list's visible part is read before the rows go in, so without the scrollbar they may
+     * bring. The bundled scrollbar's 17 pixels leave the rows at the template's 340 all the same.
      */
     const arrange = (windows: TemplateWindows) => {
         fitWidgetView(windows);

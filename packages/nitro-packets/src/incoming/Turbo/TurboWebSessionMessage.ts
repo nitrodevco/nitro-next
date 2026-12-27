@@ -10,8 +10,8 @@ export type TurboWebSessionMessageType = {
 };
 
 /**
- * Not Habbo's: Turbo's `web.session` extension - the answer to `TurboWebSessionRequestComposer`, a
- * token the client attaches to the hotel's plugin web routes so a client module calls them as the
+ * Not Habbo's: Turbo's `web.session` extension, the answer to `TurboWebSessionRequestComposer`: a
+ * token the client attaches to the hotel's plugin web routes, so a client module calls them as the
  * player. See Turbo's `docs/plugin-web-routes.md`.
  */
 export class TurboWebSessionMessage implements IIncomingPacket<TurboWebSessionMessageType> {

@@ -13,12 +13,11 @@ export type AreaHideData = {
 };
 
 /**
- * An area-hide furni being switched on or off. The furni itself does nothing visible; what it
- * hides is a hole in the room's floor plane, so the news goes to the room rather than to the
- * object that sent it, exactly as `RoomMessageHandler.onAreaHide` did.
+ * An area-hide furni switched on or off. The furni itself shows nothing: what it hides is a hole in
+ * the room's floor plane, so the news goes to the room rather than to the object.
  *
- * The areas already in force when you enter a room arrive with the floor map instead, and are
- * applied by `registerRoomMappingHandlers` once that map is in place.
+ * The areas in force when you enter arrive with the floor map, and `registerRoomMappingHandlers`
+ * applies them.
  */
 export const registerRoomAreaHideHandlers = ({ subscribe }: WebSocketConnection) => {
     const getRequest = () => roomStore.getState().openWidgets[RoomObjectWidgetRequestEvent.AREA_HIDE] as IRoomWidgetRequest<AreaHideData> | undefined;
@@ -32,9 +31,8 @@ export const registerRoomAreaHideHandlers = ({ subscribe }: WebSocketConnection)
 
             room.updateAreaHide(data.furniId, data.on, data.rootX, data.rootY, data.width, data.length, data.invert);
 
-            // Whoever has this furni's dialog open sees the switch flip, whether they flipped it or
-            // somebody else did. The furni's own state sits on a room object model, which nothing
-            // re-reads on its own.
+            // Whoever has this furni's dialog open sees the switch flip, whoever flipped it. The
+            // furni's state sits on a room object model, which nothing re-reads on its own.
             if (getRequest()?.objectId === data.furniId) mergeRoomWidgetData<AreaHideData>(RoomObjectWidgetRequestEvent.AREA_HIDE, { isOn: data.on });
         }),
     ]);

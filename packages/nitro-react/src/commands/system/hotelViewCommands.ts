@@ -1,8 +1,6 @@
 /**
- * What the reception's widgets do when clicked, where that is more than opening a window -
- * `PromoArticleWidget.followLink`, and the `HabboLandingView` calls the generic widget's elements
- * make (`goToRoom`, `requestBadge`, the competition room messages) - and the catalogue's
- * `CATALOG_INVISIBLE_PAGE_VISITED`, which the reception answers.
+ * What the reception's widgets do when clicked, where that is more than opening a window, and the
+ * reception's answer to `CATALOG_INVISIBLE_PAGE_VISITED`.
  */
 import { CommunityGoalVoteComposer, ForwardToARandomPromotedRoomComposer, ForwardToASubmittableRoomComposer, ForwardToRandomCompetitionRoomComposer, IsUserPartOfCompetitionMessageType, PromoArticleData, RequestABadgeComposer } from '@nitrodevco/nitro-packets';
 
@@ -13,10 +11,7 @@ import { openHabboMainPage } from '#base/utils';
 import { goToPrivateRoom } from '../navigator/navigatorCommands';
 import { openClientLink } from './clientLinkCommands';
 
-/**
- * `PromoArticleWidget.followLink`: a web link opens its page (`HabboWebTools.openWebPage`, in the
- * hotel's `habboMain` window), a client link goes through `createLinkEvent`.
- */
+/** A web link opens its page in the hotel's `habboMain` window; a client link goes to the link router. */
 export const followPromoArticleLink = (send: Send, article: PromoArticleData) => {
     switch (article.linkType) {
         case PROMO_ARTICLE_LINK_WEB:
@@ -32,9 +27,8 @@ export const followPromoArticleLink = (send: Send, article: PromoArticleData) =>
 const ROOM_CATEGORY_KEY = 'landing.view.roomcategory';
 
 /**
- * `HabboLandingView.goToRoom(category)`: a random promoted room of the category - or, with none,
- * of `landing.view.roomcategory`. With neither (the variable unset: `getProperty` is null) nothing
- * is sent.
+ * A random promoted room of the category, or with none, of `landing.view.roomcategory`. With neither
+ * nothing is sent.
  */
 export const goToPromotedRoom = (send: Send, category: string | undefined) => {
     const { config } = systemStore.getState();
@@ -43,22 +37,18 @@ export const goToPromotedRoom = (send: Send, category: string | undefined) => {
     if (resolved !== undefined) send(new ForwardToARandomPromotedRoomComposer({ category: resolved }));
 };
 
-/** `HabboLandingView.requestBadge`: asks for the badge a request code gives. */
 export const requestHotelViewBadge = (send: Send, requestCode: string) => send(new RequestABadgeComposer({ requestCode }));
 
 /**
- * The `gotocompetitionroombutton` element's click: a random room entered in the goal's competition.
- * Flash first calls `HabboQuestEngine.reenableRoomCompetitionWindow`, which clears the
- * `RoomCompetitionController`'s "don't show again" - the port has no room competition window, so
- * there is nothing to clear.
+ * A random room entered in the goal's competition.
+ *
+ * Not ported: the room competition window.
  */
 export const goToCompetitionRoom = (send: Send, goalCode: string) => send(new ForwardToRandomCompetitionRoomComposer({ goalCode }));
 
 /**
- * The `submitcompetitionroom` element's click: the user's own entered room when the last
- * `IsUserPartOfCompetitionMessage` says there is one (`HabboNavigator.goToPrivateRoom`), else a
- * room the server lets them submit (`ForwardToASubmittableRoomMessageComposer`). Flash's
- * `reenableRoomCompetitionWindow` has nothing to clear here, as for `goToCompetitionRoom`.
+ * The user's own entered room when the last `IsUserPartOfCompetitionMessage` says there is one, else
+ * a room the server lets them submit.
  */
 export const submitCompetitionRoom = (send: Send, entry: IsUserPartOfCompetitionMessageType | undefined) => {
     if (entry?.isPartOf) goToPrivateRoom(send, entry.targetId);
@@ -66,11 +56,10 @@ export const submitCompetitionRoom = (send: Send, entry: IsUserPartOfCompetition
 };
 
 /**
- * `CatalogNavigator.openPage` dispatching `CATALOG_INVISIBLE_PAGE_VISITED` for a page that exists
- * but is hidden: `HabboLandingView.onExpiredLinkClick` activates a visible reception again, so the
- * expiring page widget can ask which page expires first now (`registerHotelViewHandlers`).
+ * A catalogue page that exists but is hidden was visited: a visible reception is activated again, so
+ * the expiring page widget can ask which page expires first now.
  */
 export const catalogInvisiblePageVisited = () => systemStore.getState().reactivateHotelView();
 
-/** `HabboLandingView.communityGoalVote`: the option voted for, 1 or 2. */
+/** The option voted for, 1 or 2. */
 export const voteCommunityGoal = (send: Send, vote: number) => send(new CommunityGoalVoteComposer({ vote }));

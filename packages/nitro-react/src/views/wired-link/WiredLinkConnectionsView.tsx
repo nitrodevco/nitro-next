@@ -1,9 +1,6 @@
 /**
- * One network's connected rooms - Flash `roomevents/wired_link/WiredLinkConnectionsView` on
- * `wired_link_connections_view_xml`, captioned `wiredlink.connections.title`: a `TableView` of
- * `WiredLinkConnectionTableObject`s (room name, room id, Link id, self-receiving, `Visit`), the
- * network's name with "Rename" (or Enter), "Delete network" behind a confirm, and the status line
- * (grey while loading, red for an error).
+ * One network's connected rooms (`WiredLinkConnectionsView`): a table of them with a `Visit` button,
+ * the network's name with rename and delete, and the status line.
  */
 import type { WiredLinkConnectionType } from '@nitrodevco/nitro-packets';
 
@@ -14,7 +11,6 @@ import { WIRED_LINK_CONNECTIONS_FRAME_ID, WiredLinkConnectionsState } from '#bas
 import { TemplateWindow } from '#base/theme';
 import { TableCell, TableColumn, TableView } from '#base/views/shared/table/TableView';
 
-/** `showLoading` / `showError`'s `textColor`. */
 const STATUS_LOADING_COLOR = 5592405;
 const STATUS_ERROR_COLOR = 11351092;
 
@@ -34,7 +30,6 @@ export const WiredLinkConnectionsView = ({ view }: WiredLinkConnectionsViewProps
         { id: 'visit', title: '', widthFactor: 0.12 },
     ];
 
-    // `WiredLinkConnectionTableObject.getTableCell`.
     const getCell = (connection: WiredLinkConnectionType, columnId: string): TableCell => {
         switch (columnId) {
             case 'room': return { text: connection.roomName, inspectable: true, textFieldValue: connection.roomName };

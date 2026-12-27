@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * One Habbo Club offer - Flash's `ClubOfferData`, read in its field order: the boolean after the
- * product code is read and dropped, as Flash does, and `isGiftable` comes before the days left.
+ * One Habbo Club offer (`ClubOfferData`), read in its field order: the boolean after the product
+ * code is read and dropped, as in Flash, and `isGiftable` comes before the days left.
  */
 export interface IClubOfferData {
     offerId: number;
@@ -22,8 +22,8 @@ export interface IClubOfferData {
 }
 
 /**
- * The discounted extension offer - Flash's `ClubOfferExtendData`, a `ClubOfferData` followed by
- * the normal monthly prices, the currency they are in and how long the offer lasts.
+ * The discounted extension offer: a club offer followed by the normal monthly prices, the currency
+ * they are in and how long the offer lasts.
  */
 export interface IClubOfferExtendData extends IClubOfferData {
     /** The normal credit price of one month; `originalPrice` is this times `months`. */

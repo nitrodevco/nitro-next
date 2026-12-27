@@ -6,9 +6,8 @@ import { roomStore } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * A friend request arriving while you are in a room also pops up over whoever sent it, if they
- * are standing there - `RoomUsersHandler.onFriendRequest`. The friend list gets the same message
- * through the messenger handler; this only adds the bubble.
+ * A friend request from someone standing in your room also pops up over them. The messenger handler
+ * adds it to the friend list; this only adds the bubble.
  */
 export const registerRoomFriendRequestHandlers = ({ subscribe }: WebSocketConnection) => {
     const { addRoomFriendRequest } = roomStore.getState();

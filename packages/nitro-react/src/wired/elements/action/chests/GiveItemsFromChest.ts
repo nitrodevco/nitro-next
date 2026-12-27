@@ -1,10 +1,9 @@
 /**
- * `actiontypes/chests/GiveItemsFromChest` (GIVE_FURNI_FROM_CHEST) - hands the furni a wired
- * chest holds to the selected users (`§_-f1U§`, `GiveFromChest`).
+ * Hands the furni a wired chest holds to the selected users (`GIVE_FURNI_FROM_CHEST`).
  *
- * Int params: `GiveFromChest`'s five, then the iteration mode - the order the chest's items are
- * handed out in, `wiredfurni.params.chest_iteration_type.0` to `.2`, which does not apply (and
- * greys out) while everything is given.
+ * Int params: `GiveFromChest`'s five, then the iteration mode. It is the order the chest's items are
+ * handed out in, `wiredfurni.params.chest_iteration_type.0` to `.2`, and does not apply (and greys
+ * out) while everything is given.
  */
 import type { WiredElementDefinition } from '../../../WiredElement';
 import { getWiredInt } from '../../../WiredTriggerable';

@@ -1,17 +1,9 @@
 /**
- * The rows of the room settings' user lists as the clones `UserListCtrl.refresh` adds to them: one
- * `ros_flat_controller` per user with rights, one `ros_friend` per friend who could be given them
- * (`getRowView`), and one `ros_banned_user` per banned user (`BanListCtrl.getRowView`).
+ * The rows of the room settings' user lists: users with rights, friends who could be given them, and
+ * banned users (`UserListCtrl`, `BanListCtrl`).
  *
- * `refreshEntry` colours each row by its index (`getBgColor`: odd rows white, even rows
- * `0xffe9e9e1`); `onBgMouseOver` turns the hovered one `0xffb6d9ff` and shows its `arrow_icon` - where
- * a click moves the user - and `onBgMouseOut` takes both back. `BanListCtrl` marks the row it picked
- * out `0xff9ab8d9`. The owner's eye in `user_info_region` swaps `icon_eye_off` for `icon_eye_over`
- * while hovered and opens the user's profile on a click (`setUserInfoState`, `onUserInfoMouseClick`).
- *
- * Kept from the earlier port: the arrow shows only while its row is hovered (Flash's layout shows it
- * on every row until the pointer has left that row once), and a picked banned row keeps its colour
- * while hovered.
+ * Unlike Flash, the arrow shows only while its row is hovered (Flash shows it on every row until the
+ * pointer has left that row once), and a picked banned row keeps its colour while hovered.
  */
 import { Template, TemplateBindings, TemplateItem } from '#base/theme';
 
@@ -19,7 +11,7 @@ export const FLAT_CONTROLLER_TEMPLATE = 'habbo-navigator-com/ros_flat_controller
 export const FRIEND_TEMPLATE = 'habbo-navigator-com/ros_friend_xml';
 export const BANNED_USER_TEMPLATE = 'habbo-navigator-com/ros_banned_user_xml';
 
-/** `UserListCtrl.getBgColor` (`4294967295`, `4293519841`, `4290173439`) and `BanListCtrl`'s picked `4288329945`. */
+/** Odd and even rows, the hovered row and the picked banned row. */
 const ROW_COLOR_ODD = 0xffffffff;
 const ROW_COLOR_EVEN = 0xffe9e9e1;
 const ROW_COLOR_HOVER = 0xffb6d9ff;
@@ -29,13 +21,13 @@ export interface UserRowArgs {
     userId: number;
     name: string;
     index: number;
-    /** Under the pointer (`bg_region`'s `WME_OVER`). */
+    /** Under the pointer. */
     hovered: boolean;
-    /** Its eye under the pointer (`user_info_region`'s `WME_OVER`). */
+    /** Its eye is under the pointer. */
     eyeHovered: boolean;
-    /** The banned row `BanListCtrl` picked out. */
+    /** The picked banned row. */
     picked?: boolean;
-    /** Whether the row's layout has an `arrow_icon` (the two rights lists' rows; not a banned row). */
+    /** True for the two rights lists' rows; a banned row has no `arrow_icon`. */
     hasArrow: boolean;
     onPress: () => void;
     onHover: (hovered: boolean) => void;

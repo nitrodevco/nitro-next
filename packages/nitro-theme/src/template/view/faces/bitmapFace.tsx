@@ -46,9 +46,8 @@ export const bitmapVars = (vars: Record<string, TemplateValue>): FlashBitmapVars
 };
 
 /**
- * What a bitmap window draws: the asset its code sets, else its layout's, as `imageUrl` finds it. A
- * `${key}` in the name is the client's to fill (`${image.library.questing.url}`); any other `$` is an
- * embedded asset's hashed name, which no bundle carries.
+ * The asset the code sets, else the layout's. A `${key}` in the name is the client's to fill; any
+ * other `$` is an embedded asset's hashed name, which no bundle carries.
  */
 export const bitmapSourceOf = (element: TemplateElement, binding: TemplateBinding | undefined, imageUrl: ((asset: string) => string) | undefined): string | undefined => {
     const name = binding?.asset ?? (flashString(element.vars.asset_uri) || flashString(element.vars.bitmap_asset_name));
@@ -56,7 +55,6 @@ export const bitmapSourceOf = (element: TemplateElement, binding: TemplateBindin
     return (name && !/\$(?!\{)/.test(name) && imageUrl) ? imageUrl(name) : undefined;
 };
 
-/** A bitmap window's image (`BitmapDataRenderer.draw`), in `layout`, at `alpha`. */
 export const bitmapFaceOf = (element: TemplateElement, context: TemplateViewContext, binding: TemplateBinding | undefined, layout: BoxLayout, alpha?: number): ReactNode => {
     const src = bitmapSourceOf(element, binding, context.imageUrl);
 
@@ -66,8 +64,8 @@ export const bitmapFaceOf = (element: TemplateElement, context: TemplateViewCont
         <TemplateBitmap
             src={src}
             previous={bitmapSourceOf(element, undefined, context.imageUrl)}
-            // `BitmapDataRenderer.draw` multiplies the bitmap by the window's `color` - the layout's
-            // (`WindowParser` sets it) or its code's (`IWindow.color`); white leaves it as it is.
+            // The bitmap is multiplied by the window's `color`, the layout's or the code's; white
+            // leaves it as is.
             tint={tintOf(element, binding)}
             frame={binding?.frame}
             bitmap={{
@@ -76,7 +74,7 @@ export const bitmapFaceOf = (element: TemplateElement, context: TemplateViewCont
                 ...(binding?.rotation !== undefined && { rotation: binding.rotation }),
                 ...(binding?.zoom !== undefined && { zoomX: binding.zoom, zoomY: binding.zoom }),
             }}
-            // `IBitmapWrapperWindow.greyscale` - the layout's `greyscale` var (a sub menu's `<name>_icon_grey`), or its code's.
+            // The layout's `greyscale` var or the code's.
             greyscale={binding?.greyscale ?? flashBool(element.vars.greyscale)}
             dynamicRole={dynamicRoleOf(element)}
             alpha={alpha}
@@ -86,13 +84,11 @@ export const bitmapFaceOf = (element: TemplateElement, context: TemplateViewCont
 };
 
 /**
- * A bitmap window drawn as its image alone, at its rect, with no box around it: one with nothing in it
- * (no children, nothing its code adds), no clip, no `BLEND_<mode>` tag (a box blends the face) and no
- * `#icon` / `#bg` dynamic style (whose nudge moves the image inside the box), placed absolutely - an item
- * of a list's flow keeps its box, which holds its place while the image loads. The box held only the
- * image: passive, with no hit area, it was never hit (nor is the passive image), and its alpha
- * multiplies into the image's the same way. So the drawing, the presses and the draw order stay as
- * they were, one display object less per bitmap - the avatar editor's colour palette is 65 of them.
+ * A bitmap drawn as its image alone, with no box: no children or code additions, no clip, no
+ * `BLEND_<mode>` tag (a box blends the face), no `#icon` / `#bg` dynamic style (its nudge moves the
+ * image in the box) and not in a list's flow (the box holds its place while loading). The box was
+ * never hit and its alpha multiplies the same, so drawing, presses and order are unchanged, with one
+ * display object less per bitmap.
  */
 export const drawsAsBareBitmap = (element: TemplateElement, binding: TemplateBinding | undefined, flow: Flow | undefined, clipped: boolean): boolean => BITMAP_TAGS.has(element.tag)
     && !flow
@@ -104,7 +100,7 @@ export const drawsAsBareBitmap = (element: TemplateElement, binding: TemplateBin
 
 const bitmapFace: TemplateFace = ({ element, rect, context, binding }) => bitmapFaceOf(element, context, binding, { ...FILL, width: rect.width, height: rect.height });
 
-/** The bitmap windows (`BitmapWrapperController`, `StaticBitmapWrapperController`, and build 140's `bitmap_fill`). */
+/** The bitmap windows. */
 export const BITMAP_FACES: Readonly<Record<string, TemplateFace>> = {
     bitmap: bitmapFace,
     static_bitmap: bitmapFace,

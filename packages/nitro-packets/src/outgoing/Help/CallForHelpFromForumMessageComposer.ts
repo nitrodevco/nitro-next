@@ -1,7 +1,6 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `CallForHelpFromForumMessageMessageComposer(groupId, threadId, messageId, topicId, message, name, email)`. */
 export type CallForHelpFromForumMessageComposerType = {
     groupId: number;
     threadId: number;

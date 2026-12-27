@@ -1,8 +1,4 @@
-/**
- * `variables/ReferenceVariable.buildInputs` - the variable name, the room dropdown, the variable
- * dropdown (the picked room's shared variables) and the read-only setting. Everything is disabled
- * while the box's context has no reference variables list (`setEditable`).
- */
+/** Everything is disabled while the box's context has no reference variables list. */
 import { WiredDisabled } from '#base/views/wired-setup/kit/WiredDisabled';
 import { WiredDropdown } from '#base/views/wired-setup/kit/WiredDropdown';
 import { WiredSection } from '#base/views/wired-setup/kit/WiredSection';

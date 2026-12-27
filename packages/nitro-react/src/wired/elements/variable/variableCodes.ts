@@ -1,8 +1,7 @@
 /**
- * `variables/VariableCodes` mirrored whole - the `code` the server sends in a
- * `VariableDefinition`, values from the `.as` file. Four members are obfuscated in the 2026 dumps;
- * their names here come from the element class that returns them (and its captions), given
- * beside each.
+ * The `code` the server sends in a `VariableDefinition` (`VariableCodes`). Four members are
+ * obfuscated in Flash; their names here come from the element class that returns them and its
+ * captions.
  */
 export const VariableCodes = {
     /** `§_-K2C§` - `§_-51K§`, the furni variable (`wf_var_furni`). */
@@ -18,6 +17,6 @@ export const VariableCodes = {
     ECHO_VARIABLE: 7,
     /** `§_-J27§` - `§_-34§`, the daily task variable (`variables.daily_task_name`). */
     DAILY_TASK_VARIABLE: 8,
-    /** `§_-S2o§` - `PointerVariable` (`wf_var_pointer`, WIN63-202610201032). */
+    /** `§_-S2o§`: `PointerVariable` (`wf_var_pointer`). */
     POINTER_VARIABLE: 9,
 } as const;

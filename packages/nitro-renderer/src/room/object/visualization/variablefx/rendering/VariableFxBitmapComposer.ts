@@ -98,9 +98,8 @@ const redChannelAsAlpha = (mask: VariableFxBitmap): VariableFxBitmap => {
 };
 
 /**
- * Port of the Flash client's `VariableFxBitmapComposer`: every draw call clips to the target
- * bitmap (and an optional clip rect), uses integer placement, no smoothing, and one of the
- * three blend modes the renderers rely on.
+ * Every draw call clips to the target bitmap (and an optional clip rect), uses integer placement, no
+ * smoothing, and one of the three blend modes the renderers rely on.
  */
 export class VariableFxBitmapComposer {
     private _bitmap: VariableFxBitmap;
@@ -119,7 +118,7 @@ export class VariableFxBitmapComposer {
         this.fillRect(0, 0, this._bitmap.width, this._bitmap.height, argb);
     }
 
-    /** `BitmapData.fillRect` - replaces the pixels, no blending. */
+    /** Replaces the pixels, no blending. */
     public fillRect(x: number, y: number, width: number, height: number, argb: number): void {
         const bounds = this.getTargetBounds(x, y, width, height);
 
@@ -154,9 +153,8 @@ export class VariableFxBitmapComposer {
 
     /**
      * Draws `source` at (x, y) keeping only the pixels where `mask` (placed at maskX, maskY) is
-     * bright: the Flash code copies the mask's RED channel into the alpha channel
-     * (`copyChannel(mask, ..., RED, ALPHA)`), so a black/white mask image masks by luminance,
-     * not by its own (fully opaque) alpha.
+     * bright: Flash copies the mask's red channel into the alpha channel, so a black and white mask
+     * image masks by luminance, not by its own (fully opaque) alpha.
      */
     public drawMaskedLayer(source: VariableFxBitmap, mask: VariableFxBitmap, x: number, y: number, maskX: number, maskY: number, blendMode: VariableFxBlendMode, opacity: number, clip?: VariableFxClipRect): void {
         const bounds = this.getTargetBounds(x, y, source.width, source.height, clip);

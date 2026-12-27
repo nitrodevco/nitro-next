@@ -1,38 +1,35 @@
 /**
- * The moderation store - what Flash's `ModerationManager` keeps for its tool:
+ * What the moderator's tool keeps (`ModerationManager`):
  *
- * - `init` (`ModerationManager.initMsg`): the `ModeratorInit` the server sends a moderator; the
- *   start panel shows once it arrives (`ModerationMessageHandler.onModeratorInit`).
- * - `selectedUser` (`StartPanelCtrl.userSelected`): the last user clicked in the room, which the
- *   start panel's user info button opens.
- * - `currentRoomId` (`ModerationManager.currentFlatId`): the guest room entered, 0 out of one;
- *   the room tool and chatlog buttons follow it (`StartPanelCtrl.guestRoomEntered` / `roomExited`).
- * - `windows` (`WindowTracker`): the tool windows up, each once per kind and id (`ITrackedWindow`'s
- *   `getType` / `getId`), the newest last; `rects` where each is, by key (the start panel's
- *   `START_PANEL`), kept as they are dragged.
+ * - `init`: the `ModeratorInit` the server sends a moderator; the start panel shows once it arrives.
+ * - `selectedUser`: the last user clicked in the room, which the start panel's user info button
+ *   opens.
+ * - `currentRoomId`: the guest room entered, 0 out of one; the room tool and chatlog buttons follow
+ *   it.
+ * - `windows`: the tool windows up, each once per kind and id, the newest last; `rects` is where
+ *   each is, by key (the start panel's is `START_PANEL`), kept as they are dragged.
  * - `userInfos`, `roomInfos`, `chatlogs`: the answers their windows wait for.
- * - `defaultSanctions` (`IssueManager.updateSanctionData`): a player's default sanction, as the mod
- *   action window labels it, from `CfhSanction` for its account.
- * - `classifications` (`ModerationMessageHandler.onRoomUserClassification`): a `UserClassificationCtrl`
- *   window per `UserClassification` the server sent, each up until closed. They are not the
- *   `WindowTracker`'s: every answer opens another, where the layout puts it.
+ * - `defaultSanctions`: a player's default sanction, as the mod action window labels it, from
+ *   `CfhSanction` for its account.
+ * - `classifications`: one window per `UserClassification` the server sent, each up until closed.
+ *   They are not tracked windows: every answer opens another, where the layout puts it.
  */
 import type { IModeratorRoomInfoData, IModeratorUserInfoData, IRoomChatlogData, IRoomVisitsData, IUserClassificationData, ModeratorInitMessageType } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
 import { GetDesktopSize } from '#base/utils';
 
-/** `ChatlogCtrl`'s types: 4 a room's chatlog, 5 a user's (`ModerationMessageHandler.onRoomChatlog` / `onUserChatlog`). */
+/** The chatlog types for a room's chatlog and a user's. */
 export const MOD_CHATLOG_ROOM = 4;
 export const MOD_CHATLOG_USER = 5;
 
-/** `ChatlogCtrl`'s type 3: a call for help's evidence (`ModerationMessageHandler.onCfhChatlog`). */
+/** The chatlog type for a call for help's evidence. */
 export const MOD_CHATLOG_CFH = 3;
 
 /**
- * A tracked window. A user info, send-message or mod action window opened from a call for help holds its
- * `issueId` (`IssueMessageData` passed along, `UserInfoCtrl._-C2S`), which the actions it sends carry; it is no
- * part of the window's key (`WindowTracker` ids are the user's).
+ * A tracked window. A user info, send-message or mod action window opened from a call for help holds
+ * its `issueId`, which the actions it sends carry; it is no part of the window's key (the ids are
+ * the user's).
  */
 export type ModerationWindow =
     | { kind: 'userInfo'; userId: number; issueId?: number }
@@ -42,11 +39,11 @@ export type ModerationWindow =
     | { kind: 'modAction'; userId: number; userName: string; issueId?: number }
     | { kind: 'roomVisits'; userId: number };
 
-/** The start panel's `rects` key, and where its layout puts it (`start_panel.xml`: 120, 64, 170 x 170). */
+/** The start panel's `rects` key; `start_panel.xml` puts it at 120, 64, 170 x 170. */
 export const START_PANEL = 'startPanel';
 const START_PANEL_RECT = { x: 120, y: 64, width: 170, height: 170 };
 
-/** Each tracked window's frame size, from its layout: what `WindowTracker.show` places beside its caller. */
+/** Each tracked window's frame size, from its layout: what opening places beside its caller. */
 const WINDOW_SIZES: Record<ModerationWindow['kind'], { width: number; height: number }> = {
     userInfo: { width: 292, height: 225 },
     roomTool: { width: 240, height: 437 },
@@ -56,13 +53,13 @@ const WINDOW_SIZES: Record<ModerationWindow['kind'], { width: number; height: nu
     roomVisits: { width: 292, height: 224 },
 };
 
-/** `userclassification_frame.xml`'s frame (60, 4, 292 x 224): where `getXmlWindow` builds it, unplaced. */
+/** `userclassification_frame.xml`'s frame: where it is built, as nothing places it. */
 const CLASSIFICATION_RECT = { x: 60, y: 4, width: 292, height: 224 };
 
-/** A classification window's `rects` key (`UserClassificationCtrl` is no `WindowTracker` window). */
+/** A classification window's `rects` key. */
 export const moderationClassificationKey = (id: number) => `userClassification:${id}`;
 
-/** `WindowTracker.show`'s gap between a window and its caller. */
+/** The gap between a window and its caller. */
 const CALLER_GAP = 5;
 
 export interface ModerationRect {
@@ -98,14 +95,16 @@ export interface ModerationStore {
     userSelected: (userId: number, userName: string) => void;
     setCurrentRoomId: (roomId: number) => void;
     /**
-     * `WindowTracker.show(window, callerFrame, below, false, true)`: a window already up for the same
-     * kind and id is closed instead (every caller passes the toggle); else it opens beside its
-     * caller's frame - right of it, or under it with `below` - 5 px off, kept on the desktop.
+     * A window already up for the same kind and id is closed instead; else it opens beside its
+     * caller's frame (right of it, or under it with `below`), kept on the desktop.
      */
     showWindow: (window: ModerationWindow, caller?: string, below?: boolean) => void;
-    /** A frame dragged: where it is now (`onPositionChange`). */
+    /** A frame dragged: where it is now. */
     moveWindow: (key: string, position: { x: number; y: number }) => void;
-    /** Where a frame no tracked window is lies (the issue handler), so the windows it opens go beside it as beside any caller. */
+    /**
+     * Where an untracked frame (the issue handler) lies, so the windows it opens go beside it as
+     * beside any caller.
+     */
     placeFrame: (key: string, rect: ModerationRect) => void;
     closeWindow: (window: ModerationWindow) => void;
     setUserInfo: (info: IModeratorUserInfoData) => void;
@@ -113,9 +112,8 @@ export interface ModerationStore {
     setChatlog: (type: number, id: number, chatlog: ModerationChatlog) => void;
     setDefaultSanction: (userId: number, label: string) => void;
     setRoomVisits: (visits: IRoomVisitsData) => void;
-    /** `onRoomUserClassification`: a new `UserClassificationCtrl` window with the users. */
+    /** A new classification window with the users. */
     showClassification: (users: IUserClassificationData[]) => void;
-    /** `UserClassificationCtrl.onClose`. */
     closeClassification: (id: number) => void;
 }
 
@@ -194,8 +192,8 @@ export const createModerationStore = () => createStore<ModerationStore>(set => (
 export const moderationStore = createModerationStore();
 
 /**
- * A tool window's frame options: opened where `showWindow` placed it, not where it was last dragged
- * (`WindowTracker` places every window it shows), and its drags kept for the windows it opens.
+ * A tool window's frame options: opened where `showWindow` placed it, not where it was last dragged,
+ * and its drags kept for the windows it opens.
  */
 export const moderationFrame = (key: string, onClose?: () => void) => ({
     id: `moderation-${key.replace(/:/g, '-')}`,

@@ -19,10 +19,7 @@ interface TabContextViewInput {
     children: ReactNode;
 }
 
-/**
- * How short a layer can be drawn before its pieces overlap: a nine-slice's top and bottom, the
- * furthest a composite's pinned pieces reach (`tab_content_3`'s 15 high top).
- */
+/** The height below which a layer's nine-slice pieces or pinned composite pieces overlap. */
 const layerLeastHeight = (layer: BackgroundLayerConfig | undefined): number => {
     if (layer?.kind === 'nineSlice') return layer.topHeight + layer.bottomHeight;
 
@@ -32,13 +29,10 @@ const layerLeastHeight = (layer: BackgroundLayerConfig | undefined): number => {
 };
 
 /**
- * A tab context holds its tab buttons (`TabContextController`'s selector): drawn in it - not beside
- * it, where its art would lie over them and take their clicks. Flash clips a window to every
- * clipping window above it (`WindowRenderer`, and clipping is on unless a layout turns it off), so a
- * button is cut at its window layout's `_SELECTOR` part, where the context places it, and at the
- * context: style 0's 22 high buttons at the 21 its selector keeps, the avatar editor's 46 at the 32
- * of style 3's. Under them is the `_CONTENT` part (a `tab_content`), made at the layout's size and
- * resized with the context, so it keeps its insets from the edges it stretches to.
+ * A tab context's buttons are drawn in it, not beside it, where its art would lie over them and take
+ * their clicks. Buttons are cut at the `_SELECTOR` part and the context, as Flash clips a window to
+ * every clipping ancestor. Under them is the `_CONTENT` part, made at the layout's size and resized
+ * with the context.
  */
 export const tabContextViewOf = ({ element, context, rect, flow, ownAlpha, children }: TabContextViewInput): ReactNode => {
     const layoutSkin = context.skins?.[templateSkinKey(element.tag, element.style)];
@@ -52,12 +46,9 @@ export const tabContextViewOf = ({ element, context, rect, flow, ownAlpha, child
     const cropY = Math.max(selectorRect.y, 0);
     const cropWidth = Math.max(0, Math.min(selectorRect.x + selectorRect.width, rect.width) - cropX);
     const cropHeight = Math.max(0, Math.min(selectorRect.y + selectorRect.height, rect.height) - cropY);
-    // A content part squeezed under its skin's least height (the collectibles hub's, 2 of the
-    // style 3 skin's 15) is cut at its rect, as a window clips what it draws - not drawn taller.
-    // A nine-slice skin's least height is its top and bottom pieces (style 0's border_white: 6 +
-    // 6), as Flash's layout drawer keeps those at their size: the group editor's 1 px content
-    // part shows the skin's top row, 60% black over what lies under (official #48463d), not the
-    // white a nine-slice squashed to 1 px samples.
+    // A content part shorter than its skin's least height is cut at its rect, not drawn taller: the
+    // group editor's 1 px part shows the skin's top row (60% black), not the white of a squashed
+    // nine-slice.
     const contentConfig = themeVariantOf<ThemeVariant>('tabContent', contentVariant);
     const contentLayer = contentConfig?.layer;
     const contentMinHeight = Number(contentConfig?.layout?.minHeight) || layerLeastHeight(contentLayer);
@@ -88,7 +79,7 @@ export const tabContextViewOf = ({ element, context, rect, flow, ownAlpha, child
                             />
                         )
             )}
-            {/* The crop is the window rect alone: none of the theme's own size limits or padding. */}
+            {/* The crop is the window rect alone. */}
             <TabContext
                 variant={element.style ?? '0'}
                 layout={{ position: 'absolute', left: cropX, top: cropY, width: cropWidth, height: cropHeight, minWidth: 0, minHeight: 0, maxWidth: cropWidth, maxHeight: cropHeight, padding: 0 }}

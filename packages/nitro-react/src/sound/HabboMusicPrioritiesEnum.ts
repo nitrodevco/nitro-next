@@ -1,7 +1,7 @@
 /**
- * The slots `HabboMusicController` keeps a song request in - Flash's `HabboMusicPrioritiesEnum`.
- * The highest slot holding a request is the one that plays: a catalogue preview (3) talks over the
- * room's jukebox or sound machine (0), which resumes when the preview ends.
+ * The slots a song request is kept in (`HabboMusicPrioritiesEnum`). The highest slot holding a
+ * request plays: a catalogue preview (3) talks over the room's jukebox or sound machine (0), which
+ * resumes when the preview ends.
  */
 export class HabboMusicPrioritiesEnum {
     public static readonly PRIORITY_ROOM_PLAYLIST = 0;

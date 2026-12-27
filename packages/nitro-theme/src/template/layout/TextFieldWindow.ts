@@ -4,10 +4,9 @@ import { LayoutWindow } from './LayoutWindow';
 import type { TemplateLayoutInput } from './templateLayoutTypes';
 
 /**
- * `TextFieldController`: the window is its text field, with no margins. With an `auto_size` other than
- * `none` the field follows the text as a Flash `TextField` does - unwrapped, its width and height,
- * keeping its left edge, centre or right edge as `auto_size` names; wrapped, its height - and the
- * window takes the field's rect (`refreshAutoSize`, `refreshTextImage`). A resize from outside sets the
+ * `TextFieldController`: the window is its text field, with no margins. With `auto_size` not `none`
+ * the field follows the text as a Flash `TextField` does (unwrapped, width and height about the edge
+ * or centre named; wrapped, height) and the window takes its rect. A resize from outside sets the
  * field's size, which it then fits to its text again.
  */
 export class TextFieldWindow extends LayoutWindow {
@@ -45,7 +44,7 @@ export class TextFieldWindow extends LayoutWindow {
         if (!this._refreshing && this.autoSize !== 'none') this.refreshTextImage();
     }
 
-    /** The field fitted to its text, the window to the field. */
+    /** Fits the field to its text and the window to the field. */
     public refreshTextImage(): void {
         const autoSize = this.autoSize;
 

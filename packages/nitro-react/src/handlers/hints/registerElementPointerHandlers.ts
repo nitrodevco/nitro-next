@@ -1,7 +1,6 @@
 /**
- * `window/utils/ElementPointerHandler`: the server points the hint arrow at an element of the UI by
- * its key (`HabboWindowManagerComponent.showHint`), or takes it away with an empty key (`hideHint`).
- * A key no view has registered shows nothing.
+ * The server points the hint arrow at an element of the UI by its key, or takes it away with an
+ * empty key. A key no view has registered shows nothing.
  */
 import { ElementPointerMessage } from '@nitrodevco/nitro-packets';
 

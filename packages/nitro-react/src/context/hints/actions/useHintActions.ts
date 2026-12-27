@@ -1,7 +1,7 @@
 /**
- * The hint manager's actions - registering an element under a key and showing or hiding the arrow
- * at it. Zustand actions are created once and never change, so they are read off the store a single
- * time here rather than subscribed to: a component using these re-renders for nothing.
+ * The hint manager's actions: registering an element under a key and showing or hiding the arrow at
+ * it. Zustand actions never change, so they are read off the store once, and a component using these
+ * re-renders for nothing.
  */
 import { hintStore } from '../store/HintStore';
 

@@ -1,11 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type PurchaseSnowWarGameTokensOfferComposerType = {
     offerId: number;
 };
 
-/** `PurchaseSnowWarGameTokensOfferComposer`: `HabboCatalog.purchaseGameTokensOffer`. */
 export class PurchaseSnowWarGameTokensOfferComposer implements IOutgoingPacket<PurchaseSnowWarGameTokensOfferComposerType> {
     public constructor(private params: PurchaseSnowWarGameTokensOfferComposerType) { }
 

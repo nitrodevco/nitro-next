@@ -1,4 +1,3 @@
-/** Reactive selectors for the session's AS3 AchievementController model. */
 import { useStore } from 'zustand';
 
 import { achievementsStore } from './store/AchievementsStore';

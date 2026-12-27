@@ -1,13 +1,6 @@
 /**
- * `triggerconfs/VariableUpdate.buildInputs` - the selection mode (WIN63-202610121624: one
- * variable, or the variable boxes picked as furni, which greys the variable section out), the
- * variable (furni, user or global, picked in the
- * section header; only variables that can intercept changes), the created / changed / deleted
- * options with the "changed" sub-options under the second, and the folded change origins, two of
- * them with an info text under them; the options are folded too since WIN63-202610121624
- * (`SectionParam.COLLAPSED`). Options the variable does not allow are disabled
- * (`onChangeVariable`), their checks kept. The mode section comes first because the editor builds
- * it first (inference: the decompiled `addElements` call was lost).
+ * Options the variable does not allow are disabled, their checks kept. The mode section comes first
+ * because the editor builds it first (inferred: the decompiled `addElements` call was lost).
  */
 import { getWiredRoomVariables, isCheckboxMaskBitSet, setCheckboxMaskBit, VARIABLE_UPDATE_CHANGE_IDS, VARIABLE_UPDATE_ORIGIN_IDS, VARIABLE_UPDATE_ORIGIN_INFO_IDS, VARIABLE_UPDATE_PICKED_VARIABLE_BOXES_MODE, VARIABLE_UPDATE_SINGLE_VARIABLE_MODE, VARIABLE_UPDATE_SOURCE_TYPES, variableUpdateFilter, variableUpdateOptionDisabled, variableUpdateOriginDisabled, VariableUpdateTriggerForm, WiredElementView } from '#base/wired';
 

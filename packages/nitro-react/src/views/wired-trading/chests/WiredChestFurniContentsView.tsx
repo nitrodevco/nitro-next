@@ -1,22 +1,16 @@
 /**
- * The furni chest's contents - Flash `chests/subcontrollers/views/FurniChestView`, drawn from its
- * template `furni_chest_contents_xml` (458x264): the grid of grouped items on the left, the selected
- * item's name, picture and withdraw row on the right.
+ * The furni chest's contents, drawn from its Flash template `furni_chest_contents_xml`
+ * (`FurniChestView`): the grid of grouped items on the left, the selected item's name, picture and
+ * withdraw row on the right.
  *
- * - `grid_items` holds a clone of `furni_template` per group (`FurniChestItemView`), in the order
- *   the store keeps them, set up by `initChestBasedIconUI` / `updateUI` / `updateColoring`: the
- *   icon, a limited item's label background, the count from two up, the border's colour following
- *   the pointer and the focus outline on the selection. A limited item gets the serial plaque
- *   (`limited_item_overlay_grid`, left still: the chest never sets `animated`), a rare (special
- *   type 19) the rarity flag (`rarity_item_overlay_grid`). The first group is selected whenever nothing
- *   is (`maybeSelectNewItemView`).
- * - From 31 groups up the search bar (`search_border`) shows and the grid moves 28px down
- *   (`updateSearchbarVisibility`); Enter filters by every space-separated word of the text, Escape
- *   or the clear button clears.
- * - `updatePreviewUI`: without a selection the placeholder picture shows and withdraw is disabled;
- *   with one, the name and picture show and withdraw follows `canWithdraw`.
- *   `view_logs_by_furni_btn` is invisible in the layout and nothing shows it (its handler,
- *   `viewLogsWithType`, is empty in Flash).
+ * - The grid keeps the store's order. An item's count shows from two up. A limited item gets the
+ *   serial plaque, not animated; a rare one the rarity flag. The first group is selected whenever
+ *   nothing is.
+ * - From 31 groups up the search bar shows and the grid moves 28px down; Enter filters by every
+ *   space-separated word of the text, Escape or the clear button clears.
+ * - Without a selection the placeholder picture shows and withdraw is disabled; with one, withdraw
+ *   follows `canWithdraw`. `view_logs_by_furni_btn` is invisible in the layout and nothing shows it
+ *   (its handler is empty in Flash).
  */
 import type { IChestItemType, IChestStorage } from '@nitrodevco/nitro-api';
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
@@ -32,20 +26,18 @@ import { WiredChestItemGroup } from '#base/utils';
 import { LimitedItemGridOverlayView } from '#base/views/shared/LimitedItemGridOverlayView';
 import { RarityItemGridOverlayView } from '#base/views/shared/RarityItemGridOverlayView';
 
-/** `FurniChestView.§_-u11§`: the search bar shows from this many groups. */
+/** The search bar shows from this many groups. */
 const SEARCH_THRESHOLD = 31;
-/** `GRID_OFFSET_SEARCH`. */
 const GRID_OFFSET_SEARCH = 28;
-/** `FurniChestItemView.NOT_HOVERED_COLOR` / `§_-KJ§`. */
 const NOT_HOVERED_COLOR = 13355979;
 const HOVERED_COLOR = 14079702;
-/** `initChestBasedIconUI`: the special type that shows the rarity flag. */
+/** The special type that shows the rarity flag. */
 const RARE_SPECIAL_TYPE = 19;
 
 export const WIRED_FURNI_CHEST_WIDTH = 458;
 export const WIRED_FURNI_CHEST_HEIGHT = 264;
 
-/** `furni_icon`, the `product_icon` widget: the furni's icon unscaled in its middle. */
+/** The furni's icon, unscaled in the middle. */
 export const ChestItemIcon = ({ itemType }: { itemType: IChestItemType }) => {
     const iconUrl = useWiredChestItemIconUrl(itemType);
 
@@ -60,10 +52,11 @@ export const ChestItemIcon = ({ itemType }: { itemType: IChestItemType }) => {
     );
 };
 
-/** `preview_image`, the product image widget: the furni at 64 facing 90 degrees, unscaled in its middle. */
+/** The furni at 64 facing 90 degrees, unscaled in the middle. */
 const ChestItemPreview = ({ itemType }: { itemType: IChestItemType }) => {
     const furniData = useWiredChestItemFurniData(itemType);
-    // `ProductImageWidget` with `ChestItemTypeRenderableWrapper.extraData` (the legacy poster id): a poster is drawn as its own `poster<id>`.
+    // A poster is drawn as its own `poster<id>`, the id being the legacy poster id in the item's
+    // data.
     const className = (furniData && itemType.isWallItem) ? GetRoomContentLoader().getFurnitureWallNameForTypeId(itemType.typeId, itemType.legacyPosterId || undefined) : furniData?.className;
     const { texture } = useFurnitureImageTexture(className, furniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn, 0);
 
@@ -78,7 +71,7 @@ const ChestItemPreview = ({ itemType }: { itemType: IChestItemType }) => {
     );
 };
 
-/** `updateSearchbarVisibility`: with the search bar up, the grid starts below it. */
+/** With the search bar up, the grid starts below it. */
 const arrangeWithSearch = ({ find }: TemplateWindows) => {
     const grid = find('grid_items');
 
@@ -136,14 +129,14 @@ export const WiredChestFurniContentsView = ({ chestId, canWithdraw }: WiredChest
     const [ withdrawAmount, setWithdrawAmount ] = useState('1');
     const nameOf = useWiredChestItemNameResolver();
 
-    // `maybeSelectNewItemView`: a selection that left the chest falls to the first cell.
+    // A selection that left the chest falls to the first cell.
     const selected = groups.find(group => group.key === selectedKey);
 
     if (!selected && groups.length && (selectedKey !== groups[0].key)) setSelectedKey(groups[0].key);
 
     const showSearch = (groups.length >= SEARCH_THRESHOLD);
 
-    // `updateSearchbarVisibility` clears the search whenever the bar comes or goes.
+    // The search is cleared whenever the bar comes or goes.
     const [ searchShownFor, setSearchShownFor ] = useState(showSearch);
 
     if (searchShownFor !== showSearch) {

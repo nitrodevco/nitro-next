@@ -1,7 +1,6 @@
 /**
- * A template text's field size - Flash's `TextField.width` / `height` with the 2px gutters - laid
- * out the way `ThemeText` draws it (`renderFlashTextCanvas` in the element's style), so the rect
- * `layoutTemplate` gives a text is the one its drawing fills.
+ * A template text's field size (gutters included), laid out as `ThemeText` draws it, so the rect
+ * `layoutTemplate` gives is the one its drawing fills.
  */
 import { FLASH_TEXT_GUTTER, FlashTextFieldOverrides, FlashTextFormat, FlashTextRenderer, FlashTextStyleSheet, HABBO_TEXT_STYLES, parseFlashTextMarkup, renderFlashTextCanvas, resolveFlashTextFormat } from '../font/flash-text';
 import { resolveMarkupFace } from '../hooks/useFlashTextCanvas';
@@ -18,8 +17,8 @@ export const knownTemplateTextStyle = (textStyle: unknown): TextStyleKey | undef
 export const templateTextStyle = (element: TemplateElement): TextStyleKey => knownTemplateTextStyle(element.vars.text_style) ?? themeDefaultTextStyle(element.style);
 
 /**
- * What a theme or hotel draws the face a text's `font_face` var names in (`setFontFaceOverrides`), `undefined`
- * when the text names none or neither changes it. A label reads only its style and colour.
+ * The override face a theme or hotel sets (`setFontFaceOverrides`) for the text's `font_face`,
+ * `undefined` when there is none. A label reads only its style and colour.
  */
 const templateFaceOverride = (element: TemplateElement): Partial<FlashTextFormat> | undefined => {
     const face = element.vars.font_face;
@@ -28,9 +27,9 @@ const templateFaceOverride = (element: TemplateElement): Partial<FlashTextFormat
 };
 
 /**
- * A text's `font_size` variable, over its style's size (`TextController.setTextFormatting`), and the size its code
- * set (`codeSize`) over both; `undefined` when neither sets one. Not Flash's: the size a face override draws the
- * text's `font_face` at wins over it - a theme that sets a face in a bitmap font sets the size that font is drawn at.
+ * The text's `font_size` over its style's size, and the size its code set (`codeSize`) over both.
+ * Not Flash's: a face override's size wins over `font_size`, as a theme using a bitmap font sets the
+ * size it is drawn at.
  */
 export const templateFontSize = (element: TemplateElement, codeSize?: number): number | undefined => {
     const size = Number(element.vars.font_size);
@@ -42,14 +41,12 @@ export const templateFontSize = (element: TemplateElement, codeSize?: number): n
     return element.vars.font_size !== undefined && Number.isFinite(size) && size > 0 ? size : undefined;
 };
 
-/** `ITextWindow.fontSize` of a text as its layout leaves it. */
 export const templateTextFontSize = (element: TemplateElement): number | undefined => templateFontSize(element) ?? HABBO_TEXT_STYLES[templateTextStyle(element)]?.fontSize;
 
 /**
  * Vars that reach the `TextField` even when falsy. `TextController.setTextFormatting` re-applies the
- * style over every recorded property that is falsy, so `sharpness="0"` or `leading="0"` is the
- * style's own value; `setBold` / `setItalic` / `setUnderline` record strings either way, and
- * `setEtchingColor` is guarded by `== null`.
+ * style over every other falsy property, so `sharpness="0"` or `leading="0"` is the style's own
+ * value.
  */
 const VAR_COUNTS_WHEN_FALSY = new Set([ 'bold', 'italic', 'underline', 'font_face', 'antialias_type', 'grid_fit_type', 'etching_color', 'etching_position' ]);
 
@@ -57,12 +54,11 @@ const VAR_COUNTS_WHEN_FALSY = new Set([ 'bold', 'italic', 'underline', 'font_fac
 const FACE_OVERRIDE_FIELDS: readonly (keyof FlashTextFieldOverrides)[] = [ 'bold', 'italic', 'underline', 'letterSpacing', 'leading', 'antiAliasType', 'gridFitType', 'thickness', 'sharpness', 'kerning', 'etchingColor', 'etchingPosition' ];
 
 /**
- * A text's format vars over its style, as `ThemeText` takes them: `font_face` as `fontFamily`, the
- * rest of `TextController.createPropertySetterTable`'s format vars as `flash` (`bold`, `italic`,
- * `spacing`, `antialias_type`, ...). A label (`TextLabelController`) reads only its style and colour.
+ * A text's format vars over its style, as `ThemeText` takes them. A label (`TextLabelController`)
+ * reads only its style and colour.
  *
- * Not Flash's: a face a theme or hotel overrides (`setFontFaceOverrides`) is drawn in the override's
- * face, its other fields over the layout's own vars.
+ * Not Flash's: an overridden face (`setFontFaceOverrides`) is drawn with the override's other fields
+ * over the layout's vars.
  */
 export const templateTextFormat = (element: TemplateElement): { fontFamily?: string; flash: FlashTextFieldOverrides } => {
     if (element.tag === 'label') return { flash: {} };
@@ -80,9 +76,8 @@ export const templateTextFormat = (element: TemplateElement): { fontFamily?: str
     const str = (key: string) => (typeof vars[key] === 'string' ? vars[key] : undefined);
     const faceOverride = templateFaceOverride(element);
     const face = applies('font_face') ? (faceOverride?.fontFamily ?? str('font_face')) : undefined;
-    // `setGridFitType` records nothing of its own, so a later `text_style` (re-running
-    // `setTextFormatting`) puts an advanced style's grid fit back to `pixel`, unless an
-    // `antialias_type` came first. Vars apply in document order.
+    // `setGridFitType` records nothing, so a later `text_style` puts an advanced style's grid fit
+    // back to `pixel`, unless an `antialias_type` came first. Vars apply in document order.
     const order = Object.keys(vars);
     const at = (key: string) => (order.includes(key) ? order.indexOf(key) : Infinity);
     const gridFitReset = order.includes('text_style')
@@ -112,14 +107,14 @@ export const templateTextFormat = (element: TemplateElement): { fontFamily?: str
     return { fontFamily: face ? (capturedFontFace(face) ?? face) : undefined, flash };
 };
 
-/** A text as its code's `ITextWindow.bold` leaves it (`TemplateBinding.bold`): set over the layout's own, so it measures as it draws. */
+/** A text with `ITextWindow.bold` as its code set it (`TemplateBinding.bold`), so it measures as it draws. */
 export const withBoundBold = (element: TemplateElement, bold: boolean | undefined): TemplateElement => ((bold === undefined) ? element : { ...element, vars: { ...element.vars, bold } });
 
 /** The wrap width `ThemeText` is given for a field `fieldWidth` wide: inside its gutters. */
 export const templateWrapWidth = (fieldWidth: number) => Math.max(1, fieldWidth - (FLASH_TEXT_GUTTER * 2));
 
-// Sizes by font revision, style, size, wrap and text: a caption measured once is not rasterised again on
-// the next layout, and one that fell back for a glyph still loading is measured again once it lands.
+// Sizes cached by font revision, style, size, wrap and text, so a caption is not rasterised again on
+// each layout, and one that fell back for a loading glyph is measured again once it lands.
 const MAX_CACHED = 2000;
 const cache = new Map<string, TemplateTextSize | undefined>();
 
@@ -127,10 +122,9 @@ const cache = new Map<string, TemplateTextSize | undefined>();
 export const isMarkupTemplateText = (element: TemplateElement) => element.tag === 'formatted_text' || element.tag === 'html';
 
 /**
- * The field size of `text` in `element`'s style - parsed as markup for a markup text, or when `markup`
- * says so (a plain text whose code set its `htmlText`); `wrapWidth` is the field's width when it wraps.
- * A markup text with a `styleSheet` (its code's `TextField.styleSheet`) is sized formatted by it, and one
- * whose code set its font size (`codeSize`) at that size.
+ * The field size of `text` in `element`'s style, parsed as markup for a markup text or when `markup`
+ * says so (its code set `htmlText`). `wrapWidth` is the field's width when it wraps. A `styleSheet`
+ * or `codeSize` the code set counts too.
  */
 export const measureTemplateText = (element: TemplateElement, text: string, wrapWidth: number | undefined, markup: boolean = isMarkupTemplateText(element), styleSheet?: FlashTextStyleSheet, codeSize?: number): TemplateTextSize | undefined => {
     const style = templateTextStyle(element);
@@ -154,9 +148,8 @@ export const measureTemplateText = (element: TemplateElement, text: string, wrap
 };
 
 /**
- * The field size of `element`'s style with no text (`TextField.autoSize` on an empty field): its two
- * gutters wide, and one line - ascent and descent - with the gutter above and below it, floored as
- * `TextController` floors it into the window. `undefined` while the style's face has no metrics.
+ * The field size with no text: the two gutters wide, one line plus gutters high, floored.
+ * `undefined` while the style's face has no metrics.
  */
 export const measureEmptyTemplateText = (element: TemplateElement): { width: number; height: number } | undefined => {
     const fontSize = templateFontSize(element);

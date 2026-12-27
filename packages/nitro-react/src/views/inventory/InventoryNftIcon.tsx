@@ -1,7 +1,4 @@
-/**
- * A collectible's product preview in a square inventory bitmap - the `product_icon` widget a
- * `CollectibleGroupedItem` thumb shows its product in (`CollectiblesController.previewIcon`).
- */
+/** A collectible's product preview in a square inventory bitmap (the `product_icon` widget). */
 import { ITradeNftAsset } from '@nitrodevco/nitro-packets';
 
 import { getCollectiblePreviewIcon } from '#base/commands';
@@ -12,7 +9,6 @@ import { CollectiblesProductPreview } from '#base/views/shared/CollectiblesProdu
 /** The thumb's `nft_icon`: 40x40. */
 const ICON_SIZE = 40;
 
-/** A collectible's product preview in a box of `size` (`CollectiblesController.previewIcon`). */
 export const InventoryNftIcon = ({ asset, size = ICON_SIZE }: { asset: ITradeNftAsset; size?: number }) => (
     <CollectiblesProductPreview
         preview={getCollectiblePreviewIcon(wrapBaseItem(asset))}

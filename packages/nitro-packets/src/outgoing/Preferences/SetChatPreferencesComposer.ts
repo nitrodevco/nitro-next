@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * `HabboFreeFlowChat.sendChatPreferences`. The leading `false` is a field the Flash composer
- * pushes ahead of the three settings and never fills from an argument; it is sent as Flash sends it.
+ * The leading `false` is a field the Flash composer pushes ahead of the three settings and never
+ * fills from an argument; it is sent as Flash sends it.
  */
 export type SetChatPreferencesComposerType = {
     /** `RoomChatModeType`. */

@@ -1,10 +1,7 @@
 /**
- * A reward popup - Flash `reward_notification/RewardNotificationView`, an ubuntu wired window 276
- * wide titled `wiredrewards.title`, padded 7 all round: the reward text (or
- * `wiredrewards.desc_default`), the rewarded nodes (`NodeOverviewPreset`: a click on a coins node
- * opens the vault, on a furni the inventory), the earnings note when coins are among them, and an
- * OK button. `RewardNotificationController` moves each popup off the previous one
- * (`WiredRewardView.offsetX/Y`).
+ * A reward popup (`RewardNotificationView`): the reward text, the rewarded nodes (a click on a coins
+ * node opens the vault, on a furni the inventory), the earnings note when coins are among them, and
+ * an OK button. Each popup is moved off the previous one.
  */
 import { TradeRequirementNodeType } from '@nitrodevco/nitro-packets';
 

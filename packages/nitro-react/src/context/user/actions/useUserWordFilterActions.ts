@@ -1,7 +1,6 @@
 /**
- * `UserWordFilterSlice`'s one view-side action: which row of the word filter list is selected. The
- * list itself changes only from the server's answers. Read off the store once: a component using
- * these re-renders for nothing.
+ * The one word filter action a view calls: selecting a row of the list. The list itself changes only
+ * from the server's answers. Read off the store once, so using these causes no re-renders.
  */
 import { userStore } from '../store/UserStore';
 

@@ -18,22 +18,19 @@ interface ChatStyleCatalogue {
 const BUNDLE_NAME = 'habbo-free-flow-chat-com';
 
 /**
- * The Flash `ChatStyleLibrary`: every style in `chatstyles.xml`, read out of the
- * `habbo-free-flow-chat-com` bundle - the catalogue (`chat-style-definitions.json`) and the bitmaps it describes arrive
- * together in one archive, and the bitmaps are already decoded into the shared asset manager, so
- * the room and the UI draw one copy. `load()` is awaited at boot; `getStyle` falls back to the
- * default style for unknown ids exactly like the client did. A style whose bitmaps are missing is
- * skipped with a warning rather than aborting the whole library - that too mirrors the client's
- * per-style try/catch.
+ * Every chat style in `chatstyles.xml` (`ChatStyleLibrary`), read from the
+ * `habbo-free-flow-chat-com` library's template bundle: the catalogue
+ * (`chat-style-definitions.json`) and the bitmaps it describes, decoded into the shared asset
+ * manager so the room and the UI draw one copy. `load()` is awaited at boot. As in Flash, `getStyle`
+ * falls back to the default style for unknown ids, and a style whose bitmaps are missing is skipped
+ * with a warning.
  *
- * The hotel serves the bundle - the client's styles and its own, built by Nitro Studio's chat bubble
- * builder - as the `habbo-free-flow-chat-com` library's template bundle, at `asset.bundles.templates`
- * (`assetBundleUrl`). With that unset there is no bundle
- * and no style.
+ * The hotel serves the bundle (the client's styles and its own, built by Nitro Studio's chat bubble
+ * builder) at `asset.bundles.templates` (`assetBundleUrl`). With that unset there is no bundle and
+ * no style.
  *
- * Not Flash's: a theme's `chat.bubbles` (`chatBubbleTheme.ts`), read here once, may draw a style with
- * another's art, change its reg points or tint its colour layer by subtraction; with none set every
- * style is built from its own row, as before.
+ * Not Flash's: a theme's `chat.bubbles` (`chatBubbleTheme.ts`), read here once, may draw a style
+ * with another's art, change its reg points or tint its colour layer by subtraction.
  */
 export class ChatStyleLibrary {
     private readonly _styles: Map<number, ChatStyle> = new Map();
@@ -125,7 +122,8 @@ export class ChatStyleLibrary {
             }
         });
 
-        // In `chatstyles_xml` order, which is the order `getStyleIds` - and so the style picker - lists them.
+        // `chatstyles_xml` order, which is the order `getStyleIds`, and so the style picker, lists
+        // them.
         for (const style of styles) {
             if (style) this._styles.set(style.id, style);
         }
@@ -144,7 +142,8 @@ export class ChatStyleLibrary {
 
         const optional = (file: ChatStyleOptionalBitmap) => (bitmaps.includes(file) ? this.getTexture(assetId, file) : undefined);
 
-        // Flash reads the pointer only for a style that is not anonymous, and an emblem only where its regpoint is set.
+        // As in Flash, the pointer is only read for a style that is not anonymous, and an emblem
+        // only where its regpoint is set.
         return new ChatStyle(definition, {
             base,
             pointer: regPoints.anonymous ? undefined : this.getTexture(assetId, 'chat_bubble_pointer'),
@@ -201,5 +200,5 @@ export const GetChatStyleLibrary = (): ChatStyleLibrary => {
     return library;
 };
 
-/** Kicks off (or joins) the `habbo-free-flow-chat-com` bundle load - awaited at boot beside the theme's. */
+/** Loads (or joins the load of) the bundle; awaited at boot beside the theme's. */
 export const preloadChatStyles = (): Promise<void> => GetChatStyleLibrary().load();

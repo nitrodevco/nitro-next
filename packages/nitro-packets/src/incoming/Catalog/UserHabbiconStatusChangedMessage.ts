@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type UserHabbiconStatusChangedMessageType = {
@@ -6,7 +6,7 @@ export type UserHabbiconStatusChangedMessageType = {
     habbiconState: number;
 };
 
-/** Flash `§_-9a§.§_-ie§`: one of the user's habbicons changed state. */
+/** One of the user's habbicons changed state. */
 export class UserHabbiconStatusChangedMessage implements IIncomingPacket<UserHabbiconStatusChangedMessageType> {
     public parse(wrapper: IMessageDataWrapper): UserHabbiconStatusChangedMessageType {
         const habbiconId = wrapper.readInt();

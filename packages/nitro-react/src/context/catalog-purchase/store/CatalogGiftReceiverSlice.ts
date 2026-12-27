@@ -1,11 +1,10 @@
 /**
- * `HabboCatalog.giftReceiver` (`§_-G1E§`): who the next gift goes to when the purchase names no one.
- * `PresentFurniWidget.openGiftShop` sets it to the sender of the present being opened, so that
- * "give a gift back" fills the gift dialog's name; `showPurchaseConfirmation` hands it to the
- * dialog, and giving a gift (`onGiveGiftButtonClick`) clears it.
+ * Who the next gift goes to when the purchase names no one (`HabboCatalog.giftReceiver`). A
+ * present's `give_gift_button` sets it to the sender of the present being opened, which fills the
+ * gift dialog's name, and giving a gift clears it.
  *
- * On the app-wide store because the room's present widget sets it, outside the catalogue window:
- * both `give_gift_button`s (`FurniturePresentWidget`, `FurniturePresentOpenedWidget`) set it.
+ * It is on the app-wide store because the room's present widgets set it, outside the catalogue
+ * window.
  */
 import { StateCreator } from 'zustand';
 

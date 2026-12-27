@@ -1,6 +1,6 @@
 /**
- * The text of a cinematic speech's card as build 140's `UnknownClass_b4aa8d` sets it: a chat line -
- * its markup, colour and `[a]` columns - in the template's own font, at the size the card takes.
+ * The text of a cinematic speech's card: a chat line (its markup, colour and `[a]` columns) in the
+ * template's own font, at the size the card takes.
  */
 import { findTemplateChild, flashFaceOverride, FlashTextCanvas, FlashTextFormat, HABBO_TEXT_STYLES, parseFlashTextMarkup, renderBrowserTextCanvas, renderFlashTextCanvas, resolveFlashTextFormat, Template, TemplateElement, templateFontSize, templateTextFormat, templateTextStyle, templateWrapWidth } from '@nitrodevco/nitro-theme';
 import { applyChatColourToChat, applyChatMarkupToElements, escapeChatMarkup, hasChatTableTabMarkup, layoutChatTabs, measureChatTabCells } from '@nitrodevco/nitro-theme/chat';
@@ -11,7 +11,7 @@ import type { CinematicSpeechMeasure } from './cinematicSpeechLayout';
 
 export const CINEMATIC_SPEECH_TEMPLATE = 'habbo-room-ui-com/cinematic_speech_xml';
 
-/** `unk_72c59c`: the line's colour, the card's border too. */
+/** The line's colour, and the card's border too. */
 export const CINEMATIC_SPEECH_DARK = 0x24282C;
 
 /** The size the columns' gaps are for (`ChatTabLayout`'s scale 1). */

@@ -1,10 +1,9 @@
 import { StateCreator } from 'zustand';
 
 /**
- * The furniture stacking height map - Flash's `FurniStackingHeightMap`: tile heights, stacking
- * blocks and which tiles are room at all, plus the placement validation that reads them. The
- * room engine reads tile heights off this slice through the reader `RoomStore.setRoom` lends
- * it.
+ * The furniture stacking height map (`FurniStackingHeightMap`): tile heights, stacking blocks and
+ * which tiles are room at all, plus the placement validation that reads them. The room engine reads
+ * tile heights off this slice through the reader `RoomStore.setRoom` lends it.
  */
 type State = {
     width: number;

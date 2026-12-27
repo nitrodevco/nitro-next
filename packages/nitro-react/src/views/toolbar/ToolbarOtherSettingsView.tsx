@@ -1,32 +1,17 @@
 /**
- * The toolbar's "other settings" window - `toolbar/extensions/settings/OtherSettingsView`, drawn from
- * its `me_menu_other_settings` template as build 140 has it: ignore room invites, disable the room
- * camera's follow (its row shown only with `room.camera.follow_user`), click through avatars (kept in
- * the browser's storage: a plain click on a user goes to what is behind them, `RoomEventHandler`), who
- * is told when this user comes online, the keyboard layout a wired window's keys are shown in (build
- * 140, which also dropped the wired whisper switch), and the phone number collection reset (only while `sms.identity.verification.*` and
- * the phone statuses say it applies). Every switch is saved the moment it is flipped - a click on the
- * checkbox itself, as `onButtonClicked` reads it. Opened from the settings list under the purse.
+ * The toolbar's "other settings" window (`OtherSettingsView`, template `me_menu_other_settings`).
+ * Every switch is saved the moment it is flipped.
  *
- * Build 147 adds "Skip custom window warnings" (`ignore_wired_ui_warning`, shown unless the hotel sets
- * `wired.ui.safety.ignore.enabled` false): bit 4 of the account's UI flags, which leaves the warning
- * before a room's own windows down. Ticking it asks first, in the warning's own dialog
- * (`WiredUiSafetyWarningView` with `ignore`), and only its confirmation sets the bit; unticking clears
- * it at once. The dialog goes with this window.
+ * - Click through avatars is kept in the browser's storage.
+ * - Skipping custom window warnings (`ignore_wired_ui_warning`) is bit 4 of the account's UI flags.
+ *   Ticking it asks first (`WiredUiSafetyWarningView` with `ignore`) and only the confirmation sets
+ *   the bit; unticking clears it at once.
  *
- * The options list is as high as the rows it shows, `back_btn` sits 12 under it and the window ends
- * 12 under the button (`OtherSettingsView`'s layout pass after `createWindow`).
- *
- * Not Flash's: while the hotel lets this player draw another theme than its default (`themeSession`),
- * the list ends in the theme chooser - the online notification's own label and menu, cloned. The menu
- * lists "Hotel default" and the themes they may choose, and a pick is kept the moment it is made, as
- * every setting here is (`turbo.theme.choose`). The server then sends the player their new look and
- * live reload draws it over what is open (`themeLive`), with no reload: the login used up the page's
- * ticket (a reusable one aside), so a reload would not log in again. A refused pick puts the menu back
- * and shows the server's reason under it, in the sound settings layout's own word-wrapped status line
- * (`graphics_renderer_status`) narrowed to the list. Until build 110 the chooser filled this window's
- * `graphics_settings` block; build 116 moved that block to the sound settings layout, 292 wide, wider
- * than this window's 222 list.
+ * Not Flash's: while the hotel lets this player draw another theme than its default
+ * (`themeSession`), the list ends in a theme chooser. A pick is kept at once (`turbo.theme.choose`),
+ * and the server sends the new look, which live reload draws with no page reload: the login used up
+ * the page's ticket (a reusable one aside), so a reload would not log in again. A refused pick puts
+ * the menu back and shows the server's reason under it.
  */
 import { useRef, useState } from 'react';
 
@@ -43,20 +28,20 @@ import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 
 const TEMPLATE_ID = 'habbo-toolbar-com/me_menu_other_settings_xml';
 
-/** Where the theme chooser's status line comes from: the graphics block's, under the renderer menu. */
+/** The layout the theme chooser's status line comes from (`graphics_renderer_status`). */
 const STATUS_TEMPLATE_ID = 'habbo-toolbar-com/me_menu_sound_settings_xml';
 
-/** The gap `OtherSettingsView` leaves under the options list and under `back_btn`. */
+/** The gap under the options list and under `back_btn`. */
 const MARGIN = 12;
 
 /** `phone.verification.status` / `phone.collection.status` values the reset button tests. */
 const PHONE_STATUS_DONE = 2;
 const PHONE_STATUS_NONE = 0;
 
-/** Build 147's `OtherSettingsView.unk_3539d8`: the hotel's switch for the skip warnings row, on when unset. */
+/** The hotel's switch for the skip warnings row, on when unset. */
 const WIRED_UI_WARNING_SKIP_ENABLED_KEY = 'wired.ui.safety.ignore.enabled';
 
-/** The `keyboard_layout` menu, by `AccountPreferences.keyboardLayout`. */
+/** The `keyboard_layout` menu's entries, by `AccountPreferences.keyboardLayout`. */
 const KEYBOARD_LAYOUTS = [ 'qwerty', 'azerty', 'qwertz' ] as const;
 
 export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) => {
@@ -75,7 +60,7 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
     const avatarActionsCollapsed = useUserStore(x => x.avatarActionsCollapsed);
     const wiredUiWarningSkipEnabled = useConfigBoolean(WIRED_UI_WARNING_SKIP_ENABLED_KEY, true);
     const wiredUiWarningIgnored = useUserStore(x => (x.uiFlags & UiFlagEnum.WiredUiWarningIgnored) !== 0);
-    // `unk_85b9312`: the question before the warnings are skipped, while it is up.
+    // The question before the warnings are skipped, while it is up.
     const [ askingWiredUiWarningSkip, setAskingWiredUiWarningSkip ] = useState(false);
     const template = useTemplate(TEMPLATE_ID);
     const statusTemplate = useTemplate(STATUS_TEMPLATE_ID);
@@ -164,7 +149,7 @@ export const ToolbarOtherSettingsView = ({ onClose }: { onClose: () => void }) =
                 bindings={{
                     other_settings_options: { added: themeItems },
                     ignore_room_invites_checkbox: { selected: roomInvitesIgnored, onPointerTap: () => setRoomInvitesIgnored(send, !roomInvitesIgnored) },
-                    // `OtherSettingsView.unk_85b931`: a cinematic camera has the room's camera, which then follows nothing.
+                    // A cinematic camera has the room's camera, which then follows nothing.
                     disable_room_camera_follow: { visible: cameraFollowEnabled, disableSection: cinematicControlled },
                     disable_room_camera_follow_checkbox: {
                         selected: cameraFollowDisabled,

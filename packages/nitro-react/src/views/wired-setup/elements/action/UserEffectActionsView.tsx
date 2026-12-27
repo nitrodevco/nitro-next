@@ -1,8 +1,3 @@
-/**
- * `UnknownDefaultActionType_84d688.buildInputs` (build 140, "give effect": the usage info and the
- * effect) and `UnknownDefaultActionType_13d796.buildInputs` (the sandbox one: the usage info and the
- * effect's number).
- */
 import { SANDBOX_EFFECT_MAX_ID, type SandboxEffectActionForm, type UserEffectForm, type WiredElementView } from '#base/wired';
 
 import { WiredNumberInput } from '../../kit/WiredNumberInput';

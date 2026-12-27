@@ -12,20 +12,19 @@ import { RoomQuizView } from '#base/views/room-widgets/quiz/RoomQuizView';
 
 import { RoomObjectMenuBubble } from '../object-menu/RoomObjectMenuBubble';
 
-/** `poll.word.quiz.result.view.seconds` - how long the tally stays up once the question closes. */
+/** How long the tally stays up once the question closes (`poll.word.quiz.result.view.seconds`). */
 const DEFAULT_RESULT_SECONDS = 4;
 
-/** `poll.word.quiz.answer.bubble.seconds` - how long a thumb hangs over the person who gave it. */
+/** How long a thumb hangs over the person who gave it (`poll.word.quiz.answer.bubble.seconds`). */
 const DEFAULT_ANSWER_BUBBLE_SECONDS = 3;
 
 const MS_PER_SECOND = 1000;
 
 /**
- * The quick question put to the whole room: the bubble across the top, and a thumb over each
- * person as they answer.
+ * The quick question put to the whole room: the bubble across the top, and a thumb over each person
+ * as they answer.
  *
- * The clock is counted down here rather than taken from the server, as `WordQuizWidget` did -
- * only the question's total duration ever arrives.
+ * The clock is counted down here, as only the question's total duration ever arrives.
  */
 export const RoomQuizWidget = () => {
     const quiz = useRoomStore(x => x.quiz);

@@ -1,6 +1,6 @@
 /**
- * RoomObjectLocationCacheItem: depth from the rounded tile unless the model sets `object_accurate_z_value`
- * (wall items), and screen x/y left unrounded for the canvas's one snap (2026 client).
+ * `RoomObjectLocationCacheItem`: depth from the rounded tile unless the model sets
+ * `object_accurate_z_value` (wall items), and screen x/y left unrounded for the canvas's one snap.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

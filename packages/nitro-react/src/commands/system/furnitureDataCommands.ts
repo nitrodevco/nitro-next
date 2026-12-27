@@ -1,21 +1,15 @@
 /**
- * The furnidata - Flash's `SessionDataManager` furniture data (`FurnitureDataParser`): the file at
- * `furnituredata.url` parsed into the system store's floor and wall items, whose names go into the
- * texts (`setLocalizationForFurniture`) and whose types go to the renderer's content loader
- * (`processFurnitureData`).
+ * The furnidata (`FurnitureDataParser`): the file at `furnituredata.url` parsed into the system
+ * store's floor and wall items, whose names go into the texts and whose types go to the renderer's
+ * content loader.
  *
- * It is loaded once at boot (`useFurnitureDataLoader`, which the loading screen waits on) and
- * again whenever the server says it changed: `CatalogPublishedMessage` carries the new file's hash
- * after a publish that moved any item's offers, as `HabboCatalog.onCatalogPublished` hands it to
- * the session's furniture data (`registerFurnitureDataHandlers`).
+ * It is loaded once at boot (the loading screen waits on it) and again whenever the server says it
+ * changed: `CatalogPublishedMessage` carries the new file's hash after a publish that moved any
+ * item's offers. A file already loaded or loading is not asked for again, and a newer one asked for
+ * while one loads wins.
  *
- * A file already loaded or loading is not asked for again, and when a newer one is asked for while
- * one loads, the newer one wins.
- *
- * Build 136 also names furni in the language `:lang` activates (`SessionDataManager.unk_39afaf`,
- * `unk_dc644d`, `unk_08e88f`): once a hotel definition's texts are in, the furnidata its hashes
- * name is read for its names (`refreshLanguageFurnitureNames`), and those lie over the loaded
- * furnidata's (`setFurnitureNames`).
+ * Furni are also named in the language `:lang` activates: the names in the furnidata that language's
+ * hashes name lie over the loaded furnidata's.
  */
 import { IFurnitureData, NitroLogger } from '@nitrodevco/nitro-api';
 import { GetRoomContentLoader } from '@nitrodevco/nitro-renderer';
@@ -29,8 +23,8 @@ const HASH_SEGMENT = /\/(0|[0-9a-f]{40})$/i;
 const FILE_HASH = /\/([0-9a-f]{40})(?:[?#].*)?$/i;
 
 /**
- * `furnituredata.url` for the build of this hash: the last segment of a hash-addressed url
- * (`/gamedata/furnidata_json/0` or `/<sha1>`) is replaced, any other url is asked again with the
+ * The url for the file of this hash: the last segment of a hash-addressed url
+ * (`/gamedata/furnidata_json/0` or `/<sha1>`) is replaced; any other url is asked again with the
  * hash as a query, so a cached copy is not taken for the new one.
  */
 export const furnitureDataUrlForHash = (url: string, hash: string): string => {
@@ -46,13 +40,13 @@ let loading: string | null = null;
 let loaded: string | null = null;
 
 /**
- * The hash of the furnidata file loaded - the published one asked for, else the one the configured
- * url answered from - which build 136 compares a `:lang` language's furnidata hash with
- * (`_newFurniDataHash ?? getGameDataResources().getFurniDataHash()`); empty when the url names none.
+ * The hash of the loaded furnidata file (the published one asked for, else the one the configured
+ * url answered from), which a `:lang` language's furnidata hash is compared with. Empty when the url
+ * names none.
  */
 let loadedFileHash = '';
 
-/** The parsed items to the texts and the renderer - every item of each kind, as the store now holds them. */
+/** Every item of each kind, as the store now holds them, to the texts and the renderer. */
 const processFurnitureData = () => {
     const { floorItems, wallItems, setLocalizationForFurniture } = systemStore.getState();
     const kinds = [ Object.values(floorItems), Object.values(wallItems) ] as IFurnitureData[][];
@@ -68,9 +62,9 @@ const processFurnitureData = () => {
 };
 
 /**
- * Loads the furnidata - the configured file, or the build of `hash` - and answers whether it is in
- * (also when it already was). False when there is no `furnituredata.url`, the file failed, or a
- * newer request took over.
+ * Loads the configured file, or the build of `hash`, and answers whether it is in (also when it
+ * already was). False when there is no `furnituredata.url`, the file failed, or a newer request took
+ * over.
  */
 export const loadFurnitureData = async (hash: string = ''): Promise<boolean> => {
     const url = configString('furnituredata.url');
@@ -109,16 +103,15 @@ export const loadFurnitureData = async (hash: string = ''): Promise<boolean> => 
     }
 };
 
-/** `SessionDataManager.unk_c978e7`: how many languages' names are kept, the least recently used going first. */
+/** How many languages' names are kept, the least recently used going first. */
 const LANGUAGE_NAMES_CACHE_SIZE = 3;
 
-/** `obf_EG`: the names read, by furnidata file, oldest use first. */
+/** The names read, by furnidata file, oldest use first. */
 const languageNamesCache = new Map<string, FurnitureNames>();
 
-/** `_ownMysteryKeyColor2`: the file being read, which a later language aborts. */
+/** The file being read, which a later language aborts. */
 let pendingLanguageNames: { url: string; controller: AbortController } | null = null;
 
-/** `Bbt`: the file read - and abandoned when `signal` aborts - and its names parsed. */
 const fetchFurnitureNames = async (url: string, signal: AbortSignal): Promise<FurnitureNames> => {
     const response = await fetch(url, { signal });
 
@@ -132,19 +125,17 @@ const fetchFurnitureNames = async (url: string, signal: AbortSignal): Promise<Fu
 };
 
 /**
- * `unk_08e88f`: `names` and the language they are in laid over every furnidata entry - by default
- * the active definition's language when there are names, none when there are not. True when that
- * changed any name (`SESSION_DATA_FURNITURE_NAMES_CHANGED`).
+ * Lays `names` and their language over every furnidata entry; the language defaults to the active
+ * definition's when there are names, none when there are not. True when that changed any name.
  */
 const applyLanguageFurnitureNames = (names: FurnitureNames | undefined, language: string | undefined = names ? systemStore.getState().languageCode : undefined) => systemStore.getState().setFurnitureNames(names, language);
 
 /**
- * `SessionDataManager.unk_dc644d`, once a `:lang` definition's texts are in (`LANGUAGE_CHANGED`):
- * the furnidata its hashes name (`furniDataUrl/furniDataHash`) read for its names - unless it is
- * the file loaded, whose names are the language's already (they are then marked as being in it),
- * or the hashes name none (no names). A file read before is taken from the cache; one being read is
- * not asked for again; any other read in progress is abandoned. A file that fails leaves no names.
- * True when names changed at once; a file read later lays its names down when it arrives.
+ * Reads the furnidata a `:lang` definition's hashes name for its names, once its texts are in. The
+ * loaded file's names are already in the language (they are marked so), and hashes that name none
+ * give no names. A file read before is taken from the cache; one being read is not asked for again;
+ * any other read in progress is abandoned. A file that fails leaves no names. True when names
+ * changed at once; a file read later lays its names down when it arrives.
  */
 export const refreshLanguageFurnitureNames = (furniDataUrl: string, furniDataHash: string): boolean => {
     const languageCode = systemStore.getState().languageCode;

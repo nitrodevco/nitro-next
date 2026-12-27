@@ -1,7 +1,7 @@
 /**
- * The cinematic camera's screen effects as build 140's `UnknownClass_6a3629.render` paints them: a
- * colour over the whole room, one fading in from its edges, and the shock's two bolts down its sides.
- * Flash draws them anew as vectors every frame; here each is a sprite tinted and faded per frame.
+ * The cinematic camera's screen effects: a colour over the whole room, one fading in from its edges,
+ * and the shock's two bolts down its sides. Flash draws them anew as vectors every frame; here each
+ * is a sprite tinted and faded per frame.
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 

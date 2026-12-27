@@ -1,23 +1,22 @@
 import { StateCreator } from 'zustand';
 
 /**
- * One room the user has been in this session, as Flash's `RoomVisitHistoryEntry`. The name is
- * filled in from whichever `GetGuestRoomResultMessage` names the room, so a room entered before
- * its info arrived is renamed rather than duplicated.
+ * One room the user has been in this session. The name is filled in from whichever
+ * `GetGuestRoomResultMessage` names the room, so a room entered before its info arrived is renamed
+ * rather than duplicated.
  */
 export interface RoomVisitHistoryEntry {
     roomId: number;
     roomName: string;
 }
 
-/** `RoomVisitHistory.MAX_HISTORY_LENGTH` - the oldest entries fall off the front past this. */
+/** The oldest entries fall off the front past this. */
 const MAX_ROOM_VISIT_HISTORY = 20;
 
 type State = {
     /**
-     * Where the user has been this session, oldest first, and where in it they are standing.
-     * The room tools' back and forward arrows walk this rather than the server's room history:
-     * Flash kept the same list in a process-wide `RoomVisitHistory`.
+     * Where the user has been this session, oldest first, and where in it they are. The room tools'
+     * back and forward arrows walk this rather than the server's room history.
      */
     roomVisitHistory: RoomVisitHistoryEntry[];
     roomVisitIndex: number;
@@ -49,9 +48,9 @@ export const createNavigatorRoomVisitSlice: StateCreator<NavigatorRoomVisitSlice
         if (history[index]?.roomId === roomId) return { roomVisitHistory: history, roomVisitIndex: index };
 
         /*
-         * Walking back and then somewhere new does not throw the forward entries away, as a
-         * browser would: Flash reversed them behind the cursor, so the room you came from is
-         * the next one back. `RoomVisitHistory.reverseSuffix(index, length - 1)`.
+         * Walking back and then somewhere new does not throw the forward entries away, as a browser
+         * would: Flash reversed them behind the cursor, so the room you came from is the next one
+         * back.
          */
         if (index >= 0 && index < history.length - 1) {
             const tail = history.slice(index).reverse();

@@ -1,7 +1,4 @@
-/**
- * The trax pack window of `UnknownAbstractSectionPreset_9ff764.unk_dc49cf` (build 140): every pack,
- * three to a row, each a button with the furni's icon over its name. Picking one closes it.
- */
+/** The trax pack window: every pack, three to a row. Picking one closes it. */
 import { useSystemStore, useTranslation } from '#base/context/system';
 import { WIRED_SAMPLE_SETS } from '#base/sound';
 import { findTraxPackFurni, getTraxPackName } from '#base/wired';

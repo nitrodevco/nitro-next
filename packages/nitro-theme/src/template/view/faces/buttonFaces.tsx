@@ -15,7 +15,7 @@ import { BUTTON_FILL, FILL } from '../templateRects';
 import { tooltipOf } from '../templateValues';
 import { TemplateFace } from './TemplateFace';
 
-/** `ButtonController` hands a button's own `text_style` to its label, over its skin's. */
+/** A button's own `text_style` goes to its label, over its skin's. */
 const buttonTextStyleOf = (element: TemplateElement) => knownTemplateTextStyle(element.vars.text_style);
 
 const buttonFace: TemplateFace = ({ element, context, binding, variant, tintColor, text }) => (
@@ -135,10 +135,7 @@ const closeButtonFace: TemplateFace = ({ variant }) => (
     />
 );
 
-/**
- * A `tab_container_button` is only its skin (no window layout, so no title of its own): its
- * children - a label, a bitmap - draw what it shows.
- */
+/** A `tab_container_button` is only its skin, with no title of its own: its children draw what it shows. */
 const tabButtonFace: TemplateFace = ({ element, context, binding, variant, text }) => (
     <TabButton
         variant={variant}
@@ -152,7 +149,6 @@ const tabButtonFace: TemplateFace = ({ element, context, binding, variant, text 
     </TabButton>
 );
 
-/** The buttons (`ButtonController` and those built on it, `TabButtonController`). */
 export const BUTTON_FACES: Readonly<Record<string, TemplateFace>> = {
     button: buttonFace,
     button_thick: buttonThickFace,

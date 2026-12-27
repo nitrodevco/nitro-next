@@ -1,8 +1,7 @@
 /**
- * `conditions/ActorIsInTeam` (`wf_cnd_actor_in_team`) - the user is in a game team; inverted
- * (`NOT_ACTOR_IS_IN_TEAM`), is not.
+ * The user is in a game team (`wf_cnd_actor_in_team`); inverted (`NOT_ACTOR_IS_IN_TEAM`), is not.
  *
- * Int params: `[ team ]` - 0 any team (`team.any`), 1 to 4 the red, green, blue and yellow team.
+ * Int params: `[ team ]`. 0 is any team (`team.any`), 1 to 4 the red, green, blue and yellow team.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

@@ -1,23 +1,26 @@
 /**
- * `yarn lint`: ESLint over the repository as `eslint .` would lint it, one process per package (with
- * `tools/` and the rest of the repository as two more), several at a time.
+ * `yarn lint`: ESLint over the repository as `eslint .` would lint it, several processes at a time:
+ * one per package, with `tools/` and the rest of the repository as two more.
  *
- * Typed linting builds a TypeScript program for every tsconfig a linted file belongs to, and that and the
- * rules on top are most of lint's time. One `eslint .` builds every program and runs every rule in one
- * process (two minutes). ESLint's own `--concurrency` hands each thread files of every package, so each
- * thread builds every program: four threads halved the time and took 16.8 GB. A process per package
- * builds only the programs its package's files need. nitro-react and Nitro Studio take far longer than
- * the rest, so each runs as two processes: both build the package's program, and each runs the rules on
- * half of it.
+ * Typed linting builds a TypeScript program for every tsconfig a linted file belongs to, which with
+ * the rules is most of the time. One `eslint .` does it all in one process (two minutes). ESLint's
+ * `--concurrency` makes each thread build every program (four threads halved the time and took 16.8
+ * GB). A process per package builds only the programs its files need. nitro-react and Nitro Studio
+ * take far longer than the rest, so each runs as two processes, both building the package's program
+ * and each running the rules on half of it.
  *
  *   node tools/lint.mjs [path...] [--jobs=<n>] [eslint option...]
  *
- * Paths are linted by the process of the package they are in (`packages/<name>/...`, `tools/...`, or the
- * rest); none lints the whole repository. `--jobs` caps how many processes run at once (default: one per
- * 5 GB of memory, at most one per core). The other options go to every eslint: `--fix`, `--format` (one
- * report per process), `--max-warnings` (a limit for each process). With `--cache`, each process keeps a
- * cache file of its own in `--cache-location`, a folder (default `node_modules/.cache/eslint`). An
- * option's value follows it, or is given as `--option=value`. It exits as the worst of its processes.
+ * - Paths are linted by the process of the package they are in (`packages/<name>/...`, `tools/...`,
+ *   or the rest); none lints the whole repository.
+ * - `--jobs` caps how many processes run at once (default: one per 5 GB of memory, at most one per
+ *   core).
+ * - Other options go to every eslint: `--fix`, `--format` (one report per process), `--max-warnings`
+ *   (a limit for each process).
+ * - With `--cache`, each process keeps a cache file of its own in `--cache-location`, a folder
+ *   (default `node_modules/.cache/eslint`).
+ * - An option's value follows it, or is given as `--option=value`.
+ * - It exits as the worst of its processes.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
@@ -32,8 +35,8 @@ const GB = 2 ** 30;
 const MEMORY_PER_JOB = 5 * GB;
 
 /**
- * The packages linted as two processes: the folders named, and the rest of the package. Each part builds
- * the package's whole program again (about 2.8 GB for nitro-react), so only those that would otherwise
+ * The packages linted as two processes: the folders named, and the rest of the package. Each part
+ * builds the whole program again (about 2.8 GB for nitro-react), so only those that would otherwise
  * be the run's critical path are split. A folder named here that is gone fails the lint.
  */
 const SPLITS = new Map([

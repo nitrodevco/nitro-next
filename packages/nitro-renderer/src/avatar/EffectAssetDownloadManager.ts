@@ -3,7 +3,6 @@ import { IAvatarEffectListener, IEffectAssetDownloadLibrary, IEffectMapLibrary }
 import { AvatarStructure } from './AvatarStructure';
 import { EffectAssetDownloadLibrary } from './EffectAssetDownloadLibrary';
 
-/** Port of Flash `EffectAssetDownloadManager`. */
 export class EffectAssetDownloadManager {
     private static MANDATORY_LIBRARIES: string[] = [ 'dance.1', 'dance.2', 'dance.3', 'dance.4' ];
     private static MAX_SIMULTANEOUS_DOWNLOADS: number = 2;
@@ -131,12 +130,12 @@ export class EffectAssetDownloadManager {
         }
     }
 
-    /** Effect id -> the libraries holding it (Flash `map`, which `AvatarRenderManager.effectMap` hands out). */
+    /** Effect id to the libraries holding it. */
     public get map(): Map<string, IEffectAssetDownloadLibrary[]> {
         return this._effectMap;
     }
 
-    /** `IAvatarRenderManager.isAvatarEffectLoaded`: in the effect map, and every library of it loaded. */
+    /** In the effect map, and every library of it loaded. */
     public isAvatarEffectLoaded(effect: string): boolean {
         const libraries = this._effectMap.get(effect);
 

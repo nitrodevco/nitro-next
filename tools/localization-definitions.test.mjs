@@ -1,8 +1,6 @@
 /**
- * `:lang <name>` - `HabboLocalizationManager.configureLocalizationLocations` and
- * `CoreLocalizationManager.activateLocalizationDefinition` / `loadLocalizationFromURL`, and the
- * default localizations of the `habbo-localization-com` bundle it swaps
- * (`loadDefaultEmbedLocalizations`; `nitro-react/src/commands/system/localizationCommands.ts`).
+ * `:lang <name>`: switching the localizations, and the default ones of the `habbo-localization-com`
+ * bundle it swaps (`nitro-react/src/commands/system/localizationCommands.ts`).
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -219,7 +217,7 @@ await test('activating reads the hashes, loads <external_texts url>/<hash> and l
 
     await settle();
 
-    // Build 136 asks for `hashes2` first, and for the url as given when that fails.
+    // `hashes2` is asked for first, and the url as given when that fails.
     assert.deepEqual(requested, [ 'https://de/gamedata/hashes2', 'https://de/gamedata/hashes', 'https://de/gamedata/external_texts/abc' ]);
     // `b` is empty in the new file, which Flash does not store, so the old text stays.
     assert.deepEqual({ ...state.localizations }, { a: 'neu a', b: 'old b', c: 'x=y\nz' });

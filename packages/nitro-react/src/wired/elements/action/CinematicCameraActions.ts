@@ -1,10 +1,9 @@
 /**
- * Build 140's smaller camera boxes, for the affected users:
+ * The smaller camera boxes, for the affected users:
  *
- * - `UnknownDefaultActionType_a131c1` gives the camera back: `[ zoom-back duration in ms, stop the
- *   effects too ]`;
- * - `UnknownDefaultActionType_303763` shakes it: `[ duration in ms, strength in pixels ]`;
- * - `UnknownDefaultActionType_350696` zooms it: `[ duration in ms, zoom in percent ]`.
+ * - giving the camera back: `[ zoom-back duration in ms, stop the effects too ]`;
+ * - shaking it: `[ duration in ms, strength in pixels ]`;
+ * - zooming it: `[ duration in ms, zoom in percent ]`.
  */
 import { clamp } from '#base/utils/clamp';
 

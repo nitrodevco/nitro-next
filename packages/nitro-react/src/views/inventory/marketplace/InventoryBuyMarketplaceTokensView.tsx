@@ -6,15 +6,10 @@ import { useInventoryMarketplaceActions } from '#base/context/inventory';
 import { TemplateWindow } from '#base/theme';
 
 /**
- * Flash's `MarketplaceView.showBuyTokens` on `habbo-inventory-com/buy_marketplace_tokens_xml`,
- * built and centred (`center()`): `inventory.marketplace.buy_tokens.info` with the batch's price,
- * its size and how many of those are free (`count - 1`), and the buy button with its price
- * (`buy_tokens.buy`). Buying sends `BuyMarketplaceTokensMessageComposer` and keeps the offer
- * waiting (a not-enough-credits answer gives it up, `onNotEnoughCredits`); cancel and the close
- * button release it.
+ * The marketplace token offer (`buy_marketplace_tokens_xml`), centred. Buying keeps the offer
+ * waiting; a not-enough-credits answer gives it up, and cancel and close release it.
  *
- * Flash registers the info text's parameters before it builds the window, and the unnamed text
- * reads them through its `${key}` caption - the window's `parameters` here.
+ * The info text reads its values through its `${key}` caption, from the window's `parameters`.
  */
 interface InventoryBuyMarketplaceTokensViewProps {
     price: number;
@@ -25,10 +20,9 @@ export const InventoryBuyMarketplaceTokensView = ({ price, count }: InventoryBuy
     const { send } = useWebSocketContext();
     const { setMarketplaceView } = useInventoryMarketplaceActions();
 
-    // `cancel_buy_tokens_button` / `header_button_close`: `releaseItems`, which takes this window with it.
+    // Releases the items, which takes this window with it.
     const [ frame ] = useState(() => ({ id: 'inventory-buy-marketplace-tokens', centered: true, rememberPosition: false, onClose: releaseMarketplaceOfferItems }));
 
-    // `buy_tokens_button`: `buyMarketplaceTokens`, then `disposeView`.
     const buy = () => {
         buyMarketplaceTokens(send);
         setMarketplaceView(undefined);

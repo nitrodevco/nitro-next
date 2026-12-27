@@ -1,16 +1,11 @@
 /**
- * Where `SettingsExtension` puts the windows its list opens (`openSoundSettingsWindow` and the rest):
- * on desktop 1, at its top, `desktop.width - window.width - 200` across - and in the window stack
- * like any other window. The window is its Flash template; its border sits at 1,1 of the layout, so
- * the box is a pixel wider and taller than the window.
- *
- * The box is a mouse target in its own right (`interactive`, the layout's `input_event_processor` on
- * its border), so a press on the window's background stops there instead of falling through to the
- * room.
+ * Where the windows the settings list opens go: at the top of desktop 1, `RIGHT_MARGIN` in from the
+ * right, in the window stack like any other. The box is a pixel wider and taller than the template,
+ * whose border sits at 1,1. It is a mouse target, so a press on the window's background does not
+ * fall through to the room.
  */
 import { Region, TemplateBindings, TemplateWindow, TemplateWindows, useTemplate, useWindowActivation } from '#base/theme';
 
-/** `SettingsExtension.open*Window`: `desktop.width - window.width - 200`. */
 const RIGHT_MARGIN = 200;
 
 interface ToolbarSettingsWindowProps {

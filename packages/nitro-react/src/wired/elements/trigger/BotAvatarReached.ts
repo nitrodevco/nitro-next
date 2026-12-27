@@ -1,8 +1,8 @@
 /**
- * `triggerconfs/BotAvatarReached` (BOT_AVATAR_REACHED) - fires when the named bot reaches a user.
+ * Fires when the named bot reaches a user (`BOT_AVATAR_REACHED`).
  *
- * String param: the bot's name. The user source section is titled for bots. Same inputs as
- * `§_-Er§` (`BotDestinationReached`), whose form and view it shares.
+ * String param: the bot's name. The user source section is titled for bots. It has the same inputs
+ * as `BotDestinationReached`, whose form and view it shares.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import type { TriggerBotNameForm } from './BotDestinationReached';

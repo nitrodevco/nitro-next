@@ -1,18 +1,11 @@
 /**
- * Build 128's name change preview (`_unmatched/UnknownClass_4a83c7`), drawn in the paid name change
- * window's `preview`:
- *
- * - `PaidNameChangePreviewRoom`, in `avatar_room`: the user's figure in the widget's room previewer
- *   (`RoomPreviewerWidget`, normal scale, zoom 1) with its walls and floor shown, floor 301, wall
- *   501 and landscape 1.2, turned to direction 4 - dressed again as the figure changes (`update`).
- * - `PaidNameChangePreviewBubble`, in `chat_balloon`: the name to be, said as the room's chat bubble
- *   in the user's chat style (`RoomUI.unk_80cb9a`, `HabboFreeFlowChat.unk_80cb9a`): an ellipsis
- *   spoken under that name - escaped, as it goes into the bubble's markup - no wider than the room's
- *   bubble width or `chat_balloon`, its pointer at its middle (`repositionPointer(width >> 1)`), drawn
- *   at the bottom centre of `chat_balloon` (its `pivot_point`). The window shows it only while the
- *   user is in a room they are not spectating and the style is in the library; else `name_balloon`
- *   holds the name. Build 136 shows it outside a room too: said by no one in the room, with the
- *   user's own figure (`ChatItem`'s forced figure, its colour the figure's - `getNewChatBubble`).
+ * The name change preview, drawn in the paid name change window's `preview`:
+ * - `PaidNameChangePreviewRoom`, in `avatar_room`: the user's figure in a room previewer, turned to
+ *   direction 4 and dressed again as the figure changes.
+ * - `PaidNameChangePreviewBubble`, in `chat_balloon`: the name to be, as the room's chat bubble in
+ *   the user's chat style, saying an ellipsis. It shows while the user is not spectating a room and
+ *   the style is in the library, else `name_balloon` holds the name. Outside a room it is said by no
+ *   one in the room, with the user's own figure.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { chatBubbleWidthFromSetting } from '@nitrodevco/nitro-theme/chat';
@@ -30,15 +23,13 @@ import { ChatBubbleBody } from '#base/views/room-widgets/chat/ChatBubbleBody';
 /** The preview's own room: the collectibles previews use 1001 to 1003. */
 const PREVIEW_ROOM_ID = 1004;
 
-/** `update`'s `updateObjectRoom("301", "501", "1.2")`. */
 const FLOOR_TYPE = '301';
 const WALL_TYPE = '501';
 const LANDSCAPE_TYPE = '1.2';
 
-/** `unk_80cb9a`'s line: an ellipsis. */
 const BUBBLE_TEXT = '…';
 
-/** `unk_80cb9a`: the name as the bubble's markup takes it. */
+/** The name as the bubble's markup takes it. */
 const escapeName = (name: string) => name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export const PaidNameChangePreviewRoom = () => {
@@ -89,7 +80,7 @@ export const PaidNameChangePreviewBubble = ({ name, styleId }: PaidNameChangePre
         timestamp: 0,
         extraParam: 0,
         forcedUserName: escapeName(name),
-        // `unk_80cb9a` with no room session: the user's own figure.
+        // Outside a room the bubble takes the user's own figure.
         forcedFigure: inRoom ? undefined : (ownFigure || undefined),
     }), [ objectId, styleId, name, inRoom, ownFigure ]);
     const boxWidth = rect?.width ?? 0;

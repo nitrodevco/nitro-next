@@ -1,11 +1,10 @@
 /**
- * The wired setup dialog's packets - `roomevents/IncomingMessages`: the server's "open this box"
- * is answered with the client's own `Open`, the six `WiredFurni*` answers to that open the dialog
- * (`UserDefinedRoomEventsCtrl.prepareForUpdate`), and a save ends in `WiredSaveSuccess` or a
- * `WiredValidationError` alert. A reward box tells the user what became of their reward.
+ * The wired setup dialog's packets. The server's "open this box" is answered with the client's own
+ * `Open`, the `WiredFurni*` answer to that opens the dialog, and a save ends in `WiredSaveSuccess`
+ * or a `WiredValidationError` alert. A reward box tells the user what became of their reward.
  *
- * The packets carry Flash's six `Triggerable` subclasses; they are folded into one
- * `WiredTriggerable` here, with the holder named and the fields a holder does not have zeroed.
+ * Flash's six kinds of box are folded into one `WiredTriggerable` here, with the holder named and
+ * the fields a holder does not have zeroed.
  */
 import { GuildMembershipsMessage, IWiredFurniActionDefBase, ObjectRemoveMessage, OpenComposer, OpenEventMessage, WiredFurniActionEventMessage, WiredFurniAddonEventMessage, WiredFurniConditionEventMessage, WiredFurniSelectorEventMessage, WiredFurniTriggerEventMessage, WiredFurniVariableEventMessage, WiredRewardResultMessage, WiredSaveSuccessEventMessage, WiredValidationErrorEventMessage } from '@nitrodevco/nitro-packets';
 
@@ -17,7 +16,7 @@ import { WIRED_QUANTIFIER_NONE, WiredHolderKey, WiredTriggerable } from '#base/w
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `WiredRewardResultMessageParser.reason`: the reward was given. */
+/** The reward was given. */
 const REWARD_RESULT_SUCCESS = 6;
 /** The reward was a badge, and it was given. */
 const REWARD_RESULT_BADGE_RECEIVED = 7;
@@ -83,7 +82,7 @@ export const registerWiredSetupHandlers = ({ send, subscribe }: WebSocketConnect
 
         on(ObjectRemoveMessage, data => wiredStuffRemoved(data.objectId)),
 
-        // `onGuildMemberships`: kept for the element that asked (the group member condition, the users-in-group selector).
+        // Kept for the element that asked (the group member condition, the users-in-group selector).
         on(GuildMembershipsMessage, data => setGuildMemberships(data.guilds)),
     ]);
 };

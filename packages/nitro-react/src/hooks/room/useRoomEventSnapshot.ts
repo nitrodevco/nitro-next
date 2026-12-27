@@ -1,9 +1,9 @@
 /**
  * A value read off the current room, looked at again whenever one of `events` is dispatched on it.
- * The room is engine state that tells React nothing; its events only say when to look again, which
- * is `useSyncExternalStore` - and that reads once more straight after subscribing, which a listener
- * attached in an effect cannot. `getSnapshot` must return the same value while nothing changed (a
- * primitive, or a string built from the parts that matter).
+ * The room is engine state that tells React nothing, so this is `useSyncExternalStore`, which also
+ * reads once more straight after subscribing, as a listener attached in an effect cannot.
+ * `getSnapshot` must return the same value while nothing changed (a primitive, or a string built
+ * from the parts that matter).
  */
 import { useCallback, useSyncExternalStore } from 'react';
 

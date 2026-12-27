@@ -1,22 +1,10 @@
 /**
- * The collectibles hub's controller - Flash `catalog/collectibles/CollectiblesController` and the
- * logic of the windows it owns: `CollectiblesView` (the hub and its wallets), the five tabs
- * (`tabs/CollectionsTab` with its `subviews/CollectionView`, `tabs/ShopTab`,
- * `tabs/MintInventoryListTab`, `tabs/TransferNftsTab`, `tabs/RewardClaimsTab`),
- * `CollectiblesRewardBoxView`, and the purchase confirmation `HabboCatalog.showPurchaseConfirmation`
- * opens for a `MintTokenPurchaseOffer` or `NftStorePurchaseOffer`. Each function is the Flash
- * method it names; the packets they answer are in `handlers/collectibles`.
+ * The collectibles hub's controller (`CollectiblesController`): its names, types and previews. Each
+ * window's logic is in its own `collectibles*Commands` module beside it, and the packets they answer
+ * are handled in `handlers/collectibles`.
  *
- * `previewImage` / `previewIcon` / `ProductImageWidget.previewImage` resolve a product to what a
- * previewer shows (`CollectiblePreview`); the views draw it.
- *
- * This module holds the controller's names, types and previews; each window's logic is in its own
- * `collectibles*Commands` module beside it (hub, collections, mint, shop, reward claims, transfer,
- * reward box, purchase).
- *
- * The companion server (turbo-cloud) answers none of these requests - its collectibles handlers
- * are empty - so against it the hub stays on its loading views. The client side is the Flash one
- * all the same.
+ * The companion server (turbo-cloud) answers none of these requests, so against it the hub stays on
+ * its loading views.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { ProgressTreasureHuntComposer } from '@nitrodevco/nitro-packets';
@@ -44,18 +32,15 @@ import { systemStore, translate as t } from '#base/context/system';
 import { userStore } from '#base/context/user';
 import { getBadgeName, getFurnitureData, openWebPage } from '#base/utils';
 
-/** The bubble every collectibles notification uses: `info`, with the curator stamp. */
 const COLLECTIBLES_NOTIFICATION_ICON = 'icon_curator_stamp_large_png';
 export const notifyCollectibles = (text: string) => notificationStore.getState().addNotification(text, 'info', COLLECTIBLES_NOTIFICATION_ICON);
 
-/** `CollectiblesView.onClickHtmlLink`: a link of the info tab's texts opens its page. */
+/** A link of the info tab's texts. */
 export const openCollectiblesHtmlLink = (link: string) => openWebPage(link);
 
-// ------------------------------------------------------------------------------------------------
-// CollectiblesController: names, types and previews
-// ------------------------------------------------------------------------------------------------
+// Names, types and previews.
 
-/** `tempCategoryMapping`: wallpaper (3001), floor (3002) and landscape (4057) are not drawn as wall items. */
+/** Wallpaper (3001), floor (3002) and landscape (4057) are not drawn as wall items. */
 const tempCategoryMapping = (category: string, id: number): number => {
     if (category === 'S') return 1;
 
@@ -68,7 +53,6 @@ const tempCategoryMapping = (category: string, id: number): number => {
     return 1;
 };
 
-/** `CollectiblesController.getProductType`. */
 export const getCollectibleProductType = (info: CollectibleProductInfo | null): string => {
     if (!info) return 'unknown';
 
@@ -84,7 +68,7 @@ export const getCollectibleProductType = (info: CollectibleProductInfo | null): 
     }
 };
 
-/** `CollectiblesController.getProductName`: a clothing item is a floor furni in the furni data. */
+/** A clothing item is a floor furni in the furni data. */
 export const getCollectibleProductName = (info: CollectibleProductInfo | null): string => {
     if (!info) return 'unknown';
 
@@ -106,7 +90,7 @@ export const getCollectibleProductName = (info: CollectibleProductInfo | null): 
     }
 };
 
-/** The furni a wall or floor product names, as the room engine draws it; `none` when the furni data has no such type. */
+/** `none` when the furni data has no such type. */
 const getFurniPreview = (info: CollectibleProductInfo, isWallItem: boolean, icon: boolean): CollectiblePreview => {
     const data = getFurnitureData(systemStore.getState(), parseInt(info.itemTypeId), isWallItem);
 
@@ -117,7 +101,7 @@ const getFurniPreview = (info: CollectibleProductInfo, isWallItem: boolean, icon
     return { kind: 'furni', classId: data.id, className: data.className, colorIndex: data.colorIndex ?? 0, isWallItem, icon };
 };
 
-/** `CollectiblesController.previewIcon`: what a grid item's previewer shows. */
+/** What a grid item's previewer shows. */
 export const getCollectiblePreviewIcon = (info: CollectibleProductInfo | null): CollectiblePreview => {
     if (!info) return { kind: 'unknown' };
 
@@ -137,14 +121,14 @@ export const getCollectiblePreviewIcon = (info: CollectibleProductInfo | null): 
     }
 };
 
-/** `createChatItemPreview`: a bubble of the style, headed with a name - none when there is no style to draw. */
+/** None when there is no style to draw. */
 const getChatItemPreview = (styleId: number, userName: string | null = null): CollectiblePreview => {
     if (!GetChatStyleLibrary().getStyle(styleId)) return COLLECTIBLE_PREVIEW_NONE;
 
     return { kind: 'chat_style_bubble', styleId, userName: userName ?? userStore.getState().name };
 };
 
-/** The names `handlePreviewImageEasterEgg` gives a chat style previewed this many times in a row. */
+/** The easter egg names of a chat style previewed this many times in a row. */
 const EASTER_EGG_NAMES: Record<number, string> = { 7: 'Evil Frank', 10: 'Bonne Blonde', 15: 'Furni fairy', 22: 'Wacky Wired', 35: 'Quacky duck', 70: 'Pixel poo', 100: 'Bobba filtered' };
 
 export interface PreviewImageResult {
@@ -153,14 +137,13 @@ export interface PreviewImageResult {
 }
 
 /**
- * `previewImage` - the controller's (given `send`) and `ProductImageWidget`'s (without), which
- * differ only there: the controller's easter egg also steps the `wf15` treasure hunt when "Wacky
- * Wired" names the Pixel style (1020). `easterEgg` is the counter of whichever previewer asks.
+ * With `send` it is the controller's, whose easter egg also steps the `wf15` treasure hunt when
+ * "Wacky Wired" names the Pixel style (1020); without, `ProductImageWidget`'s. `easterEgg` is the
+ * calling previewer's counter.
  */
 export const previewImage = (info: CollectibleProductInfo | null, easterEgg: CollectiblePreviewEasterEgg, send?: Send): PreviewImageResult => {
     if (!info) return { preview: { kind: 'unknown' }, easterEgg };
 
-    // `handlePreviewImageEasterEgg`.
     const count = ((info.productTypeId === easterEgg.productTypeId) && (info.itemTypeId === easterEgg.itemTypeId)) ? (easterEgg.count + 1) : 1;
     const nextEasterEgg = { productTypeId: info.productTypeId, itemTypeId: info.itemTypeId, count };
 
@@ -199,13 +182,12 @@ export const previewImage = (info: CollectibleProductInfo | null, easterEgg: Col
 };
 
 /**
- * `ProductImageWidget.previewImage` for a widget outside the collectibles - the catalogue product
- * view's `product_image_widget`, given a `ProductDisplayWrapper` - counting on that widget's own
- * easter egg memory, which the caller keeps and gets back.
+ * For a widget outside the collectibles (the catalogue product view's). The caller keeps the
+ * returned easter egg memory and passes it back.
  */
 export const productImageWidgetPreview = (info: CollectibleProductInfo | null, easterEgg: CollectiblePreviewEasterEgg): PreviewImageResult => previewImage(info, easterEgg);
 
-/** The controller's `previewImage`, counting on its own easter egg memory. */
+/** Counts on the controller's own easter egg memory. */
 export const controllerPreviewImage = (send: Send, info: CollectibleProductInfo | null): CollectiblePreview => {
     const { previewEasterEgg, patchCollectiblesHub } = collectiblesStore.getState();
     const { preview, easterEgg } = previewImage(info, previewEasterEgg, send);

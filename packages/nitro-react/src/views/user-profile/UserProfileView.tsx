@@ -1,26 +1,8 @@
 /**
- * The extended profile - `ExtendedProfileWindowCtrl`: `new_extended_profile`, centred.
+ * The extended profile: the user's details, selected badges, relationships and groups
+ * (`ExtendedProfileWindowCtrl`).
  *
- * - `refreshHeader`: the figure, name, motto, creation date, activity points (where shown), last
- *   login and friend count; the online, offline or hidden icon; "me" or "friend" with its tick, the
- *   sent request text, or the add-friend button where one may be asked; the change looks and badges
- *   links on the viewer's own profile, and the change name link beside them (`change_own_name`,
- *   captioned `help.tutorial.button.changename` as build 128 has it, sending
- *   `avatareditor/namechange` - the one way into the paid name change); level, badge count and
- *   rank; the block button on anyone else's, and the blocked overlay while they are blocked (its
- *   link unblocks). A profile hidden from the viewer shows `full_profile_hidden` instead of the
- *   groups.
- * - `onUserBadges`: the five selected badges; hovering one shows its details to its right
- *   (`showBadgeInfo`, `extended_profile_badge_details`). A badge of a standalone rarity tier glows
- *   (`BadgeImageWidget.playGlow`, `BadgeGlowImage`) as the profile shows - `setSelectedBadge` with
- *   `_playGlowOnNextBadgeUpdate`, false only for the same user's profile shown again while open - and
- *   each time `showBadgeInfo` names it.
- * - `refreshRelationships` (`relationship.status.enabled`): per status, a friend's name and head and
- *   "and N others", or the add-friends link and "no friends in this category". A name opens that
- *   friend's profile; with no friends of the status, an alert offers to find some.
- * - `refreshGroupList`: a `group_entry` per group in `groups_list`, the selected one lit, with the
- *   viewer's own favourite toggles; the selected group's details (`GroupDetailsCtrl`) in `group_cont`,
- *   or `no_groups` when there are none.
+ * On the viewer's own profile, `change_own_name` is the one way into the paid name change.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { ExtendedProfileMessageType, IHabboUserBadge, IRelationshipStatusInfo } from '@nitrodevco/nitro-packets';
@@ -42,7 +24,7 @@ export interface UserProfileViewProps {
     profile: ExtendedProfileMessageType;
     badges: IHabboUserBadge[];
     relationships: IRelationshipStatusInfo[];
-    /** `getSelectedGroup`'s id - the profile store keeps it across refreshes. */
+    /** The profile store keeps it across refreshes. */
     selectedGroupId: number;
     ownUserId: number;
     activityDisplayEnabled: boolean;
@@ -65,13 +47,13 @@ export interface UserProfileViewProps {
     onFavouriteGroup: (groupId: number, favourite: boolean) => void;
 }
 
-/** `RelationshipStatusEnum.displayableStatuses`, by `statusAsString`: heart 1, smile 2, bobba 3. */
+/** By relationship status: heart 1, smile 2, bobba 3. */
 const RELATIONSHIP_NAMES = [ 'heart', 'smile', 'bobba' ] as const;
 
 /** `onlineStatus`: offline 0, online 1, hidden 2. */
 const ONLINE_ICONS = [ 'offline_icon', 'online_icon', 'hidden_icon' ] as const;
 
-/** The relationship heads' `avatar_image:direction`, `southwest`. */
+/** The relationship heads' direction, southwest. */
 const RELATIONSHIP_HEAD_DIRECTION = 4;
 
 /** `avatar_image`'s width, the figure centred on it (`on_resize_align_center`). */
@@ -122,13 +104,14 @@ export const UserProfileView = ({
 
     const badgeBindings = (slot: number): TemplateBindings => {
         const badge = selectedBadges.get(slot);
-        // the view mounts with each show (keyed by user), so the first badges it has are the ones that glow
+        // The view mounts with each show (keyed by user), so the first badges it has are the ones
+        // that glow.
         const shown = selectedBadges.size ? 1 : 0;
         const hovers = badgeHovers[slot];
 
         return {
             [`badge_${slot}`]: {
-                // the layout's 42x42 widget, its badge centred (`badge_image:pivot_point` `center`)
+                // The layout's 42x42 widget, its badge centred.
                 children: (
                     <Box layout={{ position: 'absolute', left: 0, top: 0, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
                         <BadgeGlowImage
@@ -150,7 +133,6 @@ export const UserProfileView = ({
         };
     };
 
-    /** `setRelationshipDetails`. */
     const relationshipBindings = (name: typeof RELATIONSHIP_NAMES[number], index: number): TemplateBindings => {
         const relationship = relationships.find(item => item.relationshipStatusType === (index + 1));
         const hasFriends = !!relationship && (relationship.friendCount > 0);
@@ -160,7 +142,8 @@ export const UserProfileView = ({
 
         return {
             [`${name}_friend_name_link_region`]: {
-                // `onRelationshipLink`: a status the server answered for opens its friend's profile; one it did not, the alert.
+                // A status the server answered for opens its friend's profile; one it did not, the
+                // alert.
                 onPointerTap: () => {
                     if (relationship) {
                         if (relationship.randomFriendId) onOpenProfile(relationship.randomFriendId);
@@ -197,7 +180,7 @@ export const UserProfileView = ({
                     bg_selected_bitmap: { visible: group.groupId === selectedGroupId },
                     bg_unselected_bitmap: { visible: group.groupId !== selectedGroupId },
                     group_pic_bitmap: { asset: group.badgeCode ? groupBadgeUrl(group.badgeCode) : undefined },
-                    // `onClearFavourite` / `onMakeFavourite`: the group chosen; the new profile asks for its details.
+                    // The group is selected, and the new profile asks for its details.
                     clear_favourite: {
                         visible: group.favourite && isSelf,
                         onPointerTap: () => onFavouriteGroup(group.groupId, true),

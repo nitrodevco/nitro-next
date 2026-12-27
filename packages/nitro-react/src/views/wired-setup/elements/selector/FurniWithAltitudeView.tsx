@@ -1,7 +1,4 @@
-/**
- * `selectors/FurniWithAltitude.buildInputs` - the comparison radio (`comparison.0` to `.2`,
- * `ComparisonSection`), then the altitude slider (0 to 80.00, in hundredths) with its number input.
- */
+/** The altitude slider counts hundredths. */
 import { FURNI_WITH_ALTITUDE_MAX, FurniWithAltitudeSelectorForm, SLIDER_CONVERTER_HUNDREDTH, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

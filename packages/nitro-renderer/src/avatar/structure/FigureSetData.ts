@@ -2,7 +2,6 @@ import { AvatarFigurePartType, AvatarGenderType, IFigureData, IFigurePartSet, IF
 
 import { Palette, SetType } from './figure';
 
-/** Port of Flash `FigureSetData`. */
 export class FigureSetData implements IFigureSetData, IStructureData {
     private _palettes: Map<number, Palette>;
     private _setTypes: Map<AvatarFigurePartType, SetType>;

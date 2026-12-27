@@ -7,7 +7,7 @@ export interface FurnitureAreaHideViewProps {
     invisible: boolean;
     wallItems: boolean;
     inverted: boolean;
-    /** While the area is hiding, its settings are fixed - only the off switch still does anything. */
+    /** While the area is hiding, its settings are fixed; only the off switch still does anything. */
     isOn: boolean;
     onToggleOption: (option: AreaHideOption, value: boolean) => void;
     onSelect: () => void;
@@ -16,22 +16,14 @@ export interface FurnitureAreaHideViewProps {
     onClose: () => void;
 }
 
-/** `AreaHideFurniWidget._textNames`: the texts `disableContents` fades with the checkboxes. */
+/** The texts faded with the checkboxes while the area is on. */
 const TEXT_NAMES = [ 'hidearea_info', 'areaselection_title', 'areaselection_info', 'options_title', 'invisibility_txt', 'invisibility_info', 'wallitems_txt', 'invert_txt', 'invert_info' ];
 
 /**
- * The area-hide controls, on the `area_hide_ui` layout (292x334) that
- * `AreaHideFurniWidget.createWindow` builds and centres: mark an area on the floor, then say what
- * should happen inside it. Selecting happens in the room itself, not in here - `select_button` and
- * `clear_button` only start and clear it.
- *
- * `refreshUI` captions `on_off_button` by the state; while the area is on, `disableContents`
- * disables the buttons and checkboxes and fades the checkboxes and every text of `_textNames` to a
- * blend of 0.5. The checkboxes are `wallitems_checkbox`, `invert_checkbox` and
- * `invisiblity_checkbox` (sic).
- *
- * `createWindow` hides `apply_button` (`applyButton.visible = !AUTO_SAVE`, and `AUTO_SAVE` is
- * always true): every change is sent as it is made, so there is nothing left to apply.
+ * The area-hide controls (`area_hide_ui`, `AreaHideFurniWidget`): mark an area on the floor, then
+ * say what should happen inside it. Selecting happens in the room; the buttons here only start and
+ * clear it. While the area is on, the buttons and checkboxes are disabled. Every change is sent as
+ * it is made, so `apply_button` stays hidden. The layout spells `invisiblity_checkbox` that way.
  */
 export const FurnitureAreaHideView = ({
     invisible,

@@ -1,13 +1,8 @@
 /**
- * `CollectiblesController.createChatItemPreview` (and `§_-Sg§.createChatItemPreview` for the
- * `product_image` widget): a `PooledChatBubble` of the chat style, recreated for a chat item with
- * no text, headed with a name (the user's own, or an easter egg's), and drawn into a bitmap -
- * which the previewer then centres, unstretched, in its `product_preview` bitmap.
- *
- * Built from the same pieces the room's bubbles are (`useChatStyle`, `buildChatBubbleMarkup`,
- * `useChatBubbleText`, `computeChatBubbleLayout`), drawn once with no motion. The item has no
- * face (`face = null`), so only a style's own icon is shown; its pointer sits at the left margin,
- * where `recreate` clamps it for a bubble that follows no user on the screen.
+ * A chat style as a product preview: a bubble headed with a name (the user's own, or an easter
+ * egg's), drawn once with no motion (`CollectiblesController.createChatItemPreview`). It has no
+ * face, so only a style's own icon shows, and its pointer sits at the left margin, as for a bubble
+ * that follows no user.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { CHAT_BUBBLE_WIDTH_NORMAL, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
@@ -19,13 +14,13 @@ import { Box, BoxLayout } from '#base/theme';
 
 /** The background colour of a bubble no avatar's chest colour tints. */
 const BUBBLE_COLOR = 0xffffff;
-/** `PooledChatBubble`'s pointer margins when the style names none. */
+/** The pointer margins when the style names none. */
 const POINTER_MARGIN_LEFT = 28;
 
 export interface CollectiblesChatBubblePreviewProps {
     styleId: number;
     userName: string;
-    /** The previewer's `product_preview` box; the bubble is centred in it. */
+    /** The bubble is centred in this box. */
     layout: BoxLayout & { width: number; height: number };
 }
 
@@ -55,7 +50,6 @@ export const CollectiblesChatBubblePreview = ({ styleId, userName, layout }: Col
 
     if (!style || !bubble || !background) return null;
 
-    // The bitmap is centred in the box at its own size (`pivot_point` center, unstretched).
     const x = Math.trunc((layout.width - bubble.bubbleWidth) / 2);
     const y = Math.trunc((layout.height - bubble.bubbleHeight) / 2);
 

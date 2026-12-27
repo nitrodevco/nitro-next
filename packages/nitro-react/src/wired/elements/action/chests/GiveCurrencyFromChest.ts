@@ -1,9 +1,8 @@
 /**
- * `actiontypes/chests/§_-9e§` (GIVE_CURRENCY_FROM_CHEST) - hands the currency a wired chest holds
- * to the selected users (`§_-f1U§`, `GiveFromChest`).
+ * Hands the currency a wired chest holds to the selected users (`GIVE_CURRENCY_FROM_CHEST`).
  *
- * Int params: `GiveFromChest`'s five, then the earnings category the payout is booked under -
- * one of `CHEST_EARNINGS_CATEGORIES` (`wiredfurni.params.earnings_category.<id>`).
+ * Int params: `GiveFromChest`'s five, then the earnings category the payout is booked under, one of
+ * `CHEST_EARNINGS_CATEGORIES` (`wiredfurni.params.earnings_category.<id>`).
  */
 import type { WiredElementDefinition } from '../../../WiredElement';
 import { getWiredInt } from '../../../WiredTriggerable';

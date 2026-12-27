@@ -1,16 +1,11 @@
 /**
- * Every group packet `HabboGroupsManager.initComponent` subscribes to, and where its answer goes.
- * One listener fans an answer out the way the manager hands it to each of its window controllers:
- * `HabboGroupDetailsMessage` fills the details cache, the details window and the room banner at
- * once, so the infostand's group name and the group window read the same record.
+ * The group packets (`HabboGroupsManager`) and where each answer goes. One listener fans an answer
+ * out to every window concerned, so the infostand's group name and the group window read the same
+ * record.
  *
- * The extended profile's four subscriptions (`ExtendedProfileMessage`,
- * `ExtendedProfileChangedMessage`, `RelationshipStatusInfoMessage`, `HabboUserBadgesMessage`) are
- * handled by `registerProfileHandlers`, the port of `ExtendedProfileWindowCtrl`; the badges and
- * relationships are also read by `registerRoomInfostandHandlers` for the avatar menu.
- * `ScrSendUserInfoMessage` only re-drew the confirm step's VIP panel, which reads the club level
- * from `userStore` as it renders, and `UserObjectMessage` only kept the avatar id, which
- * `userStore` holds.
+ * The extended profile's packets are handled by `registerProfileHandlers`; the badges and
+ * relationships are also read by `registerRoomInfostandHandlers` for the avatar menu. Flash also
+ * listens to `ScrSendUserInfoMessage` and `UserObjectMessage` here; `userStore` covers both.
  */
 import {
     CloseConnectionMessage,
@@ -42,10 +37,10 @@ import { systemStore } from '#base/context/system';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `onJoinFailed`'s club reason, which opens the club window instead of an alert. */
+/** The join failure reason that opens the club window instead of an alert. */
 const JOIN_FAIL_CLUB_REQUIRED = 4;
 
-/** `onGuildEditFailed`'s club reason. */
+/** The club reason of a group edit failure. */
 const EDIT_FAIL_CLUB_REQUIRED = 2;
 
 export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) => {
@@ -67,7 +62,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         closeGroupRoomInfo,
     } = groupStore.getState();
 
-    /** `onJoinFailed` / `onGuildEditFailed`: one localized alert per reason, with the key as its own fallback. */
+    /** One localized alert per reason, with the key as its own fallback. */
     const failureAlert = (titleKey: string, reasonKey: string) => {
         const { getLocalizationValue, showAlert } = systemStore.getState();
 
@@ -80,7 +75,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
             setGroupRoomInfo(data.data.groupId);
         }),
 
-        // `onGroupDetailsChanged`: only a group a window is actually showing is worth asking about again.
+        // Only a group a window is actually showing is worth asking about again.
         on(GroupDetailsChangedMessage, (data) => {
             const { infoGroupId, roomGroupId } = groupStore.getState();
 
@@ -98,7 +93,7 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         }),
 
         on(HabboGroupJoinFailedMessage, (data) => {
-            // Build 140's `DetailsWindowCtrl.onJoinFailed`: the button may be pressed again.
+            // The join button may be pressed again.
             setGroupInfoJoinSent(false);
 
             if (Number(data.reason) === JOIN_FAIL_CLUB_REQUIRED) setHcRequiredFor('join');
@@ -124,22 +119,21 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         on(GuildEditorDataMessage, data => setGuildEditorData(data.data)),
 
         /*
-         * `onGuildCreated`: the welcome window, and a walk to the new base room when that is not
-         * the room being stood in. The banner is told to expect the new *group*, so the details
-         * that follow fill it.
+         * The welcome window, and a walk to the new base room when that is not the room being stood
+         * in. The banner is told to expect the new *group*, so the details that follow fill it.
          */
         on(GuildCreatedMessage, (data) => {
             setCreatedGroupId(data.groupId);
             closeGroupManagement();
             setGroupRoomExpectation(data.groupId);
 
-            // `_roomId` is the navigator's current room: both are `RoomEntryInfoMessage`'s, kept on leaving.
+            // `currentRoomId` is `RoomEntryInfoMessage`'s room, kept on leaving.
             if (navigatorStore.getState().currentRoomId === data.baseRoomId) return;
 
             forwardToRoom(send, data.baseRoomId);
         }),
 
-        // `onFlatCreated`: a room made while the wizard is open joins its base-room list.
+        // A room made while the wizard is open joins its base room list.
         on(FlatCreatedMessage, (data) => {
             const { session } = groupStore.getState();
 
@@ -167,8 +161,8 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         on(GuildMemberFurniCountInHQMessage, data => confirmGroupMemberKick(send, data.userId, data.furniCount)),
 
         /*
-         * `onRoomInfo`: a room being entered names the group it belongs to, and the banner is drawn
-         * once that group's details arrive. A room with no group clears it.
+         * A room being entered names the group it belongs to, and the banner is drawn once that
+         * group's details arrive. A room with no group clears it.
          */
         on(GetGuestRoomResultMessage, (data) => {
             if (!data.enterRoom) return;
@@ -181,9 +175,9 @@ export const registerGroupHandlers = ({ send, subscribe }: WebSocketConnection) 
         }),
 
         /*
-         * `onRoomEnter`: the details window and the banner belong to the room being left. The room
-         * entered (`_roomId`) is the navigator's `currentRoomId`. The members window is not closed -
-         * it outlives a room change in the client too.
+         * The details window and the banner belong to the room being left. The room entered is the
+         * navigator's `currentRoomId`. The members window is not closed: it outlives a room change
+         * in Flash too.
          */
         on(RoomEntryInfoMessage, () => {
             closeGroupInfo();

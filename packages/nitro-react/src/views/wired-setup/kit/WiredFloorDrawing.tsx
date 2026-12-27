@@ -1,23 +1,14 @@
 /**
- * `uibuilder/presets/applications/FloorDrawingPreset` - the drawable tile grid of the "in
- * neighbourhood" selector: an isometric square of tiles around a root tile, blue where a tile is
- * part of the neighbourhood, with the floor plan editor's border pieces around it and the entry
- * marker on the root tile.
+ * The drawable tile grid of the "in neighbourhood" selector (`FloorDrawingPreset`): an isometric
+ * square of tiles around a root tile.
  *
- * Flash composes one bitmap with `copyPixels`; here every piece is its own image in the same
- * order (tiles row by row, the root marker, the borders), the two tile colours being the base
- * tile under Flash's `ColorTransform` multipliers, which is what a tint is.
+ * Pressing draws with the current `mode`, dragging draws along the line between pointer positions,
+ * and a drag started with Shift held fills the rectangle from its start, redone on every move from
+ * the plan the drag started with. Several pointer events can arrive between renders, so the drag
+ * works on its own copy of the latest plan and root, not on the props.
  *
- * Pressing draws with the current `mode`, dragging keeps drawing along the line between two
- * pointer positions (`interpolationPoints`), and a drag that starts with Shift held fills the
- * rectangle between its start and the pointer, redone from the plan the drag started with on
- * every move (Flash's temporary cache). It is controlled: the plan, the root tile and the mode
- * belong to the element's form. Several pointer events can arrive between two renders, so the
- * drag works on its own copy of the latest plan and root rather than on the props.
- *
- * It has a static width (the bitmap's), so it goes inside `WiredFloorEditor` or another
- * centring container. Dragging needs pointer-move events, which only the Pixi target's `Box`
- * forwards.
+ * It has a static width, so it goes inside `WiredFloorEditor` or another centring container.
+ * Dragging needs pointer-move events, which only the Pixi target's `Box` forwards.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useRef } from 'react';
@@ -28,7 +19,7 @@ import { drawNeighborhoodTile, FLOOR_DRAW_MODE_ADD_TILE, FLOOR_DRAW_MODE_SET_ROO
 import { useWiredFillLayout } from './useWiredFillLayout';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** `TAKEN_TILE_RGB` `[ 0, 0.4, 0.8 ]` and `UNTAKEN_TILE_RGB` `[ 0.2, 0.2, 0.2 ]` as tints. */
+/** The taken and free tile colours, as tints. */
 const TAKEN_TILE_TINT = '#0066cc';
 const UNTAKEN_TILE_TINT = '#333333';
 
@@ -53,15 +44,14 @@ interface Drag {
 
 export interface WiredFloorDrawingProps {
     plan: NeighborhoodFloorPlan;
-    /** `NeighborhoodFloor.smallMode` - show the 11 x 11 middle instead of all 21 x 21 tiles. */
+    /** Show the 11 x 11 middle instead of all 21 x 21 tiles. */
     smallMode: boolean;
     /** The root tile, relative to the centre (`setRootTile`). */
     rootX: number;
     rootY: number;
     mode: FloorDrawMode;
-    /** `NeighborhoodFloor.occupationHasChanged`. */
     onPlanChange: (plan: NeighborhoodFloorPlan) => void;
-    /** The preset's root tile callback - the root was set by drawing in `set_root_tile` mode. */
+    /** The root was set by drawing in `set_root_tile` mode. */
     onRootTileChange: (x: number, y: number) => void;
 }
 
@@ -112,7 +102,7 @@ export const WiredFloorDrawing = ({ plan, smallMode, rootX, rootY, mode, onPlanC
     push('se', dimension, dimension, LayoutImage('habbo-user-defined-room-events-com/fp_border_SE.png'));
     push('sw', -1, dimension, LayoutImage('habbo-user-defined-room-events-com/fp_border_SW.png'));
 
-    /** `applyDraw` - one tile with the current mode. */
+    /** Draws one tile with the current mode. */
     const applyDraw = (tile: TilePoint) => {
         if (!isFloorDrawAllowed(smallMode, tile.x, tile.y)) return;
 
@@ -128,7 +118,7 @@ export const WiredFloorDrawing = ({ plan, smallMode, rootX, rootY, mode, onPlanC
     const tileAt = (event: FederatedPointerEvent): TilePoint => {
         const local = event.getLocalPosition(event.currentTarget);
 
-        // Flash hands `transformFromScreenSpace` whole pixels, measured from `int(width / 2)` and the bitmap's top.
+        // Whole pixels, measured from the middle of the width and the bitmap's top, as in Flash.
         return floorScreenToTile(Math.floor(local.x) - Math.trunc(width / 2), Math.floor(local.y));
     };
 
@@ -159,7 +149,7 @@ export const WiredFloorDrawing = ({ plan, smallMode, rootX, rootY, mode, onPlanC
         } else {
             if ((drag.last.x !== tile.x) || (drag.last.y !== tile.y)) applyDraw(tile);
 
-            // `interpolateBetweenLastPointAndDrawPoint` - the tiles between, both ends excluded.
+            // The tiles between, both ends excluded.
             for (const point of interpolationPoints(drag.last.x, drag.last.y, tile.x, tile.y)) {
                 const isEnd = ((point.x === drag.last.x) && (point.y === drag.last.y)) || ((point.x === tile.x) && (point.y === tile.y));
 

@@ -1,6 +1,6 @@
 /**
- * `actiontypes/§_-u1x§` (CHASE) - the picked furni move towards the nearest user.
- * No params and no inputs (`INPUTS_TYPE_NONE`); only the furni selection.
+ * The picked furni move towards the nearest user (`CHASE`). No params and no inputs, only the furni
+ * selection.
  */
 import { noInputElement } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';

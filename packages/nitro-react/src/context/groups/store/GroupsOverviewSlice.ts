@@ -1,8 +1,7 @@
 /**
- * The groups window and everything invited through it - what build 140's `UnknownComponent_d092c5`
- * and its four windows show: the list (`UnknownClass_e0e4f6`), the invitation popup
- * (`UnknownClass_aa2927`), who may invite the user (`UnknownClass_c3b632`) and the friends a group's
- * owner invites (`UnknownClass_cc4d70`). What each of them does is in `groupsOverviewCommands`.
+ * The groups window and everything invited through it: the list, the invitation popup, who may
+ * invite the user and the friends a group's owner invites. What each of them does is in
+ * `groupsOverviewCommands`.
  */
 import type { IGroupOverview, IGroupOverviewEntry } from '@nitrodevco/nitro-packets';
 import { GROUPS_OVERVIEW_TRENDING } from '@nitrodevco/nitro-packets';
@@ -14,12 +13,12 @@ export const GROUP_INVITATION_FRAME_ID = 'group_invitation';
 export const GROUP_INVITATION_SETTINGS_FRAME_ID = 'group_invitation_settings';
 export const GROUP_INVITE_FRIENDS_FRAME_ID = 'group_invite_friends';
 
-/** How far inviting a friend is: not asked, asked, or answered - then, or before, invited. */
+/** How far inviting a friend is: not asked, asked, or answered (invited, then or before). */
 export const GROUP_INVITE_NONE = 0;
 export const GROUP_INVITE_SENDING = 1;
 export const GROUP_INVITE_SENT = 2;
 
-/** Build 140's `UnknownClass_7da754`: an invitation the popup shows, or will. */
+/** An invitation the popup shows, or will. */
 export interface GroupInvitationPopup {
     invitationId: number;
     /** The room it came from, which "do not show again in this room" is kept by. */

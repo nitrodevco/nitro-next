@@ -16,14 +16,12 @@ const TAB_CLUB_AND_CHAT = 4;
 const TAB_MODERATION = 5;
 
 /**
- * `RoomSettingsCtrl.MAXIMUM_ROOM_VISITORS` / `HC_MAXIMUM_ROOM_VISITORS`: the highest visitor cap
- * offered without and with club (Flash's `hasVip`, which is `clubLevel >= 1`).
- * Checked against Flash by `scripts/drift/constants.py`.
+ * The highest visitor cap without and with club (`clubLevel >= 1`). Checked against Flash by
+ * `scripts/drift/constants.py`.
  */
 const MAXIMUM_ROOM_VISITORS = 50;
 const HC_MAXIMUM_ROOM_VISITORS = 75;
 
-/** `isIdleSleepTimeoutValid` / `isIdleAutokickTimeoutValid` / `isIdleAutokickOffsetValid`. */
 const MIN_IDLE_SLEEP_TIMEOUT_SECONDS = 30;
 const MAX_IDLE_SLEEP_TIMEOUT_SECONDS = 3600;
 const MIN_IDLE_AUTOKICK_TIMEOUT_SECONDS = 60;
@@ -31,10 +29,9 @@ const MAX_IDLE_AUTOKICK_TIMEOUT_SECONDS = 36000;
 const MIN_IDLE_AUTOKICK_OFFSET_SECONDS = 30;
 
 /**
- * `RoomSettingsCtrl.refreshMaxVisitors`: the `maxvisitors` steps run from 10 to the cap by 5. The
- * room's own `maximumVisitorsLimit` plays no part in Flash. When the room's current maximum is
- * above the cap Flash appends the cap a second time and selects it - so the cap is what is saved,
- * not the room's larger value. Any other value that is not a step selects the first one.
+ * The `maxvisitors` steps run from 10 to the cap by 5; the room's own `maximumVisitorsLimit` plays
+ * no part, as in Flash. When the room's current maximum is above the cap, the cap is selected and so
+ * saved. Any other value that is not a step selects the first one.
  */
 const visitorStepsFor = (hasClub: boolean): number[] => {
     const steps: number[] = [];
@@ -45,7 +42,7 @@ const visitorStepsFor = (hasClub: boolean): number[] => {
     return steps;
 };
 
-/** `onRoomSettingsSaveError` / `save`: the tab of the field a refusal is shown on (`switchToTab`). */
+/** The tab of the field a refusal is shown on. */
 const tabForField = (field: RoomSettingsErrorField): number => {
     if ((field === 'password') || (field === 'passwordConfirm')) return ROOM_SETTINGS_TAB_ACCESS;
     if ((field === 'idleSleepTimeout') || (field === 'idleAutokickTimeout')) return TAB_CLUB_AND_CHAT;
@@ -54,29 +51,27 @@ const tabForField = (field: RoomSettingsErrorField): number => {
 };
 
 /**
- * The room settings window - `RoomSettingsCtrl`. The form is asked for when the window opens and
- * thrown away when it closes, so a second visit always shows what the server has rather than what
- * was left behind.
+ * The room settings window (`RoomSettingsCtrl`). The form is asked for when the window opens and
+ * thrown away when it closes, so a second visit always shows what the server has.
  *
  * The password pair is held here rather than on the form: the server never sends the current one
- * back, so it only travels when it has actually been typed, and Flash refuses the whole save when
- * the two fields differ.
+ * back, so it only travels when it has been typed, and the whole save is refused when the two fields
+ * differ, as in Flash.
  *
- * There is no Save button, as in Flash: a pick saves at once and a text field saves when it is left
- * (`onUnfocus`), and a refusal is shown over the field it is about.
+ * There is no Save button, as in Flash: a pick saves at once, a text field saves when it is left,
+ * and a refusal is shown over the field it is about.
  */
 export const RoomSettingsWidget = () => {
     const isVisible = useIsWindowVisible('room_settings');
     const params = useWindowParams('room_settings');
     const enteredRoom = useNavigatorStore(x => x.enteredRoom);
     const categories = useNavigatorStore(x => x.flatCategories);
-    // `startRoomSettingsEditFromNavigator(flatId, groupId)` names the room; `startRoomSettingsEdit` is the one you are in.
+    // The room the params name, else the one you are in.
     const roomId = params.roomId ?? enteredRoom?.info.roomId ?? 0;
     const groupId = (params.roomId !== undefined) ? (params.groupId ?? -1) : (enteredRoom?.info.groupId ?? -1);
-    // `_removeTabsForNavigatorView`: any room but the one you are standing in.
     const removeTabsForNavigatorView = !enteredRoom || (enteredRoom.info.roomId !== roomId);
     const storedForm = useRoomStore(x => x.roomSettingsForm);
-    // `onRoomSettings`: settings for any room but the one asked for are not this window's.
+    // Settings for any room but the one asked for are not this window's.
     const form = (storedForm && (storedForm.roomId === roomId)) ? storedForm : undefined;
     const error = useRoomStore(x => x.roomSettingsFormError);
     const controllers = useRoomStore(x => x.roomControllers);
@@ -97,9 +92,9 @@ export const RoomSettingsWidget = () => {
     const [ passwordConfirm, setPasswordConfirm ] = useState('');
     const [ friendFilter, setFriendFilter ] = useState('');
     const [ selectedBannedUser, setSelectedBannedUser ] = useState(0);
-    // The refusal the tab was last moved for: each refusal moves it once, as `switchToTab` does.
+    // The refusal the tab was last moved for: each refusal moves it once.
     const [ shownError, setShownError ] = useState<RoomSettingsFormError>();
-    // The room the window was last showing: another one starts it afresh (`close()` then the new edit).
+    // The room the window was last showing: another one starts it afresh.
     const [ shownRoomId, setShownRoomId ] = useState(roomId);
 
     useEffect(() => {
@@ -114,8 +109,8 @@ export const RoomSettingsWidget = () => {
     }, [ isVisible, roomId, send, setRoomSettingsForm ]);
 
     /*
-     * The rights and ban lists are asked for when their tab is opened rather than with the rest
-     * of the settings, as `RoomSettingsCtrl` did - most visits never look at either.
+     * The rights and ban lists are asked for when their tab is opened, as most visits never look at
+     * either.
      */
     useEffect(() => {
         if (!isVisible || !roomId) return;
@@ -142,7 +137,6 @@ export const RoomSettingsWidget = () => {
         setSelectedBannedUser(0);
     }
 
-    // `onRoomSettingsSaveError` shows the refusal on the tab the field it names lives on.
     if (error !== shownError) {
         setShownError(error);
 
@@ -153,13 +147,12 @@ export const RoomSettingsWidget = () => {
 
     const visitorSteps = visitorStepsFor(hasClub);
     const visitorCap = visitorSteps[visitorSteps.length - 1];
-    // `refreshMaxVisitors`: a room over the cap shows - and therefore saves - the cap itself; any other value that is not a step, the first.
     const selectedVisitorsFor = (maximumVisitors: number) => (visitorSteps.includes(maximumVisitors)
         ? maximumVisitors
         : ((maximumVisitors > visitorCap) ? visitorCap : visitorSteps[0]));
     const selectedVisitors = selectedVisitorsFor(form.maximumVisitors);
 
-    /** `onDeleteButtonClick`: the home room and a group's base room cannot be deleted. */
+    /** The home room and a group's base room cannot be deleted. */
     const deleteRoom = () => {
         if (form.roomId === homeRoomId) {
             showAlert(t('navigator.delete.homeroom.title'), t('navigator.delete.homeroom.body'));
@@ -180,8 +173,8 @@ export const RoomSettingsWidget = () => {
     };
 
     /**
-     * `isRoomBehaviorSettingsReadyForSave`: a room behaviour switch only saves once both timeouts
-     * it turns on are in range - until then it waits, without an error, for the field to be fixed.
+     * A room behaviour switch only saves once both timeouts it turns on are in range; until then it
+     * waits, without an error, for the field to be fixed.
      */
     const behaviourError = (next: RoomSettingsDataEventMessageType): RoomSettingsFormError | undefined => {
         if (!hasClub) return undefined;
@@ -200,9 +193,8 @@ export const RoomSettingsWidget = () => {
     };
 
     /**
-     * `RoomSettingsCtrl.save` - every rule that can refuse the save, in its order - over the form
-     * with `changes` on top: a pick saves in the same handler that makes it, before the store has
-     * re-rendered.
+     * Every rule that can refuse the save, in Flash's order, over the form with `changes` on top: a
+     * pick saves in the same handler that makes it, before the store has re-rendered.
      */
     const save = (changes: Partial<RoomSettingsDataEventMessageType> = {}) => {
         const next = { ...form, ...changes };
@@ -215,9 +207,9 @@ export const RoomSettingsWidget = () => {
         }
 
         /*
-         * The idle timeouts are only read - and only sent - for a club member; for anyone else the
-         * whole behaviour block goes back as the server sent it, which is what the disabled
-         * controls still hold (`refreshRoomBehaviorSettingsState` never lets them be changed).
+         * The idle timeouts are only read and sent for a club member; for anyone else the whole
+         * behaviour block goes back as the server sent it, which is what the disabled controls still
+         * hold.
          */
         const refused = behaviourError(next);
 
@@ -227,7 +219,7 @@ export const RoomSettingsWidget = () => {
             return;
         }
 
-        // `clearErrors`: a save that is sent takes every marked field back to normal.
+        // A save that is sent takes every marked field back to normal.
         setRoomSettingsFormError(undefined);
         setRoomSettingsFormSaving(true);
 
@@ -238,7 +230,7 @@ export const RoomSettingsWidget = () => {
             doorMode: next.doorMode,
             // Only a password door carries one, and only what was typed here.
             password: isPasswordDoor ? password : '',
-            // `save()` reads the menu's selection, so the capped value is what is sent.
+            // The capped value is what is sent.
             maxVisitors: selectedVisitorsFor(next.maximumVisitors),
             categoryId: next.categoryId,
             tags: next.tags,
@@ -262,13 +254,12 @@ export const RoomSettingsWidget = () => {
         }));
     };
 
-    /** `onUnfocus` on a dropmenu, switch or door mode: the pick is made and saved at once. */
     const selectSetting = (changes: Partial<RoomSettingsDataEventMessageType>) => {
         updateRoomSettingsForm(changes);
         save(changes);
     };
 
-    /** `onRoomBehaviorSettingsChanged`: the switch always changes; it saves only when the timeouts allow it. */
+    /** The switch always changes; it saves only when the timeouts allow it. */
     const selectBehaviour = (changes: Partial<RoomSettingsDataEventMessageType>) => {
         updateRoomSettingsForm(changes);
 
@@ -290,7 +281,7 @@ export const RoomSettingsWidget = () => {
             selectedVisitors={selectedVisitors}
             hasClub={hasClub}
             isGroupRoom={groupId > 0}
-            // `prepareWindow`: the delete link only exists while standing in the room it would delete.
+            // The delete link only exists while standing in the room it would delete.
             canDelete={!!enteredRoom && (enteredRoom.info.roomId === form.roomId)}
             deleteDisabled={accountSafetyLocked}
             isStaff={isStaff}
@@ -309,7 +300,6 @@ export const RoomSettingsWidget = () => {
             onTakeRights={userId => send(new RemoveRightsComposer({ userIds: [ userId ] }))}
             onTakeAllRights={() => showConfirm(t('navigator.flatctrls.removeconfirm.title'), t('navigator.flatctrls.removeconfirm.info'), () => send(new RemoveAllRightsComposer({ roomId: form.roomId })))}
             onSelectBannedUser={setSelectedBannedUser}
-            // `onUnbanClick`: nothing happens until a row has been picked out.
             onUnban={() => selectedBannedUser && send(new UnbanUserFromRoomComposer({ userId: selectedBannedUser, roomId: form.roomId }))}
             onDeleteRoom={deleteRoom}
             onClose={() => hideWindow('room_settings')}

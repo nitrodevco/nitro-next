@@ -1,10 +1,3 @@
-/**
- * `selectors/InNeighborhood.buildInputs` (`§_-6q§`, `§_-xp§`) - the `neighborhood_selection`
- * section: the floor editor, whose tool row holds add tile, remove tile (followed by a splitter),
- * set root tile and, at the right end, the size toggle (`enlarge_image` / `reduce_image`,
- * disabled while the drawing does not fit the small size - `updateResolutionButtonUI`); under it,
- * right aligned, the root tile's `x:` and `y:` inputs (-64 to 64, 20 wide).
- */
 import { FLOOR_DRAW_MODE_ADD_TILE, FLOOR_DRAW_MODE_REMOVE_TILE, FLOOR_DRAW_MODE_SET_ROOT_TILE, IN_NEIGHBORHOOD_ROOT_INPUT_WIDTH, IN_NEIGHBORHOOD_ROOT_MAX, IN_NEIGHBORHOOD_ROOT_MIN, InNeighborhoodSelectorForm, isNeighborhoodSmallModeAllowed, toggleInNeighborhoodBigMode, WiredElementView } from '#base/wired';
 
 import { WiredAlignRight } from '../../kit/WiredAlignRight';

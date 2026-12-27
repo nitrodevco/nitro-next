@@ -1,7 +1,3 @@
-/**
- * `actiontypes/MoveFurniTo.buildInputs` - the direction radio (`movefurni.0`, `.2`, `.4`, `.6`) in
- * the `movefurni` section, then the empty tiles slider (1 to 5).
- */
 import { MOVE_FURNI_TO_MAX_TILES, MOVE_FURNI_TO_MIN_TILES, MoveFurniToActionForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

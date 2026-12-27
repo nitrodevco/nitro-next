@@ -3,9 +3,8 @@ import { FurnitureLabelData } from '@nitrodevco/nitro-api';
 import { RoomObjectUpdateMessage } from './RoomObjectUpdateMessage';
 
 /**
- * Port of Flash `RoomObjectFurnitureLabelUpdateMessage` (WIN63-202610121624): a label's text,
- * bubble colour, visibility and "always open" for a `furniture_label` furni; no text takes the
- * label away.
+ * A label's text, bubble colour, visibility and "always open" for a `furniture_label` furni; no text
+ * takes the label away.
  */
 export class ObjectFurnitureLabelUpdateMessage extends RoomObjectUpdateMessage {
     constructor(

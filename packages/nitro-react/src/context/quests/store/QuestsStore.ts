@@ -1,19 +1,17 @@
 /**
- * The quest list - Flash's `quest/QuestsList`, which `QuestController` builds for the session: the
- * quests of the last `QuestsMessage` (`onQuests`, the seasonal calendar's campaign left out) and
- * whether the next one should open the window (`setOpenOnQuestsEvent`, `_SafeStr_Cg`). An app-wide
- * singleton, as the packets arrive whether the window is up or not. Also `QuestController`'s
- * trackers (`QuestTracker`, one per campaign chain, `_questTrackers`), its details window
- * (`QuestDetails`) and the completed dialog (`QuestCompleted`). And the toolbar's VIP quests promo
- * (`CitizenshipVipQuestsPromoExtension`), whose one button starts the HC quest campaign.
+ * The quest list (`QuestsList`): the quests of the last `QuestsMessage` (the seasonal calendar's
+ * campaign left out) and whether the next one should open the window. An app-wide singleton, as the
+ * packets arrive whether the window is up or not. Also the trackers (one per campaign chain), the
+ * details window, the completed dialog and the toolbar's VIP quests promo, whose one button starts
+ * the HC quest campaign.
  */
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** A tracker as its window stands (`commands/quests/questTrackerAnimation` moves it). */
+/** A tracker as its window stands; `commands/quests/questTrackerAnimation` moves it. */
 export interface QuestTrackerState {
     quest: IQuestMessageData;
-    /** `_window.x`: how far right of its place in the column it is, slid or dragged. */
+    /** How far right of its place in the column the window is, slid or dragged. */
     x: number;
     /** The completed tick's `success_pic_<n>` that shows, 0 for none. */
     successFrame: number;
@@ -23,19 +21,19 @@ export interface QuestTrackerState {
 
 interface QuestsState {
     quests: IQuestMessageData[];
-    /** `setOpenOnQuestsEvent`: the next `QuestsMessage` opens the window. */
+    /** The next `QuestsMessage` opens the window. */
     openOnQuests: boolean;
-    /** `QuestCompleted`: the quest its dialog is up for, if it is. */
+    /** The quest the completed dialog is up for, if it is. */
     completed: IQuestMessageData | null;
-    /** `QuestController._questTrackers`: the visible trackers by `campaignChainCode`. */
+    /** The visible trackers by `campaignChainCode`. */
     trackers: Record<string, QuestTrackerState>;
-    /** `QuestDetails.quest` while its window is up. */
+    /** The quest of the details window while it is up. */
     details: IQuestMessageData | null;
-    /** `QuestDetails.openForNextQuest`: the next `Quest` opens the details. */
+    /** The next `Quest` opens the details. */
     openForNextQuest: boolean;
-    /** `CitizenshipVipQuestsPromoExtension`: `vip_quests` is attached to the toolbar's extension column. */
+    /** `vip_quests` is attached to the toolbar's extension column. */
     vipQuestsPromoAttached: boolean;
-    /** Its `_expanded`: the extension's own, so it outlives a detach (true at first). */
+    /** The promo's own expanded state, so it outlives a detach (true at first). */
     vipQuestsPromoExpanded: boolean;
 }
 

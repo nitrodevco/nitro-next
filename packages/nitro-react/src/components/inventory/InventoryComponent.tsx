@@ -1,13 +1,11 @@
 /**
- * Mounts the inventory window (`InventoryView`, Flash `InventoryMainView`) while it is open, the
- * marketplace's selling window (`InventoryMarketplaceView`, Flash `MarketplaceView`), which is a
- * window of its own that stays up whether the inventory is open or not, and the trade's name-scam
- * warning (`TradingNameScamWarningController`), which is raised by the trade opening rather than by
- * the window and so is mounted beside it, as is build 128's pet holiday confirmation, a modal dialog
- * of `PetsView`'s that outlives the window.
+ * Mounts the inventory window (`InventoryView`) while it is open, and three things that do not
+ * depend on it: the marketplace's selling window, which stays up whether the inventory is open or
+ * not, the trade's name-scam warning, which the trade opening raises, and the pet holiday
+ * confirmation, a modal dialog that outlives the window.
  *
- * The mount stays put while the window is hidden, which is what lets it hear the placement it hid
- * itself for finish (`onObjectPlaced`) and bring the window back.
+ * The mount stays put while the window is hidden, which lets it hear the placement it hid itself for
+ * finish (`onObjectPlaced`) and bring the window back.
  */
 import { useIsWindowVisible } from '#base/context/system';
 import { useRoomInventoryPlacementHandler } from '#base/hooks';

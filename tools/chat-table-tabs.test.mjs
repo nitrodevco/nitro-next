@@ -3,8 +3,7 @@ import { test } from 'node:test';
 
 import { createLoader } from './load-source.mjs';
 
-// WIN63-202610121624 chat markup: eight colours, and `[a]` table tabs in notification bubbles
-// (`ChatMarkup.applyToElements` with tableTabs, then `ChatTabLayout` column stops).
+// Chat markup: eight colours, and `[a]` table tabs in notification bubbles, then the column stops.
 
 const loadFile = createLoader();
 

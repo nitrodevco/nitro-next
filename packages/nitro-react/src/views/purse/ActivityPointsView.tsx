@@ -5,9 +5,8 @@ import { configReader } from '#base/utils';
 import { SeasonalCurrencyIndicatorView } from './SeasonalCurrencyIndicatorView';
 
 /**
- * The seasonal currencies under the purse - `HabboToolbar.initSeasonalCurrencyExtension`: a
- * `SeasonalCurrencyIndicatorView` per type in `seasonalcurrencyindicator.active`, and none unless
- * `seasonalcurrencyindicator.enabled`.
+ * The seasonal currencies under the purse: one per type in `seasonalcurrencyindicator.active`, and
+ * none unless `seasonalcurrencyindicator.enabled`.
  */
 export interface ActivityPointsViewProps {
     layout?: BoxLayout;
@@ -15,15 +14,15 @@ export interface ActivityPointsViewProps {
 
 /**
  * The official hotel's `seasonalcurrencyindicator.enabled` and `.active` (its external variables,
- * September 2026), read while this hotel leaves them unset - it sets the rest of the seasonal
- * currency variables (`seasonalcurrencyindicator.currency` is 101 there too). One it does set wins.
+ * September 2026), used while this hotel leaves them unset, as it sets the other seasonal currency
+ * variables. One it does set wins.
  */
 const OFFICIAL_ENABLED = true;
 const OFFICIAL_ACTIVE = '101';
 
 /**
- * `HabboToolbar.getSeasonalCurrencyTypes`: the activity point types in `seasonalcurrencyindicator.active`,
- * comma separated, trimmed, the numbers only, each once.
+ * The activity point types in `seasonalcurrencyindicator.active`: comma separated, trimmed, numbers
+ * only, each once.
  */
 const getSeasonalCurrencyTypes = (active: string): number[] => {
     const types: number[] = [];

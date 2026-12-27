@@ -1,21 +1,14 @@
 /**
- * `GroupForumController` - the group forums: `groupforum/list/<active|popular|my>` (Me menu >
- * Forums sends `my`), `groupforum/<groupId>` and `groupforum/<groupId>/<threadId>[/<messageIndex>]`.
- *
- * - A forums list is asked for 20 at a time (`GetForumsList(code, start, 20)`); its answer opens the
- *   window on it only when it is the list asked for last. The "my forums" list's unread forums are
- *   the me menu's count.
- * - Opening a forum (`initForum`) asks for its stats (`ForumData`, which carries the user's
- *   permissions: a forum the user may not read closes the window with the "access denied"
- *   notification) and its first 20 threads; a thread's messages come 20 at a time, and the last one
- *   shown moves the read marker (`updateUnreadMessageCounts`).
- * - Leaving a forum (`markForumAsRead`) sends its new read marker when it moved; "mark as read" on a
- *   forum or the forums list marks everything read.
- * - Posting (`postNewThread` / `postNewMessage`, `PostMessage`: thread 0 starts one) and the forum settings
- *   (`updateForumSettings`) each have a window of their own that outlives the forum window; a posted
- *   thread or message closes the compose window (`onPostThreadMessage` / `onPostMessageMessage`).
- * - The unread count is polled every `groupforum.poll.period` seconds: with `GetForumsList(2, 0, 20)`
- *   while the window is open, `GetUnreadForumsCount` otherwise.
+ * The group forums (`GroupForumController`): `groupforum/list/<active|popular|my>`,
+ * `groupforum/<groupId>` and `groupforum/<groupId>/<threadId>[/<messageIndex>]`.
+ * - Lists, threads and messages come 20 at a time. A list's answer opens the window only when it is
+ *   the list asked for last. The "my" list's unread forums are the me menu's count.
+ * - A forum the user may not read closes the window with the "access denied" notification.
+ * - The last message shown moves the read marker, which is sent on leaving the forum when it moved.
+ * - The compose and settings windows outlive the forum window; a posted thread or message closes the
+ *   compose window.
+ * - The unread count is polled every `groupforum.poll.period` seconds: with the "my" list while the
+ *   window is open, `GetUnreadForumsCount` otherwise.
  */
 import type { IExtendedForumData, IForumData, IPostMessage, IThreadData } from '@nitrodevco/nitro-packets';
 import { GetForumsListComposer, GetForumStatsComposer, GetMessagesComposer, GetThreadComposer, GetThreadsComposer, GetUnreadForumsCountComposer, IForumReadMarker, ModerateMessageComposer, ModerateThreadComposer, PostMessageComposer, UpdateForumReadMarkerComposer, UpdateForumSettingsComposer, UpdateThreadComposer } from '@nitrodevco/nitro-packets';
@@ -26,38 +19,37 @@ import { translate as t } from '#base/context/system';
 
 import { showNotification } from '../notifications/notificationCommands';
 
-/** `pageSize` / `ThreadsListData.PAGE_SIZE`. */
 export const GROUP_FORUM_PAGE_SIZE = 20;
 
-/** `FORUMS_LIST_CODE_*`, by the link's word. */
+/** List codes by the link's word. */
 const LIST_CODES: Record<string, number> = { active: 0, popular: 1, my: 2 };
 export const GROUP_FORUM_LIST_MY = 2;
 
-/** `ComposeMessageView`'s limits: the subject (`SUBJECT_MAX_LENGTH`) and the message; the wait between two posts is the store's (`GROUP_FORUM_POST_COOLDOWN_MS`). */
+/**
+ * `ComposeMessageView`'s limits. The wait between two posts is the store's
+ * (`GROUP_FORUM_POST_COOLDOWN_MS`).
+ */
 export const GROUP_FORUM_SUBJECT_MAX_LENGTH = 120;
 export const GROUP_FORUM_MESSAGE_MAX_LENGTH = 4000;
 
-/** `ModerateThread` / `ModerateMessage` states: shown again, hidden by the group, hidden by staff. */
+/** Moderation states: shown again, hidden by the group, hidden by staff. */
 export const GROUP_FORUM_STATE_SHOWN = 1;
 export const GROUP_FORUM_STATE_HIDDEN_BY_ADMIN = 10;
 export const GROUP_FORUM_STATE_HIDDEN_BY_STAFF = 20;
 
 const groups = () => groupStore.getState();
 
-/** `GroupForumController`'s fields (`GroupForumSession`), as the store holds them now. */
 const session = (): GroupForumSession => groups().forumSession;
 
 const patch = (changes: Partial<GroupForumSession>) => groups().patchForumSession(changes);
 
 const isWindowOpen = () => !!groups().forumView;
 
-/** `ForumData.lastReadMessageId`. */
 const forumLastReadMessageId = (forum: IForumData) => forum.totalMessages - forum.unreadMessages;
 
-/** `ForumsListData.unreadForumsCount`. */
 const unreadForumsOf = (list: GroupForumsList) => list.forums.filter(forum => forum.unreadMessages > 0).length;
 
-/** `ForumsListData.updateUnreadMessages`: the listed forum takes the open forum's counts, read up to `messageId`. */
+/** The listed forum takes the open forum's counts, read up to `messageId`. */
 const updateListUnreadMessages = (list: GroupForumsList, forum: IForumData, messageId: number): GroupForumsList => ({
     ...list,
     forums: list.forums.map(listed => ((listed.groupId !== forum.groupId)
@@ -74,14 +66,13 @@ const updateListUnreadMessages = (list: GroupForumsList, forum: IForumData, mess
             })),
 });
 
-/** `updateUnreadForumsCount`. */
 const setUnreadForumsCount = (count: number) => {
     if (groups().unreadForumsCount !== count) groups().setUnreadForumsCount(count);
 };
 
 const showView = (view: GroupForumView) => groups().setForumView(view);
 
-/** The view's forums list follows the controller's (`_-li`), which unread updates replace. */
+/** The view's list follows the controller's, which unread updates replace. */
 const refreshViewForumsList = () => {
     const view = groups().forumView;
     const { forumsList } = session();
@@ -91,7 +82,7 @@ const refreshViewForumsList = () => {
     showView({ ...view, forums: forumsList });
 };
 
-/** `markForumAsRead`: the open forum's read marker, when it moved or `all` marks it read. */
+/** The open forum's read marker, when it moved or `all` marks it read. */
 export const markGroupForumAsRead = (send: Send, all: boolean = false) => {
     const { forumData, lastReadMessageId } = session();
 
@@ -106,7 +97,7 @@ export const markGroupForumAsRead = (send: Send, all: boolean = false) => {
     patch({ lastReadMessageId: 0, lastReadMessageIndexByThread: new Map() });
 };
 
-/** `markForumsAsRead`: every listed forum with unread messages. */
+/** Every listed forum with unread messages. */
 export const markGroupForumsListAsRead = (send: Send) => {
     const { forumsList } = session();
 
@@ -120,14 +111,12 @@ export const markGroupForumsListAsRead = (send: Send) => {
     setUnreadForumsCount(0);
 };
 
-/** `openForumsList`. */
 export const openGroupForumsList = (send: Send, listCode: number, startIndex: number = 0) => {
     markGroupForumAsRead(send);
     patch({ requestedForumsListCode: listCode, requestedGroupId: -1 });
     send(new GetForumsListComposer({ listCode, startIndex, amount: GROUP_FORUM_PAGE_SIZE }));
 };
 
-/** `onForumsList`. */
 export const onGroupForumsList = (incoming: GroupForumsList) => {
     const { forumData, lastReadMessageId, requestedForumsListCode } = session();
     let list = incoming;
@@ -142,32 +131,27 @@ export const onGroupForumsList = (incoming: GroupForumsList) => {
     showView({ kind: 'forums', forums: list });
 };
 
-/** `initForum`. */
 const initForum = (send: Send, groupId: number) => {
     markGroupForumAsRead(send);
     patch({ requestedForumsListCode: -1, requestedGroupId: groupId, lastReadMessageId: 0 });
     send(new GetForumStatsComposer({ groupId }));
 };
 
-/** `requestThreadList`. */
 export const requestGroupForumThreads = (send: Send, groupId: number, startIndex: number) => send(new GetThreadsComposer({ groupId, startIndex, amount: GROUP_FORUM_PAGE_SIZE }));
 
-/** `requestThreadMessageList`. */
 export const requestGroupForumMessages = (send: Send, groupId: number, thread: number, startIndex: number) => send(new GetMessagesComposer({ groupId, threadId: thread, startIndex, amount: GROUP_FORUM_PAGE_SIZE }));
 
-/** `openGroupForum`. */
 export const openGroupForumWindow = (send: Send, groupId: number) => {
     initForum(send, groupId);
     requestGroupForumThreads(send, groupId, 0);
 };
 
-/** `goToMessageIndex`: the page holding the message. */
+/** Goes to the page holding the message. */
 export const goToGroupForumMessage = (send: Send, groupId: number, thread: number, messageIndex: number) => {
     patch({ goToThreadId: thread, goToMessageIndex: messageIndex % GROUP_FORUM_PAGE_SIZE });
     requestGroupForumMessages(send, groupId, thread, Math.floor(messageIndex / GROUP_FORUM_PAGE_SIZE) * GROUP_FORUM_PAGE_SIZE);
 };
 
-/** `linkReceived`. */
 export const openGroupForumLink = (send: Send, parts: string[]) => {
     if (parts.length < 2) return;
 
@@ -193,7 +177,7 @@ export const openGroupForumLink = (send: Send, parts: string[]) => {
         return;
     }
 
-    // `groupforum/<group>/<thread>[/<index>]`: the thread, then the page with the message.
+    // The thread first, then the page with the message.
     const thread = parseInt(parts[2], 10) || 0;
     const messageIndex = (parts.length > 3) ? (parseInt(parts[3], 10) || 0) : 0;
 
@@ -202,7 +186,6 @@ export const openGroupForumLink = (send: Send, parts: string[]) => {
     goToGroupForumMessage(send, groupId, thread, messageIndex);
 };
 
-/** `onForumData`. */
 export const onGroupForumData = (forum: IExtendedForumData) => {
     if (session().requestedGroupId !== forum.groupId) return;
 
@@ -220,7 +203,6 @@ export const onGroupForumData = (forum: IExtendedForumData) => {
     patch({ forumData: forum, lastReadMessageId: forumLastReadMessageId(forum) });
 };
 
-/** `onThreadList`. */
 export const onGroupForumThreads = (groupId: number, startIndex: number, threads: IThreadData[]) => {
     const { forumData, forumsList } = session();
 
@@ -232,10 +214,8 @@ export const onGroupForumThreads = (groupId: number, startIndex: number, threads
     showView({ kind: 'threads', forums: forumsList, forum: forumData, threads: threadsList });
 };
 
-/** `getThreadLastReadMessageIndex`. */
 export const getGroupForumThreadLastReadIndex = (thread: number) => session().lastReadMessageIndexByThread.get(thread) ?? -1;
 
-/** `updateUnreadMessageCounts`. */
 const updateUnreadMessageCounts = (messageId: number, thread: number, messageIndex: number) => {
     const { forumData, forumsList, lastReadMessageId, lastReadMessageIndexByThread } = session();
 
@@ -254,7 +234,6 @@ const updateUnreadMessageCounts = (messageId: number, thread: number, messageInd
     patch({ lastReadMessageIndexByThread: new Map(lastReadMessageIndexByThread).set(thread, messageIndex) });
 };
 
-/** `onThreadMessageList`. */
 export const onGroupForumMessages = (groupId: number, thread: number, startIndex: number, messages: IPostMessage[]) => {
     const { forumData, forumsList, threadsList } = session();
 
@@ -276,7 +255,7 @@ export const onGroupForumMessages = (groupId: number, thread: number, startIndex
     }
 };
 
-/** `onUpdateThread`: a thread changed (or `GetThread`'s answer, which starts a one-thread list). */
+/** A thread changed; also `GetThread`'s answer, which starts a one-thread list. */
 export const onGroupForumThreadUpdated = (groupId: number, thread: IThreadData) => {
     const { forumData, threadsList } = session();
 
@@ -297,7 +276,7 @@ export const onGroupForumThreadUpdated = (groupId: number, thread: IThreadData) 
     patch({ threadsList: { totalThreads: 1, startIndex: 0, threads: [ thread ] } });
 };
 
-/** `onUpdateMessage`: a message of the open thread changed. */
+/** A message of the open thread changed. */
 export const onGroupForumMessageUpdated = (groupId: number, thread: number, message: IPostMessage) => {
     const view = groups().forumView;
     const { forumData, threadId } = session();
@@ -309,7 +288,7 @@ export const onGroupForumMessageUpdated = (groupId: number, thread: number, mess
     showView({ ...view, messages: { ...view.messages, messages: view.messages.messages.map(entry => ((entry.messageId === message.messageId) ? message : entry)) } });
 };
 
-/** `onPostThreadMessage`: a thread was started. */
+/** A thread was started. */
 export const onGroupForumThreadPosted = (send: Send, groupId: number, thread: IThreadData) => {
     closeGroupForumCompose();
 
@@ -321,7 +300,6 @@ export const onGroupForumThreadPosted = (send: Send, groupId: number, thread: IT
     const { forumsList } = session();
 
     if (forumsList) {
-        // `ForumData.addNewThread`.
         patch({ forumsList: { ...forumsList, forums: forumsList.forums.map(forum => ((forum.groupId !== groupId) ? forum : { ...forum, lastMessageAuthorId: thread.lastMessageAuthorId, lastMessageAuthorName: thread.lastMessageAuthorName, lastMessageId: thread.lastMessageId, lastMessageTimeAsSecondsAgo: thread.lastMessageTimeAsSecondsAgo, totalThreads: forum.totalThreads + 1, totalMessages: forum.totalMessages + 1, unreadMessages: 0 })) } });
     }
 
@@ -330,7 +308,7 @@ export const onGroupForumThreadPosted = (send: Send, groupId: number, thread: IT
     requestGroupForumThreads(send, groupId, 0);
 };
 
-/** `onPostMessageMessage`: a message was posted to the open thread - its page is asked for again. */
+/** A message was posted to the open thread: its page is asked for again. */
 export const onGroupForumMessagePosted = (send: Send, groupId: number, thread: number, message: IPostMessage) => {
     closeGroupForumCompose();
 
@@ -341,11 +319,7 @@ export const onGroupForumMessagePosted = (send: Send, groupId: number, thread: n
     requestGroupForumMessages(send, groupId, threadId, message.messageIndex - (message.messageIndex % GROUP_FORUM_PAGE_SIZE));
 };
 
-/**
- * `getGoToMessageIndex` / `getGoToThreadId` / `resetGoTo`: the message a
- * `groupforum/<group>/<thread>/<index>` link named, once - `GroupForumView.openMessagesList`
- * scrolls its page to it (`scrollToSpecificElement(index, true)`) for an index above 0 in that thread.
- */
+/** The message index the link named for this thread, taken once; the view scrolls to it when above 0. */
 export const takeGroupForumGoTo = (thread: number): number => {
     const { goToMessageIndex, goToThreadId } = session();
 
@@ -356,28 +330,25 @@ export const takeGroupForumGoTo = (thread: number): number => {
     return goToMessageIndex;
 };
 
-/** `closeMainView`, without the read marker (`closeGroupForum` sends it). */
+/** Without the read marker, which `closeGroupForum` sends. */
 const closeGroupForumView = () => {
     groups().setForumView(undefined);
     patch({ forumData: undefined, requestedForumsListCode: -1, requestedGroupId: -1 });
 };
 
-/** `GroupForumView.dispose` -> `closeMainView`. */
 export const closeGroupForum = (send: Send) => {
     markGroupForumAsRead(send);
     closeGroupForumView();
 };
 
-/** `onUnreadForumsCountUpdateTimerEvent`. */
 export const pollGroupForumsUnreadCount = (send: Send) => {
     if (isWindowOpen()) send(new GetForumsListComposer({ listCode: GROUP_FORUM_LIST_MY, startIndex: 0, amount: GROUP_FORUM_PAGE_SIZE }));
     else send(new GetUnreadForumsCountComposer({}));
 };
 
-/** `onUnreadForumsCountMessage`. */
 export const onGroupForumsUnreadCount = (count: number) => setUnreadForumsCount(count);
 
-/** `deleteThread`: hidden by the group, or by staff for staff. */
+/** Hidden by the group, or by staff for staff. */
 export const deleteGroupForumThread = (send: Send, forum: IExtendedForumData, thread: number) => {
     let state = 0;
 
@@ -387,19 +358,15 @@ export const deleteGroupForumThread = (send: Send, forum: IExtendedForumData, th
     send(new ModerateThreadComposer({ groupId: forum.groupId, threadId: thread, state }));
 };
 
-/** `unDeleteThread`. */
 export const undeleteGroupForumThread = (send: Send, forum: IForumData, thread: number) => send(new ModerateThreadComposer({ groupId: forum.groupId, threadId: thread, state: GROUP_FORUM_STATE_SHOWN }));
 
-/** `lockThread` / `stickThread`. */
 export const updateGroupForumThread = (send: Send, forum: IForumData, thread: number, isLocked: boolean, isSticky: boolean) => send(new UpdateThreadComposer({ groupId: forum.groupId, threadId: thread, isLocked, isSticky }));
 
-/** `deleteMessage`. */
 export const deleteGroupForumMessage = (send: Send, forum: IExtendedForumData, thread: number, messageId: number) => send(new ModerateMessageComposer({ groupId: forum.groupId, threadId: thread, messageId, state: forum.isStaff ? GROUP_FORUM_STATE_HIDDEN_BY_STAFF : GROUP_FORUM_STATE_HIDDEN_BY_ADMIN }));
 
-/** `unDeleteMessage`. */
 export const undeleteGroupForumMessage = (send: Send, forum: IForumData, thread: number, messageId: number) => send(new ModerateMessageComposer({ groupId: forum.groupId, threadId: thread, messageId, state: GROUP_FORUM_STATE_SHOWN }));
 
-/** `GroupForumView._window`: where it is, so the windows it opens go beside it. Unchanged, nothing is written. */
+/** So the windows it opens go beside it. Unchanged, nothing is written. */
 export const setGroupForumWindowRect = (rect: Partial<GroupForumSession['forumWindowRect']>) => {
     const current = session().forumWindowRect;
     const next = { ...current, ...rect };
@@ -409,12 +376,11 @@ export const setGroupForumWindowRect = (rect: Partial<GroupForumSession['forumWi
     patch({ forumWindowRect: next });
 };
 
-/** `ComposeMessageView.dispose`. */
 export const closeGroupForumCompose = () => groups().setForumCompose(undefined);
 
 /**
- * `GroupForumView.openComposeMessageView`: a new window beside the forum's, or the open one taken to
- * this post (`focus`, which leaves a window that is posting as it is).
+ * Opens a new window beside the forum's, or takes the open one to this post; a window that is
+ * posting is left as it is.
  */
 export const openGroupForumCompose = (forum: IExtendedForumData, thread: IThreadData | undefined, quote?: IPostMessage) => {
     const open = groups().forumCompose;
@@ -435,7 +401,7 @@ export const openGroupForumCompose = (forum: IExtendedForumData, thread: IThread
     });
 };
 
-/** `ForumSettingsView`'s window: opened beside the forum's, or the open one taken to this forum's settings. */
+/** Opened beside the forum's, or the open one taken to this forum's settings. */
 export const openGroupForumSettings = (forum: IExtendedForumData) => {
     const open = groups().forumSettings;
     const { forumWindowRect, composeKey } = session();
@@ -449,23 +415,20 @@ export const openGroupForumSettings = (forum: IExtendedForumData) => {
 
 export const closeGroupForumSettings = () => groups().setForumSettings(undefined);
 
-/** `getTimer() - lastPostTime`: how long ago the last post was sent. */
+/** How long ago the last post was sent, in milliseconds. */
 export const getGroupForumSinceLastPost = () => performance.now() - session().lastPostTime;
 
-/** A text field's lines are separated by a carriage return in Flash, which is what the hotel stores. */
+/** The hotel stores a text field's lines separated by a carriage return, as Flash does. */
 const toFlashLines = (text: string) => text.replace(/\r?\n/g, '\r');
 
-/** `postNewThread`. */
 export const postGroupForumThread = (send: Send, groupId: number, subject: string, message: string) => {
     send(new PostMessageComposer({ groupId, threadId: 0, subject, message: toFlashLines(message) }));
     patch({ lastPostTime: performance.now() });
 };
 
-/** `postNewMessage`. */
 export const postGroupForumMessage = (send: Send, groupId: number, thread: number, message: string) => {
     send(new PostMessageComposer({ groupId, threadId: thread, subject: '', message: toFlashLines(message) }));
     patch({ lastPostTime: performance.now() });
 };
 
-/** `updateForumSettings`. */
 export const updateGroupForumSettings = (send: Send, groupId: number, readPermissions: number, postMessagePermissions: number, postThreadPermissions: number, moderatePermissions: number) => send(new UpdateForumSettingsComposer({ groupId, readPermissions, postMessagePermissions, postThreadPermissions, moderatePermissions }));

@@ -1,18 +1,14 @@
 /**
- * One trade rule - Flash `wired_setup/uibuilder/presets/contracts/TradeRuleEditorPreset` with its
- * node cells (`TradeRuleNodeView`), on the ubuntu wired style's `requirement_rule` template: a
- * `#dadada` style 5 border as wide as it is given, the rule's title at 6,3, and its nodes as
- * 42x42 cells 6 apart from 6,21, followed by the "+" that adds one.
+ * One trade rule of a contract (`TradeRuleEditorPreset`): its title and its nodes as 42x42 cells,
+ * followed by the "+" that adds one.
  *
- * - A node cell (`element_entry_template`): the furni's icon in an `#eeeeee` style 4 border, or
- *   the coins icon; the amount in a small badge unless it is a single furni; a close "x" at its
- *   top right while hovered (not in overview mode). A click edits the node. The template is
- *   `dynamic_style="brightness_and_shadow_under_gentle"` with the border as its `#icon`, so a
+ * - A node cell shows the furni's or the coins icon, the amount in a badge unless it is a single
+ *   furni, and a close "x" while hovered (not in overview mode). A click edits the node, and a
  *   pressed cell sinks a pixel and darkens.
- * - The rule (`isOneLineMode`): up to `MAX_NODES_IN_RULE` (5) nodes on one line; the "+" hides at 5.
- *   With `onRemove` a close "x" shows at the rule's top right while it is hovered.
- * - Overview mode is `NodeOverviewPreset` (the reward popup): no "+", no close buttons, the
- *   nodes wrap, a click reports the node.
+ * - A rule has up to `MAX_NODES_IN_RULE` nodes on one line; the "+" hides at that number. With
+ *   `onRemove` a close "x" shows while the rule is hovered.
+ * - Overview mode (the reward popup) has no "+" and no close buttons, the nodes wrap, and a click
+ *   reports the node.
  *
  * Controlled: the caller keeps the nodes (see `WiredContractSlice`) and answers the callbacks.
  */
@@ -33,9 +29,8 @@ const CELL_SIZE = 42;
 const CELL_SPACING = 6;
 
 /**
- * `close_rule_region` / `close_region`: a 15x15 style 12 border with the grey "x", both `#bg` of
- * the region's `brightness_and_shadow_under` dynamic style. Only the rule's "x" carries an
- * `etching_color` in the template (`etched`); the node's has none.
+ * A small bordered grey "x". Only the rule's "x" carries an `etching_color` in the template
+ * (`etched`); the node's has none.
  */
 export const WiredTradeRuleCloseButton = ({ onPress, etched = false, tooltip, layout }: { onPress: () => void; etched?: boolean; tooltip?: string; layout: { left?: number; right?: number; top: number } }) => (
     <Region
@@ -72,7 +67,6 @@ interface NodeCellProps {
     onClose?: () => void;
 }
 
-/** `TradeRuleNodeView.updateUI`. */
 const NodeCell = ({ node, closable, onPress, onClose }: NodeCellProps) => {
     const [ hovered, setHovered ] = useState(false);
     const isFurni = (Number(node.type) === Number(TradeRequirementNodeType.Furni));
@@ -94,7 +88,7 @@ const NodeCell = ({ node, closable, onPress, onClose }: NodeCellProps) => {
                 dynamicRole="icon"
                 layout={{ position: 'absolute', left: 0, top: 0, width: CELL_SIZE, height: CELL_SIZE }}
             >
-                {/* `element_icon_widget`: `product_icon_xml`'s 46x40 bitmap at -3,0 of the 40x40 widget at 1,1. */}
+                {/* The 46x40 bitmap sits at -3,0 of the 40x40 widget at 1,1. */}
                 {isFurni && (iconUrl !== '') && (
                     <ThemeImage
                         src={iconUrl}
@@ -141,18 +135,18 @@ const NodeCell = ({ node, closable, onPress, onClose }: NodeCellProps) => {
 };
 
 export interface WiredTradeRuleEditorProps {
-    /** `updateTitle` - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     title: string;
     nodes: ITradeRequirementNode[];
-    /** `NodeOverviewPreset`: read only, the nodes wrap, a click reports the node through `onEditNode`. */
+    /** Read only: the nodes wrap, a click reports the node through `onEditNode`. */
     overview?: boolean;
-    /** The "+" (`onAddMoreClicked`). */
+    /** The "+". */
     onAddNode?: () => void;
-    /** A node was clicked (`editNode`), by index. */
+    /** A node was clicked, by index. */
     onEditNode?: (index: number) => void;
-    /** A node's close "x" (`removeNode`), by index. */
+    /** A node's close "x", by index. */
     onRemoveNode?: (index: number) => void;
-    /** The rule's close "x" (`onCloseClick`); without it the rule cannot be removed. */
+    /** The rule's close "x"; without it the rule cannot be removed. */
     onRemove?: () => void;
 }
 

@@ -1,8 +1,4 @@
-/**
- * The inventory's bot list - the bots half of Flash `inventory/IncomingMessages`
- * (`onBotInventory`, `onBotAdded`, `onBotRemoved`) and what `BotsModel` does with each. The list is
- * one packet, not fragments.
- */
+/** The inventory's bot list. The list is one packet, not fragments. */
 import { BotAddedToInventoryEventMessage, BotInventoryEventMessage, BotRemovedFromInventoryEventMessage } from '@nitrodevco/nitro-packets';
 
 import { WebSocketConnection } from '#base/context/communication';

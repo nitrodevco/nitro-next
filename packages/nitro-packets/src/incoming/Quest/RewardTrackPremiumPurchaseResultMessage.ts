@@ -1,5 +1,5 @@
-// From the AS3 parser (`_-t1D` in this build): the track, the result - 0 for success, 1-9 the
-// failures `reward_track.premium.notification.fail.<code>` names - and the track's points after it.
+// The track, the result (0 for success, 1-9 the failures
+// `reward_track.premium.notification.fail.<code>` names) and the track's points after it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type RewardTrackPremiumPurchaseResultMessageType = {

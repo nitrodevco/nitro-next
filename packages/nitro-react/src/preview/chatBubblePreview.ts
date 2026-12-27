@@ -1,7 +1,7 @@
 /**
- * The preview host's chat bubble (`window: 'chatbubble'`, `ChatBubblePreviewView` draws it): a chat
- * style's draft - its reg points, flags and bitmaps, saved or not - drawn as a room draws a line said
- * in it, so a panel shows the game's own bubble before the style is saved. Not a Flash feature.
+ * The preview host's chat bubble (`ChatBubblePreviewView`): a chat style's draft, saved or not,
+ * drawn as a room draws a line said in it, so a panel shows the game's own bubble before the style
+ * is saved. Not a Flash feature.
  */
 import { NitroLogger, RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { loadTexture } from '@nitrodevco/nitro-theme';
@@ -11,13 +11,13 @@ import { ChatBubbleData, ChatStyleTextures, GetChatStyleLibrary } from '#base/ch
 
 import type { ChatBubbleFile, ChatBubbleMessage } from './previewMessages';
 
-/** The bubble drawn: the line as the room has it and the width it wraps at. */
+/** The line as the room has it and the width it wraps at. */
 export interface ChatBubbleShown {
     data: ChatBubbleData;
     width: number;
 }
 
-/** What the host says back once a draft is drawn: the bubble's size, and the bitmaps that did not load. */
+/** Sent once a draft is drawn: the bubble's size, and the bitmaps that did not load. */
 export interface ChatBubbleReport {
     event: 'bubble';
     width: number;
@@ -62,8 +62,8 @@ const TEXTURE_OF: Record<ChatBubbleFile, keyof ChatStyleTextures> = {
 let drawing: Promise<void> = Promise.resolve();
 
 /**
- * Draws a line in the message's style; `reply` hears its size once drawn, or why it could not be.
- * Drafts are drawn in the order they came; the one drawn before is taken out once the next is up.
+ * Draws a line in the message's style; `reply` gets its size once drawn, or why it could not be.
+ * Drafts are drawn in the order they came, and the previous one is removed once the next is up.
  */
 export const showChatBubble = (message: ChatBubbleMessage, reply: (report: ChatBubbleReport) => void, error: (message: string) => void) => {
     drawing = drawing.then(async () => {
@@ -86,7 +86,7 @@ export const showChatBubble = (message: ChatBubbleMessage, reply: (report: ChatB
         const id = nextDraftId--;
         const definition: ChatStyleDefinition = {
             id,
-            // Its tinted backgrounds are kept by asset id: a draft's never meet the saved style's.
+            // Tinted backgrounds are cached by asset id, so a draft's never meet the saved style's.
             assetId: `${message.assetId}~draft${-id}`,
             flags: message.flags,
             regPoints: message.regPoints as unknown as ChatStyleRegPoints,

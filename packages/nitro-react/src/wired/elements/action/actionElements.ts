@@ -1,11 +1,9 @@
 /**
- * The action boxes - Flash's `actiontypes.ActionTypes`, the holder `UserDefinedRoomEventsCtrl`
- * asks for the element serving an `ActionDefinition`'s code (`getElementByCode`, which also
- * answers to an element's `negativeCode`). One `defineWiredElement(definition, View)` per Flash
- * element class, in the order `ActionTypes` pushes them; an element with `INPUTS_TYPE_NONE` is
- * registered without a view.
+ * The action boxes (`ActionTypes`): the elements serving an `ActionDefinition`'s code, or an
+ * element's `negativeCode`. One `defineWiredElement(definition, View)` per Flash element class, in
+ * Flash's order; a box without inputs is registered without a view.
  *
- * A code with no entry here opens nothing, the way Flash's `createWindow` gives up on a null element.
+ * A code with no entry here opens nothing, as in Flash.
  *
  * This file imports views, so it is kept out of the `#base/wired` barrel (see
  * `WiredElementRegistry`); inside `src/wired`, import by relative path.

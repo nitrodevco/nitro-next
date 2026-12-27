@@ -1,8 +1,7 @@
 /**
- * `utils/furnitureNames`: build 136's furni names in the language `:lang` activated - the names a
- * furnidata file gives (`aOr`, JSON by `Mbt` and XML by `Wbt`, each kept by `addName`), a furnidata
- * entry with such a name laid over it, and the Turkish case its searches fold to
- * (`StringUtil._searchEntries`).
+ * The furni names in the language `:lang` activated (`utils/furnitureNames`): the names a furnidata
+ * file gives (JSON and XML), a furnidata entry with such a name laid over it, and the Turkish case
+ * its searches fold to.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

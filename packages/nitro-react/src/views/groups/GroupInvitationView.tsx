@@ -1,8 +1,7 @@
 /**
- * An invitation to a group, popped up - build 140's `UnknownClass_aa2927`, `group_invitation`: the
- * group, accept and reject (disabled while an answer is on its way), and later, which the close
- * button is too. "Do not show again" keeps the invitations that follow to notifications, from this
- * room or from any, as its dropmenu says; each popup starts with it unchecked.
+ * A popup invitation to a group (`group_invitation`). The close button means later. "Do not show
+ * again" turns the invitations that follow into notifications, from this room or from any, as its
+ * dropmenu says.
  */
 import { IGroupOverview } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';

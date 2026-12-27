@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetSellablePetPalettesComposerType = {
@@ -6,7 +6,7 @@ export type GetSellablePetPalettesComposerType = {
     productCode: string;
 };
 
-/** Flash `GetSellablePetPalettesComposer(productCode)`; answered by `SellablePetPalettesMessage`. */
+/** Answered by `SellablePetPalettesMessage`. */
 export class GetSellablePetPalettesComposer implements IOutgoingPacket<GetSellablePetPalettesComposerType> {
     public constructor(private params: GetSellablePetPalettesComposerType) { }
 

@@ -1,34 +1,26 @@
 /**
- * `MovingBackgroundObjects` and its `BackgroundObject`s: up to 20 bitmaps the reception moves about
- * behind its widgets, each from one hotel variable - `landing.view.bgobject.<n>`, or under the
- * background schedule's code `landing.view.<code>.bgobject.<n>` - as `<image>;<type>;<args...>`:
+ * The arithmetic of the reception's moving bitmaps (`MovingBackgroundObjects`), which
+ * `HotelViewMovingObjects` draws. Each comes from one hotel variable, `landing.view.bgobject.<n>` or,
+ * under a schedule code, `landing.view.<code>.bgobject.<n>`, as `<image>;<type>;<args...>`:
  *
- * - `line` (`LinearMovingBackgroundObject`): `startX;startY;speedX;speedY`, in pixels a millisecond;
- *   `y` counts from the bottom of the desktop. Back to the start once it has left the way it moves.
- * - `randomwalk` (`RandomWalkMovingBackgroundObject`): `startX;startY;speedX;speedY;jitterX;jitterY;interval`,
- *   in pixels a second; every `interval` ms a new random drift up to the jitter, eased into.
- * - `spiral` (`SpiralMovingBackgroundObject`): `startRadius;startAngle;radiusSpeed;angleSpeed;centerX;centerY`,
- *   circling a centre while the radius changes, turning faster and drawn larger as it closes in.
- * - `animated` (`StaticAnimatedBackgroundObject`): `frameCount;fps;x;y;triggerIds` - a frame strip
- *   (`<image>1.png` ...) that plays once, and again each time one of the listed objects starts its
- *   path over (`PathResetEvent`), holding its last frame between.
- *
- * Images are the image library's: under `reception/`, except a random walk's. An object is drawn as
- * `moving_object_floating`, a bitmap the size of its image (13x25 until that loads). This module is
- * the objects' arithmetic only; the reception draws and drives them.
+ * - `line`: `startX;startY;speedX;speedY`, in pixels a millisecond, `y` from the bottom. It starts over
+ *   once it has left the stage.
+ * - `randomwalk`: `startX;startY;speedX;speedY;jitterX;jitterY;interval`, in pixels a second; a new
+ *   random drift every `interval` ms.
+ * - `spiral`: `startRadius;startAngle;radiusSpeed;angleSpeed;centerX;centerY`.
+ * - `animated`: `frameCount;fps;x;y;triggerIds`, a frame strip that plays once, and again each time one
+ *   of the listed objects starts over.
  */
 
-/** What a frame's update reads about where the objects are drawn. */
 export interface MovingObjectStage {
-    /** `moving_objects_container`'s size: the reception's, which follows the window. */
+    /** The reception's size, which follows the window. */
     width: number;
     height: number;
-    /** `container.desktop.height`. */
     desktopHeight: number;
     random: () => number;
 }
 
-/** What an object asks its bitmap to be: its image, and the window's rect (`null` size: the image's own). */
+/** What to draw for an object; a `null` size is the image's own. */
 export interface MovingObjectSprite {
     asset: string;
     x: number;
@@ -37,13 +29,12 @@ export interface MovingObjectSprite {
     height: number | null;
 }
 
-/** `moving_object_floating`'s size before its image has loaded. */
+/** The size before the image has loaded. */
 export const MOVING_OBJECT_DEFAULT_SIZE = { width: 13, height: 25 };
 
-/** `MovingBackgroundObjects.MAX_OBJECTS`. */
 export const MAX_MOVING_OBJECTS = 20;
 
-/** AS3's `int(...)`: towards zero, and 0 for what is not a number. */
+/** AS3 `int(...)`: truncated, and 0 for what is not a number. */
 const int = (value: string | undefined) => Math.trunc(Number(value)) || 0;
 const num = (value: string | undefined) => Number(value);
 
@@ -55,22 +46,22 @@ export abstract class MovingBackgroundObject {
     }
 
     /**
-     * One frame, `dt` milliseconds on. `size` is the image's native size once it has loaded; `reset`
-     * tells the other objects this one started its path over.
+     * One frame, `dt` milliseconds on. `size` is the image's once it has loaded; `reset` tells the other
+     * objects this one started over.
      */
     public abstract update(dt: number, stage: MovingObjectStage, size: { width: number; height: number } | undefined, reset: (id: number) => void): void;
 
-    /** `PathResetEvent`: another object started over. */
+    /** Another object started over. */
     public onPathReset(_id: number): void {}
 
-    /** The bitmap's drawn size: its image's, or the layout's until that loads, unless the object set one. */
+    /** The image's size, or the layout's until it loads, unless the object set one. */
     protected drawnSize(size: { width: number; height: number } | undefined) {
         const native = size ?? MOVING_OBJECT_DEFAULT_SIZE;
 
         return { width: this.sprite.width ?? native.width, height: this.sprite.height ?? native.height };
     }
 
-    /** The movers' test: gone past the edge it is moving towards. */
+    /** Gone past the edge it is moving towards. */
     protected leftTheStage(speedX: number, speedY: number, stage: MovingObjectStage, size: { width: number; height: number } | undefined) {
         const { width, height } = this.drawnSize(size);
         const { x, y } = this.sprite;
@@ -112,7 +103,6 @@ export class LinearMovingBackgroundObject extends MovingBackgroundObject {
     }
 }
 
-/** `§_-Xz§.lerp(t, a, b)`. */
 const lerp = (t: number, a: number, b: number) => (t * (b - a)) + a;
 
 export class RandomWalkMovingBackgroundObject extends MovingBackgroundObject {
@@ -194,7 +184,7 @@ export class SpiralMovingBackgroundObject extends MovingBackgroundObject {
     }
 
     public update(dt: number, _stage: MovingObjectStage, size: { width: number; height: number } | undefined, reset: (id: number) => void): void {
-        // Both are of the radius before the step: closer in, it turns faster and is drawn larger.
+        // Both use the radius before the step: closer in, it turns faster and is drawn larger.
         const ratio = this.startRadius / this.radius;
         const scale = 1 + (ratio / 8);
 
@@ -246,12 +236,12 @@ export class StaticAnimatedBackgroundObject extends MovingBackgroundObject {
         this.fps = int(fields[3]);
         this.sprite.x = int(fields[4]);
         this.sprite.y = int(fields[5]);
-        // `String(...).split(",")`: never empty, so the strip always plays from a reset.
+        // Never an empty list, so the strip always plays from a reset.
         this.triggers = String(fields[6]).split(',');
     }
 
     public update(dt: number): void {
-        // `int(1000 / fps)`: AS3 turns the `Infinity` of no frame rate into 0, which holds the last frame.
+        // 0 holds the last frame.
         const frameMs = (this.fps > 0) ? Math.trunc(1000 / this.fps) : 0;
         const elapsed = this.time - this.lastReset;
         const frame = (elapsed < (this.frameCount * frameMs)) ? Math.trunc(elapsed / frameMs) : (this.frameCount - 1);
@@ -265,7 +255,6 @@ export class StaticAnimatedBackgroundObject extends MovingBackgroundObject {
     }
 }
 
-/** `§_-6T§` (`BackgroundObjectType`): the class each type names. */
 const OBJECT_TYPES: Record<string, new (id: number, fields: string[], imageLibrary: string) => MovingBackgroundObject> = {
     line: LinearMovingBackgroundObject,
     spiral: SpiralMovingBackgroundObject,
@@ -273,10 +262,7 @@ const OBJECT_TYPES: Record<string, new (id: number, fields: string[], imageLibra
     randomwalk: RandomWalkMovingBackgroundObject,
 };
 
-/**
- * `MovingBackgroundObjects.initialize`: the objects the variables name, by their index. A value with
- * no type, or a type it does not know, makes nothing; gaps are fine.
- */
+/** The objects the variables name, by index. A missing or unknown type makes nothing; gaps are fine. */
 export const createMovingBackgroundObjects = (property: (key: string) => string, timingCode: string, imageLibrary: string): MovingBackgroundObject[] => {
     const objects: MovingBackgroundObject[] = [];
 
@@ -297,7 +283,7 @@ export const createMovingBackgroundObjects = (property: (key: string) => string,
     return objects;
 };
 
-/** `MovingBackgroundObjects.update`: every object in turn, each reset told to all of them. */
+/** Every object in turn, each reset told to all of them. */
 export const updateMovingBackgroundObjects = (objects: readonly MovingBackgroundObject[], dt: number, stage: MovingObjectStage, sizeOf: (object: MovingBackgroundObject) => { width: number; height: number } | undefined) => {
     const reset = (id: number) => {
         for (const object of objects) object.onPathReset(id);

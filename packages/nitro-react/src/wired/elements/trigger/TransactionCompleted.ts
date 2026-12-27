@@ -1,7 +1,4 @@
-/**
- * `triggerconfs/§_-p6§` (TRANSACTION_COMPLETED) - fires when a transaction through the room's
- * wired contracts completes. No params; its only input is the usage info.
- */
+/** Fires when a transaction through the room's wired contracts completes. */
 import { noInputElement } from '../../WiredElement';
 import { TriggerConfCodes } from './triggerCodes';
 

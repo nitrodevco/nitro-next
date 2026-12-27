@@ -1,25 +1,9 @@
 /**
- * The daily tasks windows - Flash `DailyTasksView` over `habbo-quest-engine-com/daily_tasks_xml` and
- * `UnclaimedTasksView` over `dailytasks_unclaimed_xml`, with a `DailyTaskView` per task (a clone of
- * `task_template`, which both windows take from the main one) and a `DailyTaskRewardView` per reward
- * (a clone of `reward_template`).
+ * The daily tasks window and the unclaimed tasks window (`DailyTasksView`, `UnclaimedTasksView`).
+ * Both take their task and reward templates from the main one.
  *
- * - `taskAmountChanged`: `extra_cont` (the unclaimed tasks button) shows while there are expired
- *   tasks; `tasks_list` is as tall as one to four tasks; the window fits them, its width the
- *   layout's least unless the list scrolls; `hc_info_text` and `get_hc_btn` by the club
- *   (`setHcDoubleDucketsInfoText`), the button opening the club's catalogue page.
- * - `update`, every 500 ms while shown: the title with the longest time left
- *   (`dailytasks.refreshes`, `FriendlyTime`), and the list asked for while it is empty or ran out
- *   more than 5 seconds ago.
- * - A task (`updateStatusAndRepeatsUI`): its name, description and hint (`dailytask.<code>.name` /
- *   `.desc` / `.hint`), its image (`${image.library.dailytasks.url}<code><version>.png`); active, on
- *   orange with the progress bar (`ProgressBar` in percent); completed or claimed, on green with
- *   "Task complete" and the claim button (disabled once claimed). A bonus task stays yellow.
- * - A reward: the `product_icon` of its product (`RewardDisplayWrapper`) and "x<amount>" from 2 up;
- *   without the amount the icon is centred in its box.
- *
- * A task completed while its bar shows stays drawn active while the bar fills to the end, then
- * turns complete (`§_-a1p§`).
+ * While shown, the list is asked for again when it is empty or ran out more than 5 seconds ago. A
+ * task completed while its bar shows stays drawn active until the bar has filled to the end.
  */
 import type { IDailyTaskInfo, IDailyTaskReward } from '@nitrodevco/nitro-packets';
 import { DAILY_TASK_STATUS_ACTIVE, DAILY_TASK_STATUS_CLAIMED } from '@nitrodevco/nitro-packets';
@@ -39,23 +23,23 @@ import { QuestProgressBar } from '#base/views/shared/QuestProgressBar';
 const TEMPLATE = 'habbo-quest-engine-com/daily_tasks_xml';
 const UNCLAIMED_TEMPLATE = 'habbo-quest-engine-com/dailytasks_unclaimed_xml';
 
-/** `DailyTaskView`'s colours: the task's ground, its title bar and its reward header. */
+/** The colours of a task's ground, title bar and reward header. */
 const ACTIVE_COLORS = [ 15916471, 15511865, 15714445 ];
 const COMPLETED_COLORS = [ 13033652, 4960837, 10931858 ];
 const BONUS_COLORS = [ 15725493, 14208611, 14804370 ];
 
-/** `DailyTasksView.update`'s title round and how far past its end a task asks for the list again. */
+/** How often the title is updated, and how far past its end a task asks for the list again. */
 const UPDATE_INTERVAL_MS = 500;
 const STALE_SECONDS = -5;
 
-/** `taskAmountChanged`: the frame's header and the most tasks the list grows to. */
+/** The frame's header height and the most tasks the list grows to. */
 const FRAME_HEADER_HEIGHT = 33;
 const MAX_VISIBLE_TASKS = 4;
 
 /** `new ProgressBar(.., progressBarContainer.width - 8, ..)`. */
 const PROGRESS_BAR_WIDTH = 102;
 
-/** Both windows while either is shown: their library is loaded only then. */
+/** Draws both windows; their library is loaded only while either is shown. */
 export const DailyTasksView = () => {
     const isOpen = useDailyTasksStore(x => x.shown || x.unclaimedShown);
 
@@ -74,7 +58,6 @@ const DailyTasksWindows = () => {
     const { send } = useWebSocketContext();
     const frame = useTemplateFrame({ id: 'daily_tasks', defaultPosition: { x: 43, y: 37 }, resizeDirection: 'none', onClose: hideDailyTasks });
     const unclaimedFrame = useTemplateFrame({ id: 'daily_tasks_unclaimed', defaultPosition: { x: 43, y: 37 }, resizeDirection: 'none', onClose: () => showUnclaimedDailyTasks(false) });
-    // `update`: the title's time left, and the list asked for when there is none or it ran out.
     const now = useClock('epoch', UPDATE_INTERVAL_MS, shown);
 
     const longestSecondsLeft = tasks.reduce((longest, task) => Math.max(longest, getDailyTaskSecondsLeft(task, now)), 0);
@@ -92,7 +75,6 @@ const DailyTasksWindows = () => {
     const currentTasks = tasks.filter(task => !isDailyTaskExpired(task, now));
     const expiredTasks = tasks.filter(task => isDailyTaskExpired(task, now));
 
-    /** `DailyTaskRewardView`: one reward's clone of `reward_template`. */
     const rewardItem = (reward: IDailyTaskReward, index: number): TemplateItem => ({
         key: String(index),
         from: rewardTemplate,
@@ -117,9 +99,8 @@ const DailyTasksWindows = () => {
         },
     });
 
-    /** `DailyTaskView`: one task's clone of `task_template`. */
     const taskItem = (task: IDailyTaskInfo): TemplateItem => {
-        // Completed while its bar showed: drawn active, the bar filling to the end, until it has (`§_-a1p§`).
+        // Completed while its bar showed: drawn active until the bar has filled to the end.
         const completing = completingTaskIds.includes(task.taskId);
         const active = completing || (task.status === DAILY_TASK_STATUS_ACTIVE);
         const [ ground, title, reward ] = task.isBonus ? BONUS_COLORS : (active ? ACTIVE_COLORS : COMPLETED_COLORS);
@@ -175,7 +156,6 @@ const DailyTasksWindows = () => {
         get_hc_btn: { visible: !hasClub, onPointerTap: () => openClubCatalogPage('hc_membership') },
     };
 
-    // `taskAmountChanged`.
     const arrange = ({ find, root }: TemplateWindows) => {
         const window = root();
         const main = find('main_cont');

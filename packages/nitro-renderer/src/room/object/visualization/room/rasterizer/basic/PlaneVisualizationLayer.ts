@@ -6,13 +6,12 @@ import { PlaneMaterial } from './PlaneMaterial';
 
 /**
  * One layer of a plane visualization: a material drawn over the plane, aligned to its top or bottom
- * and moved `offset` pixels in from that edge, multiplied by `color`; or, with no material, the whole
- * plane filled with `color`. Ports Flash `PlaneVisualizationLayer`.
+ * and moved `offset` pixels in from that edge, multiplied by `color`; or, with no material, the
+ * whole plane filled with `color`.
  *
- * A tinted material is drawn from the matrix's own canvas at the plane's origin, as Flash draws it:
- * the layer's `offset` and `align` only reach an untinted one. Flash tints that canvas in place
- * (`colorTransform`), so a cached matrix darkens again on every render; the tint here is applied to
- * the copy instead.
+ * As in Flash, a tinted material is drawn from the matrix's own canvas at the plane's origin, so the
+ * layer's `offset` and `align` only reach an untinted one. Flash tints that canvas in place, so a
+ * cached matrix darkens again on every render; the tint here is applied to the copy instead.
  */
 export class PlaneVisualizationLayer {
     public static DEFAULT_OFFSET: number = 0;
@@ -32,12 +31,10 @@ export class PlaneVisualizationLayer {
         this._color = color;
     }
 
-    /** Flash `getMaterial`. */
     public getMaterial(): PlaneMaterial | undefined {
         return this._material;
     }
 
-    /** Flash `getColor`. */
     public getColor(): number {
         return this._color;
     }

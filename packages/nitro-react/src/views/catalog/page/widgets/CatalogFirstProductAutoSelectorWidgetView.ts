@@ -4,9 +4,8 @@ import { useCatalogWidgetEvent } from '#base/hooks';
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
 
 /**
- * Flash's `FirstProductSelectorCatalogWidget` (`firstProductAutoSelectorWidget`): once every widget
- * is up (`WIDGETS_INITIALIZED`) it selects the page's first offer, for a page with no item grid to
- * pick from. It draws nothing.
+ * Selects the page's first offer once every widget is up, for a page with no item grid to pick from
+ * (`FirstProductSelectorCatalogWidget`). It draws nothing.
  */
 export const CatalogFirstProductAutoSelectorWidgetView = ({ page }: CatalogWidgetProps) => {
     useCatalogWidgetEvent(page, CatalogWidgetEventEnum.WIDGETS_INITIALIZED, () => {

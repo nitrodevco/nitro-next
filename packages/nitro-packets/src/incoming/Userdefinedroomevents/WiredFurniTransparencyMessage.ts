@@ -14,10 +14,7 @@ export type WiredFurniTransparencyMessageType = {
     easingMode: number;
 };
 
-/**
- * Flash `WiredFurniTransparencyMessageParser` (WIN63-202610201032): a WIRED Set Visibility on furni;
- * `RoomMessageHandler.onWiredFurniTransparency` hands it to `RoomEngine.updateWiredFurniTransparency`.
- */
+/** A wired Set Visibility on furni. */
 export class WiredFurniTransparencyMessage implements IIncomingPacket<WiredFurniTransparencyMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredFurniTransparencyMessageType {
         const furniIds = parseWiredIdList(wrapper);

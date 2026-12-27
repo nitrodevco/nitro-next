@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `CantConnectMessageParser.reason` values (the Flash `RoomConnectionErrorType`). */
+/** The reasons of `CantConnectMessage` (`RoomConnectionErrorType`). */
 export enum CantConnectReason {
     RoomFull = 1,
     RoomClosed = 2,

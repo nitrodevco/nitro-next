@@ -1,6 +1,6 @@
 /**
- * `actiontypes/§_-B2O§` (FLEE) - the picked furni move away from the nearest user.
- * No params and no inputs (`INPUTS_TYPE_NONE`); only the furni selection.
+ * The picked furni move away from the nearest user (`FLEE`). No params and no inputs, only the furni
+ * selection.
  */
 import { noInputElement } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';

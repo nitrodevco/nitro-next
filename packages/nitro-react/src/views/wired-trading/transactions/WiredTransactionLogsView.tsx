@@ -1,22 +1,12 @@
 /**
- * A chest's or the room's transaction log - Flash `transactions/overview/WiredTransactionLogsView`
- * on `transaction_overview_xml` (880x391): the list type and id in the header with a refresh
- * button and the loading icon, a paged table of `TransactionTableObject` rows, and the paging
- * footer (`TransactionConfig.PAGE_SIZE` 25 a page).
+ * A chest's or the room's transaction log, on the Flash template `transaction_overview_xml`
+ * (`WiredTransactionLogsView`): the list type and id with a refresh button, a paged table and the
+ * paging footer.
  *
- * - `displayNewPage`: "list type" names the log (`wiredchests.logs.type.<n>`), "id" is the chest
- *   id or the room id; the table goes back to the top.
- * - `requestPage`: at most one request every 280 ms, the same page again only after 2 s; a chest
- *   log pages by chest id, the room log by page alone. The loading icon shows from the request to
- *   the next page.
- * - A row: the transaction type, its readable time, the user (a link opening their profile),
- *   what was withdrawn and deposited (`summarize`), the number of chests, and a "details" link
- *   that asks for `WiredTransactionLogDetails`.
+ * A page is asked for at most every 280 ms, the same page again only after 2 s. A chest log pages by
+ * chest id, the room log by page alone.
  *
- * The window is the Flash template itself: the code fills `list_type_value`, `id_key` and
- * `id_value`, shows `searching_icon` while a page is on its way, puts the table into `table_view`
- * and pages through the layout's own `footer` (`useWiredPagedTableTemplate`). The header's
- * `warning_text` starts hidden and nothing in `WiredTransactionLogsView` shows it.
+ * The header's `warning_text` starts hidden and nothing shows it.
  */
 import type { IWiredTransactionInfo, IWiredTransactionLogList } from '@nitrodevco/nitro-packets';
 import { WiredTransactionLogListType } from '@nitrodevco/nitro-packets';
@@ -33,7 +23,7 @@ import { useWiredPagedTableTemplate } from '#base/views/wired-common/useWiredPag
 import { useWiredPageRequests } from '#base/views/wired-common/useWiredPageRequests';
 import { calculateLastPage } from '#base/views/wired-common/wiredPaging';
 
-/** `WiredTransactionLogsView.REQUEST_PAGE_RATELIMIT`: this view's own, not `PagedTableView`'s 200. */
+/** This view's own, not the paged table's 200. */
 const REQUEST_PAGE_RATELIMIT = 280;
 export interface WiredTransactionLogsViewProps {
     logs: IWiredTransactionLogList;
@@ -46,7 +36,7 @@ export const WiredTransactionLogsView = ({ logs, onClose }: WiredTransactionLogs
     const [ loading, setLoading ] = useState(false);
     const [ loadedFor, setLoadedFor ] = useState(logs);
 
-    // A new page is in: `displayNewPage` hides the loading icon.
+    // A new page is in, so the loading icon goes.
     if (loadedFor !== logs) {
         setLoadedFor(logs);
         setLoading(false);
@@ -76,7 +66,6 @@ export const WiredTransactionLogsView = ({ logs, onClose }: WiredTransactionLogs
         { id: 'details', title: loc('wiredchests.logs.col.details'), widthFactor: 0.14 },
     ];
 
-    /** `TransactionTableObject.getTableCell`. */
     const getCell = (info: IWiredTransactionInfo, columnId: string): TableCell => {
         switch (columnId) {
             case 'type': return { text: t(`wired_transactions.type.${info.transactionType}`) };

@@ -1,16 +1,8 @@
 /**
- * `HabbiconProgressBarView` - one of `habbicon_view.xml`'s three progress bars
- * (`album_progress_bar`, `set_progress_bar`, each rail row's `set_row_progress_bar`), drawn as that
- * window of the layout on its own: its rounded `background`, and the `progress` container `render`
- * cuts at the filled width (hidden while empty), holding the `fill` `CAP_OVERSHOOT` pixels wider (so
- * its right end reads square until the bar is nearly full) in the fill colour, and the `highlight`
- * 2px inside it. Its owner draws it over the bar's own window, whose children it hides
- * (`hideHabbiconProgressBar`), so the bar animates without laying the whole hub out again.
+ * One of the hub's three progress bars (`HabbiconProgressBarView`). It is drawn over the layout's
+ * bar, whose children its owner hides, so it animates without laying the whole hub out again.
  *
- * `setRatio(ratio, animate)` is the `ratio` prop: a new `resetKey` (a rebuilt album, another set)
- * or `animate` false snaps the bar, otherwise it glides there while the ticker runs its `update`
- * (see `habbiconProgressAnimation`). Flash only updates the bars while the hub is on the desktop;
- * here they only exist then.
+ * A new `resetKey` or `animate` false snaps the bar; otherwise it glides there.
  */
 import { GetTicker } from '@nitrodevco/nitro-renderer';
 import { Ticker } from 'pixi.js';
@@ -49,7 +41,7 @@ export const HabbiconProgressBarView = ({ part, ratio, animate, resetKey }: Habb
         publish();
     }, [ ratio, resetKey, animate, bar, publish ]);
 
-    // `_maxWidth = _container.width`: the bar's width in the layout.
+    // The bar's full width is its width in the layout.
     const template = useTemplate(HABBICON_VIEW_TEMPLATE);
     const widths = habbiconProgressWidths(drawn.value, (template && findTemplateChild(template.elements, part)?.width) ?? 0);
 
@@ -73,7 +65,6 @@ export const HabbiconProgressBarView = ({ part, ratio, animate, resetKey }: Habb
             id={HABBICON_VIEW_TEMPLATE}
             part={part}
             bindings={{
-                // `render`.
                 progress: { visible: widths.progress > 0 },
                 fill: { color: drawn.color },
             }}

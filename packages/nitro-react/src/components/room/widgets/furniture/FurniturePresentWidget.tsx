@@ -10,18 +10,14 @@ import { isFurnitureOwnedBy, PRESENT_OPENED_WIDGET, PresentOpenedData } from '#b
 import { FurniturePresentView } from '#base/views/room-widgets/furniture/FurniturePresentView';
 
 /**
- * A wrapped gift - the `showInterface` half of `PresentFurniWidget`. The note and the sender come
- * off the object (`FurniturePresentWidgetHandler`'s `RWPDUE_PACKAGEINFO`); only the person it was
- * placed for can open it or give a gift back (`controller`, the owner check Flash made). Whether
- * the sender is trusted (`FurniturePresentLogic` reads it off the gift's data) picks the banner and
- * the card.
+ * A wrapped gift. The note and the sender come off the object; only the person it was placed for can
+ * open it or give a gift back. Whether the sender is trusted (read off the gift's data) picks the
+ * banner and the card.
  *
- * - `open_gift_button` (`sendOpen`): the card goes, the opened card is put up empty to wait for
- *   the contents (`§_-B28§`, `FurniturePresentOpenedWidget`), and the open is sent with the box's
- *   picking animation stopped.
- * - `give_gift_button` (`onGiveGift` -> `openGiftShop`), for a known sender: the sender becomes the
- *   catalogue's gift receiver (`HabboCatalog.giftReceiver`) and the `gift_shop` page opens; the
- *   card stays.
+ * - `open_gift_button`: the card goes, the opened card is put up empty to wait for the contents
+ *   (`FurniturePresentOpenedWidget`), and the open is sent with the box's picking animation stopped.
+ * - `give_gift_button`, for a known sender: the sender becomes the catalogue's gift receiver and the
+ *   `gift_shop` page opens; the card stays.
  */
 export const FurniturePresentWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.PRESENT);
@@ -53,9 +49,8 @@ export const FurniturePresentWidget = () => {
         onClose();
 
         send(new PresentOpenComposer({ objectId: request.objectId }));
-        // `FurniturePresentWidgetHandler`'s `RWPOM_OPEN_PRESENT`: the pick-up animation stops the
-        // moment the box is opened, so the reveal is not interrupted by the furni being tidied
-        // away underneath it.
+        // The pick-up animation stops the moment the box is opened, so the reveal is not interrupted
+        // by the furni being tidied away underneath it.
         roomObject.model.setValue(RoomObjectVariableEnum.FurnitureDisablePickingAnimation, 1);
     };
 

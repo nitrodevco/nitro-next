@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type RequestRoomPropertySetComposerType = {
@@ -7,9 +7,8 @@ export type RequestRoomPropertySetComposerType = {
 };
 
 /**
- * Applies one of the three room layout papers - a wallpaper, a floor or a landscape - to the room
- * the user is in. Flash sends it instead of starting a placement for those categories, because
- * they are not placed on a tile (`FurniModel.requestSelectedFurniPlacement`).
+ * Applies a wallpaper, floor or landscape to the room the user is in. Sent instead of starting a
+ * placement, because those categories are not placed on a tile.
  */
 export class RequestRoomPropertySetComposer implements IOutgoingPacket<RequestRoomPropertySetComposerType> {
     public constructor(private params: RequestRoomPropertySetComposerType) { }

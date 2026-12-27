@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetGuildCreationInfoComposerType = object;
 
-/** Opens the creation wizard - answered by `GuildCreationInfoMessage`. */
+/** Opens the creation wizard; answered by `GuildCreationInfoMessage`. */
 export class GetGuildCreationInfoComposer implements IOutgoingPacket<GetGuildCreationInfoComposerType> {
     public constructor(private params: GetGuildCreationInfoComposerType) { }
 

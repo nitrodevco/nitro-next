@@ -7,11 +7,8 @@ import type { SpriteFrame } from './spriteFrame';
 import type { AnyThemeVariant, ThemeVariants } from './ThemeVariant';
 
 /**
- * `theme-variants.json`, as the window manager library's bundle carries it: every variant of every theme component,
- * what each cascades to its children, and the icon set's rects. turbo-admin builds it from the
- * client release's window manager library alone - each variant from its row in the element
- * description, the window layout that row names and its skin - and packs it beside the sprites its
- * texture keys name (`Turbo.Gamedata/Habbo/Client/Theme` in turbo-cloud).
+ * `theme-variants.json`: every variant of every theme component, what each cascades to its children,
+ * and the icon set's rects. turbo-admin builds it from the client release.
  */
 export interface ThemeVariantsData {
     version: 1;

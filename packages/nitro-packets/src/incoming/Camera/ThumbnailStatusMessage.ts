@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `ThumbnailStatusMessageParser`: ok unless the body says otherwise; an empty body is a success. */
+/** Ok unless the body says otherwise; an empty body is a success. */
 export type ThumbnailStatusMessageType = {
     isOk: boolean;
     isRenderLimitHit: boolean;

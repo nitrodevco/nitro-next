@@ -1,12 +1,9 @@
 /**
- * `wired_setup.uibuilder.presets.PaddedContainerPreset` - one child inset by `left`, `top`,
- * `right` and `bottom`, optionally inside a border:
- * `PresetManager.createSurroundingBorderContainerPreset` passes the style's border
- * (`WiredStyle.createSurroundingBorder`, the `border` template restyled to
- * `surroundingBorderStyleId` when the style names one), which is `bordered` here.
+ * One child inset by `left`, `top`, `right` and `bottom`, optionally inside the style's surrounding
+ * border (`PaddedContainerPreset`).
  *
- * `stretch` is the constructor's last argument (`_stretchMode`): the container is as wide as its
- * content plus the padding - a static width - instead of filling.
+ * With `stretch` the container is as wide as its content plus the padding, a static width, instead
+ * of filling.
  */
 import { ReactNode } from 'react';
 
@@ -22,14 +19,14 @@ export interface WiredPaddedContainerProps {
     top: number;
     right: number;
     bottom: number;
-    /** Draws the style's surrounding border behind the content (`createSurroundingBorderContainerPreset`). */
+    /** Draws the style's surrounding border behind the content. */
     bordered?: boolean;
     /**
-     * With `bordered`: the style's plain `border` (`WiredStyle.createBorder`, what `BorderSection`
-     * passes) instead of the surrounding one - no `surroundingBorderStyleId` restyle.
+     * With `bordered`: the style's plain `border` instead of the surrounding one, without the
+     * `surroundingBorderStyleId` restyle (as `BorderSection` does).
      */
     plainBorder?: boolean;
-    /** `_stretchMode` - as wide as the content instead of filling. */
+    /** As wide as the content instead of filling. */
     stretch?: boolean;
     children?: ReactNode;
 }

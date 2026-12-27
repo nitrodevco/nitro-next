@@ -1,7 +1,6 @@
 /**
- * `UnknownDefaultActionType_9620d3.buildInputs` (build 140, "take control of the camera") - what the
- * affected users may still do, then the zoom it starts with. "Keep room speech visible" has the chat
- * bar under it, which goes off with it.
+ * "Take control of the camera": what the affected users may still do, then the starting zoom.
+ * Unticking "keep room speech visible" also unticks the chat bar under it.
  */
 import { CAMERA_ZOOM, CAMERA_ZOOM_DURATION, type ControlCinematicCameraActionForm, type WiredElementView } from '#base/wired';
 

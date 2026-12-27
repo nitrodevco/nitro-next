@@ -3,10 +3,9 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * `fetch` that also reads `file:` urls from the server's disk, which Node's own refuses. The
- * renderer loads every bundle and table with `fetch(url)`; with this in place, an address that
- * is a folder on the server (`resolveAddress` turns it into a `file:` url) loads through the very same
- * code as one on a CDN. A missing file is a 404, as a missing url would be. Every other url goes
- * to `fetch` untouched.
+ * renderer loads every bundle and table with `fetch(url)`, so a folder on the server (which
+ * `resolveAddress` turns into a `file:` url) loads through the same code as a CDN. A missing file is
+ * a 404, as a missing url would be. Every other url goes to `fetch` untouched.
  */
 export const fetchWithFiles = (fetch: typeof globalThis.fetch): typeof globalThis.fetch => async (input, init) => {
     const url = (input instanceof Request) ? input.url : input.toString();

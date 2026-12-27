@@ -1,21 +1,17 @@
 /**
- * The pet faces drawn by the room engine, shared by key across everything that shows one:
- * `ChatBubbleFactory._petImageCache` and its `imageReady`. A pet whose library is still downloading
- * is drawn as the engine's placeholder; `getPetImage` hands the factory itself as the listener, and
- * `imageReady` puts the finished image in the cache in the placeholder's place (`petImageReady` sets
- * the placeholder aside to be disposed). Without a listener the engine never sends the finished
- * image, so a placeholder - a pet that barks as its owner walks in - stayed the pet's face all session.
+ * The pet faces drawn by the room engine, shared by key across everything that shows one.
  *
- * Flash files the finished image under the figure string alone, not the figure-and-posture key it
- * cached the placeholder under, so a later bubble still found the placeholder; here the finished
- * image replaces the entry the placeholder is under. Flash's bubble kept the bitmap it was built
- * with; here whatever watches the key is told, and shows the finished face.
+ * A pet still downloading is drawn as the engine's placeholder, and the engine sends the finished
+ * image only to a listener; without one the placeholder would stay the pet's face all session. Flash
+ * files the finished image under the figure string alone, so a later bubble still found the
+ * placeholder; here it replaces the entry the placeholder is under, and whatever watches the key is
+ * told.
  *
  * Kept free of runtime imports beyond `RetainedCache`, so a test can run it.
  */
 import { RetainedCache } from '#base/utils/RetainedCache';
 
-/** What a render is handed: `IGetImageListener`, which delivers a pet still downloading to `textureReady` once it lands. */
+/** What a render is handed; a pet still downloading is delivered to `textureReady` once it lands. */
 export interface PetFaceListener<T> {
     imageReady(): void;
     imageFailed(): void;

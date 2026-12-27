@@ -1,14 +1,13 @@
 /**
- * `addons/§_-e2X§` (VARIABLE_TIME_UTIL, `wf_xtra_var_time_util`) - reads a variable as a point in
- * time - its value, its creation time or its last update time - and creates calendar
- * sub-variables from it (seconds of the minute ... year), plus advanced ones counting whole
- * milliseconds ... months.
+ * Reads a variable as a point in time (its value, its creation time or its last update time) and
+ * creates calendar sub-variables from it (seconds of the minute ... year), plus advanced ones
+ * counting whole milliseconds ... months (`wf_xtra_var_time_util`).
  *
- * Int params: `[ sub-variable mask, mode ]` - the calendar sub-variables are bits 1 to 10, the
- * advanced ones bits 20 to 26 of the one mask.
+ * Int params: `[ sub-variable mask, mode ]`. The calendar sub-variables are bits 1 to 10 of the one
+ * mask, the advanced ones bits 20 to 26.
  *
  * The mode drop-down offers only what the stack's variables (`wiredContext.rulesetVariables`) can
- * give - all three when there are none - and always the mode the box was saved with.
+ * give (all three when there are none), and always the mode the box was saved with.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -18,7 +17,7 @@ import { getWiredInt, type WiredTriggerable } from '../../WiredTriggerable';
 import { AddonCodes } from './addonCodes';
 import { readWiredDropdownSelectedId, reinitWiredDropdownSelection } from './addonShared';
 
-/** `§_-e2X§.§_-zQ§` / `TYPE_CREATION_TIME` / `TYPE_LAST_UPDATE_TIME` - the mode ids, `time_util.mode.<id>`. */
+/** The mode ids, `time_util.mode.<id>`. */
 export const TIME_UTIL_TYPE_VALUE = 0;
 export const TIME_UTIL_TYPE_CREATION_TIME = 1;
 export const TIME_UTIL_TYPE_LAST_UPDATE_TIME = 2;
@@ -51,11 +50,10 @@ export const TIME_UTIL_ADVANCED_SUB_VARIABLES: WiredSubVariableParam[] = [
 const LOW_MASK = 0xFFFF;
 const HIGH_MASK = 0xFFFF0000;
 
-/** `showValue` / `showCreationTime` / `showLastUpdateTime`: the saved mode, no variables, or a variable that has it. */
+/** A mode is offered when it is the saved one, there are no variables, or a variable has it. */
 const showsMode = (variables: readonly IWiredVariable[], savedMode: number, mode: number, has: (variable: IWiredVariable) => boolean): boolean =>
     (savedMode === mode) || (variables.length === 0) || variables.some(has);
 
-/** `onEditStart`'s drop-down options for a box. */
 export const timeUtilModeOptions = (triggerable: WiredTriggerable): number[] => {
     const variables = triggerable.wiredContext.rulesetVariables?.variables ?? [];
     const savedMode = getWiredInt(triggerable, 1);
@@ -69,11 +67,10 @@ export const timeUtilModeOptions = (triggerable: WiredTriggerable): number[] => 
 };
 
 export interface VariableTimeUtilAddonForm {
-    /** `§_-22H§.mask` - the calendar sub-variables. */
+    /** The calendar sub-variables. */
     subVariables: number;
-    /** `§_-n14§.mask` - the advanced sub-variables. */
+    /** The advanced sub-variables. */
     advancedSubVariables: number;
-    /** The mode drop-down's selection. */
     mode: number;
 }
 

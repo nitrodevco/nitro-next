@@ -1,6 +1,5 @@
 /**
- * `actiontypes/§_-mo§` (BOT_TELEPORT), a bot action (`§_-P1d§`) - teleports the bot named in the
- * box onto one of the picked furni.
+ * A bot action that teleports the bot named in the box onto one of the picked furni.
  *
  * String param: the bot's name (at most 32 characters). No int params.
  */

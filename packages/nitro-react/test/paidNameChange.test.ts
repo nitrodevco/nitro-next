@@ -1,6 +1,6 @@
 /**
- * Build 128's paid name change: what a change needs and what blocks it (`UnknownClass_d4f944`), and
- * when the answer to a check makes a name one the user may take (`UnknownClass_b2d590.unk_835799`).
+ * The paid name change: what a change needs and what blocks it, and when the answer to a check makes
+ * a name one the user may take.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

@@ -15,10 +15,9 @@ interface IExtraDataResult {
 }
 
 /**
- * Port of Flash `ExtraDataManager`: photo furni that only carry an image id (`{ "id": ... }` in
- * their furni data) ask the extra data service (`extra_data_service_url`) for the picture's url.
- * Rather than one request per furni, the requests queue up and every 200ms up to 50 ids go out
- * in one `POST` of a JSON array; the answer is an array of `{ id, url, status }`, and a
+ * Photo furni that only carry an image id (`{ "id": ... }` in their furni data) get the picture's
+ * url from the extra data service (`extra_data_service_url`). Requests queue up, and every 200 ms up
+ * to 50 ids go out in one `POST` of a JSON array. The answer is an array of `{ id, url, status }`; a
  * `REJECTED` status is handed back in place of the url.
  */
 export class ExtraDataManager {
@@ -47,7 +46,7 @@ export class ExtraDataManager {
     }
 
     public static furnitureDisposed(client: IExtraDataClient): void {
-        // Flash made the manager here too; there is nothing to remove from one that never existed.
+        // Unlike Flash, the manager is not made here: one that never existed has nothing to remove.
         ExtraDataManager._instance?.removeFurniFromManager(client);
     }
 

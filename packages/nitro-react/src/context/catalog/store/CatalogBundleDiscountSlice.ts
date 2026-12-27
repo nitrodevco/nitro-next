@@ -1,12 +1,7 @@
 /**
- * The bundle discount ruleset - `HabboCatalog._bundleDiscountRuleset`, which `init()` asks for with
- * `GetBundleDiscountRulesetComposer` (`initBundleDiscounts`) and `onBundleDiscountRulesetMessageEvent`
- * stores before `HabboCatalogUtils.resolveBundleDiscountFlatPriceSteps` runs.
- *
- * The product view reads it to reset the spinner (the flat price steps it skips, and its maximum -
- * `setSpinnerToBundleRuleset`), and the spinner to count the bonus items (`getDiscountItemsCount`).
- * `HabboCatalog.reset` leaves the ruleset alone and asks again on the next `init()`, so it is not
- * part of `resetCatalog`.
+ * The bundle discount ruleset: the product view reads it to reset the spinner, and the spinner to
+ * count the bonus items. `resetCatalog` leaves it alone, as Flash's reset does, and it is asked for
+ * again on the next init.
  */
 import { IBundleDiscountRuleset } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
@@ -14,16 +9,13 @@ import { StateCreator } from 'zustand';
 import { resolveBundleDiscountFlatPriceSteps } from '#base/utils';
 
 type State = {
-    /** `bundleDiscountRuleset`: `undefined` until the server answers. */
+    /** `undefined` until the server answers. */
     bundleDiscountRuleset: IBundleDiscountRuleset | undefined;
-    /** `HabboCatalogUtils.bundleDiscountFlatPriceSteps`. */
     bundleDiscountFlatPriceSteps: readonly number[];
-    /** `HabboCatalogUtils.bundleDiscountHighestFlatPriceStep`. */
     bundleDiscountHighestFlatPriceStep: number;
 };
 
 type Actions = {
-    /** `onBundleDiscountRulesetMessageEvent`. */
     setBundleDiscountRuleset: (ruleset: IBundleDiscountRuleset) => void;
 };
 

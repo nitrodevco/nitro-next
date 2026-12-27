@@ -1,13 +1,9 @@
 /**
- * `uibuilder/presets/applications/ChronoRangeFilterPreset` - one field of a date or time
- * condition (`TimeMatches`, `DateMatches`): three radio options - ignore the field, match one
- * value, match a range - the second with a number input after it, the third with a
- * `from - to` pair of them.
+ * One field of a date or time condition (`ChronoRangeFilterPreset`): ignore it, match one value or
+ * match a range.
  *
- * Controlled: `state` is a `ChronoRangeFilterState` in the form. `createForm` builds it with
- * `chronoRangeStateFromFilter(filter, defaultValue)` (Flash's `applyFilter`) and `readIntParams`
- * turns it back with `chronoRangeFilterFromState(name, state, defaultValue)` (`getFilter`); the
- * inputs a mode does not use keep their values meanwhile, as the Flash inputs did.
+ * `createForm` builds the state with `chronoRangeStateFromFilter` and `readIntParams` turns it back
+ * with `chronoRangeFilterFromState`. The inputs a mode does not use keep their values meanwhile.
  */
 import { CHRONO_RANGE_MODE_EXACT, CHRONO_RANGE_MODE_RANGE, CHRONO_RANGE_MODE_SKIP, ChronoRangeFilterState } from '#base/wired';
 
@@ -21,7 +17,7 @@ export interface WiredChronoRangeFilterProps {
     skipLabel: string;
     exactLabel: string;
     rangeLabel: string;
-    /** `NumberInputParam` of the three inputs: `min`, `max` and the field `width`. */
+    /** The three inputs' `min`, `max` and field `width`. */
     min: number;
     max: number;
     width: number;

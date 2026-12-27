@@ -1,8 +1,8 @@
 /**
- * Mounts the group details window - Flash's `DetailsWindowCtrl`, which shows itself when a
- * `HabboGroupDetailsMessage` arrives with `openDetails` set and hides on its own close button,
- * on a room change and when the group it shows is deleted. There is no window name for it: what
- * is on screen is what the store's `infoGroupId` says, as it is in the client.
+ * Mounts the group details window (`DetailsWindowCtrl`). It shows when a `HabboGroupDetailsMessage`
+ * arrives with `openDetails` set and hides on its own close button, on a room change and when the
+ * group it shows is deleted. There is no window name for it: what is on screen is what the store's
+ * `infoGroupId` says.
  */
 import { useGroupActions, useGroupStore } from '#base/context/groups';
 import { GroupInfoView } from '#base/views/groups/GroupInfoView';

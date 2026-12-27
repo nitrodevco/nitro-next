@@ -1,22 +1,21 @@
 /**
- * `conditions/§_-je§` (INPUT_SOURCE_QUANTITY, `wf_cnd_slc_quantity`) - the number of furni or users the box's merged
- * input source selects compares to a number.
+ * The number of furni or users the box's merged input source selects compares to a number
+ * (`wf_cnd_slc_quantity`).
  *
- * Int params: `[ counts users, amount, comparison ]` - 1 when the merged source is set to users
- * (`getMergedType` answers `USER_SOURCE`, else furni), the amount 0 to 100 (`setamount2`) and the
- * comparison 0 less than, 1 equal, 2 greater than. The merged section `[ 0, 0 ]` is drawn by the
- * dialog, and the advanced settings that hold it are always shown.
+ * Int params: `[ counts users, amount, comparison ]`. The first is 1 when the merged source is set
+ * to users (else furni), the amount 0 to 100 and the comparison 0 less than, 1 equal, 2 greater
+ * than. The merged section `[ 0, 0 ]` is drawn by the dialog, and the advanced settings that hold it
+ * are always shown.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import { WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, type WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createSliderSection("wiredfurni.params.setamount2", "", new §_-L3§(), 0, 100, 1)`. */
 export const INPUT_SOURCE_QUANTITY_MAX = 100;
 
 export interface InputSourceQuantityConditionForm {
-    /** `§_-xw§` - the merged source counts users. */
+    /** The merged source counts users. */
     users: boolean;
     amount: number;
     comparison: number;

@@ -36,7 +36,7 @@ const ITERABLE_TAGS = new Set([
     'widget',
 ]);
 
-/** `WindowController`: a window's rect, its parent and children, and the events that move them. */
+/** A window's rect, parent, children and the events that move them (`WindowController`). */
 export class LayoutWindow {
     public x: number;
     public y: number;
@@ -44,7 +44,7 @@ export class LayoutWindow {
     public height: number;
     /** `_previousRect`: the rect before the last move or resize. */
     public previous: TemplateRect;
-    /** The parent's rect a relative scale measures its change from (`updateScaleRelativeToParent`'s, obfuscated in the AS3). */
+    /** The parent's rect a relative scale measures its change from. */
     public parentRect: TemplateRect = { x: 0, y: 0, width: 0, height: 0 };
     public param: number;
     /** `_hCenterRem2`: the pixel an `on_resize_align_center` resize could not split, owed to the next one. */
@@ -64,11 +64,7 @@ export class LayoutWindow {
     /** A scrollable window's content: its items' rects are given within it, which the renderer scrolls. */
     public scrollContent = false;
 
-    /**
-     * The constructor with a parent sets `_parent` first, so the `addChild` it makes finds the
-     * parent already set and no `WE_PARENT_ADDED` follows - only the parent's
-     * `WE_CHILD_ADDED`.
-     */
+    /** With a parent, `_parent` is set first, so only `WE_CHILD_ADDED` follows, no `WE_PARENT_ADDED`. */
     constructor(element: TemplateElement | undefined, rect: TemplateRect, param: number, parent?: LayoutWindow) {
         this.element = element;
         this.x = int(rect.x);
@@ -93,7 +89,7 @@ export class LayoutWindow {
         return { x: this.x, y: this.y, width: this.width, height: this.height };
     }
 
-    /** `testParamFlag(flag, mask)`: every bit of `flag` set - within `mask`, exactly `flag`. */
+    /** Whether every bit of `flag` is set; with a `mask`, whether the masked bits are exactly `flag`. */
     public testParam(flag: number, mask = 0): boolean {
         return mask > 0 ? ((this.param & mask) ^ flag) === 0 : (this.param & flag) === flag;
     }
@@ -102,7 +98,7 @@ export class LayoutWindow {
         this.param = (on ? (this.param | flag) : (this.param & ~flag)) >>> 0;
     }
 
-    /** `ContainerIterator`: an XML child pushed onto this window - added as its child. */
+    /** An XML child added as this window's child. */
     public push(child: LayoutWindow): void {
         this.addChildAt(child, this.children.length);
     }
@@ -133,7 +129,6 @@ export class LayoutWindow {
         return child;
     }
 
-    /** `set parent`: a new parent is remembered with its rect, and the window hears it was added. */
     public setParent(parent: LayoutWindow | undefined): void {
         if (this.parent === parent) return;
 
@@ -168,7 +163,7 @@ export class LayoutWindow {
         this.setRectangle(this.x + dx, this.y + dy, this.width, this.height);
     }
 
-    /** `WindowRectLimits.limit`: the window's size clamped to its limits. */
+    /** Clamps the window's size to its limits. */
     public limit(): void {
         if (this.width < this.minWidth) this.setWidth(this.minWidth);
         else if (this.width > this.maxWidth) this.setWidth(this.maxWidth);
@@ -178,9 +173,8 @@ export class LayoutWindow {
     }
 
     /**
-     * `WindowController.setRectangle`: the limits; then, when the size changes and the position does
-     * not, the `on_resize_align_*` params keeping the edge they name; then `bound_to_parent_rect`;
-     * then the move and resize, and their events.
+     * Applies the limits; when the size changes but not the position, the `on_resize_align_*` params
+     * keep the edge they name; then `bound_to_parent_rect`; then the move, resize and their events.
      */
     public setRectangle(x: number, y: number, width: number, height: number): void {
         x = int(x);
@@ -265,7 +259,6 @@ export class LayoutWindow {
         if (resized) this.update(this, 'RESIZED');
     }
 
-    /** `WindowController.update`: the events that move and size windows. */
     public update(source: LayoutWindow, type: WindowEventType, related?: LayoutWindow): void {
         switch (type) {
             case 'RESIZED': {
@@ -302,9 +295,8 @@ export class LayoutWindow {
 
                 this.relativeScale();
 
-                // The parent's change is followed once: a later resize of this window's own centres it
-                // again (`RESIZED`) without moving or stretching it by the same change a second time - an
-                // alert's button list, centred and moved down by its grown text, then losing its buttons.
+                // Follows the parent's change once, so a later resize of this window centres it
+                // again without moving or stretching it by the same change twice.
                 if (this.parent) this.parentRect = this.parent.rect;
 
                 return;
@@ -321,10 +313,9 @@ export class LayoutWindow {
     }
 
     /**
-     * `WindowController.updateScaleRelativeToParent`: a window following its parent's change of size since
-     * `parentRect` - moved or stretched by it, or centred in the parent - with the centring and
-     * reflect params cleared for the `setRectangle` it makes; or, with no relative scale, kept
-     * inside a parent it is bound to.
+     * Follows the parent's change since `parentRect` (moved, stretched or centred), with centring
+     * and reflect params cleared for its `setRectangle`. With no relative scale, a bound window is
+     * kept inside its parent.
      */
     public relativeScale(): void {
         if (!this.parent) return;
@@ -380,10 +371,9 @@ export class LayoutWindow {
     }
 
     /**
-     * `WindowController.resizeToAccommodateChildren` (`resize_to_accommodate_children`): the window takes its
-     * children's extent from its own origin - growing or shrinking - moved by any child left or above
-     * it, the children offset back, their centring held off meanwhile. Only the children that show
-     * count (`scaleToAccommodateChildren`'s `visible` checks): a hidden button takes no room.
+     * `resize_to_accommodate_children`: the window takes its shown children's extent, growing or
+     * shrinking, and moves by any child left of or above its origin (children offset back, their
+     * centring held off).
      */
     public resizeToAccommodateChildren(): void {
         if (!this.children.length) return;
@@ -442,9 +432,8 @@ export class LayoutWindow {
     }
 
     /**
-     * The static `WindowController.resizeToAccommodateChildren`: the window as wide and as high as its
-     * shown children's right and bottom edges reach from its own origin - growing or shrinking, never
-     * moved - its own accommodate params held off meanwhile.
+     * As wide and high as its shown children reach from its origin, growing or shrinking but never
+     * moved, with its accommodate params held off.
      */
     public sizeToChildren(): void {
         let right = Number.MIN_SAFE_INTEGER;
@@ -476,16 +465,16 @@ export class LayoutWindow {
     }
 
     /**
-     * `FrameController.resizeToFitContent`: the frame's content area sized to its children
-     * (`sizeToChildren`), which the content's reflect params pass on to the frame, within its limits.
+     * Sizes the frame's content area to its children; its reflect params pass that on to the frame,
+     * within limits.
      */
     public resizeToFitContent(): void {
         this.children.find(child => child.frameContent)?.sizeToChildren();
     }
 
     /**
-     * `WindowController.expandToAccommodateChild` (`expand_to_accommodate_children`): the window grows - never
-     * shrinks - to take in `child`, moved by any part of it left or above, the children offset back.
+     * `expand_to_accommodate_children`: grows (never shrinks) to take in `child`, moving left or up
+     * for any part outside, with the children offset back.
      */
     public expandToAccommodate(child: LayoutWindow): void {
         let dx = 0;
@@ -535,25 +524,22 @@ export class LayoutWindow {
         if (own) this.setParamFlag(own, true);
     }
 
-    /** `ITextWindow.textWidth`: the width of a text window's text; 0 for any other window. */
+    /** The width of a text window's text; 0 for any other window. */
     public get textWidth(): number {
         return 0;
     }
 
-    /**
-     * `IItemListWindow.scrollableRegion`: the extent of a list's items - its inner container, which it
-     * sizes to the items it places. Any other window's is its own size.
-     */
+    /** The extent of a list's items (its inner container). Any other window's is its own size. */
     public get scrollableRegion(): { width: number; height: number } {
         return { width: this.width, height: this.height };
     }
 
-    /** `ITextWindow.textHeight`: the height of a text window's text; 0 for any other window. */
+    /** The height of a text window's text; 0 for any other window. */
     public get textHeight(): number {
         return 0;
     }
 
-    /** A caption set on the window (`WindowController.caption`): the text controllers lay theirs out. */
+    /** Sets the window's caption; text windows lay it out. */
     public setCaption(_caption: string, _input: TemplateLayoutInput): void {}
 
     /** The font size `setFontSize` gave a text; `undefined` while it has its layout's. */
@@ -562,39 +548,35 @@ export class LayoutWindow {
     }
 
     /**
-     * `ITextWindow.fontSize` as code sets it after the text is built: the text is measured, and drawn,
-     * at that size. Nothing for any other window.
+     * Sets the font size after the text is built; it is measured and drawn at it. Nothing for other
+     * windows.
      */
     public setFontSize(_size: number): void {}
 
     /**
-     * `IBoxSizerWindow.setAutoRearrange`: whether a box sizer lays its children out again as they
-     * change. Off, its children stay where its code puts them; on again, it lays them out at once.
-     * Nothing for any other window.
+     * A box sizer's auto re-arrange. Off, children stay where code puts them; on again, they are
+     * laid out at once. Nothing for other windows.
      */
     public setAutoRearrange(_on: boolean): void {}
 
-    /**
-     * `IItemListWindow.spacing` as code sets it after the list is built: a new gap arranges the list
-     * again at once. Nothing for any other window.
-     */
+    /** Sets a list's gap after it is built, arranging it again at once. Nothing for other windows. */
     public setSpacing(_spacing: number): void {}
 
-    /** `IItemListWindow.spacing` read back: the gap between a list's items. 0 for any other window. */
+    /** The gap between a list's items; 0 for other windows. */
     public getSpacing(): number {
         return 0;
     }
 
-    /** `IItemListWindow`'s items, for code that sizes them once the list is filled. None for any other window. */
+    /** A list's items, for code that sizes them once it is filled. None for other windows. */
     public get listItems(): readonly LayoutWindow[] {
         return [];
     }
 
-    /** `IScrollableListWindow.isScrollBarVisible`: a scrollable list's items do not fit. False for any other window. */
+    /** Whether a scrollable list's items do not fit. False for other windows. */
     public get isScrollBarVisible(): boolean {
         return false;
     }
 
-    /** `IItemListWindow.arrangeListItems`: the list arranged again. Nothing for any other window. */
+    /** Arranges a list again. Nothing for other windows. */
     public arrangeListItems(): void {}
 }

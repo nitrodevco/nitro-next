@@ -1,30 +1,22 @@
 /**
- * The Flash `htmlText` the client put into text fields, turned into format runs for
- * `renderTextBlock` - what a `formatted_text` / `html` window shows (`FormattedTextController`
- * and `HTMLTextController` set `field.htmlText`), and the localizations that carry markup.
- *
- * Understood, the way a `TextField` without a style sheet renders them:
+ * Flash `htmlText` (`FormattedTextController`, `HTMLTextController`, localizations with markup)
+ * turned into format runs for `renderTextBlock`, as a `TextField` renders it:
  * - `<b>` / `<strong>`, `<i>` / `<em>`, `<u>`;
- * - `<font color="#rrggbb" size="n" face="...">` - `face` through the caller's `resolveFace`,
- *   since a face name only renders exactly when it is one of the captured faces;
- * - `<br>`, and `<p>` paragraphs: each paragraph starts on its own line, and the last one
- *   adds no empty line after itself (`<p>a</p><p>b</p>` is two lines, as in Flash);
- * - the entities `&amp; &lt; &gt; &quot; &apos; &nbsp;` and numeric `&#39;` / `&#x27;`.
- *   `&nbsp;` becomes a plain space.
+ * - `<font color="#rrggbb" size="n" face="...">`, with `face` going through the caller's
+ *   `resolveFace`, since only the captured faces render exactly;
+ * - `<br>` and `<p>`: each paragraph starts on its own line and the last adds no empty line;
+ * - the entities `&amp; &lt; &gt; &quot; &apos; &nbsp;` (a plain space) and numeric `&#39;` /
+ *   `&#x27;`.
  *
- * `<a href="...">` (the localizations' links, e.g. `wiredrewards.earnings`) draws as the text
- * around it - a `TextField` with no style sheet gives a link no look of its own - and is recorded
- * as a `FlashTextLink`: its `href` and the range of the text it covers, which is what the field's
- * link hit test (`flashTextLinkAtPoint`) reads. A link does not split the text into runs of its
- * own, so the glyphs lay out exactly as they do without it.
+ * `<a href>` draws as the text around it, as a `TextField` with no style sheet gives links no look
+ * of their own. It is recorded as a `FlashTextLink` for the hit test and does not split runs, so
+ * glyphs lay out as without it.
  *
- * Any other tag is dropped and its content kept: `<span>`, `<textformat>`, `<li>`. A `<` that
- * does not open a tag (`<3`) stays text. `<p align>` is not carried: the block has one alignment.
+ * Any other tag is dropped and its content kept. A `<` that does not open a tag (`<3`) stays text.
+ * `<p align>` is not carried: the block has one alignment.
  *
- * With a `styleSheet` (`TextField.styleSheet`) a tag's selector and its `class` attribute's selector
- * format the text inside it (`<h1>`, `<a>`, `<p class="bullet-item">`), and the headings `<h1>` to
- * `<h6>` are paragraphs as `<p>` is - inferred from the HTML defaults: a habbo page's headings stand
- * on lines of their own.
+ * With a `styleSheet` (`TextField.styleSheet`), tag and `class` selectors format their text, and
+ * `<h1>` to `<h6>` are paragraphs like `<p>` (inferred from the HTML defaults).
  */
 import { FlashTextRun } from './flashTextBlock';
 import { FlashTextFormat } from './flashTextFormat';
@@ -49,7 +41,7 @@ const attribute = (attributes: string, name: string): string | undefined => {
     return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
 };
 
-/** An `<a href>` of the markup: the text `[start, end)` of the runs' joined text is its link. */
+/** An `<a href>`: the range `[start, end)` of the runs' joined text that is its link. */
 export interface FlashTextLink {
     href: string;
     start: number;
@@ -81,7 +73,7 @@ export const parseFlashTextMarkupWithLinks = (markup: string, baseFormat: FlashT
     const stack: FlashTextFormat[] = [ baseFormat ];
     /** The `<a>` elements open around the text being read, innermost last. */
     const openLinks: FlashTextLink[] = [];
-    /** The elements the style sheet formats, open around the text being read: each one's tag and the `stack` depth it pushed from. */
+    /** The open elements the style sheet formats: each one's tag and the `stack` depth it pushed from. */
     const openStyled: { tag: string; depth: number }[] = [];
     const { styleSheet } = options;
     let length = 0;

@@ -7,18 +7,16 @@ import { useWindowActions } from '#base/context/system';
 import { TemplateWindow } from '#base/theme';
 
 /**
- * Flash's `moderation/SendMsgsCtrl`: the `send_msgs` window ("Msg To: name"). A template from the
- * drop menu fills the input; the layout's own text is a placeholder the first focus clears
- * (`onInputClick`). Send refuses an empty or placeholder message with "You must input a message to
- * the user", else sends `ModMessageMessageComposer(userId, text, -999, issueId)` - the call for help it
- * was opened from, or -1 - and closes.
+ * The message window to a player (`SendMsgsCtrl`, `send_msgs`). A template from the drop menu fills
+ * the input; the layout's own text is a placeholder that the first focus clears. The message carries
+ * the call for help the window was opened from, or -1.
  */
 export const ModSendMessageView = ({ userId, userName, issueId }: { userId: number; userName: string; issueId?: number }) => {
     const { send } = useWebSocketContext();
     const templates = useModerationStore(x => x.init?.messageTemplates ?? []);
     const { showSimpleAlert } = useWindowActions();
     const { closeWindow } = useModerationActions();
-    // `_placeHolderMessage`: the layout's caption until the input is focused or a template picked.
+    // Unset, the layout's placeholder shows, until the input is focused or a template picked.
     const [ text, setText ] = useState<string | undefined>(undefined);
     const close = () => closeWindow({ kind: 'sendMessage', userId, userName });
     const [ frame ] = useState(() => moderationFrame(moderationWindowKey({ kind: 'sendMessage', userId, userName }), close));

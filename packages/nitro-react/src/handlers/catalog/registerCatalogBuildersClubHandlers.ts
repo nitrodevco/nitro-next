@@ -1,15 +1,11 @@
 /**
- * The Builders Club packets the catalogue listens to - `HabboCatalog.onBuildersClubSubscriptionStatus`
- * and `onBuildersClubFurniCount`, and the `YouAreOwnerMessageEvent` `BuilderCatalogWidget` adds to
- * the connection for itself. The first two store what they carry, tell the open page the
- * membership changed (`CWE_BUILDER_SUBSCRIPTION_UPDATED`) and refresh the header's status
- * (`refreshBuilderStatus`); the third is counted for the widget to act on (see
- * `CatalogBuildersClubSlice`). Window-scoped like the rest of `handlers/catalog`: each catalogue
- * window's store keeps its own copy, as each of Flash's catalogue states reads the one `HabboCatalog`.
+ * The Builders Club packets the catalogue listens to. The subscription status and furni count are
+ * stored, tell the open page the membership changed (`CWE_BUILDER_SUBSCRIPTION_UPDATED`) and refresh
+ * the header's status. `YouAreOwnerMessage` is counted for the builder widget to act on
+ * (`CatalogBuildersClubSlice`). Window-scoped: each catalogue window's store keeps its own copy.
  *
- * The subscription packet also goes to the floor plan editor, which keeps its own countdown
- * (`registerRoomFloorPlanHandlers`), and Flash tells the web page through
- * `FlashExternalInterface.updateBuildersClub` - the port has no page around it to tell.
+ * The floor plan editor takes the subscription packet too and keeps its own countdown
+ * (`registerRoomFloorPlanHandlers`). Flash also tells the web page, which this client does not have.
  */
 import { BuildersClubFurniCountMessage, BuildersClubSubscriptionStatusMessage, YouAreOwnerMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';

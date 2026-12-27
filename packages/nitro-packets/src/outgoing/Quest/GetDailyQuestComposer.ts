@@ -1,4 +1,4 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetDailyQuestComposerType = {
@@ -8,7 +8,6 @@ export type GetDailyQuestComposerType = {
     index: number;
 };
 
-/** Flash `GetDailyQuestMessageComposer(easy, index)`. */
 export class GetDailyQuestComposer implements IOutgoingPacket<GetDailyQuestComposerType> {
     public constructor(private params: GetDailyQuestComposerType) { }
 

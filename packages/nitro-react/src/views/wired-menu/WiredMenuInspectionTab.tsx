@@ -1,19 +1,9 @@
 /**
- * The wired menu's inspection tab - `WiredMenuInspectionTab` on `inspection_container` of
- * `wired_menu_view_xml`: the type picker (furni, user, global), the preview with its pin option,
- * and the inspected object's variable values (`VariableValueTableObject`), editable in place, with
- * "delete" and "add" under them and the "add variable" bubble (`useWiredCreateVariableBubble`).
+ * The wired menu's inspection tab (`WiredMenuInspectionTab`): a furni, user or global is picked and
+ * previewed, and its variable values are shown, edited, deleted and added.
  *
- * - `updateTableUI`: the table goes into `variable_values_table_container`, which is
- *   `Util.disableSection`ed while nothing is inspected.
- * - `updatePreviewUI`: `pin_option_container` is disabled for the globals; the preview shows what
- *   `VariableHolderPreviewer` is given (`WiredMenuInspectionPreview`): an instruction, the globals'
- *   placeholder or the object. The "highlight wireds" button is there for furni, and disabled
- *   unless the inspected furni is configured in wired boxes. Its icon is
- *   `${image.library.url}catalogue/icon_80.png` in the layout - the catalogue icon set, which this
- *   client reaches through `catalog.icons.url`.
- * - `updateButtonsUI`: for someone who may modify wired, with a furni or user inspected, "add" is
- *   on, and "delete" is on for a selected variable that can be taken away.
+ * The "highlight wireds" button's icon is `${image.library.url}catalogue/icon_80.png` in the layout,
+ * which this client reaches through `catalog.icons.url`.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
@@ -32,7 +22,7 @@ import { WiredMenuInspectionPreview } from './WiredMenuInspectionPreview';
 import { wiredMenuTypePickerBindings } from './wiredMenuTypePicker';
 import { wiredVariableValueCell } from './wiredVariableValueCell';
 
-/** `inspection_container`'s size: the whole tab takes the clicks `windowProcedure` hears. */
+/** The tab's size: the whole of it takes clicks. */
 const CONTAINER_WIDTH = 500;
 const CONTAINER_HEIGHT = 382;
 
@@ -64,14 +54,13 @@ export const WiredMenuInspectionTab = () => {
         ? { text: row.variable.variableName, inspectable: true, textFieldValue: row.variable.variableName }
         : wiredVariableValueCell(row.variable, row.value, key => t(key, key), highlightChanges, hasWritePermission));
 
-    // `updateButtonsUI`.
     const inspectsHolder = hasWritePermission && !!data && (Number(data.type) !== Number(VariableExtraSourceTypes.GLOBAL_SOURCE));
     const selectedRow = rows.find(row => row.variable.variableId === selectedId);
 
-    // `updatePreviewUI`: the highlight button is there for furni, and on for a furni that is configured in wired boxes.
+    // The highlight button is there for furni, and on for one that is configured in wired boxes.
     const canHighlight = !!data && (Number(data.type) === WIRED_SOURCE_FURNI) && !!data.configuredInWireds.length;
 
-    // `variableFilter`: what the object may be given and does not hold yet.
+    // What the object may be given and does not hold yet.
     const variableFilter = (variable: IWiredVariable) => variable.canCreateAndDelete && (!data || !data.variableValues.has(variable.variableId));
 
     const bubble = useWiredCreateVariableBubble({
@@ -109,7 +98,7 @@ export const WiredMenuInspectionTab = () => {
                     ...(!!catalogIconsUrl.length && { 'highlight_wired_btn/@0': { asset: catalogIconsUrl.replace('%name%', '80') } }),
                     pin_option_container: { disableSection: type === Number(VariableExtraSourceTypes.GLOBAL_SOURCE) },
                     pin_checkbox: { selected: pinned, onPointerTap: () => setWiredInspectionPinned(!pinned) },
-                    // `Util.disableSection` reaches the table's windows too: it fades and takes no clicks.
+                    // The table is disabled too: it fades and takes no clicks.
                     variable_values_table_container: {
                         disableSection: nothingInspected,
                         children: (

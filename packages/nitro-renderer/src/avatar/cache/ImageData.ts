@@ -1,6 +1,5 @@
 import { Container, Point, Rectangle, Texture } from 'pixi.js';
 
-/** Port of Flash `ImageData`. */
 export class ImageData {
     private _texture: Texture | undefined;
     private _rect: Rectangle;
@@ -46,7 +45,7 @@ export class ImageData {
         return this._colorTransform;
     }
 
-    /** The blend alpha of an effect-added part (Flash `ColorTransform.alphaMultiplier`). */
+    /** The blend alpha of an effect-added part. */
     public get alpha(): number {
         return this._alpha;
     }

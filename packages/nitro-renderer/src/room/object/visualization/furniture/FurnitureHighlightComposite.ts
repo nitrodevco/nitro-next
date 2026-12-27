@@ -3,9 +3,9 @@ import { ColorMatrixFilter, Container, Filter, RenderTexture, Sprite, Texture } 
 
 import { TextureUtils } from '#renderer/utils';
 
-/** `PADDING`: room round the silhouette for the glow. */
+/** Room round the silhouette for the glow. */
 const PADDING = 32;
-/** `DEPTH_EPSILON`: the composite sits just behind (or, for an avatar, in front of) its layers. */
+/** The composite sits just behind (or, for an avatar, in front of) its layers. */
 const DEPTH_EPSILON = 0.0005;
 const SPRITE_TAG = 'wired_highlight';
 
@@ -19,11 +19,11 @@ interface ISourceState {
 }
 
 /**
- * Port of Flash `room/object/visualization/furniture/FurnitureHighlightComposite` (WIN63-202610201032): a WIRED
- * Set Highlight glow (Outline, Soft glow, Neon aura) drawn round the union of an object's visible layers, so that
- * overlapping layers get one outline instead of one each. The layers are drawn into one opaque silhouette
- * (Flash `threshold(> 0)`), each glow filter is drawn from it in knockout mode, and the result is the one extra
- * sprite the visualization reserves for it. The silhouette is only rebuilt when a layer's asset, offset or flip changed.
+ * A WIRED Set Highlight glow (Outline, Soft glow, Neon aura) round the union of an object's visible
+ * layers, so that overlapping layers get one outline instead of one each. The layers are drawn into
+ * one opaque silhouette, each glow filter is drawn from it in knockout mode, and the result is the
+ * one extra sprite the visualization reserves for it. The silhouette is only rebuilt when a layer's
+ * asset, offset or flip changed.
  */
 export class FurnitureHighlightComposite {
     private static _silhouetteFilter: ColorMatrixFilter | undefined = undefined;
@@ -35,7 +35,7 @@ export class FurnitureHighlightComposite {
     private _offsetX: number = 0;
     private _offsetY: number = 0;
 
-    /** Every pixel with any alpha becomes opaque black - Flash's `threshold(rect, ">", 0, 0xFF000000)`. */
+    /** Every pixel with any alpha becomes opaque black. */
     private static get silhouetteFilter(): ColorMatrixFilter {
         if (!FurnitureHighlightComposite._silhouetteFilter) {
             const filter = new ColorMatrixFilter();
@@ -49,8 +49,9 @@ export class FurnitureHighlightComposite {
     }
 
     /**
-     * `update`: `sources` are the visible layers, `alpha` the object's alpha (0-255), `inFront` puts the composite
-     * in front of the layers instead of behind them, `forceRebuild` redraws the silhouette (an animation frame).
+     * `sources` are the visible layers, `alpha` the object's alpha (0-255), `inFront` puts the
+     * composite in front of the layers instead of behind them, `forceRebuild` redraws the silhouette
+     * (an animation frame).
      */
     public update(sprite: IRoomObjectSprite, sources: IRoomObjectSprite[], filters: Filter[] | undefined, alpha: number, type: string, direction: number, inFront: boolean, forceRebuild: boolean): void {
         FurnitureHighlightComposite.applySpriteDefaults(sprite, type, direction);
@@ -91,7 +92,7 @@ export class FurnitureHighlightComposite {
         sprite.visible = true;
     }
 
-    /** `clear`: hides the sprite; `disposeTextures` also lets go of the drawn textures. */
+    /** Hides the sprite; `disposeTextures` also lets go of the drawn textures. */
     public clear(sprite: IRoomObjectSprite | undefined, disposeTextures: boolean): void {
         if (sprite) {
             sprite.visible = false;
@@ -139,8 +140,9 @@ export class FurnitureHighlightComposite {
     }
 
     /**
-     * A mirrored sprite is drawn mirrored in place and reaches back from its offset (`RoomSpriteCanvas`), where Flash
-     * drew a mirrored copy from it; the silhouette draws the layers the way the canvas does.
+     * A mirrored sprite is drawn mirrored in place and reaches back from its offset
+     * (`RoomSpriteCanvas`), where Flash drew a mirrored copy from it. The silhouette draws the
+     * layers the way the canvas does.
      */
     private static getLeft(source: IRoomObjectSprite): number {
         return source.flipH ? (source.offsetX - source.texture.width) : source.offsetX;
@@ -203,7 +205,7 @@ export class FurnitureHighlightComposite {
         this._rendered = RenderTexture.create({ width, height });
     }
 
-    /** `renderFilters`: each filter is drawn from the silhouette on its own, over the ones before it. */
+    /** Each filter is drawn from the silhouette on its own, over the ones before it. */
     private renderFilters(filters: Filter[]): void {
         if (!this._silhouette || !this._rendered) return;
 

@@ -8,15 +8,11 @@ import { useTranslation, useWindowActions } from '#base/context/system';
 import { TemplateWindow } from '#base/theme';
 
 /**
- * Flash's `moderation/ModActionCtrl`: the `modact_summary` window ("Mod action on: name"), opened
- * from the user info. A CFH topic (every topic of every category, `${help.cfh.topic.<id>}`) and a
- * sanction are picked; picking a topic clears the sanction (the topic-to-sanction map is never
- * filled, `initializeTopicToSanctionTypeMapping`) and asks the account's default sanction
- * (`ModToolSanction(-1, userId, topic)`), whose `CfhSanction` labels and enables "Default
- * sanction". "Custom sanction" refuses without a topic or a sanction, holds alert, ban and kick to
- * the init's permissions ("You have insufficient permissions.") and a message to text, then sends
- * the action's message (`onCustomSanctionButton`, `ModActionCtrl.as:233-300`) and closes. Both
- * sanctions carry the call for help the window was opened from (`getIssueId`), if any.
+ * The mod action window (`ModActionCtrl`, `modact_summary`), opened from the user info: a call for
+ * help topic and a sanction are picked. Picking a topic clears the sanction (Flash never fills its
+ * topic-to-sanction map) and asks for the account's default sanction, which labels and enables
+ * "Default sanction". "Custom sanction" holds alert, ban and kick to the init's permissions and
+ * requires a message. Both send the call for help the window was opened from, if any.
  */
 export const ModActionView = ({ userId, userName, issueId }: { userId: number; userName: string; issueId?: number }) => {
     const { send } = useWebSocketContext();

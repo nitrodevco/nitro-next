@@ -1,7 +1,4 @@
-/**
- * `HabboUnseenItemsUpdatedEvent.inventoryCount`: the unseen ids of every inventory category, which
- * `HabboToolbar.onUnseenItemsUpdate` shows on the toolbar's inventory icon.
- */
+/** The unseen ids of every inventory category, shown on the toolbar's inventory icon. */
 import { getUnseenInventoryCount } from '../../store/InventoryUnseenSlice';
 import { useInventoryStore } from '../../useInventoryStore';
 

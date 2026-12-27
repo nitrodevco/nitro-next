@@ -1,4 +1,4 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type ClientHelloComposerType = {
@@ -7,9 +7,9 @@ export type ClientHelloComposerType = {
     clientPlatform: number;
     deviceCategory: number;
     /**
-     * The features the client reads the newer packet layouts of (`ClientCapabilities.ts`), which
-     * build 116 lists after the four values above as a count and the names. None leaves the hello
-     * as every earlier client sends it.
+     * The features the client reads the newer packet layouts of (`ClientCapabilities.ts`), listed
+     * after the four values above as a count and the names. None leaves the hello as every earlier
+     * client sends it.
      */
     capabilities?: readonly string[];
 };

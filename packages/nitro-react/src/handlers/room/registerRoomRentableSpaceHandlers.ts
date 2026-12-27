@@ -7,9 +7,8 @@ import { roomStore } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * A rentable space keeps nothing about the rent on the furni, so the dialog is told by the
- * server: its status fills the widget, and a rent going through or being refused is a reason to
- * ask again rather than to guess.
+ * The furni keeps nothing about the rent, so the server tells the dialog: its status fills the
+ * widget, and a rent going through or being refused is a reason to ask again rather than to guess.
  */
 export const registerRoomRentableSpaceHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const getRequest = () => roomStore.getState().openWidgets[RoomWidgetEnum.RENTABLESPACE] as IRoomWidgetRequest | undefined;

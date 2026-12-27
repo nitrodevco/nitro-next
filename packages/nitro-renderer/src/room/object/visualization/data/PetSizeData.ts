@@ -2,7 +2,6 @@ import { IAssetGesture, IAssetPosture } from '@nitrodevco/nitro-api';
 
 import { AnimationSizeData } from './AnimationSizeData';
 
-/** Port of Flash `PetAnimationSizeData`. */
 export class PetSizeData extends AnimationSizeData {
     public static DEFAULT: number = -1;
 
@@ -18,7 +17,7 @@ export class PetSizeData extends AnimationSizeData {
         if (!postures.postures) return false;
 
         for (const posture of postures.postures) {
-            // Animation id 0 is a valid mapping - test for the key, as `PetAnimationSizeData` tests for null.
+            // Animation id 0 is a valid mapping, so test for the key.
             if (this._posturesToAnimations.has(posture.id)) continue;
 
             if (!this._defaultPosture) this._defaultPosture = posture.id;

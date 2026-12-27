@@ -1,10 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IWiredUserPermanentVariablesList } from './IWiredUserPermanentVariablesList';
 import { WiredVariableStorageParameterParser } from './WiredVariableStorageParameterParser';
 
-/** Flash `WiredUserPermanentVariablesList`. */
 export const WiredUserPermanentVariablesListParser = (wrapper: IMessageDataWrapper): IWiredUserPermanentVariablesList => {
     const entityType = wrapper.readInt();
     const entityId = wrapper.readInt();

@@ -1,17 +1,16 @@
 /**
- * The features a client names in its hello from Habbo's build 116 on
- * (`nitro-packets/src/ClientCapabilities.ts`) and the packets that change with them: the hello's
- * trailing list, the room dimmer's presets, which carry one more boolean each for a client that
- * announced `room_dimmer_lights` (`RoomDimmerPresetsMessageParser`) and none for any other, and the
- * pet inventory's `PetData`, which names the pet's room for a client that announced
- * `pet_inventory_locations` - in the inventory's packets that carry one (build 128's respect
- * notification reads its `PetData` with `includesRoom: false`), and the room's user packets, which
- * for a client that announced `avatar_collectibles` carry a real user's worn collectibles between
- * two values the client throws away (`UsersMessageParser`) and one more integer per update
- * (`UserUpdateMessageParser`); the user change carries the collectibles for every client. A client
- * that announced build 137's `trax_playlist_machine_id` gets the sound machine's id at the end of
- * its playlist (`PlayListMessageParser`). The packets build 116 added (pet retirement, pet rename, teleport relink) are held to their layouts
- * here too.
+ * The features a client names in its hello (`nitro-packets/src/ClientCapabilities.ts`) and the
+ * packets that change with them:
+ * - the hello's trailing list
+ * - `room_dimmer_lights`: each dimmer preset carries one more boolean
+ * - `pet_inventory_locations`: `PetData` names the pet's room in the inventory packets that carry
+ *   one; the respect notification's `PetData` never does
+ * - `avatar_collectibles`: the room's users carry a real user's worn collectibles between two thrown
+ *   away values, and each user update one more integer. The user change carries the collectibles for
+ *   every client
+ * - `trax_playlist_machine_id`: the playlist ends with the sound machine's id
+ *
+ * The pet retirement, pet rename and teleport relink layouts are held here too.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -177,8 +176,8 @@ const petValues = (pet, room) => [
 ];
 
 /**
- * Every packet that carries a `PetData`, with the values around it and where its pets end up -
- * `includesRoom: false` for build 128's respect notification, whose `PetData` never has the room.
+ * Every packet that carries a `PetData`, with the values around it and where its pets end up.
+ * `includesRoom: false` is for the respect notification, whose `PetData` never has the room.
  */
 const petPackets = [
     { packet: PetInventoryEventMessage, values: pets => [ 1, 0, pets.length, ...pets.flat() ], read: data => [ ...data.fragment.values() ] },
@@ -247,7 +246,7 @@ await test('the pet retirement and rename packets of build 116', () => {
     assert.deepEqual(plain(new PetRenameResultMessage().parse(wrapperOf([ 5, false ]))), { petId: 5, success: false });
 });
 
-/** What a user wears: an NFT avatar and two sets, one of them numbered, as `Ere` reads them. */
+/** What a user wears: an NFT avatar and two sets, one of them numbered. */
 const collectibles = { nftAvatarId: '4411', items: [ { figureSetId: 3501, serialNumber: 12, seriesSize: 500 }, { figureSetId: 3502, serialNumber: 0, seriesSize: 0 } ] };
 const collectibleValues = worn => [ worn.nftAvatarId, worn.items.length, ...worn.items.flatMap(item => [ item.figureSetId, item.serialNumber, item.seriesSize ]) ];
 

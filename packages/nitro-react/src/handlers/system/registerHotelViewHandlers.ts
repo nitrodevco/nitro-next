@@ -1,41 +1,9 @@
 /**
- * The reception's packets. `WidgetContainerLayout.activate` refreshes every widget and asks the
- * background schedule's timing code on each activation; each widget's `refresh` then asks the
- * server for what it shows:
+ * The reception's packets (`HabboLandingView`). Each activation refreshes every widget, which asks
+ * the server for what it shows. Answers are filtered on what was asked (the scheduling or time
+ * string).
  *
- * - `WidgetContainerWidget.refresh`: the timing code of the slot's own schedule. The answer picks
- *   the configuration code the slot shows (`onTimingCode` -> `switchCurrentWidget`), and the widget
- *   that code names is refreshed in turn (`refreshContent`).
- * - `GenericWidget.refresh`: each element's. `CustomTimerElementHandler` asks the seconds until its
- *   time string; `RequestBadgeButtonElementHandler` whether its badge request is fulfilled, and asks
- *   again on every `WiredRewardResultMessageEvent` once it exists; the `submitcompetitionroom`
- *   element whether the user is part of its goal's competition; the `communitygoaltimer` and
- *   `communitygoalscore` elements the community goal's progress - the score element again every
- *   `<pollMillis>` from then on (its `Timer`, which only `disable` - the games centre - stops);
- *   `DailyQuestElementHandler` the first easy daily quest; `ConcurrentUsersInfoElementHandler` the
- *   concurrent users goal's progress, and again every five seconds while the reception shows until
- *   a progress says the goal is reached (`onUpdateTimer`, stopped in `updateLocalization`).
- * - `DailyQuestWidget.refresh`: the first easy daily quest. The widget and the element ask for the
- *   next one, another difficulty, accept and cancel from their views.
- * - `CommunityGoalHallOfFameWidget.refresh`: the timing code of `landing.view.dynamic.slot.6.conf`;
- *   its answer asks for that code's hall of fame (`onTimingCode`). `CommunityGoalPrizesWidget` asks
- *   nothing - it draws the community goal's progress whoever asked for it.
- * - `BonusRarePromoWidget`: the bonus rare, from `initialize` and again from `refresh`, so twice
- *   on the first activation as in Flash.
- * - `PromoArticleWidget.refresh`: the articles, at most once in ten minutes.
- * - `CommunityGoalWidget.requestCommunityGoalProgress`: the progress, unless a request is pending.
- * - `HabboWayPromoWidget.refresh`: the community goal's progress too, for its counter - every time.
- * - `ExpiringCatalogPageWidget` (and its small one): the page that expires first, at most once in
- *   thirty seconds.
- * - `NextLimitedRareCountdownWidget`: the next limited rare, from `initialize` and from `refresh`
- *   (at most once in thirty seconds), unless `next.limited.rare.countdown.widget.disabled`; and again
- *   a second after the countdown it was told runs out (`setModeSwitchTimer`).
- *
- * The background schedule's answer also gives `MovingBackgroundObjects` its timing code. A visit
- * to an invisible catalogue page activates a visible reception again (`onExpiredLinkClick`).
- *
- * Every answer is filtered on what was asked (the scheduling or time string), as each listener
- * does. The listeners survive entering a room, as do the Flash layout and its current art.
+ * The listeners survive entering a room, as do the Flash layout and its current art.
  */
 import {
     BonusRareInfoMessage,
@@ -101,10 +69,10 @@ import {
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `PromoArticleWidget.refresh`: a new request only once the last is ten minutes old. */
+/** At most one request in this long, in milliseconds. */
 const PROMO_ARTICLES_REQUEST_INTERVAL_MS = 600000;
 
-/** `ExpiringCatalogPageWidget.refresh` and `NextLimitedRareCountdownWidget.refresh`: a new request only once the last is thirty seconds old. */
+/** At most one request in this long, in milliseconds. */
 const COUNTDOWN_REQUEST_INTERVAL_MS = 30000;
 
 export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnection) => {
@@ -125,11 +93,11 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
         setHotelViewConcurrentUsers,
         setHotelViewHallOfFame,
     } = systemStore.getState();
-    /** Whether a `CommunityGoalHallOfFameWidget` was built, which alone listens for its schedule's timing code. */
+    /** Whether a hall of fame widget was built; only then is its schedule's timing code listened for. */
     let hallOfFameInitialized = false;
     /**
-     * Each `ConcurrentUsersInfoElementHandler`'s update timer, by element: started when it is built,
-     * and stopped for good (`null`) by the progress that reaches the goal.
+     * The concurrent users elements' update timers, by element. `null` once a progress has reached
+     * the goal, which stops the timer for good.
      */
     const concurrentUsersPolls = new Map<string, ReturnType<typeof setInterval> | null>();
     let schedulingStr: string | undefined;
@@ -138,7 +106,7 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
     const promoArticlesRequestedAt = new Map<string, number>();
     const countdownRequestedAt = new Map<string, number>();
 
-    /** A widget's `refresh` throttle: whether the last request under the key is old enough, marking it if so. */
+    /** Whether the last request under the key is old enough, marking it as sent now if so. */
     const countdownDue = (key: string) => {
         const now = Date.now();
         const last = countdownRequestedAt.get(key);
@@ -150,19 +118,17 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
         return true;
     };
 
-    /** `NextLimitedRareCountdownWidget.requestNextLimitedRare`. */
     const requestNextLimited = () => {
         if (configBoolean('next.limited.rare.countdown.widget.disabled')) return;
 
         send(new GetLimitedOfferAppearingNextComposer({}));
     };
     const initializedWidgets = new Set<string>();
-    /** The request codes of every `RequestBadgeButtonElementHandler` built so far, each listening for a wired reward. */
+    /** The request codes of the badge request buttons built so far; each asks again on a wired reward. */
     const badgeRequestCodes = new Set<string>();
     /** The running `communitygoalscore` poll timers, by element. */
     const communityGoalScorePolls = new Map<string, ReturnType<typeof setInterval>>();
 
-    /** `GenericWidget.refresh`: one element handler's `refresh`. */
     const refreshElement = (element: HotelViewGenericElement, key: string) => {
         if (element.type === LANDING_VIEW_ELEMENT_CUSTOMTIMER) {
             send(new GetSecondsUntilComposer({ timeStr: hotelViewTimerTimeStr(element) }));
@@ -178,7 +144,7 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
         } else if (element.type === LANDING_VIEW_ELEMENT_CONCURRENTUSERSINFO) {
             send(new GetConcurrentUsersGoalProgressComposer({}));
 
-            // `onUpdateTimer`: every five seconds while the reception shows.
+            // Asked again every five seconds while the reception shows.
             if (!concurrentUsersPolls.has(key)) {
                 concurrentUsersPolls.set(key, setInterval(() => {
                     if (systemStore.getState().landingViewVisible) send(new GetConcurrentUsersGoalProgressComposer({}));
@@ -191,12 +157,11 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
 
             send(new GetCommunityGoalProgressComposer({}));
 
-            // `Timer.start` on a running timer changes nothing. A period of 0 or less is not polled.
+            // A period of 0 or less is not polled.
             if (!communityGoalScorePolls.has(key) && (pollMillis > 0)) communityGoalScorePolls.set(key, setInterval(() => send(new GetCommunityGoalProgressComposer({})), pollMillis));
         }
     };
 
-    /** `WidgetContainer.refresh`: the widget's `initialize` the first time, then its `refresh`. */
     const refreshWidget = (type: string, slot: number, code: string | null) => {
         const { config } = systemStore.getState();
         const key = `${slot}:${code ?? ''}:${type}`;
@@ -246,12 +211,12 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
                 send(new GetDailyQuestComposer({ easy: true, index: 0 }));
                 return;
             case LandingViewWidgetType.ACHIEVEMENTCOMPETITIONHALLOFFAME:
-                // `refresh`: the timing code of the bottom slot's schedule, whichever slot it is in.
+                // The timing code of the bottom slot's schedule, whichever slot it is in.
                 hallOfFameInitialized = true;
                 send(new GetCurrentTimingCodeComposer({ slotConfig: hallOfFameSchedule(config) }));
                 return;
             case LandingViewWidgetType.HABBOWAYPROMO:
-                // `HabboWayPromoWidget.refresh`: on every refresh, with no pending check of its own.
+                // Asked on every refresh, with no pending check of its own.
                 send(new GetCommunityGoalProgressComposer({}));
                 return;
         }
@@ -267,7 +232,7 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
 
         for (const slot of LANDING_VIEW_DYNAMIC_SLOTS) refreshWidget(hotelViewSlotWidget(config, slot), slot, null);
 
-        // `setupBottomSlotWidgetName`: a fixed widget named for the bottom slot is refreshed with the rest.
+        // A fixed widget named for the bottom slot is refreshed with the rest.
         const bottom = hotelViewSlotWidget(config, HOTEL_VIEW_BOTTOM_SLOT);
 
         if (BOTTOM_SLOT_LANDING_VIEW_WIDGETS.has(bottom)) refreshWidget(bottom, HOTEL_VIEW_BOTTOM_SLOT, null);
@@ -293,7 +258,6 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
                 if (data.code !== '') refreshWidget(hotelViewCodeWidget(config, data.code), slot, data.code);
             }
 
-            // `CommunityGoalHallOfFameWidget.onTimingCode`: the code's leaders, its list laid out by the code's variables.
             if (hallOfFameInitialized && (data.schedulingStr === hallOfFameSchedule(config)) && (data.code !== '')) {
                 setHotelViewTimingCode(data.schedulingStr, data.code);
                 send(new GetCommunityGoalHallOfFameComposer({ code: data.code }));
@@ -303,7 +267,7 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
         on(ConcurrentUsersGoalProgressMessage, (data) => {
             setHotelViewConcurrentUsers(data);
 
-            // `updateLocalization`: a reached goal stops every element's timer.
+            // A reached goal stops every element's timer.
             if (!isConcurrentUsersGoalReached(data.state)) return;
 
             for (const [ key, poll ] of concurrentUsersPolls) {
@@ -323,7 +287,6 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
             if (data.acknowledged) setHotelViewCommunityVoted(true);
         }),
         on(IsBadgeRequestFulfilledEventMessage, data => setHotelViewBadgeRequestFulfilled(data.requestCode, data.fulfilled)),
-        // `RequestBadgeButtonElementHandler.onReward`: each badge button asks again.
         on(WiredRewardResultMessage, () => {
             for (const requestCode of badgeRequestCodes) send(new GetIsBadgeRequestFulfilledComposer({ requestCode }));
         }),
@@ -332,7 +295,7 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
         on(LimitedOfferAppearingNextMessage, (data) => {
             setHotelViewNextLimited({ ...data, receivedAt: performance.now() });
 
-            // `setModeSwitchTimer`: asked again a second after the countdown runs out.
+            // Asked again a second after the countdown runs out.
             if (nextLimitedTimer !== undefined) clearTimeout(nextLimitedTimer);
 
             nextLimitedTimer = (data.appearsInSeconds > 0) ? setTimeout(requestNextLimited, (data.appearsInSeconds + 1) * 1000) : undefined;
@@ -340,7 +303,8 @@ export const registerHotelViewHandlers = ({ send, subscribe }: WebSocketConnecti
     ]);
     const unsubscribeStore = systemStore.subscribe((state, previous) => {
         if (state.landingViewVisible && !previous.landingViewVisible) activate();
-        // `HabboLandingView.onExpiredLinkClick`: only once initialized, and while the reception shows.
+        // An expired catalogue link activates the reception again, only once it has been initialized
+        // and while it shows.
         else if ((state.hotelViewReactivations !== previous.hotelViewReactivations) && state.landingViewVisible && (schedulingStr !== undefined)) activate();
     });
 

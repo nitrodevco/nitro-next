@@ -1,20 +1,15 @@
 /**
- * The state of Flash's `catalog/earnings/EarningsView` window (`vault_view.xml`) - what it writes
- * into its own elements: each category's credit, ducket and product captions, which of the claim
- * buttons are disabled (`setElementEnabled`), and whether the wired chest row has been shown.
+ * What the earnings window writes into its elements (`vault_view.xml`): each category's credit,
+ * ducket and product captions, the disabled claim buttons and whether the wired chest row shows.
+ * `resetView` is the fresh window Flash builds every time the vault opens.
  *
- * Flash builds a new `EarningsView` every time the vault opens, from a layout whose captions read
- * `0`, whose buttons are enabled and whose `wiredchest_container` is hidden; `resetView` is that
- * fresh window, and `EarningsController.showEarnings` calls it when it builds one.
- *
- * The category of a reward is its index in `_rewardCategories`. Two of them (`tutorial`,
- * `roombundlesales`) have no row in the layout: their values are kept, as Flash's
- * `findChildByName` simply found nothing to write to, and they count towards nothing.
+ * Two categories (`tutorial`, `roombundlesales`) have no row in the layout: their values are kept,
+ * as in Flash, and they count towards nothing.
  */
 import type { IIncomeRewardStatusData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** `EarningsView._rewardCategories` - a reward's `rewardCategory` is its index here. */
+/** A reward's `rewardCategory` is its index here. */
 export const EARNINGS_REWARD_CATEGORIES = [
     'tutorial',
     'dailygift',
@@ -37,14 +32,13 @@ export type EarningsRewardCategoryName = typeof EARNINGS_REWARD_CATEGORIES[numbe
 /** `EarningsView.ALL_CATEGORIES`: `claim_all_btn`'s category, answered with the same value. */
 export const EARNINGS_ALL_CATEGORIES = -1;
 
-/** `IncomeReward.rewardType` values `onIncomeRewardDataReceived` sums. */
 export const EARNINGS_REWARD_TYPE_DUCKETS = 0;
 export const EARNINGS_REWARD_TYPE_CREDITS = 1;
 
-/** `claim_all_btn` - the one element `setElementEnabled` names that is not a category's claim button. */
+/** The one element `setElementEnabled` names that is not a category's claim button. */
 export const EARNINGS_CLAIM_ALL_BUTTON = 'claim_all_btn';
 
-/** The categories `vault_view.xml` has a row for - the ones whose `<name>DucketValue` `findChildByName` finds. */
+/** The categories `vault_view.xml` has a row for. */
 const LAYOUT_CATEGORIES: ReadonlySet<EarningsRewardCategoryName> = new Set([
     'dailygift',
     'games',
@@ -60,10 +54,8 @@ const LAYOUT_CATEGORIES: ReadonlySet<EarningsRewardCategoryName> = new Set([
     'agency',
 ]);
 
-/** A category's claim button: `<name>_claim_button`. */
 export const earningsClaimButtonName = (category: EarningsRewardCategoryName) => `${category}_claim_button`;
 
-/** The captions of one category's `<name>CreditValue`, `<name>DucketValue` and `<name>ProductValue`. */
 export interface EarningsCategoryValues {
     credits: number;
     duckets: number;
@@ -71,22 +63,19 @@ export interface EarningsCategoryValues {
 }
 
 type State = {
-    /** Keyed by the category's index; a category never written reads `0` everywhere, as the layout's captions do. */
+    /** By category index; a category never written reads `0`, as the layout's captions do. */
     values: Record<number, EarningsCategoryValues>;
-    /** The elements `setElementEnabled` has disabled, by name; everything else is enabled, as the layout builds it. */
+    /** By element name; everything else is enabled. */
     disabledElements: Record<string, boolean>;
-    /** `wiredchest_container.visible`: hidden until the wired chests have something to claim. */
+    /** Hidden until the wired chests have something to claim. */
     wiredChestVisible: boolean;
 };
 
 type Actions = {
-    /** A new `EarningsView`: every caption `0`, every button enabled, the wired chest row hidden. */
+    /** Every caption `0`, every button enabled, the wired chest row hidden. */
     resetView: () => void;
-    /** `setElementEnabled`. */
     setElementEnabled: (name: string, enabled: boolean) => void;
-    /** `onIncomeRewardDataReceived`. */
     applyIncomeRewardData: (data: IIncomeRewardStatusData[]) => void;
-    /** `onIncomeRewardClaimResponse`. */
     applyIncomeRewardClaimResponse: (rewardCategory: number, result: boolean) => void;
 };
 
@@ -100,13 +89,11 @@ export type EarningsViewSlice = State & Actions;
 
 const NO_VALUES: EarningsCategoryValues = { credits: 0, duckets: 0, products: 0 };
 
-/** The values a category shows. */
 export const earningsCategoryValues = (values: Record<number, EarningsCategoryValues>, category: number): EarningsCategoryValues => values[category] ?? NO_VALUES;
 
 /**
- * `ducketValueForCategory`: the duckets a claim of this category would add - `int` of its
- * `DucketValue` caption, `0` for a category without a row, and for `ALL_CATEGORIES` the sum over
- * every category (`getTotalDucketsToClaim`).
+ * The duckets a claim of this category would add: `0` for a category without a row, and for
+ * `ALL_CATEGORIES` the sum over every category.
  */
 export const earningsDucketValueForCategory = (values: Record<number, EarningsCategoryValues>, category: number): number => {
     if (category === EARNINGS_ALL_CATEGORIES) {
@@ -125,8 +112,8 @@ export const earningsDucketValueForCategory = (values: Record<number, EarningsCa
 };
 
 /**
- * `updateRewardsForCategory(category, credits, duckets, products = 0)`: the product caption is only
- * written when there are products, so a claim that zeroes the category leaves it as it was.
+ * The product caption is only written when there are products, so a claim that zeroes the category
+ * leaves it as it was.
  */
 const updateRewardsForCategory = (values: Record<number, EarningsCategoryValues>, category: number, credits: number, duckets: number, products = 0) => {
     const current = earningsCategoryValues(values, category);
@@ -144,7 +131,7 @@ export const createEarningsViewSlice: StateCreator<EarningsViewSlice, [], [], Ea
         let wiredChestVisible = x.wiredChestVisible;
         const withRewards = new Set<string>();
 
-        // `getDistinctRewardCategories`, in the order they first appear.
+        // In the order they first appear.
         const categories = [ ...new Set(data.map(reward => reward.rewardCategory)) ];
 
         for (const category of categories) {

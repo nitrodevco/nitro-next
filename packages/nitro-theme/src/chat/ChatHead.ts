@@ -1,8 +1,7 @@
 /**
- * The speaker's face in a chat bubble, as `ChatBubbleFactory` draws it: an avatar's head with the chest
- * colour that tints the style's colour layer, or a pet's face. One render each - who keeps it, and for
- * how long, is the caller's (nitro-react's `useChatAvatarHead` and `useChatPetFace` cache them for every
- * bubble; Nitro Studio's previews draw one at a time).
+ * The speaker's face in a chat bubble (`ChatBubbleFactory`): an avatar's head with the chest colour
+ * that tints the style's colour layer, or a pet's face. One render each; who keeps it, and for how
+ * long, is the caller's.
  *
  * Unlike the other chat modules this one needs the renderer: Nitro Studio's Chat bubbles page, which
  * loads neither Pixi nor the room engine, imports those one by one and leaves this out.
@@ -26,7 +25,7 @@ export interface ChatHeadRender {
     placeholder: boolean;
 }
 
-/** `ChatBubbleFactory.getUserImage`: a figure's head at chat size and its chest colour; `undefined` for one the renderer cannot draw. */
+/** A figure's head at chat size and its chest colour; `undefined` for one the renderer cannot draw. */
 export const renderChatHead = (figure: string, gender: AvatarGenderType, onReady: () => void): ChatHeadRender | undefined => {
     const avatarImage = GetAvatarRenderManager().createAvatarImage(figure, AvatarScaleType.Large, gender, { resetFigure: onReady }, { resetEffect: onReady });
 
@@ -43,10 +42,10 @@ export const renderChatHead = (figure: string, gender: AvatarGenderType, onReady
     return { texture: placeholder ? undefined : texture, chestColor, placeholder };
 };
 
-/** `ChatBubbleFactory.getPetImage`'s direction, in degrees: facing direction 2. */
+/** In degrees: facing direction 2. */
 const CHAT_PET_DIRECTION = 90;
 
-/** The one pet type `ChatBubbleFactory.getPetImage` draws whole (the cow). */
+/** The cow, the one pet type drawn whole. */
 const FULL_BODY_CHAT_PET_TYPE = 35;
 
 /** The engine's picture without its empty edges, reduced where a bubble would leave only its legs; the picture itself is let go. */
@@ -60,17 +59,17 @@ const reducePetPicture = (picture: Texture): RenderTexture | undefined => {
 };
 
 /**
- * `ChatBubbleFactory.getPetImage`: a pet's head - the cow whole - at chat size, from the texture pool:
- * whoever shows it owns it. A pet still downloading answers the engine's placeholder, and `listener`
- * gets the finished face (`textureReady`), which is its own as well.
+ * A pet's head (the cow whole) at chat size, from the texture pool: whoever shows it owns it. A pet
+ * still downloading answers the engine's placeholder, and `listener` gets the finished face
+ * (`textureReady`), which is its own as well.
  *
  * Not as Flash has it:
- * - Flash asks the room engine for its 32px graphics. Only the 64px ones are published, so those are
- *   drawn at their own size. A bubble keeps the bottom rows of a face too tall for it, which would
- *   leave a cow its legs, so a picture it would cut half of is reduced to fit (`chatPetFaceScale`).
- * - The picture is cut to what is drawn on it. Flash's `RoomObjectSpriteVisualization.boundingRectangle`
- *   measures from the object's origin when the first layer, here the hidden body, has no bitmap, so a
- *   head came with empty rows under it. Habbo's JavaScript client measures only the layers that have one.
+ * - Flash asks for 32px graphics. Only the 64px ones are published, so those are drawn at their own
+ *   size. A bubble keeps the bottom rows of a face too tall for it, which would leave a cow its
+ *   legs, so a picture it would cut half of is reduced to fit (`chatPetFaceScale`).
+ * - The picture is cut to what is drawn on it. Flash measures from the object's origin when the
+ *   first layer, here the hidden body, has no bitmap, so a head came with empty rows under it.
+ *   Habbo's JavaScript client measures only the layers that have one.
  */
 export const renderChatPetFace = async (figure: PetFigureData, posture: string, listener: IGetImageListener): Promise<RenderTexture | undefined> => {
     const picture = await renderPetFigureTexture(figure, {

@@ -1,10 +1,10 @@
 /**
- * What the theme needs of the app it is drawn in - given once, at start-up, before anything is drawn
- * (`configureThemeHost`). The theme itself holds no app state: nitro-react hands it the client's asset
- * bundles, config and window manager; Nitro Studio's previews hand it their own.
+ * What the theme needs from the app, given once before anything is drawn (`configureThemeHost`). The
+ * theme holds no app state: nitro-react and Nitro Studio each pass their own bundles, config and
+ * window stack.
  *
- * Left unconfigured, the theme still draws: no bundle loads (`loadAssetBundle` answers `false`), no
- * config value is set, and windows stack in a small window manager of the theme's own.
+ * Unconfigured, it still draws: no bundle loads (`loadAssetBundle` answers `false`), no config value
+ * is set, and windows stack in the theme's own small manager.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -26,7 +26,7 @@ export interface ThemeHost {
     releaseWindow: (id: string) => void;
 }
 
-/* ---------------------------------------------------------------- the theme's own window stack */
+/* ---------------------------------------------------------------- The theme's own window stack. */
 
 const BASE_Z_INDEX = 100;
 const zIndexes = new Map<string, number>();
@@ -56,16 +56,13 @@ const DEFAULT_HOST: ThemeHost = {
 
 let host: ThemeHost = DEFAULT_HOST;
 
-/** Gives the theme what it needs of the app; what is left out keeps the theme's own. */
+/** Gives the theme what it needs of the app; anything left out keeps the theme's own. */
 export const configureThemeHost = (next: Partial<ThemeHost>) => {
     host = { ...host, ...next };
 };
 
-/** The host as configured - read on each call, so a component reads what start-up gave it. */
 export const themeHost = (): ThemeHost => host;
 
-/** `ThemeHost.useConfigValue`, as the hook the components call. */
 export const useThemeConfigValue = <T>(key: string): T | undefined => host.useConfigValue<T>(key);
 
-/** `ThemeHost.useWindowZIndex`, as the hook the components call. */
 export const useThemeWindowZIndex = (id: string): number => host.useWindowZIndex(id);

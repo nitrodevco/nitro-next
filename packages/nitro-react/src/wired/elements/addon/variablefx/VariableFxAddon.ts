@@ -1,27 +1,23 @@
 /**
- * `addons/variablefx/§_-416§` - the base of the six Variable FX addons (health points, progress
- * bar, levelling progress, status bar, boss bar, number display): an effect drawn over the users or
- * furni of the box's source type showing one of their variables. Each subclass only fixes its
- * category (`categoryId`) and, for two of them, one more int param or the string param.
+ * The base of the six Variable FX add-ons (health points, progress bar, levelling progress, status
+ * bar, boss bar, number display): an effect drawn over the users or furni of the box's source type
+ * showing one of their variables. Each subclass only fixes its category (`categoryId`) and, for two
+ * of them, one more int param or the string param.
  *
- * Int params (`writeIntParams`):
- * `[ sourceType, visibility, showMode, updateMask, showOnMouseHover, showDuration, styleId, colorId,
- * widthId, rendererId, defaultMin (long: 10, 11), defaultMax (long: 12, 13), overrideMinEnabled,
- * overrideMaxEnabled, overrideMinTarget, overrideMaxTarget, audienceValue (long: 18, 19), segments ]`
- * and at 21 the subclass's extra int (0 for a class without one), then since WIN63-202610121624 at
- * 22 the order in the fx stack (`variablefx/_-j10.writeIntParams`). `readIntParams` reads each long's low word only (11, 13, 19),
- * as Flash does. Variable ids: `[ override min, override max, audience ]`.
+ * Int params: `[ sourceType, visibility, showMode, updateMask, showOnMouseHover, showDuration,
+ * styleId, colorId, widthId, rendererId, defaultMin (long: 10, 11), defaultMax (long: 12, 13),
+ * overrideMinEnabled, overrideMaxEnabled, overrideMinTarget, overrideMaxTarget, audienceValue (long:
+ * 18, 19), segments ]`, at 21 the subclass's extra int (0 for a class without one) and at 22 the
+ * order in the fx stack. Each long is read from its low word only (11, 13, 19), as in Flash.
+ * Variable ids: `[ override min, override max, audience ]`.
  *
- * The dialog is 1.45 times as wide (`widthModifier`) and has a furni / user source type selector in
- * its header (`§_-J2U§`, the int param 0). `validate` refuses a value range whose maximum is not
- * above its minimum, for the categories that have one.
+ * The dialog is 1.45 times as wide and has a furni / user source type selector in its header (int
+ * param 0). `validate` refuses a value range whose maximum is not above its minimum, for the
+ * categories that have one.
  *
- * The form is the editor state `§_-P1n§` (always sanitised, as Flash sanitises it after every
- * change) plus what the presets hold on their own and `currentState()` applies on top: the value
- * range's two number inputs and the two override rows (checkbox + variable picker, whose target is
- * the row's source type). The change functions below are the presets' listeners
- * (`stateChanged` / `onNumberChange` / `onRowChange` / `onAudienceVariableSaved`) and the header's
- * `sourceType` setter.
+ * The form is the editor state (always sanitised, as in Flash) plus what the presets hold on their
+ * own and `currentState()` applies on top: the value range's two number inputs and the two override
+ * rows (checkbox + variable picker, whose target is the row's source type).
  */
 import { IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -33,52 +29,47 @@ import { VariableFxAudience } from './model/VariableFxEditorEnums';
 import { variableFxCategoryUsesValueRange, variableFxRendererSupportsSegments } from './model/VariableFxEditorMetadata';
 import { createVariableFxState, sanitizeVariableFxState, variableFxCurrentStyle, variableFxSegmentRendererId, VariableFxState } from './model/VariableFxState';
 
-/** `§_-416§.widthModifier`. */
 export const VARIABLE_FX_WIDTH_MODIFIER = 1.45;
 
-/** `getHeaderSourceTypeSelectorParam` - furni or users. */
+/** Furni or users. */
 export const VARIABLE_FX_SOURCE_TYPES: readonly number[] = [ WIRED_SOURCE_FURNI, WIRED_SOURCE_USER ];
 
-/** `VariableFxVariableOverrideRowPreset.§_-Z2m§` / `MAXIMUM`. */
 export const VARIABLE_FX_OVERRIDE_MIN = 0;
 export const VARIABLE_FX_OVERRIDE_MAX = 1;
 
-/** One `VariableFxVariableOverrideRowPreset`: its checkbox and its picker (the picker's target is the row's `§_-E§`). */
+/** One override row: its checkbox and its picker (the picker's target is the row's source type). */
 export interface VariableFxOverrideRow {
     enabled: boolean;
     picker: WiredVariablePickerState;
 }
 
 export interface VariableFxForm {
-    /** `§_-P1n§`. */
     state: VariableFxState;
-    /** `VariableFxValueRangePreset`'s two number inputs. */
+    /** The value range's two number inputs. */
     rangeMin: number;
     rangeMax: number;
     overrideMin: VariableFxOverrideRow;
     overrideMax: VariableFxOverrideRow;
-    /** `wiredContext.roomVariablesList.variables` - the pickers are re-initialised from it when the source type changes. */
+    /** The pickers are re-initialised from it when the source type changes. */
     roomVariables: readonly IWiredVariable[] | undefined;
 }
 
-/** What a subclass adds to `§_-416§`. */
+/** What a subclass adds. */
 export interface VariableFxAddonOptions {
     code: number;
     categoryId: number;
-    /** The int param at 21: `§_-t1W§` writes `subRendererId`, `§_-N1s§` the icon alignment. */
+    /** The int param at 21. */
     extraIntParam?: 'subRendererId' | 'iconAlignment';
-    /** `§_-N1s§` keeps the number display's icon in the string param. */
+    /** The number display keeps its icon in the string param. */
     iconStringParam?: boolean;
 }
 
-/** `VariableFxVariableOverrideRowPreset.sourceOptionsForType` - the row's selector: the box's source type or global. */
+/** The row's selector: the box's source type or global. */
 export const variableFxOverrideSourceTypes = (sourceType: number): readonly number[] =>
     (sourceType === WIRED_SOURCE_FURNI) ? [ WIRED_SOURCE_FURNI, VariableExtraSourceTypes.GLOBAL_SOURCE ] : [ WIRED_SOURCE_USER, VariableExtraSourceTypes.GLOBAL_SOURCE ];
 
-/** `VariableFxVariableOverrideRowPreset.variableSelectionFilter`. */
 export const variableFxOverrideFilter = (variable: IWiredVariable): boolean => variable.hasValue && !variable.requiresExecutionContext;
 
-/** `VariableFxVariableOverrideRowPreset.init(variables, state)`. */
 const initOverrideRow = (variables: readonly IWiredVariable[] | undefined, state: VariableFxState, kind: number): VariableFxOverrideRow => {
     const isMin = kind === VARIABLE_FX_OVERRIDE_MIN;
 
@@ -88,7 +79,7 @@ const initOverrideRow = (variables: readonly IWiredVariable[] | undefined, state
     };
 };
 
-/** `VariableFxAdvancedRangePreset.refreshForSourceType` - its rows re-read from the state while the section shows. */
+/** The rows re-read from the state while the section shows. */
 const refreshOverrideRows = (form: VariableFxForm): VariableFxForm => {
     if (!variableFxCategoryUsesValueRange(form.state.categoryId)) return form;
 
@@ -100,9 +91,9 @@ const refreshOverrideRows = (form: VariableFxForm): VariableFxForm => {
 };
 
 /**
- * `VariableFxVisualizationSettingsPreset.applyToState` on a state its dropdowns show: a hidden or
- * disabled dropdown writes nothing, except that a shown but disabled segments dropdown clears the
- * segments and a hidden or disabled icon dropdown clears the icon.
+ * Applies the visualization rules to a state: a hidden or disabled dropdown writes nothing, except
+ * that a shown but disabled segments dropdown clears the segments and a hidden or disabled icon
+ * dropdown clears the icon.
  */
 export const applyVariableFxVisualizationRules = (state: VariableFxState): VariableFxState => {
     const style = variableFxCurrentStyle(state);
@@ -116,10 +107,8 @@ export const applyVariableFxVisualizationRules = (state: VariableFxState): Varia
 };
 
 /**
- * `VariableFxAdvancedRangePreset.applyToState(state, finalize)` - the rows' values, while the section
- * shows. A row's `selectedVariableId` is the picker's `selected?.variableId` whether or not it
- * finalizes (`finalizeSelection` only adds the history side effect), so a selection the room's list
- * no longer has is written as none.
+ * The rows' values, while the section shows. A selection the room's list no longer has is written as
+ * none.
  */
 const applyOverrideRows = (form: VariableFxForm, state: VariableFxState): VariableFxState => {
     if (!variableFxCategoryUsesValueRange(state.categoryId)) return state;
@@ -135,34 +124,33 @@ const applyOverrideRows = (form: VariableFxForm, state: VariableFxState): Variab
     };
 };
 
-/** `VariableFxValueRangePreset.applyToState` - the two inputs, while the section shows. */
+/** The two inputs, while the section shows. */
 const applyValueRange = (form: VariableFxForm, state: VariableFxState): VariableFxState =>
     variableFxCategoryUsesValueRange(state.categoryId) ? { ...state, defaultMinValue: form.rangeMin, defaultMaxValue: form.rangeMax } : state;
 
-/** `currentState()` - every preset applied to the state, then sanitised. */
+/** Every preset applied to the state, then sanitised. */
 export const currentVariableFxState = (form: VariableFxForm): VariableFxState =>
     sanitizeVariableFxState(applyOverrideRows(form, applyValueRange(form, applyVariableFxVisualizationRules(form.state))));
 
-/** `VariableFxVisualizationSettingsPreset.stateChanged` - a dropdown of the visualization section changed. */
+/** A dropdown of the visualization section changed. */
 export const changeVariableFxVisualization = (form: VariableFxForm, patch: Partial<VariableFxState>): VariableFxForm => ({
     ...form,
     state: sanitizeVariableFxState(applyVariableFxVisualizationRules({ ...form.state, ...patch })),
 });
 
-/** `VariableFxValueRangePreset.onNumberChange`. */
 export const changeVariableFxValueRange = (form: VariableFxForm, rangeMin: number, rangeMax: number): VariableFxForm => {
     const next = { ...form, rangeMin, rangeMax };
 
     return { ...next, state: sanitizeVariableFxState(applyValueRange(next, form.state)) };
 };
 
-/** `VariableFxVisibilitySettingsPreset.stateChanged` - the show mode, the update mask, the duration, the hover flag or a plain audience changed. */
+/** The show mode, the update mask, the duration, the hover flag or a plain audience changed. */
 export const changeVariableFxVisibility = (form: VariableFxForm, patch: Partial<Pick<VariableFxState, 'visibility' | 'showMode' | 'showOnMouseHover' | 'updateMask' | 'showDuration'>>): VariableFxForm => ({
     ...form,
     state: sanitizeVariableFxState({ ...form.state, ...patch }),
 });
 
-/** `VariableFxVisibilitySettingsPreset.onAudienceVariableSaved` - the audience popup's save. */
+/** The audience popup's save. */
 export const saveVariableFxAudienceVariable = (form: VariableFxForm, variableId: string, withValue: boolean, value: number): VariableFxForm => ({
     ...form,
     state: sanitizeVariableFxState({
@@ -173,20 +161,19 @@ export const saveVariableFxAudienceVariable = (form: VariableFxForm, variableId:
     }),
 });
 
-/** `VariableFxAdvancedRangePreset.onRowChange` - an override row's checkbox, picker or source type changed. */
+/** An override row's checkbox, picker or source type changed. */
 export const changeVariableFxOverrideRow = (form: VariableFxForm, kind: number, row: VariableFxOverrideRow): VariableFxForm => {
     const next = (kind === VARIABLE_FX_OVERRIDE_MIN) ? { ...form, overrideMin: row } : { ...form, overrideMax: row };
 
     return { ...next, state: sanitizeVariableFxState(applyOverrideRows(next, form.state)) };
 };
 
-/** `§_-416§.sourceType = x` - the header's selector. */
+/** The header's source type selector. */
 export const setVariableFxSourceType = (form: VariableFxForm, sourceType: number): VariableFxForm =>
     refreshOverrideRows({ ...form, state: sanitizeVariableFxState({ ...form.state, sourceType }) });
 
-/** `§_-416§.readIntParams(intParams, state)` + the subclass's. */
 const readIntParams = (params: number[], state: VariableFxState, options: VariableFxAddonOptions): VariableFxState => {
-    // AS3 coerces a missing entry to 0 for an int field, while `param != 0` is true for one.
+    // As in AS3: a missing entry reads as 0 for an int field, while `param != 0` is true for one.
     const int = (index: number): number => params[index] ?? 0;
     const flag = (index: number): boolean => params[index] !== 0;
 
@@ -219,7 +206,6 @@ const readIntParams = (params: number[], state: VariableFxState, options: Variab
     return next;
 };
 
-/** `§_-416§.writeIntParams(params, state)` + the subclass's. */
 const writeIntParams = (state: VariableFxState, options: VariableFxAddonOptions): number[] => {
     const params: number[] = [
         state.sourceType,
@@ -252,7 +238,6 @@ const writeIntParams = (state: VariableFxState, options: VariableFxAddonOptions)
     return params;
 };
 
-/** `§_-416§.onEditStart`. */
 const createVariableFxForm = (triggerable: WiredTriggerable, options: VariableFxAddonOptions): VariableFxForm => {
     const roomVariables = triggerable.wiredContext.roomVariablesList?.variables;
     const state = sanitizeVariableFxState({
@@ -273,10 +258,9 @@ const createVariableFxForm = (triggerable: WiredTriggerable, options: VariableFx
     };
 };
 
-/** One `§_-416§` subclass. */
+/** One subclass. */
 export const createVariableFxAddon = (options: VariableFxAddonOptions): WiredElementDefinition<VariableFxForm> => ({
     holder: 'addon',
-    // WIN63-202610121624 `variablefx/_-j10.allowScrolling`.
     allowScrolling: true,
     code: options.code,
     widthModifier: VARIABLE_FX_WIDTH_MODIFIER,

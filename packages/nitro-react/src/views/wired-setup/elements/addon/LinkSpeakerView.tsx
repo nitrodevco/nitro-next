@@ -1,7 +1,3 @@
-/**
- * `_-z14` (Link Speaker) `.buildInputs` (WIN63-202610201032) - "Speak for:" with the two
- * checkboxes, Message (0) and Dataframe (1).
- */
 import { LinkSpeakerForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

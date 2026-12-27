@@ -1,12 +1,12 @@
 /**
- * `actiontypes/chests/§_-qN§` (INITIATE_TRANSACTION) - offers the selected users a contract
- * between the picked chests and contract furni.
+ * Offers the selected users a contract between the picked chests and contract furni
+ * (`INITIATE_TRANSACTION`).
  *
- * Int params: `[ mode, multiplier value, multiplier option, multiplier variable target,
- * timeout enabled, timeout seconds ]` - the mode is one of `wiredfurni.params.contract.mode.0`
- * to `.2` (Flash's `§_-GD§` rules: 0 takes no multiplier, 2 retitles it), the multiplier a
- * `ValueOrVariableSection` (1 to 500, or a variable of merged section 0), and the timeout 30 to
- * 3600 seconds under its checkbox. Variable ids: `[ the multiplier variable ]`.
+ * Int params: `[ mode, multiplier value, multiplier option, multiplier variable target, timeout
+ * enabled, timeout seconds ]`. The mode is one of `wiredfurni.params.contract.mode.0` to `.2` (0
+ * takes no multiplier, 2 retitles it), the multiplier 1 to 500 or a variable of merged section 0,
+ * and the timeout 30 to 3600 seconds under its checkbox. Variable ids: `[ the multiplier variable
+ * ]`.
  *
  * Selections: furni selection 0 is the chests, 1 the contracts; merged section 0 pairs furni
  * selection 2 with user selection 1.
@@ -20,19 +20,17 @@ import { getWiredBoolean, getWiredInt, getWiredRoomVariables } from '../../../Wi
 import { ActionTypeCodes } from '../actionCodes';
 import { WIRED_VARIABLE_ID_NONE } from '../ActionVariableReference';
 
-/** `§_-GD§.§_-h1F§` - the contract mode without a multiplier. */
+/** The contract mode without a multiplier. */
 export const CONTRACT_MODE_NO_MULTIPLIER = 0;
-/** `§_-GD§.§_-Jq§` - the mode whose multiplier is titled `contract.multiplier_selection2`. */
+/** The mode whose multiplier is titled `contract.multiplier_selection2`. */
 export const CONTRACT_MODE_MULTIPLIER_2 = 2;
-/** `ValueOrVariableSection(..., 1, 500)`. */
 export const CONTRACT_MULTIPLIER_MAX = 500;
-/** `NumberInputParam(300, 30, 3600)`. */
 export const CONTRACT_TIMEOUT_MIN = 30;
 export const CONTRACT_TIMEOUT_MAX = 3600;
 
 export interface InitiateTransactionActionForm {
     mode: number;
-    /** The multiplier `ValueOrVariableSection`; its picker's target is merged section 0's type. */
+    /** Its picker's target is merged section 0's type. */
     multiplier: WiredValueOrVariableState;
     timeoutEnabled: boolean;
     timeout: number;
@@ -43,7 +41,8 @@ export const initiateTransactionAction: WiredElementDefinition<InitiateTransacti
     code: ActionTypeCodes.INITIATE_TRANSACTION,
     createForm: (triggerable) => {
         const option = getWiredInt(triggerable, 2);
-        // Flash: a multiplier given as a value has no variable (`WiredVariable.§_-i8§`), one given as a variable the value 1.
+        // A multiplier given as a value has no variable, and one given as a variable has the value
+        // 1, as in Flash.
         const variableId = (option === VALUE_OR_VARIABLE_OPTION_VALUE) ? WIRED_VARIABLE_ID_NONE : (triggerable.variableIds[0] ?? '');
         const value = (option === VALUE_OR_VARIABLE_OPTION_VALUE) ? getWiredInt(triggerable, 1) : 1;
 

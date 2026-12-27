@@ -1,13 +1,8 @@
 /**
- * The collectibles hub's packets - the listeners `CollectiblesController.initComponent` adds
- * (`RedeemNftLootBoxStateMessageEvent`, `RedeemNftLootBoxResultMessageEvent`), those
- * `CollectiblesView` and each of its tabs add when the hub is built (`addMessageEvents` of
- * `CollectiblesView`, `CollectionsTab`, `MintInventoryListTab`, `ShopTab`, `TransferNftsTab`,
- * `RewardClaimsTab`), and `HabboCatalog`'s answers to a token pack or shop offer purchase
- * (`onNftStorePurchase`, and `onPurchaseOK` / `onPurchaseError` disposing the confirmation).
+ * The collectibles hub's packets, and the answers to a token pack or shop offer purchase.
  *
- * Before the hub is built its tabs are not listening, so what they would take is dropped - as in
- * Flash, where the listeners only exist once `showCollectibleHub` has made the view.
+ * Before the hub is built its tabs are not listening, so what they would take is dropped, as in
+ * Flash.
  */
 import {
     CollectableMintableItemTypesMessage,
@@ -62,11 +57,9 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
     const hubListening = () => collectiblesStore.getState().hubCreated;
 
     return subscribeAll(subscribe, [
-        // `CollectiblesController`.
         on(RedeemNftLootBoxStateMessage, data => onRedeemNftLootBoxState(data.state, data.openerAvatarId, data.reward)),
         on(RedeemNftLootBoxResultMessage, data => onRedeemNftLootBoxResult(data.resultCode)),
 
-        // `CollectiblesView`.
         on(CollectibleWalletAddressesMessage, (data) => {
             if (hubListening()) onCollectibleWalletAddresses(send, data.stardustWalletAddress, data.walletAddresses);
         }),
@@ -74,7 +67,6 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
             if (hubListening()) onCollectorScore(data.score, data.highestScore, data.level);
         }),
 
-        // `CollectionsTab`.
         on(NftCollectionsMessage, (data) => {
             if (hubListening()) onNftCollections(send, data.nftCollections);
         }),
@@ -85,7 +77,6 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
             if (hubListening()) onCollectionClaimResult(send, false, data.collectionId, data.walletAddress, data.success);
         }),
 
-        // `MintInventoryListTab`.
         on(CollectibleMintTokenCountMessage, (data) => {
             if (hubListening()) onCollectibleMintTokenCount(send, data.totalTokens);
         }),
@@ -102,12 +93,10 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
             if (hubListening()) onCollectibleMintableItemResult(send, data.mintResult);
         }),
 
-        // `ShopTab`.
         on(NftStoreOffersMessage, (data) => {
             if (hubListening()) onNftStoreOffers(send, data.nftStoreOffers);
         }),
 
-        // `TransferNftsTab`.
         on(NftTransferFeeMessage, (data) => {
             if (hubListening()) onNftTransferFee(data.transferFee);
         }),
@@ -115,7 +104,6 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
             if (hubListening()) onNftTransferResult(data.resultCode);
         }),
 
-        // `RewardClaimsTab`.
         on(NftClaimsMessage, (data) => {
             if (hubListening()) onNftClaims(data.nftClaims);
         }),
@@ -123,8 +111,8 @@ export const registerCollectiblesHandlers = ({ send, subscribe }: WebSocketConne
             if (hubListening()) onNftClaimResult(data.resultCode);
         }),
 
-        // `HabboCatalog`, for the confirmation of a token pack or shop offer. The catalogue's own
-        // handlers show the alerts of `onPurchaseError`; this only takes the dialog down.
+        // The confirmation of a token pack or shop offer. The catalogue's own handlers show the
+        // purchase error alerts; this only takes the dialog down.
         on(NftStorePurchaseMessage, data => onNftStorePurchase(data.result)),
         on(PurchaseOKMessage, () => onCollectiblesPurchaseAnswered()),
         on(PurchaseErrorMessage, () => onCollectiblesPurchaseAnswered()),

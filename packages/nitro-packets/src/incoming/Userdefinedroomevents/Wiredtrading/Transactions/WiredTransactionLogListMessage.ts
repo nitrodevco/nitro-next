@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredTransactionLogList } from './Data/IWiredTransactionLogList';
@@ -8,7 +8,7 @@ export type WiredTransactionLogListMessageType = {
     logs: IWiredTransactionLogList;
 };
 
-/** The answer to `WiredTransactionGetChestLogsComposer` and `WiredTransactionGetRoomLogsComposer`. Flash parser `_-G2P._-U2n`. */
+/** The answer to `WiredTransactionGetChestLogsComposer` and `WiredTransactionGetRoomLogsComposer`. */
 export class WiredTransactionLogListMessage implements IIncomingPacket<WiredTransactionLogListMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredTransactionLogListMessageType {
         const logs = WiredTransactionLogListParser(wrapper);

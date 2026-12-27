@@ -1,7 +1,7 @@
 /**
- * A song asked to play at a priority - Flash's `SongStartRequestData`. The start position keeps
- * running while the song's samples download, so a song that took two seconds to load joins two
- * seconds in, where the room's other listeners are.
+ * A song asked to play at a priority (`SongStartRequestData`). The start position keeps running
+ * while the samples download, so a song that took two seconds to load joins two seconds in, where
+ * the room's other listeners are.
  */
 export class SongStartRequestData {
     private readonly _playRequestTime = performance.now();

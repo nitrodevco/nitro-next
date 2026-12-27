@@ -1,30 +1,22 @@
 /**
- * What `catalog/habbicons/HabbiconController` keeps between packets: the user's habbicons
- * (`§_-01z§`), the recently used ones (`§_-c2R§`), the shop's sets (`§_-a14§`, `§_-Q1e§`) and
- * habbicons (`§_-4r§`), and the flags of its requests.
+ * What the habbicon controller keeps between packets: the user's habbicons, the recently used ones,
+ * the shop's sets and habbicons, and the flags of its requests (`HabbiconController`).
  *
- * `updateCachedShopItemState` and `markCollectionRewardClaimable` - how a status change or a
- * `HabbiconInfo` is written back into the shop data - are ported as the transitions below; Flash
- * mutated the shared parser objects in place, here each change builds new ones.
+ * Flash changes the shared parser objects in place; here each change builds new ones.
  *
- * Which habbicons are new is build 128's `_ownInventory`, a set the controller keeps itself
- * (`handleNewOwnedHabbicon`, `removeUnseenHabbicon`, `resetUnseenHabbicons`), where build 116 kept
- * them in the inventory's `UnseenItemTracker` as category 8 - so seeing them tells the server
- * nothing any more. Its `hce_unseen_habbicons_updated` needs no event here: the readers read
- * `unseenHabbiconIds`.
+ * Which habbicons are new is a set kept here, not in the inventory's unseen item tracker, so seeing
+ * them tells the server nothing.
  *
- * `change` is the last `HabbiconControllerEvent` the hub reacts to: its `habbiconId` and
- * `collectionId` pick what `HabbiconView.onControllerDataUpdated` refreshes.
+ * `change` is the last change the hub reacts to: its `habbiconId` and `collectionId` pick what it
+ * refreshes.
  */
 import type { IHabbiconShopCollection, IHabbiconShopItem } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
 import { HabbiconState } from '../HabbiconState';
 
-/** `HabbiconController.RECENT_HABBICON_LIMIT`. */
 export const HABBICON_RECENT_LIMIT = 10;
 
-/** `HabbiconControllerEvent`: `hce_owned_habbicons_updated`, `hce_shop_data_updated`, `hce_habbicon_status_changed`, `hce_recent_habbicons_updated`. */
 export interface HabbiconControllerChange {
     seq: number;
     type: 'owned' | 'shop' | 'status' | 'recent';
@@ -33,46 +25,43 @@ export interface HabbiconControllerChange {
 }
 
 type State = {
-    /** `§_-01z§`: habbicon id -> `habbiconState` (1 claimable, 2 owned, 3 favourite). */
+    /** Habbicon id to state: 1 claimable, 2 owned, 3 favourite. */
     ownedHabbicons: Record<number, number>;
-    /** `§_-c2R§`, most recent first. */
+    /** Most recent first. */
     recentHabbiconIds: number[];
-    /** `§_-a14§`, in the server's order. */
+    /** In the server's order. */
     shopCollections: IHabbiconShopCollection[];
-    /** `§_-4r§`: every shop habbicon by id, `HabbiconInfo` answers included. */
+    /** Every shop habbicon by id, `HabbiconInfo` answers included. */
     shopItems: Record<number, IHabbiconShopItem>;
     hasLoadedOwnedHabbicons: boolean;
-    /** `§_-51O§`. */
     hasLoadedShopData: boolean;
-    /** `§_-dR§`: a `GetHabbiconShopData` is on its way. */
+    /** A `GetHabbiconShopData` is on its way. */
     shopDataRequested: boolean;
     /** A buy or claim was sent, and the next purchase result is the controller's. */
     pendingPurchaseRefresh: boolean;
-    /** `_ownInventory`: the habbicons that are new to the user, in the order they came, each once. */
+    /** The habbicons that are new to the user, in the order they came, each once. */
     unseenHabbiconIds: number[];
     change: HabbiconControllerChange;
 };
 
 type Actions = {
-    /** `onUserHabbicons`: the owned list and the recent ids are replaced. */
+    /** Replaces the owned list and the recent ids. */
     setOwnedHabbicons: (owned: Record<number, number>, recentHabbiconIds: number[]) => void;
-    /** `onUserHabbiconStatusChanged`: a stored state (1-3) keeps the habbicon, any other drops it, then the shop data follows. */
+    /** A stored state (1 to 3) keeps the habbicon, any other drops it, then the shop data follows. */
     setHabbiconStatus: (habbiconId: number, habbiconState: number) => void;
-    /** `onHabbiconShopData`. */
     setShopData: (collections: IHabbiconShopCollection[]) => void;
-    /** `onHabbiconInfo`: the habbicon is cached and written into its set. */
+    /** The habbicon is cached and written into its set. */
     setShopItem: (item: IHabbiconShopItem) => void;
     setShopDataRequested: (requested: boolean) => void;
     setPendingPurchaseRefresh: (pending: boolean) => void;
-    /** `handleNewOwnedHabbicon`'s `_ownInventory.add`: true when the habbicon was not unseen yet. */
+    /** True when the habbicon was not unseen yet. */
     addUnseenHabbicon: (habbiconId: number) => boolean;
-    /** `removeUnseenHabbicon`'s `_ownInventory.delete`: true when it was unseen. */
+    /** True when it was unseen. */
     removeUnseenHabbicon: (habbiconId: number) => boolean;
-    /** `resetUnseenHabbicons`' `_ownInventory.clear`: true when any was unseen. */
+    /** True when any was unseen. */
     resetUnseenHabbicons: () => boolean;
-    /** `addRecentHabbiconId`: moved (or added) to the front, the list cut at `HABBICON_RECENT_LIMIT`. */
+    /** Moved (or added) to the front, the list cut at `HABBICON_RECENT_LIMIT`. */
     addRecentHabbiconId: (habbiconId: number) => void;
-    /** Dispatches a `HabbiconControllerEvent`. */
     notifyHabbiconChange: (type: HabbiconControllerChange['type'], habbiconId?: number, collectionId?: number) => void;
 };
 
@@ -91,22 +80,20 @@ export const HabbiconControllerSliceInitialState: State = {
 
 export type HabbiconControllerSlice = State & Actions;
 
-/** `isStoredUserState`. */
 export const isStoredHabbiconState = (state: number): boolean => (state === HabbiconState.CLAIMABLE) || (state === HabbiconState.OWNED) || (state === HabbiconState.FAVORITE);
 
-/** `isClaimedRewardTransition`: a claimable habbicon became owned or favourite. */
+/** A claimable habbicon became owned or favourite. */
 export const isClaimedHabbiconTransition = (from: number, to: number): boolean => (from === HabbiconState.CLAIMABLE) && ((to === HabbiconState.OWNED) || (to === HabbiconState.FAVORITE));
 
-/** `isCollectionCompleted`: every habbicon of the set is in a stored state. */
+/** Every habbicon of the set is in a stored state. */
 const isCollectionCompleted = (collection: IHabbiconShopCollection): boolean => (collection.habbicons.length > 0) && collection.habbicons.every(item => isStoredHabbiconState(item.state));
 
 type ShopState = Pick<State, 'ownedHabbicons' | 'shopCollections' | 'shopItems'>;
 
 /**
- * `updateCachedShopItemState`: a set's reward takes the state as its reward state and nothing
- * else changes (`updateCachedRewardState`); otherwise the cached habbicon (or the one given)
- * takes it, replaces its entry in its set, and a set that is now complete has its reward made
- * claimable (`markCollectionRewardClaimable`) unless it is already owned.
+ * A set's reward takes the state as its reward state and nothing else changes. Otherwise the cached
+ * habbicon (or the one given) takes it and replaces its entry in its set, and a set that is now
+ * complete has its reward made claimable unless it is already owned.
  */
 const updateCachedShopItemState = (current: ShopState, habbiconId: number, habbiconState: number, given?: IHabbiconShopItem): ShopState => {
     const rewardIndex = current.shopCollections.findIndex(collection => collection.rewardHabbiconId === habbiconId);

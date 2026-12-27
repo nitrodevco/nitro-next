@@ -17,7 +17,7 @@ export class AssetManager implements IAssetManager {
     private _collections: Map<string, IGraphicAssetCollection> = new Map();
     private _bundles: Map<string, NitroBundle> = new Map();
     private _bundlePromises: Map<string, Promise<IGraphicAssetCollection | undefined>> = new Map();
-    /** The downloads under way, by address (`downloadAsset`). */
+    /** The downloads under way, by address. */
     private _downloads: Map<string, Promise<boolean>> = new Map();
     /**
      * `getAsset`'s answers by name (`null` for none), so a name is looked for through every collection
@@ -100,9 +100,9 @@ export class AssetManager implements IAssetManager {
 
     /**
      * Forgets a collection and frees what it drew with: its textures, and the sheets they are cut
-     * from, which live on the GPU until destroyed. Flash's `dispose` of the collection and its asset
-     * library. Only for a collection nothing draws any more - `RoomContentLoader.purge` asks its
-     * reference count first; the next object of the type downloads it again.
+     * from, which live on the GPU until destroyed. Only for a collection nothing draws any more
+     * (`RoomContentLoader.purge` asks its reference count first); the next object of the type
+     * downloads it again.
      */
     public removeCollection(name: string): void {
         const collection = this._collections.get(name);
@@ -190,11 +190,10 @@ export class AssetManager implements IAssetManager {
 
     /**
      * Downloads a file into the store. A file already downloading is not fetched again: the caller
-     * waits on that download, as Flash's `AssetLibrary.loadAssetFromFile` hands back the loader
-     * already running for the address. Two downloads would each set a texture under the address,
-     * and the second would replace the first while a room still draws it - room ads sharing an
-     * image (`ads_background`) each ask for it, and the second's `addAsset` destroyed the first's
-     * texture under the other furni.
+     * waits on that download. Two downloads would each set a texture under the address, and the
+     * second would replace the first while a room still draws it. Room ads sharing an image
+     * (`ads_background`) each ask for it, and the second's `addAsset` destroyed the first's texture
+     * under the other furni.
      */
     public downloadAsset(url: string): Promise<boolean> {
         if (!url) return this.fetchAsset(url);
@@ -212,7 +211,7 @@ export class AssetManager implements IAssetManager {
 
     private async fetchAsset(url: string): Promise<boolean> {
         // The file type of the address's path: a query or fragment after it (a cache tag, a signed
-        // link) is not part of it, as Flash's AssetLibrary.getAssetTypeDeclarationByFileName reads it.
+        // link) is not part of it.
         const path = url ? url.split(/[?#]/)[0] : '';
         const ext = path.slice(path.lastIndexOf('.') + 1);
         const measured = (ext === 'nitro') && LoadMetrics.enabled;
@@ -249,9 +248,9 @@ export class AssetManager implements IAssetManager {
                     break;
                 }
                 case 'gif': {
-                    // A ".gif" whose bytes the GIF decoder finds no frame in (a PNG under a .gif
-                    // name, as badge packs ship, or an unusual GIF) still draws in a browser, as
-                    // in Flash, whose Loader reads the bytes and not the name.
+                    // A ".gif" the GIF decoder finds no frame in (a PNG under a .gif name, as badge
+                    // packs ship, or an unusual GIF) still draws in a browser, as in Flash, which
+                    // reads the bytes and not the name.
                     const texture = AssetManager.firstGifFrame(responseData)
                         ?? await TextureUtils.textureFromEncodedBytes(responseData, 'image/gif', url);
 
@@ -284,12 +283,12 @@ export class AssetManager implements IAssetManager {
     }
 
     /**
-     * A UI asset bundle: the same `.nitro` archive furniture comes in, kept by name after it is
-     * read so its JSON entries and encoded bitmaps stay reachable (`getBundleFile`,
-     * `getBundleBinary`). Every asset in it lands in `_textures` under its own name, so a
-     * bundled bitmap is `GetAssetManager().getTexture('habbo-room-ui-com-roomtools_gear')` from anywhere.
+     * A UI asset bundle: the same `.nitro` archive furniture comes in, kept by name after it is read
+     * so its JSON entries and encoded bitmaps stay reachable (`getBundleFile`, `getBundleBinary`).
+     * Every asset in it lands in `_textures` under its own name, so a bundled bitmap is
+     * `GetAssetManager().getTexture('habbo-room-ui-com-roomtools_gear')` from anywhere.
      *
-     * Downloading the same bundle twice joins the first download rather than fetching again.
+     * Downloading the same bundle twice joins the first download.
      */
     public downloadAssetBundle(name: string, url: string): Promise<IGraphicAssetCollection | undefined> {
         const existing = this._bundlePromises.get(name);
@@ -348,9 +347,9 @@ export class AssetManager implements IAssetManager {
     }
 
     /**
-     * Drops a retained bundle's raw entries - its parsed tables and any bytes it carried - once
-     * the code that asked for the bundle has read them. The textures stay, as does any `blob:`
-     * URL already handed out. Nothing re-reads them, so this is the caller's own call to make.
+     * Drops a retained bundle's raw entries (its parsed tables and any bytes it carried) once the
+     * code that asked for the bundle has read them. The textures stay, as does any `blob:` URL
+     * already handed out. Nothing re-reads them, so this is the caller's own call to make.
      */
     public releaseBundleData(name: string): void {
         this._bundles.get(name)?.releaseData();
@@ -370,8 +369,8 @@ export class AssetManager implements IAssetManager {
     }
 
     /**
-     * A non-JSON, non-PNG entry of a retained bundle, as bytes - a `.ttf` face the client hands
-     * to `FontFace`, and anything else carried through the archive verbatim.
+     * A non-JSON, non-PNG entry of a retained bundle, as bytes: a `.ttf` face the client hands to
+     * `FontFace`, or anything else carried through the archive verbatim.
      */
     public getBundleBinary(bundleName: string, fileName: string): ArrayBuffer | undefined {
         return this._bundles.get(bundleName)?.binaries[fileName];
@@ -380,15 +379,15 @@ export class AssetManager implements IAssetManager {
     /**
      * Reads one archive into a collection.
      *
-     * `bundleName` is set for a retained UI bundle and names the one JSON entry that is asset
-     * data (`<name>.json`, as a converted library writes it); every other JSON entry is a table
-     * the bundle carries for its own consumer and is left in `bundle.files` instead of being
-     * merged in. Without it - the furniture/pet/figure path through `downloadAsset` - every
-     * JSON entry merges, which is what those archives expect.
+     * `bundleName` is set for a retained UI bundle and names the one JSON entry that is asset data
+     * (`<name>.json`, as a converted library writes it); every other JSON entry is a table for the
+     * bundle's own consumer and stays in `bundle.files` instead of being merged in. Without it
+     * (furniture, pets and figures, through `downloadAsset`) every JSON entry merges, which is what
+     * those archives expect.
      *
-     * A PNG the spritesheet does not claim as its sheet is an asset in its own right: bundles
-     * that would gain nothing from packing (large art, or bitmaps a consumer slices itself)
-     * ship one PNG per asset, and those become collection textures directly.
+     * A PNG the spritesheet does not claim as its sheet is an asset in its own right and becomes a
+     * collection texture: bundles that would gain nothing from packing (large art, or bitmaps a
+     * consumer slices itself) ship one PNG per asset.
      */
     private async processNitroBundle(bundle: NitroBundle, bundleName?: string): Promise<IGraphicAssetCollection | undefined> {
         if (!bundle) return undefined;

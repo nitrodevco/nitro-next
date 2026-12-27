@@ -2,14 +2,12 @@ import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
 import { useAvatarImageTexture } from '#base/theme';
 
-/** `Outfit` (35x60): `OutfitView.update` puts the look at the bottom, centred. */
+/** The `Outfit` cell's width; the look sits at its bottom, centred. */
 const OUTFIT_WIDTH = 35;
 const OUTFIT_HEIGHT = 60;
-/** `Outfit.update`: the look faces 4. */
 const OUTFIT_DIRECTION = 4;
 
-/** An NFT outfit's look in its `Outfit`'s `bitmap`. */
-/** `OutfitView`'s `bitmap`: an NFT outfit's or a hot look's avatar. */
+/** An NFT outfit's or a hot look's avatar. */
 export const AvatarEditorOutfitImage = ({ figure, gender, zoom }: { figure: string; gender: AvatarGenderType; zoom: boolean }) => {
     const avatar = useAvatarImageTexture(figure, gender, { direction: OUTFIT_DIRECTION, scale: zoom ? 0.5 : 1 });
 

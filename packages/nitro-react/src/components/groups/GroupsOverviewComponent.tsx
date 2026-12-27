@@ -1,6 +1,6 @@
 /**
- * Mounts the groups window - build 140's `UnknownClass_e0e4f6`, which a `groups/open` or
- * `groups/invites` link shows. What its controls do is in `groupsOverviewCommands`.
+ * Mounts the groups window, which a `groups/open` or `groups/invites` link shows. What its controls
+ * do is in `groupsOverviewCommands`.
  */
 import { closeGroupsOverview, createGroupFromOverview, openClientLink, openGroupInfo, openGroupInvitationSettings, rejectAllGroupInvitations, respondGroupInvitation, searchGroupsOverview, selectGroupsOverviewCategory, stepGroupsOverviewPage, submitGroupsOverviewSearch } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

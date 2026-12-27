@@ -13,7 +13,6 @@ import { Container, Filter, ImageLike, Point, Rectangle, Sprite, Texture } from 
 import { DarknessToAlphaFilter, TextureUtils } from '../../../utils';
 import { RoomObjectSprite } from './RoomObjectSprite';
 
-/** Port of Flash `RoomObjectSpriteVisualization`. */
 export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualization {
     private static VISUALIZATION_COUNTER: number = 0;
     public static readonly UPDATE_TIME_INCREASER: number = 41;
@@ -56,8 +55,8 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
         }
 
         this._object = undefined!;
-        // Flash `assetCollection = null`: through the setter, so the collection's reference is let go
-        // and `RoomContentLoader.purge` can release it once nothing else draws with it.
+        // Through the setter, so the collection's reference is let go and `RoomContentLoader.purge`
+        // can release it once nothing else draws with it.
         this.asset = undefined;
     }
 
@@ -136,9 +135,9 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
 
     /**
      * Flash `getImage` with no background colour, the only kind asked for here: the visible sprites
-     * back to front, each with its colour transform and blend mode. An `add` sprite's bitmap went
-     * through `extractDarknessToAlpha` first - its black would otherwise show as a box over the
-     * image's transparent pixels - which `DarknessToAlphaFilter` does, colour transform included.
+     * back to front, each with its colour transform and blend mode. An `add` sprite goes through
+     * `DarknessToAlphaFilter` first, colour transform included, or its black would show as a box
+     * over the image's transparent pixels.
      */
     private buildImageContainer(): Container | undefined {
         const boundingRectangle = this.getBoundingRectangle();
@@ -270,7 +269,7 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
         return this._sprites.length;
     }
 
-    /** Flash `additionalSpriteCount`: none here; a WIRED highlight's composite sprite in the furniture and avatar visualizations. */
+    /** None here; the furniture and avatar visualizations add a WIRED highlight's composite sprite. */
     public get additionalSpriteCount(): number {
         return 0;
     }

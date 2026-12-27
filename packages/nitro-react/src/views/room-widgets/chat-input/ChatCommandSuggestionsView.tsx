@@ -27,8 +27,8 @@ export interface ChatCommandSuggestionsViewProps {
 }
 
 /**
- * The row's text with its bold run, as `updateSuggestions` sets it with `setTextFormat(bold, start,
- * end)`, and what a command does after it in grey; `clip` cuts what the row cannot hold.
+ * The row's text with its bold run and, in grey, what the command does; `clip` cuts what the row
+ * cannot hold.
  */
 const markupOf = ({ label, boldStart, boldEnd, detail }: IChatCommandSuggestion) => {
     const text = (boldEnd > boldStart)
@@ -39,14 +39,10 @@ const markupOf = ({ label, boldStart, boldEnd, detail }: IChatCommandSuggestion)
 };
 
 /**
- * Not Flash's: what the chat input offers while a `:command` is typed (`chat.commands`). Habbo's
- * chat input completes nothing, so this is Habbo's one completion list moved onto it: the gift
- * window's friend suggestions (`suggestion_container` with its `suggestion_list` of
- * `suggestion_list_item_new` rows, `CatalogGiftSuggestionListItemView`), rows alternating
- * `#eeeeee` and white, the highlighted one `#ccd1da`, the typed part in bold. The gift list drops
- * below its name field; the chat bar is at the foot of the screen, so this one stands on top of
- * it, as the style menu does, and floats over the room as a desktop window of its own
- * (`FloatingPopup`). A row that is only a hint (the usage line) takes no pointer.
+ * What the chat input offers while a `:command` is typed (`chat.commands`). Not a Flash feature: it
+ * is Habbo's gift window friend suggestions (`suggestion_container`) moved onto the chat bar, on top
+ * of it, as a desktop window (`FloatingPopup`). A row that is only a hint (the usage line) takes no
+ * pointer.
  */
 export const ChatCommandSuggestionsView = ({ x, bottom, width, suggestions, highlightIndex, onHover, onSelect, onClose }: ChatCommandSuggestionsViewProps) => {
     const height = (suggestions.length * ROW_HEIGHT) + (BORDER * 2);

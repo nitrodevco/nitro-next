@@ -1,20 +1,10 @@
 /**
- * `wired_setup.uibuilder.presets.DropdownPreset` with `params.DropdownParam`, driven by
- * `wired_setup.common.advanced_dropdown.ExpandableDropdown` - the style's `dropdown_view` and the
- * list it opens, on the theme's `Dropmenu`.
+ * The wired dialog's dropdown (`DropdownPreset`): the style's `dropdown_view` and its list, on the
+ * theme's `Dropmenu`.
  *
- * - The closed drop menu shows the selected option's label, or `caption` while nothing is
- *   selected (`selectedOptionId` -1, which is where every dropdown starts).
- * - Options flagged `advanced` are folded behind a last "show more" entry (`showMoreLabel`,
- *   `DropdownParam.showMoreLocalization`) until it is picked: picking it lists everything and
- *   keeps the list open (`populate(..., true)` + `openMenu`). When the list closes the advanced
- *   ones fold away again (`onDropdownCollapse`); a selected advanced option keeps them all listed
- *   (see `listedDropdownOptions`).
- * - `width` is `DropdownParam.staticWidth`: -1 (the default) fills, anything else is a static
- *   width.
- *
- * Controlled: `selected` is the option id and `onSelect` the param's `onChangeCallback`, called
- * with the picked option's id when it differs from `selected`.
+ * Options flagged `advanced` are folded behind a last "show more" entry. Picking it lists everything
+ * and keeps the list open; they fold away when the list closes, unless the selected option is
+ * advanced (see `listedDropdownOptions`).
  */
 import { useState } from 'react';
 
@@ -26,28 +16,27 @@ import { useWiredDisabled } from './useWiredDisabled';
 import { useWiredFillLayout } from './useWiredFillLayout';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** One `DropmenuItem` row. */
+/** The height of one list row. */
 const ITEM_HEIGHT = 19;
 /** The "show more" entry's key, clear of every option id. */
 const SHOW_MORE_KEY = 'show-more';
 
 export interface WiredDropdownProps {
-    /** `DropdownParam.options` (`ExpandableDropdownOption` each). */
     options: readonly WiredDropdownOption[];
-    /** `selectedId` - `WIRED_DROPDOWN_NO_SELECTION` (-1) for none. */
+    /** `WIRED_DROPDOWN_NO_SELECTION` (-1) for none. */
     selected: number;
-    /** `onChangeCallback`, with the picked option's id. */
+    /** Called with the picked option's id, when it differs from `selected`. */
     onSelect: (id: number) => void;
-    /** `caption` - shown while nothing is selected; a literal or `${key}`. */
+    /** Shown while nothing is selected; a literal or `${key}`. */
     caption?: string;
-    /** `showMoreLocalization` - the "show more" entry; a literal or `${key}`. */
+    /** The "show more" entry; a literal or `${key}`. */
     showMoreLabel?: string;
-    /** `staticWidth`. Default -1: fills. */
+    /** A static width. Default -1: fills. */
     width?: number;
     disabled?: boolean;
-    /** The closed menu shown; `MiniIconDropdownPreset` keeps it hidden and opens only its list. Default `true`. */
+    /** Shows the closed menu; `false` keeps it hidden and opens only its list. Default `true`. */
     visible?: boolean;
-    /** `requestOpen` - a new value opens the list, as the preset's code opens it. */
+    /** A new value opens the list. */
     openRequest?: number;
 }
 
@@ -57,10 +46,10 @@ export const WiredDropdown = ({ options, selected, onSelect, caption = '', showM
     const resolve = useWiredCaption();
     const isDisabled = useWiredDisabled(disabled);
     const fillLayout = useWiredFillLayout((width >= 0) ? width : undefined);
-    // `§_-22j§` - the advanced options are listed.
+    // The advanced options are listed.
     const [ expanded, setExpanded ] = useState(false);
 
-    // An option may have the id -1 itself (build 140's "not configured"); `populate` then selects it.
+    // An option may have the id -1 itself ("not configured"), and is then the selected one.
     const selectedOption = options.find(option => option.id === selected);
     const listed = listedDropdownOptions(options, selected, expanded);
 
@@ -79,7 +68,8 @@ export const WiredDropdown = ({ options, selected, onSelect, caption = '', showM
     }
 
     return (
-        // `Dropmenu` draws a disabled menu at half blend itself, as `useWiredDisabled` sections expect.
+        // `Dropmenu` draws a disabled menu at half blend itself, as `useWiredDisabled` sections
+        // expect.
         <Box layout={{ flexDirection: 'row', height: template.height, flexShrink: 0, ...fillLayout }}>
             <Dropmenu
                 variant={template.variant}

@@ -1,31 +1,16 @@
 /**
- * The catalogue widgets - Flash's `CatalogPage.createWidget` switch: which component is the widget a
- * container of a page layout gets by its name (`CatalogWidgetEnum`).
+ * The catalogue widgets (`CatalogWidgetEnum`): which component a page layout's container gets by its
+ * name.
  *
- * ## How a page is built
+ * `CatalogPageView` draws the store's `CatalogPage` from its layout template (`layout_<code>` or
+ * `old_layout_<code>`), mounts the widget registered here for every container named after one, and
+ * once all have mounted dispatches `WIDGETS_INITIALIZED` and selects the page's offer.
  *
- * `CatalogPageMessage` -> `registerCatalogHandlers` -> `showCatalogPage` (commands) puts a
- * `CatalogPage` in the store. `CatalogPageView` draws the page's layout template from
- * `habbo-catalog-com` (`layout_<code>`, or `old_layout_<code>` - `CatalogPage.createWindow`), mounts
- * the widget registered here for every container named after one, and once all have mounted
- * dispatches `WIDGETS_INITIALIZED` and selects the page's offer.
- *
- * ## Writing a widget
- *
- * A widget is a `CatalogWidgetProps` component that renders nothing. Its body is `init()`: subscribe
- * with `useCatalogWidgetEvent(page, CatalogWidgetEventEnum.X, handler)`, keep its fields as state,
- * dispatch with `page.events.dispatchEvent(...)`. What it shows it hands the page with
- * `useCatalogWidgetView({ template, bindings, arrange })` (`catalogWidgetView.ts`):
- *
- * - `template`: the view asset `attachWidgetView(widgetId)` builds into the container; omitted for a
- *   widget that binds the layout's own elements. In a container tagged `EMBEDDED` the layout's
- *   elements are the view whatever `template` says.
- * - `bindings`: what the widget's code sets (`findChildByName(...)`), by names inside its view (or its
- *   container); `''` is the view's root. Clones (`items`), clicks, captions, visibility.
- * - `arrange`: what it sizes and moves once laid out - `ItemGridCatalogWidget` fitting its view to its
- *   container (`fitWidgetView`).
- *
- * `init()` failing is the widget returning `undefined` views: the container stays as the layout has it.
+ * A widget is a `CatalogWidgetProps` component that renders nothing. It subscribes with
+ * `useCatalogWidgetEvent(page, CatalogWidgetEventEnum.X, handler)`, dispatches with
+ * `page.events.dispatchEvent(...)` and hands the page what it shows with `useCatalogWidgetView({
+ * template, bindings, arrange })` (`catalogWidgetView.ts`). A widget that passes an `undefined` view
+ * leaves its container as the layout has it; `removed` takes the container off the page.
  */
 import { ComponentType } from 'react';
 
@@ -76,7 +61,7 @@ import { CatalogUserBadgeSelectorWidgetView } from './widgets/CatalogUserBadgeSe
 import { CatalogVipBuyWidgetView, CatalogVipGiftWidgetView } from './widgets/CatalogVipBuyWidgetView';
 import { CatalogWarningWidgetView } from './widgets/CatalogWarningWidgetView';
 
-/** What a widget gets - Flash's `CatalogWidget.page`, and its container's `tags`. */
+/** What a widget gets: its page and its container's `tags`. */
 export interface CatalogWidgetProps {
     page: CatalogPage;
     tags: readonly string[];

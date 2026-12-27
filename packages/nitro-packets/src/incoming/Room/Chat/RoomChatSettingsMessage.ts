@@ -6,7 +6,10 @@ export type RoomChatSettingsMessageType = {
     chat: IRoomChatSettings;
 };
 
-/** Sent when a room's chat settings change while inside it - the same payload `GetGuestRoomResultMessage` carries (flood sensitivity only in the current client). */
+/**
+ * Sent when the settings of the room the user is in change: the same payload
+ * `GetGuestRoomResultMessage` carries (only the flood sensitivity in the current client).
+ */
 export class RoomChatSettingsMessage implements IIncomingPacket<RoomChatSettingsMessageType> {
     public parse(wrapper: IMessageDataWrapper): RoomChatSettingsMessageType {
         const packet: RoomChatSettingsMessageType = {

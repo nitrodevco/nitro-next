@@ -5,19 +5,13 @@ import type { TemplateButtonLabel, TemplateLayoutInput, TemplateRect } from './t
 import { WindowParam as P } from './WindowParam';
 
 /**
- * `ButtonController` (`button`, `button_thick`, and `SelectableButtonController`'s `button_group_*`): built
- * from its window layout - a `_BTN_TEXT` label centred in it, made at the layout's size and then
- * resized to its own rect - and always expanding to accommodate its children. The label is sized to
- * an empty field and its margins as it is built (`TemplateButtonLabel.empty`), before the button
- * takes its own rect. Its caption goes to the
- * label, which takes its text's size (`TextLabelController.refresh`); on the label's `WE_CHILD_RESIZED`
- * the button sets `width = 0` - its `width_min` holding it, its resize alignment keeping the edge it
- * names - and then expands round the label. A button is as wide as its caption, never under its
- * `width_min`.
+ * `ButtonController` (`button`, `button_thick`, `button_group_*`): a `_BTN_TEXT` label centred in
+ * the window layout, resized to its own rect. The button is as wide as its caption, never under
+ * `width_min`: when the label resizes, `width = 0` (held by `width_min`, resize alignment keeping
+ * its edge) and it expands round the label.
  *
- * `TabButtonController` (`tab_button`): its layout's `TAB_BUTTON_TITLE` label beside a container at
- * the layout's size; on a child resized it resizes to accommodate its children
- * (`resizeToAccommodateChildren`) - growing or shrinking round the title, never under the container.
+ * `TabButtonController` (`tab_button`) instead resizes to fit its title, growing or shrinking, never
+ * under its container.
  */
 export class ButtonWindow extends LayoutWindow {
     private _label: LayoutWindow;
@@ -40,8 +34,8 @@ export class ButtonWindow extends LayoutWindow {
             this.addChild(container);
         }
 
-        // Already its empty size as it is added, so a button made smaller than its window layout
-        // (25 high where the layout is 28) keeps its own size round a label that fits in it.
+        // The label is at its empty size as it is added, so a button smaller than its window layout
+        // (25 high, not 28) keeps its own size.
         const label = skin.empty ?? { width: skin.width, height: skin.height };
 
         this._label = new LayoutWindow(undefined, { x: 0, y: 0, width: label.width, height: label.height }, (P.hCenter | P.vCenter | P.parentGraphics) >>> 0);
@@ -66,7 +60,6 @@ export class ButtonWindow extends LayoutWindow {
         return this._textWidth;
     }
 
-    /** `ButtonController.caption`: the label's caption, which it lays out as `TextLabelController.refresh` does. */
     public override setCaption(caption: string, input: TemplateLayoutInput): void {
         if (!caption) return;
 
@@ -85,8 +78,8 @@ export class ButtonWindow extends LayoutWindow {
     }
 
     /**
-     * On a child resized, before the window's own handling: `ButtonController.update`'s `width = 0`, or
-     * `TabButtonController.update`'s `resizeToAccommodateChildren`.
+     * Runs on a child's resize, before the window's own handling: `width = 0` or
+     * `resizeToAccommodateChildren`.
      */
     public override update(source: LayoutWindow, type: WindowEventType, related?: LayoutWindow): void {
         if (type === 'CHILD_RESIZED') {

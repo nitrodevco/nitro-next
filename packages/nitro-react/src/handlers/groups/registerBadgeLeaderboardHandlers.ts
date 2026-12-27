@@ -1,4 +1,3 @@
-/** `BadgeLeaderboardController.registerMessageEvents`: its one packet, handed to its data server. */
 import { BadgeLeaderboardResultMessage } from '@nitrodevco/nitro-packets';
 
 import { onBadgeLeaderboardResult } from '#base/commands';

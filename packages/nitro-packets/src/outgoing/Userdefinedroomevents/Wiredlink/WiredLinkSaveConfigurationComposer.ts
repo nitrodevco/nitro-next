@@ -6,7 +6,7 @@ export type WiredLinkSaveConfigurationComposerType = {
     receiveLocal: boolean;
 };
 
-/** Connects the Link to a network (`"0"` clears it) and sets whether it receives its own room (`WiredLinkController.save`). Flash `WiredLinkSaveConfigurationMessageComposer`. */
+/** Connects the Link to a network (`"0"` clears it) and sets whether it receives its own room. */
 export class WiredLinkSaveConfigurationComposer implements IOutgoingPacket<WiredLinkSaveConfigurationComposerType> {
     public constructor(private params: WiredLinkSaveConfigurationComposerType) { }
 

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredSetRoomSettingsComposerType = {
@@ -10,7 +10,7 @@ export type WiredSetRoomSettingsComposerType = {
     timezone: string;
 };
 
-/** Flash `WiredSetRoomSettingsMessageComposer`, sent by `WiredMenuSettingsTab`; the same three fields `WiredRoomSettingsMessage` delivers. */
+/** The same three fields `WiredRoomSettingsMessage` delivers. */
 export class WiredSetRoomSettingsComposer implements IOutgoingPacket<WiredSetRoomSettingsComposerType> {
     public constructor(private params: WiredSetRoomSettingsComposerType) { }
 

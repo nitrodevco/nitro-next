@@ -1,16 +1,14 @@
 /**
  * Not Flash's: Turbo's starter room camera (`starter.rooms`), which `:starterroom add` and
- * `:starterroom picture` open in the room. It works as `RoomThumbnailCameraWidget` does - the
- * viewfinder shows the room stage under it, every frame, and the capture is the render data of the
- * room under it (`SpriteDataCollector`, `buildRenderRoomMessageData`), not its pixels - but its
- * viewfinder is the new user flow's round room picture (`StarterRoomCameraView`).
- * The capture sends both the render data and the camera's own view of the room (a PNG of the room
- * stage under the viewfinder, walls and floors textured as the user sees them); Turbo frames the
- * view (`--frame starter-room --scene`) and draws the furni that break out of the frame from the
- * data, ring, shadow and all.
+ * `:starterroom picture` open in the room. It works as the thumbnail camera does (render data, not
+ * pixels), but its viewfinder is the new user flow's round room picture.
  *
- * The camera closes when Turbo has drawn the picture, says so when it could not, and closes on its
- * own when the room is left or zoomed out, as the thumbnail camera does.
+ * The capture sends the render data and also a PNG of the room stage under the viewfinder, with
+ * walls and floors textured as the user sees them. Turbo frames that view (`--frame starter-room
+ * --scene`) and draws the furni that break out of the frame from the data, ring, shadow and all.
+ *
+ * The camera closes when Turbo has drawn the picture, says so when Turbo could not, and closes on
+ * its own when the room is left or zoomed out.
  */
 import { TurboStarterRoomPictureComposer } from '@nitrodevco/nitro-packets';
 import { GetRenderer, GetRoomStage } from '@nitrodevco/nitro-renderer';
@@ -57,7 +55,7 @@ const StarterRoomCamera = () => {
     const camera = useOnboardingStore(x => x.starterRoomCamera);
     const { setStarterRoomCameraStatus, closeStarterRoomCamera } = useOnboardingActions();
     const taking = camera?.status === 'taking';
-    // The camera works at normal zoom and up, upright - as the thumbnail camera does.
+    // The camera works at normal zoom and up, upright, as the thumbnail camera does.
     const { texture, viewfinder, collect } = useRoomViewfinder(STARTER_ROOM_VIEWFINDER_WIDTH, STARTER_ROOM_VIEWFINDER_HEIGHT, !taking, closeStarterRoomCamera);
 
     const capture = async () => {

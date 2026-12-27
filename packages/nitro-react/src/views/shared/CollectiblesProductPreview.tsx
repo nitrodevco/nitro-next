@@ -1,20 +1,10 @@
 /**
- * `tabs/subviews/CollectibleProductPreviewer` (`§_-NN§`) and the `product_image` window widget
- * (`ProductImageWidget` on `product_image.xml`): the set of windows a product preview is drawn in
- * - `product_preview` (a furni render or icon, an effect icon, a chat style), `badge_image_widget`,
- * `pet_image_widget`, `avatar_image_widget`, `effect_image_widget` (a room previewer with the user
- * wearing the effect, `EffectPreviewer`), `unknown_image` and `placeholder_image` - of which the
- * `CollectiblePreview` it is given shows one, or none.
+ * The windows a product preview is drawn in (`CollectibleProductPreviewer`, the `product_image`
+ * widget). It shows one of them for the `CollectiblePreview` it is given, or none. Each caller
+ * passes the windows its layout has; a result for a window it lacks shows nothing.
  *
- * Each previewer passes the windows its layout has, at their rects; a result for a window it
- * lacks shows nothing, as the Flash setters return on a null window. How each widget draws follows
- * its window manager layout: the bitmap, badge and pet unstretched and centred (the badge and pet
- * zoomed by the layout's `zoom` vars, the pet halved when `shrink_on_overflow` finds it too big),
- * the avatar's full uncropped image stretched over its box.
- *
- * The effect previewer turns the avatar to direction 2 (`updateAvatarDirectionAndLocation(2, 2)`);
- * the port's room previewer centres its object itself, so the widget's `room_previewer:offsetx` /
- * `offsety` are not applied.
+ * The port's room previewer centres its object itself, so the effect preview does not apply the
+ * widget's `room_previewer:offsetx` / `offsety`.
  */
 import { AvatarGenderType, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
@@ -36,12 +26,12 @@ export interface CollectiblesPreviewRect {
 
 /** The previewer's windows, each at its layout rect. */
 export interface CollectiblesPreviewSlots {
-    /** `product_preview` / the grid item's `BITMAP`: unstretched, centred. */
+    /** Unstretched and centred. */
     productPreview?: CollectiblesPreviewRect;
     placeholder?: CollectiblesPreviewRect & { src: string; centered: boolean };
     unknown?: CollectiblesPreviewRect & { src: string; stretched: boolean };
     badge?: CollectiblesPreviewRect & { zoom: number };
-    /** `direction`: the widget's `pet_image:direction` in degrees, southeast (90) unless the layout says. */
+    /** The widget's `pet_image:direction` in degrees, southeast (90) unless the layout says. */
     pet?: CollectiblesPreviewRect & { zoom: number; shrinkOnOverflow: boolean; direction?: number };
     avatar?: CollectiblesPreviewRect;
     effect?: CollectiblesPreviewRect & { roomId: number };
@@ -51,7 +41,7 @@ const rectLayout = ({ left, top, width, height }: CollectiblesPreviewRect): BoxL
 
 const UNSTRETCHED_CENTER = { stretchedX: false, stretchedY: false, pivot: 'center' } as const;
 
-/** `imageResult` of a furni: the room engine's icon, or its render at 64 facing 90 degrees. */
+/** The room engine's icon, or its render at 64 facing 90 degrees. */
 const FurniPreview = ({ preview, rect }: { preview: Extract<CollectiblePreview, { kind: 'furni' }>; rect: CollectiblesPreviewRect }) => {
     const { texture } = useFurnitureImageTexture(preview.icon ? undefined : preview.className, preview.colorIndex, 90, RoomGeometryScaleType.ZoomedIn);
     const iconUrl = preview.icon ? (preview.isWallItem ? GetRoomEngine().getFurnitureWallIconUrl(preview.classId, undefined) : GetRoomEngine().getFurnitureFloorIconUrl(preview.classId)) : undefined;
@@ -79,7 +69,6 @@ const FurniPreview = ({ preview, rect }: { preview: Extract<CollectiblePreview, 
     );
 };
 
-/** `imageResult` of a chat style's `selectorPreview`. */
 const ChatStyleSelectorPreview = ({ styleId, rect }: { styleId: number; rect: CollectiblesPreviewRect }) => {
     const style = useChatStyle(styleId);
 
@@ -95,7 +84,6 @@ const ChatStyleSelectorPreview = ({ styleId, rect }: { styleId: number; rect: Co
     );
 };
 
-/** `badge_image_widget`: the badge's image from `badge.asset.url`, zoomed and centred. */
 const BadgePreview = ({ badgeCode, slot }: { badgeCode: string; slot: NonNullable<CollectiblesPreviewSlots['badge']> }) => {
     const badgeUrl = useBadgeImageUrl();
     const texture = useTextureFromUrl(badgeCode.length ? badgeUrl(badgeCode) : undefined);
@@ -112,7 +100,7 @@ const BadgePreview = ({ badgeCode, slot }: { badgeCode: string; slot: NonNullabl
     );
 };
 
-/** `pet_image_widget`: `PetImageWidget.refreshBitmap`'s zoom, halved when it overflows and `shrink_on_overflow` is on. */
+/** The pet's zoom is halved when it overflows and `shrink_on_overflow` is on. */
 const PetPreview = ({ figure, slot }: { figure: string; slot: NonNullable<CollectiblesPreviewSlots['pet']> }) => {
     const texture = useCollectiblePetTexture(figure, slot.direction);
 
@@ -130,7 +118,7 @@ const PetPreview = ({ figure, slot }: { figure: string; slot: NonNullable<Collec
     );
 };
 
-/** `avatar_image_widget`: `AvatarImageWidget.refresh` - the full, uncropped large image facing direction 2, over its box. */
+/** The full, uncropped large image facing direction 2, over its box. */
 const AvatarPreview = ({ figure, gender, rect }: { figure: string; gender: string; rect: CollectiblesPreviewRect }) => {
     const { texture } = useAvatarImageTexture(figure, gender as AvatarGenderType, { direction: 2 });
 
@@ -146,7 +134,6 @@ const AvatarPreview = ({ figure, gender, rect }: { figure: string; gender: strin
     );
 };
 
-/** `EffectPreviewer.update`: the user's figure wearing the effect in the widget's room previewer. */
 const EffectPreview = ({ figure, gender, effectId, slot }: { figure: string; gender: string; effectId: number; slot: NonNullable<CollectiblesPreviewSlots['effect']> }) => (
     <Region
         name="effect_image_widget"

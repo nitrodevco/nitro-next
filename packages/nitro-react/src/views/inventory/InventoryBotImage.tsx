@@ -1,7 +1,4 @@
-/**
- * A bot's picture in an inventory bitmap - `BotsView.getItemImage`'s cropped head or whole figure,
- * copied into the bitmap's centre (`BotGridItem.setImage`, `updatePreview`).
- */
+/** A bot's cropped head or whole figure, copied into the bitmap's centre (`BotsView.getItemImage`). */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
 import { InventoryBot } from '#base/context/inventory';
@@ -18,13 +15,12 @@ export interface InventoryBotImageProps {
     height: number;
 }
 
-/** `getItemImage`'s cropped head or body, copied into the bitmap's centre (`setImage`, `updatePreview`). */
 export const InventoryBotImage = ({ bot, headOnly, direction, width, height }: InventoryBotImageProps) => {
     const avatar = useAvatarImageTexture(bot.figure, getBotGender(bot), { headOnly, cropped: true, direction });
 
     if (!avatar.texture) return null;
 
-    // `copyPixels` into a bitmap of the window's size: tall hair that falls outside it is cut off.
+    // Copied into a bitmap of the window's size: tall hair that falls outside it is cut off.
     return (
         <Box layout={{ position: 'absolute', left: 0, top: 0, width, height, overflow: 'hidden' }}>
             <ThemeImage

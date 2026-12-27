@@ -15,12 +15,8 @@ const CompositeLayerPieceSprite = ({ piece, tintColor, tintMode }: { piece: Comp
 
     const drawn = tintedLayerTexture(texture, tintColor, tintMode);
 
-    // A piece axis with neither inset set used to fall back to the static position - which
-    // happens to be the top-left corner only while the container keeps its default flex-start
-    // alignment. A layout can legitimately set `justifyContent: 'center'` on a themed
-    // component's box to centre an inset-less child, and that would silently re-centre any chrome piece relying on the fallback too. Pinning the
-    // start inset explicitly keeps every piece anchored where it always rendered, whatever
-    // alignment the box declares.
+    // Pins the start inset when neither inset is set: a box with `justifyContent: 'center'` would
+    // otherwise re-centre the piece.
     const left = piece.left ?? (piece.right === undefined && !piece.alignSelf ? 0 : undefined);
     const top = piece.top ?? (piece.bottom === undefined && !piece.alignSelf ? 0 : undefined);
 
@@ -35,9 +31,8 @@ const CompositeLayerPieceSprite = ({ piece, tintColor, tintMode }: { piece: Comp
 };
 
 /**
- * A skin that is not one clean nine-slice grid, drawn as every one of its entities: each a sprite
- * pinned, stretched or centred by the insets turbo-admin's theme builder (`SkinArt`) derives from
- * its `BitmapSkinRenderer` scale mode.
+ * A skin that is not one nine-slice grid, drawn as all its entities: sprites pinned, stretched or
+ * centred by the insets turbo-admin's `SkinArt` derives from the scale mode.
  */
 export const CompositeLayer = ({ pieces, tintColor, tintMode }: {
     pieces: CompositeLayerPieceProps[];

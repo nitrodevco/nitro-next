@@ -1,4 +1,5 @@
-// Body filled by hand from the AS3 composer (`UpdateForumReadMarkerMessageComposer`): a count, then each mark.
+// Body filled by hand: the packet sync must not replace it.
+// The body: a count, then each mark.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export interface IForumReadMarker {

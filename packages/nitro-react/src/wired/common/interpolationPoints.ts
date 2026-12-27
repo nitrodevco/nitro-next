@@ -1,7 +1,6 @@
 /**
- * `com.sulake.room.utils.§_-K2§.interpolationPoints` - the tiles of a straight line between two
- * tiles (Bresenham, both ends included). `FloorDrawingPreset` uses it so a fast drag does not
- * leave gaps between two pointer positions.
+ * The tiles of a straight line between two tiles (Bresenham, both ends included), used so a fast
+ * drag does not leave gaps between two pointer positions.
  *
  * As in Flash, the points run from the end with the lower major coordinate, so the order is not
  * always from the first point to the second.
@@ -11,7 +10,7 @@ export interface TilePoint {
     y: number;
 }
 
-/** `interpolationPointsLow` - a line that is wider than it is tall, `x0 <= x1`. */
+/** A line that is wider than it is tall, `x0 <= x1`. */
 const interpolationPointsLow = (x0: number, y0: number, x1: number, y1: number): TilePoint[] => {
     const points: TilePoint[] = [];
     const dx = x1 - x0;
@@ -41,7 +40,7 @@ const interpolationPointsLow = (x0: number, y0: number, x1: number, y1: number):
     return points;
 };
 
-/** `interpolationPointsHigh` - a line that is at least as tall as it is wide, `y0 <= y1`. */
+/** A line that is at least as tall as it is wide, `y0 <= y1`. */
 const interpolationPointsHigh = (x0: number, y0: number, x1: number, y1: number): TilePoint[] => {
     const points: TilePoint[] = [];
     const dy = y1 - y0;

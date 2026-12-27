@@ -12,19 +12,18 @@ import { useWiredPageRequests, WiredPageRequests } from './useWiredPageRequests'
 import type { WiredPagedTableProps } from './WiredPagedTable';
 import { calculateLastPage, clampInputPage, NO_PAGE, parseInputPage, restrictPageInput, splitPagingText } from './wiredPaging';
 
-/** `PagedTableView`'s paging state: the limiter, the paging text, the page field and the first / last page flags. */
 export const usePagedTableState = <T extends object>({ currentPage, totalEntries, pageSize, lastPage: givenLastPage, pagingTextKey, entriesToken, pageKey, requestPageRatelimit, samePageTimeout, pageLoadedOnRequest, requests: givenRequests, onRequestPage }: WiredPagedTableProps<T>) => {
     const t = useTranslation();
     const lastPage = givenLastPage ?? ((pageSize === undefined) ? NO_PAGE : calculateLastPage(totalEntries, pageSize));
     const ownRequests = useWiredPageRequests({ currentPage, lastPage, pageKey, ratelimit: requestPageRatelimit, samePageTimeout, pageLoadedOnRequest, onRequestPage: page => onRequestPage?.(page) });
     const requests = givenRequests ?? ownRequests;
     const hasPage = (currentPage !== NO_PAGE);
-    // PagedTableView.loc(pagingTextKey()): a missing key reads as the key itself.
+    // A missing key reads as the key itself.
     const pagingText = hasPage ? splitPagingText(t(pagingTextKey, pagingTextKey), totalEntries, lastPage, entriesToken) : null;
     const [ inputText, setInputText ] = useState(hasPage ? String(currentPage) : '1');
     const [ shown, setShown ] = useState({ currentPage, pageKey });
 
-    // PagedTableView.onPageLoaded: a displayed page puts its number into the field - inside the same `if` as the two texts.
+    // A displayed page puts its number into the field, when there is a paging text.
     if ((shown.currentPage !== currentPage) || (shown.pageKey !== pageKey)) {
         setShown({ currentPage, pageKey });
 
@@ -40,7 +39,8 @@ export const usePagedTableState = <T extends object>({ currentPage, totalEntries
 
         if (!hasPage || (page === currentPage)) return;
 
-        // Both subclasses run onPageLoaded() as soon as the request is out, which puts the page still on screen back into the field.
+        // Flash displays the page still on screen again as soon as the request is out, which puts
+        // its number back into the field.
         if (requests.requestPage(page) && requests.pageLoadedOnRequest && pagingText) setInputText(String(currentPage));
     };
 
@@ -52,8 +52,7 @@ export const usePagedTableState = <T extends object>({ currentPage, totalEntries
 
 /**
  * For a window drawn from its template (`logs_overview_xml` ...): the bindings of the layout's
- * `footer` (`onPageLoaded`, the four buttons, the page field) and the table that goes into its
- * `table_view`.
+ * `footer` and the table that goes into its `table_view`.
  */
 export const useWiredPagedTableTemplate = <T extends object>(props: WiredPagedTableProps<T>): { requests: WiredPageRequests; bindings: TemplateBindings; table: ReactNode } => {
     const { requests, pagingText, inputText, setInputText, navigateToInputPage, atFirstPage, atLastPage } = usePagedTableState(props);

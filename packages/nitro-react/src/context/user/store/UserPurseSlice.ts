@@ -1,22 +1,18 @@
 import { StateCreator } from 'zustand';
 
-/**
- * The purse: credits, emeralds, silver and the activity point currencies by type, and the
- * subscription (`ClubSubscription`) Flash's `Purse` carries beside them.
- */
+/** The purse: credits, emeralds, silver, the activity point currencies by type, and the club subscription. */
 type State = {
     credits: number;
     emeralds: number;
     silver: number;
     activityPoints: Record<number, number>;
-    /** The purse's club half (`Purse.clubDays` ... `minutesSinceLastModified`), from `ScrSendUserInfoMessage` - see `ClubSubscription`. */
+    /** The club subscription, from `ScrSendUserInfoMessage`. */
     clubSubscription: ClubSubscription;
 };
 
 /**
- * The subscription fields Flash's `Purse` keeps, as `HabboCatalog.onSubscriptionInfo` writes them:
- * days and periods never below 0, `isExpiring` for response type 3. `hasClubLeft` and the club
- * type are derived (`getPurseHasClubLeft`, `getPurseClubType`).
+ * The purse's subscription fields: days and periods never below 0, `isExpiring` for response type 3.
+ * `hasClubLeft` and the club type are derived (`getPurseHasClubLeft`, `getPurseClubType`).
  */
 export interface ClubSubscription {
     clubDays: number;
@@ -29,10 +25,10 @@ export interface ClubSubscription {
     minutesSinceLastModified: number;
 }
 
-/** `Purse.hasClubLeft`: any days or periods left. */
+/** Any days or periods left. */
 export const getPurseHasClubLeft = (subscription: ClubSubscription) => ((subscription.clubDays > 0) || (subscription.clubPeriods > 0));
 
-/** `ClubBuyController.getClubType`: 0 none, 1 HC, 2 VIP - only while club is left. */
+/** 0 none, 1 HC, 2 VIP; only while club is left. */
 export const getPurseClubType = (subscription: ClubSubscription) => (getPurseHasClubLeft(subscription) ? (subscription.isVip ? 2 : 1) : 0);
 
 type Actions = {

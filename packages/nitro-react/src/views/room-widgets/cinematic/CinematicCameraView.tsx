@@ -1,9 +1,8 @@
 /**
- * What the wired cinematic camera lays over the room - build 140's `UnknownClass_6a3629`, from its
- * `cinematic_camera` template: the screen effects, the black bars that come in from the top and the
- * bottom, and the indicator in the upper one. The bars take the mouse from the room under them. The
- * blur and the darkness are the room's own (`CinematicRoomLayers`), the skip button lies over the
- * chat (`CinematicSkipView`).
+ * What the wired cinematic camera lays over the room (`cinematic_camera` template): the screen
+ * effects, the black bars from the top and the bottom, and the indicator in the upper one. The bars
+ * take the mouse from the room under them. The blur and darkness are the room's own
+ * (`CinematicRoomLayers`); the skip button is `CinematicSkipView`.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';

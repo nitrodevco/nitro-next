@@ -1,4 +1,4 @@
-/** ColorTransitioner (2026 `com.sulake.room.utils.ColorTransitioner`): linear fade, then the target. */
+/** `ColorTransitioner`: a linear fade, then the target. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

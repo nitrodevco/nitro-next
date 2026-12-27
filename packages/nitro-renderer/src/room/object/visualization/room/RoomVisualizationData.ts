@@ -7,10 +7,9 @@ import { WallAdRasterizer } from './rasterizer/basic/WallAdRasterizer';
 import { WallRasterizer } from './rasterizer/basic/WallRasterizer';
 
 /**
- * The room's visualization data: the plane masks and the four rasterizers its planes are drawn
- * with - walls, floors, billboard walls and landscapes, each from its section of the room asset's
- * `roomVisualization`. Ports Flash `RoomVisualizationData` (whose `wallAdRasterizr` getter keeps
- * Flash's spelling).
+ * The plane masks and the four rasterizers the room's planes are drawn with (walls, floors,
+ * billboard walls and landscapes), each from its section of the room asset's `roomVisualization`.
+ * `wallAdRasterizr` keeps Flash's spelling.
  */
 export class RoomVisualizationData implements IObjectVisualizationData {
     private _wallRasterizer: WallRasterizer = new WallRasterizer();
@@ -60,7 +59,7 @@ export class RoomVisualizationData implements IObjectVisualizationData {
         this._initialized = true;
     }
 
-    /** Flash clears the wall, floor and landscape caches; the billboard rasterizer's is left. */
+    /** As in Flash, the billboard rasterizer's cache is not cleared. */
     public clearCache(): void {
         this._wallRasterizer?.clearCache();
         this._floorRasterizer?.clearCache();

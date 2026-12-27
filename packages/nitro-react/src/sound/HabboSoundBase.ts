@@ -2,10 +2,9 @@ import { IHabboSound } from './IHabboSound';
 import { getSoundContext, isSoundContextRunning } from './soundContext';
 
 /**
- * One of the client's own sounds - Flash's `HabboSoundBase`: a decoded file played whole, `loops`
- * times over (`Sound.play(0, loops)`), at the volume last set. `HabboSoundManager.playSound` keeps
- * one per sound id and replays it, so a sound asked for again restarts on a new channel beside the
- * old one, as Flash's did.
+ * One of the client's own sounds (`HabboSoundBase`): a decoded file played whole, `loops` times, at
+ * the volume last set. `HabboSoundManager.playSound` keeps one per sound id and replays it, so a
+ * sound asked for again restarts on a new channel beside the old one, as in Flash.
  */
 export class HabboSoundBase implements IHabboSound {
     private _buffer: AudioBuffer | null;
@@ -99,7 +98,7 @@ export class HabboSoundBase implements IHabboSound {
     }
 
     public set position(_position: number) {
-        // Flash's setter did nothing either.
+        // As in Flash, the setter does nothing.
     }
 
     public get length(): number {
@@ -110,7 +109,7 @@ export class HabboSoundBase implements IHabboSound {
         return !!this._buffer;
     }
 
-    /** Flash's getter answers `!complete` - true while it plays. Kept as Flash has it. */
+    /** True while it plays, as Flash has it. */
     public get finished(): boolean {
         return !this._complete;
     }

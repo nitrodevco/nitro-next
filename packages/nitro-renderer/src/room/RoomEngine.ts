@@ -28,10 +28,9 @@ import { GetVariableFxAssetLibrary } from './object/visualization/variablefx/Var
 import { Room } from './Room';
 import { RoomGeometry } from './utils';
 
-/** Port of Flash `RoomEngine`. */
 export class RoomEngine implements IRoomEngine {
     public static TEMPORARY_ROOM_ID: number = -1;
-    /** `createRoomFurniture`'s `getTimer() - start >= 30`: how long a frame may spend building queued furniture. */
+    /** How long a frame may spend building queued furniture. */
     private static FURNITURE_CREATION_BUDGET_MS: number = 30;
 
     private _rooms: Map<number, IRoom> = new Map();
@@ -43,10 +42,9 @@ export class RoomEngine implements IRoomEngine {
     public async init(): Promise<void> {
         await GetRoomContentLoader().init();
 
-        // Flash `CoreComponentContext` starts the purge trigger with the client; `Core.purge` reaches
-        // the room engine's `purge`, which purges the room content. The avatar render manager's
-        // `purge` was empty in Flash, so clothing and effect libraries stayed for the session; here
-        // they go too once no live avatar draws with them.
+        // Flash starts the purge trigger with the client. The avatar render manager's `purge` was
+        // empty in Flash, so clothing and effect libraries stayed for the session; here they go too
+        // once no live avatar draws with them.
         PurgeTrigger.start(() => {
             this.purgeRoomContent();
             GetAvatarRenderManager().purgeAssets();
@@ -88,9 +86,8 @@ export class RoomEngine implements IRoomEngine {
     }
 
     /**
-     * Flash `RoomEngine.update`: the queued furniture of every room is built first, within one shared
-     * budget (`createRoomFurniture`), then every room that is being drawn (has a canvas) advances - the
-     * main room and any previewers alike.
+     * The queued furniture of every room is built first, within one shared budget, then every room
+     * that is being drawn (has a canvas) advances, the main room and any previewers alike.
      */
     public update(time: number): void {
         this.createRoomFurniture();
@@ -103,9 +100,9 @@ export class RoomEngine implements IRoomEngine {
     }
 
     /**
-     * Flash `RoomEngine.createRoomFurniture`: each room builds its queued furniture until the frame has
-     * spent `FURNITURE_CREATION_BUDGET_MS` since this started, checked every four pieces - so a room
-     * that comes after the budget is spent still builds up to four.
+     * Each room builds its queued furniture until the frame has spent `FURNITURE_CREATION_BUDGET_MS`
+     * since this started, checked every four pieces, so a room that comes after the budget is spent
+     * still builds up to four.
      */
     private createRoomFurniture(): void {
         const startTime = performance.now();
@@ -127,16 +124,15 @@ export class RoomEngine implements IRoomEngine {
         return room;
     }
 
-    /** Flash `purgeRoomContent` (and the engine's `purge`): the loader releases what nothing draws. */
+    /** The loader releases what nothing draws. */
     public purgeRoomContent(): void {
         GetRoomContentLoader().purge();
     }
 
     /**
-     * Flash `RoomEngine.disposeRoom` removes the room from its map (`§_-C2o§.remove(identifier)`)
-     * before disposing it, so a later `createRoom` for the same id builds a fresh room rather than
-     * handing back a disposed one. Its `REE_DISPOSED` comes from `Room.dispose`, which sends none
-     * for a previewer's room (build 128).
+     * The room is removed from the map before it is disposed, so a later `createRoom` for the same
+     * id builds a fresh room rather than handing back a disposed one. Its `REE_DISPOSED` comes from
+     * `Room.dispose`, which sends none for a previewer's room.
      */
     public disposeRoom(roomId: number): void {
         const room = this._rooms.get(roomId);
@@ -188,11 +184,11 @@ export class RoomEngine implements IRoomEngine {
     }
 
     /**
-     * Flash `RoomEngine.getRoomImage`, as a texture: a small room with these floor, wall and
-     * landscape types, rendered as a `room` object of the temporary room. The planes and the types
-     * travel in the object's value (`<floor>\n<wall>\n<landscape>\n<window>`), which
-     * `initializeRoomForGettingImage` reads back; `windowType` cuts that window's mask into the
-     * wall, the way the catalogue's spaces preview shows its landscape through one.
+     * A small room with these floor, wall and landscape types, rendered as a texture of a `room`
+     * object of the temporary room. The planes and the types travel in the object's value
+     * (`<floor>\n<wall>\n<landscape>\n<window>`), which `initializeRoomForGettingImage` reads back;
+     * `windowType` cuts that window's mask into the wall, the way the catalogue's spaces preview
+     * shows its landscape through one.
      */
     public getRoomTexture(floorType: string | undefined, wallType: string | undefined, landscapeType: string | undefined, scale: RoomGeometryScaleType, listener: IGetImageListener | undefined = undefined, windowType: string | undefined = undefined): Promise<Texture | undefined> {
         let value = `${floorType ?? ''}\n${wallType ?? ''}\n${landscapeType ?? ''}\n`;
@@ -203,10 +199,9 @@ export class RoomEngine implements IRoomEngine {
     }
 
     /**
-     * Flash `RoomEngine.initializeRoomForGettingImage`: a 6x6 floor of height 0 inside a one-tile
-     * border, walls 6 high, the plane types from the value, and - when the value names a window
-     * (its fourth line; an empty one is still a mask of no type, which the logic ignores) - that
-     * window's mask as `20_1` at (2.5, 0.5, 2).
+     * A 6x6 floor of height 0 inside a one-tile border, walls 6 high, the plane types from the
+     * value, and, when the value names a window (its fourth line; an empty one is still a mask of no
+     * type, which the logic ignores), that window's mask as `20_1` at (2.5, 0.5, 2).
      */
     private initializeRoomForGettingImage(roomObject: IRoomObjectController, value: string): void {
         const parts = value.split('\n');
@@ -249,8 +244,7 @@ export class RoomEngine implements IRoomEngine {
         frameCount: number = -1,
         posture: string = '',
     ): Promise<Texture | undefined> {
-        // The render is synchronous. The executor runs it at once and a throw rejects the promise,
-        // exactly as the `async` method with nothing to await did.
+        // The render is synchronous. The executor runs it at once and a throw rejects the promise.
         return new Promise(resolve => resolve(this.renderGenericRoomObjectTexture(type, value, direction, scale, listener, extras, objectData, state, frameCount, posture)));
     }
 

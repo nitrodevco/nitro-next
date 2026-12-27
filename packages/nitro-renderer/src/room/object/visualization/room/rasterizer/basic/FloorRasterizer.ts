@@ -1,11 +1,7 @@
 /**
  * Draws the room's floors from `floorData`: every floor type a `FloorPlane`, the one a plane names
- * (or `default`) rendered at its size, material by material. Ports Flash `FloorRasterizer`.
- *
- * Flash clears the canvas it is handed and clones a bitmap the plane returns in its place; the
- * port's `PlaneVisualization.render` clears or replaces the canvas itself and hands back one the
- * caller owns, so neither step is needed. A floor never expires (`-1`): it is drawn again only when
- * the plane asks for a new texture.
+ * (or `default`) rendered at its size, material by material. A floor never expires (`-1`): it is
+ * drawn again only when the plane asks for a new texture.
  */
 import { IVector3D } from '@nitrodevco/nitro-api';
 import { RenderTexture } from 'pixi.js';

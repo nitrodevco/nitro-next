@@ -1,27 +1,24 @@
 /**
- * The bundle discount arithmetic of `HabboCatalogUtils` - `calculateBundlePrice`,
- * `getDiscountItemsCount` (with its three parts) and `resolveBundleDiscountFlatPriceSteps` - as
- * pure functions of the ruleset `BundleDiscountRulesetMessage` brought
- * (`CatalogBundleDiscountSlice`).
+ * The bundle discount arithmetic (`HabboCatalogUtils`), as pure functions of the ruleset from
+ * `BundleDiscountRulesetMessage`.
  *
- * In this client revision `calculateBundlePrice` is the price times the quantity whatever the
- * ruleset says, so a flat price step never occurs (`resolveBundleDiscountFlatPriceSteps` finds
- * none) and what the ruleset changes on screen is the spinner's bonus items line
- * (`getDiscountItemsCount`) and the spinner's maximum (`maxPurchaseSize`).
+ * In this client revision the bundle price is price times quantity whatever the ruleset says, so a
+ * flat price step never occurs. On screen the ruleset only changes the spinner's bonus items line
+ * and its maximum (`maxPurchaseSize`).
  */
 import { IBundleDiscountRuleset } from '@nitrodevco/nitro-api';
 
-/** `HabboCatalogUtils.calculateBundlePrice(bundlePurchaseAllowed, price, quantity)`: `price * quantity`, the flag unread. */
+/** The flag is unread. */
 export const calculateBundlePrice = (_bundlePurchaseAllowed: boolean, price: number, quantity: number): number => (price * quantity);
 
-/** `getBasicBundleDiscountSize`: one `bundleDiscountSize` per whole bundle bought. */
+/** One per whole bundle bought. */
 const getBasicBundleDiscountSize = (ruleset: IBundleDiscountRuleset | undefined, quantity: number): number => {
     if (!ruleset || (ruleset.bundleSize <= 0)) return 0;
 
     return Math.trunc(quantity / ruleset.bundleSize) * ruleset.bundleDiscountSize;
 };
 
-/** `getBonusBundleDiscountSize`: from `bonusThreshold` bundles up, one more per bundle, and one for a bundle a single item short. */
+/** From `bonusThreshold` bundles up, one more per bundle, and one for a bundle a single item short. */
 const getBonusBundleDiscountSize = (ruleset: IBundleDiscountRuleset | undefined, quantity: number): number => {
     if (!ruleset || (ruleset.bundleSize <= 0)) return 0;
 
@@ -38,7 +35,7 @@ const getBonusBundleDiscountSize = (ruleset: IBundleDiscountRuleset | undefined,
     return bonus;
 };
 
-/** `getThresholdBundleDiscountSize`: one for every additional threshold the quantity reaches. */
+/** One for every additional threshold the quantity reaches. */
 const getThresholdBundleDiscountSize = (ruleset: IBundleDiscountRuleset | undefined, quantity: number): number => {
     if (!ruleset) return 0;
 
@@ -51,18 +48,16 @@ const getThresholdBundleDiscountSize = (ruleset: IBundleDiscountRuleset | undefi
     return count;
 };
 
-/** `HabboCatalogUtils.getDiscountItemsCount`: the free items `quantity` earns under the ruleset. */
+/** The free items `quantity` earns under the ruleset. */
 export const getDiscountItemsCount = (ruleset: IBundleDiscountRuleset | undefined, quantity: number): number => (getBasicBundleDiscountSize(ruleset, quantity) + getBonusBundleDiscountSize(ruleset, quantity) + getThresholdBundleDiscountSize(ruleset, quantity));
 
-/** What `resolveBundleDiscountFlatPriceSteps` computes. */
 export interface BundleDiscountFlatPriceSteps {
-    /** `bundleDiscountFlatPriceSteps`: the quantities whose next item costs nothing more - the spinner skips them. */
+    /** The quantities whose next item costs nothing more; the spinner skips them. */
     readonly steps: number[];
-    /** `bundleDiscountHighestFlatPriceStep`. */
     readonly highest: number;
 }
 
-/** `HabboCatalogUtils.resolveBundleDiscountFlatPriceSteps`: every quantity below 99 whose next one costs the same. */
+/** Every quantity below 99 whose next one costs the same. */
 export const resolveBundleDiscountFlatPriceSteps = (): BundleDiscountFlatPriceSteps => {
     const steps: number[] = [];
 

@@ -971,8 +971,7 @@ export const GetIncomingPackets = () => {
         [IncomingHeader.SleepMessage]: SleepMessage,
         [IncomingHeader.UseObjectMessage]: UseObjectMessage,
 
-        // Registered late: each had a listener and a parser but no entry here, so the listener was
-        // refused and the packet dropped.
+        // A packet with no entry here has its listener refused and is dropped.
         [IncomingHeader.QuestionMessage]: QuestionEventMessage,
         [IncomingHeader.QuestionAnsweredMessage]: QuestionAnsweredEventMessage,
         [IncomingHeader.QuestionFinishedMessage]: QuestionFinishedEventMessage,
@@ -1073,7 +1072,6 @@ export const GetIncomingPackets = () => {
         [IncomingHeader.BlockListMessage]: BlockListMessage,
         [IncomingHeader.BlockUserUpdateMessage]: BlockUserUpdateMessage,
 
-        // Renamed by the protocol: these carried their pre-rename class names and were never registered.
         [IncomingHeader.CfhChatlogMessage]: CfhChatlogMessage,
         [IncomingHeader.CitizenshipVipOfferPromoEnabledMessage]: CitizenshipVipOfferPromoEnabledMessage,
         [IncomingHeader.CommunityVoteReceivedMessage]: CommunityVoteReceivedMessage,

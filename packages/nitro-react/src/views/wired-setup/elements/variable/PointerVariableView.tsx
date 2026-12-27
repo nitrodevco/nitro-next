@@ -1,7 +1,6 @@
 /**
- * `variables/PointerVariable.buildInputs` - the usage note, the variable name and the choose
- * variable section (no source type selector of its own: the pointer's kind is picked in the frame
- * header) over the context variables, titled `variables.pointer.accessor`.
+ * The pointer's kind is picked in the frame header, so the choose variable section has no source
+ * type selector of its own.
  */
 import { WiredChooseVariableSection } from '#base/views/wired-setup/kit/WiredChooseVariableSection';
 import { WiredUsageInfoSection } from '#base/views/wired-setup/kit/WiredUsageInfoSection';

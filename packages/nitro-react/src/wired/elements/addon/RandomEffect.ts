@@ -1,15 +1,15 @@
 /**
- * `addons/§_-S1S§` (RANDOM, `wf_xtra_random`) - the stack runs a random pick of its effects:
- * how many to pick (`pickamount`, 1 to 100) and how many to skip (`skipactions`, 0 to 100).
+ * The stack runs a random pick of its effects: how many to pick (`pickamount`, 1 to 100) and how
+ * many to skip (`skipactions`, 0 to 100) (`wf_xtra_random`).
  *
- * Int params: `[ skip, pick ]` - the reverse of the order the sliders are shown in.
+ * Int params: `[ skip, pick ]`, the reverse of the order the sliders are shown in.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { AddonCodes } from './addonCodes';
 
-/** Both sliders' maximum: `createSliderSection(..., 0 or 1, 100, 1, false)`. */
+/** Both sliders' maximum. */
 export const RANDOM_EFFECT_MAX = 100;
 
 export interface RandomEffectAddonForm {

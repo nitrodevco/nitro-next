@@ -1,13 +1,6 @@
 /**
- * `NextLimitedRareCountdownWidget`: `next_ltd_available` - the next limited rare, as the server
- * names it (`LimitedOfferAppearingNextMessage`, asked for by `registerHotelViewHandlers`, which also
- * asks again once the countdown runs out).
- *
- * `refreshContent`: while the rare is on sale (`pageId` 0 or more) the `get` button names it - its
- * product's name - in the countdown's place; while it is still to come the countdown runs down to
- * it; with neither the widget is hidden, as it is until the first answer. Either button opens the
- * catalogue at the rare's page with its offer picked (`onOpenCatalogButton` ->
- * `openCatalogPageById(pageId, offerId, "NORMAL")`).
+ * The next limited rare, as the server names it (`NextLimitedRareCountdownWidget`): a countdown while
+ * it is still to come, a button naming it while it is on sale, and hidden with neither.
  */
 import { hotelViewColorableBindings, hotelViewColorableFormat, HotelViewCommonSettings, useSystemStore, useWindowActions } from '#base/context/system';
 import { useSecondsClock } from '#base/hooks';

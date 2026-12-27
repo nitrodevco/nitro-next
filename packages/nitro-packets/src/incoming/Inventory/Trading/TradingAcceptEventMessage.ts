@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type TradingAcceptEventMessageType = {
@@ -6,7 +6,7 @@ export type TradingAcceptEventMessageType = {
     userAccepts: boolean;
 };
 
-/** Flash `TradingAcceptParser`: one side has accepted, or taken its acceptance back. */
+/** One side has accepted, or taken its acceptance back. */
 export class TradingAcceptEventMessage implements IIncomingPacket<TradingAcceptEventMessageType> {
     public parse(wrapper: IMessageDataWrapper): TradingAcceptEventMessageType {
         return {

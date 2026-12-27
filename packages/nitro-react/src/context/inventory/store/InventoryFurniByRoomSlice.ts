@@ -1,49 +1,41 @@
 /**
- * The inventory's `furni_by_room` tab of Habbo's build 116 - what its controller
- * (`UnknownClass_8f8603`) holds between packets that the page draws: the rooms where the user's
- * furniture stands, whether they could not be had, the details the guest room answers gave of
- * them, the room selected and the room whose pick-up awaits its answer.
- *
- * The controller's timers and its record of which rooms it asked about are
- * `inventoryFurniByRoomCommands`'s; the filters are the page's. Nothing here is per room session:
- * the list is the user's, wherever they are. The tab exists only with the configuration's
- * `enable_furni_by_room_fetching` (`HabboInventory.unk_ff87c0`).
+ * The inventory's By Room tab: the rooms the user's furniture stands in. The list is the user's, so it
+ * does not reset with the room. The timers are in `inventoryFurniByRoomCommands`, the filters in the
+ * page.
  */
 import { IFurniByRoomInventoryRoom } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** `ObfClass_8l.unk_3411ac`: the door mode build 116 reads as a frozen room, from which nothing is picked up (`isFrozen`). */
+/** The door mode of a frozen room, from which nothing can be picked up. */
 export const FURNI_BY_ROOM_FROZEN_DOOR_MODE = 6;
 
-/** One entry of `unk_d43e2a`: what `GetGuestRoomResult` told of a room the page asked about. */
+/** What the guest room answer told of a room. */
 export interface InventoryFurniByRoomDetails {
     description: string;
-    /** The owner's id, 0 for a room that does not show its owner (`showOwner`): the owner link is off then. */
+    /** 0 for a room that does not show its owner. */
     ownerId: number;
     doorMode: number;
 }
 
 type State = {
-    /** `_rooms`: the last list, most furni first; `null` until one arrives. */
+    /** Most furni first; `null` until the first list arrives. */
     furniByRoomRooms: IFurniByRoomInventoryRoom[] | null;
-    /** `unk_c4bce6`: the list could not be had - "Could not load rooms" until a request goes out again. */
+    /** The list could not be loaded; cleared when a request goes out again. */
     furniByRoomFailed: boolean;
-    /** `unk_d43e2a`: each asked room's details, by room id - emptied by every list. */
+    /** By room id; emptied by every new list. */
     furniByRoomDetails: Readonly<Record<number, InventoryFurniByRoomDetails>>;
-    /** `obf_yo.room.roomId`: the room selected in the list, -1 for none. */
+    /** -1 for none. */
     furniByRoomSelectedRoomId: number;
-    /** `unk_c7b8ae.roomId`: the room whose pick-up awaits its answer, -1 for none - the button is disabled meanwhile. */
+    /** The room whose pick-up awaits its answer, -1 for none. */
     furniByRoomPickupRoomId: number;
 };
 
 type Actions = {
-    /** The list listener: the rooms, sorted already; the details known go, and the list is no longer failed. */
+    /** Expects them sorted. Drops the known details and the failed mark. */
     setFurniByRoomRooms: (rooms: IFurniByRoomInventoryRoom[]) => void;
-    /** `unk_8df9b5`. */
     setFurniByRoomFailed: (failed: boolean) => void;
-    /** The guest room listener: a room's details. */
     setFurniByRoomDetails: (roomId: number, details: InventoryFurniByRoomDetails) => void;
-    /** `selectRoom`, or the list's first room as it is drawn again (`updateView`); -1 when it shows none. */
+    /** -1 when the list shows none. */
     selectFurniByRoomRoom: (roomId: number) => void;
     setFurniByRoomPickupRoomId: (roomId: number) => void;
 };

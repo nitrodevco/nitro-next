@@ -1,8 +1,7 @@
 /**
  * The chat input's command completion (`nitro-react/src/utils/chatCommandCompletion.ts`) against
- * Turbo's `chat.commands` tree and the gift window's suggestion rules it borrows
- * (`PurchaseConfirmationDialog.onNameInputChange` / `updateSuggestions`: ten at most, the typed
- * part in bold).
+ * Turbo's `chat.commands` tree and the suggestion rules it borrows from the gift window: ten at
+ * most, the typed part in bold.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

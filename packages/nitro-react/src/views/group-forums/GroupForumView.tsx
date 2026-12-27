@@ -1,32 +1,10 @@
 /**
- * The group forums window - Flash `GroupForumView` over `habbo-friend-bar-com/groupforum_main_view_xml`,
- * listing a forums list (`ForumsListView`, `groupforum_forum_list_item_xml`), a forum's threads
- * (`ThreadListView`, `groupforum_thread_list_item_xml`) or a thread's messages (`MessageListView`,
- * `groupforum_message_list_item_xml`) in `scrollable_message_list`, 20 a page.
+ * The group forums window (`GroupForumView`): the list of forums, a forum's threads or a thread's
+ * messages, 20 a page. The post button is disabled, with the reason in `status`, without the
+ * permission, or in a locked thread for whoever may not moderate.
  *
- * - The top part: for a list, its icon (`forum_forum_list<code>`), header and description, not
- *   clickable; for a forum, the group's badge, name and description, a click opening the group.
- *   `settings_button` shows for whom may change the forum's settings.
- * - `initCommonControls`: the back button ("Mark As Read" on a list or a forum, "Back" in a thread),
- *   the post button ("New Thread" / "Reply", disabled without the permission - or in a locked thread
- *   for whom may not moderate - with the reason in `status`), the pager (`page_info`, first /
- *   previous / next / last), and the "My Forums" shortcut with the unread count.
- * - A forum row: alternating ground, the group badge, the name and its counts bold while it has
- *   unread messages; a click opens the forum. A thread row: its ground by state, the lock and pin
- *   marks (switches for moderators), hide / show and report buttons by permission; the name bold
- *   while it has unread messages, a click opening its first page. A message row: its ground by
- *   state, the author's figure, name and post count (a click opens the profile), the date and its
- *   number, the text with `*bold*`, `_italic_`, `@name` and `>` quote blocks (`initMessageText`),
- *   and hide / show, report and reply buttons by permission; each row as tall as its text.
- *
- * - The post button and a message's reply button open the compose window (`GroupForumComposeView`, a
- *   reply to a message quoting it), `settings_button` the forum settings window
- *   (`GroupForumSettingsView`), both beside this one; a thread's or message's report button the help
- *   window on that post (`IHabboHelp.reportThread` / `reportMessage`); the author names in a row's
- *   details are `friendbar/user/<name>` links to the user's profile.
- *
- * A `groupforum/<group>/<thread>/<index>` link opens the page holding the message and scrolls it
- * there once (`scrollToSpecificElement(index, true)`): the row before it ends at the list's top.
+ * A `groupforum/<group>/<thread>/<index>` link opens the page holding the message and scrolls to it
+ * once, so that the row before it ends at the list's top.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import type { IExtendedForumData, IForumData, IPostMessage, IThreadData } from '@nitrodevco/nitro-packets';
@@ -73,11 +51,11 @@ const MESSAGE_ITEM = 'habbo-friend-bar-com/groupforum_message_list_item_xml';
 /** The rows' alternating grounds. */
 const ROW_COLORS = [ 4293852927, 4289914618 ];
 
-/** `MessageListView`: a quote block's ground and indent. */
+/** A quote block's ground and indent. */
 const QUOTE_BG_COLOR = 4291611852;
 const QUOTE_INDENT = 20;
 
-/** `MessageListView.LINE_PATTERN` / `_-82O`. */
+/** Matches `*bold*`, `_italic_` and `@name`, with an optional leading backslash. */
 const LINE_PATTERN = /\\?(?:(?:\*([^*]+)\*)|(?:_([^_]+)_)|(?:@\S+))/;
 const QUOTE_PATTERN = /^>(?: ?|$)/;
 
@@ -86,7 +64,6 @@ const asset = (name: string) => `habbo-window-manager-com-${name}`;
 /** The first `event:` link of a text, as a click on it sends it. */
 const firstLink = (html: string) => /href="event:([^"]+)"/.exec(html)?.[1];
 
-/** `getThreadColor`. */
 const threadColor = (state: number, index: number) => {
     if (state === GROUP_FORUM_STATE_HIDDEN_BY_ADMIN) return 4289374890;
     if (state === GROUP_FORUM_STATE_HIDDEN_BY_STAFF) return 4294946981;
@@ -94,7 +71,7 @@ const threadColor = (state: number, index: number) => {
     return ROW_COLORS[index % 2];
 };
 
-/** `getMessageColor`: the message's ground and the author column's. */
+/** The message's ground and the author column's. */
 const messageColors = (state: number, unread: boolean): [ number, number ] => {
     if (state === GROUP_FORUM_STATE_HIDDEN_BY_ADMIN) return [ 4293519840, 4292335567 ];
     if (state === GROUP_FORUM_STATE_HIDDEN_BY_STAFF) return [ 4294952634, 4294959058 ];
@@ -102,7 +79,7 @@ const messageColors = (state: number, unread: boolean): [ number, number ] => {
     return [ unread ? 4294964441 : 4294967295, 4291227641 ];
 };
 
-/** `parseMessageChunk`: `*bold*`, `_italic_` and `@name` as markup, the rest escaped. */
+/** `*bold*`, `_italic_` and `@name` as markup, the rest escaped. */
 const parseMessageChunk = (text: string): string => {
     let out = '';
     let rest = text;
@@ -138,7 +115,7 @@ const parseMessageChunk = (text: string): string => {
     return out + escapeMarkup(rest);
 };
 
-/** `initMessageText`: the text's lines in blocks - plain, or quoted (`>`) one level in. */
+/** The text's lines in blocks, plain or quoted (`>`) one level in. */
 const messageBlocks = (text: string): { html: string; level: number }[] => {
     const blocks: { html: string; level: number }[] = [];
     let buffer = '';
@@ -169,14 +146,13 @@ const messageBlocks = (text: string): { html: string; level: number }[] => {
     return blocks;
 };
 
-/** A scrollable list's `_ITEMLIST` (`ScrollableWindow.list`). */
+/** A scrollable list's inner list. */
 const innerList = (list: LayoutWindow | undefined): (LayoutWindow & { container?: LayoutWindow }) | undefined => {
     if (!list || !('list' in list)) return undefined;
 
     return list.list as (LayoutWindow & { container?: LayoutWindow }) | undefined;
 };
 
-/** `scrollable_message_list`'s rows: its inner list's items. */
 const listRows = (list: LayoutWindow | undefined): LayoutWindow[] => {
     const inner = innerList(list);
 
@@ -193,8 +169,8 @@ export const GroupForumView = () => {
     const threadItem = useTemplate(THREAD_ITEM);
     const messageItem = useTemplate(MESSAGE_ITEM);
     const frame = useTemplateFrame({ id: 'group_forum', centered: true, rememberPosition: false, resizeDirection: 'all', onClose: () => closeGroupForum(send), onPositionChange: position => setGroupForumWindowRect(position) });
-    // The window's width as `arrange` last measured it. `arrange` runs while the template renders,
-    // where writing the store warns; it is written once the commit is done.
+    // The window's width as `arrange` last measured it. Writing the store while the template renders
+    // warns, so it is written after the commit.
     const windowWidthRef = useRef(0);
 
     useLayoutEffect(() => {
@@ -206,7 +182,7 @@ export const GroupForumView = () => {
     const [ messagesScrollV, setMessagesScrollV ] = useState<number | undefined>(undefined);
     const messages = (view?.kind === 'messages') ? view.messages : undefined;
 
-    // `openMessagesList`: a page the link pointed into scrolls to its message, once (`resetGoTo`).
+    // A page the link pointed into scrolls to its message, once.
     useLayoutEffect(() => {
         if (!messages) return;
 
@@ -214,7 +190,7 @@ export const GroupForumView = () => {
         const { bottoms, maxScroll } = messageRowsRef.current;
         const bottom = bottoms[index - 1];
 
-        // `scrollToSpecificElement(index, true)`: `scrollV = row.bottom / maxScrollV`, the row before the message.
+        // Scrolls so that the row before the message ends at the list's top.
         setMessagesScrollV(((index > 0) && (bottom !== undefined) && (maxScroll > 0)) ? Math.min(1, bottom / maxScroll) : undefined);
     }, [ messages ]);
 
@@ -224,13 +200,12 @@ export const GroupForumView = () => {
     const badge = (code: string) => groupBadgeUrl(code);
     const forum = (view.kind === 'forums') ? undefined : view.forum;
 
-    // `openForumsList` / `openThreadList` / `openMessagesList`: the page and the number of pages.
+    // The page and the number of pages.
     const total = (view.kind === 'forums') ? view.forums.totalAmount : (view.kind === 'threads') ? view.threads.totalThreads : view.messages.totalMessages;
     const startIndex = (view.kind === 'forums') ? view.forums.startIndex : (view.kind === 'threads') ? view.threads.startIndex : view.messages.startIndex;
     const pages = Math.ceil(total / GROUP_FORUM_PAGE_SIZE);
     const page = Math.ceil(startIndex / GROUP_FORUM_PAGE_SIZE);
 
-    /** `requestNewPageData`. */
     const requestPage = (target: number) => {
         const start = target * GROUP_FORUM_PAGE_SIZE;
 
@@ -239,7 +214,6 @@ export const GroupForumView = () => {
         else requestGroupForumMessages(send, view.forum.groupId, view.messages.threadId, start);
     };
 
-    /** `onClickButton('back_button')`. */
     const onBack = () => {
         if (view.kind === 'messages') {
             requestGroupForumThreads(send, view.forum.groupId, view.threads.startIndex);
@@ -254,14 +228,14 @@ export const GroupForumView = () => {
         }
     };
 
-    /** `onClickButton('post_button')`: the thread being read is replied to, none starts a new one. */
+    /** Replies to the thread being read; with none, starts a new one. */
     const onPost = () => {
         if (view.kind === 'forums') return;
 
         openGroupForumCompose(view.forum, (view.kind === 'messages') ? view.threads.threads.find(entry => entry.threadId === view.messages.threadId) : undefined);
     };
 
-    /** A row's `event:` link: the author's `friendbar/user/<name>`. */
+    /** A row's `event:` link, such as the author's `friendbar/user/<name>`. */
     const onLink = (link: string) => openClientLink(send, link);
 
     const forumRow = (entry: IForumData, index: number): TemplateItem => {
@@ -297,7 +271,7 @@ export const GroupForumView = () => {
 
         const open = () => goToGroupForumMessage(send, data.groupId, thread.threadId, 0);
         const canHide = moderator || staff;
-        // `handleButtonVisibility`: hide while shown, show again while hidden (staff's hiding only for staff).
+        // Hide while shown, show again while hidden. Only staff can undo staff's hiding.
         const hideState = (thread.state === GROUP_FORUM_STATE_HIDDEN_BY_ADMIN) ? 'unhide' : ((thread.state === GROUP_FORUM_STATE_HIDDEN_BY_STAFF) ? (staff ? 'unhide' : 'none') : 'hide');
 
         return {
@@ -314,7 +288,7 @@ export const GroupForumView = () => {
                 unread_region: { onPointerTap: open },
                 messages1: boldCaption(t('groupforum.view.thread_details1', '', { total_messages: String(thread.nMessages), new_messages: String(unread) }), unread > 0),
                 messages2: boldCaption(t('groupforum.view.thread_details2', '', { total_messages: String(thread.nMessages), new_messages: String(unread) }), unread > 0),
-                // `handleLeftButtonsVisibility`: switches for moderators, marks otherwise.
+                // Switches for moderators, marks otherwise.
                 thread_lock: canHide
                     ? { onPointerTap: () => updateGroupForumThread(send, data, thread.threadId, !thread.isLocked, thread.isSticky) }
                     : { visible: thread.isLocked, disabled: true },
@@ -327,7 +301,7 @@ export const GroupForumView = () => {
                     ? { visible: false }
                     : { onPointerTap: () => ((hideState === 'hide') ? deleteGroupForumThread(send, data, thread.threadId) : undeleteGroupForumThread(send, data, thread.threadId)) },
                 'delete_thread/icon': { asset: asset((hideState === 'unhide') ? 'forum_forum_unhide' : 'forum_forum_hide') },
-                // `canReport` is always true.
+                // Reporting is always allowed.
                 report_thread: { onPointerTap: () => reportGroupForumThread(data.groupId, thread.threadId) },
             },
         };
@@ -351,14 +325,15 @@ export const GroupForumView = () => {
             bindings: {
                 date: { caption: ago(message.creationTimeAsSecondsAgo) },
                 reply_num: { caption: `#${message.messageIndex + 1}` },
-                // `initMessageText`: the layout's text taken out, a clone of it per block.
+                // The layout's text is hidden and cloned once per block.
                 message_text: { visible: false },
                 message_text_container: {
                     added: textTemplate
                         ? blocks.map((block, index) => ({
                                 key: `block_${index}`,
                                 from: textTemplate,
-                                // A quote's field is filled grey (`backgroundColor`), its text left the layout's colour.
+                                // A quote's field is filled grey; its text keeps the layout's
+                                // colour.
                                 bindings: { '': (block.level > 0) ? { htmlText: block.html, backgroundColor: QUOTE_BG_COLOR } : { htmlText: block.html } },
                                 arrange: ({ root }) => {
                                     const text = root();
@@ -406,7 +381,6 @@ export const GroupForumView = () => {
                 ? view.threads.threads.map((thread, index) => threadRow(view.forum, thread, index))
                 : view.messages.messages.map(message => messageRow(view.forum, view.threads.threads, view.messages.threadId, view.messages.lastReadIndex, message, messageTextTemplate));
 
-    // `setStatusTextError` / the forums list's own status.
     let status = '';
     let postDisabled = false;
 
@@ -465,7 +439,7 @@ export const GroupForumView = () => {
         } },
     };
 
-    // `updateItemWidths` / `updateItemSizes`: each row as wide as the list, a message row as tall as its text.
+    // Each row is as wide as the list, and a message row as tall as its text.
     const arrange = ({ find, root }: TemplateWindows) => {
         const width = root()?.width;
 
@@ -517,13 +491,12 @@ export const GroupForumView = () => {
     );
 };
 
-/** `setStatusTextError`. */
 const statusError = (t: ReturnType<typeof useTranslation>, operation: string, error: string) => t(`groupforum.view.error.${error}`, '', { operation: t(`groupforum.view.error.operation_${operation}`) });
 
-/** A text bold while it counts unread messages (`ITextWindow.bold`). */
+/** Bold while it counts unread messages. */
 const boldCaption = (text: string, bold: boolean) => (bold ? { htmlText: `<b>${escapeMarkup(text)}</b>` } : { caption: text });
 
-/** A template element by name, as `findChildByName` finds it. */
+/** A template element by name. */
 const findElement = (elements: readonly Template['elements'][number][], name: string): Template['elements'][number] | undefined => {
     for (const element of elements) {
         if (element.name === name) return element;

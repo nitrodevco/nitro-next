@@ -1,7 +1,4 @@
-/**
- * `addons/§_-C2d§` (FURNI_VARIABLE_FILTER, `wf_xtra_filter_furni_by_var`) - `§_-L1H§`
- * (`VariableFilter`) sorting by a furni variable; see there for the params.
- */
+/** `VariableFilter` sorting by a furni variable; see it for the params (`wf_xtra_filter_furni_by_var`). */
 import { WiredVariableTarget } from '@nitrodevco/nitro-packets';
 
 import { AddonCodes } from './addonCodes';

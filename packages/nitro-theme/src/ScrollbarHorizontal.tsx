@@ -6,7 +6,6 @@ import { ScrollbarSliderTrackHorizontal } from './ScrollbarSliderTrackHorizontal
 
 export type ScrollbarHorizontalProps = ScrollbarProps;
 
-/** `scrollbar_horizontal`: the left arrow, the track and its lift, the right arrow. */
 export const ScrollbarHorizontal = createScrollbar('ScrollbarHorizontal', 'scrollbarHorizontal', 'horizontal', {
     backward: ScrollbarSliderButtonLeft,
     forward: ScrollbarSliderButtonRight,

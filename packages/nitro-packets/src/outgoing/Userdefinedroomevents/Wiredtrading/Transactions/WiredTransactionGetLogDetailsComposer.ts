@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket, WriteLong } from '@nitrodevco/nitro-api';
 
 export type WiredTransactionGetLogDetailsComposerType = {
@@ -7,8 +7,7 @@ export type WiredTransactionGetLogDetailsComposerType = {
 };
 
 /**
- * Flash `_-X2r.WiredTransactionGetLogDetailsMessageComposer`, sent when a log line is clicked;
- * answered by `WiredTransactionLogDetailsMessage`. Flash pushes `new Long(transactionId)`, which
+ * Answered by `WiredTransactionLogDetailsMessage`. Flash pushes `new Long(transactionId)`, which
  * goes out as two ints.
  */
 export class WiredTransactionGetLogDetailsComposer implements IOutgoingPacket<WiredTransactionGetLogDetailsComposerType> {

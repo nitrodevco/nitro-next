@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type GuildMembershipRejectedMessageType = {
@@ -6,7 +6,7 @@ export type GuildMembershipRejectedMessageType = {
     userId: number;
 };
 
-/** `GuildMembersWindowCtrl.onGuildMembershipRejected`: reloads the open page. */
+/** The members window reloads the open page. */
 export class GuildMembershipRejectedMessage implements IIncomingPacket<GuildMembershipRejectedMessageType> {
     public parse(wrapper: IMessageDataWrapper): GuildMembershipRejectedMessageType {
         return {

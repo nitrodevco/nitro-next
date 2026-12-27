@@ -1,7 +1,4 @@
-/**
- * `triggerconfs/ClockReachTime.buildInputs` - the minutes slider (0 to 99), then the seconds
- * slider (0 to 59.5, in half seconds), neither with a number input.
- */
+/** The seconds slider counts half seconds. */
 import { CLOCK_REACH_TIME_MAX_HALF_SECONDS, CLOCK_REACH_TIME_MAX_MINUTES, ClockReachTimeTriggerForm, SLIDER_CONVERTER_ECHO, SLIDER_CONVERTER_PULSES, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

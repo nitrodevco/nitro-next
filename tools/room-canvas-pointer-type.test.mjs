@@ -1,8 +1,8 @@
 /**
  * `RoomCanvas`'s pointer types (`components/room/roomCanvasPointerType.ts`) over Pixi's own event
  * boundary: Pixi hands its `rightclick` listeners the click event itself, still typed `click`, so
- * the room took every right click for a click - it walked and selected, and build 116's furni area
- * menu never opened. The button tells the two apart.
+ * the room took every right click for a click: it walked and selected, and the furni area menu never
+ * opened. The button tells the two apart.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

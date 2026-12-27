@@ -1,8 +1,7 @@
 /**
- * `InventoryBadgesSlice`'s view-side actions - picking a badge. Putting one on and taking it off
- * tells the server too (`BadgesModel.saveBadgeSelection`) and goes through
- * `inventoryBadgeCommands`. Read off the store once: a component using these re-renders for
- * nothing.
+ * The view-side badge actions (picking a badge). Putting one on or taking it off tells the server
+ * too and goes through `inventoryBadgeCommands`. Read off the store once: a component using these
+ * re-renders for nothing.
  */
 import { inventoryStore } from '../store/InventoryStore';
 

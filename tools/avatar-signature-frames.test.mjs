@@ -1,8 +1,8 @@
 /**
- * `AvatarImage`'s key-less frames: a frame the full image cache has no key for (talking, dancing,
- * a turned head) is drawn once into its own texture and shown from there whenever the same parts
- * come back in the same places, a bounded number per image, each texture going back to the pool
- * exactly once - with a hit alpha that describes the texture shown, not the frame drawn last.
+ * `AvatarImage`'s frames with no key in the full image cache (talking, dancing, a turned head). Each
+ * is drawn once into its own texture and reused while the same parts come back in the same places.
+ * The number per image is bounded, each texture goes back to the pool exactly once, and the hit
+ * alpha describes the texture shown, not the frame drawn last.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

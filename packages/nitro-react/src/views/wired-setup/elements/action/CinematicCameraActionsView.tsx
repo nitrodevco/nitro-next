@@ -1,8 +1,4 @@
-/**
- * Build 140's smaller camera boxes: `UnknownDefaultActionType_a131c1.buildInputs` (give the camera
- * back), `UnknownDefaultActionType_303763.buildInputs` (shake it) and
- * `UnknownDefaultActionType_350696.buildInputs` (zoom it).
- */
+/** The smaller camera boxes: give the camera back, shake it and zoom it. */
 import { CAMERA_SHAKE_DURATION, CAMERA_SHAKE_STRENGTH, CAMERA_ZOOM, CAMERA_ZOOM_DURATION, type ShakeCinematicCameraActionForm, type StopCinematicCameraActionForm, type WiredElementView, type ZoomCinematicCameraActionForm } from '#base/wired';
 
 import { WiredCheckboxOption } from '../../kit/WiredCheckboxOption';

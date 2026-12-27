@@ -1,17 +1,13 @@
 /**
- * The wired box being edited - the state `UserDefinedRoomEventsCtrl` keeps while its dialog is
- * open: the triggerable, the element that serves its code, the picked furni and the update mode
- * of the save in flight.
+ * The wired box being edited, while its dialog is open: the triggerable, the element that serves its
+ * code, the picked furni and the update mode of the save in flight.
  *
- * Flash spreads this over the controller and the widget tree it built (`SliderSection.value` for
- * the delay, `RadioGroupPreset.selected` for the quantifier, the selector's checkbox group, the
- * quick menu's "paste into" checkbox, each `WiredInputSourcePicker`'s selection cache). Here the
- * widget state is data: the triggerable in the session is the *edited copy* - delay, quantifier,
- * filter/invert and the source types are changed on it by copy - and the element's inputs are
- * the `form` its definition made.
+ * What Flash keeps in its widgets is data here: the triggerable in the session is the *edited copy*
+ * (delay, quantifier, filter/invert and the source types are changed on it by copy), and the
+ * element's inputs are the `form` its definition made.
  *
  * What Flash never clears survives `resetRoom` on purpose: the once-per-session non-owner
- * confirmation (`§_-Z2E§`) and the dialog's last position (`§_-Sz§` / `§_-4a§`).
+ * confirmation and the dialog's last position.
  */
 import type { IHabboGroupEntryData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
@@ -21,55 +17,56 @@ import type { WiredElementEntry, WiredElementMemory, WiredTriggerable } from '#b
 import { mergeWiredElementMemory, WiredElementMemorySlice } from './WiredElementMemorySlice';
 import type { WiredVariablesListener } from './WiredVariablesSlice';
 
-/** `UserDefinedRoomEventsCtrl.UPDATE_MODE_NORMAL` - save and close. */
+/** Save and close. */
 export const WIRED_UPDATE_MODE_NORMAL = 0;
-/** `UserDefinedRoomEventsCtrl.§_-Aw§` - the quick menu's "save": the dialog stays open. */
+/** The quick menu's "save": the dialog stays open. */
 export const WIRED_UPDATE_MODE_SAVE_WITHOUT_CLOSING = 1;
-/** `UserDefinedRoomEventsCtrl.UPDATE_MODE_SAVE_INTO_OTHER` - "paste into": the form is saved onto another box of the same type. */
+/** The quick menu's "paste into": the form is saved onto another box of the same type. */
 export const WIRED_UPDATE_MODE_SAVE_INTO_OTHER = 2;
 
-/** `WiredInputSourcePicker.STUFF_PICKING_MODE_1` / `_2` - which pick list room clicks go to in dual picking mode. */
+/** Which pick list room clicks go to in dual picking mode. */
 export const WIRED_FURNI_PICKS_1 = 1;
 export const WIRED_FURNI_PICKS_2 = 2;
 
 export interface WiredSetupSession {
-    /** Counts every `prepareForUpdate`, so a view can tell a fresh edit (paste, reset, another box) from a re-render. */
+    /**
+     * Counts every edit started, so a view can tell a fresh edit (paste, reset, another box) from a
+     * re-render.
+     */
     editId: number;
     /** The edited copy of what the server sent. */
     triggerable: WiredTriggerable;
-    /** `§_-c1P§` - the element serving `triggerable.code`. */
+    /** The element serving `triggerable.code`. */
     entry: WiredElementEntry;
     /** The element's inputs, made by `createForm` and only ever handed back to the same element. */
     form: unknown;
-    /** `_stuffs1` / `_stuffs2`, in the order they were picked. Wall items are negative ids. */
+    /** In the order they were picked. Wall items are negative ids. */
     stuffIds1: number[];
     stuffIds2: number[];
-    /** `§_-jX§` - `WIRED_FURNI_PICKS_1` or `WIRED_FURNI_PICKS_2`. */
+    /** `WIRED_FURNI_PICKS_1` or `WIRED_FURNI_PICKS_2`. */
     activeFurniPicks: number;
-    /** `AdvancedSettingsWrapperPreset.expanded`. */
     advancedExpanded: boolean;
-    /** `FramePreset.isCopyingIntoMode` - the quick menu's "paste into" checkbox. */
+    /** The quick menu's "paste into" checkbox. */
     copyIntoMode: boolean;
-    /** `WiredInputSourcePicker._selectionCache`, per merged section id: the source last chosen under each source type. */
+    /** Per merged section id: the source last chosen under each source type. */
     mergedSelectionCache: Record<number, Record<number, number>>;
 }
 
 type State = {
     setup: WiredSetupSession | undefined;
-    /** `_updateMode` of the save the server has not answered yet. */
+    /** The update mode of the save the server has not answered yet. */
     updateMode: number;
     /** `_variablesCallback` - a box waiting for the room's variables before its dialog opens. */
     pendingVariablesListener: WiredVariablesListener | undefined;
-    /** `§_-Z2E§` - a non-owner confirmed once that they want to change someone else's wired. */
+    /** A non-owner confirmed once that they want to change someone else's wired. */
     nonOwnerConfirmed: boolean;
-    /** `§_-Sz§` / `§_-4a§` - where the dialog was last left; `undefined` centers it. */
+    /** Where the dialog was last left; `undefined` centers it. */
     setupPosition: { x: number; y: number } | undefined;
     /** How many edits have been started, the source of `WiredSetupSession.editId`. */
     setupEditCount: number;
     /**
-     * The user's groups, from the last `GuildMemberships` - Flash hands the packet to the open
-     * element (`onGuildMemberships`), which asked for it with `GetGuildMembershipsComposer` when
-     * its edit started; here the element's view reads this list instead.
+     * The user's groups, from the last `GuildMemberships`. An element asks for them with
+     * `GetGuildMembershipsComposer` when its edit starts, and its view reads this list.
      */
     guildMemberships: IHabboGroupEntryData[];
 };
@@ -108,10 +105,7 @@ export const WiredSetupSliceInitialState: State = {
 
 export type WiredSetupSlice = State & Actions;
 
-/**
- * The element's `rememberOnEdit` for a form it now holds - what Flash's element fields became
- * while the widgets were edited (`WiredElementMemorySlice`).
- */
+/** The element's `rememberOnEdit` for a form it now holds (`WiredElementMemorySlice`). */
 const rememberEdit = (elementMemory: Record<string, WiredElementMemory>, entry: WiredElementEntry, form: unknown): Record<string, WiredElementMemory> =>
     mergeWiredElementMemory(elementMemory, entry.definition, entry.definition.rememberOnEdit?.(form));
 

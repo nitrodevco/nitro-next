@@ -4,8 +4,8 @@ import { useRoomObjectIdByWebId, useRoomPetsActions, useRoomStore } from '#base/
 import { NestBreedingSuccessView } from '#base/views/room-widgets/pets/NestBreedingSuccessView';
 
 /**
- * A nest finished - `NestBreedingSuccessView`: the baby is looked up among the room's pets by
- * its id, as `findPetRoomObjectIdByWebId` did, so its picture and name come from the room.
+ * A finished nest breeding (`NestBreedingSuccessView`). The baby is looked up among the room's pets
+ * by id, so its picture and name come from the room.
  */
 export const RoomNestBreedingSuccessWidget = () => {
     const success = useRoomStore(x => x.nestBreedingSuccess);

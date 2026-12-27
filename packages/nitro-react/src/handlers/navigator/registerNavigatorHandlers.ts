@@ -10,37 +10,35 @@ import { configReader, GetLaunchParameter, isRoomEventExtendable, ROOM_AD_DURATI
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `GenericErrorMessage.errorCode` the server answers a wrong room password with. */
+/** The error code the server answers a wrong room password with. */
 const PASSWORD_REJECTED_ERROR_CODE = -100002;
 
-/** `forward.type` launch parameter values the navigator acts on; 0 is set when `friend.id` is present, -1 when nothing is. */
+/** `forward.type` values the navigator acts on: 0 when `friend.id` is present, -1 when nothing is. */
 const FORWARD_TYPE_NONE = -1;
 const FORWARD_TYPE_FRIEND = 0;
 const FORWARD_TYPE_GUEST_ROOM = 2;
 
 /**
- * The navigator's packets - Flash's `IncomingMessages`/`NavigatorMessageHandler`, the legacy
- * navigator's room event and category enforcement included (Flash installs both navigators, and
- * only the legacy one listens for `ShowEnforceRoomCategoryDialogMessage`). Registered once
- * for the life of the connection, so every listener reads the stores through `getState()` at the
- * moment the packet arrives: a batch of packets is dispatched without React rendering in between,
- * and anything captured at render time would be a packet behind.
+ * The navigator's packets (`NavigatorMessageHandler`), the legacy navigator's room event and
+ * category enforcement included.
  *
- * Returns the unsubscribe.
+ * Registered once for the life of the connection, so every listener reads the stores through
+ * `getState()` when the packet arrives: a batch of packets is dispatched without React rendering in
+ * between, and anything captured at render time would be a packet behind.
  */
 export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const navigator = () => navigatorStore.getState();
-    /** `IncomingMessages.forwardToRoom`: a forward the server asked for, and its `trackNavigationDataPoint`. */
+    /** A forward the server asked for, which is also logged. */
     const forwardFromServer = (roomId: number) => {
         forwardToRoom(send, roomId);
         trackEventLog(send, 'Navigation', 'Room Forward', 'go.roomforward', '', roomId);
     };
-    /** `RoomFilterCtrl.close` on a room enter or exit: the window hides, keeping its words, and edits no room. */
+    /** On a room enter or exit the filter window hides, keeping its words, and edits no room. */
     const closeRoomFilterForRoomChange = () => {
         navigator().setRoomFilterFlatId(0);
         systemStore.getState().hideWindow('room_filter');
     };
-    // HabboNavigator.data.settingsReceived: only the first NavigatorSettings decides where to start.
+    // Only the first NavigatorSettings decides where to start.
     let settingsReceived = false;
 
     return subscribeAll(subscribe, [
@@ -53,20 +51,18 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
         on(NavigatorMetadataMessage, (data) => {
             navigator().setTopLevelContexts(data.topLevelContexts);
 
-            // the SWF opens on the first context in the list
+            // The SWF opens on the first context in the list.
             navigator().setTopLevelContext(data.topLevelContexts[0]);
         }),
 
-        // quick links come from NavigatorSavedSearchesMessage — the topLevelContexts
-        // in NavigatorMetadataMessage arrive with an empty quickLinks array
+        // Quick links come from here: the top level contexts in NavigatorMetadataMessage arrive with
+        // an empty `quickLinks` array.
         on(NavigatorSavedSearchesMessage, data => navigator().setSavedSearches(data.savedSearches)),
 
         /*
-         * HabboNewNavigator.onPreferences -> NavigatorView.setInitialWindowDimensions(windowX,
-         * windowY, windowHeight, leftPaneHidden, resultsMode). The preferences come at login,
-         * before the window exists, so they are kept for `createMainWindow` - which opens with the
-         * left pane hidden and shows it when the flag is set. The flag is named `leftPaneHidden`
-         * but carries what `sendWindowPreferences` sent, `left_pane.visible`. resultsMode is unused.
+         * The preferences come at login, before the window exists, so they are kept for
+         * `createMainWindow`. The flag is named `leftPaneHidden` but carries what was sent as
+         * `left_pane.visible`. `resultsMode` is unused.
          */
         on(NewNavigatorPreferencesMessage, (data) => {
             navigator().setLeftPaneHidden(!data.leftPaneHidden);
@@ -86,12 +82,13 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
 
         on(NavigatorSearchResultBlocksMessage, data => navigator().receiveSearchResult(data.searchResult)),
 
-        // IncomingMessages.onRoomInfoUpdated: a room's settings changed - ask for its info again, which the GetGuestRoomResult listener below takes in.
+        // A room's settings changed: ask for its info again, which the GetGuestRoomResult listener
+        // below takes in.
         on(RoomInfoUpdatedMessage, data => send(new GetGuestRoomComposer({ roomId: data.roomId, enterRoom: false, roomForward: false }))),
 
         /*
-         * NewIncomingMessages.onMuteAllEvent: the server's answer to the room info panel's mute-all
-         * button - the entered room's `allInRoomMuted`, which the button's caption then follows.
+         * The server's answer to the room info panel's mute-all button, whose caption follows
+         * `allInRoomMuted`.
          */
         on(MuteAllInRoomMessage, (data) => {
             const entered = navigator().enteredRoom;
@@ -100,10 +97,9 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
         }),
 
         /*
-         * IncomingMessages.onFlatCreated: straight into the room just made
-         * (`goToRoom(flatId, true)`), then `goToMainView` hides the room creation window and
-         * `closeNavigator` the navigator. Flash also remembers the id as `createdFlatId` so the
-         * first entry skips the room-entry ad; the port shows no such ad.
+         * Straight into the room just made.
+         *
+         * Not ported: skipping the room-entry ad on the first entry.
          */
         on(FlatCreatedMessage, (data) => {
             goToRoom(send, data.roomId);
@@ -121,14 +117,14 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
         }),
 
         /*
-         * IncomingMessages.onNavigatorSettings: remember the home room; only the first settings
-         * decide where the client starts, from the launch parameters and the server's
-         * `roomIdToEnter`:
+         * Remember the home room. Only the first settings decide where the client starts, from the
+         * launch parameters and the server's `roomIdToEnter`:
          * - `friend.id`: follow that friend (forward type 0, so nothing below runs).
          * - `forward.type` 2 + `forward.id`: room forward to that guest room.
-         * - no forward parameter: enter `roomIdToEnter` directly when it is set - or, when it is
-         *   the home room, through goToHomeRoom(), opening the navigator instead if that fails.
-         * (Flash also skips all of this in room viewer mode, which has no equivalent here.)
+         * - No forward parameter: enter `roomIdToEnter` when it is set. When it is the home room, go
+         *   through `goToHomeRoom`, opening the navigator instead if that fails.
+         *
+         * Flash skips all of this in room viewer mode, which has no equivalent here.
          */
         on(NavigatorSettingsMessage, (data) => {
             const firstSettings = !settingsReceived;
@@ -161,17 +157,18 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
             if (forwardType === FORWARD_TYPE_GUEST_ROOM) forwardFromServer(forwardId);
             else if (forwardType === FORWARD_TYPE_NONE && data.roomIdToEnter > 0) {
                 if (data.roomIdToEnter !== data.homeRoomId) goToRoom(send, data.roomIdToEnter);
-                // the store already holds the home room id this message just set
+                // The store already holds the home room id this message just set.
                 else if (!goToHomeRoom(send)) shouldOpenNavigator = true;
             }
 
             if (shouldOpenNavigator) systemStore.getState().showWindow('navigator');
         }),
 
-        // forwardToRoom(send, ): ask for the room info first; GetGuestRoomResult(roomForward) decides how to enter
+        // Asks for the room info first; `GetGuestRoomResult` with `roomForward` decides how to
+        // enter.
         on(RoomForwardMessage, data => forwardFromServer(data.roomId)),
 
-        // `IncomingMessages.onConvertedRoomId`: the room a global id names - reported (`habboHelp.reportRoom`) or forwarded to.
+        // The room a global id names: reported or forwarded to.
         on(ConvertedRoomIdMessage, (data) => {
             const { webRoomReport, webRoomReportedName } = navigator();
 
@@ -179,11 +176,10 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
             else forwardFromServer(data.convertedId);
         }),
 
-        // onRoomEnter(): we are inside the room (server-side entry, home room, teleport...) - fetch its info
+        // We are inside the room (server-side entry, home room, teleport...): fetch its info.
         on(RoomEntryInfoMessage, (data) => {
             navigator().setRoomEntryDialog(undefined);
             navigator().setAlert(undefined);
-            // `NavigatorData.onRoomEnter`'s room and owner flag, and `roomEventViewCtrl.close`.
             navigator().setCurrentRoom(data.roomId, data.isOwner);
             navigator().setRoomEventSettingsVisible(false);
             closeRoomFilterForRoomChange();
@@ -196,13 +192,12 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
         }),
 
         /*
-         * NavigatorMessageHandler.onRoomInfo:
-         * - enterRoom: we are already in the room, keep its info.
-         * - roomForward: we asked to enter. If the server is opening the connection itself the
-         *   session starts without sending anything (goToRoom with skipOpc); a doorbell room shows
-         *   the doorbell, a password room the password input (owners and group members skip both);
-         *   otherwise open the flat connection.
-         * - neither: plain room info (the room info popup).
+         * - `enterRoom`: we are already in the room, keep its info.
+         * - `roomForward`: we asked to enter. If the server is opening the connection itself the
+         *   session starts without sending anything; a doorbell room shows the doorbell, a password
+         *   room the password input (owners and group members skip both); otherwise open the flat
+         *   connection.
+         * - Neither: plain room info (the room info popup).
          */
         on(GetGuestRoomResultMessage, (data) => {
             const room = data.roomInfo;
@@ -228,10 +223,10 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
                 return;
             }
 
-            // Plain room info (RoomInfoUpdated's refetch) replaces the entered room's info and staff
-            // pick, as `IncomingMessages.onRoomInfo` does, so a new owner or name shows without
-            // re-entering; the owner flag stays the one the entry gave (`currentRoomOwner`). Flash
-            // takes any room here; another room's info (a room link) leaves ours alone.
+            // Plain room info (the refetch on RoomInfoUpdated) replaces the entered room's info and
+            // staff pick, so a new owner or name shows without re-entering; the owner flag stays the
+            // one the entry gave. Flash takes any room here; another room's info (a room link)
+            // leaves ours alone.
             if (!data.roomForward) {
                 const entered = navigator().enteredRoom;
 
@@ -241,7 +236,7 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
                     isStaffPicked: data.staffPick,
                 });
 
-                // `NewIncomingMessages.onRoomInfo` -> `HabboNewNavigator.onRoomInfo`: the room an ask_forward link asked about.
+                // The room an `ask_forward` link asked about.
                 confirmAskForward(send, room.roomId, room.name);
 
                 return;
@@ -288,7 +283,8 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
             navigator().setRoomEntryDialog(undefined);
         }),
 
-        // Nobody answered (or the owner said no); the room handler disposes the pending session, which puts the hotel view back.
+        // Nobody answered (or the owner said no). The room handler disposes the pending session,
+        // which puts the hotel view back.
         on(FlatAccessDeniedMessage, (data) => {
             if (data.username.length) return;
 
@@ -327,9 +323,8 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
         }),
 
         /*
-         * onCantConnect: explain why and quit the pending session; Flash then fires the toolbar's
-         * reception click, whose landing-view handler disposes the session (the room handler does
-         * that on this same message, which puts the hotel view back).
+         * Explain why and quit the pending session. The room handler disposes the session on this
+         * same message, which puts the hotel view back.
          */
         on(CantConnectMessage, (data) => {
             switch (data.reason) {
@@ -355,7 +350,7 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
             send(new QuitComposer({}));
         }),
 
-        // `onRoomEventEvent`: an event whose owner is nobody is no event.
+        // An event whose owner is nobody is no event.
         on(RoomEventMessage, (data) => {
             if (data.data.ownerAvatarId <= 0) {
                 navigator().setRoomEventData(undefined);
@@ -378,17 +373,11 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
 
         on(RoomEventCancelMessage, () => navigator().setRoomEventData(undefined)),
 
-        // `RoomEventViewCtrl.onRoomAdError`.
         on(RoomAdErrorEventMessage, data => navigator().setRoomAdError(data.errorCode, data.filteredText)),
 
-        // The legacy navigator's `onEnforceRoomCategorySelection` -> `EnforceCategoryCtrl.show`.
         on(ShowEnforceRoomCategoryDialogMessage, data => navigator().setEnforceCategorySelectionType(data.selectionType)),
 
-        /*
-         * `onRoomExit` -> `NavigatorData.onRoomExit`: the room's event goes, and the event card
-         * (`roomEventInfoCtrl.close`) and its settings (`roomEventViewCtrl.close`) with it.
-         */
-        // `IncomingMessages.onRoomExit`: `data.onRoomExit()` and the room's windows closed.
+        /* The room's event goes, and the event card and its settings with it. */
         on(CloseConnectionMessage, () => {
             navigator().exitCurrentRoom();
             navigator().setRoomEventData(undefined);
@@ -396,7 +385,6 @@ export const registerNavigatorHandlers = ({ send, subscribe }: WebSocketConnecti
             closeRoomFilterForRoomChange();
         }),
 
-        // `IncomingMessages.onRoomFilterSettings` -> `RoomFilterCtrl.onRoomFilterSettings`.
         on(RoomFilterSettingsMessage, data => navigator().mergeRoomFilterWords(data.badWords)),
     ]);
 };

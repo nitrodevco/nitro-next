@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { CfhChatlogDataDqParser } from './CfhChatlogDataDqParser';
@@ -27,7 +27,7 @@ export const RoomChatlogDataParser = (wrapper: IMessageDataWrapper): IRoomChatlo
                 throw new Error(`Unknown data type ${dataType}`);
         }
     }
-    // The line count is a short (`_-g1M.as:54`), not ParseArray's int.
+    // The line count is a short, not ParseArray's int.
     const chatlog: ICfhChatlogDataDq[] = [];
 
     for (let lines = wrapper.readShort(); lines > 0; lines--) chatlog.push(CfhChatlogDataDqParser(wrapper));

@@ -1,15 +1,13 @@
 /**
- * `actiontypes/§_-d2J§` (CHANGE_VARIABLE) - applies an operation to a variable of the selected
- * furni, users, the room (global) or the context, with a typed value or another variable as the
- * operand.
+ * Applies an operation to a variable of the selected furni, users, the room (global) or the context,
+ * with a typed value or another variable as the operand (`CHANGE_VARIABLE`).
  *
- * Int params: `[ target, operator, operand option, operand value as a long (high, low),
- * operand variable target, same holder ]` - the target is merged section 0's type, the operator
- * one of `CHANGE_VARIABLE_OPERATORS`, the operand option `ValueOrVariableSection`'s radio (sent as
- * 0 for an operator without an operand), the operand target merged section 1's type, and since
- * WIN63-202610121624 1 when the operand variable is read on each target itself
- * (`referenceVariableOnTarget`; read as optional). Variable ids: `[ the variable, the operand
- * variable ]`.
+ * Int params: `[ target, operator, operand option, operand value as a long (high, low), operand
+ * variable target, same holder ]`. The target is merged section 0's type, the operator one of
+ * `CHANGE_VARIABLE_OPERATORS`, the operand option `ValueOrVariableSection`'s radio (sent as 0 for an
+ * operator without an operand), the operand target merged section 1's type, and same holder is 1
+ * when the operand variable is read on each target itself (read as optional). Variable ids: `[ the
+ * variable, the operand variable ]`.
  */
 import { IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -28,29 +26,28 @@ const operatorOption = (id: number, advanced: boolean = false): WiredDropdownOpt
 const range = (from: number, to: number): number[] => Array.from({ length: (to - from) + 1 }, (_, index) => from + index);
 
 /**
- * `§_-d2J§.operatorOptions` - the operator dropdown, in Flash's order: 0 to 6, then the advanced
- * ones 40, 41, 50, 60, 100 to 105, 110, 115 to 118, 111 to 114 and 119 to 122.
+ * The operator dropdown, in Flash's order: 0 to 6, then the advanced ones 40, 41, 50, 60, 100 to
+ * 105, 110, 115 to 118, 111 to 114 and 119 to 122.
  */
 export const CHANGE_VARIABLE_OPERATORS: WiredDropdownOption[] = [
     ...range(0, 6).map(id => operatorOption(id)),
     ...[ 40, 41, 50, 60, ...range(100, 105), 110, 115, 116, 117, 118, ...range(111, 114), ...range(119, 122) ].map(id => operatorOption(id, true)),
 ];
 
-/** The operators `requiresOperand` excludes - they take no reference value. */
+/** The operators that take no reference value. */
 const OPERATORS_WITHOUT_OPERAND = [ 103, 60, 110 ];
 
-/** `§_-d2J§.variableSelectionFilter1` - only a variable whose value can be written. */
+/** Only a variable whose value can be written. */
 export const changeVariableFilter = (variable: IWiredVariable): boolean => variable.canWriteValue;
 
 export interface ChangeVariableActionForm {
-    /** The picker; its `target` is Flash's `§_-nd§`, the merged type of section 0. */
+    /** The picker's `target` is the merged type of section 0. */
     picker: WiredVariablePickerState;
     operator: number;
-    /** The `ValueOrVariableSection`; its picker's target is merged section 1's type. */
+    /** Its picker's target is merged section 1's type. */
     reference: WiredValueOrVariableState;
 }
 
-/** `§_-d2J§.requiresOperand` - static since build 140, for the cinematic speech's variable change. */
 export const changeVariableOperatorRequiresOperand = (operator: number): boolean => !OPERATORS_WITHOUT_OPERAND.includes(operator);
 
 export const changeVariableRequiresOperand = (form: ChangeVariableActionForm): boolean => changeVariableOperatorRequiresOperand(form.operator);
@@ -61,7 +58,8 @@ export const changeVariableAction: WiredElementDefinition<ChangeVariableActionFo
     createForm: (triggerable) => {
         const variables = getWiredRoomVariables(triggerable);
         const option = getWiredInt(triggerable, 2);
-        // Flash: an operand given as a value has no variable (`WiredVariable.§_-i8§`), one given as a variable no value.
+        // An operand given as a value has no variable, and one given as a variable has no value, as
+        // in Flash.
         const referenceId = (option === VALUE_OR_VARIABLE_OPTION_VALUE) ? WIRED_VARIABLE_ID_NONE : (triggerable.variableIds[1] ?? '');
         const value = (option === VALUE_OR_VARIABLE_OPTION_VALUE) ? getWiredInt(triggerable, 4) : 0;
 

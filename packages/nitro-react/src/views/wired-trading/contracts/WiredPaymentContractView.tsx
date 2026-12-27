@@ -1,13 +1,9 @@
 /**
- * The payment contract - Flash `contracts/subcontrollers/PaymentContract`, an ubuntu wired window
- * 262 wide titled `wiredcontracts.payment_contract.title`: the payment mode (two radios), the
- * text the payer receives (60 characters), the "you give" rules (`TradeRuleListEditorPreset`,
- * disabled unless the mode is 1), the layout type of the payment window (`generic` / `games`,
- * collapsed), and the footer ("ready" needs the wired write permission).
+ * The payment contract window (`PaymentContract`): the payment mode, the text the payer receives,
+ * the "you give" rules (disabled unless the mode is 1) and the layout type of the payment window.
  *
- * "Ready" sends the contract back (`AbstractContract.addContentsToComposer` + the payment fields;
- * a layout index out of range goes out as `generic`); the window closes on a successful
- * `WiredContractUpdateResult`.
+ * "Ready" sends the contract back, a layout index out of range as `generic`; the window closes on a
+ * successful `WiredContractUpdateResult`.
  */
 import type { IWiredContractContents } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';

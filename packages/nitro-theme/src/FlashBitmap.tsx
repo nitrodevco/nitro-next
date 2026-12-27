@@ -24,8 +24,7 @@ export interface FlashBitmapProps {
     zIndex?: number;
     /**
      * The window's `mouseThreshold` (0-255): above 0 a point hits only where the drawn buffer's
-     * alpha is at least this much - `WindowController.testLocalPointHitAgainstAlpha`. 0 or
-     * absent is the plain box.
+     * alpha is at least this much. 0 or absent is the plain box.
      */
     hitThreshold?: number;
     eventMode?: EventMode;
@@ -38,16 +37,15 @@ export interface FlashBitmapProps {
     onPointerTap?: (event: FederatedPointerEvent) => void;
 }
 
-/** `BitmapDataController._etchingPoint`: one pixel up, unless a dynamic style moves it. */
+/** One pixel up, unless a dynamic style moves it. */
 const ETCHING_POINT = { x: 0, y: -1 };
 
-/** The point `applyDynamicStyleByState` leaves when a state's rule has no etching: `[0, 0, 1]`. */
+/** The etching point a dynamic style leaves when a state's rule has none. */
 const STYLED_ETCHING_POINT = { x: 0, y: 1 };
 
 /**
- * The etching's colour. Drawn with the colour transform `(0, 0, 0, a, r, g, b)` it is the etching
- * colour itself, untouched by the window's; on the greyscale path the filter runs over the whole
- * buffer afterwards, so it becomes the luminance of that colour times the window colour.
+ * The etching's colour, untouched by the window's. On the greyscale path the filter runs over the
+ * whole buffer afterwards, so it becomes the luminance of that colour times the window colour.
  */
 const etchingTint = (argb: number, greyscale: boolean, tint: string | undefined): string => {
     if (!greyscale) return toCssHexColor(argb);
@@ -65,9 +63,9 @@ const etchingTint = (argb: number, greyscale: boolean, tint: string | undefined)
 interface Tile { x: number; y: number }
 
 /**
- * Where the first tile starts on one axis: by the pivot's column (or row) - 0 near, 1 centre,
- * 2 far - offset by the drawn size when mirrored, since a mirrored draw runs back from there.
- * With `wrap` it then steps back a tile at a time until it is at or before the near edge.
+ * Where the first tile starts on one axis: by the pivot's column or row (0 near, 1 centre, 2 far),
+ * offset by the drawn size when mirrored, since a mirrored draw runs back from there. With `wrap` it
+ * then steps back a tile at a time until it is at or before the near edge.
  */
 const placeTile = (pivotPlace: number, window: number, drawn: number, flip: boolean, wrap: boolean): number => {
     const mirror = flip ? drawn : 0;
@@ -82,20 +80,17 @@ const placeTile = (pivotPlace: number, window: number, drawn: number, flip: bool
 };
 
 /**
- * A bitmap window drawn the way the client's `BitmapDataRenderer.draw` draws one into its
- * buffer, for a box of `width` x `height`:
- *
- * - the drawn size is `int((stretched ? window : bitmap) * zoom)` per axis - truncated, as the
- *   client's `int` locals do - and a negative zoom or a flip mirrors it;
- * - an unstretched bitmap sits at its pivot: left/top at 0, right/bottom against the far edge,
- *   centre at `int((window - drawn) / 2)` (truncated toward zero, so one wider than its window
- *   hangs out by the same amount on both sides, rounded left);
+ * A bitmap window drawn as the client's `BitmapDataRenderer.draw` draws it, for a box of `width` x
+ * `height`:
+ * - the drawn size is `int((stretched ? window : bitmap) * zoom)` per axis, truncated as in Flash,
+ *   and a negative zoom or a flip mirrors it;
+ * - an unstretched bitmap sits at its pivot: at 0, against the far edge, or centred (the offset
+ *   truncated toward zero);
  * - `wrap` tiles it from the pivot position back past the near edge and on to the far one;
- * - everything is clipped to the window's buffer, which is the box grown by the etching
- *   point's reach (`WindowModel.renderingWidth/Height`) - never scaled down to fit it;
+ * - everything is clipped to the box grown by the etching point's reach, never scaled down to fit;
  * - no smoothing anywhere (the textures are `nearest`).
  *
- * `FlashBitmap` is what `ThemeImage` renders when it is given `bitmap` vars; see there.
+ * `ThemeImage` renders this when it is given `bitmap` vars.
  */
 export const FlashBitmap = forwardRef<PixiContainer, FlashBitmapProps>(({
     texture,
@@ -129,14 +124,13 @@ export const FlashBitmap = forwardRef<PixiContainer, FlashBitmapProps>(({
     const fitHeight = vars.fitSizeToContents ? Math.trunc(Math.abs(texture.height * zoomY)) : undefined;
     const ownLayout: BoxLayout = { ...layout, ...(fitWidth !== undefined && { width: fitWidth }), ...(fitHeight !== undefined && { height: fitHeight }) };
     /*
-     * The plain bitmap: at zoom 1, unmirrored, unwrapped, with no etching, dynamic style or alpha
-     * threshold, and on each axis either stretched or in a window the bitmap's own size. Whatever
-     * size its window gets, it is one tile covering the window exactly with nothing drawn around
-     * it - a single sprite stretched over the window's box. Its own bounds are that box, so it is
-     * hit exactly where the rectangle below would be, and not at all when passive.
+     * The plain bitmap (zoom 1, unmirrored, unwrapped, no etching, dynamic style or alpha threshold,
+     * each axis stretched or in a window the bitmap's own size) is a single sprite stretched over
+     * the window's box. It is hit exactly where the rectangle below would be, and not at all when
+     * passive.
      *
-     * Decided from the vars and the stated size, never from the measured one: a node that changed
-     * from a container to a sprite once its size came in was not laid out again, and drew nothing.
+     * Decided from the vars and the stated size, never the measured one: a node that changed from a
+     * container to a sprite once its size came in was not laid out again, and drew nothing.
      */
     const plain = (zoomX === 1) && (zoomY === 1) && ((vars.stretchedX ?? true) || (ownLayout.width === source.width)) && ((vars.stretchedY ?? true) || (ownLayout.height === source.height))
         && !vars.flipX && !vars.flipY && !vars.wrapX && !vars.wrapY && !(((vars.etchingColor ?? 0) >>> 24) & 0xFF)
@@ -168,9 +162,9 @@ export const FlashBitmap = forwardRef<PixiContainer, FlashBitmapProps>(({
 
     const scaleX = (drawnWidth / source.width) * (flipX ? -1 : 1);
     const scaleY = (drawnHeight / source.height) * (flipY ? -1 : 1);
-    // A dynamic style that reaches this bitmap replaces its etching in every state
-    // (`applyDynamicStyleByState`): the rule's own, or `[0, 0, 1]` - none, one pixel down -
-    // when the rule has no etching point. Only a bitmap no style reaches keeps its `etching_color`.
+    // A dynamic style that reaches this bitmap replaces its etching in every state: the rule's own
+    // point, or `[0, 0, 1]` (none, one pixel down) when the rule has none. Only a bitmap no style
+    // reaches keeps its `etching_color`.
     const etchingPoint = effect ? (effect.etching ? { x: effect.etching.x, y: effect.etching.y } : STYLED_ETCHING_POINT) : ETCHING_POINT;
     const etchingAlpha = effect ? (effect.etching?.alpha ?? 0) : (((vars.etchingColor ?? 0) >>> 24) & 0xFF) / 255;
     const etchingColor = effect ? (effect.etching?.color ?? '#000000') : etchingTint(vars.etchingColor ?? 0, greyscale, tint);
@@ -193,10 +187,9 @@ export const FlashBitmap = forwardRef<PixiContainer, FlashBitmapProps>(({
         return [ own, ...(etchingTexture ? [ etched ] : []) ].some(({ left, top }) => left < 0 || top < 0 || (left + drawnWidth) > bufferWidth || (top + drawnHeight) > bufferHeight);
     });
 
-    // The buffer's alpha at a pixel, rebuilt from what was drawn into it: the etching (the
-    // silhouette of the same source, so the same alpha, at its point and opacity) with the bitmap
-    // over it, each tile mapped back to the source texel under the pixel's centre.
-    // `set mouseThreshold` caps it at 255.
+    // The buffer's alpha at a pixel, rebuilt from what was drawn into it: the etching (same source,
+    // so same alpha, at its point and opacity) with the bitmap over it, each tile mapped back to the
+    // source texel under the pixel's centre. Flash caps the threshold at 255.
     const hitThreshold = Math.min(255, hitThresholdProp);
     const sourceAlpha = (hitThreshold > 0) ? getTextureAlpha(source) : undefined;
     const drawnAlpha = (px: number, py: number): number => {
@@ -218,20 +211,14 @@ export const FlashBitmap = forwardRef<PixiContainer, FlashBitmapProps>(({
         return Math.round((own + (etched * (1 - own))) * 255);
     };
     /*
-     * `testLocalPointHitAgainstAlpha`: nothing hits an empty window; with a threshold the point
-     * has to be inside the window (`x <= width`, `y <= height`) and on a buffer pixel whose alpha
-     * is at least the threshold (`BitmapData.hitTest`); a buffer that can't be read keeps the box.
+     * With a threshold the point has to be inside the window and on a buffer pixel with at least
+     * that alpha. Nothing hits an empty window, and a buffer that can't be read keeps the box.
      *
-     * A bitmap that is not a mouse target gets no hit area at all. Flash's `static_bitmap` carries
-     * `input_event_processor` only where its layout says so (the wardrobe toggle's `wardrobe_icon`
-     * is `params="16"` - none), and `MouseEventProcessor` never considers a window without it, so
-     * the press reaches the button drawn underneath. Pixi is the other way round: `hitTestFn`
-     * reports a hit for ANY container carrying a `hitArea` once the mode inherited down the walk
-     * is interactive - which inside a frame it always is, the frame itself being draggable - and
-     * the empty path it returns for a passive one still ends the parent's sibling loop. So an
-     * unconditional rectangle here made every decorative bitmap swallow the presses of whatever
-     * it was drawn over: the avatar editor's wardrobe button could not be clicked at all. Same
-     * rule, and same reason, as `Box`'s `pointerTransparent`.
+     * A bitmap that is not a mouse target gets no hit area at all. Pixi reports a hit for any
+     * container with a `hitArea` under an interactive ancestor, which inside a frame it always is
+     * (the frame is draggable), so an unconditional rectangle made decorative bitmaps swallow the
+     * presses of what they were drawn over: the avatar editor's wardrobe button could not be
+     * clicked. Same rule as `Box`'s `pointerTransparent`.
      */
     const hitArea = (hitThreshold > 0 && sourceAlpha)
         ? {

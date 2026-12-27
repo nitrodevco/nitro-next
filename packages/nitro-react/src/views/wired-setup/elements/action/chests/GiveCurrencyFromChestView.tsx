@@ -1,7 +1,3 @@
-/**
- * `actiontypes/chests/§_-9e§.buildInputs` (GIVE_CURRENCY_FROM_CHEST) - the shared `§_-f1U§`
- * sections, then the folded earnings category section with its dropdown (11 / 13).
- */
 import { CHEST_EARNINGS_CATEGORIES, giveCurrencyFromChestAction, GiveCurrencyFromChestActionForm, WiredElementView } from '#base/wired';
 
 import { WiredDropdown } from '../../../kit/WiredDropdown';

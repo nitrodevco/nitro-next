@@ -1,21 +1,21 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `IWiredUi.type` (`UnknownClass_ece851`); build 140 has no window for any other. */
+/** `IWiredUi.type`; there is no window for any other. */
 export const WIRED_UI_NOTIFICATION = 0;
 export const WIRED_UI_WARNING = 1;
 export const WIRED_UI_CONFIRMATION = 2;
 export const WIRED_UI_KEYBOARD = 3;
 export const WIRED_UI_CUTSCENE = 5;
 
-/** Build 140's `UnknownClass_18f45e`: a choice of the cutscene window. */
+/** A choice of the cutscene window. */
 export interface IWiredUiOption {
     /** What the room's wired know the choice by; empty goes by its number, from 1. */
     id: string;
     text: string;
 }
 
-/** Build 140's `UnknownClass_ece851`: a window a wired opens, both to show it and to edit it. */
+/** A window a wired opens, both to show it and to edit it. */
 export interface IWiredUi {
     furniId: number;
     /** One of `WIRED_UI_*`. */

@@ -1,9 +1,8 @@
 /**
- * Build 116's `UnknownWiredUIPreset_d64138` (`PresetManager.unk_180d76`) - the window manager's
- * drop-down with sub menus as a wired preset. It fills, and looks the same in every wired style.
+ * A drop-down with sub menus (`PresetManager`). It fills, and looks the same in every wired style.
  *
- * Its labels are captions, as `WiredDropdown`'s are. A value no option has shows as it is, and none
- * as "select an input" (`select`, whose text is that of the one box it can happen in).
+ * Its labels are captions, as `WiredDropdown`'s are. A value no option has shows as it is, and no
+ * value shows as "select an input", the text of the one box where that can happen.
  */
 import { Box, HierarchicalDropdown } from '#base/theme';
 import { HierarchicalOption } from '#base/utils';

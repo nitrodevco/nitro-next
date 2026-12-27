@@ -18,10 +18,9 @@ export interface ButtonGroupComponentProps extends ThemeProps<ButtonGroupVariant
 }
 
 /**
- * Flash's `SelectableButtonController` (`button_group_left`, `_center`, `_right` - a `ButtonController`
- * that stays selected): the state's skin with its caption centred over it, as its window layout's
- * `_BTN_TEXT` label is (`relative_horizontal_scale_center`, `relative_vertical_scale_center`). Each of
- * the three is this component bound to its own cascade key.
+ * A button that stays selected (`button_group_left`, `_center`, `_right`; Flash's
+ * `SelectableButtonController`): the state's skin with the caption centred over it. Each is this
+ * component with its own cascade key.
  */
 export const createButtonGroupComponent = (
     displayName: string,

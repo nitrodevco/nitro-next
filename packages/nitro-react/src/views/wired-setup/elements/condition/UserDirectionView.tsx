@@ -1,7 +1,3 @@
-/**
- * `conditions/§_-ze§.buildInputs` (user direction) - the `direction_selection` section: eight
- * captionless checkboxes in four columns, each with its `move_<n>` arrow icon.
- */
 import { isCheckboxMaskBitSet, setCheckboxMaskBit, USER_DIRECTION_DIRECTIONS, UserDirectionConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

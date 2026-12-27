@@ -16,22 +16,20 @@ interface ILoadRecord {
 }
 
 /**
- * Measures where a room's content load spends its time, so a change can be judged against
- * numbers rather than a feeling. Off unless `debug.load.metrics` is set in the config, or
- * `localStorage['nitro.loadMetrics']` is `1` (so it can be switched on from the console, then
- * reload). While off every call returns at once.
+ * Times each phase of a room's content load, so a change can be judged against numbers. Off unless
+ * `debug.load.metrics` is set in the config or `localStorage['nitro.loadMetrics']` is `1` (set from
+ * the console, then reload); while off every call returns at once.
  *
  * Per downloaded url it keeps the time each phase was reached:
+ * - requested to slot: waiting for one of the loader's download slots
+ * - slot to fetch: immediate unless something else holds the thread
+ * - fetch to headers: server think time plus the network round trip, which a CDN cache removes
+ * - headers to body: the transfer itself
+ * - body to decoded: inflate, JSON parse and image decode of the bundle
+ * - decoded to ready: spritesheet parse and collection creation
  *
- *   requested -> slot      waiting for one of the loader's download slots
- *   slot      -> fetch     (immediate unless something else holds the thread)
- *   fetch     -> headers   server think time plus the network round trip - what a CDN cache removes
- *   headers   -> body      the transfer itself
- *   body      -> decoded   inflate, JSON parse and image decode of the bundle
- *   decoded   -> ready     spritesheet parse and collection creation
- *
- * The GPU upload happens at a texture's first draw and is not part of any phase. Each finished
- * phase is also written to the browser's Timings track (`performance.measure`), and
+ * The GPU upload happens at a texture's first draw and is not part of any phase. Each finished phase
+ * is also written to the browser's Timings track (`performance.measure`), and
  * `window.__nitroLoadMetrics.report()` prints a summary table.
  */
 export class LoadMetrics {

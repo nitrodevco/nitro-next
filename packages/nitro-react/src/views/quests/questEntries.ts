@@ -1,9 +1,6 @@
 /**
- * The quest engine's list entries, shared by the quest list (`QuestsList`), the quest details
- * (`QuestDetails`) and the tracker (`QuestTracker`): `QuestMessageData`'s localization keys, which
- * quests have the prompt picture, and one quest's `QuestEntry` item - `createListEntry` and
- * `setEntryHeight`'s geometry as its `arrange`, `refreshEntryDetails` / `refreshEntryQuestDetails`
- * as its bindings.
+ * What the quest list, details and tracker share: `QuestMessageData`'s localization keys, which
+ * quests have the prompt picture, and one quest's `QuestEntry` item.
  */
 import type { IQuestMessageData } from '@nitrodevco/nitro-packets';
 
@@ -16,41 +13,34 @@ import { moveWindowsToRow, QUEST_REWARD_ROW, QUEST_REWARD_SPACING } from '#base/
 export const QUEST_LIBRARY = 'habbo-quest-engine-com';
 const LIBRARY = QUEST_LIBRARY;
 
-// `QuestsList` constants.
 const COL_SPACING = 5;
 const CANCEL_LINK_OFFSET_FROM_RIGHT = 10;
 const COMPLETION_TEXT_OFFSET_FROM_BOTTOM = 30;
-/** `setEntryHeight`'s campaign background inset. */
+/** The campaign background's inset. */
 const BG_INSET = 2;
 
 type Translate = ReturnType<typeof useTranslation>;
 
-/** `QuestMessageData.getCampaignLocalizationKey` / `getQuestLocalizationKey`. */
 export const campaignKey = (quest: IQuestMessageData) => `quests.${quest.campaignCode}`;
 export const questKey = (quest: IQuestMessageData) => `${campaignKey(quest)}.${quest.localizationCode}`;
 
-/** `HabboQuestEngine.setupQuestImage`: the quest's picture, the first prompt one for a quest with prompts. */
+/** The quest's picture, the first prompt one for a quest with prompts. */
 export const questPicture = (quest: IQuestMessageData) => `\${image.library.questing.url}${`${quest.campaignCode}_${quest.localizationCode}${quest.imageVersion}${isQuestWithPrompts(quest) ? '_a' : ''}`.toLowerCase()}.png`;
 
-/** `HabboQuestEngine.setupCampaignImage`: the campaign's picture, the seasonal calendar's one for its quests. */
+/** The campaign's picture, the seasonal calendar's one for its quests. */
 export const campaignPicture = (quest: IQuestMessageData) => `\${image.library.questing.url}${isSeasonalCalendarQuest(quest) ? `${configString('seasonalQuestCalendar.campaignPrefix')}_campaign_icon` : quest.campaignCode}.png`;
 
-/** `QuestMessageData.secondsLeft`: what was left when it arrived, less the seconds since. */
+/** What was left when it arrived, less the seconds since. */
 const secondsLeft = (quest: IQuestMessageData, now: number) => ((quest.secondsLeft <= 0) ? 0 : quest.secondsLeft - Math.floor((now - quest.receiveTime) / 1000));
 
-/** `refreshEntry`: a seasonal quest shows while its time lasts; any other always. */
+/** A seasonal quest shows while its time lasts; any other always. */
 export const isEntryShown = (quest: IQuestMessageData, now: number) => !quest.isSeasonal || (secondsLeft(quest, now) >= 0);
 
 /**
- * `createListEntry` and `setEntryHeight`, which add the `Campaign`, `Quest`, `CampaignCompleted` and
- * `EntryArrows` windows to the `QuestEntry` and then size and place them. The template engine sets a
- * clone up before the windows added to it exist, so each window does its own part from the layouts'
- * sizes (the `Campaign` and `Quest` ones the code reads are their layouts', no text changes them):
- * the cancel link as wide as its text, 10 in from the quest's right edge; the quest panel 5 right of
- * the campaign tile, the entry as wide as both; the campaign tile as tall as the quest panel, its
- * arrows on its right edge, halfway down; the counter 30 above its bottom and the lower background
- * its bottom half. `refreshEntryDetails` puts a one-line campaign name at 12 and a two-line one at
- * 2, and `refreshReward` lines the reward up from its caption.
+ * Adds the `Campaign`, `Quest`, `CampaignCompleted` and `EntryArrows` windows to the `QuestEntry`,
+ * then sizes and places them. The template engine sets a clone up before the windows added to it
+ * exist, so each window does its own part from the layouts' sizes (no text changes the `Campaign`
+ * and `Quest` ones).
  */
 interface EntrySizes {
     campaign: Template;
@@ -123,21 +113,22 @@ export interface EntryContext {
     now: number;
     onAccept: (questId: number) => void;
     onCancel: (questId: number) => void;
-    /** `QuestDetails.openDetails`' extras on the `Quest` window: the hint and the link (`QuestsList` keeps both hidden). */
+    /** The hint and the link, for the details window; the list keeps both hidden. */
     questBindings?: TemplateBindings;
     arrangeQuestExtra?: (windows: TemplateWindows) => void;
-    /** `openDetails`: what the hint and the link add to the `Quest` panel's height (`quest_container.height += ...`), the entry and the campaign tile following (`setEntryHeight`). */
+    /**
+     * What the hint and the link add to the `Quest` panel's height; the entry and the campaign tile
+     * follow.
+     */
     questExtraHeight?: number;
 }
 
-/** One quest's `QuestEntry`, as `refreshEntry` fills it. */
 export const questEntry = (quest: IQuestMessageData, index: number, { templates, config, t, now, onAccept, onCancel, questBindings, arrangeQuestExtra, questExtraHeight = 0 }: EntryContext): TemplateItem => {
     const { accepted } = quest;
     const questTemplate = templates[`${LIBRARY}/Quest`];
     const sizes: EntrySizes = { campaign: templates[`${LIBRARY}/Campaign`], quest: questExtraHeight ? { ...questTemplate, height: questTemplate.height + questExtraHeight } : questTemplate };
-    // `QuestMessageData.completedCampaign`.
+    // An id below 1 means a completed campaign.
     const completedCampaign = quest.id < 1;
-    // `refreshReward(waitPeriodSeconds < 1, ...)`.
     const rewardShown = (quest.activityPointType >= 0) && (quest.rewardCurrencyAmount >= 1);
 
     return {
@@ -152,10 +143,9 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
                         from: sizes.campaign,
                         arrange: arrangeCampaign(sizes),
                         bindings: {
-                            // `HabboQuestEngine.getCampaignName`: the key is its own fallback.
+                            // The key is its own fallback.
                             campaign_header_txt: { caption: t(`${campaignKey(quest)}.name`, `${campaignKey(quest)}.name`) },
                             completion_txt: { caption: `${quest.completedQuestsInCampaign}/${quest.questCountInCampaign}` },
-                            // `setupCampaignImage(entry, quest, true)`.
                             campaign_pic_bitmap: { visible: true, asset: campaignPicture(quest) },
                             bg: { color: accepted ? 0xffc29d3b : 0xff646464 },
                             bg_top: { color: accepted ? 0xffffd788 : 0xffbababa },
@@ -174,7 +164,6 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
                         },
                         bindings: {
                             '': { visible: !completedCampaign, color: accepted ? 0xf3deb8 : 0xc8c8c8 },
-                            // `refreshEntryQuestDetails`: `getQuestRowTitle`, `getQuestDesc`.
                             quest_header: { color: accepted ? 0xedb23a : 0x8d8d8d },
                             quest_header_txt: { caption: t(`${questKey(quest)}.name`, `${questKey(quest)}.name`), color: accepted ? 0xffffff : 0x373737 },
                             desc_txt: { caption: t(`${questKey(quest)}.desc`, `${questKey(quest)}.desc`) },
@@ -183,14 +172,11 @@ export const questEntry = (quest: IQuestMessageData, index: number, { templates,
                                 caption: quest.isSeasonal ? GetFriendlyTime(t, secondsLeft(quest, now), '.short', 3) : undefined,
                                 color: accepted ? 0xffffff : 0x373737,
                             },
-                            // `initHourglassIcon`: the library's `icon_hourglass_png`.
                             hourglass_icon: { visible: quest.isSeasonal, asset: `${LIBRARY}-icon_hourglass` },
                             cancel_txt: { visible: accepted },
                             cancel_region: { visible: accepted, onPointerTap: () => onCancel(quest.id) },
                             accept_button: { visible: !accepted, onPointerTap: () => onAccept(quest.id) },
-                            // `HabboQuestEngine.setupQuestImage`.
                             quest_pic_bitmap: { asset: questPicture(quest) },
-                            // `HabboQuestEngine.refreshReward` and `setupRewardImage`.
                             reward_caption_txt: { visible: rewardShown },
                             reward_amount_txt: { visible: rewardShown, caption: String(quest.rewardCurrencyAmount) },
                             currency_icon: { visible: rewardShown, style: rewardShown ? String(getCurrencyIconStyle(quest.activityPointType, config, true)) : undefined },

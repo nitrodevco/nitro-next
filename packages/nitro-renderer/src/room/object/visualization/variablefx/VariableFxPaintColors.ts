@@ -89,7 +89,6 @@ const parseExtraColor = (value: string | undefined): number | undefined => {
     return parseInt(hex, 16) & 0xffffff;
 };
 
-/** Port of the Flash client's Variable FX paint colour table and dynamic colour resolution. */
 export class VariableFxPaintColors {
     public static NOT_APPLICABLE: string = 'NOT_APPLICABLE';
     public static DYNAMIC_DELEGATED: string = 'DYNAMIC_DELEGATED';

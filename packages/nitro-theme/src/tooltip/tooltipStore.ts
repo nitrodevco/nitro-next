@@ -1,8 +1,7 @@
 /**
- * The one tooltip on screen, as the client's `WindowToolTipAgent` kept it: the window being
- * hovered (`owner`), its `tool_tip_caption`, the pointer position it follows, and whether the
- * `tool_tip_delay` (500ms) has elapsed. `TooltipLayer` renders it; `useTooltipHandlers` drives
- * it from a component's hover.
+ * The one tooltip on screen (`WindowToolTipAgent`): the hovered window (`owner`), its caption, the
+ * pointer position it follows and whether the delay has passed. `TooltipLayer` renders it;
+ * `useTooltipHandlers` drives it.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -14,7 +13,7 @@ export interface TooltipState {
     visible: boolean;
 }
 
-/** `ThemeManager`'s `tool_tip_delay` default - what a window without its own var waits. */
+/** What a window without its own `tool_tip_delay` waits. */
 export const TOOLTIP_DELAY_MS = 500;
 
 const listeners = new Set<() => void>();
@@ -33,7 +32,6 @@ const clearTimer = (): void => {
     timer = undefined;
 };
 
-/** `WindowToolTipAgent.begin`: remember the caption and pointer, and start the delay. */
 export const beginTooltip = (owner: string, text: string, x: number, y: number, delay = TOOLTIP_DELAY_MS): void => {
     clearTimer();
     set({ owner, text, x, y, visible: false });
@@ -43,21 +41,20 @@ export const beginTooltip = (owner: string, text: string, x: number, y: number, 
     }, delay);
 };
 
-/** `WindowToolTipAgent.operate`: the tooltip follows the pointer. */
 export const moveTooltip = (x: number, y: number): void => {
     if (state.owner === null || (state.x === x && state.y === y)) return;
 
     set({ x, y });
 };
 
-/** `WindowToolTipAgent.updateCaption`: a caption that changes while shown. */
+/** For a caption that changes while shown. */
 export const updateTooltipText = (owner: string, text: string): void => {
     if (state.owner !== owner || state.text === text) return;
 
     set({ text });
 };
 
-/** `WindowToolTipAgent.end`: only the owner that began it ends it. */
+/** Only the owner that began it ends it. */
 export const endTooltip = (owner: string): void => {
     if (state.owner !== owner) return;
 

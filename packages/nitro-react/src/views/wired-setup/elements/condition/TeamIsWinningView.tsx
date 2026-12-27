@@ -1,7 +1,3 @@
-/**
- * `conditions/TeamIsWinning.buildInputs` - the `team` section (the triggering user's team, then
- * the four teams) and the `placement_selection` section, `placement.1` to `.4` in four columns.
- */
 import { TeamIsWinningConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

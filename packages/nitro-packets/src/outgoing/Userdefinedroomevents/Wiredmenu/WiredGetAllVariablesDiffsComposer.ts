@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredGetAllVariablesDiffsComposerType = {
@@ -7,9 +7,8 @@ export type WiredGetAllVariablesDiffsComposerType = {
 };
 
 /**
- * Flash `WiredGetAllVariablesDiffsMessageComposer`, sent by `WiredVariablesSynchronizer` when the
- * hash in `WiredAllVariablesHashMessage` differs from the cached one: a count, then a variable id
- * and its hash per entry. A null dictionary goes out as the bare count 0, which an empty map also gives.
+ * Sent when the hash in `WiredAllVariablesHashMessage` differs from the cached one: a count, then a
+ * variable id and its hash per entry.
  */
 export class WiredGetAllVariablesDiffsComposer implements IOutgoingPacket<WiredGetAllVariablesDiffsComposerType> {
     public constructor(private params: WiredGetAllVariablesDiffsComposerType) { }

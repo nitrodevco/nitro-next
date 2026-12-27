@@ -1,6 +1,6 @@
 /**
- * The input sources of build 140's cinematic boxes. All of them act on the camera of "affected users",
- * the box's first user source; the ones that also have a subject (what the camera looks at, or who
+ * The input sources of the cinematic boxes. All of them act on the camera of "affected users", the
+ * box's first user source; the ones that also have a subject (what the camera looks at, or who
  * speaks) take furni or users for it and save which as "the subject is a user".
  */
 import { WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, type WiredElementDefinition } from '../../WiredElement';
@@ -20,7 +20,7 @@ export interface CinematicSubjectForm {
     subjectIsUser: boolean;
 }
 
-/** What `UnknownDefaultActionType_9c7dc3` gives the boxes built on it: the subject and the affected users, both merged sources. */
+/** The subject and the affected users, both merged sources. */
 export const cinematicSubjectSources = <F extends CinematicSubjectForm>(subjectTitle: string) => ({
     mergedSelections: [ [ 0, 1 ], [ -1, 0 ] ],
     mergedSelectionTitle: id => ((id === CINEMATIC_SUBJECT_SOURCE) ? subjectTitle : VIEWERS_TITLE),

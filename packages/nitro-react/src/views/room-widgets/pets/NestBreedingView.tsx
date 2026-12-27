@@ -6,16 +6,9 @@ import { Template, TemplateBindings, TemplateWindow, useTemplate } from '#base/t
 import { PetPortraitView } from './PetPortraitView';
 
 /**
- * Two pets in a nest, waiting for a name for their baby - `ConfirmPetBreedingView` on the
- * `habbo-room-ui-com/confirm_pet_breeding_xml` layout: the parents, the name field, and the odds
- * of each rarity class with the breeds in it.
- *
- * `updateWindow` registers the parents' names, owners and levels and each class's `percent`,
- * fills the previews and the `breeds<n>` lists, then `arrangeListItems` ends in
- * `resizeToFitContent`: the window fits `element_list` and the `button_list` at its fixed y of
- * 524, its width bounded by the frame's 320. `save_button` sends the name and `disable`s the
- * dialog (greying `save_button` and `cancel_button`) while the server checks it; a refusal hands
- * the field back (`enable`). The header close and `cancel_button` cancel.
+ * Two pets in a nest, waiting for a name for their baby (`ConfirmPetBreedingView`, layout
+ * `confirm_pet_breeding_xml`): the parents, the name field and the odds of each rarity class. Save
+ * and Cancel are greyed while the server checks the name; a refusal hands the field back.
  */
 export interface NestBreedingViewProps {
     pet1: IBreedingPetInfo;
@@ -30,7 +23,7 @@ export interface NestBreedingViewProps {
     onCancel: () => void;
 }
 
-/** The layout's `breeds1`..`breeds4` lists; a class past them has nowhere to go (`findChildByName` finds none). */
+/** The layout has the lists `breeds1` to `breeds4`; a class past them is not shown. */
 const CATEGORY_LISTS = 4;
 /** The layout of one breed of a rarity class, cloned into its `breeds<n>` list. */
 const BREED_PREVIEW_TEMPLATE = 'habbo-room-ui-com/pet_breeding_pet_preview_xml';
@@ -41,10 +34,10 @@ const PARENT_IMAGE_HEIGHT = 70;
 const BREED_PREVIEW_WIDTH = 29;
 const BREED_PREVIEW_HEIGHT = 25;
 
-/** A pet figure with nothing but its type and breed: what the rarity rows preview (`[type, breed].join(" ")`). */
+/** A pet figure with only its type and breed, as the rarity rows preview it. */
 const breedFigure = (petType: number, breedId: number) => `${petType} ${breedId} ffffff 0`;
 
-/** A parent's `preview_image`: its 64-scale image centred in a transparent bitmap of the window's size. */
+/** The pet's 64-scale image centred in a transparent bitmap of the window's size. */
 const parentImage = (pet: IBreedingPetInfo) => ({
     children: (
         <PetPortraitView
@@ -55,10 +48,6 @@ const parentImage = (pet: IBreedingPetInfo) => ({
     ),
 });
 
-/**
- * Each rarity class's `breeds<n>` list: emptied (`destroyListItems`), then a clone of
- * `pet_breeding_pet_preview` named `breed.<id>` per breed, its bitmap the breed's image centred.
- */
 const breedLists = (categories: readonly IRarityCategoryData[], petType: number, preview: Template | undefined): TemplateBindings => Object.fromEntries(categories.slice(0, CATEGORY_LISTS).map((category, index) => [
     `breeds${index + 1}`,
     {

@@ -16,10 +16,9 @@ import { DisposeRoomViewColor, SetRoomViewColor } from './roomViewColor';
 import { isTouchPlacementDrop } from './touchPlacementDrop';
 
 /**
- * The room's event side, rendering nothing: what the room objects raise is handled the way
- * `RoomObjectEventHandler.handleRoomObjectEvent` and `processRoomCanvasMouseEvent` did, and the
- * engine's object events become widget updates as in `RoomDesktop.roomObjectEventHandler`. It also
- * follows the dimmer and background toner colours, which go with the room on dispose.
+ * The room's event side, rendering nothing: what the room objects raise is handled, and the engine's
+ * object events become widget updates. It also follows the dimmer and background toner colours,
+ * which go with the room on dispose.
  */
 export const RoomEventHandler = () => {
     const room = useRoom();
@@ -40,7 +39,7 @@ export const RoomEventHandler = () => {
     const { getUserDataByIndex } = useRoomUsersActions();
     const { userSelected } = useModerationActions();
     const ownUserId = useOwnUserId();
-    /** `DimmerFurniWidget`'s dimmer in charge: the last one switched on. */
+    /** The dimmer in charge: the last one switched on. */
     const activeDimmerIdRef = useRef<number>(-1);
     const urlPrefix = useConfigValue<string>('url.prefix') ?? '';
 
@@ -59,7 +58,8 @@ export const RoomEventHandler = () => {
             return;
         }
 
-        // The sound blocks' samples and the cuckoo clock (a furniture action event too), for the sound manager.
+        // Sound blocks' samples and the cuckoo clock (also a furniture action event) go to the sound
+        // manager.
         if (isRoomObjectSoundEvent(event)) {
             handleRoomObjectSoundEvent(event);
 
@@ -108,18 +108,18 @@ export const RoomEventHandler = () => {
                 // widget so the room is lit whether or not anyone has its dialog open.
                 const dimmer = event as RoomObjectDimmerStateUpdateEvent;
 
-                // `DimmerFurniWidget.onDimmerState`: the room follows the dimmer last switched on,
-                // so another dimmer going off does not undo it. Effect 2 colours the background
-                // planes only; any other effect the whole room view.
+                // The room follows the dimmer last switched on, so another dimmer going off does not
+                // undo it. Effect 2 colours the background planes only; any other effect the whole
+                // room view.
                 if (dimmer.state > 0) activeDimmerIdRef.current = dimmer.objectId;
 
                 if (activeDimmerIdRef.current === dimmer.objectId) room.updateRoomObjectRoomColor(dimmer.color, dimmer.brightness, dimmer.effectId === 2, dimmer.keepLights);
 
-                // `DimmerFurniWidget.onDimmerState`: the dialog showing this dimmer follows it on and off.
+                // The dialog showing this dimmer follows it on and off.
                 if (dimmerRequest?.data && (dimmerRequest.objectId === dimmer.objectId)) mergeRoomWidgetData<RoomDimmerPresetsMessageType>(RoomObjectWidgetRequestEvent.DIMMER, { isOn: dimmer.state > 0 });
                 return;
             }
-            // `handleObjectFloorHoleEvent`: a floor hole furni opening or closing the floor under it.
+            // A floor hole furni opens or closes the floor under it.
             case RoomObjectFloorHoleEvent.ADD_HOLE: {
                 room.addFloorHole(event.objectId);
                 return;
@@ -130,21 +130,20 @@ export const RoomEventHandler = () => {
             }
             case RoomObjectHSLColorEnableEvent.ROOM_BACKGROUND_COLOR: {
                 // A background toner saying what the room should sit on. Like the dimmer, it is
-                // applied here rather than in the widget, so the room is coloured for everyone
-                // in it and not only for whoever has the dialog open.
+                // applied here rather than in the widget, so the room is coloured for everyone in it
+                // and not only for whoever has the dialog open.
                 const hsl = event as RoomObjectHSLColorEnableEvent;
 
-                // `RoomUI`'s `ROHSLCEE_ROOM_BACKGROUND_COLOR`: a toner switched off fades to nothing.
+                // A toner switched off fades to nothing.
                 if (hsl.enable) SetRoomBackgroundColor(room.canvas, hsl.hue, hsl.saturation, hsl.lightness);
                 else SetRoomBackgroundColor(room.canvas, 0, 0, 0);
                 return;
             }
             /*
-             * Two logics ask the client for something it alone knows, and keep asking on every
-             * tick until the answer lands on their model - a rentable space cannot tell whether
-             * you are its renter without your id, and a video display cannot build an asset url
-             * without the prefix. `RoomObjectEventHandler.handleObjectDataRequestEvent` answered
-             * both the same way.
+             * Two logics ask the client for something it alone knows, and keep asking on every tick
+             * until the answer lands on their model: a rentable space cannot tell whether you are
+             * its renter without your id, and a video display cannot build an asset url without the
+             * prefix.
              */
             case RoomObjectDataRequestEvent.RODRE_CURRENT_USER_ID: {
                 room.getRoomObject(event.objectId, room.getRoomObjectCategoryForType(event.objectType))
@@ -156,7 +155,6 @@ export const RoomEventHandler = () => {
                     ?.model.setValue(RoomObjectVariableEnum.SessionUrlPrefix, urlPrefix);
                 return;
             }
-            // A badge a furni wears is fetched and registered on the furni's own assets.
             case RoomObjectBadgeAssetEvent.LOAD_BADGE: {
                 handleBadgeAssetEvent(event as RoomObjectBadgeAssetEvent);
                 return;
@@ -171,8 +169,9 @@ export const RoomEventHandler = () => {
     const handleRoomCanvasMouseEvent = (event: RoomSpriteMouseEvent, object: IRoomObject) => {
         if (!room || !object) return;
 
-        // Build 116's "click through avatars": a plain click on a user is dropped before it claims the
-        // event id, so what is behind them takes it - unless a game is on or an object is being placed or moved.
+        // "Click through avatars": a plain click on a user is dropped before it claims the event id,
+        // so what is behind them takes it, unless a game is on or an object is being placed or
+        // moved.
         if (
             (object.type === RoomObjectUserTypeName.User)
             && ((event.type === MouseEventType.MOUSE_CLICK) || (event.type === MouseEventType.DOUBLE_CLICK))
@@ -219,7 +218,6 @@ export const RoomEventHandler = () => {
         RoomEngineObjectEvent.DOUBLE_CLICK,
     ], (event) => {
         if (!room) return;
-        // if (RoomId.isRoomPreviewerId(event.roomId)) return;
 
         let updateEvent: RoomWidgetUpdateRoomObjectEvent | undefined = undefined;
 
@@ -238,7 +236,7 @@ export const RoomEventHandler = () => {
                     event.roomId,
                 );
 
-                // `RoomDesktop`'s REOE_SELECTED (1318 AS3 :1153-1159): a user clicked is the moderation tool's selected user.
+                // A clicked user becomes the moderation tool's selected user.
                 if (event.category === RoomObjectCategoryEnum.Unit) {
                     const userData = getUserDataByIndex(event.objectId);
 
@@ -326,15 +324,15 @@ export const RoomEventHandler = () => {
     });
 
     /*
-     * `RoomUI`'s `REE_ROOM_COLOR`: a background-only colour is the planes' own (`RoomLogic`), so the
-     * view's colorizer goes back to white; any other colour tints the whole view.
+     * A background-only colour is the planes' own (`RoomLogic`), so the view's colorizer goes back
+     * to white; any other colour tints the whole view.
      */
     useRoomEventDispatcher<RoomBackgroundColorEvent>(RoomBackgroundColorEvent.ROOM_COLOR, (event) => {
         if (event.bgOnly) SetRoomViewColor(room?.canvas, 0xFFFFFF, 0xFF);
         else SetRoomViewColor(room?.canvas, event.color, event.brightness, event.keepLights);
     });
 
-    // `disposeDesktop` on `REE_DISPOSED`: the colorizer, the toner backdrop and the dimmer followed do not outlive their room.
+    // The colorizer, the toner backdrop and the dimmer followed do not outlive their room.
     useEffect(() => {
         if (!room) return;
 

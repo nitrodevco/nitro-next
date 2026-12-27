@@ -8,15 +8,10 @@ import { catalogTemplateId } from '../page/catalogTemplates';
 import { targetedOfferDialogBindings } from './targetedOfferDialogBindings';
 
 /**
- * Flash's `TargetedOfferDialogView.buildWindow` on `habbo-catalog-com/targeted_offer_dialog_xml`,
- * centred. Over the elements both layouts share (`targetedOfferDialogBindings`), this one has
- * `txt_title` (the offer's title), the `html` `txt_description`, `txt_price_label` and the price
- * texts (`updatePriceText`), and `activityPoints_icon` (`renderPrice`: `getIconStyleFor` of the
- * type, big).
+ * The targeted offer dialog (`TargetedOfferDialogView`).
  *
- * `setLinkStyle` underlines the description's links with an `a:link` style sheet. The theme's
- * markup keeps an `<a>`'s text but has no style sheet and no link clicks, so a link reads as plain
- * text here.
+ * Unlike Flash, the description's links read as plain text: the theme's markup has no style sheet
+ * and no link clicks.
  */
 export interface TargetedOfferDialogViewProps {
     offer: TargetedOffer;

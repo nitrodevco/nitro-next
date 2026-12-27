@@ -10,35 +10,21 @@ import { Box } from '#base/theme';
 import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `onUpdateRoomPreview`'s window: the wall item drawn over the room and cut into its wall. */
+/** The wall item drawn over the room and cut into its wall. */
 const PREVIEW_WINDOW_TYPE = 'window_double_default';
-/** `setRoomImage`'s nudge of the room from the bitmap's centre. */
+/** How far the room is moved from the bitmap's centre. */
 const ROOM_OFFSET_X = -45;
 const ROOM_OFFSET_Y = 20;
-/** `catalog_floor_preview_example`'s size in `layout_spaces_new`, which `setRoomImage` centres by. */
+/** The size of `catalog_floor_preview_example` in `layout_spaces_new`, which the room is centred by. */
 const PREVIEW_WIDTH = 360;
 const PREVIEW_HEIGHT = 240;
 
 /**
- * The spaces page's room preview, Flash's `RoomPreviewCatalogWidget` - the layout's
- * `roomPreviewWidget` container, which attaches no view: it draws into the layout's
- * `catalog_floor_preview_example` bitmap (the engine's pictures injected into it, cut at its
- * rect as `copyPixels` into the bitmap is). The layout's other two bitmaps
- * (`catalog_wall_preview_b_right`, `catalog_space_preview_window`) name no asset and nothing fills
- * them, so they draw nothing.
+ * The spaces page's room preview (`RoomPreviewCatalogWidget`): the chosen floor, wall and landscape,
+ * with a window, drawn into `catalog_floor_preview_example`. A picture still downloading fills in
+ * when the engine calls back. The layout's other two bitmaps name no asset and draw nothing.
  *
- * `onUpdateRoomPreview` (`CatalogWidgetUpdateRoomPreviewEvent`, sent by the spaces widget) renders
- * a small room with the chosen floor, wall and landscape (`RoomEngine.getRoomImage`, with
- * `window_double_default`'s mask cut into its wall) and that window on its own
- * (`getGenericRoomObjectImage` at direction 180), both at the event's tile size. `setRoomImage`
- * draws them once both are there: the room centred in the bitmap and moved 45px left and 20px
- * down, and the window with its left edge 1px right of that moved centre (x 136) and its bottom
- * 44px under it (y 184). Either picture still downloading fills in when the engine calls back.
- *
- * `eventProc`: a press on the preview that leaves it with the button still down hands the selected
- * offer (the last `SelectProductEvent`) to the catalogue's object mover
- * (`requestSelectedItemToMover`, the widget as the drop's receiver); a drop in the room buys it
- * (`onDragAndDropDone` -> `CatalogWidgetInitPurchaseEvent`, no gift, the avatar it was dropped on).
+ * Dragging from the preview places the selected offer, and a drop in the room buys it.
  */
 export const CatalogRoomPreviewWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ preview, setPreview ] = useState<CatalogWidgetUpdateRoomPreviewEvent | undefined>(undefined);
@@ -48,7 +34,7 @@ export const CatalogRoomPreviewWidgetView = ({ page }: CatalogWidgetProps) => {
 
     useCatalogWidgetEvent(page, CatalogWidgetEventEnum.UPDATE_ROOM_PREVIEW, event => setPreview(event));
 
-    // `onPreviewProduct`: the offer a drag would place.
+    // The offer a drag would place.
     useCatalogWidgetEvent(page, CatalogWidgetEventEnum.SELECT_PRODUCT, (event) => {
         offer.current = event.offer;
     });
@@ -59,7 +45,7 @@ export const CatalogRoomPreviewWidgetView = ({ page }: CatalogWidgetProps) => {
         pressed.current = false;
 
         requestSelectedItemToMover(store, {
-            // `onDragAndDropDone`: the page's purchase flow buys what was dropped.
+            // The page's purchase flow buys what was dropped.
             onDragAndDropDone: (placed, userName) => {
                 if (placed) page.events.dispatchEvent({ type: CatalogWidgetEventEnum.INIT_PURCHASE, enableBuyAsGift: false, userName });
             },

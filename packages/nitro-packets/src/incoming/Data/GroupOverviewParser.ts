@@ -1,7 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** The categories of the groups window, in `GetGroupsOverviewComposer.category` (`UnknownClass_87e8c5`). */
+/** The categories of the groups window, in `GetGroupsOverviewComposer.category`. */
 export const GROUPS_OVERVIEW_ALL = 0;
 export const GROUPS_OVERVIEW_OWNED = 1;
 export const GROUPS_OVERVIEW_ADMIN = 2;
@@ -9,13 +9,13 @@ export const GROUPS_OVERVIEW_INVITATIONS = 3;
 export const GROUPS_OVERVIEW_TRENDING = 4;
 export const GROUPS_OVERVIEW_NEW = 5;
 
-/** `IGroupOverview.role`: what the user is to the group (`groups.role.<n>`). */
+/** What the user is to the group (`groups.role.<n>`). */
 export const GROUP_OVERVIEW_ROLE_NONE = 0;
 export const GROUP_OVERVIEW_ROLE_MEMBER = 1;
 export const GROUP_OVERVIEW_ROLE_ADMIN = 2;
 export const GROUP_OVERVIEW_ROLE_OWNER = 3;
 
-/** Build 140's `UnknownClass_a739de`: a group as the groups window and the invitations name it. */
+/** A group as the groups window and the invitations name it. */
 export interface IGroupOverview {
     groupId: number;
     name: string;
@@ -28,7 +28,7 @@ export interface IGroupOverview {
     homeRoomId: number;
 }
 
-/** Build 140's `UnknownClass_87e8c5`: a row of the groups window. Only its own category fills the rest. */
+/** A row of the groups window. Only its own category fills the rest. */
 export interface IGroupOverviewEntry extends IGroupOverview {
     /** Invitations only; 0 otherwise. */
     invitationId: number;

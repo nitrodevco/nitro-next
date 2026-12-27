@@ -1,11 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `parser/collectibles/CollectiblesProductItem`: a furni type the user may mint - its furni
- * type id, the minting period (`startTime` / `endTime`, seconds), whether a minted item is locked
- * to this hotel, the price in mint tokens, whether it is a limited edition, and whether it is a
- * floor (`s`), wall (`i`) or clothing (`cl`) item: a short on the wire, an unknown one read as `s`.
+ * A furni type the user may mint: its furni type id, the minting period (`startTime` / `endTime`,
+ * seconds), whether a minted item is locked to this hotel, the price in mint tokens, whether it is a
+ * limited edition, and whether it is a floor (`s`), wall (`i`) or clothing (`cl`) item: a short on
+ * the wire, an unknown one read as `s`.
  */
 export interface ICollectiblesProductItem {
     itemTypeId: number;

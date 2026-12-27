@@ -1,6 +1,4 @@
-/**
- * `selectors/FurniInArea` (FURNI_IN_AREA) - `InArea` for furni.
- */
+/** `InArea` for furni. */
 import { createInAreaSelector } from './InArea';
 import { SelectorCodes } from './selectorCodes';
 

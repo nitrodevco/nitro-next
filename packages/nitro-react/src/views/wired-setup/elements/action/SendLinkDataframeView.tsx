@@ -1,10 +1,3 @@
-/**
- * `LinkDataframeSendPreset` (WIN63-202610201032) - "Number of rows" (0 to 12) over one
- * `LinkDataframeSendRowPreset` section per row in use ("Row N"): the key with the mode dropdown,
- * then either the value (a `ValueOrVariableSection` on the row's merged source - a number or a
- * variable, or for "Variable text" a variable or nothing) or the custom message (200 characters).
- * The three names are as wide as the widest (`createLabel`).
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import {
     changeLinkDataframeSendRowMode,
@@ -47,7 +40,6 @@ export const SendLinkDataframeView: WiredElementView<SendLinkDataframeForm> = ({
     const variables = getWiredRoomVariables(triggerable);
     const sourceTypeOptions = getMergedSourceOptions(sendLinkDataframeAction, form, 0, ctx);
 
-    // `createLabel`: the three names, as wide as the widest.
     const labelFormat = wiredTextFormat(style.templates.text);
     const labelWidth = [ KEY_LABEL, VALUE_LABEL, MESSAGE_LABEL ].reduce((width, label) => Math.max(width, measureWiredText(caption(label), labelFormat) ?? 0), 0);
 

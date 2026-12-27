@@ -1,11 +1,11 @@
 /**
- * The distance-field rasterizer: flattened glyph outlines in, one signed distance per sample
- * out. Every line paints the distances inside its reach, every endpoint rounds the joins, and a
- * winding pass signs the result so that inside is positive.
+ * The distance-field rasterizer: flattened glyph outlines in, one signed distance per sample out.
+ * Every line paints the distances inside its reach, every endpoint rounds the joins, and a winding
+ * pass signs the result so that inside is positive.
  *
- * Ported from Sulake's own JavaScript build of the Habbo client, where this code reproduces
- * Adobe AIR 51's text rasterizer bit for bit. Every float goes through `Math.fround` exactly
- * where AIR used a 32-bit float - reordering or "simplifying" the arithmetic changes pixels.
+ * Ported from Habbo's JavaScript client, where this code reproduces Adobe AIR 51's text rasterizer
+ * bit for bit. Every float goes through `Math.fround` where AIR used a 32-bit float: reordering or
+ * "simplifying" the arithmetic changes pixels.
  */
 
 import { ColorType, DistanceField, DistanceFieldSetup, DistanceGrid, OutlineLine, Point, RgbaBytes } from './types';

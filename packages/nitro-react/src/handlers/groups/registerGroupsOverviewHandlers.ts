@@ -1,7 +1,7 @@
 /**
- * Build 140's `UnknownComponent_d092c5.initComponent`: the groups window's and the invitations'
- * packets, and the ones that mean the list may have changed. Handlers are registered once
- * authentication is through, which is where the controller starts over (`onAuthenticated`).
+ * The packets of the groups window and the invitations window, and those that mean the list may have
+ * changed. Handlers are registered once authentication is through, which is where Flash's controller
+ * starts over.
  */
 import { GroupDetailsChangedMessage, GroupInvitationActionResultMessage, GroupInvitationCountMessage, GroupInvitationModeMessage, GroupInvitationUpdateMessage, GroupInviteResultMessage, GroupsOverviewMessage, GuildMembershipRejectedMessage, GuildMembershipsMessage, GuildMembershipUpdatedMessage, HabboGroupDeactivatedMessage, HabboGroupDetailsMessage } from '@nitrodevco/nitro-packets';
 

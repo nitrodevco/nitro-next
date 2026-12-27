@@ -1,8 +1,8 @@
 import { Rectangle } from 'pixi.js';
 
 /**
- * `BitmapData.getColorBoundsRect(0xFF000000, 0, false)` (build 147's `unk_983da4`): the smallest
- * rectangle holding every pixel of an RGBA picture that is not fully transparent - empty when there is none.
+ * `BitmapData.getColorBoundsRect(0xFF000000, 0, false)`: the smallest rectangle holding every pixel
+ * of an RGBA picture that is not fully transparent, empty when there is none.
  */
 export const drawnBounds = (pixels: ArrayLike<number>, width: number, height: number): Rectangle => {
     let left = width;

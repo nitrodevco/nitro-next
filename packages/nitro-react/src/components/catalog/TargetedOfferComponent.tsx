@@ -5,10 +5,9 @@ import { TargetedOfferDialogView } from '#base/views/catalog/targeted-offers/Tar
 import { TargetedOfferPurchaseConfirmationView } from '#base/views/catalog/targeted-offers/TargetedOfferPurchaseConfirmationView';
 
 /**
- * Mounts the windows of Flash's `OfferController` (`catalog/targetedoffers`): the offer dialog, in
- * the layout `maximizeOffer` picked, the purchase confirmation or the Habbo Mall offer's dialog -
- * whichever `targetedOfferStore` says is up. The minimized views are toolbar extensions and live in
- * `MainView`'s extension column (`TargetedOfferMinimizedView`, `MallOfferMinimizedView`).
+ * Mounts the targeted offer's dialog, purchase confirmation or Habbo Mall offer dialog, whichever
+ * `targetedOfferStore` says is up (`OfferController`). The minimized views are toolbar extensions in
+ * `MainView`'s extension column.
  */
 export const TargetedOfferComponent = () => {
     const offer = useTargetedOfferStore(x => x.offer);

@@ -1,7 +1,6 @@
 /**
- * The resolution completed dialog: AS3 `quest/AchievementResolutionCompletedView` over the
- * `habbo-quest-engine-com/AchievementResolutionCompleted` template - the badge of the level reached,
- * centred each time it is shown (`initializeWindow`).
+ * The resolution completed dialog (`AchievementResolutionCompletedView`): the badge of the level
+ * reached, centred each time it is shown.
  */
 import { useAchievementResolutionsActions } from '#base/context/achievements';
 import { useBadgeImageUrl } from '#base/context/system';

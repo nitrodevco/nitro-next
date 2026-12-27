@@ -1,12 +1,9 @@
 /**
- * The catalogue window's store - what Flash's `HabboCatalog` keeps for one catalogue type, one
- * slice per part: the index and navigation (`CatalogIndexSlice`), the page on show
- * (`CatalogPageSlice`) and the purchase confirmation (`CatalogPurchaseSlice`). Window-scoped:
- * `CatalogContextProvider` creates one per catalogue type, and its packet handlers are registered
- * from the window (`handlers/catalog`).
+ * The catalogue window's store (`HabboCatalog`, for one catalogue type), one slice per part. Its
+ * packet handlers are registered from the window (`handlers/catalog`).
  *
- * `resetCatalog` is `HabboCatalog.reset` after `CatalogPublishedMessage`: every slice goes back to
- * its initial state and the open page is disposed; the catalogue type stays.
+ * `resetCatalog` runs after `CatalogPublishedMessage`: the slices go back to their initial state,
+ * except those noted below, and the open page is disposed.
  */
 import { CatalogTypeEnum } from '@nitrodevco/nitro-api';
 import { createStore } from 'zustand';
@@ -71,6 +68,6 @@ export const createCatalogStore = (catalogType: CatalogTypeEnum) => createStore<
     ...createCatalogMarketplaceSlice(set, get, store),
     // The club controllers outlive `HabboCatalog.reset()` (`init()` only creates them when null), so `resetCatalog` leaves the club alone.
     ...createCatalogClubSlice(set, get, store),
-    // `HabboCatalog.reset` keeps `_giftWrappingConfiguration` (and `§_-1h§`), so `resetCatalog` leaves the gift slice alone.
+    // `resetCatalog` leaves the gift slice alone, as Flash's reset keeps its data.
     ...createCatalogGiftSlice(set, get, store),
 }));

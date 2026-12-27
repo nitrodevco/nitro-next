@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type ModerateThreadComposerType = {
@@ -7,7 +7,7 @@ export type ModerateThreadComposerType = {
     state: number;
 };
 
-/** `ModerateThreadMessageComposer`: state 1 shows it again, 10 hides it for the group, 20 for staff. */
+/** State 1 shows it again, 10 hides it for the group, 20 for staff. */
 export class ModerateThreadComposer implements IOutgoingPacket<ModerateThreadComposerType> {
     public constructor(private params: ModerateThreadComposerType) { }
 

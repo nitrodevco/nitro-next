@@ -1,13 +1,12 @@
 /**
- * Build 140's `UnknownDefaultActionType_83f113` with its completion preset
- * (`UnknownWiredUIPreset_c5de72`) - shows a speech card of a furni or a user to the affected users, and
- * changes a variable of theirs when it goes.
+ * Shows a speech card of a furni or a user to the affected users, and changes a variable of theirs
+ * when it goes.
  *
- * String param: the text. Int params: `[ the speaker is a user, disappears by itself, after ms, reveal
- * the text gradually, "Next" button, after ms, operator, operand option, operand value, operand target,
- * speaker side, when to change the variable ]` - the last a mask over `CINEMATIC_SPEECH_COMPLETIONS`.
- * Variable ids: `[ the viewer's variable, the operand's ]`. Merged source 0 is the speaker, 1 the
- * affected users, 2 the operand's variable.
+ * String param: the text. Int params: `[ the speaker is a user, disappears by itself, after ms,
+ * reveal the text gradually, "Next" button, after ms, operator, operand option, operand value,
+ * operand target, speaker side, when to change the variable ]`, the last a mask over
+ * `CINEMATIC_SPEECH_COMPLETIONS`. Variable ids: `[ the viewer's variable, the operand's ]`. Merged
+ * source 0 is the speaker, 1 the affected users, 2 the operand's variable.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { WiredVariableTarget } from '@nitrodevco/nitro-packets';
@@ -21,7 +20,6 @@ import { VARIABLE_REFERENCE_CUSTOM_SOURCES } from './ActionVariableReference';
 import { changeVariableOperatorRequiresOperand } from './ChangeVariable';
 import { type CinematicSubjectForm, cinematicSubjectSources } from './cinematicSources';
 
-/** `TextAreaParam(58, -1, 8, -1, 400, ...)`. */
 export const CINEMATIC_SPEECH_MAX_LENGTH = 400;
 
 export const CINEMATIC_SPEECH_NEXT_DELAY = { min: 0, max: 60000 };

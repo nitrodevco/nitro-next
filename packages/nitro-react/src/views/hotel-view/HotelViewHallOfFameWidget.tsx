@@ -1,26 +1,9 @@
 /**
- * `CommunityGoalHallOfFameWidget` over `UserListWidget`: the community goal competition's leaders,
- * from `user_list`, each a `user_entry` with their figure and one `competition_user_popup` above.
+ * The community goal competition's ten leaders side by side (`CommunityGoalHallOfFameWidget`), hidden
+ * until they arrive.
  *
- * `refresh` asks the timing code of `landing.view.dynamic.slot.6.conf` - the bottom slot's
- * schedule, wherever the widget is - and its answer asks for that code's hall of fame
- * (`registerHotelViewHandlers`). Hidden until the leaders arrive (`refreshContent`); then:
- *
- * - `refreshList`: ten entries side by side from `startOffset` (150), each its layout's width - or
- *   the code's `avatarlist.widths.array` entry - and dropped by its `avatarlist.yoffsets.array`
- *   entry (`setupVariation`: `0,10,5,0,5,10,0,10,5,10`) plus 70, its figure facing the way
- *   `setupVariation` turns it; an entry with no leader is hidden. The variables are the timing
- *   code's (`loadConfigurationOverrides`); Flash reads them before the first list is built and keeps
- *   the entries it built, so a later code with other offsets changes nothing there - here the list
- *   follows the current code.
- * - The popup shows the leader under the pointer (`WME_OVER`), and the first leader otherwise
- *   (`backToDefaultPopup`): their name, points (`landing.view.competition.hof.points`) and the goal's
- *   leader title, centred over the entry.
- * - A click on an entry opens the leader's profile (`GetExtendedProfileMessageComposer`). With
- *   `landing.view.communitygoalhof.hasroomlink` each entry also shows the room link, to the
- *   leader's competition room (`extraLinkClicked`).
- *
- * `UserListWidget` has no `ISettingsAwareWidget`, so the hotel's text colours do not reach it.
+ * Its variables come from the bottom slot's schedule, wherever the widget is. Flash keeps the entries
+ * it first built when a later code names other offsets; here the list follows the current code.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
@@ -53,14 +36,14 @@ export const HotelViewHallOfFameWidget = () => {
     const entryTemplate = hotelViewTemplate(templates, 'user_entry');
     const popupTemplate = hotelViewTemplate(templates, 'competition_user_popup');
     const users = hallOfFame?.hof ?? [];
-    // `showPopup`, on the leader under the pointer, else the first (`backToDefaultPopup`).
+    // The leader under the pointer, else the first.
     const shown = ((hovered !== undefined) && users[hovered]) ? hovered : 0;
     const leader = users[shown];
     const added: TemplateItem[] = [];
 
     if (hallOfFame && entryTemplate && popupTemplate) {
         const { startOffset, offsetsY, widths } = hallOfFameLayout(config, code);
-        // `hasExtraLink`: `getBoolean`, so a hotel's "1" shows the link too.
+        // Read as a boolean, so a hotel's "1" shows the link too.
         const hasExtraLink = configReader(config).configBoolean('landing.view.communitygoalhof.hasroomlink');
         const entryWidth = (index: number) => ((widths.length > index) ? widths[index] : entryTemplate.width);
         const entryX: number[] = [];
@@ -73,7 +56,6 @@ export const HotelViewHallOfFameWidget = () => {
         for (let index = 0; index < HALL_OF_FAME_ENTRY_COUNT; index++) {
             const user = users[index];
             const offsetY = offsetsY[index] ?? 0;
-            // `onEntry` / `onExtraLink`: over shows the entry's leader, out goes back to the first.
             const hover = { onPointerOver: () => setHovered(index), onPointerOut: () => setHovered(undefined) };
 
             added.push({
@@ -94,7 +76,7 @@ export const HotelViewHallOfFameWidget = () => {
                     },
                     extra_link_region: {
                         visible: hasExtraLink,
-                        // `onExtraLink`: the link's own procedure takes the click, so the entry's never sees it.
+                        // The link takes the click, so the entry never sees it.
                         onPointerTap: (event) => {
                             event.stopPropagation();
 
@@ -103,7 +85,6 @@ export const HotelViewHallOfFameWidget = () => {
                         ...hover,
                     },
                 },
-                // `createAvatarContainer` and `setupVariation`.
                 arrange: ({ root, find }) => {
                     const entry = root();
                     const link = find('extra_link_region');

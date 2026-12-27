@@ -1,9 +1,8 @@
 /**
- * Not Flash's: the room's own content handlers - the floor and height maps, the furniture and the
- * avatars (`registerRoomMappingHandlers`, `registerRoomFurnitureHandlers`, `registerRoomUserHandlers`)
- * - kept by packet as they are subscribed, so that a client module's secondary room is fed through
- * the very handlers the room on screen is (`commands/room/secondaryRooms.ts`). Kept in the order they
- * were subscribed in, which is the order the connection calls them in.
+ * Not in Flash: the room's own content handlers (floor and height maps, furniture and avatars), kept
+ * by packet as they are subscribed, so a client module's secondary room is fed through the very
+ * handlers the room on screen is (`commands/room/secondaryRooms.ts`). Kept in subscription order,
+ * which is the order the connection calls them in.
  */
 import { IncomingPacketConstructor } from '@nitrodevco/nitro-api';
 

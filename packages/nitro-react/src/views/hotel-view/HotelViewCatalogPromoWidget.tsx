@@ -1,30 +1,16 @@
 /**
- * `CatalogPromoWidget` (`catalog_promo`) and `CatalogPromoWidgetSmall` (`catalog_promo_small`): a
- * catalogue page the hotel promotes, `landing.view.catalog.promo.target`, with its picture
- * `landing.view.catalog.promo.image.uri`. The widget is hidden when both are empty.
- *
- * `initialize` gives each named text the page's own localization where the page has one
- * (`setCustomLocalization`): `catalog_promo_caption`, `catalog_promo_info` and `open_page_button`
- * read `landing.view.catalog.promo.caption.<page>`, `.info.<page>` and
- * `landing.view.catalog.open.page.<page>` instead of the layout's defaults. Flash also maps
- * `catalog_promo_picture_text` and `catalog_promo_title`, which neither layout has, so they change
- * nothing. The button opens the catalogue at the page (`HabboCatalog.openCatalogPage`).
- *
- * The large layout's texts are tagged `COLORABLE` and take the hotel's widget colours (`settings`);
- * the small one has no tagged text.
+ * A catalogue page the hotel promotes (`CatalogPromoWidget`, `CatalogPromoWidgetSmall`), hidden when
+ * neither a page nor a picture is configured.
  */
 import { hotelViewColorableBindings, HotelViewCommonSettings, hotelViewProperty, useConfigData, useSystemStore, useWindowActions } from '#base/context/system';
 import { Box, TemplateBindings, TemplateWindow } from '#base/theme';
 
 import { hotelViewTemplateId } from './hotelViewTemplate';
 
-/** The large layout's `COLORABLE` texts. */
+/** The texts the hotel's widget settings colour; the small layout has none. */
 const COLORABLE = [ 'catalog_promo_caption', 'catalog_promo_info', 'catalog_promo_status' ] as const;
 
-/**
- * `initialize`'s map: each element and the localization its page's text is under - the entries
- * whose element both layouts have (`catalog_promo_picture_text` and `catalog_promo_title` are not).
- */
+/** Each element and the localization prefix of its page's own text. */
 const CUSTOM_LOCALIZATIONS = [
     [ 'catalog_promo_caption', 'landing.view.catalog.promo.caption' ],
     [ 'catalog_promo_info', 'landing.view.catalog.promo.info' ],
@@ -48,14 +34,14 @@ export const HotelViewCatalogPromoWidget = ({ small, settings }: HotelViewCatalo
         picture: { asset: picture },
         open_page_button: {
             onPointerTap: () => {
-                // `HabboCatalog.openCatalogPage`: the normal catalogue replaces the Builders Club one.
+                // The normal catalogue replaces the Builders Club one.
                 hideWindow('builders_catalog');
                 showWindow('catalog', { pageName });
             },
         },
     };
 
-    // `setCustomLocalization`: only where the page's localization exists.
+    // Only where the page has its own text; otherwise the layout's stays.
     for (const [ name, prefix ] of CUSTOM_LOCALIZATIONS) {
         const key = `${prefix}.${pageName}`;
 

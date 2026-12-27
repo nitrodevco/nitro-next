@@ -9,11 +9,9 @@ import { IRoomAvatarUser } from './IRoomAvatarUser';
 import { convertSwimFigure } from './SwimFigureUtils';
 
 /**
- * Build 116's `UsersMessageParser`, the end of a real user: a string it throws away, the worn
- * collectibles (`Ere`), the badges rank, and the user's standing in the
- * room's own group (thrown away until build 140) - where every earlier client
- * read the badges rank alone. The server sends it only to a client that announced
- * `avatar_collectibles`.
+ * The end of a real user: a string that is thrown away, the worn collectibles, the badges rank and
+ * the user's standing in the room's own group, where earlier clients read the badges rank alone. The
+ * server sends it only to a client that announced `avatar_collectibles`.
  */
 const UserCollectiblesTailParser = (wrapper: IMessageDataWrapper): { collectibles: IAvatarCollectibles | null; badgesRank: number; roomGroupStatus: number } => {
     if (!hasClientCapability(ClientCapability.AvatarCollectibles)) return { collectibles: null, badgesRank: wrapper.readInt(), roomGroupStatus: 0 };
@@ -27,7 +25,7 @@ const UserCollectiblesTailParser = (wrapper: IMessageDataWrapper): { collectible
     return { collectibles, badgesRank, roomGroupStatus };
 };
 
-/** `UsersMessageParser`'s figure for a plain bot whose own has a `/` in it. */
+/** The figure for a plain bot whose own has a `/` in it. */
 const DEFAULT_BOT_FIGURE = 'hr-100-.hd-180-1.ch-876-66.lg-270-94.sh-300-64';
 
 export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
@@ -63,7 +61,7 @@ export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
             break;
         }
         case RoomObjectUserType.Pet: {
-            // Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+            // Body filled by hand: the packet sync must not replace it.
             const data = {
                 subType: String(wrapper.readInt()),
                 ownerId: wrapper.readInt(),
@@ -83,7 +81,8 @@ export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
             break;
         }
         case RoomObjectUserType.Bot: {
-            // `UsersMessageParser`: a plain bot sends no sex - it is "M" - and a figure with a `/` in it is replaced by the default.
+            // A plain bot sends no sex (it is "M"), and a figure with a `/` in it is replaced by the
+            // default.
             const data: IRoomAvatarBot = { gender: 'M' };
 
             if (avatar.figure.indexOf('/') !== -1) avatar.figure = DEFAULT_BOT_FIGURE;

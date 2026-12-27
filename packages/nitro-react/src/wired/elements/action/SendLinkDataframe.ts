@@ -1,15 +1,13 @@
 /**
- * `actiontypes/SendLinkDataframe` (`wf_act_send_dataframe`, code 64, WIN63-202610201032) - WIRED
- * Effect: Send Link Dataframe: sends up to 12 keyed values over the WIRED Link networks of the
- * picked Links. Its editor is `LinkDataframeSendPreset`: "Number of rows" and one
- * `LinkDataframeSendRowPreset` per row - a key, what the value is (a number, typed or read from a
+ * Sends up to 12 keyed values over the WIRED Link networks of the picked Links
+ * (`wf_act_send_dataframe`). Each row is a key, what the value is (a number, typed or read from a
  * variable; a variable's text; a custom message) and the value.
  *
- * Int params: `[ row count, (mode, number, variable target) x 12 ]` - 37 ints; the mode is
+ * Int params: `[ row count, (mode, number, variable target) x 12 ]`, 37 ints; the mode is
  * `LINK_DATAFRAME_NUMBER_LITERAL` / `_NUMBER_VARIABLE` / `_VARIABLE_TEXT` / `_CUSTOM_MESSAGE`.
- * String param: `[[key, message], ...]` for the rows in use (`LinkDataframeCodec`). Variable ids:
- * one per row, 12 (`"n"` for none). A box whose params do not hold that opens with no rows and
- * refuses to save (`wiredfurni.error.link.invalid_dataframe`, `_loadError`) until it is reopened.
+ * String param: `[[key, message], ...]` for the rows in use. Variable ids: one per row, 12 (`"n"`
+ * for none). A box whose params do not hold that opens with no rows and refuses to save
+ * (`wiredfurni.error.link.invalid_dataframe`) until it is reopened.
  *
  * Each row's value has its own merged input source (`mergedSelections`: furni selection `i + 1`,
  * user selection `i`; furni selection 0 is the Links, `wiredfurni.params.link.endpoints`).
@@ -37,10 +35,9 @@ import { WIRED_SOURCE_MERGED, type WiredElementContext, type WiredElementDefinit
 import { getWiredRoomVariables } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `LinkDataframeSendPreset.initialize`'s int count: the row count and three per row. */
 const SEND_DATAFRAME_INT_COUNT = 1 + (LINK_DATAFRAME_MAX_ROWS * 3);
 
-/** The mode dropdown's options (`_mode`): a number (typed or a variable's), a variable's text, a custom message. */
+/** A number (typed or a variable's), a variable's text, a custom message. */
 export const LINK_DATAFRAME_SEND_MODE_OPTIONS = [
     { id: LINK_DATAFRAME_NUMBER_LITERAL, label: '${wiredfurni.params.link.source.number}' },
     { id: LINK_DATAFRAME_VARIABLE_TEXT, label: '${wiredfurni.params.link.source.variable_text}' },
@@ -48,42 +45,39 @@ export const LINK_DATAFRAME_SEND_MODE_OPTIONS = [
 ];
 
 export interface LinkDataframeSendRow {
-    /** `_key`'s text, as typed. */
+    /** As typed. */
     key: string;
-    /** `_mode.selectedId`: 0, 2 or 3 - a variable number is 0 with the variable option. */
+    /** 0, 2 or 3; a variable number is 0 with the variable option. */
     modeOption: number;
-    /** `_-X3` - the number or the variable. */
+    /** The number or the variable. */
     value: WiredValueOrVariableState;
-    /** `_-02m` - the custom message. */
+    /** The custom message. */
     message: string;
 }
 
 export interface SendLinkDataframeForm {
     count: number;
     rows: LinkDataframeSendRow[];
-    /** `_loadError`. */
     loadError: string | null;
 }
 
-/** `LinkDataframeSendRowPreset.mode`. */
 export const linkDataframeSendRowMode = (row: LinkDataframeSendRow): number =>
     ((row.modeOption === LINK_DATAFRAME_NUMBER_LITERAL) ? ((row.value.option === VALUE_OR_VARIABLE_OPTION_VARIABLE) ? LINK_DATAFRAME_NUMBER_VARIABLE : LINK_DATAFRAME_NUMBER_LITERAL) : row.modeOption);
 
 /**
- * `ValueOrVariableSection.isEmpty` - inferred from the state: a variable-or-empty field with no
- * variable selected is empty (a typed name that matches nothing fails the section's own check).
+ * Inferred from the state: a variable-or-empty field with no variable selected is empty (a typed
+ * name that matches nothing fails the section's own check).
  */
 const isRowValueEmpty = (row: LinkDataframeSendRow, variables: readonly IWiredVariable[] | null | undefined): boolean =>
     (row.value.option === VALUE_OR_VARIABLE_OPTION_VARIABLE) && !getPickerSelectedVariable(variables, row.value.picker);
 
-/** `LinkDataframeSendRowPreset.variableSelectionFilter`: a variable's text needs a text connector. */
+/** A variable's text needs a text connector. */
 export const linkDataframeSendVariableFilter = (row: LinkDataframeSendRow) => (variable: IWiredVariable): boolean =>
     (row.modeOption !== LINK_DATAFRAME_VARIABLE_TEXT) || !!variable.textConnector;
 
-/** `LinkDataframeSendRowPreset.isSourcePickingDisabled`: the value field is hidden for a custom message. */
+/** The value field is hidden for a custom message. */
 const isRowSourcePickingDisabled = (row: LinkDataframeSendRow): boolean => row.modeOption === LINK_DATAFRAME_CUSTOM_MESSAGE;
 
-/** `LinkDataframeSendRowPreset.variableId`. */
 const rowVariableId = (row: LinkDataframeSendRow, variables: readonly IWiredVariable[] | null | undefined): string => {
     if ((linkDataframeSendRowMode(row) === LINK_DATAFRAME_VARIABLE_TEXT) && isRowValueEmpty(row, variables)) return WIRED_VARIABLE_ID_NONE;
 
@@ -98,8 +92,8 @@ const createRow = (variables: readonly IWiredVariable[], key: string, message: s
 });
 
 /**
- * `onModeChanged`: a value the new mode cannot take is reset - an empty field for a variable's
- * text, `0` for a number (Flash rewrites the field, `_-X3.text = mode == 2 ? "" : "0"`).
+ * A value the new mode cannot take is reset: an empty field for a variable's text, `0` for a number.
+ * Flash rewrites the field the same way.
  */
 export const changeLinkDataframeSendRowMode = (row: LinkDataframeSendRow, modeOption: number): LinkDataframeSendRow => {
     const next = { ...row, modeOption };
@@ -115,7 +109,7 @@ export const changeLinkDataframeSendRowMode = (row: LinkDataframeSendRow, modeOp
     return next;
 };
 
-/** `LinkDataframeSendRowPreset.validationError` - a text key's text, or `null`. */
+/** An error's text, or `null`. */
 const rowValidationError = (row: LinkDataframeSendRow, ctx: WiredElementContext): string | null => {
     const keyError = linkDataframeKeyError(row.key);
 
@@ -141,11 +135,11 @@ const rowValidationError = (row: LinkDataframeSendRow, ctx: WiredElementContext)
 
 const readIntParams = (form: SendLinkDataframeForm): number[] => [ form.count, ...form.rows.flatMap(row => [ linkDataframeSendRowMode(row), row.value.value, row.value.picker.target ]) ];
 
-/** `stringParam`: `[key, message]` of the rows in use, the message only for a custom message. */
+/** `[key, message]` of the rows in use, the message only for a custom message. */
 const readStringParam = (form: SendLinkDataframeForm): string =>
     encodeLinkDataframe(form.rows.slice(0, form.count).map(row => [ normalizeLinkDataframeKey(row.key), (linkDataframeSendRowMode(row) === LINK_DATAFRAME_CUSTOM_MESSAGE) ? row.message : '' ]));
 
-/** `readVariableIds`: the rows in use that read a variable are finalized first (`finalizeVariable`). */
+/** The rows in use that read a variable are finalized first. */
 const readVariableIds = (form: SendLinkDataframeForm, ctx: WiredElementContext): string[] => form.rows.map((row, index) => {
     const mode = linkDataframeSendRowMode(row);
 
@@ -184,7 +178,6 @@ export const sendLinkDataframeAction: WiredElementDefinition<SendLinkDataframeFo
     readIntParams,
     readStringParam,
     readVariableIds,
-    // `LinkDataframeSendPreset.validationError`.
     validate: (form, ctx) => {
         if (form.loadError) return ctx.localize(form.loadError);
 

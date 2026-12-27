@@ -1,9 +1,7 @@
 /**
- * Flash's `moderation/IssueManager` with its `IssueBundle`s (1318 AS3): the call for help queue a
- * moderator's tool keeps from `ModeratorInit.issues` and every `IssueInfo`. Issues with the same
- * grouping id and reported player are one bundle (`IssueBundle.matches`); a bundle is open (1) or
- * picked (2) by someone, and a closed issue (3) leaves it. The browser lists bundles by tab
- * (`getBundles`): open, mine (picked by me), picked by others.
+ * The call for help queue a moderator's tool keeps (`IssueManager`). Issues with the same grouping
+ * id and reported player are one bundle; a bundle is open (1) or picked (2) by someone, and a closed
+ * issue (3) leaves it. The browser lists bundles by tab: open, picked by me, picked by others.
  */
 import type { ICfhSanctionTypeData, IIssueMessageData } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
@@ -14,14 +12,13 @@ export const ISSUE_STATE_OPEN = 1;
 export const ISSUE_STATE_PICKED = 2;
 export const ISSUE_STATE_CLOSED = 3;
 
-/** `IssueManager.RESOLUTION_USELESS` 1, abusive 2, `RESOLUTION_RESOLVED` 3. */
 export const ISSUE_RESOLUTION_USELESS = 1;
 export const ISSUE_RESOLUTION_ABUSIVE = 2;
 export const ISSUE_RESOLUTION_RESOLVED = 3;
 
 export type IssueBundleTab = 'open_issues' | 'my_issues' | 'picked_issues';
 
-/** An issue and when it came (`IssueMessageData`'s `getTimer()` at parse). */
+/** An issue and when it came. */
 export interface ModerationIssue extends IIssueMessageData {
     receivedAt: number;
 }
@@ -35,21 +32,18 @@ export interface ModerationIssueBundle {
     groupingId: number;
     /** The issues by id, in the order they were added. */
     issues: Map<number, ModerationIssue>;
-    /** `IssueBundle.issueAgeInMilliseconds`: the last added issue's age, which the list sorts by. */
+    /** The last added issue's age, which the list sorts by. */
     issueAgeInMilliseconds: number;
 }
 
-/** `IssueMessageData.getOpenTime`: hours and minutes since the issue was sent. */
+/** Hours and minutes since the issue was sent. */
 export const issueOpenTime = (issue: ModerationIssue, now: number) => {
     const minutes = Math.floor(Math.floor((issue.issueAgeInMilliseconds + now - issue.receivedAt) / 1000) / 60);
 
     return `${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
 };
 
-/**
- * `IssueBundle.getHighestPriorityIssue`: the lowest priority number among the issues whose topic
- * is a reported category (1-99), else among all.
- */
+/** The lowest priority number among the issues whose topic is a reported category (1-99), else among all. */
 export const highestPriorityIssue = (bundle: ModerationIssueBundle) => {
     let reported: ModerationIssue | undefined;
     let other: ModerationIssue | undefined;
@@ -65,10 +59,10 @@ export const highestPriorityIssue = (bundle: ModerationIssueBundle) => {
 
 export const bundleHighestPriority = (bundle: ModerationIssueBundle) => highestPriorityIssue(bundle)?.priority ?? 0;
 
-/** `IssueBundle.getMessageCount`: the issues that carry a message. */
+/** The issues that carry a message. */
 export const bundleMessageCount = (bundle: ModerationIssueBundle) => [ ...bundle.issues.values() ].filter(x => !!x.message).length;
 
-/** `IssueBundle.getOpenTime`: the oldest issue's open time. */
+/** The oldest issue's open time. */
 export const bundleOpenTime = (bundle: ModerationIssueBundle, now: number) => {
     let oldest: ModerationIssue | undefined;
 
@@ -77,7 +71,7 @@ export const bundleOpenTime = (bundle: ModerationIssueBundle, now: number) => {
     return oldest ? issueOpenTime(oldest, now) : '';
 };
 
-/** `IssueBundle.matches`: same grouping (not 0) and reported player; unless `ignoreState`, also its state and picker. */
+/** Same grouping (not 0) and reported player; unless `ignoreState`, also the same state and picker. */
 const bundleMatches = (bundle: ModerationIssueBundle, issue: IIssueMessageData, ignoreState = false) => {
     if ((bundle.groupingId === 0) || (issue.groupingId === 0)) return false;
     if ((bundle.groupingId !== issue.groupingId) || (bundle.reportedUserId !== issue.reportedUserId)) return false;
@@ -91,7 +85,6 @@ const addToBundle = (bundle: ModerationIssueBundle, issue: ModerationIssue) => {
     bundle.issueAgeInMilliseconds = issue.issueAgeInMilliseconds;
 };
 
-/** `IssueManager.getBundles` (:350-383): open; picked by me; picked by someone else. */
 export const bundlesOfTab = (bundles: readonly ModerationIssueBundle[], tab: IssueBundleTab, userId: number) => bundles.filter((bundle) => {
     switch (tab) {
         case 'open_issues': return bundle.state === ISSUE_STATE_OPEN;
@@ -106,7 +99,7 @@ export interface ModerationIssueSends {
 }
 
 export interface ModerationIssueStore {
-    /** Bumped on every change (the maps are kept and changed in place, as `IssueManager`'s are). */
+    /** Bumped on every change (the maps are kept and changed in place, as in Flash). */
     version: number;
     /**
      * The bundles as views read them: copied on every change, so a view (and the React Compiler's
@@ -117,13 +110,13 @@ export interface ModerationIssueStore {
     bundles: Map<number, ModerationIssueBundle>;
     issueBundle: Map<number, number>;
     nextBundleId: number;
-    /** `_-F1H`: issues this moderator asked to pick, whose bundle opens a handler once picked. */
+    /** Issues this moderator asked to pick, whose bundle opens a handler once picked. */
     pickRequested: number[];
-    /** `_-to`: issues this moderator released, not auto-picked back when they come in open. */
+    /** Issues this moderator released, not auto-picked back when they come in open. */
     releaseRequested: number[];
     browserOpen: boolean;
     browserTab: IssueBundleTab;
-    /** `IssueManager.setToolPreferences`: where an issue handler opens. */
+    /** Where an issue handler opens. */
     preferences: { x: number; y: number; width: number; height: number };
     /** Bundles with an issue handler window up. */
     handlers: number[];
@@ -136,18 +129,18 @@ export interface ModerationIssueStore {
     releaseAll: (userId: number, sends: ModerationIssueSends) => void;
     handleBundle: (bundleId: number) => void;
     removeHandler: (bundleId: number) => void;
-    /** `IssueManager.issuePickFailed`: closes and releases the bundles not got; true when another moderator holds one. */
+    /** Closes and releases the bundles not got; true when another moderator holds one. */
     issuePickFailed: (issues: { issueId: number; pickerUserId: number }[], userId: number, sends: ModerationIssueSends) => boolean;
     showBrowser: (open: boolean) => void;
     setBrowserTab: (tab: IssueBundleTab) => void;
     setPreferences: (preferences: { x: number; y: number; width: number; height: number }) => void;
-    /** The issue handlers' `sanction_label` texts, by bundle (`IIssueHandler.showDefaultSanction`). */
+    /** The issue handlers' `sanction_label` texts, by bundle. */
     sanctionTexts: Record<number, string>;
-    /** `IssueManager.updateSanctionData` (:468-511) for an issue: its bundles' handlers, when the player is the reported one. */
+    /** Sets the sanction text on the handlers of the issue's bundles, when the player is the reported one. */
     updateSanctionData: (issueId: number, accountId: number, sanction: ICfhSanctionTypeData) => void;
 }
 
-/** `IssueManager.updateSanctionData`'s text: "NAME 18h", "NAME (avatar) 7 days", then " & " the trade lock and machine ban. */
+/** "NAME 18h", "NAME (avatar) 7 days", then " & " the trade lock and machine ban. */
 export const sanctionText = (sanction: ICfhSanctionTypeData) => {
     let text = sanction.name + (sanction.avatarOnly ? ' (avatar) ' : ' ');
 
@@ -178,7 +171,6 @@ export const createModerationIssueStore = () => createStore<ModerationIssueStore
         browserTab: 'open_issues',
         preferences: { x: 0, y: 0, width: 0, height: 0 },
         handlers: [],
-        // `IssueManager.updateIssue` (:190-292).
         updateIssue: (data, userId, sends) => {
             const state = get();
             const issue: ModerationIssue = { ...data, receivedAt: performance.now() };
@@ -236,7 +228,8 @@ export const createModerationIssueStore = () => createStore<ModerationIssueStore
                 set({ nextBundleId: id + 1 });
             }
 
-            // A pick this moderator asked for opens its handler; picked by someone else, it closes again.
+            // A pick this moderator asked for opens its handler; picked by someone else, it closes
+            // again.
             if (state.pickRequested.includes(issue.issueId)) {
                 state.handleBundle(bundle.id);
 
@@ -258,7 +251,6 @@ export const createModerationIssueStore = () => createStore<ModerationIssueStore
             get().issues.delete(issueId);
             changed();
         },
-        // `IssueManager.getBundles` (:350-383).
         getBundles: (tab, userId) => bundlesOfTab([ ...get().bundles.values() ], tab, userId),
         pickBundle: (bundleId, message, sends, retryEnabled = false, retryCount = 0) => {
             const bundle = get().bundles.get(bundleId);
@@ -270,7 +262,7 @@ export const createModerationIssueStore = () => createStore<ModerationIssueStore
             sends.pick(ids, retryEnabled, retryCount, message);
             set(state => ({ pickRequested: [ ...state.pickRequested, ...ids ] }));
         },
-        // `IssueManager.autoPick`: the open bundle with the lowest priority, then the youngest.
+        // The open bundle with the lowest priority, then the youngest.
         autoPick: (message, sends, retryEnabled = false, retryCount = 0) => {
             let best: ModerationIssueBundle | undefined;
 
@@ -304,7 +296,7 @@ export const createModerationIssueStore = () => createStore<ModerationIssueStore
             sends.release(ids);
             set(state => ({ releaseRequested: [ ...state.releaseRequested, ...ids ] }));
         },
-        // `IssueManager.handleBundle`: its handler window up, and its issues no longer waiting for a pick.
+        // Puts its handler window up, and its issues no longer wait for a pick.
         handleBundle: (bundleId) => {
             const bundle = get().bundles.get(bundleId);
 

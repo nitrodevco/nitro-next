@@ -1,9 +1,8 @@
 import { IRoomObjectController, RoomObjectUserTypeName, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 
 /**
- * `RoomObjectEventHandler.setObjectAlphaMultiplier`: a user or a rentable bot being placed or
- * moved fades through its own key, which the avatar visualization reads; everything else through
- * the furniture one.
+ * A user or a rentable bot being placed or moved fades through its own key, which the avatar
+ * visualization reads; everything else through the furniture one.
  */
 export const setObjectAlphaMultiplier = (object: IRoomObjectController, multiplier: number) => {
     if (!object) return;
@@ -14,10 +13,9 @@ export const setObjectAlphaMultiplier = (object: IRoomObjectController, multipli
 };
 
 /**
- * `RoomObjectEventHandler.getValidRoomObjectDirection`: the next (or, going back, the previous)
- * of the directions the object allows - a monster plant's pet directions, any other object's
- * furniture directions. A direction not in the list starts from the first allowed one at or past
- * it; an object that lists none keeps its own.
+ * The next (or previous) of the directions the object allows: a monster plant's pet directions, any
+ * other object's furniture directions. A direction not in the list starts from the first allowed one
+ * at or past it; an object that lists none keeps its own.
  */
 export const getValidRoomObjectDirection = (roomObject: IRoomObjectController, forward: boolean): number => {
     if (!roomObject?.model) return 0;

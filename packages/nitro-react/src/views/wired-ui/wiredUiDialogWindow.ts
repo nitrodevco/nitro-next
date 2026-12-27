@@ -1,6 +1,6 @@
 /**
- * How a wired's notification, warning or confirmation dresses its `wired_ui_dialog_xml` window - build 140's
- * `UnknownClass_2b6adc`, which the window itself and the preview in its editor both are.
+ * How a wired's notification, warning or confirmation dresses its `wired_ui_dialog_xml` window, for
+ * both the window itself and the preview in its editor.
  */
 import { IWiredUi, WIRED_UI_CONFIRMATION, WIRED_UI_NOTIFICATION, WIRED_UI_WARNING } from '@nitrodevco/nitro-packets';
 import { applyChatColourToChat, applyChatMarkupToElements } from '@nitrodevco/nitro-theme/chat';
@@ -31,7 +31,7 @@ const LOOKS: Readonly<Record<number, WiredUiDialogLook>> = {
 
 export const wiredUiDialogLook = (type: number): WiredUiDialogLook => LOOKS[type] ?? LOOKS[WIRED_UI_CONFIRMATION];
 
-/** The body's text: as typed, or its html when it uses the chat's markup. */
+/** As typed, or its html when it uses the chat's markup. */
 const bodyBinding = (body: string): TemplateBinding => {
     const escaped = body.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const markup = applyChatColourToChat(applyChatMarkupToElements(escaped, BODY_TEXT_COLOR, false), BODY_TEXT_COLOR);
@@ -62,8 +62,8 @@ export const wiredUiDialogBindings = (ui: Pick<IWiredUi, 'type' | 'title' | 'bod
 };
 
 /**
- * `layout`: one button as wide as its caption needs - no wider than `maxSingleWidth`, when the editor keeps
- * room for its own beside it - or two that share the row.
+ * One button as wide as its caption needs (no wider than `maxSingleWidth`, when the editor keeps
+ * room for its own beside it), or two that share the row.
  */
 export const arrangeWiredUiDialog = ({ find }: TemplateWindows, maxSingleWidth = 0): void => {
     const contentWidth = find('separator')?.width ?? 0;

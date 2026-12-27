@@ -8,8 +8,8 @@ import { BITMAP_TAGS, bitmapSourceOf } from './faces/bitmapFace';
 import { flashBool } from './templateValues';
 
 /**
- * The bitmaps that take their own size (`fit_size_to_contents`, or a binding's `fitToBitmap`) - what
- * the layout reads their size from - with a redraw as each one loads, so the layout runs again with it.
+ * The bitmaps that take their own size (`fit_size_to_contents`, or a binding's `fitToBitmap`), with
+ * a redraw as each loads so the layout runs again.
  */
 export const useFittedBitmapSizes = (elements: readonly TemplateElement[], byElement: ReadonlyMap<TemplateElement, TemplateBinding>, imageUrl: ((asset: string) => string) | undefined) => {
     const sources = new Map<TemplateElement, string>();

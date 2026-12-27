@@ -1,8 +1,7 @@
 /**
- * The room's cinematic camera as the client has it: `RoomDesktop` of build 140 makes one with each
- * room and hands it the messages and the frame. Here `RoomCanvas` attaches one to the room's canvas,
- * the packet handler brings it the operations - those that arrive before the canvas is there wait for
- * it - and the widgets read the one that has something to show. Its frame listeners are only there
+ * The room's cinematic camera as the client has it. `RoomCanvas` attaches one to the room's canvas,
+ * the packet handler brings it the operations (those that arrive before the canvas is there wait for
+ * it), and the widgets read the one that has something to show. Its frame listeners are only there
  * meanwhile.
  */
 import { IRoom, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum, RoomRenderedEvent } from '@nitrodevco/nitro-api';
@@ -56,7 +55,7 @@ const getMeasure = () => {
     return measure;
 };
 
-/** Who speaks, by the user's name or the furni's, as `UnknownClass_bb7890.begin` finds them. */
+/** Who speaks, by the user's name or the furni's. */
 const speakerOf = (room: IRoom, category: RoomObjectCategoryEnum, objectId: number): CinematicSpeaker | undefined => {
     if (category === RoomObjectCategoryEnum.Unit) {
         const user = roomStore.getState().usersByRoomObjectId[objectId];

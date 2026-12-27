@@ -1,16 +1,16 @@
 /**
- * `conditions/chests/ChestHasAmount` (CHEST_HAS_ITEMS) - the number of items in the selected
- * chests compares to a number or to a variable's value.
+ * The number of items in the selected chests compares to a number or to a variable's value
+ * (`CHEST_HAS_ITEMS`).
  *
- * Int params: `[ amount, amount option, amount target, operator ]` - the amount 0 to 1000000
- * when typed (option 0) or taken from the variable (option 1, variable ids `[ variable ]`), the
- * target the variable's (merged section 0, furni / users / global / context, type picker drawn by
- * the element) and the operator one of `WIRED_COMPARISON_OPERATORS`. A box using a variable opens with
- * the amount input at 1; one using the typed amount with no variable (`WiredVariable.§_-i8§`).
+ * Int params: `[ amount, amount option, amount target, operator ]`. The amount is 0 to 1000000 when
+ * typed (option 0) or taken from the variable (option 1, variable ids `[ variable ]`), the target is
+ * the variable's (merged section 0, furni / users / global / context, type picker drawn by the
+ * element) and the operator one of `WIRED_COMPARISON_OPERATORS`. A box using a variable opens with
+ * the amount input at 1; one using the typed amount with no variable.
  *
- * The merged section pairs the furni selection 1 (the first, 0, is the chests -
- * `sources.furni.title.chests`) with the user selection 0, and is greyed out while the typed
- * amount is used. `§_-229§` (`ChestHasItemTypes`) is the same box counting item types.
+ * The merged section pairs furni selection 1 (selection 0 is the chests,
+ * `sources.furni.title.chests`) with user selection 0, and is greyed out while the typed amount is
+ * used.
  */
 import { VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -21,12 +21,11 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { WIRED_VARIABLE_ID_NONE } from '../action/ActionVariableReference';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createValueOrVariableSection(0, ..., l("chest_compare_amount"), 0, 1000000)`. */
 export const CHEST_HAS_AMOUNT_MAX = 1000000;
 
 export interface ChestHasAmountConditionForm {
     operator: number;
-    /** `§_-uo§`, merged section 0. */
+    /** Merged section 0. */
     amount: WiredValueOrVariableState;
 }
 

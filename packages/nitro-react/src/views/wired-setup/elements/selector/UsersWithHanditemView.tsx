@@ -1,7 +1,6 @@
 /**
- * `selectors/§_-l1M§.buildInputs` - the hand item dropdown and, under it, the "capture" button
- * (`HandItemSection`), which picks the item the user's own avatar is carrying (`captureHanditem`:
- * the own unit's `figure_carry_object`), adding it to the list when it is not there yet.
+ * "Capture" picks the item the user's own avatar is carrying, adding it to the list when it is not
+ * there yet.
  */
 import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 

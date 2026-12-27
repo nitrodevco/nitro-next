@@ -1,14 +1,10 @@
 /**
- * `newvariablepicker/tabbuttons/TabButtonView` - one tab of the expanded variable picker
- * (`button_template` of the `search_tree_dropdown` layout): an icon on a tinted `button_border`
- * with a 2px `button_shadow` line under it, both of which follow the active / hovered state
- * (`updateColoring`).
+ * One tab of the expanded variable picker (`TabButtonView`): an icon on a tinted `button_border`
+ * with a 2px `button_shadow` line under it, both following the active / hovered state.
  *
- * `button_border` is `<border style="3" color="0xfafafa">` - a skinned border whose colour tints
- * the art, and style 3's art is rounded at all four corners. Drawn as a flat rectangle instead,
- * the first and last tab square off the rounded top corners of the popup's own border, which is
- * what put a coloured square over the curve. `button_shadow` is a plain `background` container,
- * so that one is a flat fill in Flash too.
+ * `button_border` is a skinned border (style 3) whose colour tints art rounded at all four corners.
+ * A flat rectangle would square off the first and last tab over the rounded top corners of the
+ * popup's border. `button_shadow` is a flat fill in Flash too.
  */
 import { useState } from 'react';
 
@@ -16,7 +12,7 @@ import { useTranslation } from '#base/context/system';
 import { Border, LayoutImage, Region, ThemeImage } from '#base/theme';
 import { WiredVariablePickerTab } from '#base/wired';
 
-/** `TabButtonView.SELECTED_BG` / `HOVER_BG` / `NONE_BG` and the shadow colour that goes with each. */
+/** The fill and shadow colour of each state. */
 const SELECTED_COLORS = { fill: '#e0e0e0', shadow: '#aaaaaa', blend: 0.6 };
 const HOVER_COLORS = { fill: '#efefef', shadow: '#cccccc', blend: 0.5 };
 const NONE_COLORS = { fill: '#fafafa', shadow: '#dddddd', blend: 0.4 };
@@ -47,7 +43,7 @@ export const WiredVariablePickerTabButton = ({ tab, width, active, onPress }: Wi
                 tintColor={colors.fill}
                 layout={{ position: 'absolute', left: 0, top: 0, width, height: 20 }}
             >
-                {/* `button_img`: unstretched at the centre pivot of the button less its 2px shadow. */}
+                {/* Unstretched at the centre of the button less its 2px shadow. */}
                 <ThemeImage
                     src={LayoutImage(`habbo-window-manager-com/${tab.asset}.png`)}
                     alpha={colors.blend}

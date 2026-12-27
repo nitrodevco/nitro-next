@@ -8,7 +8,7 @@ import { useThemeVariant } from './hooks';
 import { BackgroundLayer } from './layer';
 import { ButtonVariant, expandSides, ThemeProps, wrapTextChildren } from './utils';
 
-/** `ButtonController.CAPTION_BLEND_CHANGE`: `WE_DISABLED` takes it off the caption's blend, `WE_ENABLED` gives it back. */
+/** `WE_DISABLED` takes this off the caption's blend; `WE_ENABLED` gives it back. */
 const CAPTION_BLEND_CHANGE = 0.5;
 
 export interface ButtonProps extends ThemeProps<ButtonVariant> {
@@ -20,9 +20,9 @@ export interface ButtonProps extends ThemeProps<ButtonVariant> {
 }
 
 /**
- * Flash's `ButtonController` (`button`, and `button_thick` - see `ButtonThick`): the state's skin
- * behind a caption centred in a row (half faded while disabled), the window's `dynamic_style` applied to the button and its
- * tagged children. Each window type is this component bound to its own cascade key.
+ * The state's skin behind a centred caption (half faded while disabled), with the window's
+ * `dynamic_style` applied to the button and its tagged children (`ButtonController`). Each window
+ * type is this component bound to its own cascade key.
  */
 export const createButton = (displayName: string, cascadeKey: string): ForwardRefExoticComponent<ButtonProps & RefAttributes<PixiContainer>> => {
     const Component = forwardRef<PixiContainer, ButtonProps>(
@@ -110,5 +110,4 @@ export const createButton = (displayName: string, cascadeKey: string): ForwardRe
     return Component;
 };
 
-/** `button`: its variants are the theme's `button`. */
 export const Button = createButton('Button', 'button');

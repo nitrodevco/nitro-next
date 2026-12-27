@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** Flash's `ScrKickbackData`: the HC payday figures the club centre shows. */
+/** The HC payday figures the club centre shows. */
 export interface IScrKickbackData {
     currentHcStreak: number;
     firstSubscriptionDate: string;
@@ -15,7 +15,6 @@ export interface IScrKickbackData {
     timeUntilPayday: number;
 }
 
-/** Flash's `ScrSendKickbackInfoMessageParser`: one `ScrKickbackData`. */
 export type ScrSendKickbackInfoMessageType = {
     data: IScrKickbackData;
 };

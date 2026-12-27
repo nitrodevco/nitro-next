@@ -1,10 +1,10 @@
 import { Canvas, createCanvas } from '@napi-rs/canvas';
 
 /**
- * The frames cut down to the union of every frame's visible pixels, so an animation keeps one size
- * throughout, with `padding` transparent pixels left around it: an image scaled with smoothing (a
- * page's css, a canvas drawn at a fractional position) samples past its edge, and the gap keeps
- * the outermost pixels from being clipped there. Frames with nothing visible are left as they are.
+ * The frames cut down to the union of every frame's visible pixels, so an animation keeps one size,
+ * with `padding` transparent pixels around it: an image scaled with smoothing samples past its edge,
+ * and the gap keeps the outermost pixels from being clipped. Frames with nothing visible are left as
+ * they are.
  */
 export const cropFrames = (frames: Canvas[], padding: number): Canvas[] => {
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;

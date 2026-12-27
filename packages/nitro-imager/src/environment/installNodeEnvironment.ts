@@ -7,13 +7,11 @@ import { fetchWithFiles } from './fetchWithFiles';
 const TICK_INTERVAL = 250;
 
 /**
- * The browser the renderer was written for, as far as it reaches, on `@napi-rs/canvas`.
- *
- * The renderer decodes every bitmap of a bundle with `createImageBitmap`, makes scratch canvases
- * with `document.createElement('canvas')`, and Pixi's Canvas 2D renderer tells sources apart with
- * `instanceof HTMLCanvasElement` / `ImageBitmap` and builds pixels with `ImageData`. Each of those
- * is bound to the native canvas library's own class, so the renderer runs unchanged: a decoded
- * bitmap is an `Image`, every canvas a `Canvas`, and `ctx.drawImage` takes either.
+ * Stand-ins on `@napi-rs/canvas` for the parts of the browser the renderer uses. It decodes bitmaps
+ * with `createImageBitmap` and makes scratch canvases with `document.createElement('canvas')`, and
+ * Pixi's Canvas 2D renderer tells sources apart with `instanceof HTMLCanvasElement` / `ImageBitmap`
+ * and builds pixels with `ImageData`. Each is bound to the native library's own class, so the
+ * renderer runs unchanged.
  *
  * Only what the avatar path calls exists. `document` has nothing but `createElement` and a `body`
  * holding no canvas, and `window` holds only the renderer's config (`setRendererConfig`).
@@ -48,18 +46,17 @@ export const installNodeEnvironment = (): void => {
 };
 
 /**
- * The hotel's client configuration, where the renderer reads it (`GetConfigValue`:
- * `window.NitroParsedConfig`) - the same values the client was given, so every gate the
- * renderer checks is decided as it is in the client. `window` holds nothing else.
+ * The hotel's client configuration, where the renderer reads it (`window.NitroParsedConfig`). The
+ * same values the client was given, so every gate the renderer checks is decided as in the client.
  */
 export const setRendererConfig = (config: Record<string, unknown>): void => {
     (globalThis as Record<string, unknown>).window = { NitroParsedConfig: { ...config } };
 };
 
 /**
- * A canvas that answers `getContext('webgl')` the way a browser without WebGL does, with `null`:
- * the native library throws instead, and Pixi probes for a GL context while setting up its
- * Canvas renderer (the particle pipe's shader precision test).
+ * A canvas whose `getContext('webgl')` answers `null`, as a browser without WebGL does. The native
+ * library throws instead, and Pixi probes for a GL context while setting up its Canvas renderer (the
+ * particle pipe's shader precision test).
  */
 const createNodeCanvas = (width: number = 1, height: number = 1): Canvas => {
     const canvas = createCanvas(Math.max(1, width), Math.max(1, height));

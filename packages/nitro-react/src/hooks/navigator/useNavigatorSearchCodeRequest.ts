@@ -6,11 +6,9 @@ import { navigatorStore, useNavigatorStore } from '#base/context/navigator';
 import { useWindowActions, useWindowParams } from '#base/context/system';
 
 /**
- * `HabboNewNavigator.performSearch(searchCode)`: a `navigator/tab/<name>` link opens the
- * navigator on one of its top level tabs, so the search code travels as the window's parameter
- * and is acted on here once the navigator metadata has arrived - the same shape as
- * `useCatalogPageRequest`. The parameter is cleared once it has been used, so reopening the
- * window later lands wherever the user last was.
+ * A `navigator/tab/<name>` link opens the navigator on one of its top level tabs, so the search code
+ * travels as the window's parameter and is acted on once the navigator metadata has arrived. It is
+ * cleared once used, so reopening the window later lands wherever the user last was.
  */
 export const useNavigatorSearchCodeRequest = () => {
     const { searchCode } = useWindowParams('navigator');

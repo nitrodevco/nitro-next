@@ -5,10 +5,9 @@ import { useSystemStore, useTranslation } from '#base/context/system';
 import { getFurnitureData } from '#base/utils';
 
 /**
- * The name a bubble shows for a room object - a user's name, a furni's localized name -
- * together with the type the caller picks a bubble by. `InfoStandWidgetHandler.handleGetObjectNameMessage`:
- * an object with no name to give - a unit the room's user list does not know, such as the ghost of a
- * pet or bot being placed, or a furni with no furnidata - gets no bubble at all, not an empty one.
+ * The name a bubble shows for a room object, with the type the caller picks a bubble by. An object
+ * with no name to give (a unit the room's user list does not know, such as the ghost of a pet or bot
+ * being placed, or a furni with no furnidata) gets no bubble at all, not an empty one.
  */
 export const useRoomObjectName = (objectData: ISimpleRoomObjectData) => {
     const { objectId, category } = objectData;

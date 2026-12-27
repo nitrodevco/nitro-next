@@ -1,10 +1,8 @@
 /**
- * What `InfoStandWidgetHandler.processWidgetMessage` did with each `RWUAM_*` message: the avatar
- * menus and the infostand both act on people through these, so a button does the same thing
- * wherever it sits. Each takes the user's server id unless it says otherwise.
+ * The actions on users that the avatar menus and the infostand share, so a button does the same
+ * thing wherever it sits. Each takes the user's server id unless it says otherwise.
  *
- * Also the own avatar's `RoomSession` sends (motto, expression, dance, sign, posture) and the
- * rentable bot menu's (`RentableBotMenuView`: a skill's command, the pick up).
+ * Also the own avatar's sends (motto, expression, dance, sign, posture) and the rentable bot menu's.
  */
 import { AvatarExpressionEnum, PostureTypeEnum } from '@nitrodevco/nitro-api';
 import {
@@ -41,7 +39,7 @@ import { getRoom, roomStore } from '#base/context/room';
 import { systemStore } from '#base/context/system';
 import { userStore } from '#base/context/user';
 
-/** `RoomWidgetUserActionMessage` ban types, sent to the server as they are. */
+/** Ban types, sent to the server as they are. */
 export type RoomBanType = 'RWUAM_BAN_USER_HOUR' | 'RWUAM_BAN_USER_DAY' | 'RWUAM_BAN_USER_PERM';
 
 /** `RelationshipStatusEnum`: what a friend is to you. */
@@ -50,10 +48,8 @@ export const RELATIONSHIP_HEART = 1;
 export const RELATIONSHIP_SMILE = 2;
 export const RELATIONSHIP_BOBBA = 3;
 
-/** `respect.replenish_cost_duckets`'s default. */
 const DEFAULT_REPLENISH_COST = 50;
 
-/** The activity point type duckets are counted in. */
 const DUCKETS = 0;
 
 const roomId = () => getRoom()?.roomId ?? 0;
@@ -69,7 +65,7 @@ export const sendFriendRequest = (send: Send, webId: number, name: string) => {
     userStore.getState().markFriendRequestSent(webId);
 };
 
-/** `SessionDataManager.giveRespect`: only while there is respect left, counted down as it goes. */
+/** Only while there is respect left, counted down as it goes. */
 export const respectUser = (send: Send, webId: number) => {
     if ((webId < 0) || (userStore.getState().respectLeft <= 0)) return;
 
@@ -116,7 +112,7 @@ export const giveRights = (send: Send, webId: number) => send(new AssignRightsCo
 
 export const takeRights = (send: Send, webId: number) => send(new RemoveRightsComposer({ userIds: [ webId ] }));
 
-/** Trading is opened on the room object, not the account: `HabboInventory.setupTrading(roomObjectId)`. */
+/** Trading is opened on the room object, not the account. */
 export const startTrading = (send: Send, roomObjectId: number) => send(new OpenTradingComposer({ objectId: roomObjectId }));
 
 export const openProfile = (send: Send, webId: number) => send(new GetExtendedProfileComposer({ userId: webId, openProfile: true }));
@@ -129,23 +125,20 @@ export const setRelationship = (send: Send, webId: number, relationship: number)
 
 export const ambassadorAlert = (send: Send, webId: number) => send(new AmbassadorAlertComposer({ userId: webId }));
 
-/** `RoomSession.sendChangeMottoMessage`: the own motto, from the infostand. */
 export const changeMotto = (send: Send, motto: string) => send(new ChangeMottoComposer({ text: motto }));
 
-/** `RoomSession.sendAvatarExpressionMessage`. */
 export const showAvatarExpression = (send: Send, type: AvatarExpressionEnum) => send(new AvatarExpressionComposer({ expressionType: type }));
 
-/** `RoomSession.sendDanceMessage`: 0 stops dancing. */
+/** 0 stops dancing. */
 export const setDance = (send: Send, style: number) => send(new DanceComposer({ danceType: style }));
 
-/** `RoomSession.sendSignMessage`. */
 export const showSign = (send: Send, sign: number) => send(new SignComposer({ signType: sign }));
 
-/** `RoomSession.sendChangePostureMessage`: sit or stand. */
+/** Sit or stand. */
 export const changePosture = (send: Send, posture: PostureTypeEnum) => send(new ChangePostureComposer({ postureType: posture }));
 
-/** `RentableBotMenuView`: a bot skill run (`CommandBotComposer(botId, skill, data)`). */
+/** Runs a bot skill. */
 export const commandBot = (send: Send, botId: number, skillType: number, command: string = '') => send(new CommandBotComposer({ botId, skillType, command }));
 
-/** `RentableBotMenuView`'s pick: the bot back to its owner's inventory. */
+/** The bot goes back to its owner's inventory. */
 export const pickUpBot = (send: Send, botId: number) => send(new RemoveBotFromFlatComposer({ botId }));

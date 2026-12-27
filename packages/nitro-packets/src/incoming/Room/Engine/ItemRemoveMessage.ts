@@ -12,7 +12,8 @@ export class ItemRemoveMessage implements IIncomingPacket<ItemRemoveMessageType>
         const packet: ItemRemoveMessageType = {
             objectId: parseInt(wrapper.readString()),
             pickerId: wrapper.readInt(),
-            // WIN63-202610121624 reads it without a bytes-available check; an older server ends before it.
+            // Habbo's client reads it without a bytes-available check; an older server ends before
+            // it.
             byInvisibleFurniManager: wrapper.bytesAvailable ? wrapper.readBoolean() : false,
         };
 

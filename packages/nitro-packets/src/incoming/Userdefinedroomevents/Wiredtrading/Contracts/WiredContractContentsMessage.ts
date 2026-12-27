@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { TradeRequirementRulesDefinitionParser } from '../Data/TradeRequirementRulesDefinitionParser';
@@ -7,7 +7,7 @@ import { WiredContractType } from './Data/WiredContractType';
 
 export type WiredContractContentsMessageType = IWiredContractContents;
 
-/** Flash parser `_-42y._-02m`: the contract type is a short, and the payment and reward contracts each add three fields. */
+/** The contract type is a short, and the payment and reward contracts each add three fields. */
 export class WiredContractContentsMessage implements IIncomingPacket<WiredContractContentsMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredContractContentsMessageType {
         const contractId = wrapper.readInt();

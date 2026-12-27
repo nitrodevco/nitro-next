@@ -1,11 +1,10 @@
 /**
- * `wired_setup/common/utils/SpiralUtils` - how a square neighbourhood of tiles travels in a wired
- * box's int params.
+ * How a square neighbourhood of tiles travels in a wired box's int params (`SpiralUtils`).
  *
  * The tiles are ranked along a spiral that starts at the centre tile and first steps to `x + 1`
  * (then `y - 1`, `x - 1`, `y + 1`, ...), so a small drawing only occupies the low ranks. The ranks
  * form a bit mask, packed 8 bits to a byte (lowest bit first) and four bytes to a little-endian
- * signed int - one int param per 32 ranks. A 21 x 21 plan (`radius` 10) is 441 ranks, 14 ints.
+ * signed int: one int param per 32 ranks. A 21 x 21 plan (`radius` 10) is 441 ranks, 14 ints.
  *
  * A plan is indexed `plan[x + radius][y + radius]`, as in Flash.
  */
@@ -20,7 +19,7 @@ interface SpiralStep {
 /** A square of tiles, `plan[x][y]`, `true` where the tile is part of the neighbourhood. */
 export type SpiralPlan = readonly (readonly boolean[])[];
 
-/** `SpiralUtils.nextDirection` - the spiral turns from `+x` to `-y` to `-x` to `+y`. */
+/** The spiral turns from `+x` to `-y` to `-x` to `+y`. */
 const nextDirection = ([ dx, dy ]: readonly [ number, number ]): [ number, number ] => {
     if ((dx === 0) && (dy === -1)) return [ -1, 0 ];
 
@@ -31,7 +30,7 @@ const nextDirection = ([ dx, dy ]: readonly [ number, number ]): [ number, numbe
     return [ 0, 1 ];
 };
 
-/** `SpiralUtils.walkSpiral` - every tile of the square, in rank order. */
+/** Every tile of the square, in rank order. */
 const walkSpiral = (radius: number): SpiralStep[] => {
     const dimension = (radius * 2) + 1;
     const total = dimension * dimension;
@@ -61,7 +60,7 @@ const walkSpiral = (radius: number): SpiralStep[] => {
     return steps;
 };
 
-/** `SpiralUtils.intParamsToBoolMask` - little-endian ints to bits, lowest bit of the lowest byte first. */
+/** Little-endian ints to bits, lowest bit of the lowest byte first. */
 const intParamsToBoolMask = (intParams: readonly number[]): boolean[] => {
     const mask: boolean[] = [];
 
@@ -76,7 +75,7 @@ const intParamsToBoolMask = (intParams: readonly number[]): boolean[] => {
     return mask;
 };
 
-/** `SpiralUtils.boolMaskToIntParams` - the reverse; the last int is padded with unset bits. */
+/** The reverse; the last int is padded with unset bits. */
 const boolMaskToIntParams = (mask: readonly boolean[]): number[] => {
     const intParams: number[] = [];
 
@@ -93,7 +92,7 @@ const boolMaskToIntParams = (mask: readonly boolean[]): number[] => {
     return intParams;
 };
 
-/** `SpiralUtils.parseSpiralVector` - the int params of a box as a `(2 * radius + 1)`-square plan. */
+/** The int params of a box as a `(2 * radius + 1)`-square plan. */
 export const parseSpiralVector = (intParams: readonly number[], radius: number): boolean[][] => {
     const mask = intParamsToBoolMask(intParams);
     const dimension = (radius * 2) + 1;
@@ -106,7 +105,7 @@ export const parseSpiralVector = (intParams: readonly number[], radius: number):
     return plan;
 };
 
-/** `SpiralUtils.createSpiralVector` - a plan as the int params that describe it. */
+/** A plan as the int params that describe it. */
 export const createSpiralVector = (plan: SpiralPlan, radius: number): number[] => {
     const dimension = (radius * 2) + 1;
     const mask: boolean[] = Array.from({ length: dimension * dimension }, () => false);

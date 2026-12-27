@@ -11,7 +11,7 @@ const MAX_PLAYING = 6;
 /** The room of a sample that belongs to none: the wired dialog's preview. */
 const ANY_ROOM = -1;
 
-/** What the player plays through: the page's sounds, or a test's. */
+/** The page's sounds, or a test's. */
 export interface WiredSampleAudio {
     load: (sampleId: number) => Promise<AudioBuffer | undefined>;
     /** Null while nothing would be heard: a sound that never starts never ends either. */
@@ -33,14 +33,12 @@ interface PlayedSample {
 }
 
 /**
- * The samples wired plays (build 140): `WiredPlaySampleMessage`'s, which belong to the room they were
- * sent for, and the dialog's preview, which belongs to none. A sample is downloaded once and kept;
- * one asked for while it downloads waits for it. At most six sound at once, and the same one again
- * within 30 ms is dropped - a stack that plays a chord sends one packet per sample, and several
- * stacks may send the same one in a tick.
+ * The samples wired plays: `WiredPlaySampleMessage`'s, which belong to the room they were sent for,
+ * and the dialog's preview, which belongs to none. A sample is downloaded once and kept. At most six
+ * sound at once, and the same one again within 30 ms is dropped: a stack playing a chord sends one
+ * packet per sample, and several stacks may send the same one in a tick.
  *
- * The build sweeps the finished and the other rooms' samples every frame; here a finished sample is
- * dropped when the next one asks, and `setRoom` stops what belongs to another room.
+ * A finished sample is dropped when the next one asks.
  */
 export class WiredSamplePlayer {
     private readonly _loaded = new Map<number, AudioBuffer>();
@@ -99,9 +97,9 @@ export class WiredSamplePlayer {
         return (roomId === ANY_ROOM) || (roomId === this._roomId);
     }
 
-    /** What is sounding now decides; the ones still downloading are asked again when their file is in. */
+    /** Only what is sounding now counts; those still downloading are asked again when their file is in. */
     private canStart(sampleId: number): boolean {
-        // `HabboSoundBase.finished` is Flash's, which answers true while it plays.
+        // `finished` answers true while the sound plays.
         this._samples = this._samples.filter(sample => !sample.sound || sample.sound.finished);
 
         const playing = this._samples.filter(sample => sample.sound);

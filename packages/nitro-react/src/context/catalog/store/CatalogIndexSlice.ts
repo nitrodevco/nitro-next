@@ -1,44 +1,36 @@
 /**
- * The catalogue's index and where the user is in it - Flash's `CatalogNavigator` (the node tree
- * `CatalogIndexMessage` builds, the offer -> nodes map, the open path and the unfolded folders),
- * the page a link asked for before the index arrived (`RequestedPage`), and the search that
- * replaces the navigation list while it is on (`HabboCatalog.performSearch`): its text, which
- * Flash's window keeps while it is hidden, its result, the parameters its header text reads, and
- * the furni names it was made with.
+ * The catalogue's index and where the user is in it (`CatalogNavigator`): the node tree, the open
+ * path and folders, the page a link asked for before the index arrived, and the search that replaces
+ * the navigation list while it is on.
  */
 import { CatalogRequestedPageUtilities, ICatalogNode, ICatalogRequestedPage, ICatalogSearchResult, IFurnitureData } from '@nitrodevco/nitro-api';
 import { StateCreator } from 'zustand';
 
 type State = {
     rootNode: ICatalogNode | undefined;
-    /** Every node that lists an offer, by offer id - `CatalogNavigator.getNodesByOfferId`. */
+    /** Every node that lists an offer, by offer id. */
     offersToNodes: Record<number, ICatalogNode[]>;
     /** The path from the tab down to the page being shown; a node is active when it is on it. */
     activeNodes: ICatalogNode[];
-    /**
-     * The folders that are unfolded in the navigation. Nodes, not page ids: a category that only
-     * groups pages has page id -1, so every such folder would share one id.
-     */
+    /** The unfolded folders. Nodes, not page ids, as every folder that only groups pages has page id -1. */
     openNodes: ICatalogNode[];
     requestedPage: ICatalogRequestedPage;
     searchResult: ICatalogSearchResult | undefined;
     /**
-     * `performSearch`'s `registerParameter("catalog.search.results", "count" | "needle", ...)`: the
-     * last search's offer count and text. Flash keeps them on the `Localization`, so they outlast the
-     * search; the search page's header text (`${catalog.search.results}`) reads them.
+     * The last search's offer count and text, which outlast the search; the search page's header
+     * text (`${catalog.search.results}`) reads them.
      */
     searchParameters: { count: string; needle: string } | undefined;
-    /** `search.input`'s text: the window is hidden, not taken down, so it lasts until cleared. */
+    /** The window is hidden, not taken down, so the text lasts until cleared. */
     searchText: string;
     /**
-     * The furni data tables the shown search was made from. Names changing while the catalogue is
-     * hidden leave it behind (`CatalogWindowState.ensureSearchEntries`), and it is searched again
-     * when the catalogue shows.
+     * The furni data the shown search was made from. If names change while the catalogue is hidden,
+     * it is searched again when the catalogue shows.
      */
     searchedFurniture: { floorItems: Record<number, IFurnitureData>; wallItems: Record<number, IFurnitureData> } | undefined;
     /**
-     * `§_-31q§`: `CatalogIndexMessage.newAdditionsAvailable`, cleared the first time the window
-     * opens after it, which is when `toggleCatalog` sends `MarkCatalogNewAdditionsPageOpened`.
+     * `CatalogIndexMessage.newAdditionsAvailable`, cleared the first time the window opens after it,
+     * which is also when `MarkCatalogNewAdditionsPageOpened` is sent.
      */
     newAdditionsAvailable: boolean;
 };

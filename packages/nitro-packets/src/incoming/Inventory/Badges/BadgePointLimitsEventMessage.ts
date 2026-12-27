@@ -20,7 +20,7 @@ export class BadgePointLimitsEventMessage implements IIncomingPacket<BadgePointL
 
             let levelCount = wrapper.readInt();
 
-            // `BadgeAndPointLimit`: the badge is `ACH_` + the achievement code + its level.
+            // The badge is `ACH_` + the achievement code + its level.
             while (levelCount > 0) {
                 const level = wrapper.readInt();
                 const limit = wrapper.readInt();

@@ -10,28 +10,28 @@ import { getBadgeDesc, getBadgeName, shouldShowBadgeOwnerCount } from '#base/uti
 import { FurnitureTrophyView } from '#base/views/room-widgets/furniture/FurnitureTrophyView';
 import { getTrophyHeaderColor } from '#base/views/room-widgets/furniture/trophyTheme';
 
-/** `lightenColor`: each channel moved `amount` of the way to white, opaque. */
+/** Each channel moved `amount` of the way to white, opaque. */
 const lightenColor = (color: number, amount: number) => {
     const lighten = (channel: number) => channel + Math.trunc((255 - channel) * amount);
 
     return (0xFF000000 | (lighten((color >> 16) & 0xFF) << 16) | (lighten((color >> 8) & 0xFF) << 8) | lighten(color & 0xFF)) >>> 0;
 };
 
-/** `multiplyColor`: the two colours multiplied channel by channel, opaque. */
+/** The two colours multiplied channel by channel, opaque. */
 const multiplyColor = (a: number, b: number) => {
     const multiply = (shift: number) => Math.trunc((((a >> shift) & 0xFF) * ((b >> shift) & 0xFF)) / 255);
 
     return (0xFF000000 | (multiply(16) << 16) | (multiply(8) << 8) | multiply(0)) >>> 0;
 };
 
-/** `getBackgroundLighteningFactor`: uncommon to legendary lighten more the rarer they are. */
+/** Uncommon to legendary lighten more the rarer they are. */
 const LIGHTENING_FACTORS: Record<number, number> = { 1: 0.25, 2: 0.3, 3: 0.35, 4: 0.4, 5: 0.45 };
 
 /**
- * `FurnitureBadgeDisplayWidgetHandler`'s plaque for a badge's rarity: a unique badge sits on gold,
- * every other one on silver (`getBadgeDisplayBackgroundTheme`). A standalone tier tints the plaque
- * with its lightened colour and multiplies the silver title bar by it; the unique tier keeps the
- * gold bar and an untinted plaque, and a tier folded into common the silver ones.
+ * The plaque for a badge's rarity: a unique badge sits on gold, every other one on silver. A
+ * standalone tier tints the plaque with its lightened colour and multiplies the silver title bar by
+ * it; the unique tier keeps the gold bar and an untinted plaque, and a tier folded into common the
+ * silver ones.
  */
 const badgeDisplayTheme = (rarity: number, uncommonEnabled: boolean) => {
     const isUnique = (rarity === Number(BadgeRarity.Unique));
@@ -46,16 +46,14 @@ const badgeDisplayTheme = (rarity: number, uncommonEnabled: boolean) => {
 };
 
 /**
- * A badge on a plaque: both the badge display and a resolution trophy that has been achieved
- * engrave themselves the same way, and Flash rendered both through the trophy window. The stuff
- * data holds the badge code, who earned it and when, and the engraving is built from the badge's
- * own name and description.
+ * A badge on a plaque: both the badge display and an achieved resolution trophy engrave themselves
+ * this way. The stuff data holds the badge code, who earned it and when, and the engraving is built
+ * from the badge's own name and description.
  *
- * A badge display asks the server for its badge's figures each time it is used
- * (`handleEngravingRequest` sends `GetBadgeInfo`) and shows only once they come back for that badge
- * (`onBadgeInfo`): the plaque takes the badge's rarity colours and the engraving gains a line
- * "<rarity> badge", with " - Owned by N users" for 1-999 owners (`getBadgeDisplayMessage`). The
- * plaque already open stays until then. A resolution trophy asks nothing and shows gold at once.
+ * A badge display asks the server for its badge's figures (`GetBadgeInfo`) each time it is used and
+ * shows only once they come back for that badge: the plaque takes the badge's rarity colours and the
+ * engraving gains a line "<rarity> badge", with " - Owned by N users" for 1-999 owners. The plaque
+ * already open stays until then. A resolution trophy asks nothing and shows gold at once.
  */
 export const FurnitureBadgeEngravingWidget = () => {
     const badgeRequest = useRoomWidget<BadgeInfoMessageType>(RoomObjectWidgetRequestEvent.BADGE_DISPLAY_ENGRAVING);
@@ -66,7 +64,6 @@ export const FurnitureBadgeEngravingWidget = () => {
     const { send } = useWebSocketContext();
     const t = useTranslation();
     const badgePointLimits = useBadgePointLimits();
-    // `isUncommonBadgeRarityEnabled`.
     const uncommonEnabled = useConfigBoolean('badge_rarity.uncommon');
 
     const stuffData = (furnitureData?.stuffData instanceof StringDataType) ? furnitureData.stuffData : undefined;
@@ -84,7 +81,7 @@ export const FurnitureBadgeEngravingWidget = () => {
     if (!request || !stuffData) return null;
 
     const isBadgeDisplay = !!badgeRequest;
-    // `onBadgeInfo` takes only the figures for the badge it asked about.
+    // Only the figures for the badge asked about are taken.
     const badgeInfo = (badgeRequest?.data?.badgeCode === badgeCode) ? badgeRequest.data : undefined;
 
     if (isBadgeDisplay && !badgeInfo) return null;

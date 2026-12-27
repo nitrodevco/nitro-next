@@ -4,10 +4,7 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useNavigatorActions, useNavigatorStore } from '#base/context/navigator';
 import { RoomQueueView } from '#base/views/room-widgets/room-queue/RoomQueueView';
 
-/**
- * The line into a full room. It stands outside the room itself, because it is up while there is
- * no room yet - the same place the doorbell and password popups live.
- */
+/** The line into a full room. It stands outside the room, because it is up while there is no room yet. */
 export const RoomQueueWidget = () => {
     const roomQueue = useNavigatorStore(x => x.roomQueue);
     const { setRoomQueue } = useNavigatorActions();

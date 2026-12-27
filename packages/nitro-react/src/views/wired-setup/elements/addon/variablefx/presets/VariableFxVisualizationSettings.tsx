@@ -1,22 +1,10 @@
 /**
- * `addons/variablefx/presets/VariableFxVisualizationSettingsPreset` - the "style" section of a
- * Variable FX addon: the style dropdown beside the title (`SectionParam.headerOptionLeft`, title
- * lowered by `namedDropdownOffset`), then in a surrounding border (5px) the preview block and, in a
- * plain bordered box (6/5/6/5), the soft bold "visualization" caption over seven named dropdowns:
- * colour, width, renderer, sub renderer, segments, icon and icon alignment.
- *
- * `refreshForStyle` is derived here from the state on every render: which dropdowns the category
- * shows at all (`categoryUses*Selector`), what each offers for the current style (or a single
- * "not applicable" entry), which are disabled (a list of one, or width while segments are set),
- * and the shown names all as wide as the widest (`alignSelectorNames`). A change goes through
- * `changeVariableFxVisualization` (`stateChanged`: apply, sanitise, refresh, redraw the preview).
+ * The "style" section of a Variable FX add-on: the style dropdown, the preview and the visualization
+ * dropdowns. Which dropdowns show, what each offers and which are disabled are derived from the
+ * state on every render.
  *
  * The kit's dropdown reads id -1 as "nothing selected", so the "not applicable" entry Flash selects
- * by that id shows as the dropdown's caption instead - the same text in the same place.
- *
- * Colour captions get the dynamic or (outside the number display) metallic prefix. The style and the
- * icon are picked in build 116's drop-down with sub menus, a campaign's in one of its own
- * (`VariableFxIconOptions`).
+ * by that id shows as the dropdown's caption instead.
  */
 import { VariableFxPaintColors } from '@nitrodevco/nitro-renderer';
 import { Fragment } from 'react';
@@ -62,7 +50,6 @@ const selectorHasEditableOptions = (options: readonly unknown[], id: number): bo
 const isDynamicColor = (option: VariableFxOption): boolean =>
     (option.runtimeValue === 'DYNAMIC_RED_TO_GREEN') || (option.runtimeValue === 'DYNAMIC_LEVELLING') || (option.runtimeValue === 'DYNAMIC_TEAM_COLOR');
 
-/** `colorDisplayString`. */
 const colorDisplayString = (option: VariableFxOption, categoryId: number): string => {
     let prefix: string | null = null;
 
@@ -72,7 +59,6 @@ const colorDisplayString = (option: VariableFxOption, categoryId: number): strin
     return (prefix === null) ? '${' + option.key + '}' : '${' + prefix + '} ${' + option.key + '}';
 };
 
-/** One named dropdown as `refreshForStyle` leaves it. */
 interface VisualizationSelector {
     key: 'colorId' | 'widthId' | 'rendererId' | 'subRendererId' | 'segments' | 'iconAlignment';
     name: string;
@@ -153,7 +139,7 @@ export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChan
     ];
     const shown = selectors.filter(selector => selector.visible);
 
-    // `alignSelectorNames` - every shown name as wide as the widest.
+    // Every shown name is as wide as the widest.
     const nameFormat = wiredTextFormat(style.templates.text);
     const names = [ ...shown.map(selector => selector.name), ...(usesIcon ? [ ICON_NAME ] : []) ];
     const nameWidth = names.reduce((width, name) => Math.max(width, measureWiredText(caption(name), nameFormat) ?? 0), 0);
@@ -214,7 +200,8 @@ export const VariableFxVisualizationSettings = ({ state, previewKey, ctx, onChan
                                                 />
                                                 <WiredHierarchicalDropdown
                                                     options={ICON_OPTIONS}
-                                                    // `init`: an icon the picker does not list shows as none.
+                                                    // An icon the picker does not list shows as
+                                                    // none.
                                                     value={VARIABLE_FX_ICON_IDS.includes(state.icon) ? state.icon : ''}
                                                     onSelect={icon => onChange({ icon })}
                                                     disabled={!current.supportsIcon}

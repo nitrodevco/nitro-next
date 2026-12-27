@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 import { WiredSetObjectVariableValueOperation } from './WiredSetObjectVariableValueComposer';
@@ -11,11 +11,10 @@ export type WiredSetUserPermanentVariableComposerType = {
     variableId: string;
     /** 0 for a delete, and for a variable without a value. */
     value: number;
-    /** `VariableManagementDetailView` sends the literals 0, 1 and 2 exactly where `WiredMenuInspectionTab` uses the named constants. */
     operation: WiredSetObjectVariableValueOperation;
 };
 
-/** Flash `_-Ye.WiredSetUserPermanentVariableComposer`, sent by `VariableManagementDetailView`; answered by `WiredSetUserPermanentVariableResultMessage`. */
+/** Answered by `WiredSetUserPermanentVariableResultMessage`. */
 export class WiredSetUserPermanentVariableComposer implements IOutgoingPacket<WiredSetUserPermanentVariableComposerType> {
     public constructor(private params: WiredSetUserPermanentVariableComposerType) { }
 

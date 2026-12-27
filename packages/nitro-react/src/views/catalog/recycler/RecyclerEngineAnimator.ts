@@ -1,16 +1,8 @@
 /**
- * Flash's `catalog/viewer/widgets/utils/RecyclerEngineAnimator`: the recycler's gauge and shake.
- * While it runs, the `pointer_arrow` swings in random steps between -88 and 88 degrees (leaning
- * further right the longer it runs), the `recycle_machine` shakes 3px every 50ms, and once the
- * arrow has reached 82 after at least 3 seconds it calls `onFinish`. The easter egg (a
- * `wf_act_reset_timers` in a slot) steps 70 degrees back every 20ms and shakes 24px for 5 seconds.
- * `reset` swings the arrow back to 0 in 250ms; `stop` just stops.
- *
- * The arrow's rotation and the machine's offset are written through the callbacks the widget
- * gives it - Flash sets `_arrow.rotation` and the machine window's `x` / `y`.
+ * The recycler's gauge and shake (`RecyclerEngineAnimator`). The widget gets the arrow's rotation
+ * and the machine's offset through callbacks.
  */
 
-/** The animator's constants, under Flash's names where it has them. */
 const MIN_ANGLE = -88;
 const MAX_ANGLE = 88;
 const FINISH_ANGLE = 82;
@@ -33,7 +25,7 @@ const STEP_DURATION_MAX = 200;
 const STEP_SIZE_MIN = 20;
 const STEP_SIZE_MAX = 55;
 
-/** `rand`: an `int` between the two, truncated. */
+/** A random integer between the two, truncated. */
 const rand = (min: number, max: number) => Math.trunc(min + (Math.random() * (max - min)));
 
 export interface RecyclerEngineAnimatorTarget {
@@ -109,7 +101,7 @@ export class RecyclerEngineAnimator {
         this._timer = undefined;
     }
 
-    /** An `int` rotation, as Flash's `setRotation(int)`. */
+    /** An integer rotation, as in Flash. */
     private setRotation(rotation: number): void {
         this._target.setRotation(Math.trunc(rotation));
     }

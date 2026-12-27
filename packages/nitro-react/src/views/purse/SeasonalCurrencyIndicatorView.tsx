@@ -6,43 +6,36 @@ import { Box, TemplateWindow, TemplateWindows, themeIconFrame } from '#base/them
 import { configReader, getCurrencyIconStyle } from '#base/utils';
 
 /**
- * One seasonal currency under the purse - `toolbar/extensions/purse/indicators/SeasonalCurrencyIndicator`
- * over `habbo-toolbar-com/purse_indicator_seasonal_xml`.
+ * One seasonal currency under the purse (`SeasonalCurrencyIndicator`,
+ * `purse_indicator_seasonal_xml`). Its colours are the presets of `seasonalcurrency.<id>.color`,
+ * `id` being `seasonalcurrency.id.<type>`.
  *
- * `initializeCurrencyLayouts`: `seasonal_icon` the currency's big icon (`getIconStyleFor(type, true)`),
- * fitted to its own size (`fitToSize`) and kept centred in the 23x23 box by its align params,
- * `seasonal_name` its name (`getActivityPointName`) in its `font` colour, and `seasonal_bg` its
- * `border` colour - the presets of `seasonalcurrency.<id>.color`, `id` being
- * `seasonalcurrency.id.<type>`. `setAmount`: the balance in `amount`, or the zero text underlined.
- * The pointer over it lightens its own `BGCOLOR` border and leaving darkens it
- * (`CurrencyIndicatorBase`); a click opens the catalogue page `seasonalcurrencyindicator.page`
- * (`onContainerClick`), which this hotel does not set, so the catalogue opens on no page.
- *
- * A changed balance runs `animateChange`: `change_overlay`, in the currency's `border` colour with the
- * difference in `change`, slides over the bar from its left end to its right, fading in and out, while
- * `amount` counts from the old balance to the new one over the second half.
+ * A changed balance slides an overlay with the difference along the bar, while the amount counts to
+ * the new balance over the second half. A click opens the catalogue page
+ * `seasonalcurrencyindicator.page`, which this hotel does not set, so the catalogue opens on no
+ * page.
  */
 export interface SeasonalCurrencyIndicatorViewProps {
-    /** The activity point type it shows (`displayedActivityPointType`). */
+    /** The activity point type it shows. */
     type: number;
 }
 
-/** `SeasonalCurrencyIndicator.BG_COLOR_LIGHT` / `BG_COLOR_DARK`: the `BGCOLOR` border while the pointer is over it, and after. */
+/** The `BGCOLOR` border while the pointer is over it, and after. */
 const BG_COLOR_LIGHT = 0xff79756d;
 const BG_COLOR_DARK = 0xff55534e;
 
-/** `#rrggbb` (or bare hex) as `0xFFRRGGBB`, the alpha a border's tint needs; 0 for none (`ColorConverter.hexToUint`). */
+/** `#rrggbb` (or bare hex) as `0xFFRRGGBB`, the alpha a border's tint needs; 0 for none. */
 const hexColor = (hex: string): number => {
     const value = parseInt(hex.replace(/^#/, ''), 16);
 
     return Number.isNaN(value) ? 0 : ((0xff000000 | value) >>> 0);
 };
 
-/** `CurrencyIndicatorBase._overlayTimer`: `Timer(40)`, and how far through the animation each of its ticks goes. */
+/** The overlay animation's timer in milliseconds, and how far through the animation each tick goes. */
 const OVERLAY_TICK_MS = 40;
 const OVERLAY_TICK = 0.025;
 
-/** `_overlayStartValue`, `_overlayEndValue` and `_overlayPhase`, while `animateChange` runs. */
+/** A balance change while its animation runs. */
 interface BalanceChange {
     from: number;
     to: number;
@@ -51,7 +44,7 @@ interface BalanceChange {
 
 const lerp = (fraction: number, from: number, to: number) => from + ((to - from) * fraction);
 
-/** `SeasonalCurrencyIndicator.onBalance`: the change running since the balance last changed - none for the first one the server sends. */
+/** The change running since the balance last changed; none for the first one the server sends. */
 const useBalanceChange = (balance: number | undefined): BalanceChange | null => {
     const previous = useRef(balance);
     const [ change, setChange ] = useState<BalanceChange | null>(null);
@@ -67,7 +60,6 @@ const useBalanceChange = (balance: number | undefined): BalanceChange | null => 
 
         setChange({ from, to: balance, phase });
 
-        // `onOverlayTimer`.
         const timer = setInterval(() => {
             phase += OVERLAY_TICK;
 
@@ -104,12 +96,12 @@ export const SeasonalCurrencyIndicatorView = ({ type }: SeasonalCurrencyIndicato
     const font = configString(`seasonalcurrency.preset.${color}.font`) || border;
     const iconStyle = String(getCurrencyIconStyle(type, config, true));
 
-    // `onOverlayTimer`: the balance counted in the second half, and how far along the bar the overlay is.
+    // The balance counts over the second half; the overlay eases along the whole way.
     const amount = change ? Math.trunc(lerp(Math.max(0, (change.phase * 2) - 1), change.from, change.to)) : (balance ?? 0);
     const overlayProgress = change ? ((Math.pow(change.phase - 0.5, 3) * 4) + 0.5) : 0;
 
-    // `fitToSize`: the icon takes its style's size; its `on_resize_align` center/middle params keep
-    // it centred where the layout's 23x23 box was.
+    // The icon takes its style's size and stays centred where the layout's 23x23 box was
+    // (`on_resize_align`).
     const arrange = ({ find, root }: TemplateWindows) => {
         const overlay = change && find('change_overlay');
 

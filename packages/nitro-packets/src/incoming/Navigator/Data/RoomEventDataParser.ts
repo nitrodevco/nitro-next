@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IRoomEventData } from './IRoomEventData';
@@ -6,9 +6,9 @@ import { IRoomEventData } from './IRoomEventData';
 const MINUTE_MS = 60 * 1000;
 
 /**
- * Flash `RoomEventData`: a room ad. The server sends how many minutes ago it was created and how
- * many remain; the client turns both into moments relative to when the packet is parsed, and the
- * creation time into the `d-m-yyyy h:m` text the navigator shows (month as Flash counts it, from 0).
+ * A room ad. The server sends how many minutes ago it was created and how many remain; both are
+ * turned into moments relative to when the packet is parsed, and the creation time into the
+ * `d-m-yyyy h:m` text the navigator shows (month counted from 0, as in Flash).
  */
 export const RoomEventDataParser = (wrapper: IMessageDataWrapper): IRoomEventData => {
     const adId = wrapper.readInt();

@@ -1,14 +1,12 @@
 /**
  * A size-capped, least-recently-used cache whose entries can be held by whatever is drawing them.
- * The chat bubble caches (heads, pet faces, tinted backgrounds) used to free their oldest entry the
- * moment they went past their cap - with a bubble still on screen drawing it, which put another
- * speaker's head in the bubble, or a destroyed texture that stops the ticker.
+ * Freeing an entry still on screen (chat bubble heads, pet faces, tinted backgrounds) puts another
+ * speaker's head in a bubble, or a destroyed texture that stops the ticker.
  *
- * An entry is only freed once nothing holds it (`retain` / `release`, by the value itself, so a
- * replaced entry is freed when its last holder lets go) and it was not handed out in the last
- * `graceMs` - the moment between a component reading an entry while rendering and holding it once
- * committed. The cache can go past its cap while that many entries are on screen; it shrinks back
- * as they are let go.
+ * An entry is only freed once nothing holds it (`retain` / `release`, by the value, so a replaced
+ * entry is freed when its last holder lets go) and it was not handed out in the last `graceMs`: the
+ * gap between a component reading it in render and holding it once committed. The cache can exceed
+ * its cap while that many entries are on screen.
  */
 export class RetainedCache<K, V> {
     private readonly _entries = new Map<K, V>();
@@ -53,7 +51,7 @@ export class RetainedCache<K, V> {
         this.trim(key);
     }
 
-    /** Forgets the entry - freed now, or when its last holder lets go. */
+    /** Freed now, or when its last holder lets go. */
     public delete(key: K): void {
         const value = this._entries.get(key);
 
@@ -85,7 +83,7 @@ export class RetainedCache<K, V> {
         this.trim();
     }
 
-    /** Frees every entry at once, held or not - for the owner's own disposal. */
+    /** Held or not, for the owner's own disposal. */
     public clear(): void {
         for (const [ key, value ] of this._entries) this.free(key, value);
         for (const [ value, key ] of this._orphans) this.free(key, value);

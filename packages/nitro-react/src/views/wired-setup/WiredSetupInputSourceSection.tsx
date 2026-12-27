@@ -1,17 +1,13 @@
 /**
- * One input source section of the advanced settings - `main_layout/InputSourceSection` around a
- * `inputsources/WiredInputSourcePicker`: the source's name between a left and a right arrow,
- * which step through the sources the box allows (`onChangeInputSource`).
+ * One input source section of the advanced settings (`InputSourceSection`): the source's name
+ * between two arrows that step through the sources the box allows.
  *
- * - A merged section (furni or users) gets a source type selector in its header, unless the
- *   element draws that picker itself (`hasCustomTypePicker`); on a custom source type
- *   (`context`, `global`) the arrows are disabled.
- * - In dual furni picking mode the header also carries the two "furni picks" buttons; the one
- *   matching the section's current source shows, selected while room clicks go to its list.
+ * - A merged section (furni or users) gets a source type selector in its header, unless the element
+ *   draws that picker itself (`hasCustomTypePicker`). On a custom source type (`context`, `global`)
+ *   the arrows are disabled.
+ * - In dual furni picking mode the header also has the "furni picks" button matching the current
+ *   source, selected while room clicks go to its list.
  * - The whole section is disabled when the element says so (`isInputSourceDisabled`).
- *
- * What the picker computes (`refreshContainer`) is `getInputSourceState`; the arrows and the
- * type selector go through `stepWiredInputSource` / `setWiredMergedSourceType`.
  */
 import { getInputSourceState, WIRED_SOURCE_MERGED, WIRED_STUFF_PICKING_MODE_1, WIRED_STUFF_PICKING_MODE_2, WiredInputSourcesEdit, WiredStyle } from '#base/wired';
 
@@ -30,7 +26,7 @@ export interface WiredSetupInputSourceSectionProps {
     /** `WIRED_SOURCE_FURNI`, `WIRED_SOURCE_USER` or `WIRED_SOURCE_MERGED`. */
     baseSourceType: number;
     id: number;
-    /** A merged section's type selector options, `mergedSourceOptions(id)`; absent when there is no selector. */
+    /** A merged section's type selector options; absent when there is no selector. */
     sourceOptions?: number[];
     dualFurniPickingMode: boolean;
     activeFurniPicks: number;
@@ -40,7 +36,7 @@ export interface WiredSetupInputSourceSectionProps {
     onSelectFurniPicks: (picks: number) => void;
 }
 
-/** `InputSourceControlPreset.dualPickHeaderOptions` - the "furni picks" button matching the source, in dual picking mode. */
+/** The "furni picks" button matching the source, in dual picking mode. */
 export const WiredSetupInputSourcePicks = ({ stuffPickingSpecialMode, activeFurniPicks, onSelectFurniPicks }: { stuffPickingSpecialMode: number; activeFurniPicks: number; onSelectFurniPicks: (picks: number) => void }) => (
     <>
         {(stuffPickingSpecialMode === WIRED_STUFF_PICKING_MODE_1) && (
@@ -62,7 +58,7 @@ export const WiredSetupInputSourcePicks = ({ stuffPickingSpecialMode, activeFurn
     </>
 );
 
-/** `InputSourceControlPreset` - the source's name between its two arrows (`WiredInputSourcePicker`). */
+/** The source's name between its two arrows. */
 export const WiredSetupInputSourceControl = ({ style, text, buttonsDisabled, onStep }: { style: WiredStyle; text: string; buttonsDisabled: boolean; onStep: (forward: boolean) => void }) => (
     <WiredPaddedContainer
         left={style.LRContainerMargin}

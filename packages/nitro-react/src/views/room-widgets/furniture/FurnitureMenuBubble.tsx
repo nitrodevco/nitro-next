@@ -1,20 +1,9 @@
 /**
- * The furniture context menu bubble, drawn from its Flash template: `generic_usable_menu`
- * (`GenericUsableFurnitureContextMenuView.updateWindow`) or `guild_furni_menu`
- * (`GuildFurnitureContextMenuView.updateWindow`) - the same window, a title over the `buttons` list
- * and the `minimize` region, differing in their rows. The list sizes itself to its shown rows
- * (`resize_on_item_update`) and the `border` and bubble follow it, as the layout says.
+ * The furniture context menu bubble (`generic_usable_menu` or `guild_furni_menu`): a title over the
+ * offered rows and the `minimize` region. The layout's other rows are hidden, and the bubble follows
+ * the list's size.
  *
- * What the code does to it is `ButtonMenuView`'s, through `useButtonMenu`: each row the menu offers
- * is shown and pressable (`showButton(key, true)`), every other row of the layout hidden
- * (`showButton(key, false)` - the guild menu's `join` for a member, `open_forum` without a forum),
- * and a row's `button` turns blue under the pointer (`buttonEventProc`). The title is set once the
- * window is built (`furni_name` / `name`'s caption). On the guild menu `profile_link` has
- * `infostand.profile.link.tooltip` at a 100 ms delay, its `name` turns 0x91C2FF under the pointer
- * (`buttonEventProc`) and a press on it opens the group. Minimizing swaps the window for
- * `minimized_menu` (`ContextInfoView.getMinimizedView`, `useMinimizedMenu`).
- *
- * The tooltip delay is not carried: a template binding has no delay, so the theme's default applies.
+ * Not ported: the 100 ms delay of the guild title's tooltip, as a template binding has no delay.
  */
 import { useState } from 'react';
 
@@ -29,7 +18,6 @@ export interface FurnitureMenuButton {
     onPointerTap: () => void;
 }
 
-/** The layouts the furniture menus are built from. */
 export type FurnitureMenuLayout = 'generic_usable_menu' | 'guild_furni_menu';
 
 export interface FurnitureMenuBubbleProps {
@@ -56,7 +44,6 @@ const TITLE_TEXT: Record<FurnitureMenuLayout, string> = {
     guild_furni_menu: 'name',
 };
 
-/** `buttonEventProc`: `profile_link`'s `name` is 0x91C2FF (9552639) under the pointer, white otherwise. */
 const PROFILE_LINK_HOVER_COLOR = 0x91c2ff;
 const PROFILE_LINK_COLOR = 0xffffff;
 

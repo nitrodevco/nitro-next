@@ -1,7 +1,6 @@
 /**
- * The cursed dragon adoption's listeners - `CursedDragonAdoptionController.initComponent`'s
- * `HasClaimedProductResponseMessageEvent` and `ClaimProductResultMessageEvent`. The store drops an
- * answer for another claim, or one that comes when nothing is being fetched or claimed.
+ * The cursed dragon adoption's two answers. The store drops an answer for another claim, or one that
+ * comes when nothing is being fetched or claimed.
  */
 import { ClaimProductResultMessage, HasClaimedProductResponseMessage } from '@nitrodevco/nitro-packets';
 

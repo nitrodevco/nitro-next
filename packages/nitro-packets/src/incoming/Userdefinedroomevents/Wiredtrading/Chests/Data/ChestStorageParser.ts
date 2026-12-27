@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { GetObjectDataFromWrapper, IChestStorage, IMessageDataWrapper, ReadLong } from '@nitrodevco/nitro-api';
 
 import { ChestItemTypeParser } from './ChestItemTypeParser';
 
-/** Flash `ChestStorage`: one stored item; the extra int only follows floor items. */
+/** One stored item; the extra int only follows floor items. */
 export const ChestStorageParser = (wrapper: IMessageDataWrapper): IChestStorage => {
     const inventoryId = wrapper.readInt();
     const lockState = wrapper.readInt();

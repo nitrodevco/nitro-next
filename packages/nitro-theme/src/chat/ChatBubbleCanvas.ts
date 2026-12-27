@@ -8,12 +8,12 @@ import { HABBO_TEXT_STYLES } from '../font/flash-text/habboTextStyles';
 import { ChatTabMeasureLayout, layoutChatTabs } from './ChatTabLayout';
 
 /**
- * A chat bubble's text on a canvas: escaping a message for the bubble's markup as
- * `HabboFreeFlowChat.fixHtml` does, and rasterising that markup through the Flash text renderer.
+ * A chat bubble's text on a canvas: escaping a message for the bubble's markup and rasterising it
+ * through the Flash text renderer.
  *
- * Its imports are the text renderer's own modules, never `font/flash-text`'s index: that loads the
- * fonts through the asset manager, and with it the room engine and Pixi, which a page that only
- * paints a bubble on a canvas (Nitro Studio's) must not load.
+ * Imports the text renderer's own modules, never `font/flash-text`'s index: that loads the fonts
+ * through the asset manager, and with it the room engine and Pixi, which a page that only paints a
+ * bubble on a canvas (Nitro Studio's) must not load.
  */
 export interface ChatBubbleCanvasRender extends FlashTextCanvas {
     /** `TextField.numLines`. */
@@ -25,14 +25,14 @@ export interface ChatBubbleCanvasRender extends FlashTextCanvas {
 }
 
 /**
- * `HabboFreeFlowChat.fixHtml`'s escape: `<` and `>` only. An `&amp;` a user types is read as an
- * entity by the text field, in Flash and here alike.
+ * Escapes `<` and `>` only. An `&amp;` a user types is read as an entity by the text field, in Flash
+ * and here alike.
  */
 export const escapeChatMarkup = (text: string): string => text
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-/** The unwrapped layout `ChatTabLayout.calculateLayout` measures cells in: exact where it can be, else the browser's. */
+/** The unwrapped layout chat tab cells are measured in: exact where it can be, else the browser's. */
 export const measureChatTabCells = (format: FlashTextFormat): ChatTabMeasureLayout => (markup) => {
     const runs = parseFlashTextMarkup(markup, format);
     const exact = (text: string, runFormat: FlashTextFormat) => FlashTextRenderer.measure(text, runFormat);
@@ -46,18 +46,15 @@ export const measureChatTabCells = (format: FlashTextFormat): ChatTabMeasureLayo
 };
 
 /**
- * Rasterises a bubble's html-ish text (`<b>name: </b>message`, `<i>...</i>`, `<font color>`,
- * `<u>`) through the Flash text renderer, the same one every other piece of Habbo text in this
- * client uses, so the chat font is the client's own embedded Ubuntu at the style's size.
- * Word-wrapped at `wrapWidth` like the Flash `TextField` with `wordWrap = true` and a fixed
- * width. A message with a character the captured fonts do not carry is drawn with the browser's
- * canvas text in the same layout instead.
+ * Rasterises a bubble's html-ish text (`<b>name: </b>message`, `<i>...</i>`, `<font color>`, `<u>`)
+ * through the Flash text renderer, word-wrapped at `wrapWidth`. A message with a character the
+ * captured fonts do not carry is drawn with the browser's canvas text in the same layout instead.
  */
 export const renderChatBubbleCanvas = (markup: string, fontFace: string, fontSize: number, color: number, wrapWidth: number, tableTabs: boolean = false, fontSizeScale: number = 1): ChatBubbleCanvasRender | undefined => {
     if (!markup.length) return undefined;
 
-    // `u_chat_speak` is the client's own Ubuntu 12 chat style (kerning, sharpness, thickness);
-    // the bubble style's face and size override it where a style asks for something else.
+    // `u_chat_speak` is the client's own Ubuntu 12 chat style (kerning, sharpness, thickness); the
+    // bubble style's face and size override it.
     const format = normalizeFlashTextFormat({ ...HABBO_TEXT_STYLES.u_chat_speak, fontFamily: fontFace, fontSize, color });
     // `ChatTabLayout.apply`: `[a]` columns get tab stops; without them the text is drawn as it is.
     const tabs = tableTabs ? layoutChatTabs(markup, fontSizeScale, measureChatTabCells(format)) : null;

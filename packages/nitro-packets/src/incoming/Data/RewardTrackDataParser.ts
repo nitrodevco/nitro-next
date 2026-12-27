@@ -4,10 +4,9 @@ import { IRewardTrackPrizeData, RewardTrackPrizeDataParser } from './RewardTrack
 import { IRewardTrackTaskData, RewardTrackTaskDataParser } from './RewardTrackTaskDataParser';
 
 /**
- * A reward track, as the AS3 `_-e1Z` reads it. The premium configuration - the task points boost
- * (a double), the instant points and the diamond and credit costs - comes only when
- * `hasPremiumConfig` says so; then the premium, complete and premium complete flags, the tasks
- * and the prizes.
+ * A reward track. The premium configuration (the task points boost, a double, the instant points and
+ * the diamond and credit costs) comes only when `hasPremiumConfig` says so; then the premium,
+ * complete and premium complete flags, the tasks and the prizes.
  */
 export interface IRewardTrackData {
     id: string;

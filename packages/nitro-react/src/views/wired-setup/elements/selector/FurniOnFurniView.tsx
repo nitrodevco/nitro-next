@@ -1,6 +1,3 @@
-/**
- * `selectors/FurniOnFurni.buildInputs` - the `selection_type` radio, `onfurni.0` to `.3`.
- */
 import { FURNI_ON_FURNI_IDS, FurniOnFurniSelectorForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

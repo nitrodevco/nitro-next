@@ -1,23 +1,21 @@
 /**
- * `wired_setup.common.slider_converter.*` - how a slider's int param reads as text and back.
- * The interface is Flash's `§_-71X§`; `precision` and `endsWithFive` also configure the number
- * input `SliderSection` puts next to the title (`NumberInputParam.precision` / `endsWithFive`).
+ * How a slider's int param reads as text and back (`slider_converter`). `precision` and
+ * `endsWithFive` also configure the number input next to the slider's title.
  */
 import { toInt } from './WiredUtil';
 
-/** `slider_converter.§_-71X§`. */
 export interface WiredSliderConverter {
-    /** `toIntParam` - the displayed text back to the int param. */
+    /** The displayed text back to the int param. */
     toIntParam: (text: string) => number;
-    /** `toString` - the int param as displayed text. */
+    /** The int param as displayed text. */
     toText: (value: number) => string;
-    /** `precision` - decimals of the number input (negative: that many forced trailing zeros). */
+    /** Decimals of the number input (negative: that many forced trailing zeros). */
     precision: number;
-    /** `endsWithFive` - the number input shows the value times five and only accepts a last digit of 0 or 5. */
+    /** The number input shows the value times five and only accepts a last digit of 0 or 5. */
     endsWithFive: boolean;
 }
 
-/** `slider_converter.§_-L3§` (`SliderSection.CONVERTER_ECHO`) - the value as it is. */
+/** The value as it is. */
 export const SLIDER_CONVERTER_ECHO: WiredSliderConverter = {
     toIntParam: text => toInt(Number(text)),
     toText: value => value.toString(),
@@ -25,10 +23,7 @@ export const SLIDER_CONVERTER_ECHO: WiredSliderConverter = {
     endsWithFive: false,
 };
 
-/**
- * `slider_converter.§_-Cw§` (`ActionDelaySection.CONVERTER_PRECISE_DELAY`, WIN63-202610121624) -
- * steps of 0.05 s shown as seconds: `38.8`, `0.05`, `2`.
- */
+/** Steps of 0.05 s shown as seconds: `38.8`, `0.05`, `2`. */
 export const SLIDER_CONVERTER_PRECISE_DELAY: WiredSliderConverter = {
     toIntParam: text => Math.round(Number(text) * 20),
     toText: (value) => {
@@ -44,7 +39,7 @@ export const SLIDER_CONVERTER_PRECISE_DELAY: WiredSliderConverter = {
     endsWithFive: true,
 };
 
-/** `SliderValuePulses` (`SliderSection.CONVERTER_PULSES`) - half second pulses shown as seconds. */
+/** Half second pulses shown as seconds. */
 export const SLIDER_CONVERTER_PULSES: WiredSliderConverter = {
     toIntParam: text => Math.round(Number(text) * 2),
     toText: (value) => {
@@ -56,7 +51,7 @@ export const SLIDER_CONVERTER_PULSES: WiredSliderConverter = {
     endsWithFive: true,
 };
 
-/** `SliderValueSeconds5` - steps of five seconds. */
+/** Steps of five seconds. */
 export const SLIDER_CONVERTER_SECONDS5: WiredSliderConverter = {
     toIntParam: text => Math.round(Number(text) / 5),
     toText: value => String(value * 5),
@@ -64,7 +59,7 @@ export const SLIDER_CONVERTER_SECONDS5: WiredSliderConverter = {
     endsWithFive: true,
 };
 
-/** `SliderValueHundredth` - hundredths shown with two decimals. */
+/** Hundredths shown with two decimals. */
 export const SLIDER_CONVERTER_HUNDREDTH: WiredSliderConverter = {
     toIntParam: text => Math.round(Number(text) * 100),
     toText: value => (value / 100).toFixed(2),
@@ -72,7 +67,7 @@ export const SLIDER_CONVERTER_HUNDREDTH: WiredSliderConverter = {
     endsWithFive: false,
 };
 
-/** `SliderValueMilliseconds50` - steps of fifty milliseconds. */
+/** Steps of fifty milliseconds. */
 export const SLIDER_CONVERTER_MILLISECONDS50: WiredSliderConverter = {
     toIntParam: text => toInt(Number(text) / 50),
     toText: value => `${value * 50}`,
@@ -80,7 +75,7 @@ export const SLIDER_CONVERTER_MILLISECONDS50: WiredSliderConverter = {
     endsWithFive: true,
 };
 
-/** `SliderValueCountOrUnlimited` - a count, with one value (`unlimitedValue`) standing for "no limit". */
+/** A count, with one value (`unlimitedValue`) standing for "no limit". */
 export const createSliderConverterCountOrUnlimited = (unlimitedValue: number): WiredSliderConverter => ({
     toIntParam: text => toInt(Number(text)),
     toText: value => ((value === unlimitedValue) ? '∞' : `${value}`),

@@ -1,15 +1,14 @@
 /**
  * The little of the zip format a `.nitro` archive uses, read with the platform's own inflater
- * (`DecompressionStream('deflate-raw')`).
+ * (`DecompressionStream('deflate-raw')`). It replaces JSZip, which cost ~95 KiB of the always-loaded
+ * renderer chunk: it and its `pako` inflater are a full read/write implementation of a format the
+ * client only ever reads, in its plainest form (no encryption, no multi-disk, no ZIP64, a few dozen
+ * entries).
  *
- * This replaces JSZip, which cost ~95 KiB of the always-loaded renderer chunk - it and its `pako`
- * inflater are a full read/write implementation of a format the client only ever reads, and only
- * ever in its plainest form: no encryption, no multi-disk, no ZIP64, a few dozen entries.
- *
- * The layout, for the reader below: entries are listed in a central directory at the end of the
- * file, which an "end of central directory" record points at. Each listing gives the compression
- * method and the offset of that entry's local header, and the local header (whose own name and
- * extra-field lengths may differ from the listing's) is followed by the bytes.
+ * Entries are listed in a central directory at the end of the file, which an "end of central
+ * directory" record points at. Each listing gives the compression method and the offset of that
+ * entry's local header, and the local header (whose own name and extra-field lengths may differ from
+ * the listing's) is followed by the bytes.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 
@@ -30,7 +29,7 @@ export interface ZipEntry {
     name: string;
     /** The entry's contents, inflated on demand. */
     bytes(): Promise<Uint8Array>;
-    /** The same, straight into a `Blob` - one fewer copy for something that only feeds a decoder. */
+    /** The same, straight into a `Blob`: one fewer copy for something that only feeds a decoder. */
     blob(type?: string): Promise<Blob>;
 }
 

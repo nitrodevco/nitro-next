@@ -1,29 +1,22 @@
 /**
- * `inputsources/newpicker/NewSourceTypePicker` + `NewSourceTypeOption` - illumina's segmented
- * source type selector (`sourcetype_selector_view` tagged `NEW`): a left, middle and right
- * container button per source type (the first option takes the left one, the last the right one,
- * the rest the middle one), a 1px splitter between two of them.
+ * Illumina's segmented source type selector (`NewSourceTypePicker`): a left, middle and right button
+ * per source type, a 1px splitter between two of them.
  *
- * An idle segment is untinted; the selected or hovered one is tinted in its type's colour,
- * lightened (`newSourceTypeOptionColor`), and a splitter takes the colour of the segment next to
- * it that is selected or hovered (`newSourceTypeSplitterColor`). The icon is centred vertically
- * the way `NewSourceTypeOption` places it: `int((height + 1) / 2 - (iconHeight + 1) / 2)`.
+ * An idle segment is untinted. The selected or hovered one is tinted in its type's colour,
+ * lightened, and a splitter takes the colour of the segment next to it that is selected or hovered.
+ * The icon is centred vertically as `int((height + 1) / 2 - (iconHeight + 1) / 2)`, as in Flash.
  *
- * The selected segment is held pressed: `updateVisuals` sets state flag 16, which is the pressed
- * state to the skin (its pressed face) and to the dynamic style (`getStyleByWindowState(16)`), so
- * the `button` style's pressed `#icon` rule darkens its icon to 0.8. That rule also sinks the icon
- * a pixel; Nitro keeps it level, by preference, so it lines up with the idle ones.
+ * The selected segment is held pressed (state flag 16), so the `button` style's pressed `#icon` rule
+ * darkens its icon to 0.8. That rule also sinks the icon a pixel; Nitro keeps it level, by
+ * preference, so it lines up with the idle ones.
  *
- * Controlled like `WiredSourceTypePicker`: `selected` comes from the form, a value that is not
- * among `options` shows the first one (`resolveSourceTypeSelection`), and `onSelect` fires only
- * for a type other than the selected one. Flash's picker has no disabled state; the kit's
- * `disabled` context still greys it out and stops it taking input.
+ * Controlled like `WiredSourceTypePicker`: a `selected` value that is not among `options` shows the
+ * first one. Flash's picker has no disabled state; the kit's `disabled` context still greys it out
+ * and stops it taking input.
  *
- * Each button template is `dynamic_style="button"` around its `#icon` type image, so the icon is
- * etched, brightens on hover and sinks a pixel when pressed. The type image is
- * `fit_size_to_contents` with `reflect_horizontal_resize_to_parent`, so setting its asset widens
- * (or narrows) the button by what the bitmap is wider than the template's - a users icon on the
- * left button makes it 18 wide.
+ * The type image is `fit_size_to_contents` with `reflect_horizontal_resize_to_parent`, so its asset
+ * widens or narrows the button by the difference from the template's bitmap (a users icon makes the
+ * left button 18 wide).
  */
 import { useState } from 'react';
 
@@ -34,7 +27,7 @@ import { getTypeNameForSource, newSourceTypeOptionColor, newSourceTypeSplitterCo
 import { useWiredDisabled, wiredDisabledAlpha } from './useWiredDisabled';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** The sizes of `wired_styles_illumina_icon_source_*` - Flash reads the loaded bitmap's. */
+/** The heights of the `wired_styles_illumina_icon_source_*` bitmaps; Flash reads the loaded bitmap's. */
 const ICON_HEIGHTS: Readonly<Record<string, number>> = { furni: 11, users: 10, context: 10, global: 7 };
 const ICON_WIDTHS: Readonly<Record<string, number>> = { furni: 7, users: 8, context: 8, global: 7 };
 
@@ -45,7 +38,7 @@ export interface WiredNewSourceTypePickerProps {
     /** `SourceTypeSelectorParam.ids`. */
     options: readonly number[];
     selected: number;
-    /** `§_-c1v§.sourceType` - only for a type other than the selected one. */
+    /** Only called for a type other than the selected one. */
     onSelect: (sourceType: number) => void;
     disabled?: boolean;
 }
@@ -62,7 +55,7 @@ export const WiredNewSourceTypePicker = ({ options, selected, onSelect, disabled
     const active = resolveSourceTypeSelection(options, selected);
     const segments = options.map(sourceType => ({ sourceType, active: sourceType === active, hovered: !disabled && (sourceType === hovered) }));
     const splitterBase = parseCssHexColor(template.splitterColor);
-    // How far the pressed `#icon` rule sinks the selected segment's icon - taken back off its place.
+    // How far the pressed `#icon` rule sinks the selected segment's icon, taken back off its place.
     // A disabled button draws its disabled rule instead, which moves nothing.
     const pressedSink = (template.dynamicStyle && !disabled) ? (resolveDynamicStyleRule(template.dynamicStyle, 'icon', 'pressed').offsetY ?? 0) : 0;
 
@@ -99,7 +92,7 @@ export const WiredNewSourceTypePicker = ({ options, selected, onSelect, disabled
                     >
                         <ThemeImage
                             src={LayoutImage(`${template.assetPrefix}${name}.png`)}
-                            // `type_image` / `type_icon_bitmap`: unstretched, the window sized to its bitmap.
+                            // Unstretched, the window sized to its bitmap.
                             bitmap={{ stretchedX: false, stretchedY: false, fitSizeToContents: true }}
                             dynamicRole="icon"
                             eventMode="none"

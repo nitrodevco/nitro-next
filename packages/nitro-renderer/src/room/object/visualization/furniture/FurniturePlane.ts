@@ -4,17 +4,10 @@ import { Matrix, Point, RenderTexture, Sprite, Texture } from 'pixi.js';
 import { TextureUtils } from '#renderer/utils';
 
 /**
- * Port of Flash `FurniturePlane`: one flat side of a `FurnitureCuboidVisualization`, a
- * parallelogram spanned by `leftSide` and `rightSide` from `location` (object space, in tiles),
- * filled with one colour and projected through the room geometry.
- *
- * Flash kept a solid-colour texture per scale (`getTexture`, the `_textures` cache) and drew it
- * with an affine matrix into a bitmap the size of the projected bounds (`renderTexture` /
- * `draw`). Here the solid texture is `Texture.WHITE` tinted with the colour and scaled to that
- * size, drawn with the same matrix into a render texture - so there is nothing to cache per
- * scale. The render target has no antialiasing, which keeps Flash's hard `smoothing = false`
- * edges; the stair-stepped `copyPixels` fast path of `draw` for 2:1 edges is what the GPU's
- * nearest sampling already produces.
+ * One flat side of a `FurnitureCuboidVisualization` (`FurniturePlane`): a parallelogram spanned by
+ * `leftSide` and `rightSide` from `location` (object space, in tiles), filled with one colour and
+ * projected through the room geometry. It is a tinted `Texture.WHITE` drawn into a render texture
+ * without antialiasing, which keeps Flash's hard `smoothing = false` edges.
  */
 export class FurniturePlane {
     private _lastUpdateId: number = -1;
@@ -65,7 +58,7 @@ export class FurniturePlane {
         }
     }
 
-    /** Flash `bitmapData`: what the plane drew, while it faces the camera. */
+    /** What the plane drew, while it faces the camera. */
     public get texture(): Texture | undefined {
         return this._visible ? this._texture : undefined;
     }
@@ -107,8 +100,8 @@ export class FurniturePlane {
     }
 
     /**
-     * Flash `setRotation`: turned a quarter (direction 2 or 6), the two sides swap lengths but keep
-     * their directions, so a 1x2 cuboid lies 2x1.
+     * Turned a quarter (direction 2 or 6), the two sides swap lengths but keep their directions, so
+     * a 1x2 cuboid lies 2x1.
      */
     public setRotation(rotated: boolean): void {
         if (rotated === this._rotated) return;
@@ -127,12 +120,12 @@ export class FurniturePlane {
         this._textureScale = -1;
     }
 
-    /** Flash `needsNewTexture`: the solid texture is per scale, and only exists while the plane has a size. */
+    /** The solid texture is per scale, and only exists while the plane has a size. */
     private needsNewTexture(geometry: IRoomGeometry): boolean {
         return (this._width > 0 && this._height > 0 && this._textureScale !== Number(geometry.scale));
     }
 
-    /** Flash `update`: whether the plane's picture or placement changed. */
+    /** Whether the plane's picture or placement changed. */
     public update(geometry: IRoomGeometry): boolean {
         if (!geometry) return false;
 
@@ -226,8 +219,8 @@ export class FurniturePlane {
     }
 
     /**
-     * Flash `getTexture` + `renderTexture`: the solid texture is `leftSide` by `rightSide` long at
-     * this scale (at least a pixel each way), mapped onto the corners C -> D and C -> B.
+     * The solid texture is `leftSide` by `rightSide` long at this scale (at least a pixel each way),
+     * mapped onto the edges from corner C to D and from C to B.
      */
     private renderTexture(geometry: IRoomGeometry): void {
         if (!this._texture) return;
@@ -247,8 +240,7 @@ export class FurniturePlane {
         if (Math.abs(leftX - textureHeight) <= 1) leftX = textureHeight;
         if (Math.abs(leftY - textureHeight) <= 1) leftY = textureHeight;
 
-        // Flash scales its texture by (side / texture size); the white texture is one pixel, so
-        // the texture's size multiplies back out and the side is the scale.
+        // The white texture is one pixel, so the side is the scale.
         const sprite = new Sprite(Texture.WHITE);
 
         sprite.tint = this._color;

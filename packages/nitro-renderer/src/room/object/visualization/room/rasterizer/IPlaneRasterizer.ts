@@ -5,10 +5,8 @@ import { PlaneBitmapData } from '../utils';
 import type { Plane } from './basic/Plane';
 
 /**
- * What a `RoomPlane` draws its texture with. Ports Flash's obfuscated rasterizer interface
- * `§_-ED§`, less two members nothing in the port can call: `initializeDimensions` (no Flash class
- * calls it, and `LandscapeRasterizer` only stored what it was given) and `reinitialize` (no Flash
- * class calls it either).
+ * What a `RoomPlane` draws its texture with. It leaves out two members of Flash's interface that
+ * nothing calls, `initializeDimensions` and `reinitialize`.
  */
 export interface IPlaneRasterizer {
     /**

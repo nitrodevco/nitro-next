@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type UpgradeChestComposerType = {
@@ -7,7 +7,7 @@ export type UpgradeChestComposerType = {
     amount: number;
 };
 
-/** Flash `UpgradeChestMessageComposer`, sent by `WiredChestUpgradeConfirmationView`; answered by `UpgradeChestResultMessage`. */
+/** Answered by `UpgradeChestResultMessage`. */
 export class UpgradeChestComposer implements IOutgoingPacket<UpgradeChestComposerType> {
     public constructor(private params: UpgradeChestComposerType) { }
 

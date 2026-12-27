@@ -6,9 +6,8 @@ import { getRoom } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * `RoomMessageHandler.onFurnitureLabelsAndRegions` / `onFurnitureLabelsAndRegionsUpdate`
- * (WIN63-202610121624): the room's WIRED labels and regions into the engine, which buffers those
- * for furni not ready yet. A message that did not parse is never handed on, as in Flash.
+ * The room's WIRED labels and regions, into the engine, which buffers those for furni not ready yet.
+ * A message that did not parse is never handed on, as in Flash.
  */
 export const registerRoomFurnitureLabelHandlers = ({ subscribe }: WebSocketConnection) => {
     return subscribeAll(subscribe, [

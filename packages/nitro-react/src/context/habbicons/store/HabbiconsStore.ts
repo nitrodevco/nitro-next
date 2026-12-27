@@ -1,9 +1,7 @@
 /**
- * The habbicons store - `catalog/habbicons/HabbiconController`, the session-lifetime component
- * `HabboCatalog` attaches (`IIDHabbiconController`), with the assets of
- * `habbicons/assets/HabbiconAssetManager` and the hub window's lasting state. An app-wide
- * singleton: the controller exists for the whole session, whether its windows are up or not,
- * and the catalogue, the room and the messenger all read from it.
+ * The habbicons store (`HabbiconController`), with the habbicon assets and the hub window's lasting
+ * state. An app-wide singleton: the controller exists for the whole session, whether its windows are
+ * up or not, and the catalogue, the room and the messenger all read from it.
  */
 import { createStore } from 'zustand';
 

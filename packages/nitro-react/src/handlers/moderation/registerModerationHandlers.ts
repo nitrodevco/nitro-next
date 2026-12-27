@@ -1,13 +1,14 @@
 /**
- * `ModerationMessageHandler`'s listeners (1318 AS3 `moderation/ModerationMessageHandler.as`):
- * - `onModeratorInit` (:80-102): keeps the init, which shows the start panel;
- * - `onUserInfo` / `onRoomInfo` (:166-184): the answers the user info and room tool wait for;
- * - `onRoomChatlog` / `onUserChatlog` (:197-212): a chatlog's records and its caption;
- * - `onRoomEnter` / `onRoomExit` (:269-290): the guest room the tool's room buttons act on;
- * - `onModeratorActionResult` (:292-304): on success the player's info is asked again, else an alert;
- * - `onSanctions` -> `IssueManager.updateSanctionData` (:468-500): an account's default sanction, labelled
- *   for its mod action window (issue ones are the issue handler's);
- * - `onRoomUserClassification` (:234-253): a user classification window with the users, for anyone.
+ * The moderation tool's listeners (`ModerationMessageHandler`):
+ *
+ * - Moderator init: kept, which shows the start panel.
+ * - User and room info: the answers the user info and room tool wait for.
+ * - Room and user chatlogs: a chatlog's records and its caption.
+ * - Room enter and exit: the guest room the tool's room buttons act on.
+ * - Moderator action result: on success the player's info is asked again, else an alert.
+ * - Sanctions: an account's default sanction, labelled for its mod action window (issue ones are the
+ *   issue handler's).
+ * - Room user classification: a window with the classified users, for anyone.
  */
 import { CfhSanctionMessage, CloseConnectionMessage, GetModeratorUserInfoComposer, ModeratorActionResultMessage, ModeratorInitMessage, ModeratorRoomInfoMessage, ModeratorUserInfoMessage, RoomChatlogMessage, RoomEntryInfoMessage, UserChatlogMessage, UserClassificationMessage } from '@nitrodevco/nitro-packets';
 

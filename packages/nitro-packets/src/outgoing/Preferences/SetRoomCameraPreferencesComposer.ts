@@ -1,8 +1,8 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type SetRoomCameraPreferencesComposerType = {
-    /** The "disable room camera follow" checkbox - `SessionDataManager.isRoomCameraFollowDisabled`. */
+    /** The "disable room camera follow" checkbox. */
     cameraFollowDisabled: boolean;
 };
 

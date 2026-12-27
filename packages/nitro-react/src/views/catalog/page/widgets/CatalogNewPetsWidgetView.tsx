@@ -16,43 +16,30 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 import { priceBoxItem } from './catalogPrice';
 import { usePetNamePurchase } from './usePetNamePurchase';
 
-/** `MAX_PALETTES`: the colour grid gets at most this many palettes' swatches. */
+/** At most this many palettes get a swatch in the colour grid. */
 const MAX_PALETTES = 20;
 
-/** `NORMAL_SIZE_PETS`: pets drawn at their own size, facing 90 degrees, where the rest are doubled and face 135. */
+/** Pets drawn at their own size, facing 90 degrees; the rest are doubled and face 135. */
 const NORMAL_SIZE_PETS: readonly number[] = [ 15 ];
 
 /** The colour the newer pets are drawn and bought in - they take theirs from the palette. */
 const PET_COLOR = 0xffffff;
 
-/** The horse (type 15), whose mane and tail `getPetImage` draws in their master palettes. */
+/** The horse, whose mane and tail are drawn in their master palettes. */
 const PET_TYPE_HORSE = 15;
 
 /**
- * The newer pets' page widget, the embedded `newPetsWidget` of `layout_pets.xml` - Flash's
- * `NewPetsCatalogWidget`, for pet types 8 and up. A page whose first offer is an older pet is
- * `PetsCatalogWidget`'s: this one's `init()` fails and `removeWidgets` takes its container off the
- * page with the widgets inside it (`removed`).
+ * The newer pets' page widget (`newPetsWidget` in `layout_pets`), for pet types 8 and up. A page
+ * whose first offer is an older pet is `PetsCatalogWidget`'s, and this one takes its container off
+ * the page (`removed`).
  *
- * The page sells its first offer. The breeds are the product's sellable palettes (asked for
- * through `getSellablePetPalettes`, kept by the catalogue); the colour grid shows one swatch per
- * palette - up to 20, the palette's primary colour, or primary and secondary when they differ
- * (`CatalogWidgetMultiColoursEvent`, from the room engine's `getPetColor`, which only knows a pet
- * once its library has loaded) - and picking one picks the breed, named in `pet_breed_text`.
- * `ctlg_teaserimg_1` shows the pet at the 64 scale, centred (doubled, facing 135, unless it is the
- * horse, which also wears its default mane and tail), with the offer's price box against its bottom
- * right corner (`showPriceOnProduct(offer, _window, box, ctlg_teaserimg_1, -6, false, 6)`). The name
- * goes into `name_input_text`.
+ * The page sells its first offer, and a swatch picks the breed, one of the product's sellable
+ * palettes. The room engine only knows a pet's colours once its library has loaded, so
+ * `WIDGETS_INITIALIZED` runs again then, which fills the colour grid on a first visit.
  *
- * Buying goes through the name approval exactly as `PetsCatalogWidget`'s does: the buy button is
- * taken over, `approveName(name, 1)` is sent, and `CWE_APPROVE_RESULT` alerts the refusal or
- * opens the purchase confirmation with `name \n paletteId \n FFFFFF`. When the pet's library has
- * loaded (`imageReady`) the widget runs its `WIDGETS_INITIALIZED` again, which is what fills the
- * colour grid on a first visit.
- *
- * As on the old pet page, `setPreviewImage` clears the page picture `LocalizationCatalogWidget` puts
- * into `ctlg_teaserimg_1` once the pet is drawn, and the page's texts are set here too, as the
- * layout's first set of them is `petsWidget`'s.
+ * Buying goes through name approval, so the buy button is taken over; the purchase's extra parameter
+ * is `name \n paletteId \n FFFFFF`. The page's texts are set here too, as the layout's first set of
+ * them is `petsWidget`'s.
  */
 export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
     const firstOffer = page.offers[0];
@@ -74,7 +61,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
     const config = useConfigData();
     const normalSize = NORMAL_SIZE_PETS.includes(petType);
 
-    /** `getPetImage`: the palette's pet, the horse with its default mane and tail. */
+    /** The palette's pet, the horse with its default mane and tail. */
     const getPetImageRequest = (palettes: CatalogSellablePetPalette[] | undefined, palette: number): PetImageRequest | undefined => {
         if (!palettes || (palette < 0) || (palette >= palettes.length)) return undefined;
 
@@ -92,7 +79,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         return { typeId: petType, paletteId: palettes[palette].paletteId, color: PET_COLOR, direction: normalSize ? 90 : 135, customParts };
     };
 
-    /** `getPetLocalization`: the palette's breed name. */
+    /** The palette's breed name. */
     const getPetLocalization = (palettes: CatalogSellablePetPalette[] | undefined, palette: number) => {
         if (!palettes || (palette < 0) || (palette >= palettes.length)) return '';
 
@@ -101,7 +88,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         return t(key, key);
     };
 
-    /** `updateImage`: redraw the pet (a failed render keeps the last one), the price box and the breed name. */
+    /** Redraws the pet, the price box and the breed name. A failed render keeps the last pet. */
     const updateImage = (palettes: CatalogSellablePetPalette[] | undefined, palette: number) => {
         if (!firstOffer || (palette < 0)) return;
 
@@ -113,7 +100,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         setBreedText(getPetLocalization(palettes, palette));
     };
 
-    /** `initializePaletteSelection`: one swatch per palette the engine knows the colours of. */
+    /** One swatch per palette the engine knows the colours of. */
     const initializePaletteSelection = (palettes: CatalogSellablePetPalette[] | undefined) => {
         if (!palettes) return;
 
@@ -130,7 +117,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         page.events.dispatchEvent({ type: CatalogWidgetEventEnum.MULTI_COLOUR_ARRAY, colours, backgroundAssetName: 'ctlg_clr_27x22_1', colourAssetName: 'ctlg_clr_27x22_2', chosenColourAssetName: 'ctlg_clr_27x22_3' });
     };
 
-    /** `selectedPalette`: an index past the list is the first palette. */
+    /** An index past the list is the first palette. */
     const selectedPalette = (palettes: CatalogSellablePetPalette[] | undefined, index: number) => {
         if (!palettes || !palettes.length) return;
 
@@ -140,7 +127,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         updateImage(palettes, palette);
     };
 
-    /** `getPurchaseParameters`: the extra parameter, or '' - with the empty name alert when there is no name. */
+    /** The extra parameter, or '' when there is no name, with the empty name alert. */
     const getPurchaseParameters = (): string => {
         if (!name.length) {
             showAlert(t('catalog.alert.purchaseerror.title'), t('catalog.alert.petname.empty'));
@@ -161,7 +148,6 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         getPetImageRequest: () => getPetImageRequest(availablePalettes, paletteIndex),
     });
 
-    /** `onWidgetsInitialized`: take the buy button, select the page's pet, send the palettes' swatches. */
     const onWidgetsInitialized = () => {
         overridePurchase();
 
@@ -195,7 +181,7 @@ export const CatalogNewPetsWidgetView = ({ page }: CatalogWidgetProps) => {
         updateImage(palettes, (palettes && palettes.length) ? 0 : paletteIndex);
     });
 
-    // `init()` -> `updateAvailablePalettes`: a product the catalogue has no palettes for is asked about.
+    // A product the catalogue has no palettes for is asked about.
     useEffect(() => {
         if (initialised && !cachedPalettes) getSellablePetPalettes(send, store, productCode);
     }, [ page ]);

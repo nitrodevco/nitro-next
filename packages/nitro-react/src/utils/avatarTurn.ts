@@ -1,9 +1,6 @@
 /**
- * The drag that turns the own avatar in Habbo's build 116 - the tracker `RoomDesktop` keeps while
- * the press that began on the avatar is held (`UnknownClass_e10df4`), and the tile the turn faces
- * (`RoomDesktop.unk_5d91aa`, on the release).
- *
- * Pure: the press point, times and directions come in, so the commands pass what the room holds.
+ * The drag that turns the own avatar, from Habbo's JavaScript client, and the tile the turn faces on
+ * release. Pure: the commands pass in the press point, times and directions.
  */
 
 /** A point on the room canvas, in its own pixels. */
@@ -13,18 +10,16 @@ export interface AvatarTurnPoint {
 }
 
 /**
- * `UnknownClass_e10df4`: where the press was, when, and the directions the avatar had then. A move
- * within 4 px of the press does nothing; the first one past it cancels the tracker if it comes within
- * 250 ms of the press (a quick drag drags the room) and is otherwise the anchor the turn is measured
- * from: every 50 px from it, signed by the side it is dragged to, is one eighth of a turn, clockwise
- * to the right.
+ * A move within 4 px of the press does nothing. The first one past it cancels the tracker if within
+ * 250 ms of the press (a quick drag drags the room), else it anchors the turn: every 50 px from
+ * there, towards the side dragged to, is one eighth of a turn, clockwise to the right.
  */
 export class AvatarTurnTracker {
-    /** `unk_ec409c`: how long the press is held, in ms, before a drag turns rather than drags the room. */
+    /** How long the press is held, in ms, before a drag turns rather than drags the room. */
     public static readonly HOLD_MS = 250;
-    /** `unk_20acbb`: how far, in px, the pointer moves from the press before the drag counts. */
+    /** How far, in px, the pointer moves from the press before the drag counts. */
     public static readonly START_DISTANCE = 4;
-    /** `unk_50d413`: how far, in px, the drag goes for each eighth of a turn. */
+    /** How far, in px, the drag goes for each eighth of a turn. */
     public static readonly STEP_DISTANCE = 50;
 
     private _anchor: AvatarTurnPoint | undefined = undefined;
@@ -32,10 +27,10 @@ export class AvatarTurnTracker {
     private _cancelled: boolean = false;
 
     /**
-     * @param _press `unk_367d37`, the press point.
-     * @param _pressTime `unk_5cf350`, when the press was, in ms (`getTimer`).
-     * @param _bodyDegrees `unk_c1d9d2`, the body's direction at the press, in degrees.
-     * @param _headDegrees `unk_4d1e4c`, the head's direction at the press, in degrees.
+     * @param _press The press point.
+     * @param _pressTime When the press was, in ms (`getTimer`).
+     * @param _bodyDegrees The body's direction at the press, in degrees.
+     * @param _headDegrees The head's direction at the press, in degrees.
      */
     constructor(
         private readonly _press: AvatarTurnPoint,
@@ -44,7 +39,7 @@ export class AvatarTurnTracker {
         private readonly _headDegrees: number,
     ) { }
 
-    /** `move`: the direction (0-7) the drag turns the avatar to, or `undefined` while it turns nothing. */
+    /** The direction (0-7) the drag turns the avatar to, or `undefined` while it turns nothing. */
     public move(point: AvatarTurnPoint, time: number): number | undefined {
         if (!this._anchor) {
             if (!(Math.hypot(point.x - this._press.x, point.y - this._press.y) >= AvatarTurnTracker.START_DISTANCE)) return undefined;
@@ -68,12 +63,12 @@ export class AvatarTurnTracker {
         return this._direction;
     }
 
-    /** The direction the avatar was last turned to, `undefined` before the drag turned it. */
+    /** `undefined` before the drag turned the avatar. */
     public get direction(): number | undefined {
         return this._direction;
     }
 
-    /** The drag came too soon after the press: the tracker is dropped and the room drags. */
+    /** The drag came too soon after the press, so the room drags instead. */
     public get cancelled(): boolean {
         return this._cancelled;
     }
@@ -88,8 +83,8 @@ export class AvatarTurnTracker {
 }
 
 /**
- * `unk_5d91aa`'s release: the tile next to `x`, `y` in `direction` - 0 is north (y - 1), 2 east
- * (x + 1), 4 south (y + 1), 6 west (x - 1), the odd ones the diagonals between.
+ * The tile next to `x`, `y` in `direction`: 0 is north (y - 1), 2 east (x + 1), 4 south (y + 1), 6
+ * west (x - 1), odd ones the diagonals between.
  */
 export const avatarTurnTargetTile = (x: number, y: number, direction: number): AvatarTurnPoint => {
     const angle = (direction * Math.PI) / 4;

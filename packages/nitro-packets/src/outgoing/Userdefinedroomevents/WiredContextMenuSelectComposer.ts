@@ -1,9 +1,9 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 140's `UnknownClass_ebdbf0`: the user chose an option a wired put in a furni's or a user's menu.
- * The header is the port's own (7785).
+ * The user chose an option a wired put in a furni's or a user's menu. The header is the port's own
+ * (7785).
  */
 export type WiredContextMenuSelectComposerType = {
     isUser: boolean;

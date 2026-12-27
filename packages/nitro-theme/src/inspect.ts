@@ -1,16 +1,10 @@
 /**
- * Not Flash's: what the extension inspector needs to find a window element under the pointer. Each
- * template element a `TemplateView` draws provides its node (`TemplateInspectContext`, its parent's
- * node behind it), each window its template id (`TemplateInspectWindowContext`), and every `Box`
- * notes the node it was drawn in against its Pixi container (`noteInspectTarget`). Finding an element
- * is then a walk of the stage for the deepest noted container under a point (`inspectAt`), and its
- * key the name a patch or a binding gives it (`inspectKey`): no data is kept but a weak map, and
- * nothing is walked until someone asks.
+ * Not in Flash: lets the extension inspector find the window element under a pointer. `TemplateView`
+ * elements and windows provide their nodes, each `Box` notes its container, and `inspectAt` walks
+ * the stage on demand; only a weak map is kept.
  *
- * All of it only while the inspector is on (`setTemplateInspecting`): off - every player who is not
- * staff with it - an element provides nothing and a box reads no context (React 19's `use` is
- * read only when on), so the windows cost what they did before. Turning it on redraws the open
- * windows once (`TemplateWindow` keys its view on it), so they provide their nodes from then on.
+ * All of it only while the inspector is on (`setTemplateInspecting`), so it costs players without it
+ * nothing. Turning it on redraws the open windows once.
  */
 import { Container, PointData } from 'pixi.js';
 import { createContext } from 'react';
@@ -80,9 +74,8 @@ export interface TemplateInspectHit {
 }
 
 /**
- * The window element drawn under `point` (stage coordinates): the deepest noted container whose
- * bounds hold it, the last drawn of siblings first - what is on top. A subtree whose bounds miss
- * the point is not entered.
+ * The window element under `point` (stage coordinates): the deepest noted container whose bounds
+ * hold it, last drawn sibling first. A subtree whose bounds miss the point is not entered.
  */
 export const inspectAt = (stage: Container, point: PointData): TemplateInspectHit | undefined => {
     const visit = (container: Container): TemplateInspectHit | undefined => {
@@ -115,8 +108,8 @@ export const inspectChain = (node: TemplateInspectNode): TemplateElement[] => {
 
 /**
  * The key that names `node`'s element in its window's template, as a patch's `element` or a
- * binding's key does (`''` the window itself, `'name'`, `'panel/@2'`, `'@0/@1'`) - `templateElementKey`.
- * `undefined` for an element the template does not have - a clone a list's code made.
+ * binding's key does (`''` the window itself, `'name'`, `'panel/@2'`, `'@0/@1'`). `undefined` for a
+ * clone a list's code made.
  */
 export const inspectKey = (node: TemplateInspectNode): string | undefined => templateElementKey(inspectChain(node));
 
@@ -128,8 +121,8 @@ export const inspectTemplateKey = (node: TemplateInspectNode, window: TemplateIn
 };
 
 /**
- * The containers drawing the element `key` names (`inspectTemplateKey`) in the windows of template
- * `id`: the outermost of each drawing, not the boxes inside it. What a preview outlines.
+ * The containers drawing the element `key` names in the windows of template `id`: the outermost of
+ * each drawing. What a preview outlines.
  */
 export const inspectFind = (stage: Container, id: string, key: string): Container[] => {
     const found: Container[] = [];
@@ -170,9 +163,8 @@ export interface TemplateInspectPart {
 }
 
 /**
- * `node` named in the template it was built from: inside a clone of another template's root
- * (`templatePartOf`, a library's template noted with its id) the part's own id and key, as a patch of
- * that template names the element; else the window's (`inspectTemplateKey`).
+ * `node` named in the template it was built from: inside a clone of another template's root, the
+ * part's id and key, as a patch of that template names it; else the window's (`inspectTemplateKey`).
  */
 export const inspectPart = (node: TemplateInspectNode, window: TemplateInspectWindow): TemplateInspectPart => {
     const nodes: TemplateInspectNode[] = [];
@@ -222,11 +214,9 @@ export interface TemplateInspectElement {
 }
 
 /**
- * Every element a key reaches drawn in the windows of template `id` and in what is drawn inside them
- * (the parts built from other templates, a template window such as a catalogue page), each named in
- * its own template, with the outermost containers drawing it - an editor's outlines of the whole
- * window at once, in one walk; with no `id`, of every window on the stage. A clone no key reaches is left
- * out; a hidden element is not drawn.
+ * Every element a key reaches, drawn in the windows of template `id` (all windows with no `id`) and
+ * the parts inside them, with its outermost containers, in one walk. Clones no key reaches and
+ * hidden elements are left out.
  */
 export const inspectElements = (stage: Container, id: string | undefined): TemplateInspectElement[] => {
     const found = new Map<string, TemplateInspectElement>();
@@ -261,7 +251,7 @@ export const inspectElements = (stage: Container, id: string | undefined): Templ
     return [ ...found.values() ];
 };
 
-/** Every template drawn on the stage now: the windows' and the parts built inside them, each once. */
+/** Every template drawn on the stage now (windows and the parts built inside them), each once. */
 export const inspectTemplates = (stage: Container): string[] => {
     const found = new Set<string>();
     const seen = new Set<TemplateInspectNode>();

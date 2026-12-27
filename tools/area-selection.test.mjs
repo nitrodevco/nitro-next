@@ -1,8 +1,7 @@
 /**
- * `RoomAreaSelectionManager` and the click that ends a drag: the wired "in area" selectors and the
- * area hide furni ask the room for a rectangle of tiles; the rectangle is dragged out with the mouse
- * and handed over when the mouse comes up (`RoomEngine.handleMouseEvent` calls `finishSelecting` on
- * the click). Without that call the selection never finishes and the box never gets its area.
+ * The click that ends a drag hands the dragged tile rectangle to whoever asked for it
+ * (`RoomAreaSelectionManager`): the wired "in area" selectors and the area hide furni. Without that
+ * call the selection never finishes and the box never gets its area.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -127,8 +126,8 @@ await test('the selection can only be claimed by one at a time, and releasing it
     assert.equal(manager.activate(() => {}, 'highlight_brighten'), true);
 });
 
-// The manager is only half of it: the live mouse dispatcher has to end the drag on the click, as
-// `RoomEngine.handleMouseEvent` does. This reads the source because the dispatcher is a React hook.
+// The live mouse dispatcher has to end the drag on the click too. This reads the source because the
+// dispatcher is a React hook.
 await test('the room canvas ends an area drag on the click, before anything else handles it', () => {
     const path = 'nitro-react/src/components/room/RoomCanvas.ts';
     const source = read(path);

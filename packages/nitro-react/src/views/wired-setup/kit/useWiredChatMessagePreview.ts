@@ -1,7 +1,4 @@
-/**
- * What `WiredChatMessagePreview` draws: the bubble of `createChatMessagePreviewBitmap` and how it
- * fits the preview area (`MessageEditorPreviewPreset.setBitmap`).
- */
+/** What `WiredChatMessagePreview` draws: the chat bubble and how it fits the preview area. */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 import { chatBubbleWidthFromSetting, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
 import { useMemo } from 'react';
@@ -17,7 +14,7 @@ const BUBBLE_COLOR = 0xffffff;
 export interface WiredChatMessagePreviewSettings {
     text: string;
     styleId: number;
-    /** 0 talk, 1 whisper, 2 shout - `previewChatType`. */
+    /** 0 talk, 1 whisper, 2 shout. */
     chatType: RoomChatTypeEnum;
     /** The box's width param: -1 leaves it to the room setting. */
     bubbleWidth: number;

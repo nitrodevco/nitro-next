@@ -1,4 +1,3 @@
-/** Port of Flash `RoomPlaneRectangleMask`. */
 export class RoomPlaneRectangleMask {
     private _leftSideLoc: number;
     private _rightSideLoc: number;

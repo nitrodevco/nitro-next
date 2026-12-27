@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredClickUserComposerType = {
@@ -7,8 +7,8 @@ export type WiredClickUserComposerType = {
 };
 
 /**
- * Flash `WiredClickUserMessageComposer`, sent by `HabboUserDefinedRoomEvents.userSelected` only
- * while `WiredEnvironmentMessage.hasClickUserWired` is set; answered by `WiredClickUserResponseMessage`.
+ * Sent only while `WiredEnvironmentMessage.hasClickUserWired` is set; answered by
+ * `WiredClickUserResponseMessage`.
  */
 export class WiredClickUserComposer implements IOutgoingPacket<WiredClickUserComposerType> {
     public constructor(private params: WiredClickUserComposerType) { }

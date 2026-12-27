@@ -1,7 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** Build 140's `UnknownClass_8b65d1`: an option a wired add-on puts in a furni's or a user's menu. */
+/** An option a wired add-on puts in a furni's or a user's menu. */
 export interface IWiredContextMenuOption {
     id: number;
     name: string;

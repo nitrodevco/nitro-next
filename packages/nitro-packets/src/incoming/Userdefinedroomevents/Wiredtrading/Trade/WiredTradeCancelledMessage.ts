@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type WiredTradeCancelledMessageType = {
@@ -6,7 +6,7 @@ export type WiredTradeCancelledMessageType = {
     transactionFailureTypeId: number;
 };
 
-/** The wired trade was called off. Flash parser `wiredtrading.trade._-Ge`. */
+/** The wired trade was called off. */
 export class WiredTradeCancelledMessage implements IIncomingPacket<WiredTradeCancelledMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredTradeCancelledMessageType {
         const transactionFailureTypeId = wrapper.readInt();

@@ -1,6 +1,6 @@
 /**
- * Which keys wired's on-screen keyboard shows, where each goes and what a key of the user's own keyboard
- * is on it - build 140's `UnknownClass_3ae1e1` (`show`, `hasKey` and `layout`).
+ * Which keys wired's on-screen keyboard shows, where each goes and what a key of the user's own
+ * keyboard is on it.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 
@@ -33,7 +33,7 @@ export interface WiredKeyPlace {
 /** The key a press on `code` counts as: with the binding, W is the up arrow. */
 export const boundWiredKey = (ui: Pick<IWiredUi, 'bindWasdToArrows'>, code: number): number => (ui.bindWasdToArrows ? wasdToWiredArrow(code) : code);
 
-/** `hasKey`: whether the keyboard answers to this key. */
+/** Whether the keyboard answers to this key. */
 export const hasWiredKey = (ui: Keyboard, code: number): boolean => (wiredKeyInput(code) !== null) && ui.keys.includes(boundWiredKey(ui, code));
 
 /** The key its letter names: where the user's own keyboard has it, which only matters while W, A, S, D are the arrows. */
@@ -117,8 +117,8 @@ export const layoutWiredKeyboard = (ui: Keyboard): { keys: WiredKeyPlace[]; widt
 };
 
 /**
- * `unk_6ffe94`: the key on screen a press of the user's own keyboard is, or `undefined`. The numeric
- * keypad's digits are the digits.
+ * The key on screen a press of the user's own keyboard is, or `undefined`. The numeric keypad's
+ * digits are the digits.
  */
 export const wiredKeyForPress = (ui: Pick<IWiredUi, 'bindWasdToArrows'>, shown: readonly number[], keyCode: number, keyboardLayout: number): number | undefined => {
     const pressed = ((keyCode >= 96) && (keyCode <= 105)) ? (keyCode - 48) : keyCode;

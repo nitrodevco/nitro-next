@@ -11,7 +11,6 @@ import { TextureUtils } from '../../../../../utils';
 import { PlaneMask } from './PlaneMask';
 import { PlaneMaskVisualization } from './PlaneMaskVisualization';
 
-/** Port of Flash `PlaneMaskManager`. */
 export class PlaneMaskManager {
     private _masks: Map<string, PlaneMask> = new Map();
     private _data: IAssetPlaneMaskData | undefined = undefined;
@@ -47,7 +46,8 @@ export class PlaneMaskManager {
     private parseMasks(maskData: IAssetPlaneMaskData, assets: IGraphicAssetCollection): void {
         if (!maskData || !assets || !maskData.masks || !maskData.masks.length) return;
 
-        // A `for` so the `continue`s below still advance - as a `while` they skipped the increment and hung.
+        // A `for`, so the `continue`s below still advance: as a `while` they skipped the increment
+        // and hung.
         for (let index = 0; index < maskData.masks.length; index++) {
             const mask = maskData.masks[index];
 

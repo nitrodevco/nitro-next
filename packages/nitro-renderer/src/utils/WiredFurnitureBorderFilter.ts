@@ -1,20 +1,20 @@
 import { defaultFilterVert, Filter, GlProgram, GpuProgram } from 'pixi.js';
 
 /**
- * The look of a furni picked in a wired dialog: `RoomObjectHighLighter._filterBW`, which is two
- * Flash filters run one after the other, done here in a single pass.
+ * The look of a furni picked in a wired dialog (`RoomObjectHighLighter._filterBW`): two Flash
+ * filters run one after the other, done here in a single pass.
  *
- * 1. A `ColorMatrixFilter` that keeps a quarter of each colour channel and fills the rest with
- *    the blue-grey (154, 179.5, 179.5): `c * 0.25 + 0.75 * 154 (+ 25.5 for green and blue)`.
- * 2. The Pixel Bender shader `furnitureFilter.pbj` ("Wired Furniture Border filter"), which turns
- *    every pixel whose red is 116/255 and green 141/255 white. Those are exactly what step 1
- *    makes of a furni's black outline, so a picked furni gets a white border. Worked back through
- *    the matrix with 8-bit rounding, that is a source pixel with red 0-3 and green 0-1 - which is
- *    the test made here, on the source, where no float rounding can miss it.
+ * 1. A `ColorMatrixFilter` that keeps a quarter of each colour channel and fills the rest with the
+ *    blue-grey (154, 179.5, 179.5): `c * 0.25 + 0.75 * 154 (+ 25.5 for green and blue)`.
+ * 2. The Pixel Bender shader `furnitureFilter.pbj`, which turns every pixel whose red is 116/255 and
+ *    green 141/255 white. Those are exactly what step 1 makes of a furni's black outline, so a
+ *    picked furni gets a white border. Worked back through the matrix with 8-bit rounding, that is a
+ *    source pixel with red 0-3 and green 0-1, which is the test made here, on the source, where no
+ *    float rounding can miss it.
  *
- * Flash ran both on straight alpha; Pixi textures are premultiplied, so the shader
- * un-premultiplies first and premultiplies the result again. The filter has no settings, so one
- * instance serves every picked furni.
+ * Flash ran both on straight alpha; Pixi textures are premultiplied, so the shader un-premultiplies
+ * first and premultiplies the result again. The filter has no settings, so one instance serves every
+ * picked furni.
  */
 const FRAGMENT = `
 in vec2 vTextureCoord;

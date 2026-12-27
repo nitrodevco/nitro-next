@@ -1,12 +1,9 @@
 /**
- * Keeps a node placed over the room: on every `RoomRenderedEvent`, and again whenever its own layout
- * changes - what a bubble over a room object (`useRoomObjectBubblePlacement`) and a window drawn at
- * the room's zoom (`ScaledRoomOverlay`) share.
+ * Keeps a node placed over the room: on every room frame, and again whenever its own layout changes.
  *
- * The room frame comes before Pixi lays the stage out, so a node whose content has just changed (a
- * menu swapped for another, minimised, a label edited) still has its old size then; placed by it,
- * the new content would show a frame out of place - pinned to the window's edge when it shrinks -
- * before jumping. The `layout` event comes from that layout pass, before the frame is drawn, so the
+ * The room frame comes before Pixi lays the stage out, so a node whose content has just changed
+ * still has its old size then, and would show a frame out of place (pinned to the window's edge when
+ * it shrinks). The `layout` event comes from that layout pass, before the frame is drawn, so the
  * node is placed again there by the size it will be drawn at.
  */
 import { RoomRenderedEvent } from '@nitrodevco/nitro-api';

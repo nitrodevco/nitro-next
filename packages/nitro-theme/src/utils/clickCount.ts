@@ -1,19 +1,17 @@
 /**
- * Which click of a run a press is, the way Flash's `doubleClick` counts it: the window root has
- * `doubleClickEnabled` (`WindowContext`), so a double click is the OS's - the second press within
- * its double-click time and distance, counted when the presses happen, not when they are handled.
- * A mouse press's own `mousedown` `detail` is that count; a press with none (a finger) is timed by
- * its input stamps against `DOUBLE_CLICK_MS`.
+ * Which click of a run a press is, as Flash's `doubleClick` counts it: by the OS's double-click time
+ * and distance, counted when presses happen, not when handled. A mouse `mousedown`'s `detail` is
+ * that count; a finger press is timed against `DOUBLE_CLICK_MS`.
  */
 import type { FederatedPointerEvent } from 'pixi.js';
 
-/** The longest gap between two clicks that makes them a double click (the Windows default Flash Player follows). */
+/** The Windows default, which Flash Player follows. */
 export const DOUBLE_CLICK_MS = 500;
 
-/** The latest press's count: timed by its stamp at `pointerdown`, the OS's own once its `mousedown` comes. */
+/** Timed by its stamp at `pointerdown`, replaced by the OS's count once `mousedown` comes. */
 let pressCount = 0;
 let lastPressStamp = -Infinity;
-/** Waiting for the latest mouse press's `mousedown`, which the browser sends right after its `pointerdown`. */
+/** Waits for the latest mouse press's `mousedown`, sent right after its `pointerdown`. */
 let pending: ((count: number) => void) | null = null;
 
 if (typeof window !== 'undefined') {
@@ -30,7 +28,7 @@ if (typeof window !== 'undefined') {
         pending = null;
         counted?.(pressCount);
     }, true);
-    // A `pointerdown` whose default was prevented gets no `mousedown`: its timed count stands.
+    // A prevented `pointerdown` gets no `mousedown`, so its timed count stands.
     window.addEventListener('pointerdown', (event) => {
         if (!event.defaultPrevented) return;
 
@@ -41,12 +39,12 @@ if (typeof window !== 'undefined') {
     });
 }
 
-/** Whether the click being released (a tap) is the second of a pair in its run, Flash's `WME_DOUBLE_CLICK`. */
+/** Whether the released click is the second of a pair (`WME_DOUBLE_CLICK`). */
 export const isDoubleClick = (): boolean => ((pressCount % 2) === 0);
 
 /**
- * A press's count, handed to `counted` once it is known: a mouse press's `mousedown` follows its
- * `pointerdown`, so a `pointerdown` handler hears it just after it returns; any other press at once.
+ * Calls `counted` once the count is known: for a mouse press, just after `pointerdown` returns;
+ * otherwise at once.
  */
 export const whenPressCounted = (event: FederatedPointerEvent, counted: (count: number) => void): void => {
     if (event.pointerType === 'mouse') pending = counted;

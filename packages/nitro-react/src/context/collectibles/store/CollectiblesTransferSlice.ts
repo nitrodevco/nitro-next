@@ -1,26 +1,19 @@
 /**
- * The transfer tab - Flash `tabs/TransferNftsTab`: the silver fee (`onNftTransferFeeMessage`), the
- * wallets it may transfer to (`initializeTransferWallets` - every wallet when the tab is built
- * after they arrived, the non-Collector ones on every later update, as Flash does), the wallet
- * picked, whether a transfer is on its way, and the transfer button as
- * `updateTransferButtonState` left it.
+ * The transfer tab (`TransferNftsTab`): the silver fee, the wallets it may transfer to, the wallet
+ * picked, whether a transfer is on its way and the transfer button. The wallets listed are all of
+ * them when the tab is built after they arrived, but the non-Collector ones on every later update,
+ * as in Flash.
  */
 import { StateCreator } from 'zustand';
 
 type State = {
-    /** `§_-J1N§`. */
     transferFeePending: boolean;
-    /** `_waitingForAddresses`. */
     transferWaitingForAddresses: boolean;
-    /** `§_-ym§`. */
     transferFee: number;
-    /** `_isTransferring`. */
     transferring: boolean;
-    /** `§_-s1J§`: null until the menu is filled. */
+    /** `null` until the menu is filled. */
     transferWallets: string[] | null;
-    /** `transfer_wallet_selection.selection`. */
     transferSelectedIndex: number;
-    /** `transfer_button`. */
     transferButtonEnabled: boolean;
 };
 

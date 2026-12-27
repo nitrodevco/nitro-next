@@ -21,14 +21,9 @@ const readSize = (node: PixiContainer | null): LayoutSize => {
 };
 
 /**
- * Runs `handler` whenever `node` is given a new size. @pixi/layout emits a `layout` event on the
- * container each time Yoga assigns it a computed layout, which makes this the counterpart of a
- * `ResizeObserver` - and the replacement for the per-frame `requestAnimationFrame` polling of
- * `.layout.computedLayout` the theme used before, which cost a callback per subscriber per frame
- * whether anything had changed or not.
- *
- * The handler also runs once on subscribe when the node already has a layout (a node that
- * was laid out before the effect attached would otherwise never report).
+ * Runs `handler` on each `layout` event, which @pixi/layout emits when Yoga gives `node` a new
+ * layout (no per-frame polling). Also runs once on subscribe if the node is already laid out, which
+ * it would otherwise never report.
  */
 export const useLayoutEvent = (node: PixiContainer | null, handler: () => void): void => {
     const handlerRef = useLatest(handler);

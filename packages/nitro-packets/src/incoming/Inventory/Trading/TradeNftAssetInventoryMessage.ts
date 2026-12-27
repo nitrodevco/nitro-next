@@ -1,10 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { ITradeNftAsset, TradeNftAssetParser } from './Data/TradeNftAssetParser';
 
 export type TradeNftAssetInventoryMessageType = {
-    /** Every NFT of the wallet that may go into a trade - the collectibles page's grid. */
+    /** Every NFT of the wallet that may go into a trade: the collectibles page's grid. */
     items: ITradeNftAsset[];
 };
 

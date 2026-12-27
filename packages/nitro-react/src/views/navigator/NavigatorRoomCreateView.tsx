@@ -1,28 +1,16 @@
 /**
- * Room creation - `RoomCreateViewCtrl` over `habbo-navigator-com/roc_create_room_xml`, which the new
- * navigator's `create_room` button opens (`HabboNewNavigator.createRoom`).
+ * Room creation (`RoomCreateViewCtrl`, `roc_create_room_xml`).
  *
- * - The name and description fields are `TextFieldManager`s (25 and 128 characters): each starts
- *   out holding its info text (`navigator.createroom.roomnameinfo` / `roomdescinfo`) as real text,
- *   not a placeholder, and the first focus clears it. Until then the field reads as empty.
- * - Create checks the name first (`checkMandatory`: more than two characters once trimmed, and not
- *   the info text). A name that fails turns the field `0xf1a39b` and shows `nav_error_popup` over
- *   it; focusing the untouched field or a name that passes restores the colour, but the popup stays
- *   until the window is opened again, as it does in Flash. A good form sends `CreateFlatComposer`
- *   and waits: `FlatCreatedMessage` enters the room and closes this window.
- * - `layout_item_list` holds `RoomCreateViewCtrl`'s own layouts as `roc_room_thumbnail`s, two to a
- *   row (`getRow`, a plain container the code makes) - each `bg_pic` the image library's
- *   `newroom/model_<name>.png`. A club layout carries the `club_icon` and picking one without club
- *   opens the club centre instead (`onChooseLayout` -> `openCatalogClubPage`); the staff-only ones are
- *   listed only for `hasSecurity(4)`. Under them, without VIP, `roc_vip_promo` links to the club
- *   centre too.
- * - `refreshSelection` marks the picked layout - its `bg_sel`, the white tile icon and size text on
- *   `0xff6f8284` - and its `select_arrow` bobs on a 100 ms timer (`updateArrowPos`). Flash moves
- *   each thumbnail's own arrow, so one picked again resumes where it stopped; here the one arrow
- *   position is shared, which only shows as the bob not restarting from the top.
- *
- * Opening the window while it is already open brings it forward without resetting the form;
- * Flash's `show()` calls `refresh()` either way.
+ * - The name and description fields start out holding their info text as real text, not a
+ *   placeholder. The first focus clears it, and until then the field reads as empty.
+ * - A name that fails the check turns the field red and shows an error popup over it. Focusing the
+ *   untouched field or a name that passes restores the colour, but the popup stays until the window
+ *   is opened again, as in Flash.
+ * - A club layout picked without club opens the club centre instead.
+ * - One `select_arrow` position is shared where Flash moves each thumbnail's own, which only shows
+ *   as the bob not restarting from the top.
+ * - Opening the window while it is open brings it forward without resetting the form, where Flash
+ *   refreshes it.
  */
 import { ClubLevelEnum } from '@nitrodevco/nitro-api';
 import { useEffect, useMemo, useState } from 'react';
@@ -43,36 +31,36 @@ const TEMPLATE = 'habbo-navigator-com/roc_create_room_xml';
 const THUMBNAIL_TEMPLATE = 'habbo-navigator-com/roc_room_thumbnail_xml';
 const VIP_PROMO_TEMPLATE = 'habbo-navigator-com/roc_vip_promo_xml';
 
-/** `ROOM_LIMIT_NON_SUBSCRIBER` / `ROOM_LIMIT_HC`: the highest visitor cap offered, which `refresh` picks by `hasVip`. */
+/** The highest visitor cap offered, without and with VIP. */
 const ROOM_LIMIT_NON_SUBSCRIBER = 50;
 const ROOM_LIMIT_HC = 75;
 
-/** The `TextFieldManager` limits the two fields are built with. */
+/** The two fields' length limits. */
 const MAX_NAME_LENGTH = 25;
 const MAX_DESCRIPTION_LENGTH = 128;
 
-/** `input.textBackgroundColor`: `refresh` sets white, `displayError` `0xf1a39b`. */
+/** The input's background: white, and `0xf1a39b` on an error. */
 const INPUT_BACKGROUND = 0xffffff;
 const INPUT_ERROR_BACKGROUND = 0xf1a39b;
 
-/** `refreshSelection`: `tile_size_txt`'s text colour and window colour, selected and not. */
+/** `tile_size_txt`'s text and window colours, selected and not. */
 const TILE_TEXT_SELECTED = { color: 0xffffff, background: 0x6f8284 };
 const TILE_TEXT_UNSELECTED = { color: 0x000000, background: 0xcccccb };
 
-/** `room_name_input` in `room_settings_container`, where `displayError` puts its popup. */
+/** `room_name_input`'s place, where the error popup goes. */
 const NAME_FIELD = { left: 0, top: 20, width: 240 };
 
-/** `updateArrowPos`: the timer's period and the range the arrow bobs over. */
+/** The arrow's timer period and the range it bobs over. */
 const ARROW_TICK_MS = 100;
 const ARROW_TOP = 0;
 const ARROW_BOTTOM = 15;
 
-/** A row's two places, as `addThumbnail` puts every other thumbnail one width to the right. */
+/** A row's two places. */
 const ROW_PLACES = [ 'left', 'right' ] as const;
 
 interface ArrowState { y: number; down: boolean }
 
-/** `updateArrowPos`: one step - a pixel near either end, two in between, turning at the ends. */
+/** One step of the arrow: a pixel near either end, two in between, turning at the ends. */
 const stepArrow = ({ y, down }: ArrowState): ArrowState => {
     const step = ((Math.abs(y - ARROW_TOP) < 2) || (Math.abs(y - ARROW_BOTTOM) < 2)) ? 1 : 2;
     const next = y + (down ? step : -step);
@@ -87,8 +75,8 @@ const stepArrow = ({ y, down }: ArrowState): ArrowState => {
 const cloneElement = (element: TemplateElement): TemplateElement => ({ ...element, children: element.children.map(cloneElement) });
 
 /**
- * `getRow`: `createWindow("", "", 4, 0, 16, ...)`, a plain container, holding one thumbnail and,
- * one width to its right, the next - here as an element, its thumbnails named for their place.
+ * A plain container holding one thumbnail and, one width to its right, the next, each named for its
+ * place.
  */
 const rowElement = (thumbnail: TemplateElement, count: number): TemplateElement => ({
     tag: 'container',
@@ -101,16 +89,16 @@ const rowElement = (thumbnail: TemplateElement, count: number): TemplateElement 
     children: ROW_PLACES.slice(0, count).map((name, index) => ({ ...cloneElement(thumbnail), name, x: index * thumbnail.width })),
 });
 
-/** A `TextFieldManager`'s field: the text, and whether it still holds its info text. */
+/** A field: the text, and whether it still holds its info text. */
 interface ManagedField { text: string; info: boolean }
 
-/** `getText`: the info text reads as nothing. */
+/** The info text reads as nothing. */
 const fieldText = (field: ManagedField) => (field.info ? '' : field.text);
 
 export const NavigatorRoomCreateView = () => {
     const flatCategories = useNavigatorStore(x => x.flatCategories);
     const clubLevel = useOwnClubLevel();
-    // `SessionDataManager.hasClub` and `hasVip` are both `clubLevel >= 1` in this revision.
+    // `hasClub` and `hasVip` are both `clubLevel >= 1` in this revision.
     const hasClub = useOwnHasClub();
     const isStaff = useClientGate(ClientGates.RoomCreateStaffOptions);
     const staffCategories = useClientGate(ClientGates.StaffCategories);
@@ -140,7 +128,7 @@ export const NavigatorRoomCreateView = () => {
 
     const hasVip = hasClub;
 
-    /** `isAllowed(layout, requireClub)`: listing asks only about staff layouts; choosing asks about club too. */
+    /** Listing asks only about staff layouts; choosing asks about club too. */
     const isAllowed = (layout: RoomCreateLayout, requireClub: boolean) => {
         if (layout.requiredClubLevel === Number(ClubLevelEnum.None)) return true;
         if (layout.requiredClubLevel === Number(ClubLevelEnum.Club)) return !requireClub || hasClub;
@@ -149,10 +137,9 @@ export const NavigatorRoomCreateView = () => {
         return isStaff;
     };
 
-    // `prepareCategorySelection`: visible, not automatic, and staff-only ones for `hasSecurity(7)`.
     const categories = flatCategories.filter(category => category.visible && !category.automatic && (!category.staffOnly || staffCategories));
 
-    // `refreshMaxVisitors`: 10 to the cap in steps of 5.
+    // 10 to the cap in steps of 5.
     const visitorCap = hasVip ? ROOM_LIMIT_HC : ROOM_LIMIT_NON_SUBSCRIBER;
     const visitorSteps = Array.from({ length: ((visitorCap - 10) / 5) + 1 }, (_, i) => 10 + (i * 5));
 
@@ -172,7 +159,7 @@ export const NavigatorRoomCreateView = () => {
         else openClubCenter(send);
     };
 
-    /** `onInputClick`: the first focus of a field still holding its info text empties it. */
+    /** The first focus of a field still holding its info text empties it. */
     const focusField = (field: ManagedField, setField: (field: ManagedField) => void, isName: boolean) => {
         if (!field.info) return;
 
@@ -184,7 +171,6 @@ export const NavigatorRoomCreateView = () => {
     const create = () => {
         const flatName = fieldText(name);
 
-        // `checkMandatory(navigator.createroom.nameerr)`.
         if (name.info || (flatName.trim().length <= 2)) {
             setNameErrorBackground(true);
             setNameErrorShown(true);
@@ -204,7 +190,6 @@ export const NavigatorRoomCreateView = () => {
         });
     };
 
-    /** `addThumbnail` and `refreshSelection` over one place of a row. */
     const thumbnailBindings = (place: string, layout: RoomCreateLayout): TemplateBindings => {
         const selected = layout.name === selectedLayout;
         const tileText = selected ? TILE_TEXT_SELECTED : TILE_TEXT_UNSELECTED;
@@ -215,7 +200,6 @@ export const NavigatorRoomCreateView = () => {
             [`${place}/bg_unsel`]: { visible: !selected },
             [`${place}/bg_pic`]: { asset: `\${image.library.url}newroom/model_${layout.name}.png` },
             [`${place}/tile_size_txt`]: { caption: `${layout.tileSize} ${t('navigator.createroom.tilesize')}`, color: tileText.color, backgroundColor: tileText.background },
-            // `refreshButton`: each shown with the navigator's bitmap of its name.
             [`${place}/tile_icon_black`]: { visible: !selected, asset: LayoutImage('habbo-navigator-com/tile_icon_black.png') },
             [`${place}/tile_icon_white`]: { visible: selected, asset: LayoutImage('habbo-navigator-com/tile_icon_white.png') },
             [`${place}/select_arrow`]: { visible: selected, asset: LayoutImage('habbo-navigator-com/select_arrow.png') },
@@ -232,7 +216,6 @@ export const NavigatorRoomCreateView = () => {
             key: row[0].name,
             from: rowElements[row.length - 1],
             bindings: Object.assign({}, ...row.map((layout, index) => thumbnailBindings(ROW_PLACES[index], layout))) as TemplateBindings,
-            // `updateArrowPos` moves the picked thumbnail's arrow.
             arrange: (selectedPlace >= 0) ? ({ find }: TemplateWindows) => find(`${ROW_PLACES[selectedPlace]}/select_arrow`)?.setY(arrow.y) : undefined,
         });
     }
@@ -266,7 +249,7 @@ export const NavigatorRoomCreateView = () => {
         create_button: { onPointerTap: create },
         back_button: { onPointerTap: hide },
         layout_item_list: { items },
-        // `displayError` adds its popup to the name field's own parent.
+        // The error popup goes into the name field's own parent.
         room_settings_container: {
             children: nameErrorShown
                 ? (

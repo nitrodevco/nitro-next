@@ -1,19 +1,19 @@
 /**
- * A bubble that follows a room object - Flash's `ContextInfoView`, placed by
- * `useRoomObjectBubblePlacement`, and kept inside the window where its layout binds it to the screen.
+ * A bubble that follows a room object (`ContextInfoView`), placed by `useRoomObjectBubblePlacement`,
+ * and kept inside the window where its layout binds it to the screen.
  *
- * The bubble is drawn fully transparent until its own layout has been measured: positioning a
- * bubble whose width and height are still zero would put it somewhere else for a frame, and
- * that is the flicker on first open. Transparent rather than invisible, because yoga does not
- * measure an invisible node at all.
+ * The bubble is drawn fully transparent until its own layout has been measured: positioning a bubble
+ * whose width and height are still zero would put it somewhere else for a frame, which is the
+ * flicker on first open. Transparent rather than invisible, because yoga does not measure an
+ * invisible node at all.
  *
- * A menu holds still while the pointer is over it (`ContextInfoView.onMouseHoverEvent`), so its
- * buttons do not slide out from under the pointer as its object walks; its minimise toggle places it
- * by its object again (`RoomObjectBubbleContext`, `setMinimized`). Flash's friend request dialog,
- * drawn in one of these, also held while pressed (`FriendRequestDialog.targetRect`); here only hovering holds it.
+ * A menu holds still while the pointer is over it, so its buttons do not slide out from under the
+ * pointer as its object walks; its minimise toggle places it by its object again
+ * (`RoomObjectBubbleContext`). Flash's friend request dialog, drawn in one of these, also held while
+ * pressed; here only hovering holds it.
  *
- * It takes no `zIndex`: a non-zero one makes its parent sort, which lifts the bubble over the
- * window layer that follows the room in the tree. Room UI stays under every window.
+ * It takes no `zIndex`: a non-zero one makes its parent sort, which lifts the bubble over the window
+ * layer that follows the room in the tree. Room UI stays under every window.
  */
 import { ISimpleRoomObjectData, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { Container as PixiContainer } from 'pixi.js';
@@ -31,17 +31,17 @@ type RoomObjectMenuBubbleProps = {
     /** Humanoid units get the taller gap above the head; furniture and pets leave this out. */
     userType?: RoomObjectUserType;
     fades?: boolean;
-    /** How long, in ms, a fading bubble stays before its fade starts - `ContextInfoView`'s delay timer. */
+    /** How long, in ms, a fading bubble stays before its fade starts. */
     fadeDelay?: number;
     /**
      * Whether the layout's window is bound to the screen (`bound_to_parent_rect`), as the menus'
-     * are. The name bubble's (`avatar_info_widget`), the high score board's and the quiz thumbs'
-     * are not: those leave the screen with their object.
+     * are. The name bubble's, the high score board's and the quiz thumbs' are not: those leave the
+     * screen with their object.
      */
     keepOnScreen?: boolean;
     /**
-     * Whether it holds still under the pointer, as the menus do (`onMouseHoverEvent`). The name
-     * bubbles, the high score board and the quiz thumbs do not.
+     * Whether it holds still under the pointer, as the menus do. The name bubbles, the high score
+     * board and the quiz thumbs do not.
      */
     holdOnHover?: boolean;
     children?: ReactNode;
@@ -82,9 +82,9 @@ export const RoomObjectMenuBubble = (props: RoomObjectMenuBubbleProps) => {
     };
 
     /*
-     * The smoothing is this bubble's own: several of them can be up at once - a furniture menu,
-     * a scoreboard, a guild menu - and one sharing its stack with another would be dragged
-     * about by whatever that one is following.
+     * The smoothing is this bubble's own: several of them can be up at once (a furniture menu, a
+     * scoreboard, a guild menu), and one sharing its stack with another would be dragged about by
+     * whatever that one is following.
      */
     const { setHovered, forcePlacement, getBottomCentre } = useRoomObjectBubblePlacement(bubbleRef, {
         objectId,
@@ -115,8 +115,8 @@ export const RoomObjectMenuBubble = (props: RoomObjectMenuBubbleProps) => {
         fadeTime.current = 1;
     }, [ objectId, category ]);
 
-    // Pixi's enter and leave answer for the bubble and everything in it, as `WME_OVER` and a
-    // `WME_OUT` that `hitTestGlobalPoint` finds off the window do; they reach only a hit target.
+    // Pixi's enter and leave answer for the bubble and everything in it; they reach only a hit
+    // target.
     return (
         <RoomObjectBubbleContext value={{ forcePlacement, getBottomCentre }}>
             <Box

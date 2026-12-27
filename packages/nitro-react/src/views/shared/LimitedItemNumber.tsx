@@ -1,15 +1,15 @@
 import { Box, LayoutImage, ThemeImage } from '#base/theme';
 
-/** The `unique_item_label_number_glyphs` strip: `x, width` of each digit, from the window manager manifest. */
+/** Each digit's x and width in the `unique_item_label_number_glyphs` strip. */
 const GLYPHS: [ number, number ][] = [ [ 1, 5 ], [ 6, 3 ], [ 9, 5 ], [ 14, 5 ], [ 19, 5 ], [ 24, 5 ], [ 29, 5 ], [ 34, 5 ], [ 39, 5 ], [ 44, 5 ] ];
 const GLYPH_HEIGHT = 5;
 const GLYPH_STRIP = LayoutImage('habbo-window-manager-com/unique_item_label_number_glyphs.png');
-/** `LimitedItemNumberBitmap.createBitmap` draws nothing for anything it cannot fit in six digits. */
+/** Nothing is drawn for a number that does not fit in six digits. */
 const MAX_NUMBER = 999999;
 
 /**
- * A number set in the strip's glyphs, centred in a `width`x5 slot (20 on the plaque) -
- * `LimitedItemNumberBitmap.createBitmap`. The catalogue's grid overlay sets its serial in a 24px slot.
+ * A number in the strip's glyphs, centred in a `width`x5 slot: 20 on the plaque, 24 on the
+ * catalogue's grid overlay.
  */
 export const LimitedItemNumber = ({ value, width = 20, layout }: { value: number; width?: number; layout: { left: number; top?: number; bottom?: number } }) => {
     const digits = ((value < 0) || (value > MAX_NUMBER)) ? [] : String(value).split('').map(Number);

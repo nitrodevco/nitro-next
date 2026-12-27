@@ -11,19 +11,18 @@ import { userStore } from '#base/context/user';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The room session's lifecycle - Flash's `RoomSessionManager`: the connection opening starts
- * the session, `RoomReady` names the room the engine should build, and closing, an access
- * denial or a failed connect ends it and puts the hotel view back.
+ * The room session's lifecycle (`RoomSessionManager`): the connection opening starts it, `RoomReady`
+ * names the room to build, and closing, an access denial or a failed connect ends it and puts the
+ * hotel view back.
  */
 export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConnection) => {
-    // RoomMessageHandler keeps the current room id so it can dispose it on the next enter
+    // The current room id, kept to dispose it on the next enter.
     let currentRoomId = 0;
 
     /*
-     * `HabboInventory.roomSessionEventHandler` on RSE_ENDED: `deselectAllEffects` - no effect is
-     * worn any more, so the effects window stops showing one as worn, and the server is told to
-     * take the worn effect off. The effect the player last chose is kept, so it can be put back on
-     * in the next room (`effects.reactivate.on.room.entry`).
+     * The session ended, so no effect is worn: the effects window shows none, and the server is told
+     * to take the worn one off. The last chosen effect is kept, so it can be put back on in the next
+     * room (`effects.reactivate.on.room.entry`).
      */
     const deselectAllEffects = () => {
         userStore.getState().selectAvatarEffect(0);
@@ -32,28 +31,21 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
     };
 
     /*
-     * The room instance exists from the moment a session starts, the way Flash does it:
-     *   RoomEngine.onRoomSessionEvent "RSE_STARTED" -> setCurrentRoom(session.roomId)
-     * fires as soon as the client sends its OpenFlatConnection (`goToRoom`) - that is the
-     * black "entering" screen while the doorbell rings, the password is checked or the room
-     * packets are still on their way. The two server-side entries go through the same guard:
-     *   RoomMessageHandler.onRoomReady -> if (currentRoomId != roomId) setCurrentRoom(roomId)
-     * (a teleport or server-forced move, where no session was started client-side), and
-     * OpenConnection (RS_CONNECTED), which is a no-op for a session already started.
-     * setCurrentRoom disposes the previous room before adopting the new id. Build 145 also
-     * builds the room it is in anew on `RoomReady` (`onRoomReady` below).
+     * The room exists from the moment a session starts, as in Flash: it is the black "entering"
+     * screen while the doorbell rings, the password is checked or the room packets are on their way.
+     * The server-side entries (a teleport or forced move, where the client started no session) come
+     * through here too, and do nothing for a room already current.
      *
-     * `force` is RoomSessionManager.createSession: a new session always replaces the current
-     * one, even for the same room id.
+     * `force`: a new session always replaces the current one, even for the same room id.
      *
-     * Not Flash's: a room a client module keeps is drawn on rather than disposed, and a room a module
-     * already draws is taken as it is (`commands/room/secondaryRooms.ts`).
+     * Not Flash's: a room a client module keeps is drawn on rather than disposed, and a room a
+     * module already draws is taken as it is (`commands/room/secondaryRooms.ts`).
      */
     const enterRoom = (roomId: number, force: boolean = false) => {
         if (!force && currentRoomId === roomId) return;
 
-        // The queue window is the session's (`RoomUI` makes it with the room desktop): a new
-        // session starts without one, and the server sends its own line's status if it has one.
+        // The queue window is the session's: a new session starts without one, and the server sends
+        // its own line's status if it has one.
         navigatorStore.getState().setRoomQueue(undefined);
 
         let keepPrevious = false;
@@ -65,7 +57,7 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
 
             if (!keepPrevious) {
                 GetRoomEngine().disposeRoom(currentRoomId);
-                // `RoomSessionManager.disposeSession`: the ended session's content may go once nothing uses it.
+                // The ended session's content may go once nothing uses it.
                 GetRoomEngine().purgeRoomContent();
             }
         }
@@ -81,12 +73,9 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
     };
 
     /**
-     * Build 145's `RoomMessageHandler._onRoomReady`: `RoomReady` for the room already built
-     * (`getRoom(roomId) != null`) is the server sending it again, and the room is built anew -
-     * `setCurrentRoom` disposes it - in the same session: nothing a session's end does happens.
-     * `RoomSessionHandler`'s `sessionReinitialize` resets the session for it (`RoomSession.reset`):
-     * build 145 forgets its users and the own user's index even for the same room, and keeps the
-     * rest of what the session knows of the room (rights, ownership, the trade mode).
+     * `RoomReady` for the room already built is the server sending it again: the room is built anew
+     * in the same session, so nothing a session's end does happens. The session forgets its users
+     * and the own user's index, and keeps the rest (rights, ownership, the trade mode).
      */
     const onRoomReady = (roomId: number) => {
         const state = roomStore.getState();
@@ -105,7 +94,6 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
         roomStore.getState().setRoom(GetRoomEngine().createRoom(roomId), { state: session });
     };
 
-    // RSE_ENDED: resetCurrentRoom(); disposeRoom(session.roomId); the landing view comes back
     const leaveRoom = () => {
         // The queue window goes with the session's room desktop.
         navigatorStore.getState().setRoomQueue(undefined);
@@ -116,7 +104,6 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
             keepRoomBeingLeft(roomStore.getState().room, undefined);
 
             GetRoomEngine().disposeRoom(currentRoomId);
-            // `RoomSessionManager.disposeSession` -> `purgeRoomContent`.
             GetRoomEngine().purgeRoomContent();
 
             currentRoomId = 0;
@@ -148,9 +135,8 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
         on(CloseConnectionMessage, () => leaveRoom()),
 
         /*
-         * RoomSessionHandler.onFlatAccessDenied: no username means our own doorbell ring was
-         * refused / unanswered -> RS_DISCONNECTED -> the pending session is disposed. (A username
-         * is a verdict on someone else ringing at a room we control.)
+         * No username means our own doorbell ring was refused or unanswered, so the pending session
+         * is disposed. A username is a verdict on someone else ringing at a room we control.
          */
         on(FlatAccessDeniedMessage, (data) => {
             if (data.username.length) return;
@@ -158,7 +144,7 @@ export const registerRoomDirectoryHandlers = ({ subscribe, send }: WebSocketConn
             leaveRoom();
         }),
 
-        // The navigator quits the pending session and Flash's landing view disposes it: back to the hotel view.
+        // The navigator quits the pending session; this puts the hotel view back.
         on(CantConnectMessage, () => leaveRoom()),
     ]);
 

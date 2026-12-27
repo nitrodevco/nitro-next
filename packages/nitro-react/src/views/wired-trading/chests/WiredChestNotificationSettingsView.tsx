@@ -1,15 +1,9 @@
 /**
- * The chest notification settings - Flash `chests/settings/ChestNotificationSettingsUI`, an ubuntu
- * wired window 350 wide whose sections scroll between 320 and a 2.4th of the screen:
+ * The chest notification settings window (`ChestNotificationSettingsUI`): the usage info, which
+ * notifications to send and when. The wired notifications (someone withdraws, chest empty, wired
+ * transaction) are disabled until the chest has the wired upgrade.
  *
- * - the usage info (collapsed);
- * - which notifications (`BorderSection`): the generic pair (chest full, donation) and the
- *   wired trio (someone withdraws, chest empty, wired transaction), the latter disabled until the
- *   chest has the wired upgrade;
- * - when to notify (`notify_mode`, 0 or 1).
- *
- * `onEdit` fills the form from the chest furni's data; "ready" sends
- * `SetChestNotificationPreferences` and the window closes on the matching
+ * "ready" sends `SetChestNotificationPreferences` and the window closes on the matching
  * `ChestPreferencesUpdateSuccess`.
  */
 import { useState } from 'react';

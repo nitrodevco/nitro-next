@@ -5,22 +5,19 @@ import { useConfigBoolean } from '#base/context/system';
 import { Box } from '#base/theme';
 import { GroupBadgeImage } from '#base/views/shared/GroupBadgeImage';
 
-/** The `face` bitmap's 20x20 slot (`focusUserFace(..., 20, 20)`). */
+/** The size of the `face` bitmap's slot. */
 const FACE_SIZE = 20;
 
 export interface FriendListFaceProps {
     figure: string;
     gender?: AvatarGenderType;
-    /** A group chat's entry (`Friend.isGroupFriend`): its `figure` is the group's badge code. */
+    /** A group chat's entry: its `figure` is the group's badge code. */
     groupBadge?: boolean;
 }
 
 /**
- * What `refreshFigure` copies into an entry's `face` bitmap. `HabboFriendList.getAvatarFaceBitmap`
- * is `HabboFaceFocuser.focusUserFace(image, "head", 2, scale, 20, 20)` of the `h` head at half size
- * with `zoom.enabled` (`sh` at full size without): the face box copied into a 20x20 bitmap at
- * `(0, (20 - box) / 2)`, cut to it. A group friend's is `getSmallGroupBadgeBitmap`, here the badge
- * at half size.
+ * An entry's face in its 20x20 bitmap: the `h` head at half size with `zoom.enabled`, `sh` at full
+ * size without. A group friend shows the group badge at half size.
  */
 export const FriendListFace = ({ figure, gender = AvatarGenderType.Unisex, groupBadge = false }: FriendListFaceProps) => {
     const zoom = useConfigBoolean('zoom.enabled');

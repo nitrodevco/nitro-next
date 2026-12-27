@@ -1,8 +1,7 @@
 /**
- * Build 128's `frameSource="counter"` on an avatar animation layer (`AnimationLayerData`, read in
- * `AvatarImageCache.getImageContainer`): the body part keeps the frame the counter is at instead of
- * the layer's own `frame`. The frame the cache settles on is the one it asks the structure for the
- * body part's offset at.
+ * `frameSource="counter"` on an avatar animation layer: the body part keeps the frame the counter is
+ * at instead of the layer's own `frame`. The frame the cache settles on is the one it asks the
+ * structure for the body part's offset at.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

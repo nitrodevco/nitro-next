@@ -5,7 +5,7 @@ import { DrawnIn } from './DrawnIn';
 import { DrawSlot } from './DrawSlot';
 import { ClipEscapeContext } from './templateViewContext';
 
-/** The key of a clipping window's escape layer among its draw layers, apart from every child slot. */
+/** Apart from every child slot. */
 export const ESCAPE_SLOT = -1;
 
 /** The key of a `split` child's own-context layer among its parent's draw layers. */
@@ -16,7 +16,7 @@ const liftSlot = (index: number) => -1000000 - index;
 
 const NO_LIFTS: ReadonlyMap<number, number> = new Map();
 
-/** The render layers of one window's children, by the sibling they draw before; made once each. */
+/** Keyed by the sibling they draw before; made once each. */
 export const useDrawLayers = () => {
     const [ layers ] = useState(() => new Map<number, RenderLayer>());
 
@@ -33,19 +33,15 @@ export const useDrawLayers = () => {
 };
 
 /**
- * Where a press lands is the window tree's business, not the drawing's: `MouseEventProcessor` takes
- * the windows under the point that process input (`groupParameterFilteredChildrenUnderPoint(point,
- * list, 1)`, in tree order) and tries the last first, so a later sibling takes the press over an
- * earlier one wherever they meet - whichever of them draws on top. Pixi hits in the order it draws,
- * so the children stay in tree order and a child `childDrawOrder` moves under an earlier sibling is
- * only drawn there, through a `RenderLayer` placed before that sibling (which hit testing ignores):
- * `sanction_info_xml`'s `ok_button` draws under `faq_link`'s display object and still takes the
- * press where the link's box covers it.
+ * Presses follow tree order, not drawing: `MouseEventProcessor` tries the last window under the
+ * point first, so a later sibling wins over an earlier one whichever draws on top. Pixi hits in draw
+ * order, so children stay in tree order and one `childDrawOrder` moves under an earlier sibling is
+ * only drawn there, through a `RenderLayer` placed before it (ignored by hit testing).
+ * `sanction_info_xml`'s `ok_button` draws under `faq_link` and still takes the press.
  *
- * `drawOrder` is the order of `indices` (a subset of the children) as they draw. A moved child that
- * still draws after every child before it in the tree is in place and needs no layer. A `split` one's
- * windows with a context of their own draw at its place in the tree, through a layer of their own
- * (`ClipEscapeContext`) - or through `escape`, the one a clipping ancestor's mask gives, past it.
+ * `drawOrder` is the order `indices` (a subset of the children) draw in. A moved child still drawn
+ * after all earlier ones needs no layer. A `split` child's own-context windows draw at its tree
+ * place through their own layer (`ClipEscapeContext`), or through a clipping ancestor's `escape`.
  */
 export const treeOrderedChildren = (drawOrder: number[], moved: Set<number>, views: Map<number, ReactNode>, layers: (slot: number) => RenderLayer, split: Set<number>, escape: RenderLayer | undefined, lifted: ReadonlyMap<number, number> = NO_LIFTS): ReactNode[] => {
     const slots = new Map<number, number[]>();
@@ -66,8 +62,8 @@ export const treeOrderedChildren = (drawOrder: number[], moved: Set<number>, vie
 
     if (!relayered.size && !liftedHere.length) return drawOrder.map(index => views.get(index));
 
-    // A lifted child's windows with a context of their own draw through a layer placed after the
-    // last sibling drawn into the context over it (or through `escape`, past a clipping mask).
+    // A lifted child's own-context windows draw through a layer after the last sibling drawn over
+    // it, or through `escape`.
     const liftLayers = new Map(liftedHere.map(([ index ]) => [ index, escape ?? layers(liftSlot(index)) ]));
     const liftSlots = new Map<number, number[]>();
 
@@ -113,7 +109,7 @@ export const treeOrderedChildren = (drawOrder: number[], moved: Set<number>, vie
             continue;
         }
 
-        // A lifted child's own-context windows go through its lift layer, after this split one's place.
+        // A lifted child's go through its lift layer instead.
         const ownContexts = (split.has(index) && !liftLayers.has(index)) ? (escape ?? layers(splitSlot(index))) : undefined;
 
         out.push(

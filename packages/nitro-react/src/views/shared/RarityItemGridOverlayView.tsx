@@ -6,15 +6,12 @@ import { LimitedItemNumber } from './LimitedItemNumber';
 const NUMBER_WIDTH = 24;
 
 export interface RarityItemGridOverlayViewProps {
-    /** `rarityLevel`. */
     rarityLevel: number;
 }
 
 /**
- * The rarity plaque over a grid item's icon - the `rarity_item_overlay_grid` window widget,
- * `RarityItemGridOverlayWidget`, which builds `rarity_item_overlay_griditem_xml` as its root
- * window. `set rarityLevel` fills `rarity_item_overlay_plaque_number_bitmap` with
- * `LimitedItemNumberBitmap.createBitmap`, as the limited plaque draws its number.
+ * The rarity plaque over a grid item's icon (`rarity_item_overlay_grid`). Its number is drawn as the
+ * limited plaque draws its own.
  */
 export const RarityItemGridOverlayView = ({ rarityLevel }: RarityItemGridOverlayViewProps) => (
     <TemplateWindow

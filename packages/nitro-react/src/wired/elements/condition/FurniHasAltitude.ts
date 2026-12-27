@@ -1,16 +1,14 @@
 /**
- * `conditions/FurniHasAltitude` (`wf_cnd_has_altitude`) - the picked furni's altitude compares to
- * a height.
+ * The picked furni's altitude compares to a height (`wf_cnd_has_altitude`).
  *
- * Int params: `[ altitude, comparison ]` - the altitude in hundredths of a tile, 0 to 8000
- * (`setaltitude`, `SliderValueHundredth`), and the comparison 0 less than, 1 equal, 2 greater than.
+ * Int params: `[ altitude, comparison ]`. The altitude is in hundredths of a tile, 0 to 8000, and
+ * the comparison 0 less than, 1 equal, 2 greater than.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ConditionCodes } from './conditionCodes';
 
-/** `createSliderSection("wiredfurni.params.setaltitude", "", new SliderValueHundredth(), 0, 8000, 1)`. */
 export const FURNI_HAS_ALTITUDE_MAX = 8000;
 
 export interface FurniHasAltitudeConditionForm {

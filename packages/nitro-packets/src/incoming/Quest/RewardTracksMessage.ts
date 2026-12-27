@@ -1,4 +1,4 @@
-// From the AS3 `RewardTracksMessageParser`: the disabled flag, the tracks, then the reload flag.
+// The disabled flag, the tracks, then the reload flag.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IRewardTrackData, RewardTrackDataParser } from '../Data/RewardTrackDataParser';

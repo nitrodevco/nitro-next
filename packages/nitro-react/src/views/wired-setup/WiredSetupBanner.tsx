@@ -1,12 +1,7 @@
 /**
- * The banner behind the title and the header of the illumina frame - the `wired_banner`
- * container of `illumina_light_frame_wired` (the skin the style's frame, style 102, uses), which
- * `FramePreset.fixHeight` sizes through its `wired_header_bg` tag to the header's height plus
- * the frame's top margin and one `sectionSpacing`.
- *
- * Inside it, as the skin lays them out: `illumina_wired_bg_left` at the top left at 10%, a black
- * wash at 10% over the whole banner, and `illumina_wired_bg_right` held to the right edge, 19px
- * above the banner's top, at 12%. The banner clips what falls outside it.
+ * The banner behind the title and header of the illumina frame (`wired_banner` in
+ * `illumina_light_frame_wired`, style 102). It is as tall as the header plus the frame's top margin
+ * and one `sectionSpacing`, and clips what falls outside it.
  */
 import { Box, LayoutImage, Region, ThemeImage } from '#base/theme';
 

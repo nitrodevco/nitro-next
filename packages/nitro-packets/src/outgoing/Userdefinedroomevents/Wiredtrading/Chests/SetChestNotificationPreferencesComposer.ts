@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The chest notification settings window; each field mirrors a key of the chest furni's data map. */
@@ -18,7 +18,7 @@ export type SetChestNotificationPreferencesComposerType = {
     notifyOnWiredTransaction: boolean;
 };
 
-/** Flash `SetChestNotificationPreferencesMessageComposer`, sent by `ChestNotificationSettingsUI`; answered by `ChestPreferencesUpdateSuccessMessage`. */
+/** Answered by `ChestPreferencesUpdateSuccessMessage`. */
 export class SetChestNotificationPreferencesComposer implements IOutgoingPacket<SetChestNotificationPreferencesComposerType> {
     public constructor(private params: SetChestNotificationPreferencesComposerType) { }
 

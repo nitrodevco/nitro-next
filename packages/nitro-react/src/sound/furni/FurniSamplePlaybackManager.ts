@@ -3,34 +3,31 @@ import { loadSound } from '../soundContext';
 import { getSoundSampleUrl } from '../soundSampleUrl';
 
 /**
- * The sound blocks' samples - Flash's `FurniSamplePlaybackManager`. A furni whose logic carries a
- * `soundSample` announces it when it lands in the room (`ROOM_OBJECT_INITIALIZED`, with the pitch
- * its height gives), plays it when its state changes (`PLAY_SAMPLE`), re-pitches it when it is
- * moved up or down (`CHANGE_PITCH`) and lets it go when it leaves (`ROOM_OBJECT_DISPOSED`). Each
- * furni gets its own `HabboSoundWithPitch` at the furni volume.
+ * The sound blocks' samples (`FurniSamplePlaybackManager`). A furni whose logic has a `soundSample`
+ * announces it when it lands in the room, plays it on a state change, re-pitches it when moved up or
+ * down and lets it go when it leaves. Each furni gets its own `HabboSoundWithPitch` at the furni
+ * volume.
  *
- * Written the way Sulake's JavaScript build of the class is (`habbo-js`), which fixes two things the
- * AS3 gets wrong: it keys the loading sounds by sample and the objects waiting on each, so ten
- * blocks of one sample share one download and one decode instead of the AS3's
- * `_loadingSamples.getValues().indexOf(sampleId)` (a lookup among object ids) deciding it; and a
+ * As in Habbo's JavaScript client, which fixes two things in the AS3: loading is keyed by sample
+ * with the objects waiting on each, so blocks of one sample share one download and decode, and a
  * decoded sample is kept, so a block placed later plays at once.
  *
- * Port only: `reset`, which the room bridge calls when the room changes. Flash's objects all
- * announced their disposal before the room went; here the room's event handler is gone by then, and
- * object ids start over in the next room, where a stale sample would answer for a new block.
+ * `reset` is not in Flash: here the room's event handler is gone before the furni announce their
+ * disposal, and object ids start over in the next room, where a stale sample would answer for a new
+ * block.
  */
 export class FurniSamplePlaybackManager {
     private _disposed = false;
     private _volume = 1;
-    /** Object id -> its sound, once the sample is in. */
+    /** By object id, once the sample is in. */
     private _loadedSamples = new Map<number, HabboSoundWithPitch>();
-    /** Sample id -> the objects waiting for it, while it downloads. */
+    /** Object ids waiting for each sample id while it downloads. */
     private _waiting = new Map<number, number[]>();
-    /** Sample id -> the decoded sample. */
+    /** Decoded samples by sample id. */
     private _decoded = new Map<number, AudioBuffer>();
-    /** Object id -> the sample it asked for. */
+    /** The sample each object asked for. */
     private _sampleOfObject = new Map<number, number>();
-    /** Object id -> the pitch it announced itself with. */
+    /** The pitch each object announced itself with. */
     private _pitchOfObject = new Map<number, number>();
 
     public get disposed(): boolean {
@@ -45,7 +42,7 @@ export class FurniSamplePlaybackManager {
         this._disposed = true;
     }
 
-    /** Every furni's sound let go; the decoded samples are kept for the next room. */
+    /** Lets go every furni's sound; the decoded samples are kept for the next room. */
     public reset(): void {
         for (const sound of this._loadedSamples.values()) sound.dispose();
 
@@ -61,7 +58,6 @@ export class FurniSamplePlaybackManager {
         for (const sound of this._loadedSamples.values()) sound.volume = volume;
     }
 
-    /** `onRoomObjectInitializedEvent`. */
     public onRoomObjectInitialized(objectId: number, sampleId: number, pitch: number): void {
         if (this._disposed || (sampleId === -1)) return;
 
@@ -69,12 +65,11 @@ export class FurniSamplePlaybackManager {
         this.addSampleForFurni(objectId, sampleId);
     }
 
-    /** `onRoomObjectDisposedEvent`. */
     public onRoomObjectDisposed(objectId: number): void {
         this.removeSampleForFurni(objectId);
     }
 
-    /** `onRoomObjectPlaySampleEvent`: a block whose sample is still downloading stays silent. */
+    /** A block whose sample is still downloading stays silent. */
     public onRoomObjectPlaySample(objectId: number): void {
         const sound = this._loadedSamples.get(objectId);
 
@@ -84,7 +79,6 @@ export class FurniSamplePlaybackManager {
         sound.play();
     }
 
-    /** `onRoomObjectChangeSamplePitchEvent`. */
     public onRoomObjectChangeSamplePitch(objectId: number, pitch: number): void {
         this._loadedSamples.get(objectId)?.setPitch(pitch);
     }
@@ -134,7 +128,6 @@ export class FurniSamplePlaybackManager {
         this._pitchOfObject.delete(objectId);
     }
 
-    /** `loadSample` / `onSampleLoadComplete` / `ioErrorHandler`. */
     private async loadSample(sampleId: number): Promise<void> {
         const buffer = await loadSound(getSoundSampleUrl(sampleId));
 

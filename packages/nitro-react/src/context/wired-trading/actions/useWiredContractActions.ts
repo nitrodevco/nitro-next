@@ -1,7 +1,7 @@
 /**
  * The contract slice's actions: the rule editors of the contract windows and the element window.
- * Saving goes through `wiredTradingCommands`. Read off the store once: a component using these
- * re-renders for nothing.
+ * Saving goes through `wiredTradingCommands`. Read off the store once, so using these causes no
+ * re-renders.
  */
 import { wiredTradingStore } from '../store/WiredTradingStore';
 

@@ -1,7 +1,7 @@
 /**
- * The Flash client's launch parameters (`forward.type`, `forward.id`, `friend.id`...) were
- * flashvars on the embed; here they come from the page's query string, with the loaded
- * config as a fallback so a deployment can pin one. Returns undefined when neither has it.
+ * Flash's launch parameters (`forward.type`, `forward.id`, `friend.id`...) came as flashvars; here
+ * they come from the page's query string, else the loaded config, so a deployment can pin one.
+ * Undefined when neither has it.
  */
 export const GetLaunchParameter = (key: string): string | undefined => {
     const fromUrl = new URLSearchParams(window.location.search).get(key);

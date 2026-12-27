@@ -1,18 +1,13 @@
 /**
- * The dialog's header - `main_layout/HeaderPreset` with its two faces, picked the way
- * `PresetManager.createHeaderPreset` does:
+ * The dialog's header (`HeaderPreset`). Volter styles show the holder's type icon and the whole
+ * name; the others split the name on its first colon and show the first part in small upper case
+ * over the rest.
  *
- * - `IlluminaHeaderPreset`: the furni's name split on its first colon, the part before it in
- *   upper case at 11px, the rest in the style's header size and `0x494949`, 2px apart;
- * - `VolterHeaderPreset` (every `isVolter` style): the holder's type icon and the whole name.
+ * Under the name there may be one textual button and the element's source type selector. Under a
+ * visible button the bottom padding is `headerBottomMarginWithLink`.
  *
- * Flash has no header for ubuntu (`createHeaderPreset` throws); ubuntu is not offered as a setup
- * style (`STYLE_OPTIONS`), and would get the illumina face here.
- *
- * Under the name the header may carry one textual button (`buttonMode`) and, beside it, the
- * element's source type selector (`§_-J2U§.getHeaderSourceTypeSelectorParam`). The header's
- * padding is `headerMargin` all round, except under a visible button, where it is
- * `headerBottomMarginWithLink`.
+ * Flash has no header for ubuntu. Ubuntu is not offered as a setup style, and would get the illumina
+ * face here.
  */
 import { WiredHolderKey, WiredStyle } from '#base/wired';
 
@@ -24,11 +19,8 @@ import { WiredStaticBitmap } from './kit/WiredStaticBitmap';
 import { WiredText } from './kit/WiredText';
 import { WiredTextualButton } from './kit/WiredTextualButton';
 
-/** `IlluminaHeaderPreset` `_name2Preset`'s `textColor` (4802889). */
 const ILLUMINA_NAME_COLOR = '#494949';
-/** `IlluminaHeaderPreset` `_name1Preset`'s `fontSize`. */
 const ILLUMINA_TYPE_FONT_SIZE = 11;
-/** `IlluminaHeaderPreset.createTopHeaderElement`'s list `spacing`. */
 const ILLUMINA_NAME_SPACING = -2;
 
 export interface WiredSetupHeaderSourceTypeSelector {
@@ -39,17 +31,17 @@ export interface WiredSetupHeaderSourceTypeSelector {
 
 export interface WiredSetupHeaderProps {
     style: WiredStyle;
-    /** `getElementName(stuffTypeId)` - the furni's localized name, or `NAME: <type id>`. */
+    /** The furni's localized name, or `NAME: <type id>`. */
     name: string;
     holder: WiredHolderKey;
-    /** The textual button's caption, already localized; absent for `BUTTON_MODE_NONE`. */
+    /** Already localized; absent for `BUTTON_MODE_NONE`. */
     buttonText?: string;
     buttonVisible: boolean;
     onButton: () => void;
     sourceTypeSelector?: WiredSetupHeaderSourceTypeSelector;
 }
 
-/** `IlluminaHeaderPreset.getNameParts` - AS3 `split(":", 2)` keeps the first two pieces only. */
+/** Only the first two pieces are kept, as with AS3's `split(":", 2)`. */
 const getNameParts = (name: string): [ string, string ] => {
     const parts = name.split(':').slice(0, 2);
 

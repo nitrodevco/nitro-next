@@ -8,11 +8,8 @@ import { userStore } from '#base/context/user';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The line into a full room - `RoomSessionHandler.onRoomQueueStatus`. The server describes every
- * queue set the room has; only the one you are actually standing in is worth showing, and its
- * club lane is the one that counts for anyone who has club.
- *
- * Returns the unsubscribe.
+ * The line into a full room. The server describes every queue set the room has; only the one you are
+ * standing in is shown.
  */
 export const registerRoomQueueHandlers = ({ subscribe }: WebSocketConnection) => subscribeAll(subscribe, [
     on(RoomQueueStatusMessage, (data) => {
@@ -28,8 +25,8 @@ export const registerRoomQueueHandlers = ({ subscribe }: WebSocketConnection) =>
         const hasClub = userStore.getState().clubLevel >= ClubLevelEnum.Club;
         const types = Object.keys(active.queues);
         /*
-         * `RoomQueueWidgetHandler.processEvent`: with both lanes open, club members are counted
-         * in the club one and everyone else in the normal one; with only one, that is the one.
+         * With both lanes open, club members are counted in the club one and everyone else in the
+         * normal one. With only one, that is the one.
          */
         const clubQueue = (types.length > 1) && hasClub && types.includes(ROOM_QUEUE_TYPE_CLUB);
         const type = (types.length > 1)

@@ -1,4 +1,5 @@
-// Body filled by hand from the AS3 parser (an obfuscated class in this build): a count, then each task.
+// Body filled by hand: the packet sync must not replace it.
+// The body: a count, then each task.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { DailyTaskInfoParser, IDailyTaskInfo } from '../Data/DailyTaskInfoParser';

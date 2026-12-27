@@ -12,23 +12,19 @@ import { RoomObjectMenuBubble } from '../object-menu/RoomObjectMenuBubble';
 /**
  * Friend requests from people in the room, as a bubble over whoever sent one.
  *
- * The request id and the requester's user id are the same number, which is how the bubble finds
- * the avatar to sit over - `RoomUsersHandler.onFriendRequest` passed it as both.
+ * The request id and the requester's user id are the same number, which is how the bubble finds the
+ * avatar to sit over.
  */
 export const RoomFriendRequestWidget = () => {
     const requests = useRoomFriendRequests();
     const { removeRoomFriendRequest } = useRoomFriendRequestActions();
     const { send } = useWebSocketContext();
-    // `RoomUI` creates `RWE_FRIEND_REQUEST` only for a session that is not spectating.
+    // A spectating session gets no friend request bubbles.
     const isSpectating = useRoomIsSpectating();
 
     if (!requests.length || isSpectating) return null;
 
-    /**
-     * `HabboFriendBarData.acceptFriendRequest` / `declineFriendRequest`: the bubble goes, and the
-     * answer is the friend list's (`§_-fK§.acceptRequest` / `declineRequest`, its requests tab),
-     * limit check and request state included.
-     */
+    /** The bubble goes, and the answer is the friend list's, limit check and request state included. */
     const answer = (requestId: number, accept: boolean) => {
         if (accept) acceptFriendRequest(send, requestId);
         else declineFriendRequest(send, requestId);
@@ -56,7 +52,7 @@ export const RoomFriendRequestWidget = () => {
     );
 };
 
-/** The bubble over the requester, found by user id - nothing while they are not in the room. */
+/** The bubble over the requester, found by user id; nothing while they are not in the room. */
 const FriendRequestBubble = ({ requesterId, children }: { requesterId: number; children: ReactNode }) => {
     const objectId = useRoomObjectIdByWebId(requesterId, RoomObjectUserType.User);
 

@@ -19,9 +19,8 @@ import { captionOf, flashBlendTag, tintOf } from './templateValues';
 import { TemplateViewContext } from './templateViewContext';
 
 /**
- * The tab windows, whose skin is their own style's: a layout's `style="0"` is left out of the
- * template, and a tab without one is style 0 - as `templateSkinKey` and the caption layout take it -
- * not the tab skin a frame around it hands down (the group editor's tabs, drawn style 3).
+ * A tab's skin is its own style's, `0` when the template omits it, not the tab skin a frame around
+ * it hands down.
  */
 const TAB_TAGS = new Set([ 'tab_context', 'tab_button' ]);
 
@@ -41,16 +40,14 @@ const ownFaceOf = (element: TemplateElement, rect: TemplateRect, context: Templa
     const variant = binding?.style ?? element.style ?? (TAB_TAGS.has(element.tag) ? '0' : undefined);
     const tintColor = tintOf(element, binding);
     const caption = captionOf(element, context, binding);
-    // A caption as plain text: the component draws it in its variant's text style (`wrapTextChildren`).
     const text = caption || undefined;
 
     return (FACES.get(element.tag) ?? plainFace)({ element, rect, context, binding, content, variant, tintColor, caption, text });
 };
 
 /**
- * What an element draws of its own, filling its rect, under its children. `content` is the children
- * of a face that holds them itself (`container_button`). A window's `BLEND_<mode>` tag blends what it
- * draws into what is behind it (`flashBlendMode`).
+ * `content` is the children of a face that holds them itself (`container_button`). A `BLEND_<mode>`
+ * tag blends what it draws into what is behind.
  */
 export const faceOf = (element: TemplateElement, rect: TemplateRect, context: TemplateViewContext, binding: TemplateBinding | undefined, content?: ReactNode): ReactNode => {
     const face = ownFaceOf(element, rect, context, binding, content);

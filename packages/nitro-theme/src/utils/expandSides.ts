@@ -1,16 +1,8 @@
 /**
- * Expands a layout's `padding` / `margin` / `inset` shorthands into the four sides they stand for,
- * so that spreading one layout over another means what it reads as.
- *
- * Yoga keeps an edge's value per edge and resolves the most specific one first - `Left` beats
- * `Horizontal` beats `All` - and `@pixi/layout`'s `applyStyle` just walks the style object calling
- * a setter per key. So `{ ...config.layout, ...layout }` does NOT let a caller's `padding: 0`
- * clear a variant's `paddingLeft: 8`: both reach Yoga, and the more specific one wins whatever
- * order they arrived in. The inventory's tab strip asked for no padding and got the tab context's
- * 8 anyway, on top of the 8 its own layout already placed it at.
- *
- * Expanding first leaves only same-specificity keys, so the later layer simply wins. A longhand
- * the same layer also states keeps its place over the shorthand, as it would in CSS.
+ * Expands `padding` / `margin` / `inset` shorthands into four sides, so a later layout spread over
+ * an earlier one wins. Yoga resolves the most specific edge first whatever the order, so without
+ * this a caller's `padding: 0` does not clear a variant's `paddingLeft: 8`. A longhand in the same
+ * layer keeps its place over the shorthand, as in CSS.
  */
 import { BoxLayout } from '../Box';
 

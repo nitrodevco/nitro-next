@@ -1,15 +1,12 @@
 /**
- * The wired setup dialog's controller - Flash's `wired_setup/UserDefinedRoomEventsCtrl`, with the
- * parts of `HabboUserDefinedRoomEvents` that feed it (`stuffSelected`, `userSelected`). Every
- * public method of the Flash class is a function here, named for what it does; the state they
- * share is `WiredSetupSlice` / `WiredClipboardSlice`.
+ * The wired setup dialog's controller (`UserDefinedRoomEventsCtrl`). The state is in
+ * `WiredSetupSlice` / `WiredClipboardSlice`.
  *
- * What Flash did to widgets is done to data: `onEditStart` is the element's `createForm`, the
- * common widgets (delay slider, selector options, quantifier radio, source pickers) edit the
- * triggerable copy in the store, and `save` reads both back. `WiredConfigurationCache` is not
- * ported: Flash cached each built window tree per box type because building one was slow, and a
- * React tree needs no such cache. The one thing the cache let leak from edit to edit - which
- * sections of a box type were left collapsed - is therefore not carried over either.
+ * What Flash did to widgets is done to data: an element's `createForm` builds the form, the common
+ * widgets (delay slider, selector options, quantifier radio, source pickers) edit the triggerable
+ * copy in the store, and `save` reads both back. Flash's cache of built windows is not ported, since
+ * a React tree needs none, so which sections of a box type were left collapsed does not carry over
+ * from edit to edit as it did there.
  */
 import { RoomObjectCategoryEnum, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
@@ -29,7 +26,7 @@ import { openClientLink } from '../system/clientLinkCommands';
 import { wiredMenuFurniSelected, wiredMenuUserSelected } from './wiredMenuInspectionCommands';
 import { getAllWiredVariables, removeWiredVariablesListener } from './wiredSynchronizerCommands';
 
-/** `time_display` of the copy / paste / save bubbles. */
+/** How long the copy, paste and save bubbles show. */
 const NOTIFICATION_TIME_DISPLAY_MS = 2500;
 
 const notifyWired = (text: string) => notificationStore.getState().addNotification(text, 'wired', undefined, undefined, { timeDisplay: NOTIFICATION_TIME_DISPLAY_MS });
@@ -56,19 +53,17 @@ export const getWiredElementContext = (triggerable: WiredTriggerable): WiredElem
     };
 };
 
-/** `isStuffSelectionMode` - room clicks pick furni for this box. */
+/** Room clicks pick furni for this box. */
 export const isWiredStuffSelectionMode = (setup: WiredSetupSession): boolean =>
     allowFurniSelection(setup.triggerable.inputSourcesConf) || forcesFurniSelection(setup.entry.definition, setup.form);
 
-/** `isUsingAdvancedSettings`. */
 const isUsingAdvancedSettings = (triggerable: WiredTriggerable, setup: Pick<WiredSetupSession, 'entry' | 'form'>): boolean =>
     usingCustomInputSources(triggerable) || (setup.entry.definition.usingCustomAdvancedSettings?.(setup.form) ?? false);
 
-/** `activeStuffsArray` - the pick list room clicks go to. */
+/** The pick list room clicks go to. */
 const activeStuffsKey = (setup: WiredSetupSession): 'stuffIds1' | 'stuffIds2' =>
     ((!isDualFurniPickingMode(setup.triggerable.inputSourcesConf) || (setup.activeFurniPicks === WIRED_FURNI_PICKS_1)) ? 'stuffIds1' : 'stuffIds2');
 
-/** `hideFurniHighlights`. */
 const hideFurniHighlights = (setup: WiredSetupSession) => {
     const highLighter = getRoom()?.objectHighLighter;
 
@@ -76,7 +71,7 @@ const hideFurniHighlights = (setup: WiredSetupSession) => {
     highLighter?.hideAll(setup.stuffIds2, true, 2);
 };
 
-/** `UserDefinedRoomEventsCtrl.close` - also Flash's answer to `CloseConnection` and `REE_DISPOSED`. */
+/** Also runs on `CloseConnection` and when the room is disposed. */
 export const closeWiredSetup = () => {
     const { setup, closeSetup, pendingVariablesListener, setPendingVariablesListener } = wiredStore.getState();
 
@@ -94,8 +89,8 @@ export const closeWiredSetup = () => {
 };
 
 /**
- * `synchronizeTriggerable` - a box whose context lists the room's variables carries only their
- * hash; the list comes from the synchronizer, and the dialog opens once it is there.
+ * A box whose context lists the room's variables carries only their hash; the list comes from the
+ * synchronizer, and the dialog opens once it is there.
  */
 const synchronizeTriggerable = (send: Send, triggerable: WiredTriggerable): boolean => {
     const variablesList = triggerable.wiredContext.roomVariablesList;
@@ -124,9 +119,9 @@ const synchronizeTriggerable = (send: Send, triggerable: WiredTriggerable): bool
 };
 
 /**
- * `UserDefinedRoomEventsCtrl.prepareForUpdate` - one of the six `WiredFurni*` packets arrived
- * (or the box is being re-opened after a paste or a reset). In "paste into" mode the box is not
- * opened: the form being edited is saved onto it, provided it is the same type of box.
+ * One of the six `WiredFurni*` packets arrived, or the box is being re-opened after a paste or a
+ * reset. In "paste into" mode the box is not opened: the form being edited is saved onto it,
+ * provided it is the same type of box.
  */
 export const prepareWiredForUpdate = (send: Send, triggerable: WiredTriggerable) => {
     const open = wiredStore.getState().setup;
@@ -142,7 +137,7 @@ export const prepareWiredForUpdate = (send: Send, triggerable: WiredTriggerable)
 
     if (open) closeWiredSetup();
 
-    // `createWindow` returns false for a code no element serves, and nothing opens.
+    // For a code no element serves, nothing opens.
     const entry = getWiredElementByCode(triggerable.holder, triggerable.code);
 
     if (!entry) return;
@@ -168,14 +163,14 @@ export const prepareWiredForUpdate = (send: Send, triggerable: WiredTriggerable)
         stuffIds1,
         stuffIds2,
         activeFurniPicks: WIRED_FURNI_PICKS_1,
-        // `onEditStartUpdateCommonUI`: open when the box uses anything the advanced settings hold.
+        // Open when the box uses anything the advanced settings hold.
         advancedExpanded: triggerable.advancedMode && (isUsingAdvancedSettings(triggerable, { entry, form }) || (entry.definition.advancedAlwaysVisible ?? false)),
         copyIntoMode: false,
         mergedSelectionCache: {},
     });
 };
 
-/** `HabboUserDefinedRoomEvents.roomObjectAddedHandler` -> `stuffAdded`: a picked furni that (re)appears gets its look back. */
+/** A picked furni that (re)appears gets its look back. */
 export const wiredStuffAdded = (stuffId: number) => {
     const setup = wiredStore.getState().setup;
 
@@ -184,7 +179,7 @@ export const wiredStuffAdded = (stuffId: number) => {
     getRoom()?.objectHighLighter.show(stuffId, isDualFurniPickingMode(setup.triggerable.inputSourcesConf), setup.activeFurniPicks);
 };
 
-/** `UserDefinedRoomEventsCtrl.stuffSelected` - a room click picks or unpicks a furni for the box being edited. */
+/** A room click picks or unpicks a furni for the box being edited. */
 const pickWiredStuff = (stuffId: number) => {
     const { setup, patchSetup } = wiredStore.getState();
 
@@ -206,10 +201,9 @@ const pickWiredStuff = (stuffId: number) => {
 };
 
 /**
- * `HabboUserDefinedRoomEvents.stuffSelected` - a furni was selected in the room; wall items come
- * as negative ids. The selection the engine makes by itself of a furni that was just placed is
- * not a pick: it is swallowed once, together with the placed object data it came from. Otherwise
- * the setup dialog and then the wired menu (`WiredMenuController.furniSelected`) are told.
+ * A furni was selected in the room; wall items come as negative ids. The selection the engine makes
+ * by itself of a furni that was just placed is not a pick: it is swallowed once, together with the
+ * placed object data it came from.
  */
 export const wiredStuffSelected = (send: Send, stuffId: number) => {
     const { placedObject, setPlacedObject } = roomStore.getState();
@@ -224,20 +218,17 @@ export const wiredStuffSelected = (send: Send, stuffId: number) => {
     wiredMenuFurniSelected(send, stuffId);
 };
 
-/**
- * Build 140's `HabboUserDefinedRoomEvents.unk_7eb5fa`: an option of a wired menu chosen, over a user (by
- * room index) or a furni (by `wiredFurniMenuId`).
- */
+/** An option of a wired menu chosen, over a user (by room index) or a furni (by `wiredFurniMenuId`). */
 export const selectWiredContextMenuOption = (send: Send, isUser: boolean, objectId: number, optionId: number) => send(new WiredContextMenuSelectComposer({ isUser, objectId, optionId }));
 
-/** `HabboUserDefinedRoomEvents.userSelected` - a user was selected in the room, by room index. */
+/** A user was selected in the room, by room index. */
 export const wiredUserSelected = (send: Send, roomIndex: number) => {
     if (wiredStore.getState().hasClickUserWired) send(new WiredClickUserComposer({ userIndex: roomIndex }));
 
     wiredMenuUserSelected(send, roomIndex);
 };
 
-/** `UserDefinedRoomEventsCtrl.stuffRemoved` - `ObjectRemove`: the box itself going closes the dialog, a picked furni going leaves the picks. */
+/** The box itself going closes the dialog; a picked furni going leaves the picks. */
 export const wiredStuffRemoved = (stuffId: number) => {
     const { setup, patchSetup } = wiredStore.getState();
 
@@ -254,7 +245,6 @@ export const wiredStuffRemoved = (stuffId: number) => {
     }
 };
 
-/** `clearStuffPicks`. */
 export const clearWiredStuffPicks = () => {
     const { setup, patchSetup } = wiredStore.getState();
 
@@ -264,7 +254,7 @@ export const clearWiredStuffPicks = () => {
     patchSetup({ stuffIds1: [], stuffIds2: [] });
 };
 
-/** `resetToDefault` - the box as the server would hand out a new one, re-opened in place. */
+/** The box as the server would hand out a new one, re-opened in place. */
 export const resetWiredToDefault = (send: Send) => {
     const setup = wiredStore.getState().setup;
 
@@ -289,19 +279,17 @@ export const resetWiredToDefault = (send: Send) => {
     });
 };
 
-/** `getActionDelay` - 0 for a box without a delay slider. */
+/** 0 for a box without a delay slider. */
 const resolveActionDelay = ({ triggerable, entry }: WiredSetupSession): number =>
     (((triggerable.holder === 'action') && (entry.definition.allowDelaying ?? true)) ? triggerable.delayInPulses : 0);
 
-/** `resolveQuantifier` - 0 for a box without the quantifier radio, which only advanced mode conditions with a quantifier have. */
+/** 0 for a box without the quantifier radio, which only advanced mode conditions with a quantifier have. */
 const resolveQuantifier = ({ triggerable }: WiredSetupSession): number =>
     (((triggerable.holder === 'condition') && triggerable.advancedMode && (triggerable.quantifierType !== WIRED_QUANTIFIER_NONE)) ? triggerable.quantifierCode : 0);
 
 /**
- * `resolveIntParams` / `resolveStringParam` / `resolveVariableIds` - the element's `read*FromForm`,
- * with the side effects Flash's reads had: the element remembers what `rememberOnRead` says
- * (`§_-02a§.§_-V1A§`), and every variable a picker's `finalizeSelection` returned goes to the top
- * of the picker's recent tab (`NewVariablePickerHelper.addToHistory`).
+ * Reads the form with the side effects Flash's reads had: the element remembers what
+ * `rememberOnRead` says, and every variable picked goes to the top of its picker's recent tab.
  */
 const readWiredForm = ({ triggerable, entry: { definition }, form }: WiredSetupSession): Pick<WiredClipboardEntry, 'intParams' | 'stringParam' | 'variableIds'> => {
     const ctx = getWiredElementContext(triggerable);
@@ -315,13 +303,13 @@ const readWiredForm = ({ triggerable, entry: { definition }, form }: WiredSetupS
     return { intParams, stringParam, variableIds };
 };
 
-/** `createClipboardCopy` - what a save would send, kept under the box type. */
+/** What a save would send, kept under the box type. */
 export const copyWiredToClipboard = () => {
     const { setup, setClipboardEntry } = wiredStore.getState();
 
     if (!setup) return;
 
-    // `copyToClipboard` refuses a form `validateForm` rejects, with the same alert.
+    // A form that fails validation is not copied, with the same alert.
     const error = getWiredFormValidationError() ?? setup.entry.definition.validate?.(setup.form, getWiredElementContext(setup.triggerable)) ?? null;
 
     if (error !== null) {
@@ -349,7 +337,7 @@ export const copyWiredToClipboard = () => {
     notifyWired('${notification.wired.copied}');
 };
 
-/** `pasteFromClipboard` - the copy taken from a box of this type, re-opened in place. */
+/** The copy taken from a box of this type, re-opened in place. */
 export const pasteWiredFromClipboard = (send: Send) => {
     const { setup, clipboard } = wiredStore.getState();
 
@@ -377,8 +365,8 @@ export const pasteWiredFromClipboard = (send: Send) => {
 };
 
 /**
- * `UserDefinedRoomEventsCtrl.update` - validates the form and sends the save. `targetId` is the
- * box saved onto, the one being edited unless this is a "paste into".
+ * Validates the form and sends the save. `targetId` is the box saved onto, the one being edited
+ * unless this is a "paste into".
  */
 export const updateWired = (send: Send, updateMode: number = WIRED_UPDATE_MODE_NORMAL, targetId: number = -1) => {
     const { setup, setUpdateMode } = wiredStore.getState();
@@ -387,7 +375,7 @@ export const updateWired = (send: Send, updateMode: number = WIRED_UPDATE_MODE_N
 
     const { triggerable, entry: { definition }, form } = setup;
     const ctx = getWiredElementContext(triggerable);
-    // `validateForm`: the form's validation sources first (WIN63-202610121624), then the element.
+    // The form's validation sources first, then the element.
     const error = getWiredFormValidationError() ?? definition.validate?.(form, ctx) ?? null;
 
     if (error !== null) {
@@ -419,7 +407,7 @@ export const updateWired = (send: Send, updateMode: number = WIRED_UPDATE_MODE_N
     }
 };
 
-/** `isOwner` - whether the box being saved belongs to this user. */
+/** Whether the box being saved belongs to this user. */
 const isOwnWired = (stuffId: number): boolean => {
     const ownerId = getRoom()?.getRoomObject(stuffId, RoomObjectCategoryEnum.Floor)?.model.getValue<number>(RoomObjectVariableEnum.FurnitureOwnerId);
 
@@ -427,10 +415,10 @@ const isOwnWired = (stuffId: number): boolean => {
 };
 
 /**
- * `UserDefinedRoomEventsCtrl.save` - the footer's save button. At most one confirmation is asked
- * for, in Flash's order: an inverted selector that does not filter selects "everything else in
- * the room"; someone else's wired, once per session; then whatever the element itself wants
- * confirmed. Confirming any of them also counts as the non-owner confirmation (`confirmCallback`).
+ * The footer's save button. At most one confirmation is asked for, in Flash's order: an inverted
+ * selector that does not filter selects "everything else in the room"; someone else's wired, once
+ * per session; then whatever the element itself wants confirmed. Confirming any of them also counts
+ * as the non-owner confirmation.
  */
 export const saveWired = (send: Send) => {
     const { setup, nonOwnerConfirmed, setNonOwnerConfirmed } = wiredStore.getState();
@@ -443,7 +431,7 @@ export const saveWired = (send: Send) => {
     const confirm = (title: string, body: string) => showConfirm(interpolate(title), interpolate(body), () => {
         setNonOwnerConfirmed(true);
 
-        // `isEditing()`: the dialog may have gone while the question was up.
+        // The dialog may have gone while the question was up.
         if (wiredStore.getState().setup) updateWired(send);
     });
 
@@ -465,10 +453,9 @@ export const saveWired = (send: Send) => {
     else updateWired(send);
 };
 
-/** The quick menu's "save": `update(1)`, which leaves the dialog open. */
+/** The quick menu's "save", which leaves the dialog open. */
 export const saveWiredWithoutClosing = (send: Send) => updateWired(send, WIRED_UPDATE_MODE_SAVE_WITHOUT_CLOSING);
 
-/** `onSaveSuccess` - `WiredSaveSuccess`. */
 export const onWiredSaveSuccess = () => {
     const { updateMode, setUpdateMode } = wiredStore.getState();
 
@@ -479,21 +466,21 @@ export const onWiredSaveSuccess = () => {
     setUpdateMode(WIRED_UPDATE_MODE_NORMAL);
 };
 
-/** `onSaveFailure` - `WiredValidationError`. A failed "paste into" stays armed; Flash only resets the save-without-closing mode. */
+/** A failed "paste into" stays armed; Flash only resets the save-without-closing mode. */
 export const onWiredSaveFailure = () => {
     const { updateMode, setUpdateMode } = wiredStore.getState();
 
     if (updateMode === WIRED_UPDATE_MODE_SAVE_WITHOUT_CLOSING) setUpdateMode(WIRED_UPDATE_MODE_NORMAL);
 };
 
-/** `applySnapshot` - the header button of a box with a state snapshot. */
+/** The header button of a box with a state snapshot. */
 export const applyWiredSnapshot = (send: Send) => {
     const setup = wiredStore.getState().setup;
 
     if (setup) send(new ApplySnapshotComposer({ id: setup.triggerable.id }));
 };
 
-/** `viewVariableInMenu` - the header button of a variable box that already has a name. */
+/** The header button of a variable box that already has a name. */
 export const viewWiredVariableInMenu = (send: Send) => {
     const setup = wiredStore.getState().setup;
     const variableName = setup?.entry.definition.initialVariableName?.(setup.form) ?? '';
@@ -502,9 +489,8 @@ export const viewWiredVariableInMenu = (send: Send) => {
 };
 
 /**
- * `FramePreset.onEraseClick` - the RESET box's "Erase from existence" menu item: a step of the
- * `wf15` treasure hunt (the token is the box's holder key and code, `action1`), then the dialog
- * closes. Nothing is erased.
+ * The RESET box's "Erase from existence" menu item: a step of the `wf15` treasure hunt (the token is
+ * the box's holder key and code, `action1`), then the dialog closes. Nothing is erased.
  */
 export const eraseWiredFromExistence = (send: Send) => {
     const setup = wiredStore.getState().setup;
@@ -516,7 +502,7 @@ export const eraseWiredFromExistence = (send: Send) => {
     closeWiredSetup();
 };
 
-/** `WiredInputSourcePicker.onChangeInputSource` - an input source section's arrows. */
+/** An input source section's arrows. */
 export const stepWiredInputSource = (baseSourceType: number, id: number, forward: boolean) => {
     const { setup, patchSetupTriggerable } = wiredStore.getState();
 
@@ -528,8 +514,7 @@ export const stepWiredInputSource = (baseSourceType: number, id: number, forward
 };
 
 /**
- * `UserDefinedRoomEventsCtrl.setMergedSourceType` - a merged section (or an element drawing its
- * own type picker, through `WrappedSourceTypeListener`) switched between furni, users and the
+ * A merged section (or an element drawing its own type picker) switched between furni, users and the
  * element's custom sources.
  */
 export const setWiredMergedSourceType = (id: number, sourceType: number) => {
@@ -546,18 +531,17 @@ export const setWiredMergedSourceType = (id: number, sourceType: number) => {
     });
 };
 
-/** `viewLogs` - the header button of a `WriteToLogs` box. */
+/** The header button of a `WriteToLogs` box. */
 export const viewWiredLogs = (send: Send) => openClientLink(send, 'wiredmenu/logs');
 
-/** `openApiDocs` - the header button of a `VariablesWebApiAddon` box: `HabboWebTools.openWebPageAndMinimizeClient(getProperty("wired.api.docs.link"))`. */
+/** The header button of a `VariablesWebApiAddon` box, opening the `wired.api.docs.link` page. */
 export const openWiredApiDocs = () => {
     openWebPage(configString('wired.api.docs.link'));
 };
 
 /**
- * `maybeGetGuildMemberships` of `ActorIsGroupMember` / `UsersInGroup` - on each edit, ask for the
- * user's groups unless this element asked less than `timeoutSeconds` ago. When it last asked
- * (`§_-7g§`) is the element's own, so it lives in the element's memory.
+ * On each edit, ask for the user's groups unless this element asked less than `timeoutSeconds` ago.
+ * When it last asked is the element's own, so it lives in the element's memory.
  */
 export const requestWiredGuildMemberships = (send: Send, definition: { holder: WiredHolderKey; code: number }, timeoutSeconds: number) => {
     const { elementMemory, rememberWiredElement } = wiredStore.getState();

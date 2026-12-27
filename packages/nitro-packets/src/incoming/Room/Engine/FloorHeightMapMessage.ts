@@ -4,7 +4,7 @@ import { AreaHideParser } from './Data/AreaHideParser';
 import { IAreaHide } from './Data/IAreaHide';
 
 export type FloorHeightMapMessageType = {
-    /** Flash's `scale` (`true` ? 32 : 64): the unit of the room's wall locations, `LegacyWallGeometry.scale`. */
+    /** The unit of the room's wall locations (`LegacyWallGeometry.scale`): `true` is 32, `false` 64. */
     scaleType: boolean;
     fixedWallsHeight: number;
     modelData: string;

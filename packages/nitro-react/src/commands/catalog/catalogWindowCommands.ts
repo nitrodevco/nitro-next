@@ -1,13 +1,8 @@
 /**
- * `HabboCatalog.toggleCatalog(type)` - the toolbar's catalogue and Builders Club icons
- * (`onHabboToolbarEvent`). Each catalogue type has its own window (`getCatalogWindowName`); one is
- * shown at a time. Toggling the type that is showing hides it; toggling the other hides the one
- * showing and shows it. Without `builders.club.enabled`, only staff (`hasSecurity(5)`) get the
- * Builders Club catalogue - everyone else gets the normal one.
- *
- * The rest of `toggleCatalog` happens where its state is: the window asks for its index the first
- * time it opens (`CatalogComponent`), opens its front page (`useCatalogPageRequest`) and refreshes
- * the builder status (`CatalogView`).
+ * The toolbar's catalogue and Builders Club icons (`toggleCatalog`). Each catalogue type has its own
+ * window and one is shown at a time: toggling the shown type hides it, toggling the other swaps
+ * them. Without `builders.club.enabled`, only staff (`hasSecurity(5)`) get the Builders Club
+ * catalogue; everyone else gets the normal one.
  */
 import { CatalogTypeEnum } from '@nitrodevco/nitro-api';
 

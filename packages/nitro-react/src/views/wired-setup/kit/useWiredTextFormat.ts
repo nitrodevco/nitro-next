@@ -1,6 +1,6 @@
 /**
- * The Flash text format of one of the style's text templates with `TextParam`'s overrides
- * applied, memoised so that a label only rasterises again when something about it changed.
+ * The Flash text format of one of the style's text templates with the per-text overrides applied,
+ * memoised so that a label only rasterises again when something about it changed.
  */
 import { useMemo } from 'react';
 

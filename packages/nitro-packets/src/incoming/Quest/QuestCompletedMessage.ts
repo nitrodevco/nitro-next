@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IQuestMessageData, QuestMessageDataParser } from './QuestsMessage';
@@ -8,7 +8,7 @@ export type QuestCompletedMessageType = {
     showDialog: boolean;
 };
 
-/** Flash `QuestCompletedMessageParser`: the quest, then `showDialog`. */
+/** The quest, then `showDialog`. */
 export class QuestCompletedMessage implements IIncomingPacket<QuestCompletedMessageType> {
     public parse(wrapper: IMessageDataWrapper): QuestCompletedMessageType {
         const quest = QuestMessageDataParser(wrapper);

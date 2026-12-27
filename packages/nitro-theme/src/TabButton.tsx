@@ -10,8 +10,8 @@ import { expandSides, ThemeProps, ThemeWithStatesVariant, wrapTextChildren } fro
 export type TabButtonVariant = ThemeWithStatesVariant;
 
 /**
- * The height a variant's skin is drawn at when its skin layout scales it `vertical="fixed"` -
- * pinned to the top at that height rather than stretched over the button.
+ * The height of a variant's skin when its skin layout scales it `vertical="fixed"`: pinned to the
+ * top at that height, not stretched over the button.
  */
 const SKIN_HEIGHT: Readonly<Record<string, number>> = {
     3: 32,
@@ -22,7 +22,6 @@ export interface TabButtonProps extends ThemeProps<TabButtonVariant> {
     children?: ReactNode;
 }
 
-/** Flash's `TabButtonController` (`tab_button`): the state's skin behind its caption, selected or not. */
 export const TabButton: ForwardRefExoticComponent<TabButtonProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, TabButtonProps>(
     ({
         variant,

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseStrings } from '@nitrodevco/nitro-api';
 
 export type CompetitionEntrySubmitResultMessageType = {
@@ -7,11 +7,9 @@ export type CompetitionEntrySubmitResultMessageType = {
     /** One of the parser's result codes, 0-6. */
     result: number;
     requiredFurnis: string[];
-    /** The furni Flash's parser keeps as keys of a `Dictionary` and answers `isMissing` from. */
     missingFurnis: string[];
 };
 
-/** Flash's obfuscated `§_-n1q§` (`CompetitionEntrySubmitResultMessageEvent.getParser`). */
 export class CompetitionEntrySubmitResultMessage implements IIncomingPacket<CompetitionEntrySubmitResultMessageType> {
     public parse(wrapper: IMessageDataWrapper): CompetitionEntrySubmitResultMessageType {
         const goalId = wrapper.readInt();

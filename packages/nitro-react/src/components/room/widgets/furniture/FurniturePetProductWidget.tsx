@@ -16,17 +16,15 @@ import { UseProductMenuRow, UseProductMenuView } from '#base/views/room-widgets/
 
 import { RoomObjectMenuBubble } from '../object-menu/RoomObjectMenuBubble';
 
-/** `AvatarInfoWidgetHandler`: rebreeding is offered from this level up; below it the plant is fertilised instead. */
+/** From this level up rebreeding is offered; below it the plant is fertilised instead. */
 const REBREED_LEVEL = 7;
 
-/** `use_product_preview_bg`: the preview's backdrop, the pet centred over it (`updatePreviewImage`). */
+/** The preview's backdrop, the pet centred over it. */
 const PREVIEW_WIDTH = 122;
 const PREVIEW_HEIGHT = 130;
 
 interface ProductMode {
-    /** `UseProductView.updateButtons`: the bubble's row. */
     row: UseProductMenuRow;
-    /** `UseProductConfirmationView.setWindowContent` / `createWindow`. */
     frame: string;
     controller: string;
 }
@@ -48,21 +46,17 @@ const PRODUCT_MODES: Partial<Record<FurnitureSpecialType, ProductMode>> = {
 const petTypeId = (user: IRoomUserData): number => parseInt((user.figure ?? '').split(' ')[0], 10);
 
 /**
- * Using a product on a pet - shampoo, a custom part, a saddle, a monsterplant's revival, rebreed or
- * fertiliser. `AvatarInfoWidgetHandler` puts a `UseProductView` bubble over every pet the product
- * would work on (`showUseProductMenuForItems`): the product's owner's pets of the type it is cut
- * for, and for the plant products only a dead plant to revive, a grown one that cannot breed to
- * rebreed, and a growing one to fertilise. A saddled pet's bubble offers to replace its saddle.
- * Deselecting takes the bubbles down.
+ * Using a product on a pet: shampoo, a custom part, a saddle, a monsterplant's revival, rebreed or
+ * fertiliser. A bubble goes over every pet the product would work on: the product's owner's pets of
+ * the type it is cut for, and for the plant products only a dead plant to revive, a grown one that
+ * cannot breed to rebreed, and a growing one to fertilise. A saddled pet's bubble offers to replace
+ * its saddle. Deselecting takes the bubbles down.
  *
- * Picking one opens `UseProductConfirmationView` for that pet (`showUseProductConfirmation`), its
- * frame and controller the product's own: the pet as the product would leave it over
- * `use_product_preview_bg` (`petProductPreview`), the pet's and product's names in the texts, and
- * a click on the picture selecting the pet in the room. Confirming sends the product to the pet.
+ * Picking one opens a confirmation for that pet, showing the pet as the product would leave it; a
+ * click on the picture selects the pet in the room. Confirming sends the product to the pet.
  *
- * The inventory's `use_btn` asks for the same menu for an item it holds
- * (`handleUseProductMenuRequestInventoryItem`, `showInventoryUseProductSelection`): the product is
- * then the type's floor furniture data, its owner the user, and what is sent is the item's `ref`.
+ * The inventory's `use_btn` asks for the same menu for an item it holds: the product is then the
+ * type's floor furniture data, its owner the user, and what is sent is the item's `ref`.
  */
 export const FurniturePetProductWidget = () => {
     const request = useRoomWidget<Partial<InventoryPetProductRequest>>(RoomObjectWidgetRequestEvent.PET_PRODUCT_MENU);
@@ -76,17 +70,17 @@ export const FurniturePetProductWidget = () => {
     const { send } = useWebSocketContext();
     const [ chosen, setChosen ] = useState<{ objectId: number; petObjectId: number } | undefined>(undefined);
 
-    // `RoomEngineUseProductEvent.inventoryStripId`: the product stays in the inventory.
+    // With a strip id, the product stays in the inventory.
     const inventoryRequest = (request?.data?.inventoryStripId !== undefined) ? request.data : undefined;
     const product = inventoryRequest
         ? getFurnitureData({ floorItems, wallItems }, inventoryRequest.furnitureTypeId ?? -1, false)
         : furnitureData?.furnitureData;
-    // The confirmation's `§_-p1D§`: the room object, or the inventory item.
+    // The room object, or the inventory item.
     const objectId = inventoryRequest ? (inventoryRequest.inventoryStripId ?? -1) : (request?.objectId ?? -1);
     const onClose = () => closeRoomWidget(RoomObjectWidgetRequestEvent.PET_PRODUCT_MENU);
     const chosenPet = (chosen && (chosen.objectId === objectId)) ? users[chosen.petObjectId] : undefined;
 
-    // `RWROUE_OBJECT_DESELECTED`: `removeUseProductViews` - the bubbles, not an open confirmation.
+    // Deselecting takes down the bubbles, not an open confirmation.
     useRoomEventDispatcher(RoomWidgetUpdateRoomObjectEvent.OBJECT_DESELECTED, () => {
         if (request && !chosenPet) onClose();
     });
@@ -95,7 +89,7 @@ export const FurniturePetProductWidget = () => {
 
     if (!request || !product) return null;
 
-    // Flash refuses a room product unless it is yours; an inventory item always is.
+    // A room product must be yours; an inventory item always is.
     if (!inventoryRequest && (furnitureData?.ownerId !== ownUserId)) return null;
 
     const mode = PRODUCT_MODES[product.specialType];
@@ -125,7 +119,6 @@ export const FurniturePetProductWidget = () => {
                 fitToContent
                 parameters={parameters}
                 bindings={{
-                    // `updatePreviewImage`: `use_product_preview_bg`, and the pet centred over it.
                     preview_image: {
                         children: (
                             <>
@@ -151,7 +144,7 @@ export const FurniturePetProductWidget = () => {
                             </>
                         ),
                     },
-                    // `selectItemFromRoom`: the pet the dialog is about.
+                    // The pet the dialog is about.
                     preview_image_region: { onPointerTap: () => selectObject(chosenPet.objectId, RoomObjectCategoryEnum.Unit) },
                 }}
                 onConfirm={() => {
@@ -194,7 +187,7 @@ export const FurniturePetProductWidget = () => {
                 >
                     <UseProductMenuView
                         name={pet.name}
-                        // `UseProductItem.replace`: a saddle for a pet that already wears one.
+                        // A saddle for a pet that already wears one.
                         row={((product.specialType === FurnitureSpecialType.PetSaddle) && pet.hasSaddle) ? 'replace_product_saddle' : mode.row}
                         onUse={() => setChosen({ objectId, petObjectId: pet.objectId })}
                     />

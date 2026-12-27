@@ -1,8 +1,7 @@
 /**
- * The navigator in the preview host's design window, drawn by the game's own `NavigatorView` with sample
- * rooms - the top level tabs and a search result of two categories - as `NavigatorMetaData` and
- * `NavigatorSearchResultSet` would fill it, in rows (all rooms) or in tiles (the public tab) by the state, so its room rows are drawn
- * inside it and a press names them (`DesignPreviewView`). Nothing is sent. Not a Flash feature.
+ * The navigator in the preview host's design window: the game's own `NavigatorView` with sample
+ * rooms, in rows (all rooms) or tiles (the public tab) by the state, so a press names its room rows
+ * (`DesignPreviewView`). Nothing is sent. Not a Flash feature.
  */
 import { IRoomInfo, ISearchResultList, ITopLevelContext } from '@nitrodevco/nitro-packets';
 import { useEffect } from 'react';
@@ -16,7 +15,6 @@ import { NavigatorView } from '#base/views/navigator/NavigatorView';
 
 const CONTEXTS: ITopLevelContext[] = [ 'official_view', 'hotel_view', 'roomads_view', 'myworld_view' ].map(searchCode => ({ searchCode, quickLinks: [] }));
 
-/** A room as a search result lists it. */
 const room = (roomId: number, name: string, ownerName: string, population: number, playersMax: number) => ({
     roomId,
     name,
@@ -57,7 +55,7 @@ export const DesignNavigatorView = ({ state }: { state: string }) => {
         return putBack;
     });
 
-    // After the view's own opening search: the sample result in its place.
+    // Puts the sample result in place of the one from the view's own opening search.
     useEffect(() => {
         const viewMode = designState(NAVIGATOR_WINDOW, state)?.viewMode ?? 0;
 

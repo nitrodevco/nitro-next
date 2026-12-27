@@ -1,20 +1,19 @@
 /**
- * `addons/§_-Gb§` (PROJECTILE, `wf_xtra_mov_curve`) - turns the stack's furni movement into a
- * projectile shot by a user: an optional new direction (a directional system, which may also
- * turn the shooter, with a bunny hop), the animation's trajectory (straight or curved by a
- * height, and a distance from the target position, typed or a variable - merged input source 1),
- * an optional custom animation time (per tile, typed or a variable - merged input source 0 -
- * counted along x, y and z, with a speed increase), a rotation offset and the internal
- * variables it creates on the projectile.
+ * Turns the stack's furni movement into a projectile shot by a user (`wf_xtra_mov_curve`): an
+ * optional new direction (a directional system, which may also turn the shooter, with a bunny hop),
+ * the animation's trajectory (straight or curved by a height, and a distance from the target
+ * position, typed or a variable, merged input source 1), an optional custom animation time (per
+ * tile, typed or a variable, merged input source 0, counted along x, y and z, with a speed
+ * increase), a rotation offset and the internal variables it creates on the projectile.
  *
- * Int params, in order: `[ new direction, directional system, custom animation time,
- * time option, time value, time target, distance x, distance y, distance z, speed increase,
- * rotation offset, internal variables mask, change shooter direction, bunny hop, distance mode,
- * distance option, distance value, distance target, trajectory height ]` - the height is 0 for a
- * straight trajectory. Variable ids: `[ time variable, distance variable ]`.
+ * Int params, in order: `[ new direction, directional system, custom animation time, time option,
+ * time value, time target, distance x, distance y, distance z, speed increase, rotation offset,
+ * internal variables mask, change shooter direction, bunny hop, distance mode, distance option,
+ * distance value, distance target, trajectory height ]`. The height is 0 for a straight trajectory.
+ * Variable ids: `[ time variable, distance variable ]`.
  *
- * The furni source is the projectile, the user source the shooter; the shooter only matters
- * while the new direction turns them, and each merged source only while its section is on
+ * The furni source is the projectile, the user source the shooter. The shooter only matters while
+ * the new direction turns them, and each merged source only while its section is on
  * (`isInputSourceDisabled`).
  */
 import { clamp } from '#base/utils/clamp';
@@ -28,23 +27,19 @@ import { VARIABLE_REFERENCE_CUSTOM_SOURCES } from '../action/ActionVariableRefer
 import { AddonCodes } from './addonCodes';
 import { readWiredDropdownSelectedId, reinitWiredDropdownSelection } from './addonShared';
 
-/** The directional system drop-down's ids, `projectile.directional_system.<id>`. */
 export const PROJECTILE_DIRECTIONAL_SYSTEMS = [ 0, 1, 2, 3 ];
-/** `NumberInputParam(0, -1000, 1000)` - the curved trajectory's height. */
+/** The curved trajectory's height. */
 export const PROJECTILE_TRAJECTORY_MIN = -1000;
 export const PROJECTILE_TRAJECTORY_MAX = 1000;
-/** `createValueOrVariableSection(1, ..., -64, 64)` - the distance from the target. */
+/** The distance from the target. */
 export const PROJECTILE_DISTANCE_MIN = -64;
 export const PROJECTILE_DISTANCE_MAX = 64;
-/** `createValueOrVariableSection(0, ..., 1, 100000)` - the time per tile. */
+/** The time per tile. */
 export const PROJECTILE_TIME_MIN = 1;
 export const PROJECTILE_TIME_MAX = 100000;
-/** `NumberInputParam(0, 0, 100000)` - the speed increase. */
 export const PROJECTILE_SPEED_INCREASE_MAX = 100000;
-/** `createSliderSection("wiredfurni.params.projectile.rotation_offset", "offset", CONVERTER_ECHO, 0, 7, 1, false, COLLAPSED)`. */
 export const PROJECTILE_ROTATION_OFFSET_MAX = 7;
 
-/** `createSubVariableCreator("wiredfurni.params.projectile.variable.", ...)`'s variables. */
 export const PROJECTILE_SUB_VARIABLES: WiredSubVariableParam[] = [
     { id: 0, name: 'animation.tiles_travelled', hasExtraText: true },
     { id: 1, name: 'animation.user_collisions', hasExtraText: true },
@@ -56,27 +51,22 @@ export const PROJECTILE_SUB_VARIABLES: WiredSubVariableParam[] = [
     { id: 7, name: 'animation.position' },
 ];
 
-/** `onDirectionalIdSet` - the bitmap under the drop-down, `wired_misc_directional_system_<id>`. */
 export const projectileDirectionalSystemAsset = (id: number): string => `wired_misc_directional_system_${id}`;
 
 export interface ProjectileAddonForm {
-    /** `§_-L1X§` - the new direction checkbox. */
     newDirection: boolean;
-    /** The directional system drop-down's selection. */
     directionalSystem: number;
     changeShooterDirection: boolean;
     bunnyHop: boolean;
-    /** `§_-fr§` - 0 straight, 1 curved. */
+    /** 0 straight, 1 curved. */
     trajectory: number;
-    /** `§_-b23§` - the curved trajectory's height. */
     trajectoryHeight: number;
-    /** `§_-E2o§` - the distance radio, 0 to 2; 0 has no distance. */
+    /** The distance radio, 0 to 2; 0 has no distance. */
     distanceMode: number;
-    /** `§_-uU§`. */
     distance: WiredValueOrVariableState;
     customAnimationTime: boolean;
     animationTime: WiredValueOrVariableState;
-    /** `§_-71z§` - distance x, y, z. */
+    /** Distance x, y, z. */
     distanceAxes: boolean[];
     speedIncrease: number;
     rotationOffset: number;
@@ -128,7 +118,6 @@ export const projectileAddon: WiredElementDefinition<ProjectileAddonForm> = {
     ],
     readVariableIds: (form, ctx) => [ finalizePickerSelection(ctx.roomVariables, form.animationTime.picker), finalizePickerSelection(ctx.roomVariables, form.distance.picker) ],
     widthModifier: 1.3,
-    // WIN63-202610121624 `_-52p.allowScrolling`.
     allowScrolling: true,
     furniSelectionTitle: () => 'wiredfurni.params.sources.furni.title.projectile',
     userSelectionTitle: () => 'wiredfurni.params.sources.users.title.shooter',

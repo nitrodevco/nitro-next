@@ -1,21 +1,17 @@
 /**
- * `uibuilder/presets/applications/ChronoMaskFilterPreset` - the weekday and month grids of the
- * "date matches" condition (`DateMatches`): one checkbox per label, in `columns` columns, the
- * ticked ones kept as a bit mask (bit `i` for label `i`), which is the int param the box stores.
- *
- * Controlled: `mask` is the form field (`createForm` reads it straight from the int param, as
- * `mask = getInt(n)` did) and `onChange` hands back the next mask.
+ * The weekday and month grids of the "date matches" condition: one checkbox per label, the ticked
+ * ones kept as a bit mask (bit `i` for label `i`), which is the int param the box stores.
  */
 import { isCheckboxMaskBitSet, setCheckboxMaskBit } from '#base/wired';
 
 import { WiredCheckboxGroup } from './WiredCheckboxGroup';
 
 export interface WiredChronoMaskFilterProps {
-    /** One caption per bit, a literal or `${key}` (`DateMatches.buildWeekdayLabels` / `buildMonthLabels`). */
+    /** One caption per bit, a literal or `${key}`. */
     labels: readonly string[];
     mask: number;
     onChange: (mask: number) => void;
-    /** `createChronoMaskFilter`'s column count. Default 1. */
+    /** Default 1. */
     columns?: number;
 }
 

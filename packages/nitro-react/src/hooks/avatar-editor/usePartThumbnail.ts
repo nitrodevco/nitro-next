@@ -1,18 +1,13 @@
 /**
- * Clothing-part grid thumbnails straight from the avatar asset library: each part set is a
- * stack of its figure-part sprites (the render manager's own textures, shared with the avatar
- * renderer) placed by their asset offsets and tinted per colour layer at draw time. Nothing is
- * rasterised or encoded - no base64, no extra textures - so a thumbnail costs a few sprite
- * descriptors, and a colour change is just a different `tint` on the same textures.
+ * Clothing grid thumbnails straight from the avatar asset library: each part set is a stack of
+ * figure-part sprites, placed by their asset offsets and tinted per colour layer at draw time.
+ * Nothing is rasterised, so a colour change is just a different `tint`.
  *
- * Faces (`hd`) are the exception: the skin tone is a real palette swap rather than a tint, so
- * each face is rendered through the avatar imager as a head-only avatar (`hd-<id>-<colours>`,
- * the old `getFigureStringWithFace`), cropped to its head parts (`getCroppedImage`) and kept as one small render
- * texture. The imager instance itself is disposed immediately - only the cropped texture stays.
+ * Faces (`hd`) are the exception: the skin tone is a palette swap rather than a tint, so each face
+ * is rendered through the avatar imager as a head-only avatar and kept as a small render texture.
  *
- * Thumbnails are requested per grid cell (`usePartThumbnail`), not per set type: the grid is
- * virtualised, so a part's libraries only start downloading once its cell has actually been
- * rendered into view - opening a tab with hundreds of parts no longer fetches all of them.
+ * Thumbnails are requested per grid cell, not per set type: the grid is virtualised, so a part's
+ * libraries only start downloading once its cell has been rendered.
  */
 import { AvatarFigurePartType, AvatarGenderType, AvatarScaleType, AvatarSetType, IAvatarFigureContainer, IAvatarImage, IFigurePartSet, IGraphicAsset, IPartColor } from '@nitrodevco/nitro-api';
 import { GetAvatarRenderManager, TexturePool } from '@nitrodevco/nitro-renderer';
@@ -28,10 +23,9 @@ const BUILD_RETRIES = 10;
 const BUILD_RETRY_DELAY_MS = 100;
 
 /**
- * `AvatarEditorGridPartItem.DRAW_ORDER` (AvatarFigurePartType values, back to front), as a newer
- * client than the AS3 has it: `mcu` at the back and `mco` at the front (build 95's
- * `AvatarEditorGridPartItem.js`); a type it does not list sorts behind them all. Checked against
- * Flash by `scripts/drift/constants.py`.
+ * Back to front, as a newer client than the AS3 has it (`mcu` at the back, `mco` at the front); a
+ * type it does not list sorts behind them all. Checked against Flash by
+ * `scripts/drift/constants.py`.
  */
 const DRAW_ORDER = [
     AvatarFigurePartType.MiscUnder,
@@ -85,14 +79,13 @@ export interface PartThumbnail {
 }
 
 /**
- * The clothing thumbnails built while an editor is open, each with the figure (`<type>-<id>`) whose
- * libraries it draws from - held through the render manager's library purge until the editor
- * closes, as a grid draws those libraries' own textures: a purged library is a destroyed texture
- * still drawn, an empty cell. Flash copied each thumbnail into its own bitmap (`renderThumb`).
+ * The clothing thumbnails built while an editor is open, each with the figure whose libraries it
+ * draws from. Those are held through the library purge until the editor closes: a purged library is
+ * a destroyed texture still drawn, an empty cell. Flash copied each thumbnail into its own bitmap.
  */
 const thumbnails = new Map<string, { thumbnail: PartThumbnail; figure: IAvatarFigureContainer }>();
 const pending = new Map<string, Promise<PartThumbnail | undefined>>();
-/** Bumped when an editor closes: a download that finishes after that is not kept (nothing shows it). */
+/** Bumped when an editor closes: a download that finishes after that is not kept. */
 let thumbnailGeneration = 0;
 
 const keepThumbnail = (key: string, thumbnail: PartThumbnail, figure: IAvatarFigureContainer): PartThumbnail => {
@@ -116,7 +109,7 @@ const findAsset = (type: string, id: number): IGraphicAsset | undefined => {
     return undefined;
 };
 
-/** Builds the thumbnail from assets already in the library, or returns undefined if they aren't there yet. */
+/** Undefined while the assets aren't in the library yet. */
 const buildThumbnail = (partSet: IFigurePartSet): PartThumbnail | undefined => {
     const parts = [ ...partSet.parts ].sort((a, b) => {
         const indexA = DRAW_ORDER.indexOf(a.type);
@@ -136,7 +129,6 @@ const buildThumbnail = (partSet: IFigurePartSet): PartThumbnail | undefined => {
 
     if (!layers.length) return undefined;
 
-    // Normalise so the composite's bounding box starts at (0, 0) - the cell centres it.
     const minX = Math.min(...layers.map(layer => layer.x));
     const minY = Math.min(...layers.map(layer => layer.y));
     const maxX = Math.max(...layers.map(layer => layer.x + layer.texture.width));
@@ -165,9 +157,8 @@ const headPending = new Map<string, Promise<PartThumbnail | undefined>>();
 const headFigureOf = (partId: number, colors: (IPartColor | undefined)[]): string => [ HEAD_SET_TYPE, partId, ...colors.flatMap(color => (color ? [ color.id ] : [])) ].join('-');
 
 /**
- * The imager's head render as its own texture: `BodyModel.updateIconImage` used
- * `getCroppedImage("head")`, the union of the head parts' rects, so no pixels are read back.
- * The imager (and its part cache) is released before returning.
+ * The imager's head render as its own texture, cropped to the head parts' rects so no pixels are
+ * read back. The imager (and its part cache) is released before returning.
  */
 const captureHead = (avatarImage: IAvatarImage): HeadThumbnail | undefined => {
     try {
@@ -218,8 +209,8 @@ const getHeadThumbnail = (figure: string, gender: AvatarGenderType): PartThumbna
 
     const renderManager = GetAvatarRenderManager();
 
-    // Everything loaded: the imager hands back a real image straight away (a placeholder
-    // otherwise, which `captureHead` rejects - it kicks off the downloads as a side effect).
+    // With everything loaded the imager hands back a real image straight away. Otherwise it gives a
+    // placeholder, which `captureHead` rejects, and starts the downloads as a side effect.
     const immediate = renderManager.createAvatarImage(figure, AvatarScaleType.Large, gender, { resetFigure: () => {} });
     const rendered = immediate && captureHead(immediate);
 
@@ -276,8 +267,8 @@ const getThumbnail = (partSet: IFigurePartSet): PartThumbnail | Promise<PartThum
     }
 
     // The listener form rather than `downloadAvatarFigureAsync`: it queues the request until the
-    // download manager is ready, and fires once *every* library the part needs has loaded -
-    // including ones another caller (the preview avatar, a neighbouring cell) already started.
+    // download manager is ready, and fires once every library the part needs has loaded, including
+    // ones another caller already started.
     const downloaded = new Promise<void>(resolve => renderManager.downloadAvatarFigure(figureContainer, { resetFigure: () => resolve() }));
 
     const promise = downloaded
@@ -315,20 +306,17 @@ const requestThumbnail = (part: PartThumbnailRequest, setType: string, gender: A
 };
 
 /**
- * One grid cell's thumbnail. A part whose library is already loaded is present on the first
- * render; otherwise the cell shows a placeholder while the library downloads and fills in when
- * it lands. Because the grid virtualises its rows, mounting the cell is what triggers the
- * download - nothing is fetched for parts that haven't scrolled into view. Colours aren't part
- * of a clothing thumbnail (the grid tints at draw time) but are part of a face's (`hd`), which
- * is re-rendered when the skin tone changes.
+ * One grid cell's thumbnail. A part already loaded is there on the first render; otherwise the cell
+ * shows a placeholder until its library lands. Mounting the cell is what triggers the download.
+ * Colours aren't part of a clothing thumbnail but are part of a face's (`hd`), which is re-rendered
+ * when the skin tone changes.
  */
 export const usePartThumbnail = (part: PartThumbnailRequest | undefined, setType: string): PartThumbnail | undefined => {
     const gender = useAvatarEditorStore(x => x.gender);
 
     /*
-     * The thumbnail caches are the source of truth. Each lookup hands back the cached thumbnail
-     * (the same object every time), or the one in-flight promise for it - which is what
-     * subscribing waits on before asking again.
+     * Each lookup hands back the cached thumbnail (the same object every time) or the one in-flight
+     * promise for it, which subscribing waits on before asking again.
      */
     const lookup = () => (part ? requestThumbnail(part, setType, gender) : undefined);
 

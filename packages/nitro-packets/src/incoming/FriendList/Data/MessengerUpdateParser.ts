@@ -6,8 +6,8 @@ import { IMessengerUpdate } from './IMessengerUpdate';
 import { MessengerFriendParser } from './MessengerFriendParser';
 
 /**
- * One entry of Flash `FriendListUpdateMessageParser`: -1 carries the removed friend's id, 0 and 1 a
- * `FriendData`; any other action type carries nothing (friendId -1, which the friends store skips).
+ * One entry of the friend list update: -1 carries the removed friend's id, 0 and 1 a `FriendData`;
+ * any other action type carries nothing (friendId -1, which the friends store skips).
  */
 export const MessengerUpdateParser = (wrapper: IMessageDataWrapper): IMessengerUpdate => {
     const actionType = wrapper.readInt();

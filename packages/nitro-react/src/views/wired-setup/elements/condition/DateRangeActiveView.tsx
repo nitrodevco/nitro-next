@@ -1,7 +1,3 @@
-/**
- * `conditions/DateRangeActive.buildInputs` - the `startdate` and `enddate` sections, a text input
- * each with the pattern `YYYY/MM/DD HH:MM` as its tooltip.
- */
 import { DATE_RANGE_ACTIVE_MAX_LENGTH, DATE_RANGE_ACTIVE_PATTERN_HINT, DateRangeActiveConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSection } from '../../kit/WiredSection';

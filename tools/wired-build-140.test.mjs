@@ -1,8 +1,6 @@
 /**
- * Build 140's wired boxes: what their editors read and write (`onEditStart` / `readIntParamsFromForm` /
- * `readStringParamFromForm` / `readVariableIdsFromForm` of the build's `UnknownDefaultActionType_*`,
- * `UnknownDefaultAddonType_4b76bd`, `UnknownDefaultConditionType_*` and `UnknownDefaultTriggerConf_*`),
- * the input sources they switch off, and the build's changes to what was there.
+ * Wired boxes: what their editors read and write, the input sources they switch off, and the changes
+ * to boxes that were there before.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

@@ -1,7 +1,6 @@
 /**
- * Build 140's windows a wired opens for a user: what an input does to its window (`UnknownClass_875458`),
- * the keyboard's held keys and layouts (`UnknownClass_3ae1e1`, `UnknownClass_4371cd`), the cutscene's pages
- * and place (`UnknownClass_3f4bcb`, `UnknownClass_bf5e59`) and what the editor changes (`UnknownWiredUIPreset_*`).
+ * The windows a wired opens for a user: what an input does to its window, the keyboard's held keys
+ * and layouts, the cutscene's pages and place, and what the editor changes.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

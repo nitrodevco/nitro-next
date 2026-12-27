@@ -1,9 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * A quest as Flash's `QuestMessageData` reads it. Its getters name its fields out of read order - the
- * fourth integer is `activityPointType`, the fifth `id` - and `secondsLeft` follows only a seasonal one.
+ * A quest as `QuestMessageData` reads it. Flash's getters name its fields out of read order (the
+ * fourth integer is `activityPointType`, the fifth `id`), and `secondsLeft` follows only a seasonal
+ * one.
  */
 export interface IQuestMessageData {
     campaignCode: string;
@@ -25,11 +26,10 @@ export interface IQuestMessageData {
     easy: boolean;
     isSeasonal: boolean;
     secondsLeft: number;
-    /** `receiveTime`: `Date.now()` when it was read, which `secondsLeft` counts down from. */
+    /** `Date.now()` when it was read, which `secondsLeft` counts down from. */
     receiveTime: number;
 }
 
-/** `new QuestMessageData(wrapper)`. */
 export const QuestMessageDataParser = (wrapper: IMessageDataWrapper): IQuestMessageData => {
     const campaignCode = wrapper.readString();
     const completedQuestsInCampaign = wrapper.readInt();
@@ -78,7 +78,7 @@ export type QuestsMessageType = {
     openWindow: boolean;
 };
 
-/** Flash `QuestsMessageParser`: the quests, then `openWindow`. */
+/** The quests, then `openWindow`. */
 export class QuestsMessage implements IIncomingPacket<QuestsMessageType> {
     public parse(wrapper: IMessageDataWrapper): QuestsMessageType {
         const quests: IQuestMessageData[] = [];

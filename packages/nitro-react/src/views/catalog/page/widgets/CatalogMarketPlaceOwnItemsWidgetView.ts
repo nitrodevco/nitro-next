@@ -23,17 +23,16 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `MAX_SEARCH_STRING_LENGTH`. */
 const MAX_SEARCH_STRING_LENGTH = 40;
 
-/** The row prototype each status takes (`_itemTemplates`, removed from `item_list` by `init`). */
+/** The row prototype each status takes. */
 const ROW_TEMPLATES: Record<number, string> = {
     [MARKETPLACE_OFFER_STATUS_ONGOING]: 'ongoing_item',
     [MARKETPLACE_OFFER_STATUS_SOLD]: 'sold_item',
     [MARKETPLACE_OFFER_STATUS_EXPIRED]: 'expired_item',
 };
 
-/** `populateCategoryDropMenu`'s order: `getCategoryForSelection` / `getDropMenuSelectionForCategory`. */
+/** The order of the category drop menu. */
 const CATEGORIES = [ MARKETPLACE_OWN_CATEGORY_OPEN, MARKETPLACE_OWN_CATEGORY_SOLD, MARKETPLACE_OWN_CATEGORY_EXPIRED ];
 const CATEGORY_TEXTS: Record<number, { key: string; fallback: string }> = {
     [MARKETPLACE_OWN_CATEGORY_OPEN]: { key: 'shop.marketplace.own.offers.category.open', fallback: 'OPEN' },
@@ -52,7 +51,7 @@ const getStatusText = (t: Translate, offer: MarketplaceOfferData, key: string, t
     return t(timeKey, text, { timestamp: formatMarketplaceStatusTime(offer.statusTime) });
 };
 
-/** `updateList`'s `item_time`: at least a minute left, as hours and minutes. */
+/** At least a minute left, as hours and minutes. */
 const getTimeLeftText = (t: Translate, offer: MarketplaceOfferData) => {
     const minutes = Math.max(1, offer.timeLeftMinutes);
     const hours = Math.floor(minutes / 60);
@@ -63,11 +62,7 @@ const getTimeLeftText = (t: Translate, offer: MarketplaceOfferData) => {
     return t('catalog.marketplace.offer.time_left', '', { time });
 };
 
-/**
- * `updateList`: one row - a clone of the status's prototype (`claimItemWindow`) - with the name,
- * description, price (the expired row has none), the time left with `pick` (take the offer back),
- * the sold text or the expired text, and the icon with its overlays.
- */
+/** One offer's row, from its status's prototype. The expired row has no price. */
 const ownOfferItem = (from: string | TemplateElement, offer: MarketplaceOfferData, t: Translate, name: string, description: string, onPick: () => void): TemplateItem => {
     const bindings: TemplateBindings = {
         item_name: { caption: name },
@@ -89,29 +84,10 @@ const ownOfferItem = (from: string | TemplateElement, offer: MarketplaceOfferDat
 };
 
 /**
- * `marketPlaceOwnItemsWidget` - Flash's `MarketPlaceOwnItemsCatalogWidget`. `displayMainView`
- * attaches the `marketPlaceOwnItemsWidget` view, which in `layout_marketplace_own_items` (an
- * `EMBEDDED` container) is the layout's own children: `redeem_info`, the `search_container` row (the
- * `offer_category_dropmenu`, the search field with its placeholder and clear button, `search`), the
- * `item_list`, the `status_text` and the bottom buttons.
- *
- * - `init`: the row prototypes leave the list, the category menu lists open, sold and expired
- *   (`shop.marketplace.own.offers.category.*`, `OPEN` / `SOLD` / `EXPIRED` when a text is missing)
- *   and the open offers are asked for.
- * - Picking a category (`setSelectedCategory`) empties the list, says "searching", disables the
- *   bottom button and asks for that category's offers.
- * - A list arriving (`listUpdatedNotify`) is filtered by the search text taken when the search ran
- *   (`performSearch`: the button or Enter; the name and description, lower-cased, must contain
- *   it), the status gives the count, and the bottom button is enabled when the category holds
- *   anything. Offers taken back or marked seen leave the list (`removeOfferIds`).
- * - Typing only swaps the placeholder for the clear button (`updateSearchUiState`); the clear
- *   button empties the field and the filter.
- * - The bottom button is `recall_all_button` for open offers and `mark_as_seen_button` for sold or
- *   expired ones (`updateBottomActionButtons`), each behind a confirmation (`recallAllOffers` /
- *   `clearOwnHistory`). An ongoing row's `pick` takes that offer back.
- *
- * `showRedeemInfo` shows a `redeem_border` the layout no longer has, so it changes nothing. Flash
- * pools the row windows (`claimItemWindow` / `recycleItemWindow`); rows here are just cloned.
+ * The user's own marketplace offers (`MarketPlaceOwnItemsCatalogWidget`): open, sold or expired. The
+ * search filters the list by name and description, with the text taken when the search ran (the
+ * button or Enter). The bottom button recalls all open offers, or marks sold or expired ones as
+ * seen, each behind a confirmation. Flash pools the row windows; rows here are just cloned.
  */
 export const CatalogMarketPlaceOwnItemsWidgetView = ({ tags }: CatalogWidgetProps) => {
     const store = useCatalogStoreApi();
@@ -124,12 +100,12 @@ export const CatalogMarketPlaceOwnItemsWidgetView = ({ tags }: CatalogWidgetProp
     const { showConfirm } = useWindowActions();
     const [ category, setCategory ] = useState(MARKETPLACE_OWN_CATEGORY_OPEN);
     const [ searchInput, setSearchInput ] = useState('');
-    // `§_-z1v§`: the filter the last search took from the field, lower-cased.
+    // The filter the last search took from the field, lower-cased.
     const [ searchText, setSearchText ] = useState('');
     // The list serial the last category request was sent at: the list stays empty until a newer one arrives.
     const [ requestSerial, setRequestSerial ] = useState(ownOffersSerial);
 
-    // `init` -> `setSelectedCategory(1)`.
+    // Starts on the open offers.
     useEffect(() => {
         requestMarketplaceOwnItems(send, store, MARKETPLACE_OWN_CATEGORY_OPEN);
     }, [ send, store ]);
@@ -139,13 +115,11 @@ export const CatalogMarketPlaceOwnItemsWidgetView = ({ tags }: CatalogWidgetProp
         setRequestSerial(requestMarketplaceOwnItems(send, store, next));
     };
 
-    // `applySearchFilter` over `_allOffers`, once a list has arrived for this category.
     const listArrived = (ownOffersSerial !== requestSerial) && !!ownOffers;
     const offers = listArrived
         ? ownOffers.map(offer => ({ offer, ...getMarketplaceOfferTexts(offer, wallItems, t) })).filter(({ name, description }) => ((searchText === '') || (`${name} ${description}`.toLowerCase().indexOf(searchText) >= 0)))
         : [];
 
-    // `updateStatusDisplay` / `updateBottomActionButtons`.
     const statusText = !listArrived ? t('catalog.marketplace.searching') : ((offers.length > 0) ? t('catalog.marketplace.items_found', '', { count: String(offers.length) }) : t('catalog.marketplace.no_items'));
     const hasOffers = listArrived && (ownOffers.length > 0);
     const isOpen = (category === MARKETPLACE_OWN_CATEGORY_OPEN);

@@ -5,28 +5,26 @@ import { createFlashGlowFilter, WiredFurnitureBorderFilter } from '../../utils';
 import { FurnitureVisualization } from '../object';
 
 /**
- * Port of Flash `roomevents/wired_setup/RoomObjectHighLighter.as`, plus the room side of
- * `roomevents/wired_menu/tabs/tab_variable_overview/VariableHoldersHighlighter.as`, which marks
- * its furni through the same static helpers. See `IRoomObjectHighLighter` for why it lives in the
- * engine.
+ * Marks the furni and units the wired UI and the furni chooser pick out. See
+ * `IRoomObjectHighLighter` for why it lives in the engine.
  *
  * Every look is a list of filters added to `FurnitureVisualization.filters`, and a look is
- * recognised on a furni by the identity of its filters, as in Flash. The lists are shared by
- * every furni and every room: a filter here has no per-object state, so marking a thousand furni
- * costs one shader each, not a thousand.
+ * recognised on a furni by the identity of its filters, as in Flash. The lists are shared by every
+ * furni and every room: a filter here has no per-object state, so marking a thousand furni costs one
+ * shader each, not a thousand.
  *
- * - picked furni (`_filterBW`): washed out to blue-grey with its black outline turned white.
- *   Wall items (`_filterBWWall`) also get a white inner glow, as they have no outline to speak of.
- *   It goes in front of whatever else the furni carries.
- * - with two pick sets, the first set is tinted yellow (`_dualPicking1Filter`) and the second
- *   blue (`_dualPicking2Filter`) on top of that; a furni in both sets carries both tints.
+ * - picked furni (`_filterBW`): washed out to blue-grey with its black outline turned white. Wall
+ *   items (`_filterBWWall`) also get a white inner glow, as they have no outline to speak of. It
+ *   goes in front of whatever else the furni carries.
+ * - with two pick sets, the first set is tinted yellow (`_dualPicking1Filter`) and the second blue
+ *   (`_dualPicking2Filter`) on top of that; a furni in both sets carries both tints.
  * - the wired box being edited: a translucent cyan tint.
- * - variable holders: nearly the same tint with a cyan inner glow - the furni twin of
- *   `AvatarVisualization`'s `figure_highlight_variable_holder` look.
- * - the furni chosen in the furni chooser (build 140): lightened.
+ * - variable holders: nearly the same tint with a cyan inner glow, like `AvatarVisualization`'s
+ *   `figure_highlight_variable_holder` look.
+ * - the furni chosen in the furni chooser: lightened.
  *
- * Pixi's colour matrix takes its offsets in 0-1 where Flash's are 0-255. The glows are Flash's own
- * (`createFlashGlowFilter`, Flash's constructor arguments as they are).
+ * Pixi's colour matrix takes its offsets in 0-1 where Flash's are 0-255. The glows take Flash's
+ * constructor arguments as they are (`createFlashGlowFilter`).
  */
 export class RoomObjectHighLighter implements IRoomObjectHighLighter {
     private static FILTER_BW: Filter[] | undefined = undefined;
@@ -64,8 +62,8 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
     }
 
     /**
-     * Flash has no such call: `UserDefinedRoomEventsCtrl.close` hides both of its pick sets and
-     * the active wired by id. This does the same for a caller that no longer has the ids.
+     * Hides both pick sets and the active wired, for a caller that no longer has the ids. Flash has
+     * no such call and hides them by id.
      */
     public clear(): void {
         const filters = [
@@ -89,9 +87,8 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
     }
 
     /**
-     * Flash told the two kinds of unit apart by the user data's type: a pet is drawn by a
-     * furniture visualization and takes the furni filters, everything else is an avatar and
-     * takes the model flag `AvatarVisualization` draws. The visualization itself says as much.
+     * A pet is drawn by a furniture visualization and takes the furni filters; anything else is an
+     * avatar and takes the model flag `AvatarVisualization` draws.
      */
     public highlightVariableHolderUser(roomIndex: number): void {
         const object = this._room.getRoomObject(roomIndex, RoomObjectCategoryEnum.Unit);
@@ -106,7 +103,7 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
         RoomObjectHighLighter.removeVariableHolderFromUser(this._room.getRoomObject(roomIndex, RoomObjectCategoryEnum.Unit));
     }
 
-    /** `VariableHoldersHighlighter.clear`, for a caller that no longer has the ids. */
+    /** Clears the variable holders, for a caller that no longer has the ids. */
     public clearVariableHolders(): void {
         const filters = RoomObjectHighLighter.getVariableHolderFilter();
 
@@ -118,9 +115,8 @@ export class RoomObjectHighLighter implements IRoomObjectHighLighter {
     }
 
     /**
-     * Build 140's `FurniChooserWidget.unk_3431e0`. It marks an avatar's sprites too, when one is chosen
-     * in the area menu, which the avatar's next drawing takes off again; here only what keeps a filter
-     * is marked - a furni, or a pet.
+     * Flash also marks an avatar's sprites when one is chosen in the area menu, which the avatar's
+     * next drawing takes off again. Here only what keeps a filter is marked: a furni, or a pet.
      */
     public highlightChosenObject(objectId: number, category: RoomObjectCategoryEnum): void {
         RoomObjectHighLighter.addFiltersToFurni(this._room.getRoomObject(objectId, category), RoomObjectHighLighter.getChosenFilter());

@@ -1,7 +1,6 @@
 /**
- * `performance.now()` for countdowns, refreshed every second: reading the time during render is
- * impure, so a component that counts down reads it through this instead - the monotonic `useClock`
- * at a second.
+ * `performance.now()` for countdowns, refreshed every second, since reading the time during render
+ * is impure.
  */
 import { useClock } from './useClock';
 

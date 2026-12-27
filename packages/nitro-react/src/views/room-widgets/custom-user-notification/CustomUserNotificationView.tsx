@@ -9,19 +9,10 @@ import { TemplateBindings, TemplateWindow, useTemplateFrame } from '#base/theme'
 import { configReader } from '#base/utils';
 
 /**
- * Flash's `CustomUserNotificationWidget` (`ui/widget/furniture/requirementsmissing`): one of three
- * layouts by type (`open`), centred.
- * - VIP hopper / VIP gate: `viprequired_xml`, its `title` and `bodytext` the type's own texts
- *   (`setVipRequiredSpecificLocalization`: `${viphopper.viprequired.title}`, `${gate.viprequired.title}`).
- *   `buy_vip` opens the club centre and closes; `vip_benefits` shows the VIP benefits.
- * - Costume hopper: `costumehopper_costumerequired_xml`. `buy_costumes` opens the avatar editor on
- *   its effects tab when the user owns a costume (an effect of sub type 1), else the `costumes`
- *   catalogue page, and closes.
- * - Talent show vote with no stage / audience: `respect_giving_failed_notification_xml`, `body_txt`
- *   `respect.giving.failed.no.<stage|audience>` with `%users%` the hotel's
- *   `respect.talent.show.min.audience`, and `respectFailedNotificationBitmap` the matching
- *   `notifications/habbo_talent_show_<stage|audience>.png`.
- * `close` and the header close close it (`eventProc`).
+ * The popup for a missing requirement, one of three layouts by `type`
+ * (`CustomUserNotificationWidget`): VIP hopper or gate, costume hopper, or a talent show vote with
+ * no stage or audience. `buy_costumes` opens the avatar editor's effects tab when the user owns a
+ * costume (an effect of sub type 1), else the `costumes` catalogue page.
  */
 const LIBRARY = 'habbo-room-ui-com';
 
@@ -33,15 +24,14 @@ const TEMPLATES: Record<CustomUserNotificationType, string> = {
     respectfailedaudience: `${LIBRARY}/respect_giving_failed_notification_xml`,
 };
 
-/** `CustomUserNotificationWidget` picks the VIP texts by this prefix. */
+/** The VIP texts are picked by this prefix. */
 const VIP_TEXT_PREFIX: Partial<Record<CustomUserNotificationType, string>> = { viphopper: 'viphopper', vipgate: 'gate' };
 
-/** And the talent show texts and picture by this suffix. */
+/** The talent show texts and picture are picked by this suffix. */
 const RESPECT_SUFFIX: Partial<Record<CustomUserNotificationType, string>> = { respectfailedstage: 'stage', respectfailedaudience: 'audience' };
 
 export interface CustomUserNotificationViewProps {
     type: CustomUserNotificationType;
-    /** `CustomUserNotificationWidget.close`. */
     onClose: () => void;
 }
 

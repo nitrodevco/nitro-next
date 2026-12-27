@@ -1,7 +1,6 @@
 /**
- * The windows the room's wired open for the user, and the editor of a furni that has one - the messages
- * build 140's `UnknownClass_875458` listens to. The room's environment brings up the safety warning by
- * itself when it says to (`showSafetyWarning`).
+ * The windows the room's wired open for the user, and the editor of a furni that has one. The room's
+ * environment brings up the safety warning by itself when it says to (`showSafetyWarning`).
  */
 import { WiredEnvironmentMessage, WiredUiEditorMessage, WiredUiEditorOpenMessage, WiredUiHideMessage, WiredUiInputResultMessage, WiredUiSaveResultMessage, WiredUiShowMessage } from '@nitrodevco/nitro-packets';
 
@@ -10,7 +9,6 @@ import { WebSocketConnection } from '#base/context/communication';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `UnknownClass_ca8229.ACCEPTED`. */
 const INPUT_ACCEPTED = 0;
 
 export const registerWiredUiHandlers = ({ subscribe, send }: WebSocketConnection) => subscribeAll(subscribe, [

@@ -1,6 +1,6 @@
 /**
- * `AvatarAction.GESTURE_MAP` - the index a gesture is named by on the wire and in
- * `updateRoomObjectUserGesture`. The map's own order is what gives each its number.
+ * The number a gesture has on the wire and in `updateRoomObjectUserGesture`, given by the order of
+ * `GESTURE_MAP`.
  */
 export enum AvatarGestureType {
     None = 0,

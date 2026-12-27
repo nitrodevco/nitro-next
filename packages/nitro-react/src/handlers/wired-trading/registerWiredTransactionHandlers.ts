@@ -1,6 +1,5 @@
 /**
- * The transaction log windows - Flash `WiredTransactionLogsController.onLogList` and
- * `WiredTransactionDetailsController.onTransactionDetails`.
+ * The wired transaction log and details windows.
  *
  * The log window only takes pages of its own size: the wired menu's chests tab asks for a short
  * preview of the room's log (`WIRED_TRANSACTIONS_PREVIEW_AMOUNT`), and that answer is the tab's.

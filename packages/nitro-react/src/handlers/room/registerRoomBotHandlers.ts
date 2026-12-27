@@ -7,10 +7,9 @@ import { systemStore } from '#base/context/system';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The text of `BotError` (placing a bot, or naming one), by error code:
- * `RoomUsersHandler.onBotError` turns the code into a `RSEME_*` event and
- * `RoomUI.roomSessionDialogEventHandler` into this key, shown under `error.title`. A code outside
- * the table shows nothing, as in Flash. Checked against Flash by `scripts/drift/constants.py`.
+ * The text key for a `BotError` (placing or naming a bot), by error code, shown under `error.title`.
+ * A code outside the table shows nothing, as in Flash. Checked against Flash by
+ * `scripts/drift/constants.py`.
  */
 const BOT_ERRORS: Record<number, string> = {
     0: 'room.error.bots.forbidden_in_hotel',
@@ -21,9 +20,8 @@ const BOT_ERRORS: Record<number, string> = {
 };
 
 /**
- * Rentable bots: the skills that carry a command (`RoomUsersHandler.onBotSkillListUpdate`), the
- * current setting a skill window asked for, the server asking for a bot's menu to be opened, and
- * the errors placing or renaming a bot (`RoomUsersHandler.onBotError`).
+ * Rentable bots: command skills, the setting a skill window asked for, the server asking for a bot's
+ * menu, and placing or naming errors.
  */
 export const registerRoomBotHandlers = ({ subscribe }: WebSocketConnection) => {
     const { setBotSkills, setBotSkillConfigurationData, setForcedBotMenuId } = roomStore.getState();

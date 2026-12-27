@@ -1,13 +1,12 @@
 /**
- * `triggerconfs/§_-Er§` (BOT_DESTINATION_REACHED) - fires when the named bot reaches one of the
- * picked furni.
+ * Fires when the named bot reaches one of the picked furni (`BOT_DESTINATION_REACHED`).
  *
  * String param: the bot's name. The user source section is titled for bots.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { TriggerConfCodes } from './triggerCodes';
 
-/** The bot name field of `§_-Er§` and `BotAvatarReached`: `TextInputParam("", 32, ...)`. */
+/** The bot name field, also `BotAvatarReached`'s. */
 export const TRIGGER_BOT_NAME_MAX_CHARACTERS = 32;
 
 export interface TriggerBotNameForm {

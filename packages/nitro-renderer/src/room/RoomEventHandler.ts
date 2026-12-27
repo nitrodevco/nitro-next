@@ -18,22 +18,20 @@ import { ObjectGroupBadgeUpdateMessage } from './messages';
 import { getBadgeAssetName, RoomEnterEffect } from './utils';
 
 /**
- * The engine's end of Flash `RoomObjectEventHandler`: room object events and canvas mouse events
- * pass through here on their way to the UI, which holds the rest of that class
- * (`RoomEventHandler.ts`, `useRoomEventHandler`). What is decided here is what Flash decided
- * before looking at the event at all - the head of `processRoomCanvasMouseEvent` - and what the
- * engine answers without the UI: a furni asking for another furni's icon, and one asking for a badge
- * its asset collection holds already.
+ * The engine's end of room object events and canvas mouse events on their way to the UI, which holds
+ * the rest (`RoomObjectEventHandler`; see `useRoomEventHandler`). Decided here is what Flash decided
+ * before looking at the event at all, and what the engine answers without the UI: a furni asking for
+ * another furni's icon, and one asking for a badge its asset collection holds already.
  */
 export class RoomEventHandler implements IRoomEventHandler {
     private static MAX_EVENTS_BEFORE_HANDLER = 500;
 
     private _roomObjectEventHandler: ((event: RoomObjectEvent) => void) | undefined = undefined;
     /**
-     * What the room's objects raised before the UI first took the room's events. Flash's handler is
-     * the engine's own and is there from the start; ours is the UI's, set a render after the room
-     * exists, and a room entered with its furni already loaded builds them - and a lit toner or a
-     * group furni raises its one event - before that. Undefined once a handler has been set.
+     * What the room's objects raised before the UI first took the room's events; undefined once a
+     * handler has been set. Flash's handler is the engine's own and is there from the start; ours is
+     * the UI's, set a render after the room exists, and a room entered with its furni already loaded
+     * builds them (and a lit toner or a group furni raises its one event) before that.
      */
     private _eventsBeforeHandler: RoomObjectEvent[] | undefined = [];
     private _roomCanvasMouseHandler: ((event: RoomSpriteMouseEvent, object: IRoomObject) => void) | undefined = undefined;
@@ -43,7 +41,7 @@ export class RoomEventHandler implements IRoomEventHandler {
     public handleRoomObjectEvent(event: RoomObjectEvent): void {
         if (!event) return;
 
-        // `RoomObjectEventHandler.handleObjectFurniIconAssetEvent`: Flash's room engine answered this itself.
+        // Flash's room engine answered this itself.
         if (event instanceof RoomObjectFurniIconAssetEvent && event.type === RoomObjectFurniIconAssetEvent.LOAD_FURNI_ICON) {
             const object = this._room.getRoomObject(event.objectId, this._room.getRoomObjectCategoryForType(event.objectType));
 
@@ -65,10 +63,10 @@ export class RoomEventHandler implements IRoomEventHandler {
     }
 
     /**
-     * `RoomEngine.requestBadgeImageAsset` for a badge that is here: the furni is told its name at once.
-     * A picture of a furni is drawn from a copy in a room of its own, in one go and with nobody taking
-     * that room's events, so a badge that came any later was not on it. One not here yet is the UI's
-     * to fetch (`useRoomBadgeAssetHandler`).
+     * For a badge that is here the furni is told its name at once. A picture of a furni is drawn
+     * from a copy in a room of its own, in one go and with nobody taking that room's events, so a
+     * badge that came any later was not on it. One not here yet is the UI's to fetch
+     * (`useRoomBadgeAssetHandler`).
      */
     private showLoadedBadge(event: RoomObjectBadgeAssetEvent): boolean {
         const object = this._room.getRoomObject(event.objectId, this._room.getRoomObjectCategoryForType(event.objectType));
@@ -90,9 +88,9 @@ export class RoomEventHandler implements IRoomEventHandler {
     }
 
     /**
-     * `RoomEngine.setClickSettings`: every mouse event of a click-through category is dropped, not
-     * only clicks, and before the object can claim the event id - so the canvas's next hit, the
-     * furni or tile behind, is the one that handles it.
+     * Every mouse event of a click-through category is dropped, not only clicks, and before the
+     * object can claim the event id, so the canvas's next hit (the furni or tile behind) is the one
+     * that handles it.
      */
     private isClickThrough(object: IRoomObject): boolean {
         if (!this._room.clickThroughUsers && !this._room.clickThroughFurni) return false;

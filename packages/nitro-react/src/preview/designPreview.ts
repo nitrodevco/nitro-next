@@ -1,10 +1,9 @@
 /**
- * The preview host's design window, as data (`DesignPreviewView` draws it): the window shown and the
- * key outlined, and applying a `design` message's draft over the hotel's own - its patch files, style
- * values, variables and texts - each draft put back before the next. The variables the client reads
- * only as it starts are applied again here: `asset.overlays` (`applyDesignOverlays`), `text.fonts` and
- * the text style and face overrides, so new art and a new font are drawn before they are saved. Not a
- * Flash feature.
+ * The preview host's design window as data (`DesignPreviewView`): which window and highlighted key,
+ * and each `design` message's draft applied over the hotel's own and put back before the next. The
+ * variables the client reads only as it starts (`asset.overlays`, `text.fonts`, the text style and
+ * face overrides) are applied again, so new art and fonts show before they are saved. Not a Flash
+ * feature.
  */
 import { ASSET_OVERLAYS_KEY, setFontFaceOverrides, setTextStyleOverrides, templatePatchMatches } from '@nitrodevco/nitro-theme';
 
@@ -33,14 +32,17 @@ export interface DesignReport {
     errors: { owner: string; message: string }[];
     /** The `${style:name}`s the draft's files name that have no value. */
     missingStyles: string[];
-    /** Every template drawn while the window shows: its own, the template windows in it and the parts built inside them (a grid item). */
+    /**
+     * Every template drawn while the window shows: its own, the template windows in it and the parts
+     * built inside them (a grid item).
+     */
     parts: string[];
 }
 
 /**
- * The element a press picked: the template its key names it in - inside a part built from another template
- * (a catalogue grid item) that part's, so a patch made from it changes the part - and its key, null for one no
- * key reaches.
+ * The element a press picked: its template and key, null for one no key reaches. Inside a part built
+ * from another template (a catalogue grid item) these are the part's, so a patch made from it
+ * changes the part.
  */
 export interface DesignSelect {
     event: 'select';
@@ -48,9 +50,12 @@ export interface DesignSelect {
     window: string;
     /** The part the element belongs to: a template built or drawn inside the window; null for the window's own. */
     part: string | null;
-    /** Inside a list row cloned from one of the window's own elements: that element's key (the key is scoped under it, so a patch changes every row). */
+    /**
+     * Inside a list row cloned from one of the window's own elements: that element's key. The key is
+     * scoped under it, so a patch changes every row.
+     */
     row?: string;
-    /** From the window's root down to the element, each step's template and key: a breadcrumb. */
+    /** A breadcrumb from the window's root down to the element. */
     path: { template: string; key: string | null; tag: string; name: string | null }[];
     template: string;
     key: string | null;
@@ -60,9 +65,9 @@ export interface DesignSelect {
     caption: string | null;
     /** Each `${key}` its caption and variables show, with the text the client shows for it now. */
     texts?: Record<string, string>;
-    /** What the element is drawn with, its patches applied: what a visual editor starts from. */
+    /** With its patches applied: what a visual editor starts from. */
     element?: DesignElement;
-    /** Where it is drawn, in the page's CSS pixels: what a visual editor puts its handles on. */
+    /** In the page's CSS pixels, for a visual editor's handles. */
     rects?: DesignBox[];
 }
 
@@ -87,8 +92,8 @@ export interface DesignElement {
 }
 
 /**
- * Where the outlined element is drawn now, said each time it moves: `scale` is stage pixels (a
- * patch's units) per CSS pixel, so a drag of the page's pixels becomes a patch's.
+ * Where the outlined element is drawn, said each time it moves. `scale` is stage pixels (a patch's
+ * units) per CSS pixel, so a drag of the page's pixels becomes a patch's.
  */
 export interface DesignRects {
     event: 'rect';
@@ -98,7 +103,7 @@ export interface DesignRects {
     scale: number;
 }
 
-/** One element of the window as drawn, for an editor's outlines: where a patch names it and where each drawing of it is. */
+/** For an editor's outlines: where a patch names the element and where each drawing of it is. */
 export interface DesignBoxedElement {
     template: string;
     key: string;
@@ -109,9 +114,9 @@ export interface DesignBoxedElement {
 }
 
 /**
- * Every element a key reaches drawn in the window (`inspectElements`), said each time one moves while
- * an editor asks for them (`boxes: true`): its multi-select outlines, a marquee, guides to siblings,
- * debug rects and names. `scale` as `rect`'s.
+ * Every element a key reaches in the window, said each time one moves while an editor asks (`boxes:
+ * true`): for multi-select outlines, a marquee, sibling guides, debug rects and names. `scale` as in
+ * `DesignRects`.
  */
 export interface DesignBoxes {
     event: 'boxes';
@@ -139,8 +144,8 @@ export interface DesignShown {
 }
 
 /**
- * How long after a draft the report is read: the window has been drawn by then (its ops that change
- * nothing are known once it is), and again once a bound bitmap has had time to load.
+ * When the report is read after a draft: once the window is drawn (ops that change nothing are only
+ * known then), and again once a bound bitmap has had time to load.
  */
 const REPORT_DELAYS_MS = [ 250, 1500 ];
 
@@ -218,7 +223,8 @@ const applyTexts = (texts: Record<string, string>) => {
 const report = (message: DesignMessage, missingStyles: string[]) => {
     const id = message.template;
     const read = templatePatchReport(id);
-    // The last application's report outlives the patches it was of: only the owners patching the window now are said.
+    // The last report can name patches that are gone, so only the owners patching the window now are
+    // said.
     const live = new Set(templatePatchList().filter(patch => templatePatchMatches(patch.template, id)).map(patch => patch.owner));
     const now = <T extends { owner: string }>(list: readonly T[] | undefined) => (list ?? []).filter(entry => live.has(entry.owner));
 
@@ -290,7 +296,10 @@ export const showDesign = (message: DesignMessage, reply: Say) => {
     }).catch(() => undefined);
 };
 
-/** Outlines the element `key` names in the design window - in the template `of`, else the window's own; null outlines nothing. */
+/**
+ * Outlines the element `key` names, in the template `of`, else the window's own. A null `key`
+ * outlines nothing.
+ */
 export const highlightDesign = (key: string | null, of?: string) => {
     highlightKey = key;
     highlightIn = of;
@@ -315,10 +324,13 @@ export const designHighlight = () => highlightKey;
 /** The template the outlined key is in, if not the window's own. */
 export const designHighlightIn = () => highlightIn;
 
-/** Says a press's pick to the panel that drew the window. */
+/** Sends a press's pick to the panel that drew the window. */
 export const sayDesign = (reply: DesignReply) => say?.(reply);
 
-/** Each `${key}` a caption or a variable shows, with the text the client shows for it now (the key itself when it has none): a pick's `texts`. */
+/**
+ * Each `${key}` a caption or a variable shows, with the client's text for it (the key itself when it
+ * has none).
+ */
 export const designShownTexts = (values: readonly unknown[]): Record<string, string> => {
     const { localizations } = systemStore.getState();
     const texts: Record<string, string> = {};
@@ -334,17 +346,20 @@ export const designShownTexts = (values: readonly unknown[]): Record<string, str
 
 let drawnTemplates: (() => string[]) | undefined;
 
-/** What lists the templates drawn on the page (`DesignPreviewView` while it draws): the report's `parts`. */
+/**
+ * `DesignPreviewView` sets this while it draws: lists the templates on the page, for the report's
+ * `parts`.
+ */
 export const setDesignTemplatesReader = (read: typeof drawnTemplates) => {
     drawnTemplates = read;
 };
 
 let picker: ((clientX: number, clientY: number) => void) | undefined;
 
-/** What picks the element at a point of the page (`DesignPreviewView` while it draws). */
+/** `DesignPreviewView` sets this while it draws: picks the element at a point of the page. */
 export const setDesignPicker = (pick: typeof picker) => {
     picker = pick;
 };
 
-/** Picks the element at a point of the page, as a press there would: the panel's handles cover the window. */
+/** As a press there would. Needed because the panel's handles cover the window. */
 export const pickDesign = (clientX: number, clientY: number) => picker?.(clientX, clientY);

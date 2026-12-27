@@ -1,9 +1,7 @@
 /**
- * Build 128's habbicon price in two rows (`HabbiconPurchaseConfirmationView.updatePrice`,
- * `HabbiconRewardPanelView.refresh`, `HabbiconPopupController.configurePopup`): the credits row
- * when the price has credits or no activity points, the activity points row when it has activity
- * points, each amount `max(0, n)`, and the popup's icon column 4px past the wider amount shown. And
- * build 137's one line of them for the reward (`HabbiconRewardPanelView.refresh`).
+ * The habbicon price in two rows: the credits row when the price has credits or no activity points,
+ * the activity points row when it has activity points, each amount `max(0, n)`, and the popup's icon
+ * column 4px past the wider amount shown. Also the reward's one line of them.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

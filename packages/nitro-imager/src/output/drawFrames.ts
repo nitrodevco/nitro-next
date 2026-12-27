@@ -22,11 +22,10 @@ export interface PlacedSprite {
 }
 
 /**
- * The frames, back to front each, on one canvas size - the union of every sprite of every frame -
- * at `size`: `n` as drawn, `l` doubled, `s` halved. An animation keeps one size throughout, and an
- * avatar with no effect is its geometry's canvas exactly (90x130 large). Only for `s` are the
- * bounds rounded out to even pixels about the object's tile, so the halving averages the same 2x2
- * blocks the client's zoomed-out room does (`RoomDownsampleFilter`).
+ * The frames, back to front each, on one canvas size (the union of every sprite of every frame) at
+ * `size`. An animation keeps one size, and an avatar with no effect is its geometry's canvas exactly
+ * (90x130 large). Only for `s` are the bounds rounded out to even pixels about the object's tile, so
+ * the halving averages the same 2x2 blocks as the client's zoomed-out room (`RoomDownsampleFilter`).
  */
 export const drawFrames = (frames: PlacedSprite[][], size: ImageSize): Canvas[] => {
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -101,12 +100,11 @@ export const drawFrames = (frames: PlacedSprite[][], size: ImageSize): Canvas[] 
 const additiveTextures = new WeakMap<Texture, Texture>();
 
 /**
- * An additive sprite (ink 33, a lamp's glow, an effect's light) as an image with no room behind it
- * can show: the art is drawn on black, and `lighter` adds its alpha with its colour, so over the
- * image's transparent pixels it would be a black box. The copy keeps the colour the art adds -
- * each pixel's colour times its alpha is the same - but takes its alpha from its brightness, so
- * black adds nothing, the glow is translucent over nothing, and over the object it still adds what
- * the room adds.
+ * A copy of an additive sprite's art (ink 33: a lamp's glow, an effect's light) that works with no
+ * room behind it. The art is drawn on black, and `lighter` adds its alpha with its colour, so over
+ * transparent pixels it would be a black box. The copy keeps each pixel's colour times alpha but
+ * takes its alpha from its brightness: black adds nothing, the glow is translucent over nothing, and
+ * over the object it adds what the room adds.
  */
 const additiveTexture = (texture: Texture): Texture => {
     let copy = additiveTextures.get(texture);

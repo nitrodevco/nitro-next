@@ -1,17 +1,13 @@
 /**
- * `selectors/InArea.buildInputs` (`FurniInArea`, `UsersInArea`) - the `area_selection` section:
- * the info text in the soft colour over a row of two buttons, "select" and "clear".
+ * The area selection of the furni and users in area selectors.
  *
- * The area is drawn in the room through the room's area selection manager, which the element
- * claims while its dialog is open (`onEditStart`: `activate(onAreaSelected, "highlight_brighten")`
- * and `setHighlight` with the box's area; `onEditEnd`: `deactivate`) - the effect below. "Select"
- * lets a new rectangle be dragged out and stays disabled until it is (`onSelect` /
- * `onAreaSelected`); "clear" drops the highlight, which reports an empty area. When the manager
- * is held by something else (`activate` refuses), both buttons are disabled.
+ * The area is drawn through the room's area selection manager, which the dialog claims while it is
+ * open. "Select" lets a new rectangle be dragged out and stays disabled until it is; "clear" drops
+ * the highlight, which reports an empty area. When the manager is held by something else, both
+ * buttons are disabled.
  *
  * Whether the manager was claimed and whether a drag is under way live in a small external store
- * made per mount, read with `useSyncExternalStore`: the effect that claims the manager is what
- * learns the answer.
+ * made per mount, because the effect that claims the manager is what learns the answer.
  */
 import { RoomAreaSelectionManager } from '@nitrodevco/nitro-renderer';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -27,7 +23,7 @@ import { WiredSimpleList } from '../../kit/WiredSimpleList';
 import { useWiredStyle } from '../../kit/WiredStyleContext';
 import { WiredText } from '../../kit/WiredText';
 
-/** `§_-J3§` (the manager is claimed) and whether "select" is waiting for a drag. */
+/** The manager is claimed, and whether "select" is waiting for a drag. */
 interface AreaSelectionStatus {
     activated: boolean;
     selecting: boolean;
@@ -60,7 +56,7 @@ export const InAreaView: WiredElementView<InAreaSelectorForm> = ({ form }) => {
     const room = useRoom();
     const [ status ] = useState(createAreaSelectionStatus);
     const { activated, selecting } = useSyncExternalStore(status.subscribe, status.get);
-    // `onEditStart` highlights the area the box was opened with.
+    // The area the box was opened with, highlighted when the editor opens.
     const [ initialArea ] = useState(form);
 
     // The manager's callback outlives renders, so it writes the form through the store's stable action rather than `setForm`.

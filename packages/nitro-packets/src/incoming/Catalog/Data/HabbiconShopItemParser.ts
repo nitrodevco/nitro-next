@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One habbicon of the shop - Flash `§_-y1e§.§_-lg§`, which the habbicon controller keeps by id. */
+/** One habbicon of the shop. */
 export interface IHabbiconShopItem {
     habbiconId: number;
     name: string;
@@ -13,7 +13,6 @@ export interface IHabbiconShopItem {
     activityPointType: number;
 }
 
-/** Flash `§_-9a§.§_-Y20§.parse`. */
 export const parseHabbiconShopItem = (wrapper: IMessageDataWrapper): IHabbiconShopItem => {
     const habbiconId = wrapper.readInt();
     const name = wrapper.readString();

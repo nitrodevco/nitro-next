@@ -150,7 +150,7 @@ export class Vector3d implements IVector3D {
         return newVector;
     }
 
-    /** As Flash's `Vector3D.normalize`: a vector with no length stays as it is. */
+    /** A vector with no length stays as it is, as in Flash. */
     public normalize(): void {
         if (!this.length) return;
 

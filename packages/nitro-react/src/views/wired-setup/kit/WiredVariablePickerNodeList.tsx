@@ -1,13 +1,11 @@
 /**
- * `newvariablepicker/overview/VariableNodeListView` + `VariableNodeView` - one list of the
- * variable tree (`variable_overview_template` and `node_template` of the `search_tree_dropdown`
- * layout): 20px rows on alternating greys, a triangle on a row that opens a sub list, at most
- * 300px before the list scrolls.
+ * One list of the variable tree (`VariableNodeListView`): 20px rows on alternating greys, a triangle
+ * on a row that opens a sub list, at most 300px before the list scrolls.
  *
- * A row stays hovered until another row of the same list is (`setHover` - there is no "out"),
- * which is what keeps a sub list open while the pointer travels to it. The hovered row and the
- * sub lists it opens are the expanded view's state; this component reports the hover with the
- * row's place on screen so the sub list can be put beside it.
+ * A row stays hovered until another row of the same list is (there is no "out"), which is what keeps
+ * a sub list open while the pointer travels to it. The hovered row and its sub lists are the
+ * expanded view's state; this component reports the hover with the row's place on screen so the sub
+ * list can be put beside it.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 
@@ -15,15 +13,14 @@ import { useTranslation } from '#base/context/system';
 import { Border, Box, getGlobalRect, GlobalRect, Icon, Region, ScrollArea, ThemeText } from '#base/theme';
 import { canSelectVariableNode, isVariableNodeDisabled, VARIABLE_NODE_LIST_MAX_HEIGHT, VARIABLE_NODE_LIST_PADDING, VARIABLE_NODE_ROW_HEIGHT, variableNodeListScrollbarWidth, WiredVariableFilter, WiredVariableNode } from '#base/wired';
 
-/** `VariableNodeView.HOVER_BG` / `MODE1_BG` / `MODE2_BG`. */
 const HOVER_BG = '#e0e0e0';
 const EVEN_BG = '#efefef';
 const ODD_BG = '#fafafa';
 
-/** A greyed-out row: `nodeName.blend` / `icon.blend`. */
+/** The opacity of a greyed-out row. */
 const DISABLED_BLEND = 0.55;
 
-/** `node_template`'s `tool_tip_delay`. */
+/** In milliseconds. */
 const NODE_TOOLTIP_DELAY = 1000;
 
 export interface WiredVariablePickerNodeListProps {
@@ -85,7 +82,7 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
 
     const list = (
         <Box layout={{ width, flexDirection: 'column', paddingTop: VARIABLE_NODE_LIST_PADDING, paddingBottom: VARIABLE_NODE_LIST_PADDING }}>
-            {/* `nodes_list` is a `scrollable_itemlist_vertical` of style 100: the thin illumina bar the rows leave room for. */}
+            {/* The thin illumina scrollbar, which the rows leave room for. */}
             <ScrollArea
                 variant="100"
                 layout={{ flex: 0, width, height: listHeight, gap: 0 }}

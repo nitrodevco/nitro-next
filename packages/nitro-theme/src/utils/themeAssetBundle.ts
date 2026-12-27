@@ -1,35 +1,15 @@
 /**
- * Loads the theme out of the window manager library's bundle (`habbo-window-manager-com`, the library
- * the Habbo client draws its window skins from) and hands it to the registries the chrome reads, once
- * at boot.
+ * Loads the UI theme at boot out of the window manager library's bundle (`habbo-window-manager-com`),
+ * which turbo-admin builds from the client release, and hands it to what the themed components read:
  *
- * turbo-admin builds the theme from the client release (`Turbo.Gamedata/Habbo/Client/Theme` in
- * turbo-cloud) into that bundle beside the library's templates and bitmaps: the sprites the theme
- * draws packed into one sheet (`theme.png`) plus a Pixi `SpritesheetData` manifest
- * (`theme_spritesheet.json`), and `theme-variants.json` - every variant, the cascade and the icon
- * set (`themeRegistry.ts`).
- * `AssetManager` has already made the sheet one GPU upload and cut a `Texture` per sprite out of it
- * by the time this runs. What is left is naming them the way the theme does - a sprite `theme-<x>` is
- * the texture key `<x>-src`, and the file's `textures` name the keys drawn from another sprite:
+ * - the variants go into `themeRegistry`;
+ * - each sprite `theme-<x>` becomes the texture key `<x>-src` in `usePixiTexture`'s cache, so a lookup
+ *   during render never builds a texture;
+ * - the decoded sheet goes to `themeSprites.ts`, which cuts standalone copies for tiling and shadows;
+ * - `text-styles.json` and `text-faces.json`, both optional, let a theme pack set its own text.
  *
- * - the variants go into `themeRegistry`, which every theme component reads its variant from;
- * - each sprite's `Texture` goes into `usePixiTexture`'s cache under its theme key, so a lookup
- *   during render is a synchronous `Map` read and no component ever builds a texture;
- * - the decoded sheet and its rects go to `themeSprites.ts`, which cuts the standalone copies a
- *   tiling sprite or a shadow needs out of it on demand, once per key;
- * - `text-styles.json`, when the bundle has one, sets the text styles it changes
- *   (`setTextStyleOverrides`) - the Habbo client reads its text styles out of that library too
- *   (`TextSkinRenderer.parse`), so a theme pack's skin can set its texts in another face;
- * - `text-faces.json`, when the bundle has one, sets the faces a layout's text names itself
- *   (`font_face`), which no style reaches (`setFontFaceOverrides`).
- *
- * The client ships no theme of its own: the hotel serves the bundle as it does any library's, from
- * `asset.bundles.templates` (`assetBundleUrl`), or a theme pack from its own url - and a pack's url
- * that does not load falls back to the hotel's, with the failure on the console (`DownloadTemplateBundle`).
- * A window skin the library has but the theme was built without is cut from the library's bitmap
- * (`withLibrarySkins`).
- * If the hotel's own fails, the chrome is missing and the error is on the console - which is the intent,
- * an asset silently taking the slow path is how a regression hides.
+ * A theme pack that does not load falls back to the hotel's theme. If that fails too, the chrome is
+ * missing and the error is on the console, on purpose: a silent slow path hides regressions.
  */
 import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 import { SpritesheetData, Texture } from 'pixi.js';

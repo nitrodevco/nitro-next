@@ -1,9 +1,6 @@
 /**
- * The catalogue's room ad calls - the parts of Flash's `HabboCatalog` that `RoomAdsCatalogWidget`,
- * `PurchaseCatalogWidget` and the purchase confirmation reach for a room ad:
- * `getRoomAdsPurchaseInfo`, `sendRoomAdPurchaseInitiatedEvent` and `purchaseProduct`, which sends a
- * room ad purchase instead of a plain one when the offer bought is the one the room ads page
- * selected (`roomAdPurchaseData.offerId`).
+ * The catalogue's room ad calls. A purchase is sent as a room ad when the offer bought is the one
+ * the room ads page selected (`roomAdPurchaseData.offerId`).
  */
 import { ICatalogNode } from '@nitrodevco/nitro-api';
 import { GetRoomAdPurchaseInfoComposer, PurchaseFromCatalogComposer, PurchaseRoomAdMessageComposer, RoomAdPurchaseInitiatedComposer } from '@nitrodevco/nitro-packets';
@@ -14,8 +11,8 @@ import { Send } from '#base/context/communication';
 import { systemStore } from '#base/context/system';
 
 /**
- * `getRoomAdsPurchaseInfo`: ask which rooms the user may advertise. The last answer is dropped
- * first, so the room ads widget acts on this request's answer (`RoomAdPurchaseInfoEventMessage`).
+ * Asks which rooms the user may advertise. The last answer is dropped first, so the widget acts on
+ * this request's answer.
  */
 export const getRoomAdsPurchaseInfo = (send: Send, store: StoreApi<CatalogStore>) => {
     store.getState().setRoomAdPurchaseInfo(undefined);
@@ -23,12 +20,10 @@ export const getRoomAdsPurchaseInfo = (send: Send, store: StoreApi<CatalogStore>
     send(new GetRoomAdPurchaseInfoComposer({}));
 };
 
-/** The room ads page's name - `RoomEventInfoCtrl`'s `openCatalogRoomAdsPage` and `openCatalogRoomAdsExtendPage` both open it. */
 export const ROOM_AD_CATALOG_PAGE = 'room_ad';
 
 /**
- * `HabboNavigator.openCatalogRoomAdsExtendPage` -> `HabboCatalog.openRoomAdCatalogPageInExtendedMode`:
- * the normal catalogue opens on the room ads page with the event to extend, which
+ * Opens the normal catalogue on the room ads page with the event to extend, which
  * `useCatalogPageRequest` hands to `applyRoomAdExtension`.
  */
 export const openCatalogRoomAdsExtendPage = (roomAdExtension: CatalogRoomAdExtension) => {
@@ -38,7 +33,6 @@ export const openCatalogRoomAdsExtendPage = (roomAdExtension: CatalogRoomAdExten
     showWindow('catalog', { pageName: ROOM_AD_CATALOG_PAGE, roomAdExtension });
 };
 
-/** `CatalogNavigator.getNodeByName` over the index. */
 const findNodeByPageName = (node: ICatalogNode, pageName: string): ICatalogNode | undefined => {
     if (node.pageName === pageName) return node;
 
@@ -52,10 +46,9 @@ const findNodeByPageName = (node: ICatalogNode, pageName: string): ICatalogNode 
 };
 
 /**
- * `openRoomAdCatalogPageInExtendedMode`'s writes: a new `RoomAdPurchaseData` holding the event as an
- * extension in the room the user is in. When the room ads page is the one already up, it is asked
- * for its rooms again (`getRoomAdsPurchaseInfo`), since it will not start over to read the data.
- * Flash compares the page with `lastPageRequestId`; the page shown stands in for it here.
+ * Holds the event as an extension in the room the user is in. A room ads page already up is asked
+ * for its rooms again, since it will not start over to read the data. Flash compares with
+ * `lastPageRequestId`; the page shown stands in for it.
  */
 export const applyRoomAdExtension = (send: Send, store: StoreApi<CatalogStore>, extension: CatalogRoomAdExtension) => {
     const { setRoomAdPurchaseData, rootNode, activePageId } = store.getState();
@@ -77,14 +70,12 @@ export const applyRoomAdExtension = (send: Send, store: StoreApi<CatalogStore>, 
     if (node && (node.pageId === activePageId)) getRoomAdsPurchaseInfo(send, store);
 };
 
-/** `sendRoomAdPurchaseInitiatedEvent`: the buy button of a `ROOM_INITIATE_PURCHASE` purchase widget was pressed. */
+/** The buy button of a `ROOM_INITIATE_PURCHASE` purchase widget was pressed. */
 export const sendRoomAdPurchaseInitiatedEvent = (send: Send) => send(new RoomAdPurchaseInitiatedComposer({}));
 
 /**
- * `HabboCatalog.purchaseProduct(pageId, offerId, extraParameter, quantity)`: a plain
- * `PurchaseFromCatalog`, unless the offer is the room ad the room ads page is buying - then
- * `PurchaseRoomAdMessageComposer` with its room, name, description and category, as an extension
- * of the running ad only while that ad has not expired.
+ * A plain `PurchaseFromCatalog`, unless the offer is the room ad being bought: then the room ad
+ * purchase, which counts as an extension only while the running ad has not expired.
  */
 export const purchaseProduct = (send: Send, store: StoreApi<CatalogStore>, pageId: number, offerId: number, extraParam: string = '', quantity: number = 1) => {
     const { roomAdPurchaseData, updateRoomAdPurchaseData } = store.getState();

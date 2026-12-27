@@ -1,10 +1,4 @@
-/**
- * `triggerconfs/PerformAction.buildInputs` (and the identical `selectors/§_-O21§.buildInputs` and
- * `conditions/§_-eU§.buildInputs`) -
- * the action dropdown, then, only for the sign or the dance action, a section whose checkbox
- * narrows it to one sign (0 to 17) or one dance (1 to 4) chosen in the dropdown under it.
- * Picking another action clears that filter (`onActionSelected` -> `updateExtraSections()`).
- */
+/** Also the identical selector and condition. Picking another action clears the sign or dance filter. */
 import { ALL_WIRED_USER_ACTIONS, applyPerformActionExtra, PERFORM_ACTION_DANCE_CODE, PERFORM_ACTION_DANCE_IDS, PERFORM_ACTION_SIGN_CODE, PERFORM_ACTION_SIGN_IDS, PerformActionForm, WiredElementView } from '#base/wired';
 
 import { WiredCheckboxGroup } from '../../kit/WiredCheckboxGroup';

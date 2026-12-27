@@ -7,7 +7,6 @@ import { AvatarImagePartContainer } from './AvatarImagePartContainer';
 import { AvatarModelGeometry } from './geometry';
 import { AnimationAction, AvatarAnimationData, FigureSetData, PartSetsData } from './structure';
 
-/** Port of Flash `AvatarStructure`. */
 export class AvatarStructure implements IAvatarStructure {
     private _geometry: AvatarModelGeometry | undefined = undefined;
     private _figureData: FigureSetData = new FigureSetData();
@@ -19,7 +18,7 @@ export class AvatarStructure implements IAvatarStructure {
     private _defaultAction: ActionDefinition | undefined = undefined;
     private _defaultLayAction: ActionDefinition | undefined = undefined;
 
-    /** Flash `init()`: called once the figure data has been downloaded, so the mandatory-set cache is rebuilt from it. */
+    /** Called once the figure data has been downloaded, so the mandatory-set cache is rebuilt from it. */
     public init(): void {
         this._mandatorySetTypeIds = new Map();
     }
@@ -28,7 +27,7 @@ export class AvatarStructure implements IAvatarStructure {
         this._geometry = new AvatarModelGeometry(data);
     }
 
-    /** `initActions` / `updateActions`: (re)loads the action definitions and picks up the default and default-lay actions. */
+    /** (Re)loads the action definitions and picks up the default and default-lay actions. */
     public updateActions(data: IAssetAvatarActionData): void {
         this._actionManager.updateActions(data);
 

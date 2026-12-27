@@ -1,9 +1,8 @@
 /**
  * The patched Pixi WebGPU graphics adaptor (`.yarn/patches/pixi.js-*.patch`): a non-batchable
  * Graphics keeps the texture bind group its context was built with, so a texture destroyed while the
- * Graphics still draws it made `BindGroupSystem` throw "[BindGroup] the resource bound as
- * 'textureSourceN' was destroyed" and stopped the ticker. The adaptor now rebuilds such a group,
- * drawing the dead source empty, as the sprite batch adaptor already did.
+ * Graphics still draws it would make `BindGroupSystem` throw and stop the ticker. The adaptor
+ * rebuilds such a group, drawing the dead source empty, as the sprite batch adaptor does.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

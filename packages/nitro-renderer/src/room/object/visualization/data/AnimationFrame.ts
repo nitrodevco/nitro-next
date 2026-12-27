@@ -1,8 +1,6 @@
 /**
- * One frame of a furniture animation layer, pooled. Ports
- * `com.sulake.habbo.room.object.visualization.data.AnimationFrame`; its static constants are
- * checked by `scripts/drift/constants.py` (Flash's obfuscated `§_-a2r§` is `SEQUENCE_NOT_DEFINED`,
- * `§_-J2J§` is `POOL`).
+ * One frame of a furniture animation layer, pooled. Its static constants are checked by
+ * `scripts/drift/constants.py`.
  */
 export class AnimationFrame {
     public static FRAME_REPEAT_FOREVER: number = -1;

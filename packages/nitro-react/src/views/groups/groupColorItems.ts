@@ -1,14 +1,9 @@
-/**
- * `ColorGridCtrl.createAndAttach`: one `badge_color_item` per colour of a palette, added to its grid -
- * a `#bebba5` cell the size of `color_chooser_bg`, the backing, the swatch (`color_chooser_fg`
- * multiplied by the colour, `setGridItemBitmap`'s `ColorTransform`) and the frame over the picked one
- * (`setSelectedItemVisibility`). A click picks the cell's colour.
- */
+/** One `badge_color_item` per colour of a palette, framed when picked. A click picks its colour. */
 import { IGuildColorData } from '@nitrodevco/nitro-packets';
 
 import { LayoutImage, Template, TemplateItem } from '#base/theme';
 
-/** `_loc4_.color = 4290689957`: the cell's own background. */
+/** The cell's own background. */
 const CELL_COLOR = 0xFFBEBBA5;
 
 const COLOR_CHOOSER_BG = LayoutImage('habbo-groups-com/color_chooser_bg.png');

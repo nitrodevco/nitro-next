@@ -1,8 +1,7 @@
 /**
- * The WIRED Link window's packets - Flash `WiredLinkController.onOpen`, `onConfiguration`,
- * `onResult`, `onConnections` and `onInvalidated` - and its `REOE_REMOVED` / `REOE_UPDATED`
- * listeners, as the furni packets that cause them: the Link leaving the room, or changing hands,
- * closes the window. These run after the room's own furni handlers, so the model is current.
+ * The WIRED Link window's packets, and the furni packets about the Link: its leaving the room, or
+ * changing hands, closes the window. These run after the room's own furni handlers, so the model is
+ * current.
  */
 import {
     ObjectRemoveMessage,

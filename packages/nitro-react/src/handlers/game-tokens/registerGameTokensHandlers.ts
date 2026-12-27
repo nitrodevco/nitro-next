@@ -1,7 +1,6 @@
 /**
- * `HabboCatalog`'s `SnowWarGameTokensMessageEvent` (`onSnowWarGameTokenOffer`): the game token
- * offers the games UI asked for with `GetSnowWarGameTokensOfferComposer`, kept in
- * `gameTokensStore` for `buySnowWarTokensOffer`.
+ * The SnowWar game token offers the games UI asked for with `GetSnowWarGameTokensOfferComposer`,
+ * kept in `gameTokensStore` for `buySnowWarTokensOffer`.
  */
 import { SnowWarGameTokensMessage } from '@nitrodevco/nitro-packets';
 

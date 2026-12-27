@@ -1,7 +1,4 @@
-/**
- * `snowwar/IncomingMessages`' directory messages and its subscription status, for the games window
- * (see `gameCenterCommands`).
- */
+/** The games window's directory messages and subscription status (see `gameCenterCommands`). */
 import {
     Game2AccountGameStatusMessage,
     Game2GameCancelledMessage,

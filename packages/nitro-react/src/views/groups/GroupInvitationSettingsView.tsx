@@ -1,7 +1,7 @@
 /**
- * Who may invite the user to groups - build 140's `UnknownClass_c3b632`, `group_invitation_settings`:
- * one dropmenu, disabled until the server has said and while a pick is on its way; a pick that does
- * not stand goes back.
+ * The setting for who may invite the user to groups (`group_invitation_settings`). The dropmenu is
+ * disabled until the server has said and while a pick is on its way; a pick that does not stand goes
+ * back.
  */
 import { useState } from 'react';
 

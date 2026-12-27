@@ -1,20 +1,17 @@
 /**
- * A browser wheel event as the Flash `MouseEvent.MOUSE_WHEEL` Habbo's JavaScript client makes of it
- * (`main.js`, `resolveFlashWheelEvent`): its `delta`, positive away from the user, about 3 a notch.
- * The legacy `wheelDelta` (120 a notch) is read where the browser still has it; otherwise the
- * standard `deltaY`, a line counted as 40 pixels and a page as 800, over 40. A wheel turned more
- * sideways than up or down is the horizontal wheel, which is not this event: 0.
+ * A browser wheel event as the Flash `MOUSE_WHEEL` delta Habbo's JavaScript client makes of it:
+ * positive away from the user, about 3 a notch. The legacy `wheelDelta` (120 a notch) is read where
+ * the browser still has it, else `deltaY` over 40, a line counted as 40 pixels and a page as 800. A
+ * wheel turned more sideways than up or down is the horizontal wheel, which is not this event: 0.
  */
 
-/** `scaleLegacyWheelDelta`'s divisor. */
 const LEGACY_DELTA_DIVISOR = 40;
 
-/** `scaleStandardWheelDelta`: pixels per delta, and what a line and a page count as. */
+/** Pixels per delta. */
 const PIXELS_PER_DELTA = 40;
 const PIXELS_PER_LINE = 40;
 const PIXELS_PER_PAGE = 800;
 
-/** `WheelEvent.deltaMode`. */
 const DOM_DELTA_LINE = 1;
 const DOM_DELTA_PAGE = 2;
 

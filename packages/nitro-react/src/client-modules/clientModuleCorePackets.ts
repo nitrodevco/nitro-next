@@ -1,6 +1,6 @@
 /**
- * Not Flash's: a core packet a plugin carries inside one of its own - a relay of another room's
- * objects, say - read with the client's own parser for its header (`api.packets.parseCore`). Only
+ * Not Flash's: a core packet a plugin carries inside one of its own (a relay of another room's
+ * objects, say), read with the client's own parser for its header (`api.packets.parseCore`). Only
  * parsed: no handler of the client's hears it. The body is read from where the module's reader
  * stands, or from bytes it already took out (`readBytes`, an `ArrayBuffer`). A plugin message's
  * carried packet field (`'packet'` in its schema) is read the same way (`readCarriedCorePacket`).

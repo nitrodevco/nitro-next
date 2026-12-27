@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type WiredWebApiKeyResultMessageType = {
@@ -9,7 +9,7 @@ export type WiredWebApiKeyResultMessageType = {
     key: string;
 };
 
-/** The answer to `WiredGenerateWebApiKeyComposer`. Flash `WiredWebApiKeyResultParser`, handled by `VariablesWebApiAddon`. */
+/** The answer to `WiredGenerateWebApiKeyComposer`. */
 export class WiredWebApiKeyResultMessage implements IIncomingPacket<WiredWebApiKeyResultMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredWebApiKeyResultMessageType {
         const wiredId = wrapper.readInt();

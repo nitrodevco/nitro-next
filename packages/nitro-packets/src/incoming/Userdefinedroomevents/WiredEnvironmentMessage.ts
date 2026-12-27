@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ParseStrings } from '@nitrodevco/nitro-api';
 
 export type WiredEnvironmentMessageType = {
@@ -7,15 +7,15 @@ export type WiredEnvironmentMessageType = {
     /** The achievements that can be earned in this room; empty when the server does not send the list. */
     enabledAchievements: string[];
     /**
-     * Build 140: the inputs of wired windows some trigger here waits for (`confirmation.primary`,
+     * The inputs of wired windows some trigger here waits for (`confirmation.primary`,
      * `cutscene.<id>.<choice>`); the client settles any other by itself.
      */
     wiredUiInputs: string[];
-    /** Build 140: warn the user that windows in this room are the room owner's, not the hotel's. */
+    /** Warn the user that windows in this room are the room owner's, not the hotel's. */
     showSafetyWarning: boolean;
 };
 
-/** Flash parser `userdefinedroomevents._-qv`, handled by `WiredEnvironment`. The achievement list was added later and is read only `if (bytesAvailable)`. */
+/** The achievement list was added later, so it is only read when bytes are left. */
 export class WiredEnvironmentMessage implements IIncomingPacket<WiredEnvironmentMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredEnvironmentMessageType {
         const hasClickUserWired = wrapper.readBoolean();

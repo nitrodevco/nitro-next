@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `IssuePickFailedMessageParser` (1318 AS3 :34-50): the issues not got with who holds each, then whether and how often to retry. */
+/** The issues not got with who holds each, then whether and how often to retry. */
 export type IssuePickFailedMessageType = {
     issues: { issueId: number; pickerUserId: number; pickerUserName: string }[];
     retryEnabled: boolean;

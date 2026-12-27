@@ -8,16 +8,13 @@ import { findTemplateChild, TemplateItem, TemplateWindow, useTemplate } from '#b
 
 const TEMPLATE = 'habbo-moderation-com/userclassification_frame_xml';
 
-/** `UserClassificationCtrl.populateRoomRow`'s alternating row colours (`4288861930`, `4294967295`), the first row the shaded one. */
+/** Alternating row colours, the first row the shaded one. */
 const ROW_COLORS = [ 0xFFA2D6EA, 0xFFFFFFFF ];
 
 /**
- * Flash's `moderation/UserClassificationCtrl`: the `userclassification_frame` window the server's
- * answer to `:uc` / `:anew` opens (`ModerationMessageHandler.onRoomUserClassification`), its caption
- * emptied (`onUserClassification`). Each user is the list's `classificationrow` cloned: the name,
- * and for a moderator (`ModerationManager.isModerator`, security 5) the classification and "Visit";
- * a moderator's name opens the user's info beside the window (`OpenUserInfo`) and "Visit" follows
- * them (`VisitUserUtil`: `FollowFriendMessageComposer`).
+ * The window the server's answer to `:uc` / `:anew` opens (`UserClassificationCtrl`). Only a
+ * moderator sees the classification and "Visit", which follows the user, and can open a user's info
+ * from their name.
  */
 export const ModUserClassificationView = ({ classification }: { classification: ModerationClassification }) => {
     const { send } = useWebSocketContext();
@@ -39,7 +36,7 @@ export const ModUserClassificationView = ({ classification }: { classification: 
             from: row,
             bindings: {
                 '': { color },
-                // A text window's `color` is its field's (the layout gives both a background).
+                // A text window's `color` is its field's background (the layout gives both one).
                 user_name_txt: { caption: user.userName, backgroundColor: color, ...(isModerator ? { onPointerTap: () => showWindow({ kind: 'userInfo', userId: user.userId }, key) } : {}) },
                 user_classification_txt: { caption: user.classType, visible: isModerator },
                 visit_room_txt: { backgroundColor: color, visible: isModerator, ...(isModerator ? { onPointerTap: () => followModeratedUser(send, user.userId) } : {}) },

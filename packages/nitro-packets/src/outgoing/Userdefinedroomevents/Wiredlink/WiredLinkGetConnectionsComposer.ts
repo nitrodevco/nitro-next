@@ -5,7 +5,6 @@ export type WiredLinkGetConnectionsComposerType = {
     networkId: string;
 };
 
-/** Asks for the Links connected to a network (`WiredLinkController.getConnections`). Flash `wiredlink._-41L`. */
 export class WiredLinkGetConnectionsComposer implements IOutgoingPacket<WiredLinkGetConnectionsComposerType> {
     public constructor(private params: WiredLinkGetConnectionsComposerType) { }
 

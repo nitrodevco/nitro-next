@@ -1,21 +1,12 @@
 /**
- * Not Flash's: the template patches extensions have added (`@nitrodevco/nitro-theme`'s
- * `applyTemplatePatches`), the bindings they give elements, and the hooks they run after a window's
- * own `arrange`. `useTemplate` reads every template through `patchedTemplate`, so a window drawn after
- * a patch is added - or redrawn because one was - shows it; nothing is rebuilt per render, a template
- * is patched once per change of the patches and, for patches that read it, once per window context.
+ * Not in Flash. The template patches, element bindings and `arrange` hooks that extensions add. They
+ * come from client modules (`api.templates.patch`) and the `template-patches.json` files named in
+ * `templates.patches`. A window drawn or redrawn after a patch is added shows it, and a template is
+ * patched once per change of the patches (and per window context where a patch reads it), not per
+ * render.
  *
- * Where the patches come from: client modules (`api.templates.patch`) and plugins' declarative
- * `template-patches.json` files the hotel names in `templates.patches` (`loadTemplatePatchFiles`).
- *
- * What a template's patches did is said where an author looks: a patch naming an element the
- * template lacks, or two owners setting one property, is a console warning, and every owner's
- * applied, unmatched and clashing ops go to the server's extension inspector (`reportClientExtension`), as
- * does a `font_face` the page cannot draw (`templateFontFaces.ts`).
- *
- * The parts are in `patches/`: the lists (`templatePatchStore.ts`), a template as they make it
- * (`patchedTemplate.ts`), what a window is given (`templateExtensionBindings.ts`), the patch files
- * (`templatePatchFiles.ts`) and what is said of them (`templatePatchReports.ts`). This file is what adds.
+ * Misses, clashes between two owners and unknown fonts are reported to the console and the server's
+ * extension inspector. The parts are in `patches/`; this file does the adding.
  */
 import { isTemplateArrangeOp, isTemplateBindOp, ownedElementName, TemplateExtensionArrange, TemplatePatch, templatePatchAddedNames, TemplatePatchOp } from '@nitrodevco/nitro-theme';
 
@@ -24,17 +15,13 @@ import { arrangeOpHook, bindOpBinding } from '#base/client-modules/templates/pat
 import { getArranges, getBindings, getPatches, setArranges, setBindings, setPatches, templatePatchesChanged } from '#base/client-modules/templates/patches/templatePatchStore';
 import { checkTemplatePatchFontFaces } from '#base/client-modules/templates/templateFontFaces';
 
-/**
- * Bindings in the order they are laid, arranges in the order they run: by `order`, then owner, then as
- * added - as patches apply (`sortTemplatePatches`), never by when a file or module loaded.
- */
+/** Ordered by `order`, then owner, then as added, as patches apply, never by when a file or module loaded. */
 const sortBindings = <T extends { order: number; owner: string }>(list: readonly T[]) => [ ...list ].sort((a, b) => (a.order - b.order) || (a.owner < b.owner ? -1 : a.owner > b.owner ? 1 : 0));
 
 /**
- * Adds a patch; the returned function takes it out again. Its `bind` ops (in a list, not a function
- * of the context) add their bindings with it: an element named by its short name is one `added` names
- * (the owned names of what the owner's ops add - by default this patch's), a relative `asset` a file
- * beside `base` (the patch file's url, a module's base).
+ * Returns its removal. The patch's `bind` ops (in a list, not a function of the context) add their
+ * bindings with it. An element named by its short name is one `added` names (by default this
+ * patch's); a relative `asset` is a file beside `base`.
  */
 export const addTemplatePatch = (patch: TemplatePatch, options: { base?: string; added?: ReadonlySet<string> } = {}) => {
     const ops = Array.isArray(patch.ops) ? patch.ops as readonly TemplatePatchOp[] : [];
@@ -62,11 +49,10 @@ export const addTemplatePatch = (patch: TemplatePatch, options: { base?: string;
 };
 
 /**
- * Gives an element a binding in every window drawn from `template`: one `owner` added (`name`, its
- * short name), or with `override` one the window's code binds (`name` as the code names it), over
- * the code's binding for the fields it sets. With `items` the element is bound in each clone of a
- * list that has it (a row the code adds per room) rather than in the window, a function binding
- * given which clone it is drawing.
+ * Gives an element a binding in every window drawn from `template`. `name` is the short name of one
+ * `owner` added, or with `override` the name the window's code binds, over whose binding it applies
+ * for the fields it sets. With `items` it binds in each clone of a list that has the element (a row
+ * the code adds per room), and a function binding is given which clone it is drawing.
  */
 export const addTemplateBinding = (owner: string, template: string, name: string, binding: TemplateExtensionBinding, options: { override?: boolean; items?: boolean } = {}) => {
     const override = options.override === true;

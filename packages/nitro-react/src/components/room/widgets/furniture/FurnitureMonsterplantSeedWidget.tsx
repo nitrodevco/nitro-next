@@ -7,11 +7,8 @@ import { useRoomFurnitureData } from '#base/hooks';
 import { FurnitureUseProductView } from '#base/views/room-widgets/furniture/FurnitureUseProductView';
 
 /**
- * Planting a monsterplant seed - `MonsterPlantSeedConfirmationView`: the
- * `use_product_widget_frame_plant_seed` frame with the `use_product_controller_plant_seed`
- * controller, whose two preview bitmaps are its own, and the seed's name in the title and the text.
- * The seed is spent on a plant that grows where it stood, so it asks first; planting is then a plain
- * use (`RWUPM_MONSTERPLANT_SEED`).
+ * Planting a monsterplant seed (`MonsterPlantSeedConfirmationView`). The seed is spent on a plant
+ * that grows where it stood, so it asks first; planting is then a plain use.
  */
 export const FurnitureMonsterplantSeedWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.MONSTERPLANT_SEED_PLANT_CONFIRMATION_DIALOG);

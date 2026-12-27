@@ -29,66 +29,63 @@ export interface RoomPreviewerOptions {
     showFloor?: boolean;
     /**
      * Where in the preview the object's location (an avatar's feet) is held, instead of its bounds
-     * being centred - the avatar editor's `room_previewer` widget, whose preview places the object's
-     * location in a fixed spot (`getRoomCanvas`'s `adjustLocation`) and only nudges it when the figure
-     * changes, so a taller hairstyle grows upward rather than pushing the avatar down.
+     * being centred. For the avatar editor's `room_previewer` widget, so a taller hairstyle grows
+     * upward rather than pushing the avatar down.
      */
     anchor?: PointData;
     /**
-     * Build 128's `RoomPreviewerWidget.dispose`: a `room_previewer` widget disposes its previewer room
-     * (`RoomEngine.disposeRoom`, which sends no `REE_DISPOSED` for it), so the room goes once the last
-     * previewer on it unmounts and the next one builds it afresh. The catalogue's and the inventory's
-     * own `RoomPreviewer`s keep theirs, as Flash's do.
+     * Dispose the previewer room once the last previewer on it unmounts (no `REE_DISPOSED` is sent),
+     * so the next one builds it afresh, as the `room_previewer` widget does. The catalogue's and the
+     * inventory's own previewers keep theirs, as in Flash.
      */
     disposesRoom?: boolean;
 }
 
-/** The last object a consumer asked the preview to show - replayed into a room that arrives or is recreated later. */
+/** Replayed into a room that arrives or is recreated later. */
 type PreviewRequest =
     | { kind: 'avatar'; figure: string; gender?: string; effect: number }
     | { kind: 'floor'; classId: number; direction: IVector3D; objectData?: IObjectData; extra: number }
     | { kind: 'wall'; classId: number; direction: IVector3D; objectData: string };
 
-/** What `useRoomPreviewer` returns - also the `RoomPreviewer` component's ref handle. */
+/** Also the `RoomPreviewer` component's ref handle. */
 export interface RoomPreviewerApi {
     room: IRoom | undefined;
     /** Places (or replaces) the avatar and returns its object id, -1 when the room isn't ready. */
     addAvatar: (figure: string, effect?: number, gender?: string) => number;
     /**
-     * Re-dresses the placed avatar in place (no re-add) - falls back to `addAvatar` if none is
-     * placed yet, waits for the room if it doesn't exist yet, and for the figure's libraries so
-     * the placeholder avatar never shows. `effect` is the avatar effect it wears (0 or -1 for none).
+     * Re-dresses the placed avatar without re-adding it. Falls back to `addAvatar` if none is
+     * placed, and waits for the room and the figure's libraries, so the placeholder avatar never
+     * shows. `effect` is the avatar effect it wears (0 or -1 for none).
      */
     updateAvatar: (figure: string, gender?: string, effect?: number) => void;
     /** Turns the placed avatar one step (45deg) clockwise, or counter-clockwise with `forward = false`. */
     rotateAvatar: (forward?: boolean) => void;
     addFloorItem: (classId: number, direction: IVector3D, objectData?: IObjectData, extra?: number) => number;
     addWallItem: (classId: number, direction: IVector3D, objectData: string) => number;
-    /** Furniture controls: turn the floor item to its next allowed direction / advance its state. */
+    /** Turn the floor item to its next allowed direction, or advance its state. */
     changeObjectDirection: () => void;
     changeObjectState: () => void;
-    /** Flash `RoomPreviewer.addViewOffset`: shifts where the object is centred (the catalogue lifts a limited edition 15px). */
+    /** Shifts where the object is centred (the catalogue lifts a limited edition 15px). */
     setViewOffset: (x: number, y: number) => void;
 }
 
 /**
- * Where the preview draws: a Pixi container (the room's master canvas is parented into it and
- * its Yoga-computed size drives the room canvas) or a DOM `<canvas>` (the room is rendered
- * off-screen and blitted into it every frame, sized by its parent element).
+ * Where the preview draws: a Pixi container (the room's master canvas is parented into it, and its
+ * Yoga size drives the room canvas) or a DOM `<canvas>` (the room is rendered off-screen, blitted
+ * into it every frame, and sized by its parent element).
  */
 export type RoomPreviewerTarget = PixiContainer;
 
 /**
- * The previewers mounted on each previewer room. Previewers can share a room id, so the room's
- * object event handler is only cleared when the last of them unmounts.
+ * Previewers can share a room id, so the room's object event handler is only cleared when the last
+ * of them unmounts.
  */
 const previewerMounts = new WeakMap<IRoom, number>();
 
 /**
- * The engine room a previewer draws into, created and given its small showcase floor on first
- * use. `createRoom` hands back the existing room for an id, and the floor is only laid while the
- * room is uninitialized, so reading this during render is idempotent - the room outlives any one
- * previewer, which is why there is nothing to hold in state.
+ * The room a previewer draws into, created with its small floor on first use. Safe to read during
+ * render: `createRoom` returns the existing room for an id and the floor is only laid while the room
+ * is uninitialized. The room outlives any one previewer, so nothing is held in state.
  */
 const getPreviewerRoom = (roomId: number): IRoom => {
     const room = GetRoomEngine().createRoom(RoomId.makeRoomPreviewerId(roomId));
@@ -105,8 +102,8 @@ const getPreviewerRoom = (roomId: number): IRoom => {
 
         room.updateRoomPlaneType(look.floorType, look.wallType, look.landscapeType);
 
-        // Flash `RoomPreviewer.applyInvisibleLayerState`: a showcase never draws the layers tagged
-        // `invisible`. Set on the room, every furni previewed in it starts with the flag.
+        // A showcase never draws the layers tagged `invisible`. Set on the room, every furni
+        // previewed in it starts with the flag.
         room.setInvisibleFurni(true);
     }
 
@@ -114,24 +111,21 @@ const getPreviewerRoom = (roomId: number): IRoom => {
 };
 
 /**
- * A temp room used as an object showcase (catalog products, the avatar editor's figure): one
- * preview object at a fixed tile, auto-centred by nudging the canvas offset, auto-cycling its
- * state, scaled to fit. The same logic serves both render targets - only how the frame reaches
- * the screen differs, see `RoomPreviewerTarget`.
+ * A temporary room used to show one object (catalogue products, the avatar editor's figure): at a
+ * fixed tile, centred by nudging the canvas offset, cycling its state and scaled to fit.
  */
 export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPreviewerTarget | null>, { transparent = false, scale, showWalls = false, showFloor = false, anchor, disposesRoom = false }: RoomPreviewerOptions = {}): RoomPreviewerApi => {
     const room: IRoom | undefined = getPreviewerRoom(roomId);
     const disposesRoomRef = useLatest(disposesRoom);
     const mountedMasterRef = useRef<PixiContainer | undefined>(undefined);
     const avatarDirection = useRef(AVATAR_DEFAULT_DIRECTION);
-    // The object the consumer last asked for. A room can be recreated empty on a `roomId` change,
-    // and a request can land before the room's effects have run - either way, this is what gets
-    // (re)placed once the room is set up.
+    // Placed once the room is set up: a room can be recreated empty on a `roomId` change, and a
+    // request can land before the room's effects have run.
     const requested = useRef<PreviewRequest | null>(null);
     // Bumped per `updateAvatar` so a slow library download can't apply a figure since replaced.
     const avatarRequest = useRef(0);
-    // The first object to get a bounding box is centred in one jump; every move after that
-    // (a re-dressed avatar, the next catalog offer) glides at `maxDrag` per frame.
+    // The first object with a bounding box is centred in one jump. Later moves (a re-dressed avatar,
+    // the next offer) glide at `maxDrag` per frame.
     const snapToFirstObject = useRef(true);
     const previewData = useRef<IRoomPreviewerData>({
         objectType: 0,
@@ -327,8 +321,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
 
         previewData.current.previewWidth = width;
         previewData.current.previewHeight = height;
-        // Whatever was measured against the old size is wrong for this one; the next frame
-        // centres the object in one jump rather than gliding over from where it was.
+        // What was measured against the old size is wrong now, so the next frame centres in one
+        // jump.
         previewData.current.previewRectangle = undefined;
         snapToFirstObject.current = true;
 
@@ -344,9 +338,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
 
         checkAutomaticObjectStateChange();
 
-        // Nothing to centre in until the target has a size: a rectangle measured against 0x0
-        // would park the object in the corner and use up the snap. On a remount the room is
-        // still there with an object in it, so this is reached before the first layout.
+        // A rectangle measured against 0x0 would park the object in the corner and use up the snap.
+        // On a remount the room still holds an object, so this is reached before the first layout.
         if ((previewData.current.previewWidth <= 0) || (previewData.current.previewHeight <= 0)) return;
 
         let offset = room.getRoomInstanceRenderingCanvasOffset();
@@ -510,9 +503,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
             return;
         }
 
-        // Re-dressing with a figure whose libraries aren't loaded swaps in the translucent
-        // placeholder avatar until they are - keep the current look on screen instead and
-        // switch once the new one can actually render.
+        // Re-dressing before the figure's libraries load would show the translucent placeholder
+        // avatar, so the current look stays until the new one can render.
         void renderManager.downloadAvatarFigureAsync(container).then(() => {
             if (request === avatarRequest.current) applyAvatar(figure, gender, effect);
         });
@@ -554,8 +546,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
         renderIntoContainer(target);
     };
 
-    // The ticker and the layout listener are added once per room; they call the latest render's
-    // functions, which read the current options (`transparent`, `scale`), not the first render's.
+    // Added once per room, so they call the latest render's functions, which read the current
+    // options (`transparent`, `scale`).
     const renderRef = useLatest(render);
     const resizeRoomPreviewRef = useLatest(resizeRoomPreview);
 
@@ -568,8 +560,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
         room?.updateRoomPlaneVisibilities(showWalls, showFloor);
     }, [ room, showWalls, showFloor ]);
 
-    // The room outlives the hook (it's kept in the engine), so on mount it may still hold the
-    // object a previous previewer left in it: clear that, or place whatever this one asked for.
+    // The room outlives the hook, so on mount it may still hold a previous previewer's object: clear
+    // that, or place what this one asked for.
     useEffect(() => {
         if (!room) return;
 
@@ -625,8 +617,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
             onLayout();
         }
 
-        // `RoomPreviewer.onRoomObjectAdded`, on both `REOE_ADDED` and `REOE_CONTENT_UPDATED`: a
-        // wall item only knows its size once its asset has loaded, so it is placed again then.
+        // A wall item only knows its size once its asset has loaded, so it is placed again on
+        // content update.
         const onObjectEvent = (event: RoomEngineObjectEvent) => {
             if (!event || (event.objectId !== ROOM_PREVIEWER_OBJECT_ID) || (event.category !== previewData.current.objectCategory)) return;
 
@@ -647,9 +639,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
             room.eventDispatcher.addEventListener(RoomEngineObjectEvent.CONTENT_UPDATED, onObjectEvent),
         ];
 
-        // `RoomObjectEventHandler.handleObjectGroupBadgeEvent`: Flash's engine handled every room's
-        // object events, a previewer's too, so a badge display shows its badge here. The other
-        // requests a showcase's object can raise stay unanswered, as they were.
+        // Flash's engine handled every room's object events, a previewer's too, so a badge display
+        // shows its badge here. A showcase object's other requests stay unanswered.
         previewerMounts.set(room, (previewerMounts.get(room) ?? 0) + 1);
         room.eventHandler.setRoomObjectEventHandler((event) => {
             if (event instanceof RoomObjectBadgeAssetEvent) handleBadgeAssetEventRef.current(event);
@@ -663,8 +654,8 @@ export const useRoomPreviewer = (roomId: number, targetRef: RefObject<RoomPrevie
             if (!mounts) {
                 room.eventHandler.setRoomObjectEventHandler(undefined);
 
-                // After the commit's other effects: a previewer mounting on the same room in the same
-                // commit (a page switch) has counted itself by then, and keeps it.
+                // Deferred until after the commit's other effects: a previewer mounting on the same
+                // room in that commit (a page switch) has counted itself by then and keeps it.
                 if (disposesRoomRef.current) queueMicrotask(() => {
                     if (!previewerMounts.get(room)) GetRoomEngine().disposeRoom(room.roomId);
                 });

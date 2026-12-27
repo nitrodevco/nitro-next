@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `IssueDeletedMessageParser`: the issue id, as a string. */
+/** The issue id, as a string. */
 export type IssueDeletedMessageType = {
     issueId: number;
 };

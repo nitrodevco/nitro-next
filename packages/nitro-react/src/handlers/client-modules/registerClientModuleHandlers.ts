@@ -12,11 +12,12 @@ import { userStore } from '#base/context/user';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * Not Flash's: Turbo's `client.modules` extension - the client modules the server's plugins ship,
+ * Not in Flash: Turbo's `client.modules` extension, the client modules the server's plugins ship,
  * run by `syncClientModules`. The set is taken only once the server has accepted the extension, so a
  * server that uses the header for something else cannot make the client run code; one that declines
- * it stops whatever ran. The modules stop with the connection. Beside them, `client.messages`: the
- * plugins' named messages, which modules read and write by name (`pluginMessages`). A server that
+ * it stops whatever ran. The modules stop with the connection.
+ *
+ * Beside them, `client.messages`: the plugins' named messages (`pluginMessages`). A server that
  * accepted the extension hears what this client found running them (`clientExtensionReports`).
  */
 export const registerClientModuleHandlers = (connection: WebSocketConnection) => {

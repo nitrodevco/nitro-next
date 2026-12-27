@@ -1,26 +1,11 @@
 /**
- * The generic widget's quest-package elements - `DailyQuestElementHandler` (`dailyquest`),
- * `ConcurrentUsersInfoElementHandler` (`concurrentusersinfo`) and the concurrent users meter
- * (`concurrentusersmeter`, the obfuscated `_-41h`) - for `HotelViewGenericWidget`: each one's window
- * as a `TemplateItem`, the parameters their texts are registered with, and the text keys the
- * concurrent users element gives the widget's other elements. What each asks in its `refresh` is
- * asked by `registerHotelViewHandlers`.
+ * The generic widget's quest elements:
  *
- * - `dailyquest`: `DailyQuestWidget`'s quest, accept, another quest, difficulty, go and cancel over
- *   `element_dailyquest` (see `hotelViewDailyQuest`), at the x/y of its fourth and fifth arguments,
- *   floating when its third says so. Its last two arguments (a campaign and a chain code) are read
- *   and never used. Each element keeps its own place in the quest list (`_index`).
- * - `concurrentusersinfo`: `${<arg>}` with `userCount` and `userGoal`; once the goal is reached
- *   (`STATE_REDEEM`) the reward badge (`album1584/<badge>.png`, `ConcurrentUsersReward` unless named)
- *   and the redeem button, which asks for the reward and the progress again; once rewarded
- *   (`STATE_REWARDED`), the badge alone. It also re-keys the widget's first `caption` and `bodytext`
- *   elements (`getElementByName`, `TextElementHandler.localizationKey`) to
- *   `landing.view.concurrentusers.caption` / `.bodytext` - `.success` once the goal is reached - and
- *   registers `userCount`, `userGoal` and the hotel's domain for that body text. Flash does that in
- *   `initialize` for the elements built before it, and for all of them on each progress. The
- *   click's `state.active.disable()` is not drawn: that container is hidden whenever the button shows.
- * - `concurrentusersmeter`: floating at its x/y, the bitmap its first argument names until a
- *   progress arrives, then `reception/challenge_meter_<n>.png` for the share of the goal reached.
+ * - `dailyquest`: the daily quest widget's content in another layout. Its last two arguments are unused,
+ *   as in Flash.
+ * - `concurrentusersinfo`: the users online against a goal, then the badge that earns. It also changes
+ *   the text keys of the widget's first `caption` and `bodytext`.
+ * - `concurrentusersmeter`: a meter picture for the share of the goal reached.
  */
 import { useState } from 'react';
 
@@ -49,14 +34,13 @@ import type { Template, TemplateItem } from '#base/theme';
 import { arrangeDailyQuestDifficulty, DAILY_QUEST_COLORABLE, dailyQuestBindings, dailyQuestParameters } from './hotelViewDailyQuest';
 import { hotelViewInt } from './hotelViewInt';
 
-/** The layout each element is built from (`element_<type>`). */
 export const HOTEL_VIEW_QUEST_ELEMENT_LAYOUTS: Readonly<Record<string, string>> = {
     [LANDING_VIEW_ELEMENT_DAILYQUEST]: 'element_dailyquest',
     [LANDING_VIEW_ELEMENT_CONCURRENTUSERSINFO]: 'element_concurrentusersinfo',
     [LANDING_VIEW_ELEMENT_CONCURRENTUSERSMETER]: 'element_concurrentusersmeter',
 };
 
-/** The texts `element_concurrentusersinfo` tags `COLORABLE`. */
+/** The texts the hotel's widget settings colour. */
 const CONCURRENT_USERS_COLORABLE = [ 'users_desc', 'badge_desc' ] as const;
 
 export const useHotelViewQuestElements = (elements: readonly HotelViewGenericElement[], settings: HotelViewCommonSettings) => {
@@ -69,14 +53,10 @@ export const useHotelViewQuestElements = (elements: readonly HotelViewGenericEle
     const imageLibrary = hotelViewProperty(config, 'image.library.url');
     const infoIndex = elements.findIndex(element => element.type === LANDING_VIEW_ELEMENT_CONCURRENTUSERSINFO);
     const info = (infoIndex >= 0) ? elements[infoIndex] : undefined;
-    // The parser's `flush` values until the first progress.
     const state = progress?.state ?? -1;
     const counts = { userCount: String(progress?.userCount ?? -1), userGoal: String(progress?.userCountGoal ?? -1) };
 
-    /**
-     * `updateLocalization`'s re-keying: the text key of the widget's first `caption` or `bodytext`
-     * element, when a `concurrentusersinfo` element gives it one - else `undefined`.
-     */
+    /** The key `concurrentusersinfo` gives the widget's first `caption` or `bodytext`, else `undefined`. */
     const textKey = (element: HotelViewGenericElement, index: number): string | undefined => {
         if (!info || ((element.type !== 'caption') && (element.type !== 'bodytext'))) return undefined;
         if (elements.findIndex(other => other.type === element.type) !== index) return undefined;
@@ -85,7 +65,6 @@ export const useHotelViewQuestElements = (elements: readonly HotelViewGenericEle
         return concurrentUsersTextKeys(state)[element.type];
     };
 
-    /** The parameters the elements register for their texts. */
     const parameters: Record<string, Record<string, string>> = {
         ...(elements.some(element => element.type === LANDING_VIEW_ELEMENT_DAILYQUEST) ? dailyQuestParameters(daily) : undefined),
         ...(info
@@ -96,7 +75,7 @@ export const useHotelViewQuestElements = (elements: readonly HotelViewGenericEle
             : undefined),
     };
 
-    /** The element's handler `initialize` and what it draws: its window, or `undefined` for any other type. */
+    /** `undefined` for a type that is not a quest element. */
     const item = (element: HotelViewGenericElement, key: string, from: Template): TemplateItem | undefined => {
         const { type, args } = element;
 
@@ -137,7 +116,7 @@ export const useHotelViewQuestElements = (elements: readonly HotelViewGenericEle
                     bindings: hotelViewColorableBindings(settings, CONCURRENT_USERS_COLORABLE, {
                         users_desc: { caption: `\${${args[0] ?? ''}}` },
                         badge_image: { asset: concurrentUsersBadgeAsset(imageLibrary, element) },
-                        // `updateLocalization`'s states; any other leaves the windows as they are.
+                        // An unknown state leaves the windows as they are.
                         ...(known ? { 'state.active': { visible: !reached }, 'state.achieved': { visible: reached } } : {}),
                         action_button: { ...(reached ? { visible: state === CONCURRENT_USERS_STATE_REDEEM } : {}), onPointerTap: () => redeemConcurrentUsersReward(send) },
                     }),

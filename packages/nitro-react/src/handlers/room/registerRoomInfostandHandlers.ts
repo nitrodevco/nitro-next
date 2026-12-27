@@ -7,11 +7,9 @@ import { roomStore } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * What the infostand shows about a person that the room itself does not carry: the badges they
- * wear and their relationship counts, both asked for when they are selected. The group badges of
- * the room's occupants are asked for as the room opens - `HabboGroupInfoManager.onRoomReady`. The
- * answer to a teleport relink is the furni infostand's relink dialog's own listener in Habbo's
- * build 116 (`UnknownClass_0f9d2a`).
+ * What the infostand shows about a person that the room does not carry: badges and relationship
+ * counts, asked for when they are selected. The group badges of the room's occupants are asked for
+ * as the room opens. A teleport relink's answer is heard by the relink dialog itself.
  */
 export const registerRoomInfostandHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { setBadges, setRelationships } = roomStore.getState();

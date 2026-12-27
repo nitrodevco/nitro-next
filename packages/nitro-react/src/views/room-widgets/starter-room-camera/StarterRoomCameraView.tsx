@@ -1,8 +1,7 @@
 /**
- * The starter room camera's window (not Flash's - see `StarterRoomCameraWidget`): the new user
- * flow's round room picture as the viewfinder, 296x284, with the white ellipse Turbo draws the
- * picture into marked on it (centred 147.5,142.5, radii 148 x 142, a 10px ring) and the corners
- * dimmed; the hint, or the failure; cancel and the shutter.
+ * The starter room camera's window (not Flash's, see `StarterRoomCameraWidget`): the round room
+ * picture as the viewfinder, with the ellipse Turbo draws the picture into marked on it, then the
+ * hint or failure, cancel and the shutter.
  */
 import { RenderTexture, Sprite } from 'pixi.js';
 import { RefObject } from 'react';
@@ -10,7 +9,7 @@ import { RefObject } from 'react';
 import { useTranslation } from '#base/context/system';
 import { Box, Button, Frame, ThemeText } from '#base/theme';
 
-/** The picture's ellipse's bounding box: what is captured. */
+/** The size of the ellipse's bounding box, which is what is captured. */
 export const STARTER_ROOM_VIEWFINDER_WIDTH = 296;
 export const STARTER_ROOM_VIEWFINDER_HEIGHT = 284;
 /** The ellipse in it, and its ring (Turbo's `starter-room` frame, measured from Habbo's pictures). */

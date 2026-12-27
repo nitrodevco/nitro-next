@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IWiredLogEntry } from './IWiredLogEntry';
 
-/** Flash `WiredLogPage`: one page of the room's wired log, with the filters it was made with. */
+/** One page of the room's wired log, with the filters it was made with. */
 export interface IWiredLogPage {
     totalEntries: number;
     /** 1-based. */
@@ -9,7 +9,10 @@ export interface IWiredLogPage {
     /** The page size the server used. */
     amount: number;
     elements: IWiredLogEntry[];
-    /** -1 when the page is not filtered by level - Flash's default, and what `WiredGetRoomLogsComposer` sends for "all". */
+    /**
+     * -1 when the page is not filtered by level. This is Flash's default, and what
+     * `WiredGetRoomLogsComposer` sends for "all".
+     */
     logLevelFilter: number;
     /** -1 when the page is not filtered by source. */
     logSourceFilter: number;

@@ -1,31 +1,11 @@
 /**
- * A reward track's window - `RewardTrackView` over `habbo-quest-engine-com/reward_track_main_xml`
- * (1103x722, built in window context 1 and centred when it is made), coloured by the track's theme
- * (`RewardTrackTheme.applyTo`: its `RECOLORABLE_*` windows), with its parts:
+ * A reward track's window (`RewardTrackView`, `reward_track_main_xml`), coloured by the track's
+ * theme: a header, a page of prizes on the free and premium rows, the filtered task list and the
+ * selected task's levels. A click on a prize claims it, or opens the premium confirmation for a
+ * locked one.
  *
- * - `RewardTrackHeaderView`: the own avatar, the track's name, description and info
- *   (`reward_track.<id>.name` / `.desc` / `.info`), its points and the prizes claimed.
- * - `RewardTrackPrizeTrackView`: the prizes of one page at a time on the free and premium rows, each
- *   a clone of `prize_template` / `prize_template_premium` centred on its required points
- *   (`RewardTrackPrizeLayout`), a point indicator (a clone of `point_indicator_template`) under each
- *   distinct number of points, the progress bar filled to the track's points, previous / next
- *   disabled at the ends, and the claimable prizes on earlier and later pages counted beside them.
- *   A prize shows its product, its amount from 2 up, a check once claimed and a lock while premium is
- *   not bought; it fades below its points. A click claims it, or opens the premium confirmation
- *   for a locked one.
- * - `RewardTrackTaskListView`: the tasks completed, the All / In progress / Completed filter, a row
- *   per task (a clone of `task_template`: name, description, its action's picture, the progress bar
- *   and count of its active level and that level's points) that selects it - the first one listed
- *   is selected while none or a filtered-out one is - and the tip - or, with premium configured and
- *   not bought, the upgrade box whose button opens the confirmation.
- * - `RewardTrackTaskDetailsView`: the selected task's picture, name and description, a row per
- *   level (a clone of `level_template`) with its bar, count, check and points, the active level's
- *   border in the theme's active colour, and the hint with its button when the hotel gives it a link.
- *
- * The bars (`useRewardTrackBars`) ease to a new value when the track's progress changes while the
- * window is open (`RewardTrackView.shouldAnimate`), a task or level bar fading to green once full and a
- * task row that moved on a level filling to the end first; opening, paging, filtering and picking a
- * task put them straight at their value.
+ * The bars ease to a new value only when the track's progress changes while the window is open.
+ * Opening, paging, filtering and picking a task put them straight at their value.
  */
 import { useState } from 'react';
 
@@ -59,36 +39,37 @@ import { RewardTrackBarTarget, useRewardTrackBars } from './rewardTrackProgressB
 
 const TEMPLATE = 'habbo-quest-engine-com/reward_track_main_xml';
 
-/** `RewardTrackPrizeTrackView.MIN_PRIZE_SPACING`, and the widths `rebuild` reads (`prize_content`, `prize_template`). */
+/** The widths are those of `prize_content` and `prize_template`. */
 const MIN_PRIZE_SPACING = 15;
 const PRIZE_CONTENT_WIDTH = 598;
 const PRIZE_WIDTH = 80;
 const POINT_INDICATOR_WIDTH = 80;
-/** `RewardTrackMainProgressBarView`'s container (`track/loading_bar`) and how far its end shape runs past the fill. */
+/** The main bar's width (`track/loading_bar`), and how far its end shape runs past the fill. */
 const MAIN_BAR_WIDTH = 602;
 const MAIN_BAR_SHAPE_OVERHANG = 4;
 /** The task rows' and the levels' bars. */
 const TASK_BAR_WIDTH = 200;
 const LEVEL_BAR_WIDTH = 260;
-/** `levels` (150 high, `spacing` 9) and its `level_template` (44 high): what `scrollActiveLevelIntoView` measures. */
+/**
+ * `levels` (150 high, `spacing` 9) and `level_template` (44 high), for scrolling the active level
+ * into view.
+ */
 const LEVELS_HEIGHT = 150;
 const LEVELS_SPACING = 9;
 const LEVEL_HEIGHT = 44;
-/** `RewardTrackPrizeView.refresh`: the product rises this much when its amount shows. */
+/** The product rises this much when its amount shows. */
 const QUANTITY_ICON_RISE = 3;
-/** `refreshState`'s `disableSection(window, !hasEnoughPoints, 0.75)`. */
 const NOT_ENOUGH_POINTS_BLEND = 0.75;
-/** `RewardTrackTaskFilterButtonView`: the caption on the selected tab, and on the others. */
+/** The filter tab's caption colour, selected and not. */
 const TAB_TEXT_SELECTED = 0xffffffff;
 const TAB_TEXT_NOT_SELECTED = 4282664004;
 
-/** The task filters (`_-y1D`). */
 const FILTER_ALL = 0;
 const FILTER_IN_PROGRESS = 1;
 const FILTER_COMPLETED = 2;
 const FILTER_KEYS = [ 'reward_track.tasks.tab.all_tasks', 'reward_track.tasks.tab.in_progress', 'reward_track.tasks.tab.completed' ];
 
-/** `RewardTrackTheme.resolve`: dark, medium, light and active, by theme; blue for any other. */
+/** Dark, medium, light and active, by theme; blue for any other. */
 const THEMES: Record<string, { dark: number; medium: number; light: number; active: number }> = {
     blue: { dark: 3503801, medium: 13624057, light: 14543865, active: 12441327 },
     orange: { dark: 13203736, medium: 16768946, light: 16773078, active: 16764817 },
@@ -97,17 +78,16 @@ const THEMES: Record<string, { dark: number; medium: number; light: number; acti
     cyan: { dark: 2072243, medium: 13103093, light: 14481403, active: 11921905 },
 };
 
-/** `RewardTrackTheme.applyTo`: the colour of each `RECOLORABLE_*` tag, light before medium before dark, by theme. */
+/** The colour of each `RECOLORABLE_*` tag, by theme: light before medium before dark. */
 const THEME_TAG_COLORS: Record<string, Readonly<Record<string, number>>> = Object.fromEntries(Object.entries(THEMES).map(([ key, theme ]) => [ key, {
     RECOLORABLE_LIGHT: theme.light,
     RECOLORABLE_MEDIUM: theme.medium,
     RECOLORABLE_DARK: theme.dark,
 } ]));
 
-/** The task row's and level row's border colour in the layout (`_defaultBorderColor`). */
+/** Leaves the layout's own border colour on a task or level row. */
 const TASK_BORDER_COLOR = undefined;
 
-/** `RewardTrackTaskListView.matchesFilter`. */
 const matchesFilter = (task: RewardTrackTask, filter: number) => {
     if (filter === FILTER_IN_PROGRESS) return rewardTrackTaskHasProgress(task) && !isRewardTrackTaskComplete(task);
     if (filter === FILTER_COMPLETED) return isRewardTrackTaskComplete(task);
@@ -115,7 +95,7 @@ const matchesFilter = (task: RewardTrackTask, filter: number) => {
     return true;
 };
 
-/** `RewardTrackTaskRowView`'s bar: its active level's progress, the level being what `refreshTask` compares. */
+/** A task row's bar shows its active level's progress. */
 const taskBar = (task: RewardTrackTask): RewardTrackBarTarget => ({
     key: `task:${task.id}`,
     width: TASK_BAR_WIDTH,
@@ -124,7 +104,6 @@ const taskBar = (task: RewardTrackTask): RewardTrackBarTarget => ({
     levelIndex: getRewardTrackTaskActiveLevelIndex(task),
 });
 
-/** `RewardTrackTaskLevelView`'s bar. */
 const levelBar = (task: RewardTrackTask, index: number): RewardTrackBarTarget => ({
     key: `level:${task.id}:${index}`,
     width: LEVEL_BAR_WIDTH,
@@ -159,21 +138,20 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
     const themeKey = Object.hasOwn(THEMES, track.theme) ? track.theme : 'blue';
     const theme = THEMES[themeKey];
     const layout = buildRewardTrackPrizeLayout(track.prizes, PRIZE_CONTENT_WIDTH, PRIZE_WIDTH, MIN_PRIZE_SPACING);
-    // `refresh(false, true)`: the page the track's points are on, kept as the track changes.
+    // The page the track's points are on, kept as the track changes.
     const [ page, setPage ] = useState(() => layout.pageForPoints(track.points));
     const [ filter, setFilter ] = useState(FILTER_ALL);
     const [ hoveredFilter, setHoveredFilter ] = useState(-1);
     const [ selectedTaskId, setSelectedTaskId ] = useState<string | undefined>(undefined);
-    // `levels`' scroll: its top's place in the list, and the share of its range (`scrollV`).
+    // The scroll of `levels`: its top's place in the list, and the share of its range.
     const [ levelsScroll, setLevelsScroll ] = useState({ y: 0, ratio: 0 });
     const [ hoveredTaskId, setHoveredTaskId ] = useState<string | undefined>(undefined);
     const pageIndex = Math.max(0, Math.min(layout.pageCount - 1, page));
 
-    // `buildPageData`: each prize on its page's free or premium row, and each page's distinct points.
     const pagePrizes = (premium: boolean) => track.prizes.filter(prize => (prize.premium === premium) && (layout.pageForPoints(prize.requiredPoints) === pageIndex));
     const pagePoints = [ ...new Set(track.prizes.filter(prize => layout.pageForPoints(prize.requiredPoints) === pageIndex).map(prize => prize.requiredPoints)) ];
 
-    /** `RewardTrackPrizeView`: one prize's clone, centred on its points. */
+    /** One prize, centred on its points. */
     const prizeItem = (prize: RewardTrackPrize): TemplateItem => {
         const claimed = prize.claimed;
         const locked = isRewardTrackPrizePremiumLocked(prize, track);
@@ -186,11 +164,10 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
             from: prize.premium ? 'prize_template_premium' : 'prize_template',
             bindings: {
                 '': { alpha: enough ? 1 : NOT_ENOUGH_POINTS_BLEND },
-                // `INVIS_ON_DISABLE`: the shadow goes while the prize is out of reach.
+                // The shadow goes while the prize is out of reach.
                 'click_region/shadow': { visible: enough },
                 click_region: {
                     tooltip: t(`reward_track.rewards.reward_tooltip.${tooltip}`),
-                    // `onClick`.
                     onPointerTap: () => {
                         if (prize.claimed) return;
                         if (isRewardTrackPrizePremiumLocked(prize, track)) return openRewardTrackPremiumConfirmation(track.id);
@@ -223,7 +200,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         };
     };
 
-    /** `RewardTrackPointIndicatorView`. */
     const pointItem = (points: number): TemplateItem => ({
         key: String(points),
         from: 'point_indicator_template',
@@ -234,18 +210,16 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         arrange: ({ root }) => root()?.setX(Math.round(layout.xForPoints(points, pageIndex) - (POINT_INDICATOR_WIDTH / 2))),
     });
 
-    // `refreshUnclaimedIndicators`: the claimable prizes not on this page, before it and after it.
+    // The claimable prizes on earlier and later pages.
     const unclaimed = track.prizes.filter(prize => isRewardTrackPrizeClaimable(prize, track) && (layout.pageForPoints(prize.requiredPoints) !== pageIndex));
     const previousUnclaimed = unclaimed.filter(prize => layout.pageForPoints(prize.requiredPoints) < pageIndex).length;
     const nextUnclaimed = unclaimed.length - previousUnclaimed;
 
-    // `RewardTrackTaskListView`.
     const tasks = track.tasks.filter(task => matchesFilter(task, filter));
-    // `applyFilter`: with no task selected, or one the filter hides, the first task it lists is selected
-    // (`selectTask`) - none only while it lists none (`clearSelectedTask`, `RewardTrackTaskDetailsView.clear`).
+    // With no task selected, or one the filter hides, the first one listed is selected; none only
+    // while none is listed.
     const selectedTask = tasks.find(task => task.id === selectedTaskId) ?? tasks[0];
 
-    // `RewardTrackPrizeTrackView.refreshByX` (the main bar, on this page), the task rows' and the selected task's levels.
     const mainBar: RewardTrackBarTarget = { key: 'main', width: MAIN_BAR_WIDTH, colored: false, ratio: layout.xForPoints(track.points, pageIndex) / MAIN_BAR_WIDTH, levelIndex: -1 };
     const drawBar = useRewardTrackBars([
         mainBar,
@@ -255,9 +229,8 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
     const showsPremiumUpgrade = track.hasPremiumConfig && !track.premium;
 
     /**
-     * `RewardTrackTaskListView.selectTask` -> `RewardTrackTaskDetailsView.selectTask`, ending in
-     * `scrollActiveLevelIntoView`: with more levels than fit, the list scrolls just far enough for the
-     * active level to show, from where it was (the place this window last scrolled it to).
+     * With more levels than fit, the list scrolls just far enough for the active level to show, from
+     * where this window last scrolled it.
      */
     const selectTask = (task: RewardTrackTask) => {
         setSelectedTaskId(task.id);
@@ -282,13 +255,12 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         if (y !== levelsScroll.y) setLevelsScroll({ y, ratio: y / maxScroll });
     };
 
-    // `applyFilter`'s selection, kept as it is made (set while rendering, the way React adjusts state to its inputs).
+    // Keeps the filter's selection, set while rendering, the way React adjusts state to its inputs.
     if (selectedTask?.id !== selectedTaskId) {
         if (selectedTask) selectTask(selectedTask);
         else setSelectedTaskId(undefined);
     }
 
-    /** `RewardTrackTaskRowView`. */
     const taskItem = (task: RewardTrackTask): TemplateItem => {
         const level = getRewardTrackTaskActiveLevel(task);
         const progress = drawBar(taskBar(task));
@@ -305,11 +277,9 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
                     onPointerOver: () => setHoveredTaskId(task.id),
                     onPointerOut: () => setHoveredTaskId(current => ((current === task.id) ? undefined : current)),
                 },
-                // `refreshBorder`.
                 task_border: { color: selected ? theme.active : hovered ? theme.light : TASK_BORDER_COLOR },
                 task_name: { caption: t(`${name}.name`, `${name}.name`), setCaptionAfterBuild: true },
                 task_description: { caption: t(`${name}.desc`, `${name}.desc`), setCaptionAfterBuild: true },
-                // `RewardTrackTaskRowView`: `controller.getTaskIconAssetName(task)`.
                 task_image: { asset: rewardTrackAsset(getRewardTrackTaskIconAssetName(track.id, task)) },
                 task_progress_txt: { caption: `${task.progressCount} / ${level?.requiredCount ?? 0}`, setCaptionAfterBuild: true },
                 track_reward_txt: { caption: String(level?.pointsReward ?? 0), setCaptionAfterBuild: true },
@@ -319,7 +289,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         };
     };
 
-    /** `RewardTrackTaskLevelView`. */
     const levelItems = (task: RewardTrackTask): TemplateItem[] => {
         const activeIndex = getRewardTrackTaskActiveLevelIndex(task);
 
@@ -344,12 +313,11 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         });
     };
 
-    // `RewardTrackTaskDetailsView.selectTask`: the hint's button only with the hotel's link for it.
+    // The hint's button shows only with the hotel's link for it.
     const hintKey = selectedTask ? `reward_track.${track.id}.task.${selectedTask.id}.hint` : '';
     const configuredLink = selectedTask ? config[`${hintKey}.internal_link`] : undefined;
     const hintLink = (typeof configuredLink === 'string') ? configuredLink : '';
 
-    /** `RewardTrackTaskFilterButtonView`: the three tabs, each the layout's own region. */
     const filterBindings = (index: number): TemplateBindings => {
         const active = filter === index;
         const prefix = `tab_selection/@${index}`;
@@ -369,7 +337,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
     const mainFill = drawBar(mainBar).fillWidth;
 
     const bindings: TemplateBindings = {
-        // `RewardTrackHeaderView`.
         own_avatar: {
             children: (
                 <AvatarImage
@@ -385,7 +352,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         points_total_collected_txt: { caption: String(track.points), setCaptionAfterBuild: true },
         rewards_collected_txt: { caption: t('reward_track.profile.rewards_collected', '', { progress: String(getRewardTrackClaimedPrizeCount(track)), total: String(track.prizes.length) }), setCaptionAfterBuild: true },
 
-        // `RewardTrackPrizeTrackView`.
         prize_content: { items: [ ...pagePrizes(false).map(prizeItem), ...pagePrizes(true).map(prizeItem) ] },
         points_indicator: { items: pagePoints.map(pointItem) },
         previous_btn: { disableSection: pageIndex <= 0, onPointerTap: () => setPage(Math.max(0, pageIndex - 1)) },
@@ -395,7 +361,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         next_unclaimed_indicator: { visible: nextUnclaimed > 0 },
         next_unclaimed_count: { caption: String(nextUnclaimed), setCaptionAfterBuild: true },
 
-        // `RewardTrackTaskListView`.
         tasks_completion_txt: { caption: t('reward_track.tasks.progress', '', { progress: String(getRewardTrackCompletedTaskCount(track)), total: String(track.tasks.length) }), setCaptionAfterBuild: true },
         ...filterBindings(FILTER_ALL),
         ...filterBindings(FILTER_IN_PROGRESS),
@@ -405,7 +370,6 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         reward_info_not_premium: { visible: showsPremiumUpgrade },
         get_premium_btn: { onPointerTap: () => openRewardTrackPremiumConfirmation(track.id) },
 
-        // `RewardTrackTaskDetailsView`: hidden with no task selected (`clear`).
         task_info: { visible: !!selectedTask },
         ...(selectedTask && {
             task_info_img: { asset: rewardTrackAsset(getRewardTrackTaskIconAssetName(track.id, selectedTask)) },
@@ -417,7 +381,7 @@ const RewardTrackWindow = ({ track }: { track: RewardTrack }) => {
         }),
     };
 
-    /** `RewardTrackMainProgressBarView.render`: the fill, and its rounded end shape 4 past it until it reaches the end. */
+    /** The fill, and its rounded end shape 4 past it until it reaches the end. */
     const arrange = ({ find }: TemplateWindows) => {
         find('track/loading_bar/progress')?.setWidth(mainFill);
         find('track/loading_bar/progress/loading_bar/shape')?.setWidth((mainFill >= (MAIN_BAR_WIDTH - MAIN_BAR_SHAPE_OVERHANG)) ? MAIN_BAR_WIDTH : (mainFill + MAIN_BAR_SHAPE_OVERHANG));

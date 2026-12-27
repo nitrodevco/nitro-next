@@ -1,17 +1,12 @@
 /**
- * The catalogue window's purchase flow while it lives - the parts of Flash's `HabboCatalog` that
- * listen outside the page's widgets, mounted once per catalogue window from `CatalogComponent`
- * (hidden or not):
- *
- * - `toggleCatalog`: when the user opens or closes the window an offer still in the mover is
- *   cancelled (`cancelFurniInMover`), and opening it with new additions pending sends
- *   `MarkCatalogNewAdditionsPageOpened` once (`markNewAdditionPageOpened`). The mover's own
- *   hiding and showing are no toggle (`afterCatalogToggle`).
- * - the room engine's `REOE_PLACED` / `REOE_PLACED_ON_USER` (`onObjectPlacedInRoom`,
- *   `onObjectPlaceOnUser`), for a drag this catalogue started.
- * - `INIT_PURCHASE` on the page on show: `PurchaseCatalogWidget.initPurchase`, answered from what
- *   the purchase widget recorded, so that a drop still buys while the dragged-from window is hidden
- *   and its widgets unmounted (`initPurchaseFromPurchaseWidget`).
+ * The catalogue window's purchase flow outside the page's widgets, mounted once per catalogue
+ * window, hidden or not:
+ * - Opening or closing the window cancels an offer still in the mover, and opening it with new
+ *   additions pending sends `MarkCatalogNewAdditionsPageOpened` once. The mover's own hiding and
+ *   showing are no toggle.
+ * - A placed object, for a drag this catalogue started.
+ * - `INIT_PURCHASE` on the page on show, answered from what the purchase widget recorded, so that a
+ *   drop still buys while the dragged-from window is hidden and its widgets unmounted.
  */
 import { RoomEngineObjectEvent, RoomEngineObjectPlacedEvent, RoomEngineObjectPlacedOnUserEvent } from '@nitrodevco/nitro-api';
 import { useEffect, useRef } from 'react';

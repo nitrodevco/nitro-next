@@ -7,13 +7,8 @@ import { TemplateWindow } from '#base/theme';
 import { catalogTemplateId } from '../page/catalogTemplates';
 
 /**
- * Flash's `catalog/targetedoffers/MallOfferDialogView` on `habbo-catalog-com/targeted_offer_habbomall_xml`,
- * centred: the frame's title and `txt_title` are the offer's title through the texts (the title
- * itself when it is no key), and `bmp_illustration` its `imageUrl` from `image.library.url` when it
- * has one. `txt_description` keeps the layout's `${targeted.offer.habbomall.notification}`.
- *
- * `onInput`: the header close is `onHabboMallOfferClosed`, `btn_buy` `onHabboMallOfferOpened` -
- * both dock the offer in the toolbar.
+ * The Habbo Mall offer's dialog (`MallOfferDialogView`). The title goes through the texts and stays
+ * as it is when it is no key. Closing or buying docks the offer in the toolbar.
  */
 export interface MallOfferDialogViewProps {
     offer: HabboMallOffer;

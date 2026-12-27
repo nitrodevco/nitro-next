@@ -12,10 +12,8 @@ import { useRoomObjectSelect } from './useRoomObjectSelect';
 import { useRoomObjectValidation } from './useRoomObjectValidation';
 
 /**
- * The manipulation menu's operations on a room object - move, rotate, pick up, eject and the
- * rest of `RoomObjectOperationType` - and who may perform them:
- * `RoomObjectEventHandler.modifyRoomObject` with `SessionDataManager.canManipulateFurniture`.
- * While the session is in wired play test mode nothing is modified, unless the room's
+ * The manipulation menu's operations on a room object (move, rotate, pick up, eject and the rest)
+ * and who may perform them. In wired play test mode nothing is modified, unless the room's
  * configuration items free the furni for everyone.
  */
 export const useRoomObjectModify = () => {
@@ -32,15 +30,14 @@ export const useRoomObjectModify = () => {
     const { send } = useWebSocketContext();
 
     /**
-     * A unit's own account id, which is what the pet and bot composers are addressed by. Read when
-     * the operation happens rather than subscribed to - every user update would otherwise
-     * re-render whatever mounts this.
+     * A unit's own account id, which the pet and bot composers are addressed by. Read when the
+     * operation happens, as subscribing would re-render on every user update.
      */
     const getUserWebId = (objectId: number) => roomStore.getState().usersByRoomObjectId[objectId]?.webID ?? 0;
 
     /**
-     * `RoomObjectEventHandler.sendMoveUserObjectMessage`: of the units, a rentable bot moves by its
-     * room object id and a monsterplant by its pet id; anything else cannot be moved this way.
+     * Of the units, a rentable bot moves by its room object id and a monsterplant by its pet id; no
+     * other can be moved this way.
      */
     const moveUnit = (roomObject: IRoomObject, objectId: number, x: number, y: number, direction: number) => {
         if (roomObject.type === RoomObjectUserTypeName.RentableBot) {
@@ -56,7 +53,6 @@ export const useRoomObjectModify = () => {
         if (petId) send(new MovePetComposer({ petId, x, y, direction }));
     };
 
-    /** `RoomDesktop.checkFurniManipulationRights`: rights, ownership, or a room whose configuration items free the furni for everyone. */
     const canManipulateFurniture = (objectId: number, category: RoomObjectCategoryEnum) => room && (isRoomOwner || isAnyRoomController || (controllerLevel >= RoomControllerLevelEnum.Guest) || isFreeFurniMovementsMode || isFurnitureOwnedBy(room.getRoomObject(objectId, category), ownUserId));
 
     const modifyRoomObject = (objectId: number, category: RoomObjectCategoryEnum, operation: RoomObjectOperationType) => {
@@ -115,9 +111,9 @@ export const useRoomObjectModify = () => {
                 shouldReset = false;
                 setObjectAlphaMultiplier(roomObject, 0.5);
 
-                // `setSelectedObjectData` resets the operation in progress first: an object still
-                // being moved (released over a window, where no click reaches the room) goes back
-                // where it was at full alpha instead of staying hidden until the room is entered again.
+                // Reset the operation in progress first: an object still being moved (released over
+                // a window, where no click reaches the room) goes back where it was at full alpha
+                // instead of staying hidden until the room is entered again.
                 resetSelectedObject(selectedObject);
 
                 selectedObjectData = new SelectedRoomObjectData(
@@ -153,7 +149,6 @@ export const useRoomObjectModify = () => {
                     const location = roomObject.getLocation();
                     const rotation = _angle / 45;
 
-                    // `modifyRoomObject` `OBJECT_MOVE_TO`: the first furni move of the client session.
                     trackEventLogOncePerSession(send, 'Tutorial', 'interaction', 'furniture.move');
                     send(new MoveObjectComposer({ objectId, x: location.x, y: location.y, rotation }));
                 } else if (category === RoomObjectCategoryEnum.Wall) {

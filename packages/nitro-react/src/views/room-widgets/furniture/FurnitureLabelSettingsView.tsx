@@ -2,10 +2,9 @@ import { useTranslation } from '#base/context/system';
 import { TemplateBindings, TemplateWindow } from '#base/theme';
 import { FURNITURE_LABEL_COLORS } from '#base/utils';
 
-/** `FurnitureLabelSettingsView`'s layout, from the room UI library's `furniture_label_settings_xml`. */
 const TEMPLATE = 'habbo-room-ui-com/furniture_label_settings_xml';
 
-/** The colour menu's entries (`colorDropdown.populate`), with their English fallbacks. */
+/** The colour menu's entries, with their English fallbacks. */
 const COLOR_NAMES: readonly [ string, string ][] = [
     [ 'blue', 'Blue' ],
     [ 'teal', 'Teal' ],
@@ -31,10 +30,8 @@ export interface FurnitureLabelSettingsViewProps {
 }
 
 /**
- * The label settings window (WIN63-202610121624 `FurnitureLabelSettingsView`, layout
- * `furniture_label_settings`, 320x220): the label colour menu with its preview bubble, who can
- * see the label, and "Keep this label always open", disabled unless everyone can
- * (`updateAlwaysOpenAvailability`). Cancel and the close button close it; Save saves and closes.
+ * The label settings window (`FurnitureLabelSettingsView`, `furniture_label_settings`). "Keep this
+ * label always open" is disabled unless everyone can see the label.
  */
 export const FurnitureLabelSettingsView = ({ colorIndex, visibility, alwaysOpen, onColor, onVisibility, onAlwaysOpen, onSave, onClose }: FurnitureLabelSettingsViewProps) => {
     const t = useTranslation();

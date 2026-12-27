@@ -1,7 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.sections.UsageWarningSection` - a collapsible, initially
- * expanded section titled `wiredfurni.params.general_box_warning` whose text wraps in the style's
- * `redTextColor`.
+ * A collapsible, initially expanded warning section whose text is in the style's `redTextColor`
+ * (`UsageWarningSection`).
  */
 import { useTranslation } from '#base/context/system';
 
@@ -10,9 +9,9 @@ import { useWiredStyle } from './WiredStyleContext';
 import { WiredText } from './WiredText';
 
 export interface WiredUsageWarningSectionProps {
-    /** The warning - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     text: string;
-    /** `WiredUIPreset.visible`. Default `true`. */
+    /** Default `true`. */
     visible?: boolean;
 }
 

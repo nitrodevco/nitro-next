@@ -3,7 +3,7 @@ import { LayoutWindow } from './LayoutWindow';
 import type { ListWindow } from './ListWindow';
 import type { TemplateRect } from './templateLayoutTypes';
 
-/** An `ItemListController`'s `_CONTAINER`: its events reach the list first, as its listeners do. */
+/** A list's `_CONTAINER`: its events reach the list first, as the list's listeners do. */
 export class ListContainer extends LayoutWindow {
     private _list: ListWindow | undefined;
 

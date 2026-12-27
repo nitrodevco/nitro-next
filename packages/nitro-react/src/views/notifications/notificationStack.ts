@@ -1,46 +1,43 @@
 /**
- * The arithmetic of the notification stack, kept apart from React: one bubble's life
- * (`HabboNotificationItemView.update`) and where the bubbles go
- * (`HabboNotificationViewManager`). `NotificationsView` owns the records and runs these once a
- * frame; everything here works on plain records, so none of it touches a store or a ref.
+ * The arithmetic of the notification stack: one bubble's life and where the bubbles go
+ * (`HabboNotificationViewManager`). It works on plain records and touches no store or ref.
  */
 import { NOTIFICATION_VIEWS, NotificationItem } from '#base/context/notifications';
 import { clamp } from '#base/utils';
 
-/** `HabboNotificationViewManager.SPACING`, also the gap under the toolbar's extension view. */
+/** The gap between bubbles, and under the toolbar's extension view. */
 export const NOTIFICATION_SPACING = 4;
-/** `HabboNotificationItemView.MAX_HEIGHT`: the room a new bubble needs at the bottom of the screen. */
+/** The room a new bubble needs at the bottom of the screen. */
 export const NOTIFICATION_MAX_HEIGHT = 70;
-/** `HabboNotificationItemView.SIDE_MARGIN`: the gap to the right edge of the screen. */
+/** The gap to the right edge of the screen. */
 export const NOTIFICATION_SIDE_MARGIN = 5;
 
 const MOVE_DURATION_MS = 220;
 
-/** `STATE_IDLE` .. `STATE_SWIPE_OUT`. A bubble is created fading in; an idle one is removed. */
+/** A bubble is created fading in; an idle one is removed. */
 export type NotificationPhase = 'idle' | 'fade_in' | 'display' | 'fade_out' | 'swipe_out';
 
-/** The per-frame half of `HabboNotificationItemView`: what a store has no business holding. */
+/** A bubble's per-frame state, which a store has no business holding. */
 export interface NotificationRuntime {
     key: number;
     phase: NotificationPhase;
-    /** Milliseconds into the current phase. Flash keeps one counter per phase; each starts at 0 with it. */
+    /** Milliseconds into the current phase; starts at 0 with each. */
     elapsed: number;
-    /** `_margin`: the y the bubble is at. */
+    /** The y the bubble is at. */
     margin: number;
-    /** `_targetMargin`: the y it is easing towards. */
+    /** The y it is easing towards. */
     targetMargin: number;
     hovering: boolean;
-    /** `_window.blend`. */
     blend: number;
     /** How far a swipe has carried it to the right. */
     swipe: number;
-    /** `_window.height` as laid out, for a layout whose view has no fixed `height`. */
+    /** The laid-out height, for a layout whose view has no fixed `height`. */
     measuredHeight: number;
 }
 
 export const isReadyOrFading = (runtime: NotificationRuntime) => (runtime.phase === 'idle') || (runtime.phase === 'fade_out');
 
-/** `HabboNotificationItemView.height`: the view's fixed slot, else the window as it measures. */
+/** The view's fixed `height`, else the measured one. */
 export const stackHeight = (item: NotificationItem, runtime: NotificationRuntime) => NOTIFICATION_VIEWS[item.layout].height ?? runtime.measuredHeight;
 
 export const createRuntime = (key: number, margin: number, measuredHeight: number): NotificationRuntime => ({
@@ -60,7 +57,7 @@ export const startPhase = (runtime: NotificationRuntime, phase: NotificationPhas
     runtime.elapsed = 0;
 };
 
-/** `animatePosition`: eases towards the target, a pixel at the least, never past it. */
+/** Eases towards the target, at least a pixel each time, never past it. */
 const animatePosition = (runtime: NotificationRuntime, deltaMs: number) => {
     if (runtime.margin === runtime.targetMargin) return;
 
@@ -79,8 +76,8 @@ const animatePosition = (runtime: NotificationRuntime, deltaMs: number) => {
 const clampBlend = (blend: number) => clamp(blend, 0, 1);
 
 /**
- * `HabboNotificationItemView.update`. Returns true when the display time has run out and the
- * bubble starts to fade on its own, so the caller can tell the store.
+ * Returns true when the display time has run out and the bubble starts to fade on its own, so the
+ * caller can tell the store.
  */
 export const updateRuntime = (runtime: NotificationRuntime, item: NotificationItem, deltaMs: number): boolean => {
     const view = NOTIFICATION_VIEWS[item.layout];
@@ -125,13 +122,13 @@ export const updateRuntime = (runtime: NotificationRuntime, item: NotificationIt
     return false;
 };
 
-/** A bubble with what the stack needs to know about it; the list is kept sorted by `margin`. */
+/** A bubble with what the stack needs to know about it. The list of them is kept sorted by `margin`. */
 export interface StackEntry {
     item: NotificationItem;
     runtime: NotificationRuntime;
 }
 
-/** `getNextAvailableVerticalPosition`: the first gap from the top that the bubble above leaves. */
+/** The first gap from the top that the bubble above leaves. */
 export const nextAvailablePosition = (entries: StackEntry[], top: number) => {
     let position = top;
 
@@ -146,10 +143,9 @@ export const nextAvailablePosition = (entries: StackEntry[], top: number) => {
     return position;
 };
 
-/** `isSpaceAvailable`. */
 export const isSpaceAvailable = (entries: StackEntry[], top: number, screenHeight: number) => (nextAvailablePosition(entries, top) + NOTIFICATION_MAX_HEIGHT) < screenHeight;
 
-/** `updateVerticalTargets`: the bubbles that are staying close ranks; a fading one is left where it is. */
+/** The bubbles that are staying close ranks; a fading one is left where it is. */
 export const updateVerticalTargets = (entries: StackEntry[], top: number) => {
     let position = top;
 
@@ -161,7 +157,7 @@ export const updateVerticalTargets = (entries: StackEntry[], top: number) => {
     }
 };
 
-/** `refreshTopMargin`: the extension view was resized, so everything is restacked at once, unanimated. */
+/** Restacks everything at once, unanimated, for when the extension view is resized. */
 export const restack = (entries: StackEntry[], top: number) => {
     let position = top;
 
@@ -172,7 +168,7 @@ export const restack = (entries: StackEntry[], top: number) => {
     }
 };
 
-/** `getVisibleCapacity`: how many default bubbles fit between the extension view and the bottom. */
+/** How many default bubbles fit between the extension view and the bottom. */
 const visibleCapacity = (top: number, screenHeight: number) => {
     const available = screenHeight - top;
 
@@ -183,7 +179,7 @@ const visibleCapacity = (top: number, screenHeight: number) => {
     return Math.max(0, Math.floor((available + NOTIFICATION_SPACING) / (height + NOTIFICATION_SPACING)));
 };
 
-/** `getDuplicateFadeThreshold`: from this many bubbles up, a new one pushes an old one out. */
+/** From this many bubbles up, a new one pushes an old one out. */
 export const duplicateFadeThreshold = (top: number, screenHeight: number) => {
     const capacity = visibleCapacity(top, screenHeight);
 
@@ -197,10 +193,10 @@ export const countVisible = (entries: StackEntry[]) => entries.filter(({ runtime
 const isDuplicateOf = (entry: StackEntry, item: NotificationItem) => !isReadyOrFading(entry.runtime) && (entry.item.style === item.style) && (entry.item.text === item.text) && !entry.item.options.stay;
 
 /**
- * `findItemToReplace`: the bubble a new one pushes out. Flash collects the first duplicate of
- * the new item, then - walking the stack from the bottom up to its third bubble - the first
- * duplicate of each of those among the bubbles above it, and only when none of that finds
- * anything every bubble that is free to go; the topmost of what was collected is the one.
+ * The bubble a new one pushes out: the topmost of those collected. As in Flash, these are the first
+ * duplicate of the new item, then, walking the stack from the bottom up to its third bubble, the
+ * first duplicate of each of those among the bubbles above it. Only when that finds nothing, every
+ * bubble that is free to go is collected.
  */
 export const findItemToReplace = (entries: StackEntry[], item: NotificationItem): StackEntry | undefined => {
     const found = new Set<StackEntry>();

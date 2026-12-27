@@ -3,9 +3,8 @@ import { test } from 'node:test';
 
 import { createLoader } from './load-source.mjs';
 
-// `VariablePickerPreset.finalizeSelection`: a box's `readVariableIds` sends a picked variable only
-// while the room's list still has it, and `WiredVariable.§_-7h§` ("n") otherwise - the p-code's
-// null branch, and what the official client sends (Variable Age ["n","n"], WIN63-202610121709).
+// A box's `readVariableIds` sends a picked variable only while the room's list still has it, and "n"
+// otherwise, as the official client does (`VariablePickerPreset.finalizeSelection`).
 
 const packets = new URL('../packages/nitro-packets/src/', import.meta.url);
 // Transpiled to CommonJS and run in a sandbox; relative imports load the real sources, the packets
@@ -86,7 +85,7 @@ await test('finalizePickerSelection sends only a variable the list still has', (
     assert.equal(finalizePickerSelection(undefined, createVariablePickerState(undefined, 'n', FURNI)), 'n');
 });
 
-// WIN63-202610121624 `GiveVariable.readVariableIdsFromForm`: `[ picker, option == 1 ? reference : WiredVariable.§_-7h§ ]`.
+// GiveVariable sends `[ picker, option == 1 ? reference : "n" ]`.
 await test('GIVE_VARIABLE drops a deleted variable and sends "n" for a typed initial value', () => {
     const form = giveVariableAction.createForm(triggerable([ FURNI, 0, 0, 0 ], [ deleted.variableId ]), context(before));
 

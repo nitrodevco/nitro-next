@@ -1,16 +1,14 @@
 /**
- * `wired_setup.uibuilder.styles.WiredStyle` - what a wired UI style is: every metric and colour
- * getter of the Flash base class, plus what the style's XML template (`wired_style_<name>_xml`)
- * defines for each element the `create*` methods clone out of it.
+ * What a wired UI style is (`WiredStyle`): every metric and colour of the Flash style class, plus
+ * what its XML template (`wired_style_<name>_xml`) defines for each element.
  *
- * Flash keeps a style as a class with a window template; the presets clone windows and read the
- * numbers off them. Here a style is plain data, and the wired kit (`views/wired-setup/kit`) draws
- * from it, so one component renders illumina, the volters and ubuntu alike.
+ * Here a style is plain data, and the wired kit (`views/wired-setup/kit`) draws from it, so one
+ * component renders illumina, the volters and ubuntu alike.
  *
- * Colours are CSS `#rrggbb` strings. A text colour Flash leaves at 0 (`TextParam.NO_COLOR_OVERRIDE`
- * - the volter colour variants never override `softTextColor` / `redTextColor`) is `null`: the
- * text keeps its template colour. Theme variants are the Flash window `style` ids, as the theme
- * components take them; the theme falls back to its default art for an id it has no skin for.
+ * Colours are CSS `#rrggbb` strings. A text colour Flash leaves at 0 (no override; the volter colour
+ * variants never override `softTextColor` / `redTextColor`) is `null`: the text keeps its template
+ * colour. Theme variants are the Flash window `style` ids, as the theme components take them; the
+ * theme falls back to its default art for an id it has no skin for.
  */
 import type { DynamicStyleName, TextStyleKey } from '#base/theme';
 
@@ -40,7 +38,7 @@ export interface WiredStyleInputTemplate {
     height: number;
     /** `Border` variant of the template, `null` for the volters' plain container. */
     borderVariant: string | null;
-    /** The `field`'s inset inside the template - `width - field.width` is what Flash calls the extra width. */
+    /** The `field`'s inset inside the template. `width - field.width` is what Flash calls the extra width. */
     fieldLeft: number;
     fieldTop: number;
     fieldRight: number;
@@ -58,9 +56,8 @@ export interface WiredStyleInputTemplate {
     /** Whether the template carries the `char_limit_warn` bubble (illumina only). */
     hasCharLimitWarn: boolean;
     /**
-     * Whether the template carries `warning_display` / `error_text` - `NumberInputPreset`'s
-     * invalid-number bubble, and with it the `invalidInputBackgroundColor` tint (illumina only,
-     * since the 2026 revision of `wired_style_illumina_xml`).
+     * Whether the template carries `warning_display` / `error_text`, the invalid-number bubble, and
+     * with it the `invalidInputBackgroundColor` tint (illumina only).
      */
     hasWarningDisplay: boolean;
 }
@@ -129,18 +126,16 @@ export interface WiredStyleAssetButtonTemplate {
 }
 
 /**
- * `mini_button_view`. `pressed` is a `container_button` whose state flags carry the selection
- * (`PressedButtonMiniAssetIconButtonPreset`); `flat` is the volters' coloured region between
- * two 2px end caps (`VolterMiniAssetIconButtonPreset`).
+ * `mini_button_view`. `pressed` is a `container_button` whose state flags carry the selection;
+ * `flat` is the volters' coloured region between two 2px end caps.
  */
 export type WiredStyleMiniButtonTemplate =
     | { kind: 'pressed'; variant: string; size: number; iconX: number; iconY: number; iconWidth: number; iconHeight: number }
     | { kind: 'flat'; width: number; height: number; borderColor: string; fillColor: string; iconWidth: number; iconHeight: number };
 
 /**
- * `sourcetype_selector_view`. `segmented` is the template tagged `NEW` (`NewSourceTypePicker`:
- * left / middle / right container buttons with splitters); `flat` is `SourceTypePicker`'s row of
- * coloured regions between two end caps.
+ * `sourcetype_selector_view`. `segmented` is the template tagged `NEW` (left, middle and right
+ * container buttons with splitters); `flat` is a row of coloured regions between two end caps.
  */
 export type WiredStyleSourceTypeSelectorTemplate =
     | {
@@ -203,7 +198,7 @@ export interface WiredStyleFrameTemplate {
     dropShadow: { distance: number; angle: number; alpha: number; blur: number };
 }
 
-/** `quick_menu` - the header's drop-down menu (`presets/menu/MenuPreset`). */
+/** `quick_menu`, the header's drop-down menu. */
 export interface WiredStyleQuickMenuTemplate {
     width: number;
     outerBorderVariant: string;
@@ -241,9 +236,8 @@ export interface WiredStyleMessageEditorFormatButton extends WiredStyleRect {
 }
 
 /**
- * WIN63-202610121624 `message_editor_toolbar`, `message_editor_palette` and
- * `message_editor_preview` (`IlluminaWiredStyle.createMessageEditor*`; every other style throws
- * "Message editor is not supported for wired style").
+ * The message editor's toolbar, palette and preview. In Flash every style but illumina throws
+ * "Message editor is not supported for wired style".
  */
 export interface WiredStyleMessageEditorTemplate {
     toolbar: {
@@ -286,7 +280,7 @@ export interface WiredStyleMessageEditorTemplate {
 
 export interface WiredStyleTemplates {
     ruler: { height: number; lines: WiredStyleRulerLine[] };
-    /** `ruler_view_vertical` (ubuntu only; the other styles have no such template and draw `verticalSplitterColor`). */
+    /** Ubuntu only; the other styles have no such template and draw `verticalSplitterColor`. */
     rulerVertical: { color: string };
     text: WiredStyleTextTemplate;
     textBold: WiredStyleTextTemplate;
@@ -306,20 +300,17 @@ export interface WiredStyleTemplates {
     quickMenu: WiredStyleQuickMenuTemplate;
     /** `inner_border` - `InnerBorderFramePreset`'s panel (`useInnerBorder` styles only). */
     innerBorder: WiredStyleBorderTemplate | null;
-    /** `border` - `createBorder` / `createSurroundingBorder`. Ubuntu's and (since the 2026 revision) illumina's templates have one; the volters get the nearest skin of their family. */
+    /** Ubuntu's and illumina's templates have one; the volters get the nearest skin of their family. */
     border: WiredStyleBorderTemplate;
-    /** `container_button` - `createContainerButton`. Only ubuntu's template has one. */
+    /** Only ubuntu's template has one. */
     containerButton: { variant: string };
     /** The message editor's parts; only illumina's template has them. */
     messageEditor?: WiredStyleMessageEditorTemplate;
 }
 
 export interface WiredStyle {
-    /** `name`. */
     name: WiredStyleName;
-    /** `isVolter`. */
     isVolter: boolean;
-    /** `useInnerBorder`. */
     useInnerBorder: boolean;
 
     radioButtonSpacing: number;
@@ -355,14 +346,14 @@ export interface WiredStyle {
     backgroundColor: string;
     advancedBackgroundColor: string;
     invalidInputBackgroundColor: string;
-    /** `verticalSplitterColor` (ubuntu leaves it at 0 and is given its ruler colour). */
+    /** Ubuntu leaves it at 0 in Flash and is given its ruler colour. */
     verticalSplitterColor: string;
-    /** `surroundingBorderStyleId` - when above 0, the `Border` variant `createSurroundingBorder` switches to. */
+    /** When above 0, the `Border` variant the surrounding border switches to. */
     surroundingBorderStyleId: number;
     yellowTextColor: string | null;
     softTextColor: string | null;
     redTextColor: string | null;
-    /** `warningTextColor` - a warning under an input (`SetFurniHighlight`'s, `SliderSection`'s). */
+    /** A warning under an input. */
     warningTextColor: string;
 
     templates: WiredStyleTemplates;

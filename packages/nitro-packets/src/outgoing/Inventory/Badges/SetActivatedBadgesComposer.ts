@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `SetActivatedBadgesComposer`'s slot count: five badges may be worn at once. */
+/** Five badges may be worn at once. */
 export const SET_ACTIVATED_BADGES_SLOTS = 5;
 
 export type SetActivatedBadgesComposerType = {
@@ -10,9 +10,8 @@ export type SetActivatedBadgesComposerType = {
 };
 
 /**
- * Flash's composer writes all five slots every time: the slot number and then the badge code, or an
- * empty string for a slot nothing is worn in. Sending only the filled slots would leave the ones
- * above them as they were.
+ * All five slots are written every time: the slot number and then the badge code, empty for none.
+ * Sending only the filled slots would leave the ones above them as they were.
  */
 export class SetActivatedBadgesComposer implements IOutgoingPacket<SetActivatedBadgesComposerType> {
     public constructor(private params: SetActivatedBadgesComposerType) { }

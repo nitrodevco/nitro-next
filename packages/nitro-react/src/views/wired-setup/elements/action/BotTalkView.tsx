@@ -1,9 +1,4 @@
-/**
- * `actiontypes/BotTalk.buildInputs` and `actiontypes/BotTalkDirectToAvatar.buildInputs` - the bot
- * name in the `bot.name` section, the message editor with its radio and "hide bot name" in the
- * `message` section (talk / shout, or whisper / talk to the selected users), and the folded
- * bubble width section.
- */
+/** Both bot talk actions: talk or shout, and whisper or talk to the selected users. */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
 
 import { BotTalkActionForm, WiredElementView, WiredElementViewProps } from '#base/wired';

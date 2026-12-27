@@ -1,9 +1,4 @@
-/**
- * `conditions/§_-02a§.createTimezoneSection` - the `time.timezone_selection` section of
- * `TimeMatches` and `DateMatches`: a dropdown of the zones (`wiredfurni.tooltip.timezone` as its
- * caption), hidden (`visible = false`) while there
- * is only one zone to choose.
- */
+/** The time zone section of the time and date conditions, hidden while there is only one zone to choose. */
 import { isTimezoneSectionVisible, TimezoneConditionForm } from '#base/wired';
 
 import { WiredDropdown } from '../../../kit/WiredDropdown';

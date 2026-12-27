@@ -1,11 +1,11 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetIsBadgeRequestFulfilledComposerType = {
     requestCode: string;
 };
 
-/** `GetIsBadgeRequestFulfilledComposer`: whether the badge the request code gives has been given. */
+/** Whether the badge the request code gives has been given. */
 export class GetIsBadgeRequestFulfilledComposer implements IOutgoingPacket<GetIsBadgeRequestFulfilledComposerType> {
     public constructor(private params: GetIsBadgeRequestFulfilledComposerType) { }
 

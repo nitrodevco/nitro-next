@@ -1,7 +1,4 @@
-/**
- * `variables/§_-51K§.buildInputs` - the variable name, the "has value" setting and the
- * availability radio (1: while the room is loaded, 10: persistent).
- */
+/** Availability 1 is while the room is loaded, 10 is persistent. */
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';
 import { FURNI_VARIABLE_AVAILABILITIES, FurniVariableForm, WiredElementView } from '#base/wired';
 

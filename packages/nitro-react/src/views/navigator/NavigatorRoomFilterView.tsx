@@ -7,23 +7,17 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 import { useFilterWordRows } from '#base/views/shared/useFilterWordRows';
 
 /**
- * The room's word filter - `RoomFilterCtrl` over `habbo-navigator-com/iro_room_filter_framed_xml`,
- * opened from the room info panel's filter button (`startRoomFilterEdit`), which asks for the words.
+ * The room's word filter (`RoomFilterCtrl`, `iro_room_filter_framed_xml`).
  *
- * Each word is a `ros_badword` row in `badwords_itemlist`, 20 high and striped by `getBgColor`; a
- * click on its `bg_region` selects it and the pointer over it lights it. The field starts at
- * `bobba`; Add sends whatever is in it that is not empty, asks for the list again and puts `bobba`
- * back. Remove takes the selected word out of the list at once and sends it, without asking for the
- * list. The server's answer only ever adds words (`onRoomFilterSettings`).
- *
- * The close button disposes the window and its words (`disposeWindow`); a room enter or exit only
- * hides it (`close`). Flash leaves the removed row in the list at no height and keeps its selection
- * on it, so a second Remove sends the same word again; here the row goes and nothing stays selected.
+ * Remove takes the selected word out of the list at once, without asking for the list; the server's
+ * answer only ever adds words. The close button disposes the window and its words, while a room
+ * enter or exit only hides it. Flash keeps its selection on a removed word, so a second Remove sends
+ * it again; here the row goes and nothing stays selected.
  */
 const TEMPLATE = 'habbo-navigator-com/iro_room_filter_framed_xml';
 const ROW_TEMPLATE = 'habbo-navigator-com/ros_badword_xml';
 
-/** The add field's text as the layout has it, and as `onAddWordClick` puts it back. */
+/** The add field's text as the layout has it, put back after Add. */
 const ADD_WORD_DEFAULT = 'bobba';
 
 export const NavigatorRoomFilterView = () => {

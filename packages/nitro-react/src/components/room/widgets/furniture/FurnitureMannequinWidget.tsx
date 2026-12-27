@@ -10,10 +10,9 @@ import { FurnitureMannequinView, MannequinScreen } from '#base/views/room-widget
 import { asMannequinFigure, getMannequinClubLevel, withMannequinOutfit } from './mannequinFigure';
 
 /**
- * A mannequin. Which face of the dialog opens is decided the moment it opens, exactly as
- * `MannequinWidget.resolveFirstWindowContent` decided it: whoever can decorate the room gets the
- * dummy's own controls, and everyone else gets the offer to wear the outfit - or the reason they
- * can't, because it was cut for another gender or costs a club they aren't in.
+ * A mannequin. Which face of the dialog opens is decided the moment it opens: whoever can decorate
+ * the room gets the dummy's own controls, and everyone else gets the offer to wear the outfit, or
+ * the reason they can't (it was cut for another gender or costs a club they aren't in).
  *
  * Saving stores whatever the sender is wearing, so its composer carries only the furni.
  */
@@ -69,7 +68,7 @@ export const FurnitureMannequinWidget = () => {
         : asMannequinFigure((currentScreen === 'save') ? ownFigure : figure);
 
     const onWear = () => {
-        // The button re-checks in the order the Flash widget did, club before gender.
+        // Re-checks club before gender, as in Flash.
         if (needsClub) {
             setScreen('no-club');
 

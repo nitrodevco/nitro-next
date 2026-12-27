@@ -1,15 +1,7 @@
 /**
- * One badge slot of the infostand - the `badge_image` widget - and the badge details window
- * `InfoStandUserView` shows while the pointer is over it. A user badge is drawn from
- * `badge.asset.url`, a group badge from `badge.asset.group.url`.
- *
- * The details are `habbo-room-ui-com/badge_details` (`createBadgeDetails`), left of the badge
- * (`BadgeDetailsPopup`): `showBadgeInfo` (`WME_OVER` on `badge_<n>`) the badge's, with the slot's
- * `SelectedBadgeData`; `showGroupBadgeInfo` (`WME_OVER` on `badge_group`, while the user has a group)
- * the group's name alone. `WME_OUT` disposes it (`hideBadgeInfo`).
- *
- * A user badge of a standalone rarity tier glows (`BadgeImageWidget.playGlow`, `BadgeGlowImage`) as
- * `setBadge` shows it - `glowSignal` - and each time `showBadgeInfo` names it.
+ * One badge slot of the infostand, and the badge details shown left of it while the pointer is over
+ * it (`badge_details`). A group badge's details name the group only. A user badge of a standalone
+ * rarity tier glows when it is shown and each time its details are.
  */
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useState } from 'react';
@@ -24,17 +16,14 @@ export interface InfostandBadgeViewProps {
     /** A badge code, or for a group badge the badge data string. */
     code: string | undefined;
     group?: boolean;
-    /**
-     * The slot's `SelectedBadgeData` (`getSelectedBadge`): how many own the badge - shown for 1-999 -
-     * and its rarity tier, which tags the details. Without either the slot has none.
-     */
+    /** How many own the badge (shown for 1-999) and its rarity tier, which tags the details. */
     ownerCount?: number;
     rarityId?: number;
-    /** The slot's `glowColor` (`useBadgeGlowColors`); -1 or none for a badge that never glows. */
+    /** -1 or none for a badge that never glows. */
     glowColor?: number;
-    /** Each new value is `setBadge` playing the glow (`playGlow` with `updateBadges`' flag set). */
+    /** Each new value plays the glow. */
     glowSignal?: number;
-    /** A group badge's details name the group (`userData.groupName`); without it none show. */
+    /** A group badge shows no details without it. */
     groupName?: string;
     onPress?: () => void;
     layout?: BoxLayout;
@@ -51,13 +40,11 @@ export const InfostandBadgeView = ({ code, group = false, ownerCount, rarityId, 
         ? undefined
         : (group ? groupBadgeUrl(code) : badgeUrl(code));
 
-    // `showBadgeInfo` returns without a badge in the slot; `showGroupBadgeInfo` without a group.
     const hasDetails = group ? !!groupName : !!code?.length;
 
     const showDetails = (event: FederatedPointerEvent) => {
         if (!hasDetails) return;
 
-        // `showBadgeInfo` glows a user badge before its details show; `showGroupBadgeInfo` has no glow.
         if (!group) setHovers(count => count + 1);
         if (event.currentTarget instanceof PixiContainer) setAnchor(getGlobalRect(event.currentTarget));
     };

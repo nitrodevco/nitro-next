@@ -6,10 +6,9 @@ const HOLD_INITIAL_DELAY_MS = 400;
 const HOLD_REPEAT_INTERVAL_MS = 60;
 
 /**
- * Press-and-hold repeat for a scrollbar arrow: `callback` once on the press, then every
- * `HOLD_REPEAT_INTERVAL_MS` after `HOLD_INITIAL_DELAY_MS` until the release. Pixi's
- * `pointerupoutside` ends a hold whose pointer drifted off the arrow, so no window-level listener
- * is needed, unlike `useFrameDrag` / `useFrameResize`.
+ * Press-and-hold repeat for a scrollbar arrow: `callback` on the press, then repeatedly after a
+ * delay until release. Pixi's `pointerupoutside` ends a hold that drifted off the arrow, so no
+ * `window` listener is needed.
  */
 export const useHoldToRepeat = (callback: () => void) => {
     const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);

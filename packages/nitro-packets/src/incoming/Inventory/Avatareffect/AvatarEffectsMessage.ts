@@ -1,7 +1,7 @@
-// Body filled by hand from the 2026 client's own parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One effect in the user's wardrobe, as `AvatarEffect`. */
+/** One effect in the user's wardrobe. */
 export interface IAvatarEffect {
     type: number;
     subType: number;

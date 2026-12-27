@@ -18,31 +18,28 @@ import { RoomToolsHistoryView } from '#base/views/room-widgets/room-tools/RoomTo
 import { RoomToolsInfoView } from '#base/views/room-widgets/room-tools/RoomToolsInfoView';
 import { RoomToolsButton, RoomToolsView } from '#base/views/room-widgets/room-tools/RoomToolsView';
 
-/** `RoomToolsCtrlBase`'s default for `room.enter.info.collapse.delay`. */
+/** In milliseconds; the default of `room.enter.info.collapse.delay`. */
 const DEFAULT_INFO_COLLAPSE_DELAY = 5000;
 
-/** `RateFlatMessageComposer(1)` - the like button only ever adds one. */
+/** The like button only ever adds one. */
 const LIKE_POINTS = 1;
 
 /**
- * The room tools: the column in the bottom-left corner, the card that names the room on the way
- * in, the visit-history list, and the share panel.
+ * The room tools: the column in the bottom-left corner, the card that names the room on the way in,
+ * the visit history and the share panel (`RoomToolsWidget`).
  *
- * Whether the column is open is an account preference rather than a client one - Flash kept it in
- * bit 2 of the session's `uiFlags` - so opening or closing it tells the server. The preference only
- * says where it starts: `RoomToolsWidget`'s constructor collapses it for anyone still new
- * (`isNoob`) or who left it shut, and from then on its own strip opens and shuts it
- * (`RoomToolsToolbarCtrl.onWindowEvent`: `setCollapsed(!isCollapsed)`, then `setRoomToolsState`).
+ * Whether the column is open is an account preference (bit 2 of the session's `uiFlags`), so opening
+ * or closing it tells the server. The preference only says where it starts: it starts shut for
+ * anyone still new or who left it shut, and from then on its own strip opens and shuts it.
  *
- * A cinematic sequence takes the tools away (build 140's `RoomToolsWidget._roomToolsToolbarCtrl3`):
- * the column shut, the history list and the card gone with it. They come back shut.
+ * A cinematic sequence takes the tools away; they come back shut.
  */
 export const RoomToolsWidget = () => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
     const { toggleOpen: toggleChatHistory } = useChatHistoryActions();
     const currentRoomInfo = useNavigatorStore(x => x.enteredRoom?.info);
-    // Read when a room is entered, not followed: the constructor's look at the account.
+    // Read when a room is entered, not followed.
     const accountRef = useLatest({ noobnessLevel: useUserStore(x => x.noobnessLevel), uiFlags: useUserStore(x => x.uiFlags) });
     const roomVisitHistory = useNavigatorStore(x => x.roomVisitHistory);
     const roomVisitIndex = useNavigatorStore(x => x.roomVisitIndex);
@@ -70,7 +67,6 @@ export const RoomToolsWidget = () => {
     // A different room is a different card, and it starts out showing.
     if (roomId !== info.roomId) setInfo({ roomId, visible: infoEnabled && !!roomId });
 
-    // `RoomToolsWidget`'s constructor: each room's tools start shut for anyone still new, else as the account left them.
     useLayoutEffect(() => {
         if (!roomId) return;
 
@@ -86,10 +82,6 @@ export const RoomToolsWidget = () => {
     if (cinematicRunning && historyOpen) setHistoryOpen(false);
     if (cinematicRunning && info.visible) setInfo({ ...info, visible: false });
 
-    /*
-     * The card announces the room on the way in and slides away again by itself, on Flash's
-     * `collapseAfterDelay` timer.
-     */
     useEffect(() => {
         if (!info.visible) return;
 
@@ -127,8 +119,7 @@ export const RoomToolsWidget = () => {
 
     const buttons: RoomToolsButton[] = [];
 
-    // `RoomToolsWidget.onAchievementsUpdated`: `setAchievementsButton(achievements.length > 0)` on
-    // `WiredEnvironment`'s list; the press opens the achievements on the room's wired ones.
+    // The press opens the achievements on the room's wired ones.
     if (hasWiredAchievements) buttons.push({
         key: 'button_achievements',
         onPress: () => openClientLink(send, 'questengine/achievements/wired_games'),
@@ -137,15 +128,13 @@ export const RoomToolsWidget = () => {
     buttons.push(
         {
             key: 'button_settings',
-            // `RoomToolsWidgetHandler.toggleRoomInfoWindow`.
             onPress: () => toggleWindow('room_info'),
         },
     );
 
-    // `RoomToolsWidget`: `setChatHistoryButton(freeFlowChat != null)` - the history belongs to the free flow chat, always there.
+    // The history belongs to the free flow chat, which is always there.
     buttons.push({
         key: 'button_chat_history',
-        // `toggleVisibility`.
         onPress: toggleChatHistory,
     });
 

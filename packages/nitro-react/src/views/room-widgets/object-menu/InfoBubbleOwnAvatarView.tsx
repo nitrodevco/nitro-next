@@ -16,19 +16,16 @@ import { useButtonMenu, useMinimizedMenu } from './useButtonMenu';
 import { bindClientModuleMenuRows, useClientModuleMenuButtons } from './useClientModuleMenuButtons';
 
 /**
- * The menu over your own avatar - `OwnAvatarMenuView`, drawn from its
- * `habbo-room-ui-com/own_avatar_menu` template: looks, decorating, dancing, the expressions and
- * signs sub-pages, effects and dropping what you carry. `updateButtons` shows each mode's rows of
- * `buttons`, the sign grid in the signs mode; client modules' rows (`api.contextMenu`, menu `ownUser`)
- * follow the main page's. A user who may change their name, and whose menu the own avatar info opened,
- * gets only that row and `more`, which leads to the main page from then on (`useMinimizedOwnAvatarMenu`).
+ * The menu over your own avatar (`OwnAvatarMenuView`, layout `own_avatar_menu`), with client
+ * modules' rows (`api.contextMenu`, menu `ownUser`) after the main page's. A user who may change
+ * their name, and whose menu the own avatar info opened, gets only that row and `more`, which leads
+ * to the main page from then on (`useMinimizedOwnAvatarMenu`).
  */
 export interface InfoBubbleOwnAvatarViewProps {
     objectData: ISimpleRoomObjectData;
     onClose: () => void;
 }
 
-/** `OwnAvatarMenuView` modes. */
 const MODE_NORMAL = 0;
 const MODE_CLUB_DANCES = 1;
 const MODE_NAME_CHANGE = 2;
@@ -44,11 +41,9 @@ const RIDING_EFFECT = 77;
 const ICON_ROWS = new Set([ 'expressions', 'dance_menu', 'signs', 'more', 'back' ]);
 
 /**
- * `signs_grid`'s cells, `sign_<n>`: a cell's `button` sends sign `n` (`gridEventProc`). A picture
- * cell's `<bitmap tags="icon">` is filled by `showButtonGrid` with the room UI's bitmap of the
- * window's own name (`setImageAsset(icon, icon.name, true)`): copied unscaled into the middle of a
- * bitmap the window's own size. The bitmap window would stretch an asset set on it, so the picture
- * is drawn over the cell's button instead, centred in the 39x29 window it fills.
+ * `signs_grid`'s cells, `sign_<n>`: a cell's button sends sign `n`. A picture cell's picture is
+ * drawn over that button, centred, since the layout's bitmap window would stretch an asset set on
+ * it.
  */
 const SIGN_CELLS = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 13, 15, 14, 17, 16 ];
 const SIGN_ICONS: Record<number, string> = {
@@ -73,7 +68,7 @@ const signPicture = (icon: string) => (
 );
 const SIGN_PICTURES: Record<number, ReactNode> = Object.fromEntries(Object.entries(SIGN_ICONS).map(([ sign, icon ]) => [ sign, signPicture(icon) ]));
 
-/** `ButtonMenuView.buttonEventProc` on `profile_link`: the name light blue under the pointer. */
+/** The name turns light blue under the pointer. */
 const NAME_COLOR = 0xffffff;
 const NAME_HOVER_COLOR = 0x91c2ff;
 
@@ -81,12 +76,11 @@ type MenuButton = {
     /** The row's name in `own_avatar_menu`'s `buttons` list. */
     key: string;
     visible: boolean;
-    /** `showButton`'s `enabled`. */
     enabled?: boolean;
     /** A VIP expression: without VIP the row is an advert and its press opens the catalogue. */
     vip?: boolean;
     staysOpen?: boolean;
-    /** The action of the `EventLog("OwnAvatarMenu", "click", ...)` the press logs. */
+    /** The action logged for the press. */
     track?: string;
     onPress: () => void;
 };
@@ -105,7 +99,7 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
     const [ mode, setMode ] = useState((isDancing && hasClub && !hasEffectOn) ? MODE_CLUB_DANCES : (opensOnNameChange ? MODE_NAME_CHANGE : MODE_NORMAL));
     const [ nameHovered, setNameHovered ] = useState(false);
     const effectsDisabled = useConfigBoolean('memenu.effects.widget.disabled');
-    // `OwnAvatarMenuView`: the config flag, and not while the room's configuration items block hand item control.
+    // Set while the room's configuration items block hand item control.
     const isHanditemControlBlocked = useRoomStore(x => x.isHanditemControlBlocked);
     const handItemDropEnabled = (useConfigBoolean('handitem.drop.enabled')) && !isHanditemControlBlocked;
     const expressionsMenuEnabled = useConfigBoolean('avatar.expressions_menu.enabled');
@@ -141,7 +135,6 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
 
     const buttons: Record<number, MenuButton[]> = {
         [MODE_NORMAL]: [
-            // `showButton("change_name", allowNameChange)` -> `RWUAM_START_NAME_CHANGE` -> `HabboHelp.startNameChange`.
             { key: 'change_name', visible: info.allowNameChange, onPress: startNameChange },
             // Decorating is a club feature, and only where you may move furniture.
             { key: 'decorate', visible: hasClub && ((info.myControllerLevel >= RoomControllerLevelEnum.Guest) || isRoomOwner), onPress: () => setIsDecorating(true) },
@@ -184,7 +177,7 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
     };
 
     const press = (row: MenuButton) => {
-        // `OwnAvatarMenuView.buttonEventProc`: a VIP button pressed without VIP is an advert for it.
+        // A VIP button pressed without VIP is an advert for it.
         if (row.vip && !hasVip) {
             showWindow('catalog');
             onClose();

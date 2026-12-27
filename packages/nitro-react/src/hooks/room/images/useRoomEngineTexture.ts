@@ -10,22 +10,20 @@ import { useLatest } from '#base/theme';
 import { destroyOwnedTexture } from '#base/utils';
 
 export interface EngineTextureOptions {
-    /** Runs when a render the engine finished later (an asset was downloading) arrives - Flash's `imageReady`. */
+    /** Runs when a render the engine finished later (an asset was downloading) arrives. */
     onTextureReady?: () => void;
 }
 
 /**
- * The texture life cycle every room engine render hook shares. `request` asks the engine,
- * handing it the listener that receives the finished render when an asset was still downloading;
- * `key` names what is asked for, so a new key is a new request and `undefined` asks for nothing.
- * Flash's `§_-m1k.imageReady` answers by callback id; here the latest request's texture wins and
- * a superseded one is dropped. The last texture stays when the key goes to `undefined`.
+ * The texture life cycle every room engine render hook shares. `request` asks the engine, handing it
+ * the listener for a render that had to wait for an asset. `key` names what is asked for, so a new
+ * key is a new request and `undefined` asks for nothing. The latest request's texture wins and a
+ * superseded one is dropped; the last texture stays when the key goes to `undefined`.
  *
- * The hook owns every texture it receives, and destroys one only once no sprite can still be
- * drawing it. A texture arrives outside React (a promise, an engine callback), and the sprite
- * keeps drawing the previous texture until React has committed the next one - Pixi's ticker can
- * render a frame in between. Destroying the previous texture on arrival left that frame drawing a
- * texture with no source: Pixi's batcher then throws reading `alphaMode`.
+ * The hook owns every texture it receives, and destroys one only once no sprite can still be drawing
+ * it. A texture arrives outside React, and Pixi's ticker can render a frame before React has
+ * committed it, so destroying the previous one on arrival leaves that frame drawing a texture with
+ * no source: Pixi's batcher then throws reading `alphaMode`.
  */
 export const useOwnedEngineTexture = (key: string | undefined, request: (listener: IGetImageListener) => Promise<Texture | undefined>, options: EngineTextureOptions = {}): Texture | undefined => {
     const [ texture, setTexture ] = useState<Texture | undefined>(undefined);
@@ -70,9 +68,9 @@ export const useOwnedEngineTexture = (key: string | undefined, request: (listene
     }, [ key ]);
 
     /*
-     * After each commit, `texture` is what the sprite shows. Everything else owned is either a
-     * texture that commit replaced or one that was superseded before it ever reached the screen -
-     * except the latest, which may still be on its way to the next commit.
+     * After each commit, `texture` is what the sprite shows. Everything else owned was replaced or
+     * superseded before it reached the screen, except the latest, which may still be on its way to
+     * the next commit.
      */
     useEffect(() => {
         for (const owned of ownedRef.current) {
@@ -95,9 +93,8 @@ export const useOwnedEngineTexture = (key: string | undefined, request: (listene
 };
 
 /**
- * A room engine render taken as a texture - the `getRoomTexture` / `getGenericRoomObjectTexture`
- * counterpart of `useFurnitureImageTexture`, for a render the caller describes itself (see
- * `useOwnedEngineTexture`). Nothing is shown while `key` is `undefined`.
+ * Like `useFurnitureImageTexture`, for a render the caller describes itself. Nothing is shown while
+ * `key` is `undefined`.
  */
 export const useRoomEngineTexture = (key: string | undefined, request: (listener: IGetImageListener) => Promise<Texture | undefined>): Texture | undefined => {
     const texture = useOwnedEngineTexture(key, request);

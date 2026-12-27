@@ -1,7 +1,7 @@
 /**
- * `InventoryMarketplaceSlice`'s setters. Making an offer talks to the server and goes through
- * `inventoryMarketplaceCommands`; the dialogs read the slice. Read off the store once: a
- * component using these re-renders for nothing.
+ * The marketplace setters. Making an offer talks to the server and goes through
+ * `inventoryMarketplaceCommands`; the dialogs read the slice. Read off the store once: a component
+ * using these re-renders for nothing.
  */
 import { inventoryStore } from '../store/InventoryStore';
 

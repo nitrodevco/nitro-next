@@ -9,7 +9,7 @@ import type { ChatBubbleData } from '#base/chat';
 /** `focus` only moves the typing to the field and leaves its text alone (the wired keyboard's T). */
 export type RoomChatInputMode = 'whisper' | 'shout' | 'focus';
 
-/** The Flash `RoomWidgetUpdateChatInputContentEvent`: something (the avatar menu's "whisper") wants text put into the chat input. */
+/** Something (the avatar menu's "whisper") wants text put into the chat input. */
 export interface RoomChatInputContent {
     mode: RoomChatInputMode;
     userName: string;
@@ -18,9 +18,12 @@ export interface RoomChatInputContent {
 }
 
 type State = {
-    /** The bubbles currently in the flow - `RoomChatBubbles` renders one `ChatBubble` per entry. */
+    /** The bubbles currently in the flow. */
     chatBubbles: ChatBubbleData[];
-    /** Seconds the server told us to stop talking for (flood control), with when it said so. `setRoom` carries them into the next room. */
+    /**
+     * Flood control: seconds the server told us to stop talking for, with when it said so. `setRoom`
+     * carries them into the next room.
+     */
     floodBlockSeconds: number;
     floodBlockStamp: number;
     chatInputContent: RoomChatInputContent | undefined;

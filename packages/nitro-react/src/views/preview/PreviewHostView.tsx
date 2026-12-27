@@ -1,37 +1,38 @@
 /**
- * The preview host's desktop (`previewHost`): the game's own windows, drawn from what an admin
- * panel posts instead of from the server. Not a Flash feature.
+ * The preview host's desktop (`previewHost`): the game's own windows, drawn from what an admin panel
+ * posts instead of from the server. Not a Flash feature.
  *
  * Only a message from an origin `preview.allowed_origins` names is read; any other is dropped
  * unread, and nothing is ever sent back to an origin it does not name. Once up, the host says
  * `ready` to each of them. A message is `{ type: 'nitro-preview', window, data, ... }`:
  *
  * - `window: 'rewardtrack'`: `data` is a `RewardTracksMessage` as JSON. It goes through
- *   `onRewardTracks` as the packet would, and the track `trackId` names - else the first - is opened
+ *   `onRewardTracks` as the packet would, and the track `trackId` names, else the first, is opened
  *   as `reward_track/open/<id>` opens it. `figure` and `gender` stand in for the own avatar.
- *
- * - `window: 'design'`: `template` names a window of the game - a template's id (`<library>/<asset>`,
- *   one window of it with `part`) or a frame Nitro draws itself by its frame id - drawn with `draft`,
- *   an appearance editor's unsaved patch files, style values, variables and texts (`base`: Habbo's
- *   own, none of them), `items` sample rows for the lists its code fills; a window with named states
- *   (`ready`'s `states`: the catalogue's pages per layout) is drawn by the game's own view with sample
- *   content in the one `state` names. Answered after with `report` (what its patches did, and every
- *   template drawn: `parts`), and a press on it with `select` (the window, the part the element is in
- *   - a grid item built from another template - the template and key naming it, the path to it); `{ window:
- *   'design', highlight: '<key>' }` outlines an element and changes nothing else (`DesignPreviewView`) - one of
- *   the template `in` names when it is not the window's own (`hud`, the room screen, is many windows),
- *   answered with `rect` (where it is drawn) each time it moves; `{ window: 'design', pick: { x, y } }`
- *   picks the element at that point of the page as a press there would (the panel's handles cover it);
- *   `{ window: 'design', boxes: true }` answers with `boxes` - every element a key reaches, where each
- *   drawing of it is - each time one moves, until `boxes: false` (a window editor's outlines and guides);
- *   `{ window: 'design', source: '<template id>' }` is answered with `source`, the template as the client
- *   draws it with the draft's patches (null for none): what a new window duplicated from it starts as.
- *
+ * - `window: 'design'`: `template` is a template's id (`<library>/<asset>`, one window of it with
+ *   `part`) or the frame id of a frame Nitro draws itself. It is drawn with `draft`, an appearance
+ *   editor's unsaved patch files, style values, variables and texts (`base`: Habbo's own, none of
+ *   them), and `items`, sample rows for the lists its code fills. A window with named states
+ *   (`ready`'s `states`: the catalogue's pages per layout) is drawn by the game's own view with
+ *   sample content in the one `state` names. Answered with `report` (what its patches did, and every
+ *   template drawn: `parts`).
+ * - A press on a design window is answered with `select`: the window, the part the element is in (a
+ *   grid item built from another template), the template and key naming it, and the path to it.
+ * - `{ window: 'design', highlight: '<key>' }` outlines an element and changes nothing else; `in`
+ *   names its template when that is not the window's own (`hud`, the room screen, is many windows).
+ *   Answered with `rect` (where it is drawn) each time it moves.
+ * - `{ window: 'design', pick: { x, y } }` picks the element at that point of the page as a press
+ *   there would, since the panel's handles cover it.
+ * - `{ window: 'design', boxes: true }` is answered with `boxes`, where each drawing of every
+ *   element a key reaches is, each time one moves, until `boxes: false` (a window editor's outlines
+ *   and guides).
+ * - `{ window: 'design', source: '<template id>' }` is answered with `source`, the template as the
+ *   client draws it with the draft's patches (null for none): what a new window duplicated from it
+ *   starts as.
  * - `window: 'chatbubble'`: `style` is a chat style's draft as the panel edits it (`assetId`,
  *   `regPoints`, its flags), `files` its bitmaps by file name (`chat_bubble_base`, ...: addresses,
- *   `data:` urls for ones not saved), and `text`, `name`, `figure`, `color` and `width` a line said in
- *   it: drawn as the room draws it (`ChatBubblePreviewView`) and answered with `bubble` (its size, the
- *   files that did not load).
+ *   `data:` urls for ones not saved), and `text`, `name`, `figure`, `color` and `width` a line said
+ *   in it. Answered with `bubble` (its size, the files that did not load).
  *
  * Each shown window is answered with `shown` and the desktop's size; a message the host cannot use,
  * with `error`. Pressing a prize or a button sends nothing: there is no connection.
@@ -56,7 +57,6 @@ import { ViewErrorBoundaries } from '#base/views/system/ViewErrorBoundary';
 import { ChatBubblePreviewView } from './ChatBubblePreviewView';
 import { DesignPreviewView } from './DesignPreviewView';
 
-/** The windows the host can show. */
 const PREVIEW_WINDOWS = [ 'rewardtrack', 'design', 'chatbubble' ];
 
 type PreviewReply = { event: 'ready'; windows: string[]; states: ReturnType<typeof designStateList> } | { event: 'shown'; window: string; width: number; height: number } | { event: 'error'; message: string } | { event: 'source'; template: string; source: Template | null } | DesignReply | ChatBubbleReport;
@@ -150,7 +150,7 @@ export const PreviewHostView = () => {
     const allowed = allowedOrigins.join(',');
     const { setFigure } = useUserInfoActions();
 
-    // What the session loads as its handlers register (`registerHabbiconHandlers`): the habbicon prizes' previews.
+    // Loads the habbicon prizes' previews, which the session does as its handlers register.
     useEffect(() => {
         void loadHabbiconAssets();
     }, []);

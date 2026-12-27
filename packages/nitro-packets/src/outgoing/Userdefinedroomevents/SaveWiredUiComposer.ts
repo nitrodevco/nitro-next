@@ -1,11 +1,11 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket, Short } from '@nitrodevco/nitro-api';
 
 import { IWiredUi, WIRED_UI_CONFIRMATION, WIRED_UI_CUTSCENE, WIRED_UI_KEYBOARD, WIRED_UI_NOTIFICATION, WIRED_UI_WARNING } from '../../incoming/Userdefinedroomevents/Data/WiredUiParser';
 
 /**
- * Build 140's `UnknownClass_fcc2fb` (body `UnknownClass_ece851.getMessageArray`): saves a wired UI
- * furni's contents, answered by `WiredUiSaveResultMessage`. The header is the port's own (7772).
+ * Saves a wired UI furni's contents, answered by `WiredUiSaveResultMessage`. The header is the
+ * port's own (7772).
  */
 export type SaveWiredUiComposerType = {
     ui: IWiredUi;

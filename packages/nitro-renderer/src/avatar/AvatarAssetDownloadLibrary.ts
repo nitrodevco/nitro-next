@@ -2,7 +2,6 @@ import { AvatarAssetDownloadStatus, IAvatarAssetDownloadLibrary, NitroLogger } f
 
 import { GetAssetManager } from '#renderer/assets';
 
-/** Port of Flash `AvatarAssetDownloadLibrary`. */
 export class AvatarAssetDownloadLibrary implements IAvatarAssetDownloadLibrary {
     private _state: AvatarAssetDownloadStatus = AvatarAssetDownloadStatus.NotLoaded;
     private _libraryName: string;
@@ -47,7 +46,8 @@ export class AvatarAssetDownloadLibrary implements IAvatarAssetDownloadLibrary {
         this._state = AvatarAssetDownloadStatus.Loading;
 
         this._download = GetAssetManager().downloadAsset(this._assetUrl).then((flag) => {
-            // Flash marks a failed library READY as well: the figure renders without it rather than never
+            // Flash marks a failed library READY as well: the figure renders without it rather than
+            // never rendering.
             this._state = flag ? AvatarAssetDownloadStatus.Loaded : AvatarAssetDownloadStatus.Failed;
 
             if (!flag) NitroLogger.error(`Could not load avatar asset library ${this._libraryName} from ${this._assetUrl}`);

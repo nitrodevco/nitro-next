@@ -1,7 +1,3 @@
-/**
- * `UnknownDefaultActionType_0b1060.buildInputs` (build 140, "move towards") - the usage info and the
- * tiles to move, folded.
- */
 import { MOVE_TOWARDS_MAX_TILES, MOVE_TOWARDS_MIN_TILES, type MoveTowardsActionForm, type WiredElementView } from '#base/wired';
 
 import { WiredNamedNumberInput } from '../../kit/WiredNamedNumberInput';

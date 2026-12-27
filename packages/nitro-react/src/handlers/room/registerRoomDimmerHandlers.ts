@@ -7,8 +7,8 @@ import { roomStore } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The room's three saved dimmer moods. They only ever arrive because the dialog asked for them,
- * so they are handed to that open request rather than kept anywhere of their own.
+ * The room's three saved dimmer moods only arrive because the dialog asked for them, so they go to
+ * that open request rather than being kept.
  */
 export const registerRoomDimmerHandlers = ({ subscribe }: WebSocketConnection) => {
     const { updateRoomWidgetData } = roomStore.getState();

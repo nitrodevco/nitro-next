@@ -1,6 +1,6 @@
 /**
- * A button's label edited in place: its text in a centred field of the label's own style with a line under
- * it (`UnknownClass_cf036c.unk_803f03`), in the region that lies over the button.
+ * A button's label edited in place: its text in a centred field of the label's own style with a line
+ * under it, in the region that lies over the button.
  */
 import { Box, measureEmptyTemplateText, measureTemplateText, Region, TemplateElement, TextInput, TextStyleKey, useTemplateWindowRect } from '#base/theme';
 

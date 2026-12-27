@@ -1,30 +1,13 @@
 /**
- * The room tools - Flash `RoomToolsToolbarCtrl`, on `habbo-room-ui-com`'s `room_tools_toolbar` layout:
- * the column of room actions in the bottom-left corner (`_window.position = (TOOLBAR_X, desktop.height -
- * DISTANCE_FROM_BOTTOM - height)`), with the zoom row on top and the visit-history arrows at the bottom,
+ * The room tools column in the bottom-left corner (`RoomToolsToolbarCtrl`, layout
+ * `room_tools_toolbar`): the zoom row, the room actions the widget passes, the visit-history arrows,
  * and the strip down its left side that folds it away.
  *
- * - The rows the widget passes show (`setElementVisible`: `button_settings`, `button_like`,
- *   `button_share` and the rest by their layout names); the others are hidden, `button_zoom` as in the
- *   layout. A row's press is the widget's (`onWindowEvent`'s `WME_CLICK` by name).
- * - `updateZoomControls`: `zoom_text` is `room.zoom.text` with the level as its `%zoom_level%`, and
- *   `zoom_in_btn` / `zoom_out_btn` disabled where the room cannot zoom further. Build 136
- *   (`unk_822a61`, again on `LANGUAGE_CHANGED`): the text only while the active language has it
- *   (`getRawValue`, not empty nor the key itself), else the bare level.
- * - `updateRoomHistoryButtons`: `button_history_back` / `_forward` disabled where there is no room
- *   that way, `button_history` (the list, `toggleHistory`) until somewhere else has been visited.
- * - `updatePosition` sums the heights of the visible rows and makes the window, the list,
- *   `window_bg`, both side bars and their regions that high, centring each arrow on it
- *   (`int(height * 0.5 - arrow.height * 0.5)`); the history list (`RoomToolsHistory`) is parked with its
- *   right edge on the column's (`right`), above it.
- * - Collapsing (`button_collapse` / `button_expand`, `setCollapsed`) slides `window_bg` rather than
- *   switching it: `beginAnimation` moves it between x 1 and its collapsed offset
- *   (`getCollapsedExpandedOffsetX`: `side_bar_expand.width - window_bg.width - 1`) over 140 ms, eased
- *   `1 - (1 - t)^3` (`update`), under the strip; `updateVisuals` shows `side_bar_collapse` while it is
- *   open and `side_bar_expand` once it is shut, and keeps `window_bg` drawn while it is still sliding.
+ * The zoom text is `room.zoom.text` with the level, or the bare level while the active language
+ * lacks that text.
  *
- * Not carried: the room mouse block rect (`setMouseEventsDisabledRect`), and the collapse timer cleared
- * on a click (`clearCollapseTimer`), which the info card's widget owns.
+ * Not ported: the room mouse block rect (`setMouseEventsDisabledRect`), and clearing the collapse
+ * timer on a click, which the info card's widget owns.
  */
 import { ReactNode } from 'react';
 
@@ -65,7 +48,6 @@ export interface RoomToolsViewProps {
 
 const TOOLBAR_TEMPLATE = 'habbo-room-ui-com/room_tools_toolbar_xml';
 
-/** `RoomToolsToolbarCtrl.unk_e78453`: the zoom readout's text. */
 const ZOOM_TEXT_KEY = 'room.zoom.text';
 
 /** The rows `setElementVisible` shows or hides; the widget's are shown. */
@@ -73,11 +55,10 @@ const ROW_NAMES = [ 'button_achievements', 'button_settings', 'button_chat_histo
 
 /** `window_bg`'s width in the layout. */
 const WINDOW_BG_WIDTH = 164;
-/** `getCollapsedExpandedOffsetX`: `side_bar_expand.width - window_bg.width - 1`. */
+/** `window_bg`'s x when collapsed, which leaves only the side bar showing. */
 const COLLAPSED_OFFSET_X = ROOM_TOOLS_SIDE_BAR_WIDTH - WINDOW_BG_WIDTH - 1;
-/** `TOOLBAR_EXPAND_TARGET_X`: `window_bg`'s x, open. */
+/** `window_bg`'s x when open. */
 const EXPAND_TARGET_X = 1;
-/** `RoomToolsToolbarCtrl.ANIMATION_DURATION_MS`. */
 const ANIMATION_DURATION_MS = 140;
 
 export const RoomToolsView = ({
@@ -97,9 +78,8 @@ export const RoomToolsView = ({
     onToggleCollapsed,
     history,
 }: RoomToolsViewProps) => {
-    // `applyExpandedBranchOffset`: `window_bg` sits at 1 + the offset, which slides between 0 and the collapsed one.
     const offsetX = useTween(collapsed ? COLLAPSED_OFFSET_X : 0, ANIMATION_DURATION_MS, easeOutCubic);
-    // `updateVisuals`: `window_bg` stays drawn while the column is still sliding shut.
+    // `window_bg` stays drawn while the column is still sliding shut.
     const sliding = offsetX !== (collapsed ? COLLAPSED_OFFSET_X : 0);
 
     const { raw } = useRawTranslation();
@@ -126,7 +106,6 @@ export const RoomToolsView = ({
 
         background.setX(EXPAND_TARGET_X + offsetX);
 
-        // `updatePosition`.
         const height = getLayoutListItems(list).reduce((total, item) => (item.visible ? (total + item.height) : total), 0);
 
         collapseBar.setHeight(height);
@@ -152,7 +131,7 @@ export const RoomToolsView = ({
             pointerTransparent
             layout={{ position: 'absolute', left: ROOM_TOOLS_X, bottom: ROOM_TOOLS_BOTTOM, flexDirection: 'column', alignItems: 'flex-end' }}
         >
-            {/* `updatePosition`: the history list's right edge on the column's, above it. */}
+            {/* Above the column, right edges aligned. */}
             {history}
             <TemplateWindow
                 id={TOOLBAR_TEMPLATE}

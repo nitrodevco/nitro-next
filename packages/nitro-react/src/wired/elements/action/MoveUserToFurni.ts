@@ -1,10 +1,8 @@
 /**
- * `actiontypes/MoveUserToFurni` (`wf_act_user_move_to_furni`) - walks or teleports the selected
- * users to the selected furni.
+ * Walks or teleports the selected users to the selected furni (`wf_act_user_move_to_furni`).
  *
- * Int params: `[ walk mode ]` - 0 to 2 (`wiredfurni.params.user_move.walkmode.<n>`). Its input
- * sources are always shown (`advancedAlwaysVisible`), titled for the target furni and the users
- * to move.
+ * Int params: `[ walk mode ]`, 0 to 2 (`wiredfurni.params.user_move.walkmode.<n>`). Its input
+ * sources are always shown, titled for the target furni and the users to move.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

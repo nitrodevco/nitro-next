@@ -1,21 +1,15 @@
 /**
- * The new user flow's answers - the message events `friendbar/onBoardingHc/NameChangeDialog` and
- * `onBoardingHcSteps/RoomPicker` listen to while the flow is up.
+ * The new user flow's answers, taken while the flow is up.
+ * - The name check's result is kept for the name box, which shows it only while it still holds that
+ *   name.
+ * - A room made for the player becomes their home and ends the flow. The server's `FlatCreated` that
+ *   follows takes them into it.
+ * - Not Flash's: Turbo's starter room camera (`starter.rooms`) opens for the room, and closes once
+ *   its picture is drawn.
+ * - A new gift offer is put up over one still up.
  *
- * - `CheckUserNameResult` (`NameChangeDialog.onCheckUserNameResult`): kept for the name box, which
- *   shows it only while it still holds that name.
- * - `SelectInitialRoom` (`RoomPicker.onSelectInitialRoomResponse`): a room made for the player
- *   becomes their home (`UpdateHomeRoom`) and the flow is over (`roomPickingCompleted`). The
- *   server's `FlatCreated` that follows takes them into it, as it does for any new room.
- *
- * - `TurboStarterRoomCameraMessage` / `TurboStarterRoomPictureResultMessage`: not Flash's - Turbo's
- *   starter room camera (`starter.rooms`) opens for the room, and closes once its picture is drawn.
- *
- * - `NewUserExperienceGiftOffer` (`HabboNuxDialogs.onNewUserExperienceGiftOfferMessage`): puts up the
- *   gift selection with the offer's steps, over one still up.
- *
- * `ChangeUserNameResult` needs nothing here: the flow does not wait for it (`claimName` moves on at
- * once), and `SessionDataManager`'s own listener renames the session.
+ * `ChangeUserNameResult` needs nothing here: the flow does not wait for it, and the session is
+ * renamed by its own listener.
  */
 import { CheckUserNameResultMessage, NewUserExperienceGiftOfferMessage, SelectInitialRoomMessage, TurboStarterRoomCameraMessage, TurboStarterRoomPictureResultMessage, UpdateHomeRoomComposer } from '@nitrodevco/nitro-packets';
 
@@ -31,7 +25,7 @@ export const registerOnboardingHandlers = ({ send, subscribe }: WebSocketConnect
     return subscribeAll(subscribe, [
         on(CheckUserNameResultMessage, (data) => {
             setNameCheck({ resultCode: data.resultCode, name: data.name });
-            // The own avatar menu's name change, when it is open (`NameChangeController.onCheckUserNameResult`).
+            // The own avatar menu's name change, when it is open.
             onNameChangeChecked(data.resultCode, data.name, data.nameSuggestions);
         }),
 

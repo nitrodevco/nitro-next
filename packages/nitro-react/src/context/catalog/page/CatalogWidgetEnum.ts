@@ -1,13 +1,10 @@
 /**
- * The catalogue page widgets by the name of the layout container that hosts them - Flash's
- * `CatalogWidgetEnum`, whose values are the names `CatalogPage.createWidget` switches on. A
- * container in a page layout with one of these names gets that widget; see
- * `views/catalog/page/CatalogPageRegistry.ts` for how the port mounts them.
+ * The catalogue page widgets by the name of the layout container that hosts them
+ * (`CatalogWidgetEnum`); `views/catalog/page/CatalogPageRegistry.ts` mounts them.
  *
- * Six Flash members are obfuscated (`§_-O2U§`, `§_-F1H§`, `§_-L1N§`, `§_-u1I§`, `§_-02B§`,
- * `§_-82I§`); they are named here after their value. `drift/enums.py` holds the values to Flash's.
- * `MARKET_PLACE_PRIVATE` is build 116's (its export names it `LOYALTY_VIP_BUY2`), which the AS3 has
- * no case for (`known.CATALOG_WIDGETS_PORT_ONLY`).
+ * Flash's obfuscated members are named after their value, and `drift/enums.py` holds the values to
+ * Flash's. `MARKET_PLACE_PRIVATE` comes from Habbo's JavaScript client (as `LOYALTY_VIP_BUY2`) and
+ * the AS3 has no case for it (`known.CATALOG_WIDGETS_PORT_ONLY`).
  */
 export const CatalogWidgetEnum = {
     ACTIVITY_POINT_DISPLAY: 'activityPointDisplayWidget',

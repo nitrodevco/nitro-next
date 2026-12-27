@@ -1,5 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** Flash `WiredLogEntry`: one line of the room's wired log. */
+// Body filled by hand: the packet sync must not replace it.
+/** One line of the room's wired log. */
 export interface IWiredLogEntry {
     /** A long. */
     id: number;

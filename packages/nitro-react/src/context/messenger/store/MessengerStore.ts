@@ -1,39 +1,35 @@
 /**
- * The messenger's conversations - the state Flash's `com.sulake.habbo.messenger.MainView` keeps:
- * the open conversations in the order they were started (`avatar_list`), each conversation's
- * `ChatEntry` list (`_chatEntries`), the selected one, the own messages still awaiting the
- * server's confirmation, the message ids already shown, and when each conversation's history was
- * last asked for.
+ * The messenger's conversations (`MainView`): the open ones in the order they were started, each
+ * one's entries, the selected one, the own messages still awaiting the server's confirmation, the
+ * message ids already shown, and when each history was last asked for.
  *
- * It lives for the whole session, as `MainView` does from `MessengerInitMessage` on: a message
- * that arrives while the window is closed is kept and flags its conversation unread. The rules -
- * starting, recording, combining, confirming, closing - are `commands/user/messengerCommands.ts`, which
- * is `MainView`'s controller half; this store only holds what they decide.
+ * It lives for the whole session: a message that arrives while the window is closed is kept and
+ * flags its conversation unread. The rules are in `commands/user/messengerCommands.ts`; this store
+ * only holds what they decide.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { createStore } from 'zustand';
 
-/** `ChatEntry` types: an own message, a friend's, a notification, an info line, a room invitation. */
+/** Entry types: an own message, a friend's, a notification, an info line, a room invitation. */
 export const MESSENGER_ENTRY_OWN = 1;
 export const MESSENGER_ENTRY_OTHER = 2;
 export const MESSENGER_ENTRY_NOTIFICATION = 3;
 export const MESSENGER_ENTRY_INFO = 4;
 export const MESSENGER_ENTRY_INVITATION = 5;
 
-/** `MainView.NO_CONVERSATION`. */
 export const MESSENGER_NO_CONVERSATION = -1;
-/** `MainView.COMBINE_MESSAGING_THRESHOLD`: messages this close together share one bubble. */
+/** Messages this close together share one bubble. */
 export const MESSENGER_COMBINE_THRESHOLD_MS = 600000;
-/** `MainView.requestHistory`: the same history request is not repeated within this time. */
+/** The same history request is not repeated within this time. */
 export const MESSENGER_HISTORY_REFETCH_MS = 4000;
-/** `MainView.conversationItemWidth`: the conversation list's items are the frame's width less this. */
+/** The conversation list's items are the frame's width less this. */
 export const MESSENGER_ITEM_WIDTH_INSET = 27;
-/** `MainView.NOTIFICATION_ICON_WIDTH`: a notification's text sits right of its 55px icon. */
+/** A notification's text sits right of its icon, which is this wide. */
 export const MESSENGER_NOTIFICATION_ICON_WIDTH = 55;
 
 /**
- * `MainView.ERROR_MESSAGES`: the text an `InstantMessageErrorMessage` code is recorded with.
- * Checked against Flash by `scripts/drift/tables.py`.
+ * The text an `InstantMessageErrorMessage` code is recorded with. Checked against Flash by
+ * `scripts/drift/tables.py`.
  */
 export const MESSENGER_ERROR_MESSAGES: Readonly<Record<number, string>> = {
     3: 'messenger.error.receivermuted',
@@ -51,9 +47,9 @@ export const MESSENGER_ERROR_MESSAGES: Readonly<Record<number, string>> = {
 };
 
 /**
- * A bubble's content (the September client's `_SafeStr_25`): text, or a habbicon. A text is shown
- * as written unless `localized`, which marks the `${key}` texts `MainView` records itself
- * (notifications, info lines) - a friend's message is never looked up as a key.
+ * A bubble's content: text, or a habbicon. A text is shown as written unless `localized`, which
+ * marks the `${key}` texts the client records itself (notifications, info lines); a friend's message
+ * is never looked up as a key.
  */
 export interface MessengerMessage {
     text: string;
@@ -65,7 +61,7 @@ export interface MessengerChatEntry {
     type: number;
     chatId: number;
     message: MessengerMessage;
-    /** `ChatEntry.sentTimeStamp()`, as a `performance.now()` time: when the message was sent. */
+    /** When the message was sent, as a `performance.now()` time. */
     sentAt: number;
     senderId: number;
     senderName: string;
@@ -75,12 +71,12 @@ export interface MessengerChatEntry {
     awaitConfirmationId: number;
 }
 
-/** One `avatar_list` entry: a conversation the user has had, shown while `visible`. */
+/** A conversation the user has had, shown while `visible`. */
 export interface MessengerConversation {
     chatId: number;
-    /** Flash's `HIDDEN` tag inverted: a closed conversation keeps its history and its place. */
+    /** A closed conversation keeps its history and its place. */
     visible: boolean;
-    /** `chat_indicator`: a message arrived that the user has not looked at. */
+    /** A message arrived that the user has not looked at. */
     unread: boolean;
     name: string;
     /** A friend's figure, or a group's badge code for a group chat (`chatId < 0`). */
@@ -92,22 +88,18 @@ interface State {
     conversations: MessengerConversation[];
     entries: Record<number, MessengerChatEntry[]>;
     selectedChatId: number;
-    /** `_SafeStr_8769`: the moderation notice is recorded once, into the first conversation. */
+    /** The moderation notice is recorded once, into the first conversation. */
     moderationInfoShown: boolean;
-    /** `_SafeStr_8770`: the confirmation id the next own message is sent with. */
+    /** The confirmation id the next own message is sent with. */
     nextConfirmationId: number;
-    /** `_SafeStr_8772`: message ids already recorded, so a history fetch does not repeat them. */
+    /** Message ids already recorded, so a history fetch does not repeat them. */
     seenMessageIds: Record<string, true>;
-    /** `_historyFetchesTimestamps`. */
     historyFetches: Record<number, { messageId: string; time: number }>;
-    /** `_SafeStr_8760`: how many visible avatars `avatars_scroll_left` has scrolled past. */
+    /** How many visible avatars `avatars_scroll_left` has scrolled past. */
     avatarScrollOffset: number;
-    /** `HabboMessenger.followingToGroupRoom`: a group chat's follow is waiting for the group's details, for its room. */
+    /** A group chat's follow is waiting for the group's details, for its room. */
     followingToGroupRoom: boolean;
-    /**
-     * `HabboMessenger._SafeStr_8752` (`getUnseenMiniMailMessageCount`): mail waiting on the web
-     * mini mail, counted only while `client.minimail.embed.enabled` is on.
-     */
+    /** Mail waiting on the web mini mail, counted only while `client.minimail.embed.enabled` is on. */
     miniMailUnreadCount: number;
 }
 
@@ -121,9 +113,8 @@ interface Actions {
     setHistoryFetch: (chatId: number, messageId: string, time: number) => void;
     setAvatarScrollOffset: (offset: number) => void;
     setFollowingToGroupRoom: (following: boolean) => void;
-    /** `HabboMessenger.onMiniMailUnreadCount`. */
     setMiniMailUnreadCount: (count: number) => void;
-    /** `HabboMessenger.onMiniMailMessage`: one more unread. */
+    /** One more unread. */
     addMiniMailUnread: () => void;
     resetMessenger: () => void;
 }

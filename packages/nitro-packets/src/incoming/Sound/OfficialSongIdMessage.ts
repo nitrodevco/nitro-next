@@ -1,11 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * The song id an official song's code stands for - Flash's `OfficialSongIdMessageParser`
- * (`§_-fz§.§_-CP§`), which reads the code first and the id after it. The catalogue's song disk
- * widget asks for it (`GetOfficialSongIdMessageComposer`) when a disk's extra parameter is not a
- * number.
+ * The song id an official song's code stands for; the code is read first and the id after it. The
+ * catalogue's song disk widget asks for it (`GetOfficialSongIdMessageComposer`) when a disk's extra
+ * parameter is not a number.
  */
 export type OfficialSongIdMessageType = {
     officialSongId: string;

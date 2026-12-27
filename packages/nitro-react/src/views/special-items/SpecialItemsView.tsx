@@ -1,25 +1,10 @@
 /**
- * The special items display - `catalog/special_items_display/SpecialItemsView` on
- * `special_items_display_xml`, opened centred by a `special_items_display/<key>` link:
+ * The special items display (`SpecialItemsView`, layout `special_items_display_xml`), opened by a
+ * `special_items_display/<key>` link: a set's items on a carousel, the plaque of the item in focus,
+ * and the claim button while the set has a claim.
  *
- * - `displayNewData`: the window titled `special_items.title` with the set's name, and the set's
- *   `set_title` and `set_desc`;
- * - the carousel: `product_display_template` taken out of `item_rotation` and cloned per item
- *   (`SpecialItemElementView`), each placed on the ellipse `updateRotation` computes and faded by
- *   how far back it is; `page_template` taken out of `page_list` and cloned per item
- *   (`SpecialItemPageButtonView`), its `page_image` `progress_disk_etched_on` while selected. The
- *   arrows and the page dots move it, and `update` eases it round from the ticker;
- * - `updateClaimState`: while a set has a claim, `claim_spacer` is `CLAIM_HEIGHT` high - its
- *   `reflect_vertical_resize_to_parent` grows the window, pushing `center` and `bottom` down - and
- *   `claim_container` shows, its `claim_btn` reading "claim" (enabled only while claimable) or
- *   "claimed";
- * - `setItemPlaque`: the title, description and `product_icon` of the item in focus;
- *   `plaqueAndSpotlightBlend` fades them and dims the spotlight while the carousel turns.
- *
- * `product_image` draws a floor item with `getFurnitureImage(id, Vector3d(90), 64)` and
- * `product_icon` with `getFurnitureIcon(id)`, which are `useFurnitureImageTexture(.., 90, 64)` and
- * the floor icon URL here. The plaque's fade also sets the blend of the item scroll area's slider
- * track and bar, which are its window layout's and no element bindings reach, so the bar stays opaque.
+ * Not ported: fading the item scroll area's slider with the plaque. No element bindings reach its
+ * track and bar, so the bar stays opaque.
  */
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { GetRoomEngine, GetTicker } from '@nitrodevco/nitro-renderer';
@@ -33,10 +18,10 @@ import { useTranslation } from '#base/context/system';
 import { useFurnitureImageTexture } from '#base/hooks';
 import { TemplateItem, TemplateWindow, ThemeImage, useTemplateFrame } from '#base/theme';
 
-/** `SpecialItemsView.CLAIM_HEIGHT`: `claim_spacer`'s height while the set has a claim. */
+/** `claim_spacer`'s height while the set has a claim, which grows the window. */
 const CLAIM_HEIGHT = 20;
 
-/** The `product_image` widget's picture: the furni at 90 degrees, at the widget's `bottom center` pivot (`pivot = 7`). */
+/** The furni at 90 degrees, at the widget's `bottom center` pivot. */
 const SpecialItemImage = ({ item }: { item: SpecialItem }) => {
     const { texture } = useFurnitureImageTexture(item.className, item.colorIndex, 90, RoomGeometryScaleType.ZoomedIn);
 
@@ -64,10 +49,9 @@ export const SpecialItemsView = ({ onClose }: SpecialItemsViewProps) => {
     const claimState = useSpecialItemsStore(x => x.claimState);
     const rotation = useSpecialItemsStore(x => x.rotation);
     const { showNextSpecialItem, showPreviousSpecialItem, showSpecialItem, stepSpecialItems } = useSpecialItemsActions();
-    // `show`: added to the desktop and `center()`ed each time.
     const frame = useTemplateFrame({ id: 'special_items_display', centered: true, rememberPosition: false, onClose });
 
-    // `registerUpdateReceiver(this, 1)`: `update` runs every frame, and does nothing at rest.
+    // Runs every frame, and does nothing at rest.
     const animating = rotation.animating;
 
     useEffect(() => {
@@ -85,10 +69,9 @@ export const SpecialItemsView = ({ onClose }: SpecialItemsViewProps) => {
     const total = items.length;
     const plaque = items[rotation.plaqueItem];
     const hasClaim = (claimState !== SPECIAL_ITEMS_CLAIM_STATE_NOT_APPLICABLE);
-    // `displayNewData` titles the window and header for the set it was filled for.
+    // The window and header take the title of the set they were filled for.
     const setKey = displayKey || key;
 
-    // `initializeElements` / `updateRotation`: each element at its point on the ellipse, faded by its depth.
     const elements: TemplateItem[] = items.map(item => ({
         key: `${setKey}:${item.index}`,
         from: 'product_display_template',
@@ -101,7 +84,6 @@ export const SpecialItemsView = ({ onClose }: SpecialItemsViewProps) => {
         },
     }));
 
-    // `initializePages` / `selectedPage`.
     const pages: TemplateItem[] = items.map(item => ({
         key: String(item.index),
         from: 'page_template',

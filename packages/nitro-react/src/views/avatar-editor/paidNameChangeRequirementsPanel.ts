@@ -1,8 +1,7 @@
 /**
- * Build 128's name change requirements (`_unmatched/UnknownClass_d4f944`) as the paid name change
- * window's `requirements` panel shows them while a change is blocked (`render`): a notice of what
- * blocks it, then the other requirements, each with its mark, and under them the divider,
- * `manage_reserved` and `close_requirements`. What the requirements are, and which one blocks, is
+ * The paid name change window's `requirements` panel, shown while a change is blocked: a notice of
+ * what blocks it, the other requirements each with its mark, then the divider, `manage_reserved` and
+ * `close_requirements`. What the requirements are, and which one blocks, is
  * `getPaidNameChangeRequirements`.
  */
 import type { IPaidNameChangeOffer } from '@nitrodevco/nitro-packets';
@@ -11,28 +10,33 @@ import { PaidNameChangeLocalizer } from '#base/commands';
 import { PAID_NAME_CHANGE_REQUIREMENTS, PaidNameChangeBlocker, PaidNameChangeRequirement, PaidNameChangeRequirements } from '#base/context/user';
 import { LayoutImage, LayoutWindow, TemplateBindings, TemplateWindows } from '#base/theme';
 
-/** `render`'s marks: a requirement met, one not met (and the notice of an unmet one), and the notice of a change refused outright. */
+/**
+ * The marks: a requirement met, one not met (also the notice of an unmet one), and the notice of a
+ * change refused outright.
+ */
 const CHECK_MARK = LayoutImage('habbo-window-manager-com/common_check_mark.png');
 const CHECK_MARK_GREY = LayoutImage('habbo-window-manager-com/common_check_mark_grey.png');
 const LOCKED_ICON = LayoutImage('habbo-window-manager-com/inventory_trading_trading_locked_icon.png');
 
-/** What the panel shows: a blocker the requirements panel is for (not one still to arrive). */
+/** The blockers the panel shows, not one still to arrive. */
 type PaidNameChangeNotice = Exclude<PaidNameChangeBlocker, 'loading'>;
 
-/** `render`'s `local8`: a change refused outright - no offer, or a banned account - lists no requirements. */
+/** A change refused outright (no offer, or a banned account) lists no requirements. */
 const isRefused = (blocker: PaidNameChangeNotice) => (blocker === 'unavailable') || (blocker === 'banned');
 
-/** `render`: a requirement is listed unless the change is refused or it is the one the notice is about; the slots only with a limit. */
+/**
+ * A requirement is listed unless the change is refused or the notice is about it; the slots only
+ * with a limit.
+ */
 const isRowShown = (requirement: PaidNameChangeRequirement, blocker: PaidNameChangeNotice, limit: number) => !isRefused(blocker)
     && (blocker !== requirement)
     && ((requirement !== 'slots') || (limit > 0));
 
-/** `obf_S2`: the days of cooldown left. */
 const daysLeft = (days: number, localize: PaidNameChangeLocalizer) => ((days === 1)
     ? localize('avatareditor.name.one_day_left', '1 day left')
     : localize('avatareditor.name.days_left', `${days} days left`, { days: String(days) }));
 
-/** `notice`: the notice's title and detail for what blocks the change; `price` is the whole price. */
+/** The notice's title and detail for what blocks the change; `price` is the whole price. */
 const notice = (blocker: PaidNameChangeNotice, offer: IPaidNameChangeOffer | null, price: string, localize: PaidNameChangeLocalizer): [ string, string ] => {
     switch (blocker) {
         case 'cooldown': {
@@ -53,7 +57,7 @@ const notice = (blocker: PaidNameChangeNotice, offer: IPaidNameChangeOffer | nul
     }
 };
 
-/** `render`'s `label` of a listed requirement; the funds row shows `costs` in its place. */
+/** A listed requirement's label; the funds row shows `costs` in its place. */
 const label = (requirement: PaidNameChangeRequirement, reservedNameCount: number, limit: number, localize: PaidNameChangeLocalizer) => {
     switch (requirement) {
         case 'club':
@@ -68,10 +72,9 @@ const label = (requirement: PaidNameChangeRequirement, reservedNameCount: number
 };
 
 /**
- * `render`'s captions and marks: the title; the notice with its icon - the lock for a change refused
- * outright, else the grey mark; each listed requirement's mark, met or not, and its label;
- * `manage_reserved` while there are reserved names. Nothing while nothing blocks the change or what
- * it needs is still to arrive.
+ * The title, the notice with its icon (the lock for a change refused outright, else the grey mark),
+ * each listed requirement's mark and label, and `manage_reserved` while there are reserved names.
+ * Nothing while nothing blocks the change or what it needs is still to arrive.
  */
 export const paidNameChangeRequirementBindings = ({ met, blocker }: PaidNameChangeRequirements, offer: IPaidNameChangeOffer | null, reservedNameCount: number, price: string, localize: PaidNameChangeLocalizer): TemplateBindings => {
     if (!blocker || (blocker === 'loading')) return {};
@@ -102,21 +105,14 @@ export const paidNameChangeRequirementBindings = ({ met, blocker }: PaidNameChan
     return bindings;
 };
 
-/** `textHeight`: a text as tall as its text and 4 more; its height. */
+/** Makes a text 4 taller than its text, and returns its height. */
 const fitText = (text: LayoutWindow) => {
     text.setHeight(Math.ceil(text.textHeight) + 4);
 
     return text.height;
 };
 
-/**
- * `render`'s layout, then the window's height (`refresh`): the notice 6 under the title (at least at
- * 37), its detail under its title (at least at 23) and it 5 under its detail (at least 62 tall); the
- * listed requirements 10 under it, 4 apart, each as tall as its label and 1 more - the funds row as
- * `costs` and 1 more - and at least 24; the divider 2 over where a next row would go (at least at
- * 191), `manage_reserved` 10 and `close_requirements` 6 under it; the panel ending 2 under that
- * button, and the window 46 taller than the panel.
- */
+/** Lays the panel out from top to bottom, then sets the window's height from it. */
 export const arrangePaidNameChangeRequirements = ({ find }: TemplateWindows, window: LayoutWindow, blocker: Exclude<PaidNameChangeBlocker, 'loading'>, limit: number) => {
     const panel = find('requirements');
     const title = find('requirements_title');

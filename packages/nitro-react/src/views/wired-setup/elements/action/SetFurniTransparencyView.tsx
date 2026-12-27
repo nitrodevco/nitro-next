@@ -1,8 +1,6 @@
 /**
- * `actiontypes/§_-z1S§.buildInputs` (SET_FURNI_TRANSPARENCY) - four sections: who sees the
- * effect (dropdown), visible / invisible (radio), click handling (one checkbox) and the easing
- * (dropdown). Choosing "everyone" the first time alerts that only a Room Initialized trigger
- * keeps the effect after a room reload (`onAudienceChanged`).
+ * Choosing "everyone" the first time alerts that only a Room Initialized trigger keeps the effect
+ * after a room reload.
  */
 import { useWindowActions } from '#base/context/system';
 import {

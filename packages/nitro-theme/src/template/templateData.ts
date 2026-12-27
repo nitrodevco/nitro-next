@@ -1,9 +1,8 @@
 /**
- * A Flash window template as data: the `<layout>` XML a `WindowParser` builds, converted once where
- * it is published (`layoutToTemplate`) and drawn by `TemplateView`. Nitro Studio's template editor
- * converts the layout it is editing the same way, each time it changes.
+ * A Flash window template as data: the `<layout>` XML converted once where it is published
+ * (`layoutToTemplate`) and drawn by `TemplateView`.
  *
- * Kept free of imports so a build script can load it under Node as it stands.
+ * No imports, so a build script can load it under Node as it stands.
  */
 
 /** A `<var>` value: typed by its declared `type` when converted, the raw string otherwise. */
@@ -18,8 +17,8 @@ export type TemplateAlignH = 'left' | 'right' | 'center';
 export type TemplateAlignV = 'top' | 'bottom' | 'middle';
 
 /**
- * An element's `params` - the attribute's bits and every `<param name>` child ORed together, as
- * `WindowParser` does - split by what each part decides. Absent parts are Flash's defaults.
+ * An element's `params` (the attribute's bits ORed with every `<param name>` child), split by what
+ * each part decides. Absent parts are Flash's defaults.
  */
 export interface TemplateParams {
     /** The input bits: `input` (1), `routeToParent` (1 << 1), `observeParent`, `internal`, the drag and scale triggers and targets. */
@@ -40,13 +39,13 @@ export interface TemplateParams {
     forceClipping?: boolean;
     /** `inherit_caption` (1 << 31). */
     inheritCaption?: boolean;
-    /** Bits set that no `WindowParam` name covers alone (bit 14 without 17, ...): kept, not guessed. */
+    /** Bits set that no `WindowParam` name covers alone: kept, not guessed. */
     unnamedBits?: number[];
 }
 
 /**
- * A window's outer drop shadow - the first `<DropShadowFilter>` of its `<filters>` that is not `inner`,
- * the one `GraphicContext` draws - with `WindowParser`'s defaults for what the layout leaves out.
+ * A window's outer drop shadow (the first non-`inner` `<DropShadowFilter>`, the one `GraphicContext`
+ * draws), with `WindowParser`'s defaults.
  */
 export interface TemplateDropShadow {
     distance: number;
@@ -71,12 +70,11 @@ export interface TemplateElement {
     /** `width_min`, `width_max`, `height_min`, `height_max`; `null` where the layout sets none. */
     limits?: [ number | null, number | null, number | null, number | null ];
     /**
-     * Its `style` - the theme variant: the layout's, 0 included, else its parent's
-     * (`WindowParser.parseAndConstruct`), as `layoutToTemplate` and a patch leave it. An element
-     * made otherwise may have none: its component's cascade picks one.
+     * The theme variant: the layout's `style` (0 included), else its parent's. An element made
+     * otherwise may have none, and its component's cascade picks one.
      */
     style?: string;
-    /** Its layout gives it no `style`: it has its parent's, and takes the new one when a patch moves or restyles it. */
+    /** The style is the parent's, and follows a patch that moves or restyles it. */
     styleInherited?: true;
     /** Its `dynamic_style` (`brightness_and_shadow_under`, ...). */
     dynamicStyle?: string;
@@ -108,7 +106,7 @@ export interface TemplateElement {
     itemKey?: string;
     /** A clone its code adds to a list with `addListItem` (`TemplateItem.append`). */
     appended?: boolean;
-    /** Not Flash's: an extension's `wrap` put it round one of the template's elements (a pane of the window). */
+    /** Not Flash's: an extension's `wrap` put it round one of the template's elements. */
     wraps?: boolean;
 }
 
@@ -120,9 +118,8 @@ export interface Template {
     /** The `<window>`'s elements. */
     elements: TemplateElement[];
     /**
-     * The window layouts its composite windows are built from (the element description `SkinParserUtil` parses:
-     * a `scrollable_itemlist_vertical`'s `_ITEMLIST` and `_SCROLLBAR`), by `templateSkinKey` - only
-     * those its elements use. The publisher, holding the window manager's library, adds them.
+     * The window layouts its composite windows are built from, by `templateSkinKey`; only those
+     * used. The publisher adds them.
      */
     skins?: Record<string, Template>;
 }
@@ -133,11 +130,9 @@ export const templateSkinKey = (tag: string, style: string | undefined) => `${ta
 const skinsUnder = new WeakMap<Template, Map<string, Template>>();
 
 /**
- * A component's window layout as the component builds it: `WindowParser` parses it under the
- * component, so a part the layout gives no style has the component's - a style 3 tab context's
- * `_CONTENT` is a style 3 `tab_content`, not the 0 the layout read alone hands its root's
- * children. A part the layout styles keeps its style, and hands it down. The same object for the
- * same skin and style, so the layout and the view that draws it agree.
+ * A component's window layout as the component builds it: a part with no style of its own takes the
+ * component's (a style 3 tab context's `_CONTENT` is style 3, not 0); a styled part keeps its own
+ * and hands it down. The same object for the same skin and style, so layout and view agree.
  */
 export const skinUnder = (skin: Template, style: string | undefined): Template => {
     const owner = style ?? '0';
@@ -162,11 +157,7 @@ export const skinUnder = (skin: Template, style: string | undefined): Template =
     return under;
 };
 
-/**
- * One Flash library's templates, as its bundle (named after the library) carries them: by id,
- * `<library>/<asset>` - the asset the client's code builds the window from
- * (`getAssetByName("purse_xml")` is `habbo-toolbar-com/purse_xml`).
- */
+/** One Flash library's templates, by id `<library>/<asset>` (`habbo-toolbar-com/purse_xml`). */
 export interface TemplateLibrary {
     library: string;
     /** The client release they were read from. */
@@ -175,10 +166,9 @@ export interface TemplateLibrary {
 }
 
 /**
- * The template as its code leaves it when it colours each window by its tags right after building
- * it (`RewardTrackTheme.applyTo`: `IWindow.color` down the whole tree, before the code takes its item
- * templates out, so their clones carry the colour too). A window takes the colour of the first of the
- * map's tags it carries, in the map's order; the others keep the layout's.
+ * The template as code leaves it when it colours windows by tag right after building it
+ * (`RewardTrackTheme.applyTo`, so clones carry it too). A window takes the colour of the first of
+ * the map's tags it carries.
  */
 export const colorTemplateByTags = (template: Template, colors: Readonly<Record<string, number>>): Template => {
     const tags = Object.keys(colors);

@@ -1,8 +1,4 @@
-/**
- * The extended profile response and its follow-up requests - Flash's
- * `ExtendedProfileWindowCtrl.onProfile`, `onProfileChanged`, `onRelationshipStatusInfo` and
- * `onUserBadges`.
- */
+/** The extended profile response and its follow-up requests. */
 import { CloseConnectionMessage, ExtendedProfileChangedMessage, ExtendedProfileMessage, GetExtendedProfileComposer, GetRelationshipStatusInfoComposer, GetSelectedBadgesComposer, HabboUserBadgesMessage, RelationshipStatusInfoEventMessage } from '@nitrodevco/nitro-packets';
 
 import { requestGroupDetails } from '#base/commands';
@@ -17,14 +13,14 @@ export const registerProfileHandlers = ({ send, subscribe }: WebSocketConnection
 
     return subscribeAll(subscribe, [
         on(ExtendedProfileMessage, (data) => {
-            // `HabboGroupsManager.onExtendedProfile` only opens when the response requests it.
+            // Opens only when the response asks for it.
             if (!data.openProfileWindow) return;
 
             setProfile(data);
             systemStore.getState().showWindow('user_profile', { userId: data.userId });
 
-            // `ExtendedProfileWindowCtrl.onProfile`: the selected group's details (the kept one on a refresh), then
-            // `refresh` asks for the relationships and the badges, both scoped to the visible profile.
+            // The selected group's details (the kept one on a refresh), then the relationships and
+            // badges, both for the visible profile.
             const { selectedGroupId } = profileStore.getState();
 
             if (selectedGroupId > 0) requestGroupDetails(send, selectedGroupId);
@@ -37,7 +33,6 @@ export const registerProfileHandlers = ({ send, subscribe }: WebSocketConnection
 
             if ((visibleWindows.user_profile?.userId !== data.userId) || (profileStore.getState().profile?.userId !== data.userId)) return;
 
-            // `ExtendedProfileWindowCtrl.onProfileChanged` re-fetches the open profile.
             send(new GetExtendedProfileComposer({ userId: data.userId, openProfile: true }));
         }),
 

@@ -1,16 +1,9 @@
 /**
- * `addons/variablefx/presets/VariableFxAudienceVariablePopup` - the 300px wide window the audience
- * dropdown opens for "users with a variable": a variable picker (any variable, user target), the
- * "select value" checkbox (only for a variable with a value) and the value input (any int, 0x / 0b
- * accepted; only while the checkbox is ticked), padded 8px, over a save / cancel button row, in a
- * frame of the dialog's wired style (`createFramePreset`) titled
- * `wiredfurni.params.variablefx.audience_popup.title`, 300 wide and as high as its list plus the
- * template's margins (`FramePreset.resizeToWidth` / `fixHeight`).
+ * The window the audience dropdown opens for "users with a variable": a variable picker, an optional
+ * value (any int, 0x / 0b accepted) and save / cancel.
  *
- * Flash adds the frame to the desktop and centres it; here it floats above every window through
- * `FloatingPopup`, centred, and closes only by its close button, cancel or save - not on an
- * outside press. It is not draggable. Save hands back the picked variable (`finalizeSelection`,
- * which also feeds the picker's recent tab), whether a value was chosen and the value.
+ * Unlike in Flash it floats centred above every window, is not draggable, and closes only by its
+ * close button, cancel or save, not on an outside press. Save also feeds the picker's recent tab.
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -29,20 +22,16 @@ import { WiredSpacer } from '../../../../kit/WiredSpacer';
 import { useWiredStyle } from '../../../../kit/WiredStyleContext';
 import { WiredVariablePicker } from '../../../../kit/WiredVariablePicker';
 
-/** `resizeToWidth(300)`. */
 const WIDTH = 300;
 const CONTENT_PADDING = 8;
 
 export interface VariableFxAudienceVariablePopupProps {
     variables: readonly IWiredVariable[] | undefined;
-    /** `open(variables, variableId, selectValue, value)`. */
     variableId: string;
     selectValue: boolean;
     value: number;
     roomId: number;
-    /** `onAudienceVariableSaved(variableId, withValue, value)`. */
     onSave: (variableId: string, withValue: boolean, value: number) => void;
-    /** `hide()`. */
     onClose: () => void;
 }
 
@@ -57,7 +46,7 @@ const hasValue = (variable: IWiredVariable | null): boolean => (variable !== nul
 export const VariableFxAudienceVariablePopup = ({ variables, variableId, selectValue, value, roomId, onSave, onClose }: VariableFxAudienceVariablePopupProps) => {
     const style = useWiredStyle();
     const caption = useWiredCaption();
-    // `open` + `refreshValueControls`: a variable without a value cannot keep "select value" ticked.
+    // A variable without a value cannot keep "select value" ticked.
     const [ popup, setPopup ] = useState<AudiencePopupState>(() => {
         const picker = createVariablePickerState(variables, variableId, WIRED_SOURCE_USER);
 
@@ -91,8 +80,6 @@ export const VariableFxAudienceVariablePopup = ({ variables, variableId, selectV
                 rememberPosition={false}
                 centered
                 onClose={onClose}
-                // The template's `margin_*` vars place `_CONTENT`; `FramePreset.fixHeight` makes the
-                // frame its list's height plus the top and bottom margins.
                 margins={[ frame.marginLeft, frame.marginTop, frame.marginRight, frame.marginBottom ]}
                 fitContent="height"
                 layout={{ position: 'absolute', width: WIDTH, minWidth: WIDTH, minHeight: 0 }}

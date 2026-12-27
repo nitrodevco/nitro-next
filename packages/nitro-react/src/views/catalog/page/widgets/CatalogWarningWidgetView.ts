@@ -7,11 +7,8 @@ import { CatalogWidgetProps } from '../CatalogPageRegistry';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
- * A warning line under a page's product, the `warningWidget` container of `layout_guild_forum` -
- * Flash's `WarningCatalogWidget`, which attaches no view: `init` blanks the container's own
- * `warning_text`, and a `CWE_SHOW_WARNING_TEXT` sets the text as its caption
- * (`GuildForumSelectorCatalogWidget` sends `${catalog.alert.group_has_forum}`), a `${key}` in it
- * read through the texts as the window system does.
+ * A warning line under a page's product (`WarningCatalogWidget`): blank until a
+ * `CWE_SHOW_WARNING_TEXT` event sets the text. A `${key}` in it is read through the texts.
  */
 export const CatalogWarningWidgetView = ({ page }: CatalogWidgetProps) => {
     const [ text, setText ] = useState('');

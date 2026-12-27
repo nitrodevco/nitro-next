@@ -1,7 +1,3 @@
-/**
- * `triggerconfs/StateChange.buildInputs` - the mode radio, option 1 first:
- * `[ RadioButtonParam(1, l("state_trigger.1")), RadioButtonParam(0, l("state_trigger.0")) ]`.
- */
 import { StateChangeTriggerForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

@@ -1,13 +1,10 @@
 /**
- * `uibuilder/presets/applications/SubVariableCreatorPreset` - the "also create these
- * sub-variables" list of the addons that make variables (level-up, time utility, ...): one
- * checkbox per `WiredSubVariableParam`, captioned `${<keyPrefix><id>}`, with the sub-variable's
- * name in a read-only 85px field at the right end of the row and, when the param has one, the
- * `${<keyPrefix><id>.extra}` explanation under it in the style's soft colour.
+ * The "also create these sub-variables" list of the addons that make variables, such as level-up and
+ * time utility (`SubVariableCreatorPreset`): a checkbox per sub-variable with its name in a
+ * read-only field and, when it has one, an explanation under it.
  *
- * Controlled: `mask` is the form's int param - bit `id` set for a ticked sub-variable - and
- * `onChange` hands back the next mask. Bits of ids the list does not name are dropped, as the
- * Flash getter only ever sets the listed ones (`subVariableMask`).
+ * Controlled: `mask` is the form's int param, bit `id` set for a ticked sub-variable. Bits of ids
+ * the list does not name are dropped, as in Flash.
  */
 import { isSubVariableSelected, setSubVariableSelected, subVariableMask, WiredSubVariableParam } from '#base/wired';
 
@@ -17,11 +14,11 @@ import { useWiredStyle } from './WiredStyleContext';
 import { WiredText } from './WiredText';
 import { WiredTextInput } from './WiredTextInput';
 
-/** `TextInputParam(name, -1, null, 85, null, false)`'s width. */
+/** The name field's width. */
 const NAME_FIELD_WIDTH = 85;
 
 export interface WiredSubVariableCreatorProps {
-    /** `createSubVariableCreator`'s first argument, e.g. `wiredfurni.params.variables.levelup.subvariable.`. */
+    /** The caption prefix, e.g. `wiredfurni.params.variables.levelup.subvariable.`. */
     keyPrefix: string;
     subVariables: readonly WiredSubVariableParam[];
     mask: number;

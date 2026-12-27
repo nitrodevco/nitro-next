@@ -43,13 +43,13 @@ import { FurnitureYoutubeWidget } from './FurnitureYoutubeWidget';
 
 /**
  * Which dialog answers which request. A widget reads its own request once mounted, so this only
- * decides what is worth mounting - and adding a dialog to the room means adding a line here.
+ * decides what is worth mounting, and adding a dialog to the room means adding a line here.
  *
- * Most of these are the `RoomObjectWidgetRequestEvent` a furniture logic dispatches. Five arrive
- * by another road: `RoomWidgetEnum` values name the widget a logic asks for through OPEN_WIDGET,
- * the pet package and the spam wall's note are raised by the server rather than by any furni, an opened gift's
- * card and an opened prize box's are put up by the box's own card, since the box is gone by the time they
- * show, and the recolor window is opened by the infostand's recolor button.
+ * Most of these are the `RoomObjectWidgetRequestEvent` a furniture logic dispatches. Five arrive by
+ * another road: `RoomWidgetEnum` values name the widget a logic asks for through OPEN_WIDGET, the
+ * pet package and the spam wall's note are raised by the server rather than by any furni, an opened
+ * gift's card and an opened prize box's are put up by the box's own card, since the box is gone by
+ * the time they show, and the recolor window is opened by the infostand's recolor button.
  */
 export const FURNITURE_WIDGETS: Record<string, ComponentType> = {
     [RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_ENGRAVING]: FurnitureBadgeEngravingWidget,

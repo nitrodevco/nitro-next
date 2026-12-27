@@ -1,9 +1,8 @@
 /**
- * `wired_setup.uibuilder.presets.combinations.NamedNumberInputPreset` - a one-line name
- * (`TextParam(MODE_STRETCH, bold)`) and a `WiredNumberInput`, `genericHorizontalSpacing` apart.
- * The name is lowered by the style's `namedInputOffset` (Flash sets `namedTextYOffset` and then
- * overwrites it with that). The input takes what the name leaves, unless it has a static width -
- * then the pair is as wide as both and has a static width itself.
+ * A one-line name and a `WiredNumberInput` in a row (`NamedNumberInputPreset`). The name is lowered
+ * by the style's `namedInputOffset`, which in Flash overwrites `namedTextYOffset`. The input takes
+ * what the name leaves, unless it has a static width; then the pair is as wide as both and static
+ * too.
  *
  * `nameWidth` pins the name's width, which is how a box lines several of these up.
  */
@@ -16,11 +15,10 @@ import { useWiredStyle } from './WiredStyleContext';
 import { WiredText } from './WiredText';
 
 export interface WiredNamedNumberInputProps extends WiredNumberInputProps {
-    /** The name - a literal or `${key}`. */
+    /** The name, a literal or `${key}`. */
     name: string;
-    /** The constructor's `param6`: the name in bold. Default `false`. */
+    /** The name in bold. Default `false`. */
     bold?: boolean;
-    /** `nameWidth`. */
     nameWidth?: number;
 }
 

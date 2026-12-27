@@ -1,21 +1,17 @@
 /**
- * `HabboCommunicationDemo.disconnected` and `DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey`:
- * show the hotel's localized logout alert over the existing scene.
- * This hosted client has no AIR account-login view: it uses the no-login-view alert branch.
- * The disconnected UI retains the gameplay tree, and open confirmations are closed so that none
- * can remain actionable after logout. Alerts stay, as in Flash: the last one may say why the
- * connection ended (a ban, a closing hotel). Flash's logout alert is a plain window, under any
- * modal one; here it darkens the scene, unless a modal alert is still open to be read first. Web
- * logout redirects belong to the hosting site and are not handled here.
+ * What happens when the connection closes or the server reports an error: the hotel's localized
+ * logout alert over the existing scene, without an AIR account-login view.
+ *
+ * The gameplay tree stays, and open confirmations are closed so none can be acted on after logout.
+ * Alerts stay, as in Flash: the last one may say why the connection ended (a ban, a closing hotel).
+ * Flash's logout alert is a plain window under any modal one; here it darkens the scene, unless a
+ * modal alert is still open to be read first. Web logout redirects belong to the hosting site.
  */
 import { reportRendererError } from '#base/context/client-errors';
 import { systemStore } from '#base/context/system';
 import type { GpuLoss } from '#base/theme';
 
-/**
- * `DisconnectReasonEvent`'s constants, by value. The AS3 names are obfuscated; these are the
- * names Sulake's JS conversion keeps (`habbo-js/.../handshake/DisconnectReasonEvent.js`).
- */
+/** By value. The AS3 names are obfuscated; these are the ones Habbo's JavaScript client keeps. */
 const DISCONNECT_REASON_NAMES: Record<number, string> = {
     [-3]: 'DISCONNECTED',
     [-2]: 'MAINTENANCE_BREAK',
@@ -72,16 +68,16 @@ const DISCONNECT_REASON_NAMES: Record<number, string> = {
     126: 'INVALID_PARAMETER_RANGE',
 };
 
-/** `IncomingMessages.onConnectionDisconnected`: a close no disconnect reason preceded is `disconnected(-3, "")`. */
+/** A close that no disconnect reason preceded. */
 export const DISCONNECT_REASON_SOCKET_CLOSED = -3;
 
 /**
- * `DisconnectReasonEvent.INCOMPATIBLE_CLIENT_VERSION`: the hello named another revision than the
- * server speaks. Turbo also closes every connection with it when it starts speaking new packet ids.
+ * The hello named another revision than the server speaks. Turbo also closes every connection with
+ * it when it starts speaking new packet ids.
  */
 export const DISCONNECT_REASON_INCOMPATIBLE_CLIENT_VERSION = 122;
 
-/** `DisconnectReasonEvent.getReasonName`: the name of the constant the reason is, or `''` for none. */
+/** `''` for none. */
 export const getDisconnectReasonName = (reason: number): string => DISCONNECT_REASON_NAMES[reason] ?? '';
 
 const disconnectTextKey = (reason: number): string => {
@@ -104,8 +100,8 @@ const disconnectTextKey = (reason: number): string => {
 };
 
 /**
- * `HabboCommunicationDemo.disconnected(reason, reasonName)`: a `reasonName` shorter than six
- * characters is replaced by the reason's localized text before it fills `%reasonName%`.
+ * A `reasonName` shorter than six characters is replaced by the reason's localized text before it
+ * fills `%reasonName%`.
  */
 export const showConnectionClosed = (reason: number, reasonName = '') => {
     // The hotel changed its packet ids: the page holds the client built for the last ones.
@@ -124,14 +120,12 @@ export const showConnectionClosed = (reason: number, reasonName = '') => {
     showAlert(title, message, { modal: !hasModalAlert });
 };
 
-/** `HabboCommunicationDemo.handleErrorMessage`: the error codes it answers by closing the connection. */
+/** The error codes answered by closing the connection. */
 export const isConnectionClosingServerError = (errorCode: number) => (errorCode >= 1001) && (errorCode <= 1019);
 
 /**
- * `HabboCommunicationDemo.handleErrorMessage` (`ErrorReport`) for a code that leaves the connection
- * open: 4013 is `${connection.room.maintenance.title}` / `.desc`, any other code "Server error" /
- * "Sorry, received server error: %errorCode%" (`connection.server.error.title` / `.desc`). The
- * message id is read but never shown.
+ * For a code that leaves the connection open: 4013 is the room maintenance text, any other code a
+ * generic "Server error" with the code.
  */
 export const showServerError = (errorCode: number) => {
     const { getLocalizationValue, showAlert } = systemStore.getState();
@@ -145,11 +139,7 @@ export const showServerError = (errorCode: number) => {
     showAlert(getLocalizationValue('connection.server.error.title'), getLocalizationValue('connection.server.error.desc', '', { errorCode: String(errorCode) }));
 };
 
-/**
- * `HabboToolbar.reboot` (the purse's `logout_button`): `CoreComponentContext.reboot` stops the core
- * and the AIR client's `onCoreReboot` exits with code 1 for its launcher to start it again. The
- * hosted client starts again by loading its page again.
- */
+/** Starts the client again by loading its page again. */
 export const rebootClient = () => window.location.reload();
 
 /** When the client last started again for a newer build (`sessionStorage`, this tab only). */
@@ -160,7 +150,7 @@ const NEW_CLIENT_REBOOT_INTERVAL_MS = 60000;
 
 /**
  * Not Flash's: the server speaks other packet ids than this build (`PACKET_REVISION`), which a hotel
- * does on purpose when it rotates them (Turbo's `docs/packet-ids.md`) - the client built with the new
+ * does on purpose when it rotates them (Turbo's `docs/packet-ids.md`). The client built with the new
  * ids is already published, so the page is loaded again to get it. Once a minute at most: if the
  * page that comes back is still the old build it is turned away again, and the alert is shown
  * instead. Returns whether the page is being loaded again.
@@ -189,11 +179,11 @@ const GPU_LOSS_REBOOT_KEY = 'nitro.gpu_loss_reboot';
 const GPU_LOSS_REBOOT_INTERVAL_MS = 60000;
 
 /**
- * The renderer's GPU device or context was lost (`guardGpuLoss`): every render texture is gone - the
- * room, the avatars, the generated text - even once Pixi has a new one, and the client never draws
- * them again; the port's own case, Flash drew on the CPU. The client starts again as `rebootClient`
- * does, and the page's new renderer takes what the browser offers now (WebGPU, else WebGL). Once a
- * minute at most: a GPU lost again at once would only loop, so the client then stays as it is.
+ * A lost GPU device or context takes every render texture with it (the room, the avatars, the
+ * generated text), and the client never draws them again even once Pixi has a new one; Flash drew on
+ * the CPU. So the client starts again, and the page's new renderer takes what the browser offers now
+ * (WebGPU, else WebGL). Once a minute at most: a GPU lost again at once would only loop, so the
+ * client then stays as it is.
  */
 export const rebootAfterGpuLoss = (loss: GpuLoss = {}) => {
     try {

@@ -1,10 +1,8 @@
 /**
- * The features a client names in its hello, from Habbo's build 116 on
- * (`ClientHelloMessageComposer`'s trailing list): the server sends a packet in its newer layout only
- * to a client that said it reads it. A server of an older revision never looks at the list and
- * keeps the older layouts, so the port announces - and reads by - only what the hotel's
- * configuration says its server honours (`client.capabilities`), and of those only what it has
- * ported.
+ * The features a client names in its hello: the server sends a packet in its newer layout only to a
+ * client that said it reads it. A server of an older revision never looks at the list and keeps the
+ * older layouts, so the port announces, and reads by, only what the hotel's configuration says its
+ * server honours (`client.capabilities`), and of those only what it has ported.
  */
 export const ClientCapability = {
     AvatarCollectibles: 'avatar_collectibles',
@@ -19,12 +17,14 @@ export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCa
 
 /**
  * The features whose packet layouts the port reads and writes. Add a name with its parsers, never
- * before. `paid_name_change` changes no layout: it tells the server the client has the window to
- * push the offer and the reserved names to. Nor does `private_marketplace_offers` change one the
- * port reads by it: it tells the server the client parses offer type 5 in the offer lists (read by
- * the type's value) and has the private marketplace pages, whose packets only it asks for.
- * `trax_playlist_machine_id` (build 137) puts the sound machine's id at the end of its playlist,
- * which `PlayListMessage` reads by its being there.
+ * before.
+ *
+ * `paid_name_change` and `private_marketplace_offers` change no layout the port reads by them. The
+ * first tells the server the client has the window to push the offer and the reserved names to. The
+ * second tells it the client parses offer type 5 in the offer lists (read by the type's value) and
+ * has the private marketplace pages, whose packets only it asks for. `trax_playlist_machine_id` puts
+ * the sound machine's id at the end of its playlist, which `PlayListMessage` reads by its being
+ * there.
  */
 const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.AvatarCollectibles,

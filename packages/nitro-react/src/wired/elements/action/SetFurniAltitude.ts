@@ -1,15 +1,13 @@
 /**
- * `actiontypes/SetFurniAltitude` (`wf_act_set_altitude`) - sets, raises or lowers the altitude of
- * the selected furni.
+ * Sets, raises or lowers the altitude of the selected furni (`wf_act_set_altitude`).
  *
- * Int params: `[ altitude, operator ]` - the altitude in hundredths of a tile height, 0 to 8000
+ * Int params: `[ altitude, operator ]`. The altitude is in hundredths of a tile height, 0 to 8000
  * (shown as 0.00 to 80.00), and the operator 0 to 2 (`wiredfurni.params.operator.<n>`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `createSliderSection("wiredfurni.params.setaltitude", "altitude", new SliderValueHundredth(), 0, 8000, 1)`. */
 export const SET_FURNI_ALTITUDE_MAX = 8000;
 
 export interface SetFurniAltitudeActionForm {

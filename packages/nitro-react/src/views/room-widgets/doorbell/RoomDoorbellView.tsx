@@ -1,13 +1,7 @@
 /**
- * Who is ringing at the door - Flash `DoorbellView`, on `habbo-room-ui-com`'s `doorbell` layout
- * (`createMainWindow`), opened where the layout places it (95, 55). `update` refills `user_list` with
- * one `doorbell_list_entry` per caller (`createListItem`): `user_name` the caller, the even rows white
- * (`color = 0xFFFFFFFF`) over the entry's own `0xEEEEEE`, and `accept` / `deny` answering for that
- * caller (`onButtonClicked`). The frame's `close` tag turns everyone away (`onClose` -> `denyAll`), which
- * the widget does. Only rooms you may answer for ever fill it, and it is gone again as soon as the last
- * caller has been let in or turned away (`hide`).
- *
- * The accept and deny regions carry no tooltip: the layout gives them none and `DoorbellView` sets none.
+ * Who is ringing at the door (`DoorbellView`, `doorbell` layout). Closing the window turns everyone
+ * away. Only rooms you may answer for fill it. The accept and deny regions have no tooltip, as in
+ * Flash.
  */
 import { TemplateItem, TemplateWindow, useTemplate } from '#base/theme';
 
@@ -16,17 +10,17 @@ export interface RoomDoorbellViewProps {
     users: string[];
     onAccept: (username: string) => void;
     onDeny: (username: string) => void;
-    /** Closing the window turns everyone away, as the Flash close button did. */
+    /** Turns everyone away, as in Flash. */
     onClose: () => void;
 }
 
 const DOORBELL_TEMPLATE = 'habbo-room-ui-com/doorbell';
 const ENTRY_TEMPLATE = 'habbo-room-ui-com/doorbell_list_entry';
 
-/** `createListItem`: an even row's `color`. */
+/** An even row's colour. */
 const EVEN_ROW_COLOR = 0xffffffff;
 
-/** The layout's frame position: `buildFromXML` puts the window on the desktop there. */
+/** Where the layout places the frame. */
 const LAYOUT_POSITION = { x: 95, y: 55 };
 
 export const RoomDoorbellView = ({ users, onAccept, onDeny, onClose }: RoomDoorbellViewProps) => {

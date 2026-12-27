@@ -1,18 +1,9 @@
 /**
- * Window ordering for a window that is not a `Frame` - `WindowController.activate()`, the half of
- * it `useFrameDrag` does for frames that have a title bar to drag. A window takes the top of the
- * stack when it opens and again whenever it is pressed, and draws at the z-index the stack hands
- * it, so it sorts against every other window on the desktop (`WindowLayer` sorts its children).
+ * `WindowController.activate()` for a window that is not a `Frame`: it takes the top of the stack
+ * when it opens and on every press. The toolbar's settings windows need it, as they are bare panels
+ * at the same corner and would otherwise draw under one another.
  *
- * The toolbar's four settings windows are what needs this: Flash builds each one straight onto
- * desktop 1 (`SettingsExtension.open*Window`), where `activate()` orders it with the rest, but
- * none of them has a frame - they are bare bordered panels, so there is no `useFrameDrag` to
- * carry the ordering for them. They are all placed at the same corner, so without this a window
- * opened over another draws under it.
- *
- * Spread the result onto the window's root: `zIndex` and `onPointerDown`. The press reaches the
- * root by bubbling from whatever was actually clicked, so a control inside the window raises it
- * too - only `CloseButton` stops propagation, and a window being closed needs no raising.
+ * Spread the result (`zIndex`, `onPointerDown`) onto the window's root.
  */
 import { useEffect } from 'react';
 

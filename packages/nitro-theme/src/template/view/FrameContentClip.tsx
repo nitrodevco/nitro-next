@@ -10,35 +10,30 @@ interface FrameContentClipProps {
     width: number;
     height: number;
     margins: readonly [ number, number, number, number ];
-    /** The frame's style and what `frame.overrides` finds it by: a frameless one crops nothing. */
+    /** A frameless variant crops nothing. */
     variant?: string;
     frameId: string;
     frameName?: string;
     /** A root patch's look for it (`rootOverride`). */
     patchOverride?: FrameOverride;
     /**
-     * The frame's children, built with the layer its escaping windows draw through (`undefined` for
-     * a frameless one): every window with a context of its own - a direct child, one under a split
-     * or lifted sibling, one under a clipping window - goes through that one layer, so they keep
-     * their tree order among themselves, as `setupGraphicsContext` adds every child's context in it.
+     * Built with the layer escaping windows draw through (`undefined` when frameless). All windows
+     * with their own context share it, so they keep tree order, as `setupGraphicsContext` does.
      */
     children: (escape: RenderLayer | undefined) => ReactNode;
 }
 
 /**
- * A frame's children, cut as the client cuts them - the rule a clipping window follows
- * (`ClipEscapeContext`), for the frame's `_CONTENT` container: a child drawn into it
- * (`use_parent_graphic_context`) is cut at the content area (`WindowRenderer.childRectToClippedDrawRegion`
- * clips to each such parent's rect), so `navigator_frame_2`'s pale border at (-3, -3) stops there
- * rather than covering the frame's edge columns. A child with a graphic context of its own is a
- * display object beside the frame's, which no parent masks: it draws whole, out over the margins -
- * the group forum's `top_part` at x -5 to the frame's edges on both sides, the navigator's
- * `white_background` up to the title bar and across. `ContentArea` still crops it at the frame's
- * rectangle.
+ * A frame's children, cut as the client cuts them at the `_CONTENT` container (the rule of
+ * `ClipEscapeContext`). A child drawn into it (`use_parent_graphic_context`) is cut at the content
+ * area, so `navigator_frame_2`'s border at (-3, -3) does not cover the frame's edge columns. A child
+ * with its own graphic context is not masked and draws out over the margins (the group forum's
+ * `top_part`, the navigator's `white_background`), cropped only at the frame's rectangle by
+ * `ContentArea`.
  */
 export const FrameContentClip = ({ width, height, margins, variant, frameId, frameName, patchOverride, children }: FrameContentClipProps) => {
     const [ mask, setMask ] = useState<PixiGraphics | null>(null);
-    // The frame's own: its escaping children stop at its crop, whatever clips round the frame.
+    // The frame's own layer: escaping children stop at its crop, whatever clips round the frame.
     const [ escape ] = useState(() => new RenderLayer());
     const frameless = isFramelessVariant(useFrameOverride(frameId, frameName, patchOverride)?.variant ?? variant);
     const [ left, top, right, bottom ] = margins;

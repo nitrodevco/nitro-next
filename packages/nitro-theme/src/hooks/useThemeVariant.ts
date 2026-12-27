@@ -6,11 +6,9 @@ import { resolveByState, useInteractionState } from './useInteractionState';
 import { useResolvedVariant } from './useResolvedVariant';
 
 /**
- * What every theme component draws from: its variant (the caller's, the cascaded one, or its
- * default - `useResolvedVariant`), the skin for its interaction state, its tint (none for a
- * `colorize: false` skin), drop shadow and text style (the theme's default for the window style
- * when the variant names none - `themeDefaultTextStyle`), and the pointer handlers that track
- * that state and show its tooltip.
+ * What every theme component draws from: its variant, the skin for its interaction state, tint (none
+ * for a `colorize: false` skin), drop shadow, text style and the pointer handlers that track the
+ * state and show the tooltip.
  */
 export const useThemeVariant = <T extends AnyThemeVariant>({
     cascadeKey,
@@ -35,14 +33,12 @@ export const useThemeVariant = <T extends AnyThemeVariant>({
     onPointerTap,
 }: ThemeOptions<T>): ThemeResult<T> => {
     const { resolvedVariant, ownCascade } = useResolvedVariant(cascadeKey, variant, defaultVariant);
-    // The Flash skins define many more `style` ids than have art here (border style 15, button
-    // style 5, ...) - a layout port passing one through verbatim must degrade to the default
-    // variant's chrome, not crash on `undefined.layout`.
+    // Flash has many more `style` ids than have art here, so a layout's unknown id must fall back to
+    // the default variant rather than crash.
     const variants = themeVariantsOf<T>(cascadeKey);
     const config = variants[resolvedVariant] ?? variants[defaultVariant] ?? ({} as T);
-    // A tooltip rides on the same hover the state tracking uses; because `useInteractionState`
-    // reads the cursor off the click handlers alone, a component hovered only for its tooltip
-    // keeps the arrow rather than reading as clickable.
+    // A tooltip rides on the state's hover. The cursor comes from click handlers alone, so a
+    // tooltip-only component does not look clickable.
     const tooltipHandlers = useTooltipHandlers(tooltip, tooltipDelay);
     const { state: pointerState, handlers } = useInteractionState({
         disabled,
@@ -68,9 +64,9 @@ export const useThemeVariant = <T extends AnyThemeVariant>({
     // `colorize: false` is a skin the client never tints at all (see `ThemeBase.colorize`), so
     // neither the variant's own tint nor the one a call site passes reaches its art.
     const resolvedTint = (config.colorize === false) ? undefined : (tintColor ?? config.tintColor);
-    // A variant that names no style of its own is not `regular`: the window's `style` id picks a
-    // theme, and `ThemeManager`'s three real themes default `text_style` differently. Without
-    // this an Ubuntu frame (style 4, 10001-10007) and every illumina one (100-299) drew Volter 9.
+    // A variant with no style of its own takes the theme's default for its window style, not
+    // `regular`: the three `ThemeManager` themes differ, and Ubuntu and illumina frames would draw
+    // Volter.
     const resolvedTextStyle = textStyle ?? config.textStyle ?? themeDefaultTextStyle(resolvedVariant);
     const resolvedTextColor = textColor ?? config.textColor;
 

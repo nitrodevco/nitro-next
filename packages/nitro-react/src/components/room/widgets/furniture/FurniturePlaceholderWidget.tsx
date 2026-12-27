@@ -5,8 +5,7 @@ import { FurniturePlaceholderView } from '#base/views/room-widgets/furniture/Fur
 
 /**
  * Furniture whose dialog the client never shipped says so out loud rather than doing nothing.
- * `FurniturePlaceholderLogic` is what the factory falls back to for those, and Flash showed the
- * same apology.
+ * `FurniturePlaceholderLogic` is what the factory falls back to for those.
  */
 export const FurniturePlaceholderWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.PLACEHOLDER);

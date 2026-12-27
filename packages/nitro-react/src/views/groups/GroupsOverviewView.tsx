@@ -1,16 +1,7 @@
 /**
- * The groups window - build 140's `UnknownClass_e0e4f6`, `groups_overview`, with its list
- * (`UnknownClass_ec67df`) of `group_row`s (`UnknownClass_b274dd`).
- *
- * - The categories down the side: the one shown on blue with a bold white label, another lit while
- *   hovered. The invitations' has the count of those waiting, and shows "reject all" beside a
- *   narrower search box.
- * - While a page is on its way the list, with what it last held, is disabled under "loading"; a page
- *   that could not be had, or has nothing, says so in the same place.
- * - A row is a group: its name and badge open it, as its "view group" does; its role in the group's
- *   badge, "go to home room" where it has one, the date of a new group. An invitation's says who sent
- *   it and has accept and reject in place of the home room.
- * - The rows take the scrollbar's place while there is none.
+ * The groups window (`groups_overview`): categories down the side, and a row per group or
+ * invitation. While a page is on its way the list is disabled under "loading", with what it last
+ * held.
  */
 import { GROUP_OVERVIEW_ROLE_ADMIN, GROUP_OVERVIEW_ROLE_MEMBER, GROUP_OVERVIEW_ROLE_NONE, GROUP_OVERVIEW_ROLE_OWNER, GROUPS_OVERVIEW_INVITATIONS, GROUPS_OVERVIEW_NEW, GROUPS_OVERVIEW_TRENDING, IGroupOverviewEntry } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -42,24 +33,24 @@ const TEMPLATE = 'habbo-groups-com/groups_overview';
 
 const CATEGORIES = [ 0, 1, 2, 3, 4, 5 ];
 
-/** `unk_b30427`, `unk_d1c12c`: a category's background and label; the create button lights the same. */
+/** A category's background and label colour; the create button lights the same. */
 const SELECTED_COLOR = 0xff377f99;
 const HOVER_COLOR = 0xffdce9ed;
 const RESTING_COLOR = 0xfff6f6f0;
 const SELECTED_LABEL_COLOR = 0xffffff;
 const LABEL_COLOR = 0x45463e;
 
-/** The create button, hovered as the categories are. */
+/** The create button's place among the hovered categories. */
 const HOVER_CREATE = -1;
 
 /** The search box's width, beside "reject all" and without it. */
 const SEARCH_WIDTH_BESIDE_REJECT_ALL = 392;
 const SEARCH_WIDTH = 498;
 
-/** `unk_ab2607`: how much wider a row is without a scrollbar. */
+/** How much wider a row is without a scrollbar. */
 const ROW_WIDTH_WITHOUT_SCROLLBAR = 10;
 
-/** `unk_55b922`: the role badge's colour. */
+/** The role badge's colour. */
 const INVITED_ROLE_COLOR = 0xffffedd3;
 const OTHER_ROLE_COLOR = 0xffefefe8;
 const ROLE_COLORS: Record<number, number> = {
@@ -68,7 +59,7 @@ const ROLE_COLORS: Record<number, number> = {
     [GROUP_OVERVIEW_ROLE_MEMBER]: 0xffe3eddb,
 };
 
-/** Where the date or the inviter stands, its size and colour: an invitation's shares the line with its buttons. */
+/** Where the date or the inviter goes: an invitation's shares the line with its buttons. */
 const INVITER_LINE = { x: 140, width: 198, fontSize: 11, color: 0x626457 };
 const DATE_LINE = { x: 174, width: 160, fontSize: 12, color: 0x4d7545 };
 
@@ -115,7 +106,7 @@ export const GroupsOverviewView = ({
         };
     };
 
-    /** `unk_55b922`'s last text: when a new group was made, or who an invitation is from. */
+    /** When a new group was made, or who an invitation is from. */
     const metadata = (entry: IGroupOverviewEntry): { text: string; tooltip: string } => {
         if (listedCategory === GROUPS_OVERVIEW_NEW) return { text: t('groups.created', '', { date: entry.creationDate }), tooltip: '' };
 

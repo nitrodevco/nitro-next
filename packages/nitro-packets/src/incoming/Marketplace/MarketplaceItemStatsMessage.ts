@@ -1,9 +1,9 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `MarketplaceItemStatsEvent` (parser `§_-T18§`): the price history of one furni type - a
- * day offset, an average price and a sold amount per day - then which furni it is about.
+ * The price history of one furni type (a day offset, an average price and a sold amount per day),
+ * then which furni it is about.
  */
 export type MarketplaceItemStatsMessageType = {
     averagePrice: number;

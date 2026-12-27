@@ -1,10 +1,4 @@
-/**
- * `actiontypes/§_-d2J§.buildInputs` (CHANGE_VARIABLE) - the variable section (picker limited to
- * writable variables, merged section 0's selector in the header), the operation section (the
- * operator dropdown with its advanced "show more" options) and the reference value
- * (`ValueOrVariableSection` of merged section 1), which `onChangeOperator` disables for an
- * operator without an operand.
- */
+/** The reference value is disabled for an operator without an operand. */
 import { setWiredMergedSourceType } from '#base/commands';
 import { CHANGE_VARIABLE_OPERATORS, changeVariableAction, ChangeVariableActionForm, changeVariableFilter, changeVariableRequiresOperand, getMergedSourceOptions, getWiredRoomVariables, WIRED_INT_MAX, WIRED_INT_MIN, WiredElementView } from '#base/wired';
 

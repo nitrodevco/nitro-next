@@ -1,9 +1,8 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { VariableType } from '../Wiredmenu/Data/VariableType';
 import { WiredVariableAvailability } from './WiredVariableAvailability';
 import { WiredVariableTarget } from './WiredVariableTarget';
 
-/** Flash `_-YB.WiredVariable`. */
 export interface IWiredVariable {
     variableId: string;
     variableType: VariableType;
@@ -17,15 +16,15 @@ export interface IWiredVariable {
     canInterceptChanges: boolean;
     isInvisible: boolean;
     /**
-     * Flash's `requiresExecutionContext`: kept out of the pickers that use a variable outside a
-     * running stack (Echo, Variable Changed, the fx rows). Habbo sends it false for every
-     * variable today, the context ones included (official client capture, WIN63-202610121709).
+     * Kept out of the pickers that use a variable outside a running stack (Echo, Variable Changed,
+     * the fx rows). Habbo sends it false for every variable today, the context ones included
+     * (official client capture).
      */
     requiresExecutionContext: boolean;
     canReadCreationTime: boolean;
     canReadLastUpdateTime: boolean;
-    /** The texts a value is shown as, by value. Absent when the server sent none - Flash's `hasTextConnector`. */
+    /** The texts a value is shown as, by value. Absent when the server sent none. */
     textConnector?: Map<number, string>;
-    /** What a value without a label of its own is shown as (a text connector's `_=` line) - Flash's `textConnectorFallback`. */
+    /** What a value without a label of its own is shown as (a text connector's `_=` line). */
     textConnectorFallback?: string;
 }

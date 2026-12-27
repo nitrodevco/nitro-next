@@ -4,10 +4,9 @@ import type { TemplateRect } from './templateLayoutTypes';
 import { WindowParam as P } from './WindowParam';
 
 /**
- * `FrameController` (and `BubbleController`, which extends it): its XML children go into its
- * content area, which stretches with it - and whose own change of size is the frame's
- * (`reflect_resize_to_parent`), so a child growing its content area grows the frame. Every frame and
- * bubble window layout of the client gives its `content_area` those same params.
+ * `FrameController` and `BubbleController`: XML children go into the content area, which stretches
+ * with the frame and reflects its size to it (`reflect_resize_to_parent`), so a growing child grows
+ * the frame.
  */
 export class FrameWindow extends LayoutWindow {
     public readonly content: LayoutWindow;

@@ -1,15 +1,11 @@
 /**
- * Draws `children` over a kit component without its window's content area clipping it - what a
- * Flash child window does when it reaches past its parent (illumina's `warning_display` above an
- * input is wider than many wired dialogs: "Enter a valid number or select an available variable."
- * in the WIN63-202610121624 Give Variable, which the official client draws past the window's
- * edges). Internal to the kit.
+ * Draws `children` over a kit component without the window's content area clipping it, as a Flash
+ * child window reaching past its parent does (illumina's `warning_display` above an input is wider
+ * than many dialogs). Internal to the kit.
  *
- * As `FloatingPopup` does, the overlay's container is moved after mount onto the window desktop
- * (`getWindowLayer`; and handed back before unmount); unlike a popup it stays in its window's place
- * in the stack - its z-index is the window's, a hair above - so a window opened over the dialog
- * (the "Update failed" alert) covers it as it covers the dialog. Its position and z-index follow
- * the component every frame, through a drag or a refocus. It takes no pointer events.
+ * The container moves onto the window desktop after mount and is handed back before unmount. Unlike
+ * a popup it keeps its window's place in the stack, just above it, so a window opened over the
+ * dialog covers it too. It follows the component every frame and takes no pointer events.
  */
 import { Container } from 'pixi.js';
 import { ReactNode, useLayoutEffect, useRef } from 'react';
@@ -29,7 +25,7 @@ const isShown = (node: Container): boolean => {
 const ABOVE_WINDOW = 0.5;
 
 export interface WiredFloatingOverlayProps {
-    /** Laid out from the component's top left, at its width; what overflows is drawn anyway. */
+    /** Laid out from the component's top left, at its width; what overflows is still drawn. */
     children: ReactNode;
 }
 
@@ -43,8 +39,8 @@ export const WiredFloatingOverlay = ({ children }: WiredFloatingOverlayProps) =>
 
         if (!host || !overlay) return;
 
-        // The window desktop, and the window the component is in (its child there); inside a modal
-        // dialog, that dialog's container, as `FloatingPopup` does.
+        // The window desktop, or inside a modal dialog that dialog's container, and the component's
+        // own window in it.
         const desktop = getWindowLayer();
         let windowRoot: Container = host;
 

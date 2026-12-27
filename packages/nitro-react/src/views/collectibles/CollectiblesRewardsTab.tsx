@@ -1,12 +1,6 @@
 /**
- * The rewards tab - `tabs/RewardClaimsTab` in `rewardsContainer` of `collectible_view.xml`: while
- * the wallets' claims are being asked for, `loading_contents`; then `loaded_content` - the claims
- * in `itemlist`, one `item_template` each (`renderer/RewardCollectibleItemRenderer`), and the
- * "claim all" button - or, with nothing to claim, `no_content_container`'s Frank.
- *
- * Each claim shows the item's icon and name, how many are left to claim (`x<limit - claimed>`),
- * its collection (`collectibles.set.<setId>`), its expiry (`dd/MM/yyyy` of `validTo`) and the
- * wallet it is for; the renderer colours its border as it is hovered.
+ * The collectibles hub's rewards tab (`RewardClaimsTab`): the wallets' claims with a "claim all"
+ * button, or Frank when there is nothing to claim.
  */
 import { claimAllRewards, getCollectibleProductName } from '#base/commands';
 import { formatCollectiblesDate, useCollectiblesStore, wrapBaseItem } from '#base/context/collectibles';

@@ -19,7 +19,7 @@ const FIELD_TAGS = new Set([ 'html', 'input', 'password' ]);
 /** The window types whose caption sizes them (`ButtonController`, `SelectableButtonController`, `TabButtonController`). */
 const TEMPLATE_CAPTION_BUTTON_TAGS: ReadonlySet<string> = new Set([ 'button', 'button_thick', 'button_group_left', 'button_group_center', 'button_group_right', 'tab_button' ]);
 
-/** The window an element is, by its type: the `WindowController` class `WindowParser` makes for it. */
+/** The window for an element, by its type, as `WindowParser` makes it. */
 export const createLayoutWindow: CreateLayoutWindow = (element, rect, param, parent, input) => {
     const skin = SCROLLABLE_TAGS.has(element.tag) ? input.skinOf?.(element) : undefined;
 

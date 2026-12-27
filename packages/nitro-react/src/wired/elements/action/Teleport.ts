@@ -1,16 +1,14 @@
 /**
- * `actiontypes/§_-919§` (TELEPORT, Flash `ActionTypeCodes.§_-313§`) - teleports the selected users
- * onto one of the picked furni.
+ * Teleports the selected users onto one of the picked furni (`TELEPORT`).
  *
- * Int params: `[ option ]` - the one checkbox of `wiredfurni.params.teleport.options` (1 = on).
- * The reference server reads it as "stay if already there".
+ * Int params: `[ option ]`, the one checkbox of `wiredfurni.params.teleport.options` (1 = on). The
+ * reference server reads it as "stay if already there".
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
 export interface TeleportActionForm {
-    /** `wiredfurni.params.teleport.options.0`. */
     stayIfAlreadyThere: boolean;
 }
 

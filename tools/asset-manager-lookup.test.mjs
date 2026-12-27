@@ -1,7 +1,7 @@
 /**
- * `AssetManager.getAsset` answers from the first collection (in the order they were added) that has
- * the name. It keeps its answers - a missing name too - until a collection is added or removed or a
- * collection's assets change, so a name is not looked for through every collection on every call.
+ * `AssetManager.getAsset` answers from the first collection added that has the name. Answers, a
+ * missing name too, are kept until a collection is added or removed or its assets change, so not
+ * every call searches every collection.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

@@ -1,23 +1,13 @@
 /**
- * The wardrobe side panel - Flash `WardrobeView` and its `WardrobeSlot`s on
- * `habbo-avatar-editor-com/avatareditor_wardrobe_base` (182x490).
- *
- * - `WardrobeView`: `slots_columns_list` is emptied of the layout's two columns and given a clone of
- *   `slots_column_template` per seven slots (`SLOTS_PER_COL`); `update` puts slot `n` into column
- *   `n / 7`, each a clone of `slot_template`.
- * - `WardrobeSlot.updateView`: a usable slot holding a look shows it in `image` - facing 4, cropped,
- *   at half size with `zoom.enabled` (the small `h` render, else `sh` at full) - centred;
- *   `set_button` shows while the slot is usable and `get_button` while it also holds a look.
- *   An empty or locked slot draws nothing in `image`: `updateView` asks the window manager for
- *   `avatar_editor_wardrobe_empty_slot`, which the library publishes under another name
- *   (`avatar_editor_wardrobe_wardrobe_empty_slot`), so it finds nothing and returns.
- * - `eventHandler`: every click asks `verifyClubLevel` first - without club it opens the club centre
- *   and goes no further, which is what a click on a locked slot's `get_figure` does. Then
- *   `set_button` saves the current look into the slot, `get_button` and `get_figure` load the
- *   slot's look into the editor.
- *
- * `WardrobeModel.isSlotEnabled` asks `hasClub` for the first five slots and `hasVip` for the rest,
- * and both are `clubLevel >= 1`: every slot is open at club level 1 and none below it.
+ * The wardrobe side panel (`WardrobeView`, `avatareditor_wardrobe_base`): the slots, seven to a
+ * column.
+ * - A usable slot holding a look shows it facing 4, cropped and centred, at half size with
+ *   `zoom.enabled` (the small `h` render, else `sh` at full). `set_button` shows while the slot is
+ *   usable and `get_button` while it also holds a look. An empty or locked slot draws nothing, as in
+ *   Flash, which asks for the empty slot art under a name the library does not publish it by.
+ * - Without club, every click opens the club centre and goes no further. With it, `set_button` saves
+ *   the current look into the slot, and `get_button` and `get_figure` load the slot's look.
+ * - Every slot is open at club level 1 and none below it.
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
@@ -28,14 +18,12 @@ import { useConfigBoolean } from '#base/context/system';
 import { useOwnHasClub } from '#base/context/user';
 import { TemplateItem, TemplateWindow, useAvatarImageTexture } from '#base/theme';
 
-/** `WardrobeView.SLOTS_PER_COL`. */
 const SLOTS_PER_COL = 7;
 
 /** `slot_template`'s `image` (22x48): the look is centred in it. */
 const IMAGE_WIDTH = 22;
 const IMAGE_HEIGHT = 48;
 
-/** `updateView`: the look faces 4. */
 const SLOT_DIRECTION = 4;
 
 export interface AvatarEditorWardrobeProps {

@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ChatLinksParser, IChatLink } from './Data/ChatLinkParser';
@@ -18,11 +18,11 @@ export type ChatMessageType = {
     hideUsername: boolean;
     /** Where the bubble appears instead of over the speaker, when the server says (`Point`). */
     location: { x: number; y: number } | null;
-    /** Build 140: the colour of the mark on a line that only some can hear; -1 for no mark. */
+    /** The colour of the mark on a line that only some can hear; -1 for no mark. */
     speechVisibilityColor: number;
 };
 
-/** Mirrors the Flash `RoomUserChatMessageParser`: user index, text, gesture, style, links, tracking id. */
+/** User index, text, gesture, style, links, tracking id. */
 export class ChatMessage implements IIncomingPacket<ChatMessageType> {
     public parse(wrapper: IMessageDataWrapper): ChatMessageType {
         const packet: ChatMessageType = {
@@ -41,7 +41,7 @@ export class ChatMessage implements IIncomingPacket<ChatMessageType> {
 
         if (wrapper.bytesAvailable) packet.receiverRoomIndex = wrapper.readInt();
         if (wrapper.bytesAvailable) packet.chatBubbleWidthOverride = wrapper.readInt();
-        // WIN63-202610121624 `ChatMessageParser.parse`: two more trailing fields, each only if bytes remain.
+        // Two more trailing fields, each only if bytes remain.
         if (wrapper.bytesAvailable) packet.hideUsername = wrapper.readBoolean();
 
         if (wrapper.bytesAvailable) {

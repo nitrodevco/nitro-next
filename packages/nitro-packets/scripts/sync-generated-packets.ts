@@ -1,27 +1,23 @@
 /**
- * Brings generated packets in from the packet tool without losing the ones that were finished
- * by hand.
+ * Brings generated packets in from the packet tool without losing the ones finished by hand. The
+ * tool writes a whole tree of composers and parsers, many empty because it could not read the
+ * ActionScript. Those are filled in here against the decompiled client and marked with
+ * `PRESERVE_MARKER`, which the tool knows nothing about, so a straight copy would throw the work
+ * away. This copies only what is safe to copy and lists everything it skipped and why.
  *
- * The tool writes a whole tree of composers and parsers, and a good number of them come out
- * empty because it could not read the ActionScript. Those get filled in here, against the
- * decompiled client, and marked with `PRESERVE_MARKER` - and the tool knows nothing about that,
- * so a straight copy would throw the work away. This walks both trees and copies only what is
- * safe to copy, listing everything it skipped and why.
- *
- * Dry by default; nothing is written without `--apply`. `--new-only` is the safe half of the
- * job - it brings in packets the repo does not have at all and leaves every existing one alone,
- * which is usually what is wanted after the tool learns a new message.
+ * Dry by default; nothing is written without `--apply`. `--new-only` only brings in packets the repo
+ * does not have at all, usually what is wanted after the tool learns a new message.
  *
  * Three things a path-by-path copy gets wrong, and this does not:
  *
- * - The tool moves classes between folders (`Wiredtrading/Chests` became `Vault`). A class the
- *   repo already has under another folder is listed as moved, never added a second time - two
- *   exports of one name break the barrel.
- * - A header registered to an older class name (`FigureSetIdsMessage` ->
- *   `FigureSetIdsEventMessage`) already has its packet; the tool's copy would be a shadow stub.
- * - Not every hand-finished packet carries the marker. An existing file is overwritten only
- *   when it is still an empty stub; anything with a body is listed for a diff by hand, unless
- *   `--force` says the tool's version is wanted everywhere.
+ * - The tool moves classes between folders (`Wiredtrading/Chests` became `Vault`). A class the repo
+ *   already has under another folder is listed as moved, never added a second time: two exports of
+ *   one name break the barrel.
+ * - A header registered to an older class name (`FigureSetIdsMessage` -> `FigureSetIdsEventMessage`)
+ *   already has its packet; the tool's copy would be a shadow stub.
+ * - Not every hand-finished packet carries the marker. An existing file is overwritten only when it
+ *   is still an empty stub; anything with a body is listed for a diff by hand, unless `--force` says
+ *   the tool's version is wanted everywhere.
  *
  * The tool's output folder is `--from <dir>`, else the `PACKET_TOOL_OUT` environment variable:
  *

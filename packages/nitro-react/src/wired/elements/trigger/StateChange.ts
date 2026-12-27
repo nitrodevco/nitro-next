@@ -1,7 +1,7 @@
 /**
- * `triggerconfs/StateChange` (STATE_CHANGE) - fires when one of the picked furni changes state:
- * option 1 or option 0 of `wiredfurni.params.state_trigger`. It has a state snapshot, so the
- * header shows "apply snapshot" and room clicks pick furni.
+ * Fires when one of the picked furni changes state: option 1 or option 0 of
+ * `wiredfurni.params.state_trigger` (`StateChange`). It has a state snapshot, so the header shows
+ * "apply snapshot" and room clicks pick furni.
  *
  * Int params: `[ mode ]`.
  */

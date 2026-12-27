@@ -66,9 +66,9 @@ export const useAvatarLoader = () => {
         };
 
         /**
-         * The avatar render library's bundle first: the geometry, part sets, placeholder figure, built-in animations,
-         * action offsets, actions and animations the manager starts from. The figure data is laid over
-         * its placeholder figure, so it waits for it; the maps only need it for what they render.
+         * The avatar render library's bundle first, which the manager starts from. The figure data
+         * is laid over its placeholder figure, so it waits for it; the maps only need it for what
+         * they render.
          */
         const startAsync = async () => {
             try {

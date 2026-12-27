@@ -1,8 +1,7 @@
 /**
- * The groups window and the invitations as build 140's `UnknownComponent_d092c5` runs them: what its
- * links do, what an invitation coming in, answered or gone changes, and what is asked again.
- *
- * Runs the real commands on the real store slices and packets; the notifications and the dialogs are stubbed.
+ * The groups window and the invitations: what its links do, what an invitation coming in, answered
+ * or gone changes, and what is asked again. Runs the real commands, store slices and packets;
+ * notifications and dialogs are stubbed.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

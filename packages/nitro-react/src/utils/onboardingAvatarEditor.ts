@@ -1,37 +1,36 @@
 /**
- * The new user flow's look editor - `friendbar/onBoardingHcSteps/AvatarEditor` - as state and the
- * moves its buttons make, kept apart from the view so the store can run them outside React (the
- * dice is random, and a first figure is rolled before the editor is drawn).
+ * The new user flow's look editor (`AvatarEditor`), as state and the moves its buttons make. Kept
+ * apart from the view so the store can run them outside React: the dice is random, and a first
+ * figure is rolled before the editor is drawn.
  *
  * Flash's quirks are kept:
- *
- * - The figure is two dictionaries per gender: the part per category (`§_-g12§`) and its colours
- *   (`§_-oV§`). A part's second colour is always written `25` (`getFigure`).
- * - A part button already worn takes the part off, except a head, legs or - for a girl - a top
- *   (`gridClick`). Whether it is "worn" is whether its part id is worn in any category.
- * - A colour keeps a second layer (`25`) only when the worn part was once shown in a grid while
- *   its category had two colours (`§_-X1x§`, filled by `updateGrids`).
- * - The dice picks one of its figures, never the last (`Math.random() * (length - 1)`),
- *   and rolls again when it would change only one part (`setRandomFigure`). After a roll the hair
- *   category is the one being edited, and its button is pressed twice, which leaves the hair on.
- * - The colour chosen per category (`_selectedColors`) is shared by both genders.
+ * - The figure is two dictionaries per gender: the part per category and its colours. A part's
+ *   second colour is always written `25`.
+ * - A part button already worn takes the part off, except a head, legs or (for a girl) a top.
+ *   Whether it is "worn" is whether its part id is worn in any category.
+ * - A colour keeps a second layer (`25`) only when the worn part was once shown in a grid while its
+ *   category had two colours.
+ * - The dice picks one of its figures, never the last (`Math.random() * (length - 1)`), and rolls
+ *   again when it would change only one part. After a roll the hair category is the one being
+ *   edited, and its button is pressed twice, which leaves the hair on.
+ * - The colour chosen per category is shared by both genders.
  */
 import { AvatarGenderType, GetConfigValue, IPartColor } from '@nitrodevco/nitro-api';
 import { GetAvatarRenderManager } from '@nitrodevco/nitro-renderer';
 
-/** `CATEGORIES`: the grid's rows. */
+/** The grid's rows. */
 export const ONBOARDING_CATEGORIES = [ 'hr', 'hd', 'ch', 'lg', 'sh' ] as const;
 
-/** `NORMAL_ITEMS_TO_SHOW`: parts per row. */
+/** Parts per row. */
 const PARTS_PER_CATEGORY = 5;
 
-/** The colours a category offers (`populateColors`'s 16). */
+/** The most colours a category offers. */
 const MAX_COLORS = 16;
 
-/** `getFigure`: a part's second colour. */
+/** A part's second colour. */
 const SECOND_COLOR = '25';
 
-/** `RANDOM_MALE_FIGURES`: the dice's looks for a boy when `new.user.flow.figures.male` names none. */
+/** The dice's looks for a boy when `new.user.flow.figures.male` names none. */
 const RANDOM_MALE_FIGURES = [
     'hr-891-34.hd-209-10.ch-255-71.lg-280-81',
     'hr-893-42.hd-209-19.ch-230-80.lg-3290-82.sh-906-64',
@@ -60,7 +59,7 @@ const RANDOM_MALE_FIGURES = [
     'hr-891-34.hd-207-14.ch-230-81.lg-270-76.sh-290-80',
 ];
 
-/** `RANDOM_FEMALE_FIGURES`, for `new.user.flow.figures.female`. */
+/** The dice's looks for a girl when `new.user.flow.figures.female` names none. */
 const RANDOM_FEMALE_FIGURES = [
     'hr-891-40.hd-627-1371.ch-665-66.lg-700-82.sh-3068-68-25',
     'hr-515-48.hd-628-1.ch-635-73.lg-695-81.sh-735-83',
@@ -92,7 +91,7 @@ const RANDOM_FEMALE_FIGURES = [
 /** How often the dice rolls again for a look that changed too little before it settles. */
 const MAX_ROLLS = 20;
 
-/** `RandomAvatarCloudsAnimation.§_-hQ§`: how far the clouds drift up (or down) a tick. */
+/** How far the clouds drift up (or down) a tick. */
 const CLOUD_DRIFTS = [ -9, -8, -5, -3, 3, 5, 8, 9 ];
 
 export type OnboardingGender = AvatarGenderType.Male | AvatarGenderType.Female;
@@ -106,21 +105,21 @@ export interface OnboardingFigure {
 export interface OnboardingEditorState {
     gender: OnboardingGender;
     figures: Partial<Record<OnboardingGender, OnboardingFigure>>;
-    /** `§_-bp§`: the category whose colours are shown. */
+    /** The category whose colours are shown. */
     editing: string;
-    /** `§_-81f§`: the part button being edited (`hr_891`), drawn in its "editing" skin. */
+    /** The part button being edited (`hr_891`), drawn in its "editing" skin. */
     editingButton: string | undefined;
-    /** `_selectedColors`: the colour button chosen per category, shared by both genders. */
+    /** The colour button chosen per category, shared by both genders. */
     selectedColors: Record<string, string>;
-    /** `§_-X1x§`: the parts known to take a second colour. */
+    /** The parts known to take a second colour. */
     twoColorParts: Record<string, true>;
     /** Counts the dice rolls; each one starts the clouds again. */
     rolls: number;
-    /** The clouds' drift for this roll (`startAnimation`). */
+    /** The clouds' drift for this roll. */
     cloudDrift: number;
 }
 
-/** A category's first five offered parts (`populateCategory`): pre-selectable, no club parts, the gender's or unisex. */
+/** A category's first five offered parts: pre-selectable, no club parts, the gender's or unisex. */
 export const getOnboardingPartIds = (category: string, gender: OnboardingGender): string[] => {
     const figureData = GetAvatarRenderManager().structureData;
     const type = figureData.getSetType(category);
@@ -142,7 +141,7 @@ export const getOnboardingPartIds = (category: string, gender: OnboardingGender)
     return ids;
 };
 
-/** A category's colour buttons (`populateColors`): its palette's selectable colours, sixteen at most, by index. */
+/** A category's colour buttons: its palette's selectable colours, sixteen at most, by index. */
 export const getOnboardingColors = (category: string): IPartColor[] => {
     const figureData = GetAvatarRenderManager().structureData;
     const type = figureData.getSetType(category);
@@ -159,7 +158,6 @@ export const getOnboardingColors = (category: string): IPartColor[] => {
     return colors.sort((a, b) => a.index - b.index);
 };
 
-/** `getFigure`. */
 export const getOnboardingFigureString = (figure: OnboardingFigure | undefined): string => {
     if (!figure) return '';
 
@@ -172,18 +170,18 @@ export const getOnboardingFigureString = (figure: OnboardingFigure | undefined):
     }).join('.');
 };
 
-/** The figure a part button draws: the part with its category's colours (`updateGrids`). */
+/** The figure a part button draws: the part with its category's colours. */
 export const getOnboardingPartFigure = (figure: OnboardingFigure | undefined, category: string, part: string): string =>
     [ category, part, ...(figure?.colors[category] ?? []) ].join('-');
 
-/** The part ids worn in any category (`getCurrentlySelectedItems`). */
+/** The part ids worn in any category. */
 export const getOnboardingWornParts = (state: OnboardingEditorState): string[] => {
     const figure = state.figures[state.gender];
 
     return ONBOARDING_CATEGORIES.map(category => String(figure?.parts[category]));
 };
 
-/** `updateGrids`: every part shown in a category that has two colours takes a second colour from now on. */
+/** Every part shown in a category that has two colours takes a second colour from now on. */
 const markTwoColorParts = (state: OnboardingEditorState): OnboardingEditorState => {
     const figure = state.figures[state.gender];
     const twoColorParts = { ...state.twoColorParts };
@@ -200,7 +198,7 @@ const markTwoColorParts = (state: OnboardingEditorState): OnboardingEditorState 
 const withFigure = (state: OnboardingEditorState, figure: OnboardingFigure): OnboardingEditorState =>
     ({ ...state, figures: { ...state.figures, [state.gender]: figure } });
 
-/** `colorSelected`: the category takes the colour, keeping a second one when its part has two. */
+/** The category takes the colour, keeping a second one when its part has two. */
 export const selectOnboardingColor = (state: OnboardingEditorState, category: string, colorId: string): OnboardingEditorState => {
     const figure = state.figures[state.gender] ?? { parts: {}, colors: {} };
     const part = figure.parts[category];
@@ -212,7 +210,7 @@ export const selectOnboardingColor = (state: OnboardingEditorState, category: st
     });
 };
 
-/** `gridClick`: a part button puts the part on, or takes it off when it is worn (not a head, legs or a girl's top). */
+/** A part button puts the part on, or takes it off when it is worn (not a head, legs or a girl's top). */
 export const clickOnboardingPart = (state: OnboardingEditorState, category: string, part: string): OnboardingEditorState => {
     const figure = state.figures[state.gender] ?? { parts: {}, colors: {} };
     const keepsPart = (category === 'hd') || (category === 'lg') || ((state.gender === AvatarGenderType.Female) && (category === 'ch'));
@@ -230,8 +228,8 @@ export const clickOnboardingPart = (state: OnboardingEditorState, category: stri
 };
 
 /**
- * The looks the dice rolls: Flash's two lists are fixed in the client, so a hotel's own go in its
- * configuration - `new.user.flow.figures.male` / `.female`, figures separated by commas (or a list).
+ * The looks the dice rolls. Flash's two lists are fixed in the client, so a hotel's own go in its
+ * configuration: `new.user.flow.figures.male` / `.female`, figures separated by commas (or a list).
  */
 const onboardingFigures = (gender: OnboardingGender): string[] => {
     const key = (gender === AvatarGenderType.Male) ? 'new.user.flow.figures.male' : 'new.user.flow.figures.female';
@@ -243,14 +241,13 @@ const onboardingFigures = (gender: OnboardingGender): string[] => {
     return (gender === AvatarGenderType.Male) ? RANDOM_MALE_FIGURES : RANDOM_FEMALE_FIGURES;
 };
 
-/** `getRandomFigureData`: never the list's last figure, as Flash's arithmetic has it - unless it is the only one. */
+/** Never the list's last figure, as in Flash, unless it is the only one. */
 const randomFigureData = (gender: OnboardingGender): string => {
     const figures = onboardingFigures(gender);
 
     return figures[Math.floor(Math.random() * Math.max(1, figures.length - 1))];
 };
 
-/** `setRandomFigure`. */
 export const rollOnboardingFigure = (state: OnboardingEditorState): OnboardingEditorState => {
     // Flash rolls until the look changes; a hotel offering one or two looks would never get there.
     for (let attempt = 0; ; attempt++) {
@@ -290,11 +287,11 @@ export const rollOnboardingFigure = (state: OnboardingEditorState): OnboardingEd
     }
 };
 
-/** `onChooseGender`: the other gender's own figure, rolled anew. */
+/** The other gender's own figure, rolled anew. */
 export const chooseOnboardingGender = (state: OnboardingEditorState, gender: OnboardingGender): OnboardingEditorState =>
     rollOnboardingFigure({ ...state, gender, figures: { ...state.figures, [gender]: state.figures[gender] ?? { parts: {}, colors: {} } } });
 
-/** `onAddedToStage`: a boy, with a random look. */
+/** A boy, with a random look. */
 export const createOnboardingEditor = (): OnboardingEditorState => rollOnboardingFigure({
     gender: AvatarGenderType.Male,
     figures: { [AvatarGenderType.Male]: { parts: {}, colors: {} } },

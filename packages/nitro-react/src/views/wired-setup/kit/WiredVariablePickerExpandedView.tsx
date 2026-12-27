@@ -1,16 +1,13 @@
 /**
- * `newvariablepicker/ExpandedVariablePickerView` - the open variable picker (`expanded_view` of
- * the `search_tree_dropdown` layout): the six tab buttons, the search field with its clear
- * button, and the variable tree of the active tab with the sub lists the hovered rows open
- * (`VariableNodeView.initSublist`). It is mounted while the picker is open, so the hover state
- * goes with it, as Flash disposes the lists in `onHide`.
+ * The open variable picker (`ExpandedVariablePickerView`): the six tab buttons, the search field
+ * with its clear button, and the variable tree of the active tab with the sub lists the hovered rows
+ * open. It is mounted while the picker is open, so the hover state goes with it, as in Flash.
  *
- * A picker opened as another preset's popup (WIN63-202610121624 `configureExternalPopup`, the
- * value-or-variable input's) puts that preset's `header` list above the tabs (`mainContainer.addListItemAt(header, 0)`).
+ * A picker opened as another preset's popup (the value-or-variable input's) puts that preset's
+ * `header` list above the tabs.
  *
- * The keyboard handling is `NewVariablePicker.onKeyUp`: Enter takes the variable whose name was
- * typed, nothing for an empty field, and otherwise the first hit of the search tab; Escape
- * closes.
+ * Enter takes the variable whose name was typed, nothing for an empty field, and otherwise the first
+ * hit of the search tab; Escape closes.
  */
 import { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { ReactNode, useState } from 'react';
@@ -22,7 +19,6 @@ import { canSelectVariableNode, findPickerVariableByDisplayName, VARIABLE_PICKER
 import { WiredVariablePickerNodeList } from './WiredVariablePickerNodeList';
 import { WiredVariablePickerTabButton } from './WiredVariablePickerTabButton';
 
-/** `input_field`'s `max_chars`. */
 const MAX_CHARS = 60;
 
 /** A row that is hovered in the list of one level, and where the sub list it opens goes. */
@@ -34,7 +30,7 @@ interface OpenNode {
 }
 
 export interface WiredVariablePickerExpandedViewProps {
-    /** Where the popup sits on screen - sub lists are placed relative to it. */
+    /** Where the popup sits on screen; sub lists are placed relative to it. */
     x: number;
     y: number;
     width: number;
@@ -46,10 +42,10 @@ export interface WiredVariablePickerExpandedViewProps {
     tabId: number;
     onQueryChange: (query: string) => void;
     onTabChange: (tabId: number) => void;
-    /** `NewVariablePicker.select` - a row, Enter or the clear button chose a variable (or none). */
+    /** A row, Enter or the clear button chose a variable (or none). */
     onSelect: (variable: IWiredVariable | null, keepOpen: boolean) => void;
     onEscape: () => void;
-    /** `configureExternalPopup`'s header list, as wide as the picker. */
+    /** The external popup's header list, as wide as the picker. */
     header?: ReactNode;
 }
 
@@ -78,7 +74,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
 
         let top = rowRect.y - y;
 
-        // `initSublist`: a sub list that would leave the screen at the bottom moves up, but not above the picker.
+        // A sub list that would leave the screen at the bottom moves up, but not above the picker.
         const overflow = (y + top + variableNodeListHeight(childCount)) - GetDesktopSize().height;
 
         if (overflow > 0) top = Math.max(0, top - overflow);
@@ -115,7 +111,10 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                         {header}
                     </Box>
                 )}
-                {/* `button_list` at x 1 and its buttons at y 1, clear of the border's ring; the search row overlaps their last pixel as it does in the layout. */}
+                {/*
+                 * The buttons are inset 1px to clear the border's ring; the search row overlaps
+                 * their last pixel as it does in the layout.
+                 */}
                 <Box layout={{ flexDirection: 'row', height: 20, marginLeft: 1, marginTop: 1 }}>
                     {VARIABLE_PICKER_TABS.map((tab, index) => (
                         <WiredVariablePickerTabButton
@@ -156,8 +155,8 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                         focused={true}
                         maxLength={MAX_CHARS}
                         textStyle="regular"
-                        // `input_field`: a 190x17 input at (7, 3) of the 197px field - flush with its
-                        // right edge, under the cancel button - with no fill of its own.
+                        // A 190x17 input at (7, 3) of the 197px field, flush with its right edge
+                        // under the cancel button, with no fill of its own.
                         flashPlacement
                         backgroundColor={null}
                         focusedBackgroundColor={null}

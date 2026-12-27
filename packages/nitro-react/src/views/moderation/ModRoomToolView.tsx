@@ -7,15 +7,10 @@ import { useWindowActions } from '#base/context/system';
 import { TemplateWindow } from '#base/theme';
 
 /**
- * Flash's `moderation/RoomToolCtrl`: the `roomtool_frame` window, shown once `ModeratorRoomInfo`
- * for its room comes (`onRoomInfo`). The room's name, description and tags (`tags_cont` taken out
- * without any), owner (a link to their user info), whether they are in, and the user count; enter
- * room, chatlog. Caution and message go to everyone in the room, with the kick / lock / change name
- * boxes (`ModerateRoomMessageComposer` when one is ticked), enabled only while the moderator is in
- * that room and holds `roomAlertPermission` (`setSendButtonState`); kick needs `roomKickPermission`.
- * The input's layout text is a placeholder the first focus clears; an empty message alerts "You
- * must input a message to the user". "Edit in HK" (`onEditInHk`) opens the room's housekeeping page,
- * `roomadmin.url` with its id.
+ * The room tool window (`RoomToolCtrl`, `roomtool_frame`), shown once the room's info arrives.
+ * Caution and message go to everyone in the room, with the kick, lock and change name boxes. They
+ * work only while the moderator is in that room and holds `roomAlertPermission`; kick needs
+ * `roomKickPermission`. The input's layout text is a placeholder that the first focus clears.
  */
 export const ModRoomToolView = ({ roomId }: { roomId: number }) => {
     const { send } = useWebSocketContext();

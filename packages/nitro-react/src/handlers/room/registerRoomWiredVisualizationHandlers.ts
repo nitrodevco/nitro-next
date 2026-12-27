@@ -6,11 +6,9 @@ import { getRoom } from '#base/context/room';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * `RoomMessageHandler.onWiredFurniTransparency` / `onWiredUserTransparency` / `onWiredFurniHighlight` /
- * `onWiredUserHighlight` / `onWiredFurniVisualizationState` / `onWiredUserVisualizationState` (WIN63-202610201032):
- * WIRED Set Visibility, Set Highlight and the room's Set Visibility /
- * Set Highlight states on entry into the engine, which buffers those for objects not ready yet. A message
- * that did not parse is never handed on, as in Flash.
+ * WIRED visibility and highlight changes, and the room's states on entry, into the engine, which
+ * buffers those for objects not ready yet. A message that did not parse is never handed on, as in
+ * Flash.
  */
 export const registerRoomWiredVisualizationHandlers = ({ subscribe }: WebSocketConnection) => {
     return subscribeAll(subscribe, [

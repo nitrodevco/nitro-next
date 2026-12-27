@@ -1,9 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Flash `MintItemMessageComposer`: mint one inventory furni into a wallet.
- */
+/** Mint one inventory furni into a wallet. */
 export type MintItemComposerType = {
     itemId: number;
     walletAddress: string;

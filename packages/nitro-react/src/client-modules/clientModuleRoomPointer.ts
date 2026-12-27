@@ -1,11 +1,11 @@
 /**
  * Not Flash's: the pointer events over the room that the room did not use, offered to client modules
- * (`api.room.onUnhandledPointer`) - a press, a click or hover over the room's empty space, where a
+ * (`api.room.onUnhandledPointer`): a press, a click or hover over the room's empty space, where a
  * module draws something of its own. The room canvas asks only after its own handling hit nothing
  * (no object, no floor, no wall, not a drag or an area selection); a listener that answers `true`
- * takes the event, and the room's "nothing here" handling (a click there deselects) is skipped.
- * Without listeners the canvas does what it always did. The listener added last is asked first; one
- * that throws is logged and counts as not taking it. Kept free of runtime imports, so a test can run it.
+ * takes the event, and the room's "nothing here" handling (a click there deselects) is skipped. The
+ * listener added last is asked first; one that throws is logged and counts as not taking it. Kept
+ * free of runtime imports, so a test can run it.
  */
 import type { ClientModuleRoomPointerEvent } from '#base/context/client-modules/clientModuleModel';
 

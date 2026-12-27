@@ -1,8 +1,6 @@
 /**
- * `selectors/SelectorCodes` mirrored whole - the `code` the server sends in a
- * `SelectorDefinition`, values from the `.as` file. Four members are obfuscated in the 2026 dump;
- * their names here are the server's (`WiredSelectorType`), given beside each with the element
- * class that returns them.
+ * The `code` the server sends in a `SelectorDefinition` (`SelectorCodes`). Where Flash's member name
+ * is unreadable, the name here is the server's (`WiredSelectorType`).
  */
 export const SelectorCodes = {
     FURNI_BY_TYPE: 0,

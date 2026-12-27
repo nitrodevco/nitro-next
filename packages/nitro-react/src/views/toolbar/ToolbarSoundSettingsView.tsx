@@ -1,22 +1,12 @@
 /**
- * The toolbar's sound settings window - `toolbar/extensions/settings/SoundSettingsView`, drawn from
- * its `me_menu_sound_settings` template (layout name `memenu_effects`, 312 x 198): the client's own
- * sounds, furni, Trax and (build 140) the samples wired plays, each a `*_volume_container` row of a mute button, a 0..1 slider and a
- * full-volume button (`SoundSettingsItem`). Opened from the settings list under the purse.
+ * The toolbar's sound settings window (`SoundSettingsView`): the volumes of the client's own sounds,
+ * furni, Trax and wired samples.
  *
- * Flash separates previewing a volume from storing it: the slider and the two buttons only preview
- * (`saveVolume(value, false)` -> `HabboSoundManagerFlash10.previewVolume`), and the window stores
- * them all when it is disposed. So Back saves here too, and so does the window going away any
- * other way.
+ * The sliders and buttons only preview a volume. All are stored when the window goes away, however
+ * it closes. The colour of a row's two icons is the only thing marking a muted row.
  *
- * A row's two icons swap between the coloured and the white pair as its volume reaches zero
- * (`SoundSettingsItem.updateSoundIcons`), which is the only thing marking a muted row. The slider is
- * `MeMenuSoundSettingsSlider`: `slider_button` is dragged across `slider_movement_area`, whose width
- * less the button's is the whole range, and `setValue` puts it back where the volume says.
- *
- * Since build 116 the layout also holds the `graphics_settings` block (a renderer menu, an "Apply and
- * reload" button and a status line), shown there only under the desktop host and never here. The
- * theme chooser is in the other settings window (`ToolbarOtherSettingsView`).
+ * The layout's `graphics_settings` block, which Flash shows only under the desktop host, is never
+ * shown here.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
@@ -29,17 +19,15 @@ import { LayoutImage, TemplateBindings, TemplateWindows, useLatest } from '#base
 
 import { ToolbarSettingsWindow } from './ToolbarSettingsWindow';
 
-/** `slider_movement_area` and the `slider_button` in it - their difference is `_referenceWidth`. */
+/** The knob's travel: the width of `slider_movement_area` less that of `slider_button`. */
 const REFERENCE_WIDTH = 144 - 12;
 
-/** The four `SoundSettingsItem`s, by container. */
 const ROWS = [ 'ui_volume_container', 'furni_volume_container', 'trax_volume_container', 'wired_volume_container' ] as const;
 
 type Row = typeof ROWS[number];
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
-/** `MeMenuSoundSettingsSlider.getSliderPosition`, with Flash's min 0 and max 1. */
 const knobPosition = (volume: number): number => Math.trunc(REFERENCE_WIDTH * clamp01(volume));
 
 const icon = (name: string) => LayoutImage(`habbo-window-manager-com/toolbar_memenu_settings_${name}.png`);
@@ -50,14 +38,14 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
     const furniVolume = useUserStore(x => x.furniVolume);
     const traxVolume = useUserStore(x => x.traxVolume);
     const wiredVolume = useUserStore(x => x.wiredVolume);
-    // While a knob is dragged it follows the pointer; otherwise it follows the volume. It is not
-    // snapped when let go - only a volume set from elsewhere moves it (Flash's `setValue`).
+    // A dragged knob follows the pointer, otherwise the volume. It is not snapped when let go; only
+    // a volume set from elsewhere moves it, as in Flash.
     const [ dragged, setDragged ] = useState<{ row: Row; x: number } | null>(null);
     const knobDrag = useSliderKnobDrag();
 
     const volumes: Record<Row, number> = { ui_volume_container: uiVolume, furni_volume_container: furniVolume, trax_volume_container: traxVolume, wired_volume_container: wiredVolume };
 
-    /** `SoundSettingsItem.saveVolume(value, false)`: a preview, never a store. */
+    /** A preview only, never a store. */
     const preview = (row: Row, volume: number) => {
         const next = { ...volumes, [row]: volume };
 
@@ -66,7 +54,7 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
 
     const previewRef = useLatest(preview);
 
-    // `SoundSettingsView.dispose` stores the volumes however the window goes away.
+    // The volumes are stored however the window goes away.
     useEffect(() => () => {
         knobDrag.stop();
         saveSoundVolumes(send);
@@ -81,7 +69,6 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
                 const x = Math.round(dragX);
 
                 setDragged({ row, x });
-                // `buttonProcedure` on `WE_RELOCATED`: `saveVolume(getValue(x), false)`.
                 previewRef.current(row, x / REFERENCE_WIDTH);
             },
             onEnd: () => setDragged(null),
@@ -101,13 +88,11 @@ export const ToolbarSoundSettingsView = ({ onClose }: { onClose: () => void }) =
 
         bindings[`${row}/sounds_off`] = { onPointerTap: () => setFromButton(row, 0) };
         bindings[`${row}/sounds_on`] = { onPointerTap: () => setFromButton(row, 1) };
-        // `updateSoundIcons`.
         bindings[`${row}/sounds_off_icon`] = { asset: icon(muted ? 'sounds_off_color' : 'sounds_off_white') };
         bindings[`${row}/sounds_on_icon`] = { asset: icon(muted ? 'sounds_on_white' : 'sounds_on_color') };
         bindings[`${row}/slider_button`] = { ...SLIDER_KNOB_BINDING, onPointerDown: event => startDrag(row, event) };
     }
 
-    // `MeMenuSoundSettingsSlider.setValue`: the knob's x in its movement area.
     const arrange = ({ find }: TemplateWindows) => {
         for (const row of ROWS) find(`${row}/slider_button`)?.setX(knobX(row));
     };

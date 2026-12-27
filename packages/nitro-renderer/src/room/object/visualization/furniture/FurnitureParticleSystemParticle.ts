@@ -1,7 +1,6 @@
 import type { IGraphicAsset, IVector3D, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { Vector3d } from '@nitrodevco/nitro-api/utils/Vector3d';
 
-/** Port of Flash `FurnitureParticleSystemParticle`. */
 export class FurnitureParticleSystemParticle {
     private _x: number;
     private _y: number;

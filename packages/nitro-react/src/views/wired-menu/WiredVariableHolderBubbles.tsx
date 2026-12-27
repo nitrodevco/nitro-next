@@ -1,13 +1,10 @@
 /**
- * The value bubbles of the variable overview's "highlight holders" mode - `VariableInfoBubbleView`
- * on `variable_value_info_bubble_xml`, one per lit holder whose variable has a value, placed over
- * the object every frame. The placement is Flash's `update`: the object's screen location minus
- * the highest of its last 18 heights above that point (so the bubble rises at once but sinks at
- * most 3px a frame), the bubble's own height and a gap (10 over an avatar, 4 over a furni or pet),
- * but never more than 5% of the object's height above its top. A holder that leaves the room
- * loses its bubble with it (`onRoomObjectRemoved`): no location, nothing drawn.
+ * The value bubbles of the variable overview's "highlight holders" mode (`VariableInfoBubbleView`):
+ * one per lit holder whose variable has a value, placed over the object every frame.
  *
- * The bubble is the Flash template itself, its `value` text set to the holder's value.
+ * The bubble sits above the object by its own height and a gap (10 over an avatar, 4 over a furni or
+ * pet). It rises at once but sinks at most 3px a frame, and is never more than 5% of the object's
+ * height above its top. A holder that leaves the room loses its bubble.
  *
  * Flash puts the bubbles on the desktop, under the windows; they are drawn over the room here.
  */
@@ -19,21 +16,20 @@ import { useWiredStore } from '#base/context/wired';
 import { useRoomObjectBubblePlacement } from '#base/hooks';
 import { Box, TemplateWindow } from '#base/theme';
 
-/** `VariableInfoBubbleView._-zV`. */
 const LOCATION_STACK_SIZE = 18;
 
 interface ValueBubbleProps {
     objectId: number;
     category: RoomObjectCategoryEnum;
     value: string;
-    /** `_-l17` - an avatar: the bubble clears the head by more. */
+    /** An avatar: the bubble clears the head by more. */
     isAvatar: boolean;
 }
 
 const ValueBubble = ({ objectId, category, value, isAvatar }: ValueBubbleProps) => {
     const bubbleRef = useRef<PixiContainer>(null);
 
-    // `setActive` after `setInactive`: a bubble given to another object starts over, out of sight until placed.
+    // A bubble given to another object starts over, out of sight until placed.
     useRoomObjectBubblePlacement(bubbleRef, {
         objectId,
         category,
@@ -51,7 +47,6 @@ const ValueBubble = ({ objectId, category, value, isAvatar }: ValueBubbleProps) 
             eventMode="none"
             layout={{ position: 'absolute', left: 0, top: 0 }}
         >
-            {/* `updateValue`: the layout's `value` text; it grows with the value and the bubble with it. */}
             <TemplateWindow
                 id="habbo-user-defined-room-events-com/variable_value_info_bubble_xml"
                 bindings={{ value: { caption: value } }}

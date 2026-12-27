@@ -1,20 +1,12 @@
 import { useTranslation } from '#base/context/system';
 import { TemplateBindings, TemplateWindow } from '#base/theme';
 
-/** `UnknownClass_0f9d2a`'s layout, the room UI library's `teleport_relink_xml`. */
 const TEMPLATE = 'habbo-room-ui-com/teleport_relink_xml';
 
 /**
- * The furni infostand's teleport relink dialog - `UnknownClass_0f9d2a` of Habbo's build 116, drawn
- * from the layout it builds (`teleport_relink`, a 320x146 frame) and centres on the desktop.
- *
- * `open` is the bindings: the frame's title and the confirm button both take `teleport.relink`
- * (the layout captions neither), the label asks for a choice or says there is none to make, and
- * the menu lists its "select" entry and then the user's other teleports of the room - disabled
- * when there are none, as it is with the confirm button while the answer is awaited (`submit`).
- * `onWindowEvent`: the confirm button is enabled while the menu is on a teleport; a click on it
- * submits; the cancel button or the frame's close button closes. None of them does anything while
- * the answer is awaited.
+ * The furni infostand's teleport relink dialog: links to another of the user's teleports in the
+ * room. The menu is disabled when there are none. While the answer is awaited, the menu and confirm
+ * button are disabled and nothing closes the dialog.
  */
 export interface InfostandTeleportRelinkViewProps {
     /** The menu's entries after "select": the user's other teleports of the room. */

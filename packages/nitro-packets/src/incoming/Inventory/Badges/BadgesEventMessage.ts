@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One badge of the inventory, as Flash's `BadgesMessageParser` reads it. */
+/** One badge of the inventory. */
 export interface IInventoryBadge {
     badgeId: number;
     badgeCode: string;
@@ -13,9 +13,9 @@ export interface IInventoryBadge {
 export type BadgesEventMessageType = {
     totalFragments: number;
     fragmentNo: number;
-    /** Badge code by badge id - what the inventory has always read. */
+    /** Badge code by badge id. */
     fragment: Map<number, string>;
-    /** The same badges with the ownership count and rarity the client now receives. */
+    /** The same badges with their ownership count and rarity. */
     badges: IInventoryBadge[];
 };
 

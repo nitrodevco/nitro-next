@@ -1,21 +1,16 @@
 /**
- * The editable field `TextInputPreset`, `NumberInputPreset` and `TextAreaPreset` share: the
- * style's `input_template` (`WiredInputFrame`) with its `field` inside, the placeholder text
- * Flash lays over the field (half blend, at the field's own position, shown while the field is
- * empty - focused or not), and illumina's `char_limit_warn` bubble. Internal to the kit.
+ * The editable field shared by the text input, number input and text area: the style's
+ * `input_template` (`WiredInputFrame`) with its field inside, the placeholder text Flash lays over
+ * the field (half blend, shown while the field is empty, focused or not), and illumina's
+ * `char_limit_warn` bubble. Internal to the kit.
  *
- * The bubble is the template's: a 17px high `border` of style 2 tinted `#222222` at blend 0.7,
- * right-aligned with the input and 20px above it, holding `il_regular_white` text 5px in. Its
- * width follows the text (the template's 49 fits "95/100").
+ * The bubble is right-aligned with the input and above it, and its width follows the text.
  *
- * `warning` is `NumberInputPreset.updateInvalidState`, for a template with `warning_display`
- * (illumina's since the 2026 revision): the template tinted `invalidInputBackgroundColor` and,
- * centred above it, `error_text` (`il_regular`, 7px in) in a 23px border of style 0 with a
- * rhombus tip under it, 4px over the input. Its width follows the text, as the template's
- * auto-sized border does.
+ * `warning` is the invalid number message, for a template with `warning_display`: the template is
+ * tinted `invalidInputBackgroundColor` and the text is centred above it, in a border with a tip
+ * under it, as wide as the text needs.
  *
- * A field that is not `editable` shows its text the way the Flash field does with
- * `editable = false`: the same text, no caret.
+ * A field that is not `editable` shows the same text with no caret, as in Flash.
  */
 import { ReactNode } from 'react';
 
@@ -31,12 +26,12 @@ import { WiredInputFrame } from './WiredInputFrame';
 import { useWiredStyle } from './WiredStyleContext';
 import { WiredText } from './WiredText';
 
-/** `char_limit_warn` in `input_template`: its border's offset from the template's top. */
+/** The character limit bubble's offset from the template's top. */
 const WARN_TOP = -20;
 const WARN_HEIGHT = 17;
 const WARN_PADDING = 5;
 
-/** `warning_display` in illumina's `input_template`, measured from the template's top. */
+/** The warning's offset from the template's top. */
 const ERROR_TOP = -32;
 const ERROR_HEIGHT = 23;
 const ERROR_PADDING_LEFT = 7;
@@ -52,31 +47,34 @@ const ERROR_TIP_STROKE = 100 / 21;
 export interface WiredInputFieldProps {
     value: string;
     onChange: (value: string) => void;
-    /** The params' `width` - the field's own width; negative or absent: the frame fills. */
+    /** The field's own width; negative or absent, the frame fills. */
     fieldWidth?: number;
-    /** `TextAreaParam.height` - the whole template's height. */
+    /** The whole template's height. */
     height?: number;
     multiline?: boolean;
-    /** `maxChars` (only applied when above 0, as Flash does). */
+    /** Only applied above 0, as in Flash. */
     maxCharacters?: number;
     /** A literal or `${key}`. */
     placeholder?: string;
-    /** `TextParam(MODE_OVERFLOW)` for a one-line input, `MODE_MULTILINE` for a text area. */
+    /** `overflow` for a one-line input, `multiline` for a text area. */
     placeholderMode?: 'overflow' | 'multiline';
     /** Default `true`. */
     editable?: boolean;
     /** A literal or `${key}`. */
     tooltip?: string;
-    /** `updateWarn` - text inputs and text areas show the bubble (when the template has one), number inputs never do. */
+    /**
+     * Text inputs and text areas show the character limit bubble (when the template has one); number
+     * inputs never do.
+     */
     charLimitWarning?: boolean;
-    /** `updateInvalidState` - the invalid number message; shown when the template has `warning_display`. */
+    /** The invalid number message; shown when the template has `warning_display`. */
     warning?: string | null;
     disabled?: boolean;
-    /** The field's selection, for a preset that edits around it (`TextAreaPreset.insertText` / `wrapSelection`). */
+    /** The field's selection, for a preset that edits around it. */
     selection?: WiredInputFieldSelection;
     /**
      * Drawn at the frame's right edge over its full height, the field ending `trailingWidth` before
-     * it - `ValueOrVariableInputPreset`'s icons (`value_or_variable_input_icons`, `layoutInput`).
+     * it (the icons of `ValueOrVariableInputPreset`).
      */
     trailing?: ReactNode;
     trailingWidth?: number;
@@ -85,11 +83,11 @@ export interface WiredInputFieldProps {
 /** A controlled selection: where the user's selection is reported, and one to apply after an edit. */
 export interface WiredInputFieldSelection {
     onChange: (start: number, end: number) => void;
-    /** `TextField.setSelection` after an edit made from outside; bump `requestId` to apply it again. */
+    /** A selection to apply after an edit made from outside; bump `requestId` to apply it again. */
     after?: { start: number; end: number; requestId: number } | null;
     focused?: boolean;
     onFocusChange?: (focused: boolean) => void;
-    /** A key in the field before it edits it; `true` says it was dealt with (`WKE_KEY_DOWN` with its propagation stopped). */
+    /** A key in the field before it edits it; `true` says it was dealt with. */
     onKeyDown?: (event: KeyboardEvent) => boolean;
 }
 
@@ -189,10 +187,10 @@ export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline
                                 maxLength={(maxCharacters > 0) ? maxCharacters : undefined}
                                 textStyle={template.textStyle}
                                 textColor={template.textColor}
-                                // The `field` is a Flash input: its text at the 2px gutter, top left, and
-                                // no fill of its own (no `background` var) - what shows under it is the
-                                // template's border skin or fill, which `WiredInputFrame` draws, tinted
-                                // `invalidInputBackgroundColor` while the number is invalid.
+                                // A Flash input: its text at the 2px gutter, top left, and no fill
+                                // of its own. The template's border skin or fill shows under it,
+                                // which `WiredInputFrame` draws and tints while the number is
+                                // invalid.
                                 flashPlacement
                                 alwaysShowSelection
                                 backgroundColor={null}

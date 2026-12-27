@@ -28,7 +28,6 @@ import {
 } from '../../messages';
 import { MovingObjectLogic } from './MovingObjectLogic';
 
-/** Port of Flash `PetLogic`, the logic `RoomObjectFactory` builds for `pet`. */
 export class PetLogic extends MovingObjectLogic {
     private _selected: boolean = false;
     private _reportedLocation: IVector3D | undefined = undefined;
@@ -146,8 +145,8 @@ export class PetLogic extends MovingObjectLogic {
         if (message instanceof ObjectAvatarChatUpdateMessage) {
             this.object.model.setValue(RoomObjectVariableEnum.FigureTalk, 1);
 
-            // The clock's time (`getTimer()`), not the last update's: a pet that talks before its
-            // first update would otherwise stop at once.
+            // The clock's time, not the last update's: a pet that talks before its first update
+            // would otherwise stop at once.
             this._talkingEndTimestamp = GetTickerTime() + message.numberOfWords * 1000;
 
             return;
@@ -183,7 +182,6 @@ export class PetLogic extends MovingObjectLogic {
     }
 
     public override mouseEvent(event: IRoomSpriteMouseEvent, _geometry: IRoomGeometry | undefined): void {
-        // Flash tests the object and the event only; the geometry is not used.
         if (!event || !this.object) return;
 
         // Only these are passed on; any other sprite event goes no further than the logic.

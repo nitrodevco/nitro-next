@@ -1,7 +1,6 @@
 /**
- * `AvatarHitAlpha`: an avatar frame's alpha built on the CPU from the parts it was drawn from -
- * each part's own alpha placed by its transform (mirrored, scaled, offset by its containers), the
- * most opaque part winning - so the hit test never reads the composed render texture back.
+ * `AvatarHitAlpha`: an avatar frame's alpha built on the CPU from the parts it was drawn from, the
+ * most opaque part winning, so the hit test never reads the composed render texture back.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -60,8 +59,8 @@ const part = (...opaque) => {
 const opaquePixels = ({ alpha, width }) => [ ...alpha ].flatMap((value, index) => (value ? [ [ index % width, Math.trunc(index / width), value ] ] : []));
 
 /*
- * A set like `AvatarImage` draws: a part container placed at (4, 1) holding a part image whose
- * sprite is mirrored (`a = -1`, `tx = 2`), and a part drawn at half size at the origin.
+ * A set like `AvatarImage` draws: a part container at (4, 1) holding a mirrored part image (`a =
+ * -1`, `tx = 2`), and a part drawn at half size at the origin.
  */
 const scene = () => {
     const corner = part([ 0, 0 ]);

@@ -1,8 +1,7 @@
 /**
- * `actiontypes/ToggleFurniState` (`wf_act_toggle_state`) - moves the selected furni on to their
- * next state.
+ * Moves the selected furni on to their next state (`wf_act_toggle_state`).
  *
- * Int params: `[ toggle type ]` - which way the state steps (`wiredfurni.params.toggletype.0` /
+ * Int params: `[ toggle type ]`, which way the state steps (`wiredfurni.params.toggletype.0` /
  * `.1`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';

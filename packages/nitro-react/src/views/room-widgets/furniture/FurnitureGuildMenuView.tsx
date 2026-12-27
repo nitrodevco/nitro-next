@@ -3,11 +3,9 @@ import { useTranslation } from '#base/context/system';
 import { FurnitureMenuBubble, FurnitureMenuButton } from './FurnitureMenuBubble';
 
 /**
- * The menu over a piece of guild furniture, on the `habbo-room-ui-com/guild_furni_menu` layout
- * (115x140) - `GuildFurnitureContextMenuView`: the guild's name in `profile_link` and up to three
- * rows below it, `join` only for a non-member and `open_forum` only for a guild with a readable
- * forum (`updateButtons`); the bubble shrinks with the rows it drops. Pressing `profile_link` opens
- * the group info window (`HabboGroupsManager.openGroupInfo`).
+ * The menu over a piece of guild furniture (`guild_furni_menu`): the guild's name, which opens the
+ * group info window, and up to three rows below it, `join` only for a non-member and `open_forum`
+ * only for a guild with a readable forum. The bubble shrinks with the rows it drops.
  */
 export interface FurnitureGuildMenuViewProps {
     guildName: string;

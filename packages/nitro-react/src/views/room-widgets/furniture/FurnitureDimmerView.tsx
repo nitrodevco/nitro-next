@@ -40,33 +40,14 @@ export interface FurnitureDimmerViewProps {
 }
 
 /**
- * The room dimmer, `DimmerView`, on the `dimmer_ui` layout (277x269 since build 116), which `createWindow` builds
- * into a container at (100, 100): three saved moods as the tabs of `tab_context`, then the colour
- * grid, the brightness slider and the background-only `type_checkbox` for whichever is selected.
- * While it is open the room previews the mood; Apply is what everyone else sees. `update` shows
- * `tabbedview` only while the dimmer is on and `off_border` only while it is off, enables
- * `apply_button` only while it is on, and captions `on_off_button` by the state. `off_image` is
- * given `dimmer_info`.
+ * The room dimmer (`DimmerView`, `dimmer_ui`): three saved moods as tabs, then the colour grid,
+ * brightness slider and background-only checkbox for the selected one. The room previews the mood
+ * while it is open; Apply is what everyone else sees. `hex_color` takes any RGB: Apply is disabled
+ * while its text names no colour, and a colour that is none of the seven selects no cell.
  *
- * The colour grid is `DimmerViewColorGrid.populateColourGrid`: a `dimmer_color_chooser_cell` clone
- * per colour in `color_grid`, white-filled and sized to `dimmer_color_frame`; its `BG_BORDER` bitmap
- * is `dimmer_color_frame`, its `COLOR_IMAGE` `dimmer_color_button` put through a `ColorTransform`
- * whose multipliers are the colour's channels over 255 (a multiplying tint, so the black mood is a
- * black button), and its `COLOR_CHOSEN` `dimmer_color_selected`, shown only on the selected cell
- * (`select`). A click on a cell selects its colour. The brightness slider is `DimmerViewAlphaSlider`
- * (see `useFurnitureSlider`), reporting a value only when the button is released.
- *
- * Build 116's `hex_color` input makes the colour any RGB, not only one of the seven: it shows the
- * selected colour as `#RRGGBB` (`setColor`), six hex digits typed into it become the colour and are
- * previewed (`windowProcedure2`), the text staying as typed, and `hex_swatch` is filled with the
- * colour (`update`). While the text names no colour `apply_button` is disabled. A colour that is
- * none of the seven selects no cell.
- *
- * Build 116's `lighting_checkbox` ("keep furniture lights unchanged", `widget.dimmer.preserve_lights`)
- * is part of the mood: a click previews it (`previewCurrentSetting`) and Apply stores it. The
- * presets carry it only for a client that announced `room_dimmer_lights` to a server honouring it
- * (`ClientCapabilities.ts`); without that the checkbox and its label are hidden, since nothing
- * would keep the choice.
+ * "Keep furniture lights unchanged" (`lighting_checkbox`) is part of the mood. The presets carry it
+ * only for a client that announced `room_dimmer_lights` to a server honouring it
+ * (`ClientCapabilities.ts`); otherwise it is hidden, since nothing would keep the choice.
  */
 export const FurnitureDimmerView = ({
     presets,
@@ -91,7 +72,6 @@ export const FurnitureDimmerView = ({
     const [ typedHex, setTypedHex ] = useState<string | undefined>(undefined);
     const hexInvalid = (typedHex !== undefined) && (parseHexColorText(typedHex) === undefined);
 
-    /** `windowProcedure2`. */
     const fromHex = (text: string) => {
         setTypedHex(text);
 
@@ -133,8 +113,8 @@ export const FurnitureDimmerView = ({
                 ...slider.bindings,
                 off_border: { visible: !isOn },
                 off_image: { asset: LayoutImage(`${LIBRARY}/dimmer_info.png`) },
-                // Hidden while off, not rebuilt: Turn on shows the same tabs and slider again, the knob
-                // where it was let go (`DimmerView.update` only flips `visible`).
+                // Hidden while off, not rebuilt: Turn on shows the same tabs and slider again, the
+                // knob where it was let go.
                 tabbedview: { visible: isOn, keepMounted: true },
                 ...Object.fromEntries(TABS.map((tab, index) => [ tab, {
                     visible: index < presets.length,
@@ -160,8 +140,8 @@ export const FurnitureDimmerView = ({
                 on_off_button: { caption: isOn ? '${widget.dimmer.button.off}' : '${widget.dimmer.button.on}', onPointerTap: onToggle },
             }}
             arrange={(windows) => {
-                // The cells are sized before `addGridItem` in Flash; here they are once added, so the
-                // grid lays them out again at their size (`rebuildGridStructure`, on its own resize).
+                // Flash sizes the cells before adding them. Here they are sized once added, so the
+                // grid lays them out again at their size.
                 const grid = windows.find('color_grid');
 
                 if (grid) {

@@ -1,11 +1,7 @@
 /**
- * How a trade slot's hover drives `ItemPopupCtrl` - `TradingView.thumbEventProc`: `WME_OVER` on a
- * filled slot fills the popup and shows it straight away (`updateContent` + `show`), `WME_OUT`
- * starts `hideDelayed`'s short timer, so moving the pointer from one slot to the next swaps the
- * popup rather than closing and reopening it. The trade never uses `showDelayed`.
- *
- * The hook keeps whichever slot is showing and its rectangle in screen space - the popup's
- * `_parent`, which `show` places it beside.
+ * Which trade slot's popup is showing (`ItemPopupCtrl`). Hovering a slot shows it at once; leaving
+ * starts a short hide timer, so moving to the next slot swaps the popup rather than closing and
+ * reopening it.
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -14,7 +10,6 @@ import { getGlobalRect } from '#base/theme';
 
 import { InventoryTradingItemPopupAnchor } from './InventoryTradingItemPopup';
 
-/** `ItemPopupCtrl.CLOSE_DELAY_MS`. */
 const CLOSE_DELAY_MS = 100;
 
 /** Which slot the popup is showing for, and where that slot is. */
@@ -33,13 +28,12 @@ export const useInventoryTradingItemPopup = <T>() => {
         hideTimer.current = undefined;
     }, []);
 
-    /** `updateContent` + `show`: the hide timer reset, the popup beside `node` at once. */
+    /** Resets the hide timer and shows the popup at once. */
     const show = useCallback((item: T, node: PixiContainer) => {
         clearTimer();
         setTarget({ item, anchor: getGlobalRect(node) });
     }, [ clearTimer ]);
 
-    /** `hideDelayed`. */
     const hideDelayed = useCallback(() => {
         clearTimer();
 
@@ -49,7 +43,7 @@ export const useInventoryTradingItemPopup = <T>() => {
         }, CLOSE_DELAY_MS);
     }, [ clearTimer ]);
 
-    /** `hide`: straight away, with no timer left running. */
+    /** Hides at once, leaving no timer running. */
     const hide = useCallback(() => {
         clearTimer();
         setTarget(undefined);

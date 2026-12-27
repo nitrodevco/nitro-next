@@ -1,13 +1,13 @@
-// Body filled by hand from the 2026 client's own parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `RoomSessionQueueEvent`'s queue-set targets: which line of the room you are standing in. */
+/** Which line of the room you are standing in. */
 export enum RoomQueueTargetType {
     Spectator = 1,
     Visitor = 2,
 }
 
-/** `RoomSessionQueueEvent.QUEUE_TYPE_*` - each set is split into a club line and a normal one. */
+/** Each set is split into a club line and a normal one. */
 export const ROOM_QUEUE_TYPE_CLUB = 'c';
 export const ROOM_QUEUE_TYPE_NORMAL = 'd';
 

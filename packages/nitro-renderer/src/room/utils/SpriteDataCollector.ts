@@ -5,15 +5,13 @@ import { GetRoomContentLoader } from '../GetRoomContentLoader';
 import { PlaneDrawingData } from '../object/visualization/room/PlaneDrawingData';
 
 /**
- * Flash's obfuscated `§_-91p§` (Nitro's name `SpriteDataCollector`): what the server needs to draw a part of the room the way the
- * client shows it (`RoomEngine.getRenderRoomMessage`) - the sprites over the viewport as JSON
- * (`getFurniData`), the rendering modifiers (`getRoomRenderingModifiers`, always `{}`), and the
- * room's planes as drawing data (`getRoomPlanes`: each layer's texture columns, colour and masks,
- * `RoomPlane.getDrawingDatas`) with a background plane under them.
+ * What the server needs to draw a part of the room the way the client shows it
+ * (`RoomEngine.getRenderRoomMessage`): the sprites over the viewport as JSON, the rendering
+ * modifiers (always `{}`), and the room's planes as drawing data (each layer's texture columns,
+ * colour and masks) with a background plane under them.
  *
- * Each avatar comes as its figure's parts (`AvatarVisualization.getSpriteList`), a pet as its canvas
- * sprites, each paletted one with its palette's source (`paletteSourceName`), and a mannequin's
- * outfit as its figure's parts (`FurnitureMannequinVisualization.getSpriteList`).
+ * Each avatar comes as its figure's parts, a pet as its canvas sprites (each paletted one with its
+ * palette's source, `paletteSourceName`), and a mannequin's outfit as its figure's parts.
  */
 export class SpriteDataCollector {
     private static MANNEQUIN_MAGIC_X_OFFSET = 1;
@@ -21,7 +19,7 @@ export class SpriteDataCollector {
     private static AVATAR_WATER_EFFECT_MAGIC_Y_OFFSET = -52;
     private static MAX_EXTERNAL_IMAGE_COUNT = 30;
 
-    /** `§_-N2n§`: the z of the first sprite collected. */
+    /** The z of the first sprite collected. */
     private _firstZ = 0;
     private _spriteCount = 0;
     private _externalImageCount = 0;
@@ -33,7 +31,7 @@ export class SpriteDataCollector {
         private readonly _groupBadgeUrl: string,
     ) {}
 
-    /** `addMannequinSprites`: a mannequin's own `mannequin_` sprites are replaced by its figure's. */
+    /** A mannequin's own `mannequin_` sprites are replaced by its figure's. */
     private addMannequinSprites(sprites: IRoomObjectSpriteData[]): IRoomObjectSpriteData[] {
         const result: IRoomObjectSpriteData[] = [];
 
@@ -56,12 +54,11 @@ export class SpriteDataCollector {
         return result;
     }
 
-    /** `isSpriteInViewPort`. */
     private isSpriteInViewPort(sprite: IRoomObjectSpriteData, viewport: Rectangle): boolean {
         return new Rectangle(sprite.x + this._canvas.screenOffsetX, sprite.y + this._canvas.screenOffsetY, sprite.width, sprite.height).intersects(viewport);
     }
 
-    /** `getFurniData`: the canvas's sprites and the users' own, nearest first, those over the viewport as JSON. */
+    /** The canvas's sprites and the users' own, nearest first, those over the viewport as JSON. */
     public getFurniData(viewport: Rectangle, excludedUserId: number): string {
         const collected: object[] = [];
         let sprites: IRoomObjectSpriteData[] = this._canvas.getSortableSpriteList();
@@ -103,7 +100,7 @@ export class SpriteDataCollector {
         }
 
         sprites = this.addMannequinSprites(sprites);
-        // `sortSpriteDataObjects`: the highest z first (an equal z sorts as lower, as Flash's compare says).
+        // The highest z first (an equal z sorts as lower, as Flash's compare says).
         sprites.sort((a, b) => ((a.z < b.z) ? 1 : -1));
 
         for (const sprite of sprites) {
@@ -120,12 +117,11 @@ export class SpriteDataCollector {
         return JSON.stringify(collected);
     }
 
-    /** `getRoomRenderingModifiers`. */
     public getRoomRenderingModifiers(): string {
         return JSON.stringify({});
     }
 
-    /** `getSpriteDataObject`: one sprite, placed relative to the viewport. */
+    /** One sprite, placed relative to the viewport. */
     private getSpriteDataObject(sprite: IRoomObjectSpriteData, viewport: Rectangle): Record<string, unknown> {
         const data: Record<string, unknown> = {};
         let name = sprite.name;
@@ -170,7 +166,7 @@ export class SpriteDataCollector {
         return data;
     }
 
-    /** `sortQuadPoints`: the corners in the order the server draws a quad. */
+    /** The corners in the order the server draws a quad. */
     private static sortQuadPoints(a: Point, b: Point, c: Point, d: Point): Point[] {
         const points: Point[] = [];
 
@@ -192,7 +188,7 @@ export class SpriteDataCollector {
         return points;
     }
 
-    /** `makeBackgroundPlane`: the viewport in the background colour, under everything collected. */
+    /** The viewport in the background colour, under everything collected. */
     private makeBackgroundPlane(viewport: Rectangle, color: number, planes: IPlaneDrawingData[]): IPlaneDrawingData {
         let z = 0;
 
@@ -214,7 +210,10 @@ export class SpriteDataCollector {
         return plane;
     }
 
-    /** `sortRoomPlanes`: each plane at its sprite's z, the nearest first; planes without a sprite last, behind the first sprite. */
+    /**
+     * Each plane at its sprite's z, the nearest first; planes without a sprite last, behind the
+     * first sprite.
+     */
     private sortRoomPlanes(planes: IRoomPlane[]): { plane: IRoomPlane; z: number }[] {
         const byId = new Map<number, { plane: IRoomPlane; z: number }>();
         const defaultZ = 1 + (this._firstZ || 0);
@@ -241,7 +240,7 @@ export class SpriteDataCollector {
         return sorted.concat([ ...byId.values() ]);
     }
 
-    /** `getRoomPlanes`: the planes over the viewport, in corner points relative to it, and the background plane first. */
+    /** The planes over the viewport, in corner points relative to it, and the background plane first. */
     public getRoomPlanes(viewport: Rectangle, backgroundColor: number): IPlaneDrawingData[] {
         const planes: IPlaneDrawingData[] = [];
         const visualization = this._room.getRoomObjectRoom()?.visualization as unknown as IPlaneVisualization | undefined;

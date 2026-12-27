@@ -1,8 +1,6 @@
 /**
- * The cursed dragon adoption's controller - `catalog/cursed_dragon_adoption/CursedDragonAdoptionController`
- * (build WIN63-202610151745): `linkReceived("cursed_dragon_adoption/open")` -> `open`, which asks
- * the server whether the hotel's claim (`cursed_dragon_adoption.claim_id`, `cursed_dragon_adoption`
- * when unset) was taken and shows the window, and `makeClaim` for the window's two adopt buttons.
+ * The cursed dragon adoption (`CursedDragonAdoptionController`, the `cursed_dragon_adoption/open`
+ * link and its window's two adopt buttons).
  */
 import { ClaimProductComposer, HasClaimedProductComposer } from '@nitrodevco/nitro-packets';
 
@@ -10,10 +8,9 @@ import { Send } from '#base/context/communication';
 import { cursedDragonAdoptionStore } from '#base/context/cursed-dragon-adoption';
 import { configString, systemStore } from '#base/context/system';
 
-/** `initComponent`: `getProperty("cursed_dragon_adoption.claim_id")`, else `cursed_dragon_adoption`. */
 const claimId = () => configString('cursed_dragon_adoption.claim_id') || 'cursed_dragon_adoption';
 
-/** `open`: `HasClaimedProduct` unless fetching, claiming or claimed, then `show`. */
+/** Asks whether the claim was taken, unless fetching, claiming or claimed, then shows the window. */
 export const openCursedDragonAdoption = (send: Send) => {
     const id = claimId();
 
@@ -22,7 +19,7 @@ export const openCursedDragonAdoption = (send: Send) => {
     systemStore.getState().showWindow('cursed_dragon_adoption');
 };
 
-/** `makeClaim(choice)`: only while available, with 0 (blue) or 1 (purple). */
+/** Only while available; 0 is blue, 1 is purple. */
 export const claimCursedDragon = (send: Send, choice: number) => {
     const { claimId: id, startClaiming } = cursedDragonAdoptionStore.getState();
 

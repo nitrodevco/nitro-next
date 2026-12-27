@@ -1,24 +1,7 @@
 /**
- * The icon of one catalogue product - Flash's `Product.initIcon`, drawn centred in the grid item's
- * `image` bitmap (`pivot_point` centre, not stretched). By product type:
- *
- * - `s`: the room engine's furniture icon (`getFurnitureIcon`), rendered with the guild's stuff
- *   data when the page sells guild furni (`ItemGridCatalogWidget.loadGraphics`). Until it has
- *   loaded the slot shows the engine's `place_holder` icon, as Flash's does - not an empty cell.
- * - `i`: for the `floor`, `wallpaper` and `landscape` products the catalogue's `th_*` picture
- *   (`setImageFromAsset` with `th_<class>_<extra>`, `th_wall_<extra>`, `th_landscape_<extra>_001`),
- *   any other wall item its engine icon (`getWallItemIcon`).
- * - `e`: the effect's `fx_icon_<id>` (`getPixelEffectIcon`, the inventory's library,
- *   `habbo-inventory-com`).
- * - `h`: the catalogue's `icon_hc` (`getSubscriptionProductIcon`).
- * - `b`: the badge image (`getBadgeImage`), from `badge.asset.url`.
- * - `r`: the bot's head, rendered large and cropped at half size (`ProductGridItem.renderAvatarImage`:
- *   `createAvatarImage(figure, "h")`, `getCroppedImage("head", 0.5)`).
- * - `chat_style`: the style's selector preview.
- * - `habbicon`: the habbicon's preview, or Flash's grey 40x40 square (`0x8f8f8f`) until the
- *   habbicon assets have loaded.
- *
- * Any other type draws nothing, as Flash only logs it.
+ * The icon of one catalogue product, centred in the grid item's `image`. As in Flash, a furni icon
+ * that has not loaded shows the engine's `place_holder` icon, a habbicon whose assets have not
+ * loaded a grey square, and an unknown product type draws nothing.
  */
 import { AvatarGenderType, FurnitureTypeEnum, IProduct, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 
@@ -32,10 +15,10 @@ import { getFurniProductIconPlaceholder, getFurniProductIconUrl, pixelEffectIcon
 
 export interface CatalogProductIconViewProps {
     product: IProduct;
-    /** The box the icon is centred in - the template's `image` (36x36) or `image_wide` (60x36). */
+    /** The box the icon is centred in: the template's `image` (36x36) or `image_wide` (60x36). */
     width?: number;
     height?: number;
-    /** `loadGraphics`'s `StringArrayStuffData` for the guild the page's furni are bought for. */
+    /** The stuff data of the guild the page's furni are bought for. */
     guildStuffData?: readonly string[];
 }
 

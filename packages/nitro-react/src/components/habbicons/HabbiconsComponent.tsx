@@ -1,8 +1,7 @@
 /**
- * Mounts the habbicon controller's windows (`catalog/habbicons/HabbiconController`): the hub
- * (`HabbiconView`) while the `habbicons` window is up - `openHabbiconHub` shows it, its close
- * button hides it (`onWindowClose`) - and the one purchase confirmation the controller holds
- * (`§_-wU§`), remounted for each new one. Nothing shows with `habbicons.enabled` off.
+ * Mounts the habbicon windows (`HabbiconController`): the hub while the `habbicons` window is up,
+ * and the one purchase confirmation, remounted for each new one. Nothing shows with
+ * `habbicons.enabled` off.
  */
 import { closeHabbiconPurchaseConfirmation } from '#base/commands';
 import { useHabbiconsStore } from '#base/context/habbicons';

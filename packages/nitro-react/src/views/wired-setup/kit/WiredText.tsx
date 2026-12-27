@@ -1,17 +1,15 @@
 /**
- * `wired_setup.uibuilder.presets.TextPreset` with `params.TextParam` - a text in the style's
- * `text_view` (or `text_bold_view`) template.
+ * A text in the style's `text_view` or `text_bold_view` template (`TextPreset`).
  *
- * The three `TextParam` modes decide how it takes its width:
- * - `multiline` (`MODE_MULTILINE`, Flash's default `TextParam.DEFAULT`): fills the width it is
- *   given and wraps, growing in height; `maxLines` and `align` apply here;
- * - `stretch` (`MODE_STRETCH`): one line as wide as the text - a static width, which is what
- *   lets it sit in front of an input in a row. `width` pins it (`TextPreset.width`, the
- *   `nameWidth` of the named inputs);
- * - `overflow` (`MODE_OVERFLOW`): one line filling the width, cut with `...` when too long.
+ * The mode decides how it takes its width:
+ * - `multiline` (Flash's default): fills the width it is given and wraps, growing in height;
+ *   `maxLines` and `align` apply here.
+ * - `stretch`: one line as wide as the text, a static width, which is what lets it sit in front of
+ *   an input in a row. `width` pins it.
+ * - `overflow`: one line filling the width, cut with `...` when too long.
  *
- * A wrapping text has to know its width before it can be laid out, so it renders one frame
- * after its container has been measured.
+ * A wrapping text has to know its width before it can be laid out, so it renders one frame after its
+ * container has been measured.
  */
 import { Container } from 'pixi.js';
 import { useState } from 'react';
@@ -31,29 +29,26 @@ export type WiredTextMode = 'stretch' | 'multiline' | 'overflow';
 export interface WiredTextProps {
     /** A literal or Flash's `${localization.key}` form. */
     text: string;
-    /** `TextParam.bold` - the `text_bold_view` template. */
+    /** Uses the `text_bold_view` template. */
     bold?: boolean;
-    /** `TextParam.mode`. Default `multiline`, or `stretch` when `wrap` is `false`. */
+    /** Default `multiline`, or `stretch` when `wrap` is `false`. */
     mode?: WiredTextMode;
     /** Shorthand for the two common modes: `false` is `stretch`. */
     wrap?: boolean;
-    /** `TextParam.maxLines` (multiline). 0 - the default - is no limit. */
+    /** For `multiline`. 0, the default, is no limit. */
     maxLines?: number;
-    /** `TextParam.underline`. */
     underline?: boolean;
-    /** `TextParam.alignment` (multiline). */
+    /** For `multiline`. */
     align?: 'left' | 'center' | 'right';
-    /** `TextParam.fontSize`. */
     fontSize?: number;
-    /** `TextParam.textColor` - a CSS colour, e.g. the style's `yellowTextColor`. `null` / absent keeps the template's. */
+    /** A CSS colour, e.g. the style's `yellowTextColor`. `null` or absent keeps the template's. */
     color?: string | null;
-    /** `TextPreset.width` - a fixed width for a `stretch` text. */
+    /** A fixed width for a `stretch` text. */
     width?: number;
-    /** `halfBlend()` - drawn at half opacity. */
+    /** Drawn at half opacity. */
     halfBlend?: boolean;
-    /** The text is Flash `htmlText` - see `WiredHtml`. */
+    /** The text is Flash `htmlText` (see `WiredHtml`). */
     html?: boolean;
-    /** `WiredUIPreset.disabled`. */
     disabled?: boolean;
     /** Extra layout for the text's box (an offset such as `marginTop`). */
     layout?: BoxLayout;

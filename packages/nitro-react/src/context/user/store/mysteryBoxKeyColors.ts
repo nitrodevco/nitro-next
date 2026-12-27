@@ -1,7 +1,6 @@
 /**
- * `MysteryBoxToolbarExtension.KEY_COLORS`: the tint of each mystery box and key colour the server
- * names (`MysteryBoxKeysMessage`), keyed in lower case. The toolbar extension and the open dialog
- * (`MysteryBoxOpenDialogView.showWaitWindow`) both colour their `*_base` bitmaps from it.
+ * The tint of each mystery box and key colour the server names, keyed in lower case. The toolbar
+ * extension and the open dialog colour their `*_base` bitmaps from it.
  */
 export const MYSTERY_BOX_KEY_COLORS: Readonly<Record<string, number>> = {
     purple: 0x903B62,
@@ -14,7 +13,7 @@ export const MYSTERY_BOX_KEY_COLORS: Readonly<Record<string, number>> = {
     red: 0x9A3031,
 };
 
-/** `uint(KEY_COLORS[colour.toLowerCase()])`: a colour the table lacks is 0, black. */
+/** A colour the table lacks is 0, black. */
 export const getMysteryBoxKeyColor = (colour: string) => {
     const key = colour.toLowerCase();
 

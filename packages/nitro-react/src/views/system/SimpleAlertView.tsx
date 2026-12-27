@@ -4,22 +4,12 @@ import { useViewportSize } from '#base/hooks';
 import { ModalDialog, TemplateWindow, TemplateWindows, useTemplateFrame } from '#base/theme';
 
 /**
- * `IHabboWindowManager.simpleAlert` - `SimpleAlertDialog` over
- * `habbo-window-manager-com/simple_alert_xml`, built as a modal dialog (`buildModalDialogFromXML`): centred over the darkened
- * desktop, its header close disposed so only `close_button` closes it. The frame takes the caption,
- * `message` the message; the `subtitle`, the `link` and the `illustration` are each disposed when the
- * alert has none.
- *
- * From build 123 the layout puts `message` in a scrolling `message_list`, which build 128's
- * `resizeWindow` makes as tall as the message while the alert still fits the desktop, and sizes again
- * when the desktop resizes (`onDesktopResized`). A layout without `message_list` (the AS3's, build
- * 116's) grows with its message as before.
- *
- * Drawn by `SystemDialogsView` for every `simpleAlert` the system store holds.
+ * `simpleAlert` (`SimpleAlertDialog`, layout `simple_alert_xml`): a modal dialog that only
+ * `close_button` closes. `message` scrolls in `message_list`, which is as tall as the message while
+ * the alert still fits the desktop. A layout without that list grows with its message.
  */
 const TEMPLATE = 'habbo-window-manager-com/simple_alert_xml';
 
-/** `SimpleAlertDialog.WINDOW_MARGIN`. */
 const WINDOW_MARGIN = 10;
 
 /** `resizeWindow`: the window is its `list` and this much more. */
@@ -39,16 +29,12 @@ export interface SimpleAlertViewProps {
     onLink?: () => void;
     /** The `illustration` bitmap's asset (`assetUri`); left out, it is disposed. */
     illustration?: string;
-    /** `close_button`. */
     onClose: () => void;
 }
 
 /**
- * `onIllustrationResized` once the illustration has its size - `list_top` moved right of it and at
- * least as tall, `list_bottom` and the window widened to match - then `resizeWindow`: `message_list`
- * as tall as `message`, but no taller than the desktop leaves once the margins, `list_bottom`, the
- * list's spacing and a subtitle are taken off, the lists arranged again, and the window
- * `list.height + 40` high.
+ * Makes room for the illustration, then sizes `message_list` to the message, no taller than the
+ * desktop leaves, and the window to the list.
  */
 const arrange = (illustrated: boolean, subtitled: boolean, desktopHeight: number) => ({ find, root }: TemplateWindows) => {
     const window = root();

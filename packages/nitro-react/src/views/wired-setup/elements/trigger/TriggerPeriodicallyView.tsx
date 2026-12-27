@@ -1,6 +1,4 @@
-/**
- * `triggerconfs/§_-A1z§.buildInputs` - the interval slider, in half seconds, with its number input.
- */
+/** The slider counts half seconds. */
 import { SLIDER_CONVERTER_PULSES, TRIGGER_PERIODICALLY_MAX, TRIGGER_PERIODICALLY_MIN, TriggerSliderForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

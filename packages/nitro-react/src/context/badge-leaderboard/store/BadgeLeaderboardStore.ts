@@ -1,14 +1,11 @@
 /**
- * The badge leaderboard store - what Flash's `groups/badge_leaderboard/BadgeLeaderboardController`
- * shows in its one `BadgeLeaderboardView`: the board picked (`type` / `rarity`, `§_-8Z§` /
- * `§_-O1i§`), the page (`currentPage`) and the page's data (`§_-N24§`, a `BadgeLeaderboardPageData`)
- * once the data server has it. The chunks the data server holds are not view state: they live in
+ * The badge leaderboard store: the board picked, the page, and the page's data once the data server
+ * has it (`BadgeLeaderboardController`). The data server's chunks are not view state and live in
  * `badgeLeaderboardCommands`.
  */
 import type { IBadgeLeaderboardEntryData } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** `BadgeLeaderboardPageData`. */
 export interface BadgeLeaderboardPageData {
     type: number;
     rarity: number;
@@ -19,18 +16,17 @@ export interface BadgeLeaderboardPageData {
 }
 
 type State = {
-    /** `BadgeLeaderboardView.isShowing`. */
     shown: boolean;
     type: number;
     rarity: number;
     page: number;
     pageData: BadgeLeaderboardPageData | undefined;
-    /** Bumped by `openDropdownMenu`: the hidden drop menu opens its list. */
+    /** Bumped to make the hidden drop menu open its list. */
     menuOpenRequest: number;
 };
 
 type Actions = {
-    /** `showBadgeLeaderboard`: the board and page, their data cleared (`clearVisibleData`) and the window shown. */
+    /** Shows the window on the board and page, their data cleared. */
     showBoard: (type: number, rarity: number, page: number) => void;
     setPageData: (pageData: BadgeLeaderboardPageData) => void;
     requestMenuOpen: () => void;

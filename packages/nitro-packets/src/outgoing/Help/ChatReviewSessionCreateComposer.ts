@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/** `ChatReviewSessionCreateMessageComposer(reportedUserId, roomId)`. */
 export type ChatReviewSessionCreateComposerType = {
     reportedUserId: number;
     roomId: number;

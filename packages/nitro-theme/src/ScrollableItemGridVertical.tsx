@@ -15,9 +15,8 @@ export interface ScrollableItemProps {
 }
 
 /**
- * A scrollable item list or grid window (`ScrollableItemListWindow`, `ScrollableItemGridWindow`)
- * as a theme component: no art of its own - a box that holds the list or grid content, at least
- * as big as its window layout (the variants of `cascadeKey`), and cascades its style to it.
+ * A scrollable item list or grid window as a theme component: no art of its own, a box at least as
+ * big as its window layout (the variants of `cascadeKey`) that cascades its style to its content.
  */
 export const createScrollableItemComponent = (displayName: string, cascadeKey: string): ForwardRefExoticComponent<ScrollableItemProps & RefAttributes<PixiContainer>> => {
     const Component = forwardRef<PixiContainer, ScrollableItemProps>(
@@ -43,5 +42,4 @@ export const createScrollableItemComponent = (displayName: string, cascadeKey: s
 
 export type ScrollableItemGridVerticalProps = ScrollableItemProps;
 
-/** `scrollable_itemgrid_vertical`: its variants are the theme's `scrollableItemGridVertical`. */
 export const ScrollableItemGridVertical = createScrollableItemComponent('ScrollableItemGridVertical', 'scrollableItemGridVertical');

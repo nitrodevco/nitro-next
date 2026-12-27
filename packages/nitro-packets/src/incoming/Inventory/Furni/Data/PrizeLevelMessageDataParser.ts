@@ -1,13 +1,10 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { IPrizeLevelMessageData } from './IPrizeLevelMessageData';
 import { PrizeMessageDataParser } from './PrizeMessageDataParser';
 
-/**
- * Flash `PrizeLevelMessageData`'s constructor. The prizes are sorted on `productCode` with
- * `Array.CASEINSENSITIVE` (`sortOn("productCode", 1)`).
- */
+/** The prizes are sorted on `productCode`, ignoring case. */
 export const PrizeLevelMessageDataParser = (wrapper: IMessageDataWrapper): IPrizeLevelMessageData => {
     const prizeLevelId = wrapper.readInt();
     const probabilityDenominator = wrapper.readInt();

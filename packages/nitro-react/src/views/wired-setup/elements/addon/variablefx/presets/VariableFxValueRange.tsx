@@ -1,12 +1,9 @@
 /**
- * `addons/variablefx/presets/VariableFxValueRangePreset` - the "value range" section: the soft info
- * text over one row, centred on its height, of `Min:` (26px), the minimum input, `-` (8px), `Max:`
- * (30px) and the maximum input (both inputs fill, any int). Hidden for the categories without a
- * range (levelling progress, number display).
+ * The "value range" section: the minimum and maximum inputs, hidden for the categories without a
+ * range.
  *
- * The inputs hold their own values (`rangeMin` / `rangeMax`); each change applies them to the
- * state and sanitises it (`onNumberChange`), which may move the state's maximum above the
- * minimum without rewriting the input, as Flash leaves it.
+ * The inputs hold their own values. Sanitising may move the state's maximum above the minimum
+ * without rewriting the input, as Flash leaves it.
  */
 import { WIRED_INT_MAX, WIRED_INT_MIN } from '#base/wired';
 
@@ -16,13 +13,12 @@ import { WiredSimpleList } from '../../../../kit/WiredSimpleList';
 import { useWiredStyle } from '../../../../kit/WiredStyleContext';
 import { WiredText } from '../../../../kit/WiredText';
 
-/** `_loc9_.window.width = 26` and so on. */
 const MIN_LABEL_WIDTH = 26;
 const DASH_WIDTH = 8;
 const MAX_LABEL_WIDTH = 30;
 
 export interface VariableFxValueRangeProps {
-    /** `visible = VariableFxEditorMetadata.categoryUsesValueRange(categoryId)` - hidden, the section keeps its place in the frame's list. */
+    /** Hidden, the section keeps its place in the frame's list. */
     visible: boolean;
     min: number;
     max: number;

@@ -6,18 +6,17 @@ import { plainFace } from './drawnFaces';
 import { SeparatorFace } from './SeparatorFace';
 import { TemplateFace } from './TemplateFace';
 
-/** A widget's own vars, `<type>:`-prefixed in the layout (`badge_image:zoom_x`), without the prefix. */
+/** The `<type>:`-prefixed vars (`badge_image:zoom_x`), without the prefix. */
 const widgetVars = (vars: Record<string, TemplateValue>, type: string): Record<string, TemplateValue> => {
     const prefix = `${type}:`;
 
     return Object.fromEntries(Object.entries(vars).filter(([ key ]) => key.startsWith(prefix)).map(([ key, value ]) => [ key.slice(prefix.length), value ]));
 };
 
-/** A widget window (`WidgetWindowController`), by its `widget_type`; any other is drawn as a plain window. */
+/** By `widget_type`; any other is drawn as a plain window. */
 const widgetFace: TemplateFace = (face) => {
     const { element, rect, context, binding } = face;
 
-    // `BadgeImageWidget`: the badge the code names, drawn with the widget's `badge_image:` bitmap vars.
     if (element.vars.widget_type === 'badge_image') {
         if (!binding?.asset || !context.imageUrl) return null;
 
@@ -32,7 +31,6 @@ const widgetFace: TemplateFace = (face) => {
         );
     }
 
-    // `SeparatorWidget.refresh`: see `SeparatorFace`.
     if (element.vars.widget_type === 'separator') {
         if (!context.imageUrl) return null;
 

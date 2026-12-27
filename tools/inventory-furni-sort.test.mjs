@@ -1,7 +1,6 @@
 /**
- * The furni page's `sort.options` (`InventoryFurniFilterSlice.compareInventoryFurniGroups`) against
- * build 116's `FurniGridView.compareItems`: groups with unseen items first in every order, then by
- * when the group was made, how many items it holds or its name - a count's ties by name.
+ * The furni page's `sort.options`: groups with unseen items first in every order, then by when the
+ * group was made, how many items it holds or its name; a count's ties go by name.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

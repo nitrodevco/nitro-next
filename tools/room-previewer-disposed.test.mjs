@@ -1,9 +1,8 @@
 /**
- * Build 128's `RoomEngine.disposeRoom`: a previewer's room (`RoomId.makeRoomPreviewerId`) is disposed
- * without a `RoomEngineEvent.DISPOSED`, which a real room's disposal still sends. In the renderer the
- * event comes from `Room.dispose`, which `RoomEngine.disposeRoom` calls; both run here as they are,
- * on stand-ins for what they touch. The room's modules import each other through `GetRoomEngine`, a
- * cycle the bundled package tests cannot order, which is why this is not a renderer package test.
+ * A previewer's room (`RoomId.makeRoomPreviewerId`) is disposed without a
+ * `RoomEngineEvent.DISPOSED`, which a real room's disposal still sends. The room's modules import
+ * each other through `GetRoomEngine`, a cycle the bundled package tests cannot order, which is why
+ * this is not a renderer package test.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

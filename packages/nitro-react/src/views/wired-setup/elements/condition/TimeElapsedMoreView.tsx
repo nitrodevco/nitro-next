@@ -1,7 +1,4 @@
-/**
- * `conditions/TimeElapsedMore.buildInputs` - the `allowafter2` slider: 1 to 1200 half seconds
- * (`CONVERTER_PULSES`), with its number input.
- */
+/** The slider counts half seconds. */
 import { SLIDER_CONVERTER_PULSES, TIME_ELAPSED_MORE_MAX, TIME_ELAPSED_MORE_MIN, TimeElapsedMoreConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

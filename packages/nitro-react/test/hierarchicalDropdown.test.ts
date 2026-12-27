@@ -1,7 +1,6 @@
 /**
- * `utils/hierarchicalDropdown` (build 116's `UnknownClass_7dd027`): the way to a picked option, and
- * where its columns go; and the two trees the variable FX editor fills it with
- * (`VariableFxVisualizationSettingsPreset.unk_180d76` / `unk_c315e1`).
+ * `utils/hierarchicalDropdown`: the way to a picked option, where its columns go, and the two trees
+ * the variable FX editor fills it with.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

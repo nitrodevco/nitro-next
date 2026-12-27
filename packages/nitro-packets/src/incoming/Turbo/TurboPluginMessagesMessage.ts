@@ -19,7 +19,7 @@ export type TurboPluginMessagesMessageType = {
 };
 
 /**
- * Not Habbo's: Turbo's `client.messages` extension, sent only after the client asked for it - right
+ * Not Habbo's: Turbo's `client.messages` extension, sent only after the client asked for it: right
  * after the capability answer, and again whenever a plugin adds, removes or reloads messages.
  */
 export class TurboPluginMessagesMessage implements IIncomingPacket<TurboPluginMessagesMessageType> {

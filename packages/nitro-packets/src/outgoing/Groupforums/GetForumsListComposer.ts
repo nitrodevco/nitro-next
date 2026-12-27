@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetForumsListComposerType = {
@@ -7,7 +7,7 @@ export type GetForumsListComposerType = {
     amount: number;
 };
 
-/** `GetForumsListMessageComposer`: the list (0 active, 1 popular, 2 my groups), where it starts and how many. */
+/** The list (0 active, 1 popular, 2 my groups), where it starts and how many. */
 export class GetForumsListComposer implements IOutgoingPacket<GetForumsListComposerType> {
     public constructor(private params: GetForumsListComposerType) { }
 

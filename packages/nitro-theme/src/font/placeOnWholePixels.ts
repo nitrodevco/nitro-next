@@ -11,14 +11,10 @@ type ComputeLayoutData = (this: Sprite, computedLayout: unknown) => LayoutViewDa
 const placed = new WeakSet<Sprite>();
 
 /**
- * `TextSkinRenderer.draw` puts a text field in its window at whole pixels: `Math.floor(width / 2 -
- * field.width / 2)` centred, `Math.floor(width - field.width - margin)` right. `@pixi/layout` places a
- * sprite in its box by its `objectPosition` unrounded, so a field an odd number of pixels narrower than
- * its window landed on a half pixel (the trophy's `title` at 37.5 in its 120 px `title_bg`).
- * `roundPixels` then rounds the sprite's two edges on their own, and at a half pixel float error
- * picks the side for each: on some GPUs the bitmap came out a pixel narrower or wider, a glyph column
- * dropped or doubled - a different one wherever the window was dragged to. The sprite's own
- * `computeLayoutData` (the one `@pixi/layout` calls) floors the offset instead. Once per sprite.
+ * Floors the object fit offset, as `TextSkinRenderer.draw` puts text at whole pixels. `@pixi/layout`
+ * leaves it unrounded, so a field an odd number of pixels narrower than its window lands on a half
+ * pixel, where `roundPixels` rounds each edge on its own and some GPUs drop or double a glyph
+ * column. Patches the sprite's own `computeLayoutData`, once per sprite.
  */
 export const placeOnWholePixels = (sprite: Sprite): void => {
     if (placed.has(sprite)) return;

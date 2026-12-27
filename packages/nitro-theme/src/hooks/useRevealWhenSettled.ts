@@ -9,10 +9,8 @@ const SETTLE_FRAMES = 2;
 const MAX_HIDDEN_FRAMES = 12;
 
 /**
- * What the container currently draws, as a string that changes whenever it does: its bounds, and
- * every visible descendant with the texture it shows - a child that mounts a render late (a
- * scrollbar thumb) or an image whose texture arrives from the loader changes neither the bounds
- * nor the layout.
+ * What the container draws, as a string. Bounds and visible descendants with their textures, because
+ * a late-mounted child (a scrollbar thumb) or a late texture changes neither bounds nor layout.
  */
 const describe = (node: PixiContainer): string => {
     const { x, y, width, height } = node.getLocalBounds().rectangle;
@@ -32,17 +30,11 @@ const describe = (node: PixiContainer): string => {
 };
 
 /**
- * Whether a window-like container is ready to be seen. Yoga lays a container out during the
- * render that first draws it, and what depends on that layout comes one or more renders later:
- * a centering offset set from the layout event, the height of a frame that follows its measured
- * content (the wired setup dialog), a `ScrollArea`'s scrollbar once it knows its content is too
- * tall. Drawn straight away, a window flashes up at the top left corner, or at its place but
- * short and half empty, and then jumps into shape. A Flash window is added to the desktop once it
- * is built, so the container is kept unrendered - `renderable = false`, which unlike `visible`
- * leaves it in the yoga tree and still laid out, and which the event boundary also skips - until
- * it has a size, neither its bounds nor what it draws have changed for a couple of animation
- * frames, and `isPositioned` (read on every check, so it may read refs) agrees that it sits
- * where it goes.
+ * Whether a window is ready to be seen. Layout-dependent positions and sizes arrive one or more
+ * renders late, so a window drawn at once would flash in the wrong place or size. It stays
+ * `renderable = false` (still laid out, unlike `visible`, and skipped by the event boundary) until
+ * it has a size, bounds and drawing are unchanged for a few frames, and `isPositioned` (may read
+ * refs) agrees.
  */
 export const useRevealWhenSettled = (node: PixiContainer | null, isPositioned?: () => boolean): boolean => {
     const [ revealed, setRevealed ] = useState(false);

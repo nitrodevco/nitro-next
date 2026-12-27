@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_f4e42c`: the user skips the camera sequence.
- * The header is the port's own (7780).
- */
+/** The user skips the camera sequence. The header is the port's own (7780). */
 export type SkipWiredCinematicComposerType = object;
 
 export class SkipWiredCinematicComposer implements IOutgoingPacket<SkipWiredCinematicComposerType> {

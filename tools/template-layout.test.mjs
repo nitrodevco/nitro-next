@@ -1,8 +1,7 @@
 /**
- * Window template layout (`nitro-theme/src/template/templateLayout.ts` and `layout/`) against the AS3 it ports:
- * `WindowController` (`setRectangle`, `update`, `_Str_10618`, `_Str_14067`, `_Str_9294`),
- * `TextLabelController.refresh`, `TextController.refreshTextImage`, `ItemListController` and
- * `WindowParser.parseSingleWindowEntity` (2020 dump, `com/sulake/core/window`).
+ * Window template layout (`nitro-theme/src/template/templateLayout.ts` and `layout/`) against
+ * Flash's window classes (`WindowController`, `TextLabelController`, `TextController`,
+ * `ItemListController`, `WindowParser`).
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

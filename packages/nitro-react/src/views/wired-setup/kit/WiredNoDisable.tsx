@@ -1,7 +1,7 @@
 /**
- * `WiredUIPreset.noDisable()` - the `DO_NOT_DISABLE` tag: what is underneath stays enabled and
- * at full blend whatever its ancestors' disabled state (the info text under a radio option
- * that must stay readable while the option is unselected).
+ * Keeps what is underneath enabled and at full blend whatever its ancestors' disabled state
+ * (`noDisable`), such as the info text under a radio option that must stay readable while the option
+ * is unselected.
  */
 import { ReactNode } from 'react';
 

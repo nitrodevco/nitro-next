@@ -1,18 +1,17 @@
 /**
- * The transaction log windows - Flash `wired_trading/transactions/overview/WiredTransactionLogsController`
- * (a page of a chest's or the room's log) and `transactions/details/WiredTransactionDetailsController`
- * (one transaction). Each keeps the last packet it accepted and whether its window is up; a new
- * packet shows the window again.
+ * The transaction log windows: a page of a chest's or the room's log, and one transaction's details.
+ * Each keeps the last packet it accepted and whether its window is up; a new packet shows the window
+ * again.
  *
- * The reference server (turbo-cloud) implements none of the transaction packets; Flash's
- * behaviour is the specification.
+ * The reference server (turbo-cloud) implements none of the transaction packets; Flash's behaviour
+ * is the specification.
  */
 import type { IWiredTransactionDetails, IWiredTransactionLogList } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** `TransactionConfig.PAGE_SIZE`: the page size of the log window, and how it knows a page is its own. */
+/** The log window's page size, and how it knows a page is its own. */
 export const WIRED_TRANSACTION_PAGE_SIZE = 25;
-/** `WiredMenuChestsTab.TRANSACTIONS_PREVIEW_AMOUNT`: the wired menu's preview of the room log, which the log window leaves alone. */
+/** The size of the wired menu's preview of the room log, which the log window leaves alone. */
 export const WIRED_TRANSACTIONS_PREVIEW_AMOUNT = 10;
 
 type State = {
@@ -23,10 +22,8 @@ type State = {
 };
 
 type Actions = {
-    /** `onLogList` + `displayNewPage` + `show`. */
     showTransactionLogs: (logs: IWiredTransactionLogList) => void;
     hideTransactionLogs: () => void;
-    /** `onTransactionDetails` + `updateUI` + `show`. */
     showTransactionDetails: (details: IWiredTransactionDetails) => void;
     hideTransactionDetails: () => void;
 };

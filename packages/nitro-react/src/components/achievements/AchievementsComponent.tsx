@@ -1,4 +1,3 @@
-/** Mounts AS3 AchievementController in the Pixi window layer. */
 import { useEffect } from 'react';
 
 import { useAchievementsActions } from '#base/context/achievements';

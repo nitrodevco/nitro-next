@@ -2,7 +2,6 @@ import { AvatarFigurePartType, AvatarGenderType, IFigureDataSetType, IFigurePart
 
 import { FigurePartSet } from './FigurePartSet';
 
-/** Port of Flash `SetType`. */
 export class SetType implements ISetType {
     private _type: AvatarFigurePartType;
     private _paletteId: number;
@@ -67,9 +66,9 @@ export class SetType implements ISetType {
     }
 
     /*
-     * SetType.isMandatory in the SWF guards a null/empty gender, uppercases it and
-     * returns false when the key is absent — without that an unexpected gender
-     * (lowercase, or one figuredata does not define) throws and kills the render loop.
+     * As in Flash, guards a null or empty gender, uppercases it and returns false when the key is
+     * absent. Without that an unexpected gender (lowercase, or one figuredata does not define)
+     * throws and kills the render loop.
      */
     public isMandatory(gender: AvatarGenderType, count: number): boolean {
         if (!gender || !gender.length) return false;
@@ -81,7 +80,7 @@ export class SetType implements ISetType {
         return values[Math.min(count, 1)];
     }
 
-    /* SetType.optionalFromClubLevel: same guards, returning -1 instead of false */
+    /* The same guards, returning -1 instead of false. */
     public optionalFromClubLevel(gender: AvatarGenderType): number {
         if (!gender || !gender.length) return -1;
 

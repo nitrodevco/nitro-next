@@ -1,8 +1,7 @@
 /**
- * Acts on the `wired_menu` window's params once the menu is up (`routeWiredMenuLink`, the second
- * half of `WiredMenuController.linkReceived`) and clears them, the way `useCatalogPageRequest`
- * does it. Called by the menu's view after its own effects, so the tab a link lands on is being
- * viewed when the link is routed into it.
+ * Acts on the `wired_menu` window's params once the menu is up (`routeWiredMenuLink`), and clears
+ * them. The menu's view calls it after its own effects, so the tab a link lands on is being viewed
+ * when the link is routed into it.
  */
 import { useEffect } from 'react';
 

@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_590895`: accepts or rejects an invitation to a group.
- * The header is the port's own (7761).
- */
+/** Accepts or rejects an invitation to a group. The header is the port's own (7761). */
 export type RespondGroupInvitationComposerType = {
     invitationId: number;
     /** 0 accepts, 1 rejects. */

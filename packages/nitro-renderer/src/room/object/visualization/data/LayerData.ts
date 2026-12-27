@@ -1,21 +1,18 @@
 import { BLEND_MODES } from 'pixi.js';
 
 /**
- * The per-layer settings of a furniture visualization size (tag, ink, alpha, mouse, offsets).
- * Ports `com.sulake.habbo.room.object.visualization.data.LayerData`; its static constants are
- * checked by `scripts/drift/constants.py`.
+ * The per-layer settings of a furniture visualization size: tag, ink, alpha, mouse, offsets
+ * (`LayerData`). Its static constants are checked by `scripts/drift/constants.py`.
  *
- * Flash keeps a layer's ink as one of the `INK_*` ints, which `SizeData` maps from the XML `ink`
- * name. The port keeps the Pixi blend mode of the same name instead (`SizeData` lowercases the
- * asset's `ink`), so `DEFAULT_BLEND_MODE` stands for Flash's `DEFAULT_INK` and the `INK_*`
- * values below are mirrored for reference with no reader. `DEFAULT_COUNT` and
- * `DEFAULT_DIRECTION` are the port's own fallbacks for a missing size.
+ * Flash keeps a layer's ink as one of the `INK_*` ints. This keeps the Pixi blend mode of the same
+ * name instead (`SizeData` lowercases the asset's `ink`), so `DEFAULT_BLEND_MODE` stands for
+ * `DEFAULT_INK`, and the `INK_*` values are mirrored for reference with no reader. `DEFAULT_COUNT`
+ * and `DEFAULT_DIRECTION` are our own fallbacks for a missing size.
  */
 export class LayerData {
     public static DEFAULT_COUNT: number = 0;
     public static DEFAULT_DIRECTION: number = 0;
     public static DEFAULT_TAG: string = '' as const;
-    /** Flash `DEFAULT_INK` (0): no blending. */
     public static DEFAULT_BLEND_MODE: BLEND_MODES = 'normal';
     public static DEFAULT_ALPHA: number = 255;
     public static DEFAULT_IGNORE_MOUSE: boolean = false;

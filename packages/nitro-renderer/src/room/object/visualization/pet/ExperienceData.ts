@@ -13,11 +13,7 @@ export class ExperienceData {
         this._sprite = new Sprite(texture);
     }
 
-    /**
-     * The bubble for `amount`, drawn again only when the amount changes. It is asked for every frame
-     * the bubble shows, and used to build a fresh text (and its canvas texture) each time without
-     * freeing it, as `_amount` was never recorded.
-     */
+    /** Asked for every frame the bubble shows, so it is drawn again only when the amount changes. */
     public renderBubble(amount: number): Texture | undefined {
         if (!this._sprite) return undefined;
 

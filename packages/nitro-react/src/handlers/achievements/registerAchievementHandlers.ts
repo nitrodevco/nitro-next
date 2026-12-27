@@ -1,4 +1,4 @@
-/** AS3 AchievementController packet lifecycle and achievement award presentation. */
+/** The achievement packet lifecycle and the presentation of awards. */
 import { AchievementEventMessage, AchievementsEventMessage, AchievementsScoreEventMessage, EventLogComposer, HabboAchievementNotificationMessage, UserObjectMessage } from '@nitrodevco/nitro-packets';
 
 import { achievementsStore } from '#base/context/achievements';
@@ -35,8 +35,8 @@ export const registerAchievementHandlers = ({ send, subscribe }: WebSocketConnec
                 systemStore.getState().hideWindow('achievements');
             }
 
-            // The list is asked for by the window (`AchievementController.show`) and the first room's
-            // camera (`ensureAchievementsInitialized`), never at login.
+            // The list is asked for by the window and the first room's camera
+            // (`ensureAchievementsInitialized`), never at login.
             userId = data.userInfo.userId;
         }),
         on(AchievementsEventMessage, (data) => {
@@ -52,12 +52,12 @@ export const registerAchievementHandlers = ({ send, subscribe }: WebSocketConnec
         }),
         on(AchievementsScoreEventMessage, data => setScore(data.score)),
         on(HabboAchievementNotificationMessage, ({ data }) => {
-            // `IncomingMessages.onLevelUp`: the level is logged under the badge's base name.
+            // The level is logged under the badge's base name.
             send(new EventLogComposer({ event: 'Achievements', data: getBadgeBaseAndLevel(data.badgeCode).base, action: 'Leveled', extraString: '', extraInt: data.level }));
 
-            // `HabboInventory.onAchievementReceived`: the level's badge is added and the level it
-            // replaces (`removedBadgeCode`) is removed. The new badge arrives unworn; when it took
-            // over a worn slot the server tells the worn badges after this message.
+            // The level's badge is added and the one it replaces (`removedBadgeCode`) is removed.
+            // The new badge arrives unworn; when it took over a worn slot the server tells the worn
+            // badges after this message.
             const { updateBadge, removeBadge } = inventoryStore.getState();
 
             updateBadge({ badgeId: data.badgeId, badgeCode: data.badgeCode, ownerCount: data.ownerCount, badgeRarityId: data.badgeRarityId }, false);
@@ -71,7 +71,7 @@ export const registerAchievementHandlers = ({ send, subscribe }: WebSocketConnec
         }),
     ]);
 
-    // `IncomingMessages.onRoomExit` closes the achievement window.
+    // Leaving the room closes the achievement window.
     const unsubscribeRoom = onRoomLeft(() => {
         close();
         systemStore.getState().hideWindow('achievements');

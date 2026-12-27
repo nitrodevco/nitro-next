@@ -1,23 +1,21 @@
 import { IFlatController, RoomSettingsDataEventMessageType } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** The field a refusal is shown on: `TextFieldManager.displayError` puts its popup over that input. */
+/** The field a refusal is shown on, as a popup over that input. */
 export type RoomSettingsErrorField = 'name' | 'description' | 'tags' | 'password' | 'passwordConfirm' | 'idleSleepTimeout' | 'idleAutokickTimeout';
 
 export interface RoomSettingsFormError {
     /** The localization key of the message. */
     key: string;
     field: RoomSettingsErrorField;
-    /** For `tags`: the tag the server named - only the input holding it is marked (`setTagError`). */
+    /** For `tags`: the tag the server named; only the input holding it is marked. */
     tag?: string;
 }
 
 /**
- * The room settings as they are being edited: the server's snapshot with whatever has been
- * changed on top, plus whatever it said about the last attempt to save.
- *
- * This is not the live room's settings (`RoomSettingsSlice` holds those, driven by the room
- * entry) - it is the form behind the settings window, loaded on demand.
+ * The settings window's form, loaded on demand: the server's snapshot with what has been changed on
+ * top, plus what it said about the last attempt to save. The live room's settings are in
+ * `RoomSettingsSlice`.
  */
 type State = {
     roomSettingsForm: RoomSettingsDataEventMessageType | undefined;

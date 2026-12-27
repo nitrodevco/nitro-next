@@ -11,20 +11,11 @@ import { flatCategoryName } from '#base/utils';
 import { ROOM_TRADE_MODE_TEXTS } from './roomTradeModeTexts';
 
 /**
- * `EnforceCategoryCtrl` over `habbo-navigator-com/enforce_category_xml`, built as a modal dialog
- * (`buildModalDialogFromXML`, centred over the darkened client): the dialog the server opens
- * (`ShowEnforceRoomCategoryDialogMessage`) to make the owner pick a category and a trade mode for
- * the room they are in. Its header close is hidden and the frame does not move (`params="1"`), so
- * OK is the only way out.
+ * The modal dialog the server opens to make the owner pick a category and a trade mode for the room
+ * they are in (`EnforceCategoryCtrl`). It cannot be closed or moved, so OK is the only way out.
  *
- * `category` lists the visible categories that are not automatic, the staff-only ones only for
- * `hasSecurity(7)`; both menus start on their first entry. OK sends the picked category's node id
- * and the trade mode's index (`UpdateRoomCategoryAndTradeSettingsComposer`). The selection type the
- * server sends is not read by `show`.
- *
- * Flash keeps the last picks in fields `show` does not reset, so a second dialog opened without
- * touching the menus would send the first one's picks under menus showing the first entries; each
- * dialog here starts over with what it shows.
+ * Flash keeps the last picks and would send them under menus showing the first entries; each dialog
+ * here starts over with what it shows.
  */
 const TEMPLATE = 'habbo-navigator-com/enforce_category_xml';
 
@@ -47,7 +38,7 @@ export const NavigatorEnforceCategoryView = () => {
             onSelect: setCategoryIndex,
         },
         trade_mode: {
-            // `show`'s `trade_mode` entries - the selection is the mode sent.
+            // The selection is the mode sent.
             options: ROOM_TRADE_MODE_TEXTS,
             selection: tradeMode,
             onSelect: setTradeMode,

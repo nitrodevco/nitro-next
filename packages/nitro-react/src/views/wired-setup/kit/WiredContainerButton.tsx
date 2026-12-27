@@ -1,11 +1,4 @@
-/**
- * `wired_setup.uibuilder.presets.ContainerButtonPreset` - the style's `container_button` with a
- * preset inside it, padded by the style's `containerButtonPaddingLeft` /
- * `containerButtonPaddingTop` (a `PaddedContainerPreset` whose window is the button).
- *
- * `stretch` is the constructor's third argument and defaults to `true` as Flash's does: the
- * button is as wide as its content plus the padding; `false` makes it fill.
- */
+/** The style's `container_button` around a preset (`ContainerButtonPreset`). */
 import { ReactNode } from 'react';
 
 import { Box, ContainerButton } from '#base/theme';
@@ -18,7 +11,7 @@ import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredContainerButtonProps {
     onPress: () => void;
-    /** `_stretchMode`. Default `true`. */
+    /** `true` (the default): as wide as its content plus the padding. `false` makes it fill. */
     stretch?: boolean;
     /** A literal or `${key}`. */
     tooltip?: string;

@@ -1,16 +1,16 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type UnseenItemsMessageType = {
     /**
-     * The ids that became unseen, by unseen item category (`UnseenItemsParser.getCategories` /
-     * `getItemsByCategory`): 1 owned furni, 2 rented furni, 3 pets, 4 badges, 5 bots, 6 games,
-     * 7 collectibles, 8 habbicons. What arrives is added to what the client already tracks.
+     * The ids that became unseen, by unseen item category: 1 owned furni, 2 rented furni, 3 pets, 4
+     * badges, 5 bots, 6 games, 7 collectibles, 8 habbicons. What arrives is added to what the client
+     * already tracks.
      */
     items: Map<number, number[]>;
 };
 
-/** Flash `UnseenItemsParser`: a count of categories, each a category id and a list of ints. */
+/** A count of categories, each a category id and a list of ints. */
 export class UnseenItemsMessage implements IIncomingPacket<UnseenItemsMessageType> {
     public parse(wrapper: IMessageDataWrapper): UnseenItemsMessageType {
         const items = new Map<number, number[]>();

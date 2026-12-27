@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 
-/** `DoorbellWidget.MAX_USERS_ON_DOORBELL_LIST` - anyone ringing past this is turned away unheard. */
+/** Anyone ringing past this is turned away unheard. */
 export const MAX_DOORBELL_USERS = 50;
 
 type State = {
@@ -9,7 +9,7 @@ type State = {
 };
 
 type Actions = {
-    /** Adds whoever rang; hands back false when the list is full and they should be refused instead. */
+    /** Adds whoever rang; returns false when the list is full and they should be refused instead. */
     addDoorbellUser: (username: string) => boolean;
     removeDoorbellUser: (username: string) => void;
 };

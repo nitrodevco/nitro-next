@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_bf4eaa`: an owner or admin takes back an invitation the group sent.
- * The header is the port's own (7762).
- */
+/** An owner or admin takes back an invitation the group sent. The header is the port's own (7762). */
 export type CancelGroupInvitationComposerType = {
     groupId: number;
     invitationId: number;

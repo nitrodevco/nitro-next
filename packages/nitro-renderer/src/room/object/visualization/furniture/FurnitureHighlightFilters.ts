@@ -2,7 +2,7 @@ import { ColorMatrixFilter, Filter } from 'pixi.js';
 
 import { createFlashGlowFilter } from '#renderer/utils';
 
-/** `STRENGTH_STEP`: strengths are drawn in steps of 5 so a pulse or an easing reuses a few cached filter lists. */
+/** Strengths are drawn in steps of 5, so a pulse or an easing reuses a few cached filter lists. */
 const STRENGTH_STEP = 5;
 
 const colorMatrix = (matrix: number[]): ColorMatrixFilter => {
@@ -15,13 +15,13 @@ const colorMatrix = (matrix: number[]): ColorMatrixFilter => {
 };
 
 /**
- * Port of the Flash class `room/object/visualization/furniture/_-S2n` (WIN63-202610201032, unnamed in the build):
- * the filters of a WIRED Set Highlight, shared by `FurnitureVisualization` and `AvatarVisualization`. The glows
- * (types 0 Outline, 1 Soft glow, 5 Neon aura) are knockout glows drawn round the object's whole silhouette
- * (`FurnitureHighlightComposite`); the colour matrices (2 Darken, 3 Color tint, 4 Brighten) go on every layer.
+ * The filters of a WIRED Set Highlight, shared by `FurnitureVisualization` and
+ * `AvatarVisualization`. The glows (types 0 Outline, 1 Soft glow, 5 Neon aura) are knockout glows
+ * drawn round the object's whole silhouette (`FurnitureHighlightComposite`); the colour matrices (2
+ * Darken, 3 Color tint, 4 Brighten) go on every layer.
  */
 export class FurnitureHighlightFilters {
-    /** `quantizeStrength`: 0 is off, anything else 5 to 100 in steps of 5. */
+    /** 0 is off, anything else 5 to 100 in steps of 5. */
     public static quantizeStrength(strength: number): number {
         if (isNaN(strength) || strength <= 0) return 0;
         if (strength >= 100) return 100;
@@ -29,12 +29,11 @@ export class FurnitureHighlightFilters {
         return Math.max(STRENGTH_STEP, Math.round(strength / STRENGTH_STEP) * STRENGTH_STEP);
     }
 
-    /** `usesCompositeSilhouette`. */
     public static usesCompositeSilhouette(highlightType: number): boolean {
         return highlightType === 0 || highlightType === 1 || highlightType === 5;
     }
 
-    /** `create`: the filters for a type, colour and quantized strength, or undefined when there are none. */
+    /** Undefined when there are none. */
     public static create(highlightType: number, color: number, strength: number): Filter[] | undefined {
         if (strength <= 0) return undefined;
 

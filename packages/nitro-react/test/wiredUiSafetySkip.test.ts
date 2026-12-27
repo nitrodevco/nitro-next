@@ -1,7 +1,6 @@
 /**
- * Build 147's warning before a room's own windows: the account's UI flag 4 that skips it
- * (`SessionDataManager.setWiredUIWarningIgnored`), and the minute it stays away after a room took it
- * away unread (`UnknownClass_875458.clear`).
+ * The warning before a room's own windows: the account's UI flag 4 that skips it, and the minute it
+ * stays away after a room took it away unread.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

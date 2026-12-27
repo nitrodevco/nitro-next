@@ -1,13 +1,12 @@
 /**
- * The `user_info` window's bindings (`UserInfoCtrl.refresh`), for `ModUserInfoView`'s frame and the issue
- * handler's embedded user info. Kept apart from the views so each view module exports only its component (Fast Refresh).
+ * The `user_info` window's bindings, for `ModUserInfoView` and the issue handler. Kept apart from
+ * the views so each view module exports only its component (Fast Refresh).
  */
 import { IModeratorUserInfoData } from '@nitrodevco/nitro-packets';
 
 import { openHousekeepingPage } from '#base/commands';
 import { MOD_CHATLOG_USER, ModerationWindow } from '#base/context/moderation';
 
-/** `UserInfoCtrl.formatTime`. */
 const formatModerationTime = (seconds: number) => {
     if (seconds < 2 * 60) return `${seconds} secs ago`;
     if (seconds < 2 * 3600) return `${Math.round(seconds / 60)} mins ago`;
@@ -17,15 +16,10 @@ const formatModerationTime = (seconds: number) => {
     return `${Math.round(seconds / 31536000)} years ago`;
 };
 
-/** `UserInfoCtrl.setTxt`: the value, or the fallback when it is empty. */
+/** The value, or the fallback when it is empty. */
 const txt = (value: string | undefined, fallback = '') => ({ caption: value ? value : fallback });
 
-/**
- * `UserInfoCtrl.refresh`'s fields, and `setAlertTxt`'s counts with their "view" link only when there is one.
- * `prepare`'s housekeeping links: `habboinfotool_but` opens the user's info tool page, the caution, ban
- * and trading lock "view" links their moderator action log (`showModeratorLog`), and the identity bans'
- * one their identity (`showIdentityInformation`).
- */
+/** The fields, the counts with a "view" link only when there is one, and the housekeeping links. */
 export const userInfoBindings = (user: IModeratorUserInfoData | undefined): Record<string, object> => {
     if (!user) return { fields: { visible: false }, loading_txt: { visible: true } };
 
@@ -64,10 +58,9 @@ export const userInfoBindings = (user: IModeratorUserInfoData | undefined): Reco
 };
 
 /**
- * `UserInfoCtrl.prepare`'s buttons: the player's chatlog and room visits, and the send-message and mod
- * action windows (`onMessageButton` / `onModActionButton`), which get the call for help the user info
- * shows for (`_-C2S`: the issue handler's issue, or its evidence chatlog's) and send it with their actions.
- * Mod action is off for "No identity". Each opens beside `caller`, or under it with `below`.
+ * The buttons for the player's chatlog, room visits, send-message and mod action windows. The last
+ * two get the call for help the user info shows for, and send it with their actions. Mod action is
+ * off for "No identity". Each window opens beside `caller`, or under it with `below`.
  */
 export const userInfoButtons = (user: IModeratorUserInfoData | undefined, showWindow: (window: ModerationWindow, caller?: string, below?: boolean) => void, caller: string, below: boolean, issueId?: number): Record<string, object> => ({
     chatlog_but: { onPointerTap: () => user && showWindow({ kind: 'chatlog', type: MOD_CHATLOG_USER, id: user.userId }, caller, below) },

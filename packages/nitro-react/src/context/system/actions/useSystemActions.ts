@@ -1,8 +1,7 @@
 /**
- * `SystemStore`'s actions across its slices other than the windows and dialogs (`useWindowActions`
- * has those): setting the localization, the hotel view, the toolbar and the room session requests.
- * Read off the store once: a component using these re-renders for nothing. Looking a text up is
- * `useTranslation`.
+ * `SystemStore`'s actions other than the windows and dialogs (`useWindowActions`): setting the
+ * localization, the hotel view, the toolbar and the room session requests. Read off the store once:
+ * a component using these re-renders for nothing. Looking a text up is `useTranslation`.
  */
 import { systemStore } from '../store/SystemStore';
 

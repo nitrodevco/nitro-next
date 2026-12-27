@@ -1,7 +1,6 @@
 /**
- * The catalogue pictures some offers show instead of their product - `§_-L1t§.PRODUCT_IMAGES`
- * (`catalog/viewer`), read by the purchase confirmation (`CatalogOfferImageView`) and the product
- * view. Checked against Flash by `scripts/drift/constants.py`.
+ * The catalogue pictures some offers show instead of their product. Checked against Flash by
+ * `scripts/drift/constants.py`.
  */
 export const PRODUCT_IMAGES: Record<string, string> = {
     deal01: 'ctlg_pic_deal01',

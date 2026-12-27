@@ -1,7 +1,7 @@
 import type { IExtendedForumData, IForumData, IPostMessage, IThreadData } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
-/** `ForumsListData`: a page of a forums list. `listCode` 0 active, 1 popular, 2 the user's groups. */
+/** `listCode` 0 active, 1 popular, 2 the user's groups. */
 export interface GroupForumsList {
     listCode: number;
     totalAmount: number;
@@ -9,27 +9,24 @@ export interface GroupForumsList {
     forums: IForumData[];
 }
 
-/** `ThreadsListData`: a page of a forum's threads. */
 export interface GroupForumThreadsList {
     totalThreads: number;
     startIndex: number;
     threads: IThreadData[];
 }
 
-/** `MessagesListData`: a page of a thread's messages. */
 export interface GroupForumMessagesList {
     threadId: number;
     totalMessages: number;
     startIndex: number;
     messages: IPostMessage[];
-    /** `getThreadLastReadMessageIndex` as the page was built: the messages after it are drawn as unread. */
+    /** The messages after it are drawn as unread. */
     lastReadIndex: number;
 }
 
 /**
- * What `GroupForumView` shows: a forums list (`openForumsList`), a forum's threads (`openThreadList`)
- * or a thread's messages (`openMessagesList`) - each with the lists it came through, which its back
- * button returns to.
+ * A forums list, a forum's threads or a thread's messages, each with the lists it came through,
+ * which its back button returns to.
  */
 export type GroupForumView =
     | { kind: 'forums'; forums: GroupForumsList }
@@ -37,22 +34,21 @@ export type GroupForumView =
     | { kind: 'messages'; forums: GroupForumsList | undefined; forum: IExtendedForumData; threads: GroupForumThreadsList; messages: GroupForumMessagesList };
 
 /**
- * `ComposeMessageView`: a new thread (no `thread`) or a reply to one, the message it quotes when it
- * came from a message's reply button. `key` is bumped each time the window is opened or focused on
- * another post (`focus` -> `initControls`), so its fields start again; `x` / `y` where it opens.
+ * A new thread (no `thread`) or a reply to one, with the message it quotes when it came from a
+ * message's reply button. `key` is bumped each time the window is opened or focused on another post,
+ * so its fields start again.
  */
 export interface GroupForumCompose {
     key: number;
     forum: IExtendedForumData;
     thread: IThreadData | undefined;
     quote: IPostMessage | undefined;
-    /** `_-pZ`: the post is sent and the window waits for its answer, its fields disabled. */
+    /** The post is sent and the window waits for its answer, its fields disabled. */
     posting: boolean;
     x: number;
     y: number;
 }
 
-/** `ForumSettingsView`: the forum whose permissions it changes, and where it opens. */
 export interface GroupForumSettings {
     key: number;
     forum: IExtendedForumData;
@@ -61,10 +57,8 @@ export interface GroupForumSettings {
 }
 
 /**
- * `GroupForumController`'s own fields - what was asked for last, the open forum and the lists the
- * window was built from, the read markers, the link's scroll target and the post cooldown - kept here
- * rather than in the commands module, so the store's reset clears them with the window they serve.
- * Nothing renders from them; the commands read and write them (`groupForumCommands`).
+ * What the forum commands remember (`groupForumCommands`), kept here rather than in their module so
+ * the store's reset clears it with the window. Nothing renders from it.
  */
 export interface GroupForumSession {
     requestedForumsListCode: number;
@@ -77,14 +71,14 @@ export interface GroupForumSession {
     lastReadMessageIndexByThread: ReadonlyMap<number, number>;
     goToThreadId: number;
     goToMessageIndex: number;
-    /** `_lastPostTime`, `getTimer()`: a cooldown runs from it. */
+    /** `getTimer()` when the last post was sent; a cooldown runs from it. */
     lastPostTime: number;
-    /** `GroupForumView._window`'s rect, where the compose and settings windows open beside it. */
+    /** The compose and settings windows open beside it. */
     forumWindowRect: { x: number; y: number; width: number };
     composeKey: number;
 }
 
-/** `GroupForumController`'s fields as it is built. `lastPostTime` starts a whole cooldown back. */
+/** `lastPostTime` starts a whole cooldown back. */
 export const createGroupForumSession = (postCooldownMs: number): GroupForumSession => ({
     requestedForumsListCode: -1,
     requestedGroupId: -1,
@@ -101,27 +95,24 @@ export const createGroupForumSession = (postCooldownMs: number): GroupForumSessi
     composeKey: 0,
 });
 
-/** `ComposeMessageView`'s wait between two posts (`_-i1x`). */
+/** The wait between two posts. */
 export const GROUP_FORUM_POST_COOLDOWN_MS = 30000;
 
 /**
- * Flash's `GroupForumController`: the unread count the toolbar shows on the me menu's forums item and
- * adds to the me menu icon's count (`HabboToolbar.onUnseenForumsCountUpdate`), and what its window
- * (`GroupForumView`, `content`) shows while it is open.
+ * The group forum: the unread count the toolbar shows on the me menu, and what the forum window
+ * shows while open.
  */
 type State = {
-    /** `GroupForumController.unreadForumsCount`. */
     unreadForumsCount: number;
-    /** `content`: undefined while the window is closed. */
+    /** `undefined` while the window is closed. */
     forumView: GroupForumView | undefined;
-    /** `composeMessageView` / `forumSettingsView`: undefined while closed; they outlive the main window. */
+    /** `undefined` while closed; they outlive the main window. */
     forumCompose: GroupForumCompose | undefined;
     forumSettings: GroupForumSettings | undefined;
     forumSession: GroupForumSession;
 };
 
 type Actions = {
-    /** `updateUnreadForumsCount`. */
     setUnreadForumsCount: (count: number) => void;
     setForumView: (forumView: GroupForumView | undefined) => void;
     setForumCompose: (forumCompose: GroupForumCompose | undefined) => void;

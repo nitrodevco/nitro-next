@@ -1,6 +1,4 @@
-/**
- * `selectors/§_-V1r§` (FURNI_FROM_SIGNAL) - selects the furni a received signal carried. No params and no inputs (`INPUTS_TYPE_NONE`).
- */
+/** Selects the furni a received signal carried (`FURNI_FROM_SIGNAL`). No params and no inputs. */
 import { noInputElement } from '../../WiredElement';
 import { SelectorCodes } from './selectorCodes';
 

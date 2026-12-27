@@ -1,7 +1,6 @@
 /**
- * Mounts the cursed dragon adoption (`CursedDragonAdoptionController` / `CursedDragonAdoptionView`)
- * while its window is up - opened by `cursed_dragon_adoption/open` (`openCursedDragonAdoption`),
- * closed by its close button (`CursedDragonAdoptionView.hide`).
+ * Mounts the cursed dragon adoption while its window is up, which the `cursed_dragon_adoption/open`
+ * link opens.
  */
 import { useIsWindowVisible, useWindowActions } from '#base/context/system';
 import { CursedDragonAdoptionView } from '#base/views/cursed-dragon-adoption/CursedDragonAdoptionView';

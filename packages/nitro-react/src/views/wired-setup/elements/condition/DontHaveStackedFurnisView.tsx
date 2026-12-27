@@ -1,7 +1,3 @@
-/**
- * `conditions/DontHaveStackedFurnis.buildInputs` - the `requireall` section with the negated
- * captions: `not_requireall.0` (0) and `not_requireall.1` (1).
- */
 import { DontHaveStackedFurnisConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

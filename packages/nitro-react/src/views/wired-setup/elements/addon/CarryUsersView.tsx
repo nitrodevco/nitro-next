@@ -1,6 +1,3 @@
-/**
- * `addons/CarryUsers.buildInputs` - the carry mode radio in its section.
- */
 import { CarryUsersAddonForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

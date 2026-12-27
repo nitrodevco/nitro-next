@@ -4,12 +4,12 @@ import { IPlaneRasterizer } from './rasterizer/IPlaneRasterizer';
 import { releasePlaneCanvas, releasePlaneTarget } from './rasterizer/PlaneCanvas';
 
 /**
- * The finished textures of small floor planes, shared between the planes that would draw them
- * alike - Sulake's JavaScript client keeps the same cache on its room visualization. Stairs and
- * floor edges split a room into thousands of planes a quarter tile across, almost all of them a
- * copy of a few others; drawn one texture each, a stepped room took minutes to fill in and ran the
- * GPU out of memory. A plane looks its texture up by `RoomPlane`'s key before drawing, and offers
- * its own once drawn. Textures here belong to the cache: a plane drops its reference, never the texture.
+ * The finished textures of small floor planes, shared between the planes that would draw them alike,
+ * as Habbo's JavaScript client does. Stairs and floor edges split a room into thousands of planes a
+ * quarter tile across, mostly copies of a few others: with one texture each, a stepped room took
+ * minutes to fill in and ran the GPU out of memory.
+ *
+ * Textures here belong to the cache: a plane drops its reference, never the texture.
  */
 export class PlaneTextureCache {
     /** The client's limit on textures kept. */

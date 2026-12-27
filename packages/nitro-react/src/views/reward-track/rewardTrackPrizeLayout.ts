@@ -1,9 +1,9 @@
 /**
- * `RewardTrackPrizeLayout`: where a number of points sits across the prize track, and how the
- * prizes are split into pages. One point is `distancePerPoint` pixels: as wide as a prize plus its
- * spacing over the smallest gap between two prizes of a tier, then stretched as far as a page of
- * whole multiples of that gap (`pagePointSpan`) still fits the visible width. The lowest prize sits
- * half a prize plus the spacing in (`zeroOffset`), and page `n` starts at `n * pagePointSpan` points.
+ * Where a number of points sits across the prize track, and how the prizes are split into pages
+ * (`RewardTrackPrizeLayout`). One point is `distancePerPoint` pixels: a prize plus its spacing over
+ * the smallest gap between two prizes of a tier, then stretched as far as a page of whole gaps
+ * (`pagePointSpan`) still fits the visible width. The lowest prize sits half a prize plus the
+ * spacing in (`zeroOffset`), and page `n` starts at `n * pagePointSpan` points.
  */
 import type { RewardTrackPrize } from '#base/context/reward-track';
 
@@ -15,7 +15,7 @@ export interface RewardTrackPrizeLayout {
     pageForPoints: (points: number) => number;
 }
 
-/** `findMinimumGapForPremium`: the smallest positive step between consecutive prizes of one tier, 0 for none. */
+/** The smallest positive step between consecutive prizes of one tier, 0 for none. */
 const minimumGapForTier = (prizes: readonly RewardTrackPrize[], premium: boolean) => {
     let previous = -1;
     let gap = 0;
@@ -35,7 +35,6 @@ const minimumGapForTier = (prizes: readonly RewardTrackPrize[], premium: boolean
     return gap;
 };
 
-/** `findMinimumGap`. */
 const minimumGap = (prizes: readonly RewardTrackPrize[]) => {
     const free = minimumGapForTier(prizes, false);
     const premium = minimumGapForTier(prizes, true);
@@ -46,10 +45,8 @@ const minimumGap = (prizes: readonly RewardTrackPrize[]) => {
     return Math.min(free, premium);
 };
 
-/** `pageForPointSpan`. */
 const pageForPointSpan = (points: number, span: number) => ((points <= 0) ? 0 : Math.max(0, Math.trunc(Math.ceil((points - PAGE_BOUNDARY_EPSILON) / span)) - 1));
 
-/** `rebuild`, for a track's prizes, the visible width and the prize's width and spacing. */
 export const buildRewardTrackPrizeLayout = (prizes: readonly RewardTrackPrize[], visibleWidth: number, prizeWidth: number, spacing: number): RewardTrackPrizeLayout => {
     const halfPrize = (prizeWidth / 2) + spacing;
     const minRequired = Math.max(0, prizes.reduce((min, prize) => (((min === -1) || (prize.requiredPoints < min)) ? prize.requiredPoints : min), -1));
@@ -67,10 +64,10 @@ export const buildRewardTrackPrizeLayout = (prizes: readonly RewardTrackPrize[],
 
     if (distancePerPoint <= 0) distancePerPoint = 1;
 
-    // `calculatePagePointSpan`: whole gaps that fit.
+    // Whole gaps that fit.
     const pagePointSpan = Math.max(1, Math.max(1, Math.trunc(Math.floor(usableWidthFor(distancePerPoint) / distancePerPoint / gap))) * gap);
 
-    // `findMaxDistancePerPoint`: doubled while the span still fits, then bisected.
+    // Doubled while the span still fits, then bisected.
     let low = distancePerPoint;
     let high = distancePerPoint;
 

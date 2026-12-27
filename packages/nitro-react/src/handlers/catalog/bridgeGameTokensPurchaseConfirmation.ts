@@ -1,9 +1,8 @@
 /**
- * `HabboCatalog.buySnowWarTokensOffer` -> `showPurchaseConfirmation(offer, -1, localizationId)` for
- * a `GameTokensOffer`: the offer `buySnowWarTokensOffer` leaves in the app-wide `gameTokensStore`
- * opens the normal catalogue's purchase confirmation, whose store is window-scoped. Not a packet
- * listener: it returns the store subscription's unsubscribe, and the catalogue window registers it
- * with its packet handlers (`CatalogComponent`).
+ * Opens the normal catalogue's purchase confirmation, whose store is window-scoped, for the offer
+ * the SnowWar token purchase leaves in the app-wide `gameTokensStore`. Not a packet listener: it
+ * returns the store subscription's unsubscribe, and the catalogue window registers it with its
+ * packet handlers (`CatalogComponent`).
  */
 import { StoreApi } from 'zustand';
 

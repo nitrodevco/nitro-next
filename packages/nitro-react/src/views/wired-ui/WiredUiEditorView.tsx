@@ -1,8 +1,8 @@
 /**
- * The editor of a furni that opens a window for the user - build 140's `UnknownAbstractUbuntuWiredUI_ae4f22`
- * round the editor of the window's kind. Who may not change the room's wired sees it disabled. A dialog and
- * a keyboard also have a window id, which the room's wired tell several furni's windows apart by or name one
- * window by; a cutscene has its question's id instead.
+ * The editor of a furni that opens a window for the user, around the editor of the window's kind.
+ * Who may not change the room's wired sees it disabled. A dialog and a keyboard also have a window
+ * id, by which the room's wired tell several furni's windows apart or name one window; a cutscene
+ * has its question's id instead.
  */
 import { IWiredUi, WIRED_UI_CUTSCENE, WIRED_UI_KEYBOARD } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';

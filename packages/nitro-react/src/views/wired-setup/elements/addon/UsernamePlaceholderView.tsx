@@ -1,7 +1,3 @@
-/**
- * `addons/§_-gh§.buildInputs` - the placeholder's name (`$` prefix) and its type (one user or all
- * of them, the `user` wording).
- */
 import { UsernamePlaceholderAddonForm, WiredElementView } from '#base/wired';
 
 import { WiredPlaceholderNameSection } from '../../kit/WiredPlaceholderNameSection';

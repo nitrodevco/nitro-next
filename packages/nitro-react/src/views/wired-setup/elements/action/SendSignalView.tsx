@@ -1,11 +1,6 @@
 /**
- * `actiontypes/SendSignal.buildInputs` - the split furni / split users checkboxes in the
- * `signal.send_options` section.
- *
- * `onChangeCheckbox`: ticking one asks `signal_warning.title` / `.desc` first, and anything but OK
- * unticks it again. The confirm dialog here reports only an OK, so the box is ticked when the
- * confirmation is accepted rather than unticked when it is not - the same end state. Unticking
- * asks nothing.
+ * Ticking a split box asks first. The confirm dialog here only reports an OK, so the box is ticked
+ * once that is accepted, where Flash unticks it on anything else.
  */
 import { useWindowActions } from '#base/context/system';
 import { SEND_SIGNAL_OPTIONS, SendSignalActionForm, setWiredFlag, WiredElementView } from '#base/wired';

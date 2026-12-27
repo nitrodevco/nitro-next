@@ -1,7 +1,3 @@
-/**
- * `wired_setup.uibuilder.styles.VolterBlueWiredStyle` with its template
- * `wired_style_volter_blue_xml` - see `createVolterLightStyle` for what the light volters share.
- */
 import { createVolterLightStyle } from './VolterLightWiredStyle';
 import { WiredStyle } from './WiredStyle';
 

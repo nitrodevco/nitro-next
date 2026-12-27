@@ -24,39 +24,32 @@ const MIN_VISIBLE = 40;
 
 export interface FrameDragOptions {
     /**
-     * Where the frame opens, in screen pixels. This is the drag offset's starting value rather
-     * than a layout position: the offset is what is remembered and handed back, so a frame placed
-     * through `top`/`left` would reopen at that layout position plus wherever it was dragged to.
+     * Where the frame opens, in screen pixels. It seeds the drag offset, which is what gets
+     * remembered; a frame placed by `top`/`left` would reopen at that position plus its drag.
      */
     defaultPosition?: { x: number; y: number };
     /**
-     * Whether a window that has been dragged reopens where it was left. Windows a user works in
-     * keep their place; a dialog that belongs to a piece of furniture does not - it should open
-     * against the furni every time, not wherever a different one was dragged last.
+     * Whether a dragged window reopens where it was left. Off for a furniture dialog, which should
+     * open against its furni every time.
      */
     remember?: boolean;
     /**
-     * Opens the frame centered in the viewport - the Flash `window.center()`. A frame whose
-     * height follows its content is not its final size on the first layout, so it is centered
-     * again on every resize while it is still hidden (`useRevealWhenSettled`); once it shows, or
-     * is pressed, it stays where it is.
+     * Opens centred in the viewport (`window.center()`). Centred again on every resize while still
+     * hidden, since a content-sized frame is not final on its first layout.
      */
     centered?: boolean;
     /**
-     * Told where the frame is each time it has been centered or dragged, for a caller that
-     * keeps the position itself (and hands it back as `defaultPosition`) rather than through
-     * `remember`.
+     * Told the position after each centring or drag, for a caller that keeps it itself and passes it
+     * back as `defaultPosition`.
      */
     onPositionChange?: (position: { x: number; y: number }) => void;
 }
 
 /**
- * A frame's place on the desktop: its drag by the header (Flash's `WindowMouseDragger`), its stack
- * order (raised on mount and on a press), `window.center()`, and the position it reopens at, kept
- * per frame `id` (`frameStorage`). The offset is applied as the container's own `x`/`y`,
- * which @pixi/layout adds on top of the position Yoga computes; a drag writes them on the container
- * as it goes and puts the offset in state at the release (see `startDrag`). The drag runs on window-level
- * `pointermove` / `pointerup` listeners: Pixi's `FederatedPointerEvent` has no pointer capture.
+ * A frame's place on the desktop: header drag (`WindowMouseDragger`), stack order, `window.center()`
+ * and the reopen position per `id` (`frameStorage`). The offset is the container's `x`/`y`, which
+ * @pixi/layout adds to Yoga's position. Drags listen on `window`: Pixi's `FederatedPointerEvent` has
+ * no pointer capture.
  */
 export const useFrameDrag = (id: string | undefined, { defaultPosition, remember = true, centered = false, onPositionChange }: FrameDragOptions = {}) => {
     const generatedId = useId();
@@ -109,18 +102,16 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
     }, []);
 
     useLayoutEvent(frameNode, () => {
-        // `window.center()` is a one-off: the frame follows its size into place while it is still
-        // hidden, and once it is on screen a later change of size (content arriving, a section
-        // opening) leaves it where it is, as `RoomInfoViewCtrl.layoutContent` resizes a window
-        // it centred once.
+        // `window.center()` happens once: the frame follows its size while hidden, and later size
+        // changes leave it where it is, as in Flash.
         if (!centeringRef.current || !frameNode || revealed) return;
 
         const rect = getGlobalRect(frameNode);
 
         if (!rect.width || !rect.height) return;
 
-        // `WindowController.center`: `parent.width / 2 - width / 2` into the int `x`, so a frame wider or
-        // taller than the desktop hangs over both edges (a frame is not `bound_to_parent_rect`).
+        // As `WindowController.center`: a frame wider or taller than the desktop hangs over both
+        // edges (frames are not `bound_to_parent_rect`).
         const desktop = GetDesktopSize();
         const next = {
             dx: Math.trunc((desktop.width - rect.width) / 2),
@@ -153,14 +144,12 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
     const dropOptionsRef = useLatest({ id, remember, onPositionChange });
 
     /*
-     * `WindowMouseDragger.begin` for this frame: the press that grabs it, wherever it landed.
+     * Starts the drag from the press that grabs the frame, wherever it landed.
      *
-     * The moves go straight onto the container, and the offset is committed once, at the release.
-     * As state on every move, each one re-rendered the frame - its header, layers and scaler, the
-     * mask its content area redraws (which makes Pixi rebuild the stage's whole instruction set) -
-     * and nothing on screen needed any of it. It is a stable callback for the same reason: it is
-     * the `DragTargetContext` value the frame hands its content, so a new one on each render
-     * re-rendered every drag trigger in the window as well.
+     * Moves go straight onto the container and the offset is committed at release: state on every
+     * move re-rendered the whole frame and made Pixi rebuild its instruction set. The callback is
+     * stable because it is the `DragTargetContext` value, and a new one would re-render every drag
+     * trigger in the window.
      */
     const startDrag = useCallback((event: FederatedPointerEvent | PointerEvent) => {
         if (event.button !== 0) return;

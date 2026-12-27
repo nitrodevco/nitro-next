@@ -10,9 +10,8 @@ import { NavigatorView } from '#base/views/navigator/NavigatorView';
 import { RaidProtectionSettingsView } from '#base/views/navigator/RaidProtectionSettingsView';
 
 /**
- * The navigator's mount - `HabboNewNavigator`'s main window and the windows it owns that outlive
- * it: room creation, the room entry popups, the event, category, raid protection and word filter
- * dialogs, and the queue into a full room. It also runs the window's link and preferences hooks.
+ * The navigator's mount: the main window, the windows it owns that outlive it, and the window's link
+ * and preferences hooks.
  */
 export const NavigatorComponent = () => {
     const { isWindowVisible } = useWindowVisibility('navigator');
@@ -20,25 +19,25 @@ export const NavigatorComponent = () => {
     const roomEventSettingsVisible = useNavigatorStore(x => x.roomEventSettingsVisible);
     const enforcingCategory = useNavigatorStore(x => x.enforceCategorySelectionType !== undefined);
     const { isWindowVisible: isRoomFilterVisible } = useWindowVisibility('room_filter');
-    // `RoomFilterCtrl.refreshWindow` shows nothing outside a room.
+    // The room filter shows nothing outside a room.
     const inRoom = useNavigatorStore(x => !!x.enteredRoom);
 
     // A `navigator/tab/<name>` link travels as this window's parameter; act on it here.
     useNavigatorSearchCodeRequest();
-    // `NavigatorView.update` keeps sending the window's preferences while the window is hidden.
+    // The window's preferences keep being sent while it is hidden.
     useNavigatorWindowPreferencesSync();
 
     return (
         <>
             {isWindowVisible && <NavigatorView />}
-            {/* `RoomCreateViewCtrl` is a window of its own: it stays when the navigator closes. */}
+            {/* Room creation is a window of its own: it stays when the navigator closes. */}
             {isRoomCreateVisible && <NavigatorRoomCreateView />}
-            {/* doorbell / password / cant-connect popups outlive the navigator window */}
+            {/* The doorbell, password and cannot-connect popups outlive the navigator window. */}
             <NavigatorRoomEntryDialogs />
-            {/* `RoomEventViewCtrl`, `EnforceCategoryCtrl` and `RoomFilterCtrl` are windows of their own too. */}
+            {/* These are windows of their own too. */}
             {roomEventSettingsVisible && <NavigatorRoomEventSettingsView />}
             {enforcingCategory && <NavigatorEnforceCategoryView />}
-            {/* `RaidProtectionSettingsView`: built once, so it keeps its place between shows; it draws only while shown. */}
+            {/* Built once, so it keeps its place between shows; it draws only while shown. */}
             <RaidProtectionSettingsView />
             {isRoomFilterVisible && inRoom && <NavigatorRoomFilterView />}
             {/* The queue into a full room is up before the room exists, so it lives out here too. */}

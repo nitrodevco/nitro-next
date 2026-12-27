@@ -1,10 +1,4 @@
-/**
- * The purchase confirmation dialog's controller - Flash's `PurchaseConfirmationDialog` (its
- * buttons, `showGiftDialog`, `giveGift`, `dispose`) and the `HabboCatalog` calls it makes
- * (`purchaseWillBeGift`, `purchaseProduct`, `purchaseProductAsGift`). The dialog's state is
- * `CatalogPurchaseSlice` / `CatalogGiftSlice` of the window's catalogue store; `showPurchaseConfirmation`
- * (`catalogCommands`) opens it.
- */
+/** The purchase confirmation dialog's buttons and gifting (`PurchaseConfirmationDialog`). */
 import { FurnitureTypeEnum } from '@nitrodevco/nitro-api';
 import { PurchaseFromCatalogAsGiftComposer } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';
@@ -23,7 +17,7 @@ import { purchaseProduct } from './catalogRoomAdCommands';
 
 type CatalogStoreApi = StoreApi<CatalogStore>;
 
-/** What `giveGift` reads off the gift dialog. */
+/** What the gift dialog gives a gift purchase. */
 export interface CatalogGiftPurchase {
     readonly receiverName: string;
     readonly message: string;
@@ -33,18 +27,14 @@ export interface CatalogGiftPurchase {
     readonly boxTypeId: number;
     /** 0 with a default box. */
     readonly ribbonTypeId: number;
-    /** `isShowPurchaserName`: always for a user, the `show_face_checkbox` for a moderator. */
+    /** Always for a user; a moderator chooses with `show_face_checkbox`. */
     readonly showPurchaserName: boolean;
 }
 
-/** `HabboCatalog.purchaseWillBeGift`: the next `showPurchaseConfirmation` opens as a gift. */
+/** The next confirmation opens as a gift. */
 export const purchaseWillBeGift = (store: CatalogStoreApi, isGift: boolean) => store.getState().setPurchaseWillBeGift(isGift);
 
-/**
- * `PurchaseConfirmationDialog.dispose` (and `hideRaffle` inside it): a raffle still running when
- * the dialog goes says so in an `ltd` bubble (`notification.raffle.ongoing`); its result arrives on
- * its own later.
- */
+/** A raffle still running when the dialog goes says so in an `ltd` bubble; its result arrives later. */
 export const disposePurchaseDialog = (store: CatalogStoreApi) => {
     const { activePurchase, ltdRaffleRunning, setLtdRaffleRunning, setActivePurchase } = store.getState();
 
@@ -59,22 +49,19 @@ export const disposePurchaseDialog = (store: CatalogStoreApi) => {
     setActivePurchase(undefined);
 };
 
-/** `onClose` / `onCancelGift`: the header close, `cancel_button` or `cancel_link_region` - the dropped offer goes too. */
+/** The dropped offer goes too. */
 export const closePurchaseDialog = (store: CatalogStoreApi) => {
     resetPlacedOfferData();
     disposePurchaseDialog(store);
 };
 
 /**
- * `onBuyButtonClick`: a habbicon is not bought while habbicons are off or when it is owned
- * already (`showHabbiconAlreadyOwnedAlert`); otherwise the buttons lock until the server answers,
- * the purchase goes out (`purchaseProduct`, a room ad when the offer is the one the room ads page
- * is buying), and the page's widgets hear `PURCHASE`. A dialog turned into gifting shows the gift
- * dialog instead (`turnIntoGifting` swapped the listener for `onGiftButtonClick`).
+ * A habbicon is refused while habbicons are off or when owned already. Otherwise the buttons lock
+ * until the server answers, the purchase goes out (a room ad when the offer is the one the room ads
+ * page is buying), and the page's widgets hear `PURCHASE`. A dialog turned into gifting shows the
+ * gift dialog instead.
  *
- * A game token offer is bought with `purchaseGameTokensOffer(localizationId)` (the `GAME_TOKEN`
- * branch). The mint token and NFT branches buy offers the port never opens this dialog for (the
- * collectibles have a window of their own), so they are not here.
+ * The mint token and NFT offers never open this dialog, so they are not handled.
  */
 export const buyFromPurchaseDialog = (send: Send, store: CatalogStoreApi) => {
     const { activePurchase, activePage, setIsPurchasing } = store.getState();
@@ -87,7 +74,6 @@ export const buyFromPurchaseDialog = (send: Send, store: CatalogStoreApi) => {
         return;
     }
 
-    // `showOffer`'s product type: `Offer.product`, or `GAME_TOKEN` for a game token offer.
     const product = getOfferProduct(activePurchase.offer);
 
     if (product?.productType === FurnitureTypeEnum.Habbicon) {
@@ -114,9 +100,8 @@ export const buyFromPurchaseDialog = (send: Send, store: CatalogStoreApi) => {
 };
 
 /**
- * `showGiftDialog`: the gift window replaces the confirmation. A gift with no box picked gets one
- * of the configuration's default boxes, drawn at random now (`defaultStuffTypes`, 0 when there
- * are none).
+ * The gift dialog replaces the confirmation. A gift with no box picked gets one of the configured
+ * default boxes at random (0 when there are none).
  */
 export const showGiftDialog = (store: CatalogStoreApi) => {
     const { giftWrappingConfiguration, openGiftDialog } = store.getState();
@@ -125,11 +110,7 @@ export const showGiftDialog = (store: CatalogStoreApi) => {
     openGiftDialog(defaults.length ? defaults[Math.floor(Math.random() * defaults.length)] : 0);
 };
 
-/**
- * `onGiveGiftButtonClick`: `giveGift` sends `PurchaseFromCatalogAsGiftComposer`, the give button
- * locks (`enableGiftButton(false)`), the gift receiver is forgotten and the dropped offer, if
- * any, goes.
- */
+/** Sends the gift, locks the give button, forgets the receiver and clears any dropped offer. */
 export const giveGift = (send: Send, store: CatalogStoreApi, gift: CatalogGiftPurchase) => {
     const { activePurchase, setGiveGiftEnabled } = store.getState();
 

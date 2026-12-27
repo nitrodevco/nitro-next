@@ -1,17 +1,16 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * What the room's wired configuration items switch on for everyone in it. Older servers send
- * fewer booleans, so every flag after the first is read only while bytes remain and is `false`
- * otherwise, as in the Flash parser.
+ * What the room's wired configuration items switch on for everyone in it. Older servers send fewer
+ * booleans, so every flag after the first is read only while bytes remain and is `false` otherwise.
  */
 export type ConfigurationItemStatesMessageType = {
     isHanditemControlBlocked: boolean;
     chooserDisabled: boolean;
     freeFurniMovementsEnabled: boolean;
     invisibleFurni: boolean;
-    /** Build 140: nobody may take photos here, so an open camera closes. */
+    /** Nobody may take photos here, so an open camera closes. */
     cameraDisabled: boolean;
 };
 
@@ -28,7 +27,7 @@ export class ConfigurationItemStatesMessage implements IIncomingPacket<Configura
         if (wrapper.bytesAvailable) packet.chooserDisabled = wrapper.readBoolean();
         if (wrapper.bytesAvailable) packet.freeFurniMovementsEnabled = wrapper.readBoolean();
         if (wrapper.bytesAvailable) packet.invisibleFurni = wrapper.readBoolean();
-        // Build 140 reads the next flag and throws it away.
+        // The next flag is read and thrown away.
         if (wrapper.bytesAvailable) wrapper.readBoolean();
         if (wrapper.bytesAvailable) packet.cameraDisabled = wrapper.readBoolean();
 

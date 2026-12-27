@@ -77,18 +77,15 @@ import { VipQuestsPromoView } from './views/toolbar/VipQuestsPromoView';
 const BACKGROUND_LOAD_DELAY_MS = 3000;
 
 /**
- * The client once `NitroView` shows it: the room and hotel view under the window layer, which holds
- * every window, the toolbar, the purse and the notifications, with the modal and tooltip layers on
- * top. It registers the connection's packet handlers, applies `fps.limit` to the ticker, and only
- * once the whole tree is mounted asks for the user info and furni aliases and lets the packets queued
- * meanwhile through.
+ * The client once `NitroView` shows it. Only once the whole tree is mounted does it ask for the user
+ * info and furni aliases and let the packets queued meanwhile through.
  */
 export const MainView = () => {
     const { setReady, send } = useWebSocketContext();
     const maxFPS = useConfigValue<number>('fps.limit') ?? 60;
     const { isWindowVisible: isMessengerVisible } = useWindowVisibility('messenger');
 
-    // Every connection-lifetime packet handler, attached before the effect below lets the queued packets through.
+    // Attached before the effect below lets the queued packets through.
     useRegisterHandlers(registerHandlers);
 
     useEffect(() => {
@@ -96,9 +93,9 @@ export const MainView = () => {
     }, [ maxFPS ]);
 
     /*
-     * Effects run children first, so by the time this one runs every listener in the tree below -
-     * and the handlers registered above - is attached. Only then are the packets that arrived
-     * while the UI was mounting let through.
+     * Effects run children first, so by the time this one runs every listener in the tree below, and
+     * the handlers registered above, is attached. Only then are the packets that arrived while the
+     * UI was mounting let through.
      */
     useEffect(() => {
         send(new InfoRetrieveComposer({}));
@@ -119,7 +116,10 @@ export const MainView = () => {
             <ViewErrorBoundaries>
                 <RoomWrapper />
                 <HotelViewComponent />
-                {/* `HintManager`'s arrow at an element of the room's desktop (context 0): over the room, under every window. */}
+                {/*
+                 * The hint arrow at an element of the room's desktop (context 0): over the room,
+                 * under every window.
+                 */}
                 <HintArrowView context={0} />
             </ViewErrorBoundaries>
             {/* Window context 1's desktop: every window is drawn and ordered in here. */}
@@ -128,10 +128,11 @@ export const MainView = () => {
                     {/* What client modules draw over the avatars: over the room, under every window. */}
                     <ClientModuleAvatarOverlaysView />
                     {/*
-                      * `extension_grid`: a 192 wide itemlist at `desktop.width - 192 - 3`. The list only stacks its windows,
-                      * each keeps its own x - 0 for every docked window (the 195 wide ones overhang on the right), -38 for the
-                      * purse. The box takes the purse's 38 in as padding, so the purse stays inside the box it is hit-tested in.
-                      */}
+                     * A 192 wide list, 3 from the desktop's right edge (`extension_grid`). Each
+                     * docked window keeps its own x (0, or -38 for the purse; the 195 wide ones
+                     * overhang on the right), so the box takes the purse's 38 in as padding to keep
+                     * the purse inside the box it is hit-tested in.
+                     */}
                     <Box layout={{
                         position: 'absolute',
                         top: 0,
@@ -145,7 +146,7 @@ export const MainView = () => {
                     }}
                     >
                         <PurseTemplateView />
-                        {/* Build 140's `ExtensionView`: the cinematic camera leaves nothing docked but the purse. */}
+                        {/* The cinematic camera leaves nothing docked but the purse. */}
                         <ToolbarExtensionsBox>
                             <Box layout={{
                                 flex: 1,
@@ -158,21 +159,25 @@ export const MainView = () => {
                                 {/* `club_promo` (priority 10) docks above the targeted offer (13); `vip_quests` (10) detaches it and docks there. */}
                                 <ClubDiscountPromoView />
                                 <VipQuestsPromoView />
-                                {/* `targeted_offer` (13): the targeted offer's or the Habbo Mall offer's, whichever is up. */}
+                                {/* The targeted offer's or the Habbo Mall offer's, whichever is up. */}
                                 <TargetedOfferMinimizedView />
                                 <MallOfferMinimizedView />
-                                {/* `SingularNotificationController`'s extensions, docked at the end of the column. */}
                                 <SafetyLockedNotificationView />
                                 <ClubGiftNotificationView />
                                 <NewFeatureNotificationsView />
                             </Box>
-                            {/* `MysteryBoxToolbarExtension` docks `mystery_box` at the column's end as the first room opens, before the banner and event card. */}
+                            {/*
+                             * `mystery_box` docks at the column's end as the first room opens,
+                             * before the banner and event card.
+                             */}
                             <MysteryBoxToolbarExtensionComponent />
-                            {/* `GroupRoomInfoCtrl` docks the banner in this column, before the quest tracker and the event card. */}
+                            {/* The group banner docks before the event card and the quest tracker. */}
                             <GroupRoomInfoComponent />
-                            {/* `RoomEventInfoCtrl` docks the room's event card here, under the group banner and over the quest trackers. */}
+                            {/*
+                             * The room's event card docks under the group banner and over the quest
+                             * trackers.
+                             */}
                             <NavigatorRoomEventInfoComponent />
-                            {/* `QuestController`'s trackers dock here, after the group banner and the event card. */}
                             <QuestTrackerComponent />
                         </ToolbarExtensionsBox>
                         <NotificationsExtensionAnchor />
@@ -186,7 +191,10 @@ export const MainView = () => {
                     <FriendListWrapper />
                     <NavigatorComponent />
                     {isMessengerVisible && <MessengerView />}
-                    {/* `RoomSettingsCtrl` is the navigator's, not the room's: it also edits a room you are not in. */}
+                    {/*
+                     * Room settings is the navigator's, not the room's: it also edits a room you are
+                     * not in.
+                     */}
                     <RoomSettingsWidget />
                     <PurseComponent />
                     <WiredSetupComponent />
@@ -208,7 +216,6 @@ export const MainView = () => {
                     <ModerationComponent />
                     <GroupInfoComponent />
                     <GroupMembersComponent />
-                    {/* Build 140's groups window, and the invitations' own. */}
                     <GroupsOverviewComponent />
                     <GroupInvitationComponent />
                     <GroupInvitationSettingsComponent />
@@ -216,37 +223,23 @@ export const MainView = () => {
                     <GroupManagementComponent />
                     <GroupCreatedComponent />
                     <GroupHcRequiredComponent />
-                    {/* `GroupForumController`'s window: drawn only while open. */}
                     <GroupForumView />
                     <GroupForumDialogs />
-                    {/* `CameraWidget`'s viewfinder: drawn only while shown, its photos kept. */}
                     <CameraView />
                     <CameraPhotoLabView />
                     <PhotoPurchaseConfirmationView />
-                    {/* `DailyTasksController`'s two windows: drawn only while shown. */}
                     <DailyTasksView />
-                    {/* `BadgeLeaderboardController`: drawn only while shown. */}
                     <BadgeLeaderboardView />
-                    {/* `GamesMainViewController`'s games window: drawn only while open. */}
                     <GamesMainView />
-                    {/* `RewardTrackController`'s track window and its premium confirmation: drawn only while shown. */}
                     <RewardTrackView />
                     <RewardTrackPremiumConfirmationView />
-                    {/* `HabboNuxDialogs`' new user lobby offer: drawn only while shown. */}
                     <NoobLobbyOfferView />
-                    {/* `HabboNuxDialogs`' new user gift selection: drawn only while offered. */}
                     <NuxGiftSelectionView />
-                    {/* `HabboCampaigns`' calendar: drawn only while shown. */}
                     <CampaignCalendarView />
-                    {/* `HabboPagesViewer`: drawn only while shown. */}
                     <HabboPagesView />
-                    {/* `PetCommandTool`: drawn only while shown. */}
                     <PetTrainingView />
-                    {/* `NameChangeView`: drawn only while shown. */}
                     <NameChangeView />
-                    {/* Build 116's paid name change: drawn only while shown. */}
                     <PaidNameChangeView />
-                    {/* The client modules' windows: drawn only while open. */}
                     <ClientModuleWindowsView />
                     <UserProfileComponent />
                     <CollectiblesComponent />
@@ -260,7 +253,10 @@ export const MainView = () => {
                     <ToolbarWordFilterComponent />
                     {/* Drawn after the toolbar because it sits inside it when it fits; it renders nothing outside a room. */}
                     <RoomChatInputView />
-                    {/* `EffectsWidget` is a window on this desktop, activated when it opens: over the toolbar and the chat input, which it sits beside. */}
+                    {/*
+                     * A window on this desktop, activated when it opens: over the toolbar and the
+                     * chat input, which it sits beside.
+                     */}
                     <RoomEffectsWidget />
                     <NotificationsView />
                     <MotdNotificationComponent />
@@ -271,12 +267,12 @@ export const MainView = () => {
                     <ModalLayer />
                     {/* Desktop 2: the pictures `animateToIcon` flies into the toolbar, over every window. */}
                     <ToolbarTransitionsView />
-                    {/* `HintManager`'s arrow at an element of this desktop (context 1), over every window. */}
+                    {/* The hint arrow at an element of this desktop (context 1), over every window. */}
                     <HintArrowView context={1} />
                     <TooltipLayer />
                 </ViewErrorBoundaries>
             </WindowLayer>
-            {/* `HabboLandingView`'s new user flow: over the whole client while it runs. */}
+            {/* The new user flow: over the whole client while it runs. */}
             <ViewErrorBoundaries>
                 <OnboardingComponent />
             </ViewErrorBoundaries>

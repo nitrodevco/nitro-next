@@ -1,6 +1,3 @@
-/**
- * `triggerconfs/§_-wP§.buildInputs` - the interval slider, in steps of 50 milliseconds, without a number input.
- */
 import { PERIODIC_SHORT_MAX, PERIODIC_SHORT_MIN, SLIDER_CONVERTER_MILLISECONDS50, TriggerSliderForm, WiredElementView } from '#base/wired';
 
 import { WiredSliderSection } from '../../kit/WiredSliderSection';

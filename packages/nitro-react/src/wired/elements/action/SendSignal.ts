@@ -1,10 +1,9 @@
 /**
- * `actiontypes/SendSignal` (`wf_act_send_signal`, and its `NEG_SEND_SIGNAL` twin) - sends a
- * signal to the antennas of the first furni selection, forwarding the furni and users of the
- * other selections with it.
+ * Sends a signal to the antennas of the first furni selection, forwarding the furni and users of the
+ * other selections with it (`wf_act_send_signal`, and its `NEG_SEND_SIGNAL` twin).
  *
- * Int params: `[ split furni, split users ]` - flags; each sends one signal per forwarded furni /
- * user instead of one for all. Ticking one asks for confirmation first
+ * Int params: `[ split furni, split users ]`. Each flag sends one signal per forwarded furni / user
+ * instead of one for all. Ticking one asks for confirmation first
  * (`wiredfurni.params.signal_warning.*`), and a declined confirmation leaves it unticked.
  */
 import { flagsElement, type WiredElementDefinition, type WiredFlagsForm } from '../../WiredElement';

@@ -12,8 +12,8 @@ export interface TemplateRect {
     /** A scrollable list's or grid's parts, which the renderer scrolls its items in. */
     scroll?: TemplateScroll;
     /**
-     * An item list or grid a standalone scrollbar scrolls (`linkTemplateScrollbars`): its items' extent
-     * (`scrollableRegion`), which the renderer scrolls in the list's own rect (`visibleRegion`).
+     * The items' extent of a list a standalone scrollbar scrolls (`linkTemplateScrollbars`),
+     * scrolled within the list's own rect.
      */
     scrollContent?: { width: number; height: number };
     /** A text's font size as its code set it once the window was built (`LayoutWindow.setFontSize`). */
@@ -44,25 +44,25 @@ export interface TemplateLayoutInput {
     /** The text an element shows: its bound or layout caption, texts resolved. */
     captionOf: (element: TemplateElement) => string;
     /**
-     * The caption an element is built with when its code sets `captionOf`'s only once the window is
-     * built (`TemplateBinding.setCaptionAfterBuild`): its layout caption. The change then reaches its
-     * parents as any later resize does - a reflected width, a list re-arranged.
+     * The layout caption an element is built with when its code sets the caption only after the
+     * build (`TemplateBinding.setCaptionAfterBuild`), so the change reaches its parents as a later
+     * resize would.
      */
     builtCaptionOf?: (element: TemplateElement) => string | undefined;
     /**
-     * The text field of `text` in `element`'s style; `wrapWidth` is the field's width when it wraps and
-     * `fontSize` the size its code set, if it did.
+     * The size of `text`'s field in `element`'s style. `wrapWidth` is the field's width when it
+     * wraps, `fontSize` the size its code set.
      */
     measure: (element: TemplateElement, text: string, wrapWidth: number | undefined, fontSize?: number) => TemplateTextSize | undefined;
     /** Whether the element shows: its binding or list `show` over the layout's `visible`. */
     visibleOf?: (element: TemplateElement) => boolean;
     /** A composite window's window layout (`Template.skins`, by `<type>:<style>` - `templateSkinKey`); without one it is laid out as its plain kind. */
     skinOf?: (element: TemplateElement) => { width: number; height: number; elements: TemplateElement[] } | undefined;
-    /** The lists a standalone scrollbar scrolls, whose content extent their rects carry (`scrollContent`). */
+    /** The lists a standalone scrollbar scrolls, whose rects carry `scrollContent`. */
     scrollTargets?: ReadonlySet<TemplateElement>;
     /**
-     * What a clone's code does once the clone is built and before its own clones are added to it
-     * (`container.height = ...`, then `roomList.addListItem(...)`): run as each clone is made.
+     * What a clone's code does once the clone is built and before its own clones are added; run as
+     * each clone is made.
      */
     setupOf?: (element: TemplateElement) => ((windowOf: (element: TemplateElement) => LayoutWindow | undefined) => void) | undefined;
     /** An item list's `IItemListWindow.spacing` as its code sets it, over the layout's `spacing`. */
@@ -72,8 +72,8 @@ export interface TemplateLayoutInput {
     /** A scrollable list's `IScrollableListWindow.autoHideScrollBar`: `false` keeps its scrollbar while its items fit. */
     autoHideScrollBarOf?: (element: TemplateElement) => boolean;
     /**
-     * A button's window layout (`habbo_window_layout_button*`): its size and its `_BTN_TEXT` label's
-     * text style and `margins`. Without one the button keeps its layout rect.
+     * A button's window layout (`habbo_window_layout_button*`). Without one the button keeps its
+     * layout rect.
      */
     buttonLabelOf?: (element: TemplateElement) => TemplateButtonLabel | undefined;
     /** A bitmap window's bitmap size, once it is loaded; `undefined` while it is not. */
@@ -89,9 +89,8 @@ export interface TemplateButtonLabel {
     textStyle: string;
     margins: { left: number; top: number; right: number; bottom: number };
     /**
-     * The label's size before any caption: the label's `margins` run `TextLabelController.refresh` as
-     * the window layout is built, sizing it to an empty field and its margins. `undefined` while the
-     * text style's face has no metrics: the label is then made at the layout's size.
+     * The label's size before any caption (an empty field and its margins). `undefined` while the
+     * style's face has no metrics, and the label is made at the layout's size.
      */
     empty?: { width: number; height: number };
 }
@@ -104,7 +103,7 @@ export interface SkinTemplate {
 }
 
 /**
- * The window an element is, by its type (`createLayoutWindow`): handed to the composite windows that
- * build their window layout's parts with it, which it makes in turn.
+ * Makes an element's window by its type (`createLayoutWindow`), so composite windows can build their
+ * window layout's parts.
  */
 export type CreateLayoutWindow = (element: TemplateElement, rect: TemplateRect, param: number, parent: LayoutWindow | undefined, input: TemplateLayoutInput) => LayoutWindow;

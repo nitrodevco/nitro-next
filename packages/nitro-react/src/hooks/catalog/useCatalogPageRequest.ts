@@ -10,23 +10,19 @@ import { useWindowVisibility } from '../system';
 import { useCatalogNavigation } from './useCatalogNavigation';
 
 /**
- * The catalogue window's params acted on: a `pageId`, `pageName` or `offerId` passed to `showWindow`
- * (or a catalogue link) becomes the requested page - a `pageId` with an `offerId` the page with that
- * offer picked - opened once the window is up and the index is
- * in - `HabboCatalog.openCatalogPageById` / `openCatalogPage` / `openCatalogPageByOfferId` - and
- * then cleared. Each index that comes in first shows its first tab (`showIndex`); with nothing
- * requested the front page then loads (`loadFrontPage`), and a window shown again with a page
- * open stays on it, asking for nothing (official, catlab 2026-10-26 Q3, 3/3).
+ * Acts on the catalogue window's params: a `pageId`, `pageName` or `offerId` passed to `showWindow`
+ * (or a catalogue link) is opened once the window is up and the index is in, then cleared. Each new
+ * index first shows its first tab; with nothing requested the front page then loads. A window shown
+ * again with a page open stays on it, asking for nothing, as on the live Habbo.
  */
 export const useCatalogPageRequest = () => {
-    // The window of this store's catalogue type - `catalog` or `builders_catalog`.
     const windowName = getCatalogWindowName(useCatalogType());
     const { isWindowVisible } = useWindowVisibility(windowName);
     const rootNode = useCatalogRootNode();
     const activeNodes = useCatalogStore(x => x.activeNodes);
     const requestedPage = useCatalogStore(x => x.requestedPage);
     const { showIndex, loadFrontPage, openPageById, openPageByName, openPageByOfferId } = useCatalogNavigation();
-    // The index whose first tab was shown (`onCatalogIndex` -> `showIndex`, once per index that comes in).
+    // The index whose first tab was shown: once per index that comes in.
     const shownIndex = useRef<ICatalogNode>(undefined);
     const { setRequestedPage } = useCatalogActions();
     const store = useCatalogStoreApi();
@@ -45,12 +41,11 @@ export const useCatalogPageRequest = () => {
             requestedPage = CatalogRequestedPageUtilities.getForPageName(params.pageName);
         }
 
-        // A page id and an offer id: the page, with the offer picked on it (`openCatalogPageById`).
         if (params.offerId !== undefined) {
             requestedPage = (params.pageId !== undefined) ? { ...CatalogRequestedPageUtilities.getForPageId(params.pageId), offerId: params.offerId } : CatalogRequestedPageUtilities.getForOfferId(params.offerId);
         }
 
-        // `openRoomAdCatalogPageInExtendedMode`: the purchase data is written before the page opens.
+        // The purchase data is written before the page opens.
         if (params.roomAdExtension) applyRoomAdExtension(send, store, params.roomAdExtension);
 
         if (!requestedPage) return;
@@ -71,9 +66,9 @@ export const useCatalogPageRequest = () => {
 
         switch (requestedPage.type) {
             case CatalogPageRequestType.None: {
-                // `onCatalogIndex` loads the front page after a new index; a window shown again
-                // only when nothing is open yet. Not `activePage`: a requested page is still on its
-                // way from the server when the request is cleared, and the front page would replace it.
+                // The front page loads after a new index; in a window shown again only when nothing
+                // is open yet. Not tested on `activePage`: a requested page is still on its way from
+                // the server when the request is cleared, and the front page would replace it.
                 if (!newIndex && activeNodes.length) return;
 
                 loadFrontPage();

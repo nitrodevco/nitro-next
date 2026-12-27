@@ -7,22 +7,21 @@ import { Box, ClientPointToStage, findTemplateChild, FloatingPopup, GlobalRect, 
 import { placeWornCollectibleCards, WornCollectibleCard } from '#base/utils';
 
 const TEMPLATE = 'habbo-room-ui-com/worn_collectible_cards';
-/** The list's one item, taken out as the prototype of every card (`removeListItemAt(0)`). */
+/** The list's one item, the prototype of every card. */
 const CARD = 'card';
 const ICON = 'icon';
 
-/** `unk_c97dfe`: each text `ceil(textHeight) + 4` high, the card at least 10 higher than the two (build 135). */
+/** Each text is `ceil(textHeight)` plus this high, and the card at least 10 higher than the two. */
 const TEXT_PADDING = 4;
 const CARD_TEXT_MARGIN = 10;
 
-/** `getFurnitureIcon(furniId)`: a floor furni's icon. */
 const furniIconUrl = (furniId: number): string => GetRoomEngine().getFurnitureFloorIconUrl(furniId) ?? '';
 
 const contains = (rect: GlobalRect, x: number, y: number) => (x >= rect.x) && (x < (rect.x + rect.width)) && (y >= rect.y) && (y < (rect.y + rect.height));
 
 /**
- * `unk_c97dfe`: the name above the serial, each its text's height, the card grown to hold them; build
- * 135 centres the two texts and the icon in the card's height.
+ * The serial sits under the name; the card grows to hold both, with the texts and icon centred in
+ * its height.
  */
 const arrangeCard = ({ find, root }: TemplateWindows) => {
     const name = find('item_name');
@@ -49,33 +48,22 @@ export interface InfostandWornCollectibleCardsViewProps {
     anchor: GlobalRect;
     /** The infostand's `info_border`, global. */
     border: GlobalRect;
-    /** `WME_OVER` / `WME_OUT` on the cards. */
     onPointerOver: () => void;
     onPointerOut: () => void;
     onClose: () => void;
 }
 
 /**
- * Build 128's worn collectible cards - the `habbo-room-ui-com/worn_collectible_cards` window
- * `UnknownClass_16f02a.open` builds on the desktop for a user infostand's worn collectible badge.
- *
- * Each card is a clone of the list's `card` (`unk_c97dfe`): `item_name` and `serial` each
- * `ceil(textHeight) + 4` high, the serial under the name, the card at least 10 higher than the two,
- * and since build 135 the texts and the icon centred in its height;
- * its `icon` is `icon_nft` for the NFT avatar's card, else the furni's icon once it is in
- * (`imageReady`), scaled down to fit the window and never up. The window is as high as its cards,
- * at most the desktop's height, placed left of the infostand or right of it where there is no room
- * (`placeWornCollectibleCards`).
- *
- * While it shows, a press anywhere but on it or its badge closes it (`onMouseDown` on the stage), and
- * so does Esc (`unk_ebde77`).
+ * The cards of a user infostand's worn collectible badge (`worn_collectible_cards`), left of the
+ * infostand or right of it where there is no room. A press anywhere but on them or their badge
+ * closes them, as does Esc.
  */
 export const InfostandWornCollectibleCardsView = ({ cards, anchor, border, onPointerOver, onPointerOut, onClose }: InfostandWornCollectibleCardsViewProps) => {
     const template = useTemplate(TEMPLATE);
     const viewport = useViewportSize();
     const [ node, setNode ] = useState<PixiContainer | null>(null);
     const size = useLayoutSize(node);
-    // Each furni icon once it has loaded, by its url.
+    // The furni icons that have loaded, by url.
     const [ icons, setIcons ] = useState<ReadonlyMap<string, Texture>>(() => new Map());
     const nodeRef = useLatest(node);
     const anchorRef = useLatest(anchor);
@@ -100,7 +88,6 @@ export const InfostandWornCollectibleCardsView = ({ cards, anchor, border, onPoi
         };
     }, [ urls ]);
 
-    // `open` listens on the stage until `close`: a press outside the cards and the badge, and Esc.
     useEffect(() => {
         const onPointerDown = (event: PointerEvent) => {
             const canvas = GetRenderer().canvas;
@@ -139,12 +126,11 @@ export const InfostandWornCollectibleCardsView = ({ cards, anchor, border, onPoi
         return {
             key: String(index),
             from: CARD,
-            // `addListItem`.
             append: true,
             bindings: {
                 item_name: { caption: card.name },
                 serial: { caption: card.serial },
-                // `zoomX = zoomY = min(1, width / bitmap.width, height / bitmap.height)`.
+                // Scaled down to fit, never up.
                 [ICON]: (card.furniId === undefined)
                     ? { asset: LayoutImage('habbo-room-ui-com/icon_nft.png') }
                     : { asset: texture ? url : undefined, zoom: texture ? Math.min(1, icon.width / texture.width, icon.height / texture.height) : 1 },
@@ -153,7 +139,7 @@ export const InfostandWornCollectibleCardsView = ({ cards, anchor, border, onPoi
         };
     });
 
-    // `open`: `height = min(scrollableRegion.height, desktop.height)`.
+    // At most the desktop's height.
     const arrange = ({ root }: TemplateWindows) => {
         const cardsWindow = root();
 
@@ -175,7 +161,7 @@ export const InfostandWornCollectibleCardsView = ({ cards, anchor, border, onPoi
         <FloatingPopup
             x={x}
             y={y}
-            // The press test above spares the badge, which this one would not.
+            // The stage listener above spares the badge; this one would not.
             onOutsideClick={() => undefined}
         >
             <Box

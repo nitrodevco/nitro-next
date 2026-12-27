@@ -1,25 +1,22 @@
 /**
- * Pixi's default batcher, made able to draw additive sprites in the same batch as normal ones.
- *
- * Pixi breaks a batch wherever the blend mode changes, and a room is full of `add` layers - lamp
- * glows, light beams, the shine on a fountain - sorted by depth between the normal sprites around
- * them, so a busy room drew ~400 batches a frame with a pipeline switch for each, nearly all of
- * them blend switches.
+ * Pixi's default batcher, made able to draw additive sprites in the same batch as normal ones. Pixi
+ * breaks a batch wherever the blend mode changes, and a room is full of `add` layers sorted by depth
+ * between normal sprites, so a busy room drew ~400 batches a frame.
  *
  * With premultiplied alpha the normal blend is `src + dst * (1 - src.a)`; with the source's alpha
- * written as 0 that is `src + dst` - the additive blend's colour. So a sprite flagged
- * `batchAdditive` (`ExtendedSprite`) draws with the normal blend mode, and this batcher marks its
- * vertices so the shader zeroes its output alpha. Only the destination's alpha differs from `add`
- * (left as it was rather than raised), which is why the room uses it only over its own opaque
- * background (`RoomSpriteCanvas`).
+ * written as 0 that is `src + dst`, the additive blend's colour. So a sprite flagged `batchAdditive`
+ * (`ExtendedSprite`) draws with the normal blend mode, and this batcher marks its vertices so the
+ * shader zeroes its output alpha. Only the destination's alpha differs from `add` (left as it was
+ * rather than raised), which is why the room uses it only over its own opaque background
+ * (`RoomSpriteCanvas`).
  *
  * A sprite flagged `batchSilhouette` (`RoomSilhouetteMask`'s) draws its texture's shape in its tint,
  * flat: the texture gives the alpha alone. Marked the same way.
  *
  * The mark is a bit beside the round-pixels flag Pixi packs with each vertex's texture id; a sprite
- * without it draws exactly as before, so Pixi's own `DefaultBatcher` is patched rather than
- * replaced: `BatcherPipe.buildStart` creates one per instruction set by the class itself, never
- * through the batcher extensions, and the application's first frame has made some already.
+ * without it draws exactly as before. Pixi's `DefaultBatcher` is patched rather than replaced:
+ * `BatcherPipe.buildStart` creates one per instruction set by the class itself, never through the
+ * batcher extensions, and the application's first frame has made some already.
  */
 import {
     BatchableSprite,

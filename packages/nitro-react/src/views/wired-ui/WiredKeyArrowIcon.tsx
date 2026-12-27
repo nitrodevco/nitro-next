@@ -1,4 +1,4 @@
-/** The arrow on a direction key, in the middle of it - the icon `UnknownClass_133dd9` draws in place of the key's caption. */
+/** The arrow in the middle of a direction key, drawn in place of its caption. */
 import { Icon } from '#base/theme';
 
 /** The icon set's arrows for the key codes from 37: left, up, right and down. */

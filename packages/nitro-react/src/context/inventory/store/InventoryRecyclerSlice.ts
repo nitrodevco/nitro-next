@@ -1,12 +1,10 @@
 /**
- * The inventory's side of the recycler - Flash's `inventory/recycler/RecyclerModel`: whether it
- * runs (`state`, `STATE_ACTIVE` while the catalogue's recycler page is up, which also shows the
- * recycle mark on the furni thumbs - `FurniModel.showRecyclable`) and the items it has locked
- * into the recycler's slots (`_itemList`, by strip id; none while it is stopped).
+ * The inventory's side of the recycler (`RecyclerModel`): whether it runs (`state`, active while the
+ * catalogue's recycler page is up, which also shows the recycle mark on the furni thumbs) and the
+ * items locked into its slots, by strip id (none while it is stopped).
  */
 import { StateCreator } from 'zustand';
 
-/** `RecyclerModel.STATE_READY` / `STATE_ACTIVE`. */
 export const INVENTORY_RECYCLER_STATE_READY = 0;
 export const INVENTORY_RECYCLER_STATE_ACTIVE = 1;
 

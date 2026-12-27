@@ -1,15 +1,10 @@
 /**
- * The offer to take part in a poll - Flash `PollOfferDialog`, on `habbo-room-ui-com`'s `poll_offer`
- * layout, centred (`_window.center()`). `poll_offer_button_ok` takes part (`onOk`: `RWPM_START`);
- * `poll_offer_button_cancel` and the frame's `header_button_close` refuse for good (`onCancel` /
- * `onClose`: `RWPM_REJECT`, which tells the server); `poll_offer_button_later` only drops the offer
- * (`onLater`), sending nothing.
+ * The offer to take part in a poll (`PollOfferDialog`, layout `poll_offer`). OK takes part. Cancel
+ * and the close button refuse for good, which tells the server. Later only drops the offer and sends
+ * nothing.
  *
- * The headline and summary are the poll's `htmlText`, set as markup. The constructor then grows (or shrinks) the window by what
- * `poll_offer_summary_wrapper` holds beyond its own height (`scrollableRegion.height -
- * visibleRegion.height`), which moves the border and the buttons anchored to its bottom. It does the
- * same for `poll_offer_headline_wrapper`, a name the layout does not have - its wrapper is
- * `poll_offer_header_wrapper` - so the headline never moves the window.
+ * The window grows or shrinks with the summary, which is markup. Flash does the same for the
+ * headline under a wrapper name the layout does not have, so the headline never moves the window.
  */
 import { TemplateWindow, TemplateWindows } from '#base/theme';
 

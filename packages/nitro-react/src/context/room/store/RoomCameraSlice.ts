@@ -21,9 +21,9 @@ type Actions = {
     setCameraFollowDisabled: (disabled: boolean) => void;
     setFollowDuration: (duration: number) => void;
     disableFollowTemporarily: (duration: number) => void;
-    /** `RoomEngine.onToolbarClicked`: `activateFollowing(cameraFollowDuration)` and `reset()`. */
+    /** Follows again and resets the camera. */
     reactivateCameraFollowing: () => void;
-    /** `RoomCamera.reset` alone: the next update looks for the target again, as build 140 has it do once a cinematic camera lets go. */
+    /** Resets only: the next update looks for the target again, as when a cinematic camera lets go. */
     resetRoomCamera: () => void;
 };
 
@@ -48,7 +48,8 @@ export const createRoomCameraSlice: StateCreator<RoomCameraSlice, [], [], RoomCa
         set({ cameraFollowDisabled: true, followDuration: duration });
         setTimeout(() => set({ cameraFollowDisabled: false }), duration);
     },
-    // The duration is `cameraFollowDuration`'s 1000; `room.camera.follow_user` gates the following itself in `useRoomCamera`.
+    // 1000 is `cameraFollowDuration`; `useRoomCamera` itself gates following on
+    // `room.camera.follow_user`.
     reactivateCameraFollowing: () => set(x => ({ followDuration: 1000, cameraResetRequests: x.cameraResetRequests + 1 })),
     resetRoomCamera: () => set(x => ({ cameraResetRequests: x.cameraResetRequests + 1 })),
 });

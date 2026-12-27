@@ -34,10 +34,9 @@ const DOUBLE_TAP_DISTANCE = 24;
 const distance = (x: number, y: number, toX: number, toY: number) => Math.hypot(x - toX, y - toY);
 
 /**
- * A frame's scaler drag (Flash's `WindowMouseScaler`): the size the user gives the frame, kept per
- * frame `id` (`frameStorage`). Pixi's `FederatedPointerEvent` has no pointer capture, so the
- * gesture runs on window-level `pointermove` / `pointerup` listeners, as `useFrameDrag` does. The
- * limits are the caller's (`Frame`, from its layout and variant).
+ * A frame's scaler drag (`WindowMouseScaler`): the user's size, kept per frame `id`
+ * (`frameStorage`). It listens on `window`, as Pixi has no pointer capture. The limits are the
+ * caller's.
  */
 export const useFrameResize = (
     id: string | undefined,

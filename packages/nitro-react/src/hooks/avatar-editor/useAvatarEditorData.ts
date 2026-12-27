@@ -1,9 +1,6 @@
 /**
- * Derives the part grid and colour palettes for one figure set type - the React-first port of
- * the old `AvatarEditorUtilities.createCategory` + `CategoryData` classes: instead of mutable
- * category objects with notifier callbacks, everything is computed from the store's figure and
- * the avatar structure on demand, and selection state is simply "what the figure currently
- * wears".
+ * The part grid and colour palettes for one figure set type, computed from the store's figure and
+ * the avatar structure. The selection is whatever the figure currently wears.
  */
 import { IFigurePartSet, IPartColor } from '@nitrodevco/nitro-api';
 import { GetAvatarRenderManager } from '@nitrodevco/nitro-renderer';
@@ -61,7 +58,6 @@ export const useAvatarEditorData = (setType: string): { parts: AvatarEditorPartD
         const selectedColorIds = selected?.colorIds?.length ? selected.colorIds : [ firstSelectableColorId(setType, clubLevel) ];
         const selectedColors = selectedColorIds.map(colorId => palette.getColor(colorId));
 
-        // --- the part grid -----------------------------------------------------------------
         const sets = getAvatarEditorPartSets(type, { gender, clubLevel, figureSetIds, clubItemsFirst, clubItemsDimmed });
 
         const parts: AvatarEditorPartData[] = sets.map(partSet => ({
@@ -76,7 +72,7 @@ export const useAvatarEditorData = (setType: string): { parts: AvatarEditorPartD
             disabled: partSet.clubLevel > clubLevel,
         }));
 
-        // A non-mandatory set type offers the "clear" cell first (`isntMandatorySet`).
+        // A non-mandatory set type offers the "clear" cell first.
         const mandatory = renderManager.getMandatoryAvatarPartSetIds(gender, clubItemsDimmed ? 2 : clubLevel);
 
         const hasClear = !mandatory.includes(setType);
@@ -85,9 +81,8 @@ export const useAvatarEditorData = (setType: string): { parts: AvatarEditorPartD
             parts.unshift({ id: -1, partColors: [], usesColors: false, isClear: true, isClub: false, isSellable: false, selected: !selected, disabled: false });
         }
 
-        // --- the colour palettes ------------------------------------------------------------
-        // `AvatarEditorGridView.initFromList` ends on the selected item's `showPalettes(colorLayerCount)`;
-        // the clear item, selected while nothing of the set type is worn, has no part set and so no layers.
+        // The palettes follow the selected item's colour layer count. The clear item, selected while
+        // nothing of the set type is worn, has no part set and so no layers.
         const layerCount = selected ? Math.max(1, ...(sets.find(partSet => partSet.id === selected.setId)?.parts ?? []).map(part => part.colorLayerIndex)) : 1;
         const maxColorLayers = (hasClear && !selected) ? 0 : Math.min(MAX_COLOR_LAYERS, layerCount);
         const colors = [ ...palette.colors.values() ]

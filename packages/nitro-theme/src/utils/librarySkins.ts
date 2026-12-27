@@ -1,20 +1,18 @@
 /**
- * The window skins build 140 added for wired's windows, cut from the window manager library's own bitmaps
- * where the served theme has none: `frame` 8 (`habbo_skin_frame_dialog` in `habbo_window_layout_frame_dialog`),
- * the cutscene `border` 17 and the choice `border` 18 (`habbo_skin_border_17`, `habbo_skin_border_18` in
- * `habbo_window_layout_cutscene_choice`).
+ * The window skins wired's windows need, cut from the window manager library's own bitmaps where the
+ * served theme has none: `frame` 8, the cutscene `border` 17 and the choice `border` 18.
  *
- * The theme bundle carries the bitmaps as soon as the library has them, its variants only once its theme was
- * built from that release; until then these windows would fall back to the default chrome. A variant the
+ * The theme bundle has the bitmaps as soon as the library does, but its variants only once its theme
+ * is built from that release; until then these windows would use the default chrome. A variant the
  * theme has is never replaced.
  */
 import type { SpriteFrame } from './spriteFrame';
 import type { ThemeVariantsData } from './themeRegistry';
 
-/** The frame's title bar is tinted and its body is not (`colorize="false"`): the bitmap's rows above and below this. */
+/** The title bar is tinted and the body is not (`colorize="false"`): they split at this row. */
 const TITLE_BAR_HEIGHT = 47;
 
-/** `habbo_window_layout_cutscene_choice`: its face and its outline are both blended at this. */
+/** The face and outline are both blended at this. */
 const CHOICE_BLEND = 0.9375;
 
 /** One piece of a library bitmap drawn into a skin's own sheet, at `x`, `y` in it. */
@@ -37,7 +35,7 @@ export interface LibrarySkinSheet {
 
 interface LibrarySkin {
     sheets: readonly LibrarySkinSheet[];
-    /** The variants it stands for, by cascade key then variant id. */
+    /** By cascade key then variant id. */
     variants: ThemeVariantsData['variants'];
     cascade?: ThemeVariantsData['cascade'];
 }
@@ -101,8 +99,8 @@ const SKINS: readonly LibrarySkin[] = [
 ];
 
 /**
- * The theme with the library's skins it lacks, and the sheets those draw from. A skin is added whole or
- * not at all: only when the library has its bitmaps and the theme has none of its variants.
+ * Returns the theme with the skins it lacks, and their sheets. A skin is added whole or not at all:
+ * only when the library has its bitmaps and the theme has none of its variants.
  */
 export const withLibrarySkins = (theme: ThemeVariantsData, hasAsset: (asset: string) => boolean): { theme: ThemeVariantsData; sheets: LibrarySkinSheet[] } => {
     const variants = { ...theme.variants };

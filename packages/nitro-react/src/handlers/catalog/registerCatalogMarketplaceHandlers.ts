@@ -1,37 +1,32 @@
 /**
- * The marketplace packets `HabboCatalog` listens to and hands to its `MarketPlaceLogic`
- * (`onMarketPlaceOffers` ... `onMarketplaceMakeOfferResult`), writing the window's
- * `CatalogMarketplaceSlice`:
+ * The marketplace packets, written to the window's `CatalogMarketplaceSlice`:
  *
- * - `MarketPlaceOffersMessage` / `MarketPlaceOwnOffersMessage`: `onOffers` / `onOwnOffers` - the
- *   held list is replaced and the widgets told (`listUpdatedNotify`).
- * - `MarketplaceBuyOfferResultMessage`: `onBuyResult` - 1 bought (the search is repeated), 2 gone
- *   (dropped from the list, with an alert), 3 the price went up (the offer comes back under its
- *   new id and price at the end of the list, one fewer on offer, and the confirmation opens again
- *   with the "higher" header - Flash's `Map.add` refuses a key it holds, so an offer that keeps
- *   its id is dropped instead), 4 not enough credits.
+ * - `MarketPlaceOffersMessage` / `MarketPlaceOwnOffersMessage`: the held list is replaced and the
+ *   widgets told.
+ * - `MarketplaceBuyOfferResultMessage`: 1 bought (the search is repeated), 2 gone (dropped from the
+ *   list, with an alert), 3 the price went up (the offer comes back under its new id and price at
+ *   the end of the list, one fewer on offer, and the confirmation opens again with the "higher"
+ *   header; Flash's `Map.add` refuses a key it holds, so an offer that keeps its id is dropped
+ *   instead), 4 not enough credits.
  * - `MarketplaceCancelOfferResultMessage`, `MarketplaceCancelAllOffersResultMessage`,
  *   `MarketplaceClearOwnHistoryResultMessage`: the own offers taken back or marked seen leave the
- *   list (`removeOfferIds`), or an alert says it failed. A clear only empties the list when it is
- *   still the category it was asked for.
+ *   list, or an alert says it failed. A clear only empties the list when it is still the category it
+ *   was asked for.
  * - `MarketplaceItemStatsMessage`: kept only when it is about the furni last asked about.
  * - `MarketplaceConfigurationMessage`: the average price period the texts name.
  * - `MarketplaceMakeOfferResultMessage`: a new offer of one's own makes the catalogue repeat its
  *   last search (the inventory answers the same packet for its own dialog).
  *
- * And the four of build 116's private offer list, which its `HabboCatalog` hands to the
- * `MarketPlaceLogic` (`unk_043f33`, `unk_bd9242`, `unk_ce5158`) and that to its list
- * (`UnknownClass_7924a9`) - what each does is `catalogMarketplaceCommands`':
+ * And the four of the private offer list (see `catalogMarketplaceCommands`):
  *
  * - `PrivateMarketplaceOffersReceivedMessage` / `PrivateMarketplaceOffersSentMessage`: the list of
- *   that direction, shown only while the window is up asking for it (`unk_6bd937`).
- * - `PrivateMarketplaceBuyResultMessage` / `PrivateMarketplaceCancelResultMessage`: `onBuyResult` /
- *   `onCancelResult` - the offers let go, an alert unless it worked, the list asked for again. The
- *   cancel result answers a take back and build 128's recall of every sent offer
- *   (`RecallAllPrivateMarketplaceOffersComposer`) alike, and lets the recall go too.
+ *   that direction, shown only while the window is up asking for it.
+ * - `PrivateMarketplaceBuyResultMessage` / `PrivateMarketplaceCancelResultMessage`: the offers let
+ *   go, an alert unless it worked, the list asked for again. The cancel result answers a take back
+ *   and the recall of every sent offer (`RecallAllPrivateMarketplaceOffersComposer`) alike, and lets
+ *   the recall go too.
  *
- * The private offer's make-offer result is the inventory's (`registerInventoryMarketplaceHandlers`);
- * build 116's catalogue answers no make-offer result, public or private.
+ * The private offer's make-offer result is the inventory's (`registerInventoryMarketplaceHandlers`).
  */
 import { MarketplaceBuyOfferResultMessage, MarketplaceCancelAllOffersResultMessage, MarketplaceCancelOfferResultMessage, MarketplaceClearOwnHistoryResultMessage, MarketplaceConfigurationMessage, MarketplaceItemStatsMessage, MarketplaceMakeOfferResultMessage, MarketPlaceOffersMessage, MarketPlaceOwnOffersMessage, PrivateMarketplaceBuyResultMessage, PrivateMarketplaceCancelResultMessage, PrivateMarketplaceOffersReceivedMessage, PrivateMarketplaceOffersSentMessage } from '@nitrodevco/nitro-packets';
 import { StoreApi } from 'zustand';
@@ -44,7 +39,7 @@ import { createMarketplaceItemStats, createMarketplaceOfferData, MARKETPLACE_MAK
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
-/** `MarketplaceBuyOfferResultEvent`'s results. */
+/** The buy result codes. */
 const BUY_RESULT_OK = 1;
 const BUY_RESULT_NOT_AVAILABLE = 2;
 const BUY_RESULT_PRICE_CHANGED = 3;

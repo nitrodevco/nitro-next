@@ -1,10 +1,7 @@
 /**
- * Where the navigator opens. Flash puts it where the server's preferences say
- * (`NavigatorView.setInitialWindowDimensions`, NavigatorView.as:149-157, WIN63-202610201032), and the
- * server keeps what the client last sent of it - its own default for a player who never moved it.
- * A theme's `frame.overrides.navigator.position` is the first place for a player who has not placed
- * the window: it goes over the server's preferences until the player drags the window, and from then
- * on the server's (the player's own) win. Where the window was last this session beats both.
+ * Where the navigator opens. Where it was last this session wins. Otherwise it is where the server's
+ * preferences say, which for a player who never moved it is the server's own default. So a theme's
+ * `frame.overrides.navigator.position` goes over the preferences until the player drags the window.
  */
 export const navigatorFirstPosition = (
     opening: { x: number; y: number } | undefined,
@@ -22,8 +19,8 @@ export const navigatorFirstPosition = (
 const PLACED_KEY_PREFIX = 'nitro:navigator-placed:';
 
 /**
- * Whether this player dragged the navigator in this browser: the server's preferences are their own
- * place then, not its default. Storage that is unavailable only means the theme's place is used.
+ * Whether this player dragged the navigator in this browser, which makes the server's preferences
+ * their own place. Unavailable storage only means the theme's place is used.
  */
 export const isNavigatorPlacedByPlayer = (userId: number): boolean => {
     try {

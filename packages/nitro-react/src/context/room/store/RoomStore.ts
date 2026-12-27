@@ -43,9 +43,9 @@ export interface SetRoomOptions {
 
 type Actions = {
     /**
-     * Adopts a new room (or none) and resets every slice to a fresh copy of its initial state - or to
-     * `options.state`, for a room that was drawn before it was entered. The flood control block stays:
-     * `RoomUI._reuseRoomDesktopWidgetTypes` hands the chat input widget, its countdown running, to the next room.
+     * Adopts a new room (or none) and resets every slice to a fresh copy of its initial state, or to
+     * `options.state` for a room that was drawn before it was entered. The flood control block
+     * stays, as the chat input, its countdown running, goes on into the next room.
      */
     setRoom: (room: IRoom | undefined, options?: SetRoomOptions) => void;
 };
@@ -53,10 +53,9 @@ type Actions = {
 export type RoomStore = State & Actions & RoomMouseSlice & RoomSessionSlice & RoomCameraSlice & RoomChatSlice & RoomSelectedObjectSlice & RoomStackingHeightMapSlice & RoomUsersSlice & RoomWidgetSlice & RoomDoorbellSlice & RoomPollSlice & RoomCustomUserNotificationSlice & RoomQuizSlice & RoomFriendRequestSlice & RoomSettingsFormSlice & RoomFloorPlanSlice & RoomPetsSlice & RoomBotsSlice & RoomSoundSlice & RoomChooserSlice & RoomTeleportRelinkSlice & RoomCinematicSlice;
 
 /**
- * Everything a room starts with, as a fresh deep copy: the store's own initial state with the
- * actions left out. Deriving it from the store means a new slice resets with the room without
- * being listed anywhere, and copying it means state a slice mutates in place - the mouse slice's
- * event id maps - cannot carry the previous room's contents into the next one.
+ * A fresh deep copy of the store's own initial state, actions left out. Deriving it from the store
+ * means a new slice resets with the room without being listed anywhere, and copying it means state a
+ * slice mutates in place (the mouse slice's event id maps) cannot carry into the next room.
  */
 const freshRoomState = (store: StoreApi<RoomStore>): Partial<RoomStore> => structuredClone(Object.fromEntries(
     Object.entries(store.getInitialState()).filter(([ , value ]) => typeof value !== 'function'),
@@ -71,11 +70,12 @@ export const roomStateOf = (store: StoreApi<RoomStore>): RoomState => Object.fro
 let scope: StoreApi<RoomStore> | undefined = undefined;
 
 /**
- * Not Flash's: runs `run` with `roomStore` - its `getState`, `setState` and every action of it, the ones a
- * packet handler took when it was registered too - reading and writing `store` instead, and `getRoom`
- * answering `store`'s room. It is how a client module's secondary room is fed through the client's own
- * room handlers (`commands/room/secondaryRooms.ts`) without touching the room on screen: nothing that
- * listens to `roomStore` hears it. Synchronous only; a scope inside a scope is the inner one's.
+ * Not in Flash: runs `run` with `roomStore` (its `getState`, `setState` and every action, including
+ * ones a packet handler took when it was registered) reading and writing `store` instead, and
+ * `getRoom` answering `store`'s room. A client module's secondary room is fed this way through the
+ * client's own room handlers (`commands/room/secondaryRooms.ts`) without touching the room on
+ * screen: nothing listening to `roomStore` hears it. Synchronous only; a scope inside a scope is the
+ * inner one's.
  */
 export const runInRoomStoreScope = <T>(store: StoreApi<RoomStore>, run: () => T): T => {
     const previous = scope;
@@ -147,9 +147,8 @@ export const createRoomStore = (scopable: boolean = false) => createStore<RoomSt
 });
 
 /**
- * The one RoomStore for the whole client. There is only ever one room on screen, and the store
- * resets itself per room in `setRoom`, so it can live as long as the app: components read it
- * through their hooks, and packet handlers read and write it through `getState()`, which is
- * always current - a batch of packets is dispatched without React rendering in between.
+ * The one RoomStore for the whole client. It resets itself per room in `setRoom`, so it can live as
+ * long as the app. Packet handlers use `getState()`, which is always current: a batch of packets is
+ * dispatched without React rendering in between.
  */
 export const roomStore = createRoomStore(true);

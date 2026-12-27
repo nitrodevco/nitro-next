@@ -3,10 +3,8 @@ import { configReader } from '#base/utils/configReader';
 import { useConfigData } from './useConfigData';
 
 /**
- * A configuration flag as Flash reads it (`HabboConfigurationManager.getBoolean`): `"1"` or `"true"`
- * in any case, as the hotel's external variables write them - a JSON `true` or `1` alike. A key that is
- * not set at all is `fallback`, `false` unless the caller says otherwise, as code that checks
- * `propertyExists` first does; a key set to anything else is `false`.
+ * A configuration flag: `"1"` or `"true"` in any case, or a JSON `true` or `1`. An unset key gives
+ * `fallback`; any other value is `false`.
  *
  * Use it rather than `useConfigValue<boolean>(key) === true`, which reads a hotel's `"1"` or
  * `"true"` as off.

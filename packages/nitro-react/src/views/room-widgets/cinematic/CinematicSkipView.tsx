@@ -1,6 +1,6 @@
 /**
- * The cinematic camera's "skip" button - the `cinematic_skip` window build 140's `UnknownClass_6a3629`
- * takes out of its template and lays right over the chat, in the middle of the upper bar.
+ * The cinematic camera's "skip" button (`cinematic_skip`), right over the chat, in the middle of the
+ * upper bar.
  */
 import { useSyncExternalStore } from 'react';
 

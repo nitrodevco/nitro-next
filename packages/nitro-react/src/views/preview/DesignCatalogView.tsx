@@ -1,9 +1,8 @@
 /**
- * The catalogue in the preview host's design window, drawn by the game's own `CatalogView` with sample
- * content in place of the server's: a tab per sample page and the page of the state's layout open, so
- * the parts its code builds inside the window - the page layout, the badge display page's
- * `badgeGridItem` per badge - are drawn there and a press names them (`DesignPreviewView`). Nothing is
- * sent: the store is fed as `onCatalogIndex` and `onCatalogPage` would fill it. Not a Flash feature.
+ * The catalogue in the preview host's design window: the game's own `CatalogView` with a sample tab
+ * and page per state, so a press names the parts its code builds inside the window
+ * (`DesignPreviewView`). Nothing is sent: the store is filled as `onCatalogIndex` and
+ * `onCatalogPage` would fill it. Not a Flash feature.
  */
 import { CatalogTypeEnum, ICatalogNode } from '@nitrodevco/nitro-api';
 import { useEffect } from 'react';
@@ -15,10 +14,9 @@ import { CATALOG_WINDOW, DESIGN_STATES } from '#base/preview/designStates';
 import { usePreviewSample } from '#base/preview/usePreviewSample';
 import { CatalogView } from '#base/views/catalog/CatalogView';
 
-/** A catalogue node as the index packet brings one. */
 const node = (pageId: number, localization: string, depth: number, children: ICatalogNode[] = []): ICatalogNode => ({ depth, parent: undefined, visible: true, icon: 1, pageId, pageName: localization.toLowerCase().replace(/\s+/g, '_'), localization, offerIds: [], children });
 
-/** The index: a tab per state, its page under it (`getNode`'s depths and parents). */
+/** The sample index: a tab per state with its page under it. */
 const sampleIndex = () => {
     const tabs = (DESIGN_STATES[CATALOG_WINDOW] ?? []).map((state, index) => node(index + 1, state.name, 1, [ node(100 + index, state.name, 2) ]));
     const root = node(-1, 'root', 0, tabs);
@@ -31,7 +29,6 @@ const sampleIndex = () => {
     return root;
 };
 
-/** Opens the page of the state's layout, as `onCatalogPage` shows it. */
 const showSamplePage = (state: string) => {
     const store = getCatalogStore(CatalogTypeEnum.Normal);
     const states = DESIGN_STATES[CATALOG_WINDOW] ?? [];

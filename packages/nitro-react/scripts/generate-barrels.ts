@@ -1,10 +1,8 @@
 /**
- * Rewrites every barrel (`index.ts`) under the generated roots from what is actually on disk:
- * each directory's barrel re-exports its own modules and the barrels of its subdirectories. A
- * module added without touching a barrel is therefore one run of this away from being importable,
- * rather than a missing line nobody notices until something fails to resolve.
+ * Rewrites every barrel (`index.ts`) under the generated roots from what is on disk: each
+ * directory's barrel re-exports its own modules and the barrels of its subdirectories.
  *
- * The roots are `src/context/<feature>` (one barrel tree per feature - there is deliberately no
+ * The roots are `src/context/<feature>` (one barrel tree per feature; there is deliberately no
  * barrel for `src/context` itself: import a feature, `#base/context/room`, not the whole of the
  * client state), and `src/hooks`, `src/handlers`, `src/commands`, `src/components`, `src/utils`,
  * `src/chat`, `src/wired` (the wired element models), `src/sound` (the sound manager) and
@@ -21,10 +19,9 @@ const SRC_ROOT = join(import.meta.dirname, '..', 'src');
 const MODULE_PATTERN = /\.tsx?$/;
 /**
  * Left out of every barrel, besides the barrels themselves, tests, declarations and `*.check.ts`
- * type assertions only `tsc` reads (`clientModuleSdk.check.ts`): the wired
- * element registry and its six registration files. They are the one place under `src/wired` that
- * imports views, and the views (through the wired kit) import `#base/wired` back - a barrel that
- * reached them would be evaluated half-way round that cycle. Import them by path:
+ * type assertions only `tsc` reads: the wired element registry and its six registration files. They
+ * are the one place under `src/wired` that imports views, and the views import `#base/wired` back,
+ * so a barrel that reached them would be evaluated half-way round that cycle. Import them by path:
  * `#base/wired/WiredElementRegistry`.
  */
 const EXCLUDED = /(^index\.ts$)|(\.test\.tsx?$)|(\.d\.ts$)|(\.check\.ts$)|(^WiredElementRegistry\.ts$)|(^(trigger|action|condition|addon|selector|variable)Elements\.ts$)/;

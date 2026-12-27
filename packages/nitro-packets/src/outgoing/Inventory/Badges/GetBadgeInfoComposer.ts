@@ -4,7 +4,7 @@ export type GetBadgeInfoComposerType = {
     badgeCode: string;
 };
 
-/** `GetBadgeInfoMessageComposer`: the hotel-wide figures for one badge - the badge display asks for its badge's. */
+/** The hotel-wide figures for one badge. */
 export class GetBadgeInfoComposer implements IOutgoingPacket<GetBadgeInfoComposerType> {
     public constructor(private params: GetBadgeInfoComposerType) { }
 

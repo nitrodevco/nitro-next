@@ -1,16 +1,13 @@
 /**
- * The wired menu's packets - `WiredMenuController` and the listeners its tabs add
- * (`WiredMenuSettingsTab`, `WiredMenuMonitorTab`, `WiredMenuInspectionTab`, `WiredMenuOverviewTab`,
- * `WiredMenuChestsTab`), plus the room log and variable management controllers it owns.
+ * The wired menu's packets, including its tabs', the room log's and variable management's.
  *
- * The view is disposed when the room goes (`REE_DISPOSED`) and when `WiredPermissions` takes the
- * read permission away; the room's change is watched here, the store itself is reset by
- * `bridgeWiredRoomLifecycle`. `WiredPermissions` and `AccountPreferences` are stored by
- * `registerWiredPermissionsHandlers`; this only reacts to them.
+ * The view is disposed when the room goes and when the read permission is taken away. The
+ * permissions and account preferences are stored by `registerWiredPermissionsHandlers`; this only
+ * reacts to them.
  *
- * What the reference server (turbo-cloud) sends of these: the settings, stats, error logs,
- * variables for an object and variable holders. It never sends `WiredMenuError`, the room logs,
- * the transaction logs or anything of the variable management windows.
+ * The reference server (turbo-cloud) sends the settings, stats, error logs, variables for an object
+ * and variable holders. It never sends `WiredMenuError`, the room logs, the transaction logs or
+ * anything of the variable management windows.
  */
 import { WiredAllVariableHoldersMessage, WiredErrorLogsMessage, WiredMenuErrorMessage, WiredPermissionsEventMessage, WiredRoomLogsMessage, WiredRoomSettingsMessage, WiredRoomStatsMessage, WiredSetUserPermanentVariableResultMessage, WiredTransactionLogListMessage, WiredUserPermanentVariablesMessage, WiredUserVariablesListMessage, WiredVariablesForObjectMessage, YouAreControllerMessage } from '@nitrodevco/nitro-packets';
 
@@ -24,11 +21,11 @@ import { on, subscribeAll } from '../packetSubscriptions';
 export const registerWiredMenuHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { patchWiredMenu } = wiredStore.getState();
 
-    // `REE_DISPOSED`: the view goes with the room. The state is reset by the room lifecycle bridge.
+    // The view goes with the room. The room lifecycle bridge resets the state.
     const unsubscribeRoom = onRoomLeft(disposeWiredMenu);
 
     const unsubscribePackets = subscribeAll(subscribe, [
-        // `onWiredPermissions`: without the read permission the view is disposed.
+        // Without the read permission the view is disposed.
         on(WiredPermissionsEventMessage, (data) => {
             if (!data.canRead) disposeWiredMenu();
         }),
@@ -40,10 +37,8 @@ export const registerWiredMenuHandlers = ({ send, subscribe }: WebSocketConnecti
             onWiredInspectionMenuError(data.errorCode);
         }),
 
-        // `WiredMenuSettingsTab.onWiredSettings`.
         on(WiredRoomSettingsMessage, data => patchWiredMenu({ settingsModifyMask: data.modifyPermissionMask, settingsReadMask: data.readPermissionMask, settingsTimezone: data.timezone })),
 
-        // `WiredMenuMonitorTab.onRoomStatsEvent` / `onErrorLogsEvent`.
         on(WiredRoomStatsMessage, data => patchWiredMenu({ monitorStats: data.roomStats })),
 
         on(WiredErrorLogsMessage, data => patchWiredMenu({ monitorErrors: data.errors })),

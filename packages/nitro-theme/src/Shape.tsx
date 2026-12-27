@@ -10,15 +10,18 @@ import { flashColorFromString, rasterizeShape, ShapeKind } from './utils/shapeRa
 export type { ShapeKind } from './utils/shapeRaster';
 
 export interface ShapeProps extends ThemeLayoutMeta {
-    /** `ShapeController.shape`; anything else is `rectangle` (`normalizeShape`). */
+    /** Anything else is `rectangle`. */
     shape?: ShapeKind;
-    /** The window colour - the fill. A colour with no alpha byte draws opaque, as Flash's alpha-0 layout colour does. */
+    /** The fill. A colour with no alpha byte draws opaque, as Flash's alpha-0 layout colour does. */
     color?: string;
-    /** `stroke_color` (`ShapeController` defaults it to opaque black). */
+    /** Opaque black by default. */
     strokeColor?: string;
-    /** `stroke_thickness`; nothing is stroked below 0.5 (`snappedThickness`). */
+    /** Nothing is stroked below 0.5. */
     strokeThickness?: number;
-    /** `stroke_hsv_shade`: when non-zero the stroke is `HsvLayerColor.deriveColor(color, shade)` and `strokeColor` is ignored. */
+    /**
+     * When non-zero the stroke is `color` shaded by this (`HsvLayerColor.deriveColor`), and
+     * `strokeColor` is ignored.
+     */
     strokeHsvShade?: number;
     /** `radius` of a `round_rectangle`. */
     radius?: number;
@@ -29,11 +32,9 @@ export interface ShapeProps extends ThemeLayoutMeta {
 }
 
 /**
- * The Flash `shape` window (`ShapeController`), drawn the way `ShapeSkinRenderer.draw` draws it:
- * rasterised at the window's laid-out size into one canvas texture shown 1:1 - see
- * `utils/shapeRaster.ts` for the per-pixel rules. A size the layout states is used directly;
- * one Yoga works out (insets, percentages) is read back once laid out, and nothing is drawn
- * before that.
+ * A shape window, rasterised as Flash draws it (`utils/shapeRaster.ts`) into one canvas texture at
+ * the window's laid-out size, shown 1:1. A size Yoga works out is read back once laid out, and
+ * nothing is drawn before that.
  */
 export const Shape = forwardRef<PixiContainer, ShapeProps>(({
     shape = 'rectangle',

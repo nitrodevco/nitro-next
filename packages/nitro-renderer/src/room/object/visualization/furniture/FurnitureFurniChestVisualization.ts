@@ -18,20 +18,15 @@ interface IFloatingIcon {
 }
 
 /**
- * Port of Flash `FurnitureFurniChestVisualization` (obfuscated `§_-712§`, `furniture_furnichest`):
- * a wired chest that, open, floats up to four icons of what it holds above itself. The icon
- * names come from `FurnitureFurniChestLogic` (`furniture_furni_chest_shown_asset_names`); each
- * one is an extra sprite after the chest's own, placed round a slot of `ICON_POSITIONING` with a
- * little randomness, faded the higher it hangs, bobbing two pixels on a 300ms step, mirrored
- * with the chest's direction and ringed in white (`FLOATING_ICON_GLOW_FILTER`). Only drawn at the
- * zoomed-in size.
+ * A wired chest (`furniture_furnichest`) that, open, floats up to four icons of its contents above
+ * itself, named by `FurnitureFurniChestLogic` (`furniture_furni_chest_shown_asset_names`). Each is
+ * an extra sprite after the chest's own, placed round a slot of `ICON_POSITIONING` with a little
+ * randomness, faded the higher it hangs, bobbing in step and mirrored with the chest's direction.
+ * Only drawn zoomed in.
  *
- * Flash also declares a 1200ms cycle (`§_-1a§`) and `INDIVIDUAL_FLOATING_ENABLED = false`, and
- * reads neither; every icon bobs in step (`phase` 0), so neither is carried.
- *
- * Flash measured each icon (`createIconAssets`) before its sprite counted as floating, so the
- * size was read from the chest's own - absent - asset for that sprite and is always 0: the icon
- * hangs from its top-left corner rather than its centre. That is kept.
+ * As in Flash, an icon is measured before its sprite counts as floating, so the size is read from
+ * the chest's own, absent, asset and is always 0: the icon hangs from its top-left corner rather
+ * than its centre.
  */
 export class FurnitureFurniChestVisualization extends FurnitureChestVisualization {
     private static FLOATING_ICON_TAG_PREFIX: string = 'floating_icon_';
@@ -46,7 +41,7 @@ export class FurnitureFurniChestVisualization extends FurnitureChestVisualizatio
         [ [ 14, -50, 2, 2 ], [ -14, -59, 2, 2 ], [ 19, -78, 4, 2 ], [ -20, -90, 4, 2 ] ],
     ];
 
-    /** Flash `GlowFilter(16777215, 1, 2, 2, 10, 1, false, false)`: a hard white ring. */
+    /** A hard white ring. */
     private static FLOATING_ICON_GLOW_FILTER: Filter[] | undefined = undefined;
 
     private _iconAssets: (IGraphicAsset | undefined)[] | undefined = undefined;
@@ -143,7 +138,8 @@ export class FurnitureFurniChestVisualization extends FurnitureChestVisualizatio
         const count = Math.min(FurnitureFurniChestVisualization.MAX_FLOATING_ICONS, this._iconAssetNames.length);
 
         for (let index = 0; index < count; index++) {
-            // Read before this sprite counts as floating (`_icons` is one short): the chest's own name for it.
+            // As in Flash, read before this sprite counts as floating (`_icons` is one short), so
+            // this is the chest's own name for it.
             const asset = this.asset?.getAsset(this.getSpriteAssetName(RoomGeometryScaleType.ZoomedIn, this._layerCount - FurnitureFurniChestVisualization.MAX_FLOATING_ICONS + index));
             const position = FurnitureFurniChestVisualization.ICON_POSITIONING[count][index];
             const x = Math.trunc(position[0] + (Math.random() * (position[2] + 1)) - (position[2] / 2));
@@ -163,7 +159,7 @@ export class FurnitureFurniChestVisualization extends FurnitureChestVisualizatio
         }
     }
 
-    /** Flash `calculateAlphaForYOffset`: 0.9 at 40px up, fading to 0.4 at 100px. */
+    /** 0.9 at 40px up, fading to 0.4 at 100px. */
     private static calculateAlphaForYOffset(y: number): number {
         const low = -40;
         const high = -100;

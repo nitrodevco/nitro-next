@@ -7,15 +7,13 @@ import { useRoomEventDispatcher } from '#base/hooks';
 import { InfostandTeleportRelinkView } from '#base/views/room-widgets/object-infostand/InfostandTeleportRelinkView';
 
 /**
- * The teleport relink dialog of Habbo's build 116 (`UnknownClass_0f9d2a`), which the furni
- * infostand's `relink` button opens (`InfoStandWidget.unk_c24306`, here `openTeleportRelink`). It
- * is the desktop's, not the infostand's corner, and outlives the infostand - only the widget's
- * `dispose` takes it down - so it is mounted with the room's widgets. The choice is sent by
- * `submitTeleportRelink`; the answer comes through the infostand's handlers.
+ * The teleport relink dialog, which the furni infostand's `relink` button opens
+ * (`openTeleportRelink`). It outlives the infostand (only the widget's dispose takes it down), so it
+ * is mounted with the room's widgets. The choice is sent by `submitTeleportRelink`; the answer comes
+ * through the infostand's handlers.
  *
- * While it is up, a furni of its menu selected in the room is chosen in the menu
- * (`unk_4ba407` on `RoomEngineObjectEvent.SELECTED`), which enables the confirm button - not while
- * the answer is awaited, which the store's action refuses.
+ * While it is up, a furni of its menu selected in the room is chosen in the menu, which enables the
+ * confirm button, though not while the answer is awaited.
  */
 export const RoomTeleportRelinkWidget = () => {
     const relink = useRoomStore(x => x.teleportRelink);

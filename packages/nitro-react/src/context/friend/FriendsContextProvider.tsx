@@ -1,7 +1,4 @@
-/**
- * The friend list's store, made once per mount of the provider (`FriendListWrapper`) and handed to
- * the friend list inside it.
- */
+/** The friend list's store, made once per mount of the provider. */
 import { ReactNode, useState } from 'react';
 
 import { FriendsContext } from './FriendsContext';

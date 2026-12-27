@@ -1,8 +1,7 @@
 /**
- * The account's own word filter - `toolbar/extensions/settings/WordFilterSettingsView`'s two
- * message events. The list is asked for by the window when it opens (`requestCustomFilter`), not
- * from another packet, so only the answers are listened for here; the store is a singleton, so
- * a list that arrives before the window is drawn is still the list it shows.
+ * The account's own word filter. The settings window asks for the list when it opens, so only the
+ * answers are listened for here; the store is a singleton, so a list that arrives before the window
+ * is drawn is still the list it shows.
  */
 import { GetCustomFilterResultMessage, ModifyCustomFilterResultMessage } from '@nitrodevco/nitro-packets';
 

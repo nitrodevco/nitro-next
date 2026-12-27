@@ -11,14 +11,10 @@ import { fitWidgetView, useCatalogWidgetView } from '../catalogWidgetView';
 import { catalogAsset, colourCellItem, ColourGridState } from './catalogColourCell';
 
 /**
- * The colour picker of a page, `colourGridWidget.xml` - Flash's `ColourGridCatalogWidget`: the
- * view takes the container's size unless it is tagged `FIXED`, and its `colourGrid` holds the
- * swatches.
- *
- * The swatches come with the events: `COLOUR_ARRAY` (one colour each, from the item grid, the
- * trophies and the old pets; the given index is selected) and `MULTI_COLOUR_ARRAY` (two-tone, from
- * the new pets; the first is selected). A click selects the swatch and sends its index
- * (`CatalogWidgetColourIndexEvent`). Each cell is as big as the event's background art.
+ * The colour picker of a page (`colourGridWidget`). The swatches come with the events:
+ * `COLOUR_ARRAY` (one colour each, the given index selected) and `MULTI_COLOUR_ARRAY` (two-tone, the
+ * first selected). A click selects the swatch and sends its index. Each cell is as big as the
+ * event's background art.
  */
 export const CatalogColourGridWidgetView = ({ page, tags }: CatalogWidgetProps) => {
     const [ state, setState ] = useState<ColourGridState | undefined>(undefined);
@@ -39,7 +35,7 @@ export const CatalogColourGridWidgetView = ({ page, tags }: CatalogWidgetProps) 
     const background = state ? GetAssetManager().getTexture(catalogAsset(state.backgroundAssetName)) : undefined;
     const cellWidth = background?.width ?? 0;
     const cellHeight = background?.height ?? 0;
-    // `populateColourGrid` skips an empty entry, and the index a click sends is the cell's place in the grid.
+    // An empty entry is skipped, and the index a click sends is the cell's place in the grid.
     const cells = state ? state.colours.filter(colours => (colours.length > 0)).map((colours, index) => ({ colours, index })) : [];
 
     const select = (index: number) => {

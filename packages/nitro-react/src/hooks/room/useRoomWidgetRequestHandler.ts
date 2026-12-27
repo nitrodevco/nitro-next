@@ -9,18 +9,12 @@ import { LayoutImage } from '#base/theme';
 import { PRESENT_OPENED_WIDGET, PresentOpenedData, readFurnitureLink } from '#base/utils';
 
 /**
- * The bridge between a room object asking for its dialog and the UI opening it - the Flash
- * client's `RoomObjectEventHandler.handleRoomObjectWidgetRequestEvent`.
+ * Turns a room object's widget requests into room-store state, which the widget declaring that type
+ * picks up (`handleRoomObjectWidgetRequestEvent`).
  *
- * About twenty-five furniture logics already dispatch these: `FurnitureLogic` sends
- * `OPEN_FURNI_CONTEXT_MENU` when the object is selected, `OPEN_WIDGET` from `useObject()` and
- * `CLOSE_WIDGET` when it tears down, and each specialised logic sends its own constant. Every
- * one of them lands here, is turned into room-store state, and is picked up by the widget that
- * declares that type.
- *
- * Two of them carry their name on the logic rather than in the event, exactly as Flash did:
- * `OPEN_WIDGET` reads `logic.widget` (a `RoomWidgetEnum` value) and the context menu reads
- * `logic.contextMenu` (a `ContextMenuEnum` value).
+ * The furniture logics dispatch these. `OPEN_WIDGET` reads its widget from `logic.widget`
+ * (`RoomWidgetEnum`) and the context menu from `logic.contextMenu` (`ContextMenuEnum`), not from the
+ * event, as in Flash.
  */
 export const useRoomWidgetRequestHandler = () => {
     const room = useRoom();
@@ -77,18 +71,16 @@ export const useRoomWidgetRequestHandler = () => {
                 closeRoomWidget(RoomObjectWidgetRequestEvent.DIMMER);
                 return;
             /*
-             * A scoreboard leaves its display state, so it wants its board gone. Flash checked
-             * the board on screen belonged to this furni before closing it, which closing by
-             * object does here.
+             * A scoreboard leaving its display state wants its board gone. Closing by object only
+             * closes the board if it belongs to this furni, as Flash checked.
              */
             case RoomObjectWidgetRequestEvent.HIDE_HIGH_SCORE_DISPLAY:
                 closeRoomWidgetsForObject(event.objectId, category);
                 return;
             /*
-             * A resolution trophy whose achievement was not reached in time has nothing to offer
-             * but news: `FurnitureBadgeDisplayWidgetHandler` answers it with a `simpleAlert`, with
-             * the window manager's `help_error_state` illustration (the same bytes as the help
-             * window's copy, which is the one the bundles carry).
+             * A resolution trophy whose achievement was not reached in time only gets an alert. The
+             * bundles carry the help window's copy of the `help_error_state` illustration, which has
+             * the same bytes.
              */
             case RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_FAILED:
                 showSimpleAlert({
@@ -99,9 +91,8 @@ export const useRoomWidgetRequestHandler = () => {
                 });
                 return;
             /*
-             * The four below ask the server something instead of opening anything themselves,
-             * which is how `RoomObjectEventHandler` treated them: the dialog, if there is one,
-             * comes back with the answer.
+             * The four below ask the server instead of opening anything: the dialog, if any, comes
+             * with the answer.
              */
             case RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_OPEN:
                 // 0: whichever achievement the trophy is already set to.
@@ -116,8 +107,8 @@ export const useRoomWidgetRequestHandler = () => {
                 return;
             }
             /*
-             * The jukebox editor needs three separate answers before it can show anything: what
-             * is in the machine, what you own, and what is playing right now.
+             * The jukebox editor needs three answers before it can show anything: what is in the
+             * machine, what you own and what is playing.
              */
             case RoomObjectWidgetRequestEvent.JUKEBOX_PLAYLIST_EDITOR:
                 send(new GetJukeboxPlayListComposer({}));
@@ -141,10 +132,9 @@ export const useRoomWidgetRequestHandler = () => {
                 return;
             }
             /*
-             * An internal link is not a dialog at all - it is wherever the furni points
-             * (`furniture_data.internalLink`, else `furniture_internal_link`), which Flash's
-             * internal-link widget handler passed to `context.createLinkEvent`. `openClientLink`
-             * is that link bus here, and logs a link it cannot route.
+             * An internal link is not a dialog: it goes where the furni points
+             * (`furniture_data.internalLink`, else `furniture_internal_link`). `openClientLink` logs
+             * a link it cannot route.
              */
             case RoomObjectWidgetRequestEvent.INTERNAL_LINK: {
                 const roomObject = room.getRoomObject(event.objectId, category);
@@ -156,11 +146,9 @@ export const useRoomWidgetRequestHandler = () => {
                 return;
             }
             /*
-             * `PresentFurniWidget.onObjectUpdate`: another gift's card (`RWPDUE_PACKAGEINFO`)
-             * takes down the opened card, and a gift still being opened stops waiting for its
-             * contents (`§_-B28§ = false`). `EcotronBoxFurniWidget.onPresentUpdate` hides a prize
-             * box's card the same way it hides a gift's (`hideInterface`): a box still being opened
-             * keeps waiting.
+             * Another gift's card takes down the opened card, and a gift still being opened stops
+             * waiting for its contents. A prize box's card is only hidden, so a box still being
+             * opened keeps waiting.
              */
             case RoomObjectWidgetRequestEvent.PRESENT:
                 closeRoomWidget(PRESENT_OPENED_WIDGET);
@@ -169,11 +157,9 @@ export const useRoomWidgetRequestHandler = () => {
                 openRoomWidget(request);
                 return;
             /*
-             * `PresentFurniWidget.onEcotronUpdate`: an ecotron box's card only hides the opened
-             * card's window (`hideInterface`), so a gift still waiting for its contents keeps
-             * waiting and shows them when they come. `EcotronBoxFurniWidget._onObjectUpdate`'s
-             * `UPDATE_PACKAGEINFO`: a box's card takes down the last box's, prize and all, and a
-             * box still being opened stops waiting (`§_-B28§ = false`).
+             * An ecotron box's card only hides the opened gift card, so a gift still being opened
+             * keeps waiting and shows its contents when they come. It takes down the last box's
+             * card, prize and all, and a box still being opened stops waiting.
              */
             case RoomObjectWidgetRequestEvent.ECOTRONBOX:
                 if (presentOpenedShowing) closeRoomWidget(PRESENT_OPENED_WIDGET);
@@ -181,9 +167,9 @@ export const useRoomWidgetRequestHandler = () => {
                 openRoomWidget(request);
                 return;
             default:
-                // Opened by type, so a widget component that declares this type picks it up with
-                // no change here. One that nothing renders sits in the store until the object
-                // tears down, which is why the request is worth seeing while tracing.
+                // Opened by type, so a widget component declaring this type picks it up with no
+                // change here. One that nothing renders stays in the store until the object tears
+                // down, so the request is worth tracing.
                 NitroLogger.events('RoomWidgetRequest', event.type, event.objectId);
                 openRoomWidget(request);
         }

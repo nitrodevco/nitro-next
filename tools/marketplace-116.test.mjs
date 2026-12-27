@@ -1,16 +1,11 @@
 /**
- * The marketplace of Habbo's build 116: the search's sixth value (the offer source), the
- * configuration's seven-field tail, offer type 5 (an emerald offer) in the search and the own offers,
- * and the private marketplace's ten packets under the port's own headers (7740 to 7744, the same id
- * both ways) and build 128's recall all (7745 out); the pure parts in `utils/marketplace.ts` (the
- * offer source, the public price line, the private pages in the catalogue index, the recipients of
- * an offer); and the private list's life over the real slice and commands
- * (`catalogMarketplaceCommands`) - asking for a list, the 15-second timers, buying, taking back and
- * build 128's recall all, search and sort, with their confirmations and pending requests, and the
- * answers - and a private offer made from the inventory (`inventoryMarketplaceCommands`). What a
- * private row shows is `packages/nitro-react/test/privateMarketplaceRows.test.ts`'s.
- *
- * Runs the real modules with the stores, the dialogs, the timers and the composers stubbed.
+ * The marketplace: the search's offer source, the configuration's tail, offer type 5 (an emerald
+ * offer), the private marketplace's ten packets under the port's own headers (7740 to 7744, the same
+ * id both ways) and recall all (7745 out); the pure parts in `utils/marketplace.ts`; the private
+ * list's life over the real slice and commands (`catalogMarketplaceCommands`); and a private offer
+ * made from the inventory (`inventoryMarketplaceCommands`). What a private row shows is tested in
+ * `packages/nitro-react/test/privateMarketplaceRows.test.ts`. The stores, dialogs, timers and
+ * composers are stubbed.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -79,7 +74,7 @@ await test('the private marketplace has the port\'s own headers, 7740 to 7744 th
     assert.equal(IncomingHeader.PrivateMarketplaceBuyResultMessage, 7743);
     assert.equal(OutgoingHeader.CancelPrivateMarketplaceOfferComposer, 7744);
     assert.equal(IncomingHeader.PrivateMarketplaceCancelResultMessage, 7744);
-    // Build 128's recall all, answered by the cancel result.
+    // Recall all, answered by the cancel result.
     assert.equal(OutgoingHeader.RecallAllPrivateMarketplaceOffersComposer, 7745);
 });
 
@@ -220,7 +215,7 @@ const loadSource = (path, dependencies, globals = {}) => loadModule(readFileSync
 
 const utils = loadSource('nitro-react/src/utils/marketplace', { '@nitrodevco/nitro-api': {}, '@nitrodevco/nitro-packets': {} });
 
-/** Build 116's English for every key, but for the ones the hotel has here. */
+/** The code's English for every key, but for the ones the hotel has here. */
 const TEXTS = { 'catalog.marketplace.offer.credits': 'credits', 'roomItem.name.500': 'Throne' };
 const localize = (key, fallback) => TEXTS[key] ?? fallback;
 

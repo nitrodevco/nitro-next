@@ -1,30 +1,22 @@
 /**
- * Dragging a catalogue offer into the room and buying it where it lands - the object mover half
- * of Flash's `HabboCatalog`: `isDraggable`, `requestSelectedItemToMover`, `onObjectPlacedInRoom`,
- * `onObjectPlaceOnUser`, `resetObjectMover`, `resetPlacedOfferData`, `syncPlacedOfferWithPurchase`,
- * `cancelFurniInMover` and `itemAddedToInventory`, with the two room engine calls they make
- * (`RoomEngine.initializeRoomObjectInsert` / `cancelRoomObjectInsert`, which
- * `RoomObjectEventHandler` carries out).
+ * Dragging a catalogue offer into the room and buying it where it lands (the object mover half of
+ * `HabboCatalog`).
  *
- * A widget starts a drag with `requestSelectedItemToMover(store, receiver, offer)` - the item grid
- * (`ItemGridCatalogWidget.startDragAndDrop`), the product view and the room preview pass
- * themselves as the receiver, the builders club widget none. The catalogue window hides, and the
- * room's own placement (`useRoomObjectPlace`) moves the ghost and, on the click, dispatches
- * `REOE_PLACED` without sending anything, because the placement source is the catalogue. The
- * catalogue's purchase flow (`useCatalogPurchaseFlow`) hands that event here: in the normal
- * catalogue the object stays in the room half transparent while its purchase confirmation is
- * open (the receiver's `onDragAndDropDone` starts it), and once the bought item reaches the
- * inventory it is placed exactly there (`itemAddedToInventory`); in the builders club the
- * placement is the purchase.
+ * A widget starts a drag with `requestSelectedItemToMover`. The catalogue window hides, and the
+ * room's placement (`useRoomObjectPlace`) moves the ghost and on the click dispatches `REOE_PLACED`
+ * without sending anything. `useCatalogPurchaseFlow` hands that event here:
+ * - in the normal catalogue the object stays in the room half transparent while its purchase
+ *   confirmation is open, and the bought item is placed exactly there once it reaches the inventory;
+ * - in the Builders Club the placement is the purchase.
  *
- * Two Flash quirks are kept. The floor object put back for the confirmation gets
- * `new Vector3d(direction)` with the placed event's 0-7 direction index, where the wall item gets
- * `direction * 45` degrees. And `itemAddedToInventory` switches on the placed object's room
- * category (10 or 20) against the inventory's wallpaper, floor and landscape categories (2, 3, 4),
- * which never match: every dropped item, a wallpaper too, is placed with `PlaceObjectMessageComposer`.
- * `RoomObjectEventHandler`'s repeated placement (`recalibrateMovements` for the builders club's
- * `param11`) is not in the port's room placement; the builders club's repeated drop still starts
- * the next drag, the ghost just starts at its default direction.
+ * Two Flash quirks are kept. The floor object put back for the confirmation gets the placed event's
+ * 0-7 direction index as its direction, where a wall item gets `direction * 45` degrees.
+ * `itemAddedToInventory` compares the placed object's room category (10 or 20) with the inventory's
+ * wallpaper, floor and landscape categories (2, 3, 4), which never match, so every dropped item,
+ * wallpaper too, is placed with `PlaceObjectMessageComposer`.
+ *
+ * Not ported: `recalibrateMovements` for the Builders Club's repeated drop, so the next ghost starts
+ * at its default direction.
  */
 import { CatalogPricingModelEnum, CatalogTypeEnum, FurnitureTypeEnum, IObjectData, IPurchasableOffer, ISelectedRoomObjectData, LegacyDataType, RoomControllerLevelEnum, RoomEngineObjectEvent, RoomEngineObjectPlacedEvent, RoomEngineObjectPlacedOnUserEvent, RoomObjectCategoryEnum, RoomObjectOperationType, RoomObjectPlacementSource, RoomObjectVariableEnum, Vector3d } from '@nitrodevco/nitro-api';
 import { BuildersClubPlaceRoomItemComposer, BuildersClubPlaceWallItemComposer, PlaceObjectComposer } from '@nitrodevco/nitro-packets';
@@ -42,13 +34,10 @@ import { BUILDER_FURNI_PLACEABLE_STATUS_OKAY, getBuilderFurniPlaceableStatusForO
 
 type CatalogStoreApi = StoreApi<CatalogStore>;
 
-/** The furni classes that change a room plane instead of being an object in it. */
+/** These change a room plane instead of being an object in the room. */
 const ROOM_PLANE_CLASSES = [ 'floor', 'wallpaper', 'landscape' ];
 
-/**
- * `hideMainWindow` / `showMainWindow` for the catalogue a drag started from (the normal or the
- * builders club window), marked as the mover's own change.
- */
+/** Shows or hides the catalogue a drag started from, marked as the mover's own change. */
 const setCatalogWindowVisible = (store: CatalogStoreApi, visible: boolean) => {
     const { visibleWindows, showWindow, hideWindow } = systemStore.getState();
     const windowName = getCatalogWindowName(store.getState().catalogType);
@@ -62,12 +51,9 @@ const setCatalogWindowVisible = (store: CatalogStoreApi, visible: boolean) => {
 };
 
 /**
- * `RoomObjectEventHandler.initializeRoomObjectInsert`: the object to place becomes the room's
- * selected object in `OBJECT_PLACE` at (-100, -100), and the overlay icon is made for it but
- * hidden until the pointer leaves the room. Not in a public room (`room_is_public`). The
- * inventory's placements (`HabboInventory.requestSelectedFurniToMover`) pass the item's stuff
- * data as well, and a monster plant dragged in from the pets page passes the posture its growth
- * stage names (`PetsModel.placePetToRoom`).
+ * The object to place becomes the selected object in `OBJECT_PLACE` at (-100, -100), its overlay
+ * icon hidden until the pointer leaves the room. Not in a public room. Inventory placements also
+ * pass the item's stuff data, and a monster plant from the pets page its growth stage's posture.
  */
 export const initializeRoomObjectInsert = (source: string, objectId: number, category: RoomObjectCategoryEnum, typeId: number, instanceData: string | undefined, stuffData?: IObjectData, posture?: string): boolean => {
     const room = getRoom();
@@ -89,17 +75,12 @@ export const initializeRoomObjectInsert = (source: string, objectId: number, cat
     return true;
 };
 
-/**
- * `RoomObjectEventHandler.cancelRoomObjectInsert` -> `resetSelectedObjectData`: whatever is
- * being placed or moved goes back - a placed ghost is removed, a moved object returns to where it
- * was - and nothing is selected for an operation any more.
- */
+/** Whatever is being placed or moved goes back, and nothing is selected for an operation. */
 export const cancelRoomObjectInsert = () => resetSelectedRoomObject(roomStore.getState().selectedObject);
 
 /**
- * `RoomObjectEventHandler.resetSelectedObjectData`: a moved object goes back where it was (one
- * moved straight to a spot, `OBJECT_MOVE_TO`, stays) at full alpha, a placed ghost is removed, and
- * nothing is selected for an operation any more.
+ * A moved object goes back where it was at full alpha (one moved straight to a spot,
+ * `OBJECT_MOVE_TO`, stays) and a placed ghost is removed.
  */
 export const resetSelectedRoomObject = (selectedObject: ISelectedRoomObjectData | undefined) => {
     const room = getRoom();
@@ -139,8 +120,8 @@ export const resetSelectedRoomObject = (selectedObject: ISelectedRoomObjectData 
 };
 
 /**
- * `updateRoom(type, pattern)`: preview a floor, wallpaper or landscape on the room's planes, the
- * other two kept as they are; `reset` puts all three back to the room's own.
+ * Previews a floor, wallpaper or landscape on the room's planes, keeping the other two; `reset`
+ * restores all three.
  */
 const updateRoom = (type: string, pattern: string) => {
     const room = getRoom();
@@ -165,9 +146,9 @@ const updateRoom = (type: string, pattern: string) => {
 };
 
 /**
- * `isDraggable`: `catalog.drag_and_drop` on, a room, a page that allows dragging, the rights to
- * place (the owner, or a group room member in the normal catalogue; the builders club's own
- * placeable status), and a single furni - no bundle, no multi-pack, no effect, no club.
+ * Needs `catalog.drag_and_drop`, a room, a page that allows dragging, the rights to place (the
+ * owner, or a group room member in the normal catalogue; the Builders Club's own placeable status)
+ * and a single furni: no bundle, multi-pack, effect or club.
  */
 export const isCatalogOfferDraggable = (store: CatalogStoreApi, offer: IPurchasableOffer): boolean => {
     const { catalogType, activePage } = store.getState();
@@ -188,10 +169,9 @@ export const isCatalogOfferDraggable = (store: CatalogStoreApi, offer: IPurchasa
 };
 
 /**
- * `requestSelectedItemToMover(receiver, offer, repeat)`: start placing the offer's furni in the
- * room as the catalogue's (`-offerId`, so it can never be a real object), and hide the catalogue
- * while it is placed. Flash leaves a product that is neither floor nor wall furni at category 0;
- * Sulake's own later client refuses it, and so does this.
+ * The object id is `-offerId`, so it can never be a real object, and the catalogue hides while it is
+ * placed. Flash leaves a product that is neither floor nor wall furni at category 0; Habbo's later
+ * client refuses it, and so does this.
  */
 export const requestSelectedItemToMover = (store: CatalogStoreApi, receiver: ICatalogDragAndDropReceiver | undefined, offer: IPurchasableOffer, repeatPlacement: boolean = false) => {
     if (!isCatalogOfferDraggable(store, offer)) return;
@@ -213,7 +193,7 @@ export const requestSelectedItemToMover = (store: CatalogStoreApi, receiver: ICa
             return;
     }
 
-    // A recolorable page's offer is placed showing the colour it is placed with (`createStuffData`).
+    // A recolorable page's offer is shown in the colour it is placed with.
     const stuffData = (offer.page?.layoutCode === RECOLORABLE_FURNITURE_LAYOUT) ? createRecolorableStuffData(product.extraParam) : undefined;
 
     if (!initializeRoomObjectInsert(RoomObjectPlacementSource.CATALOG, -offer.offerId, category, product.classId, product.extraParam || undefined, stuffData)) return;
@@ -227,8 +207,8 @@ export const requestSelectedItemToMover = (store: CatalogStoreApi, receiver: ICa
 };
 
 /**
- * `resetObjectMover(showWindow)`: the drag is over; unless told otherwise the catalogue comes back
- * and its page hears that the room may have changed (`dispatchRoomChangedToCatalogPage`).
+ * The drag is over. Unless `showWindow` is false the catalogue comes back and its page hears that
+ * the room may have changed.
  */
 export const resetObjectMover = (showWindow: boolean = true) => {
     const { isObjectMoverRequested, catalogStore, setIsObjectMoverRequested, setCallbackReceiver } = catalogPurchaseStore.getState();
@@ -244,9 +224,8 @@ export const resetObjectMover = (showWindow: boolean = true) => {
 };
 
 /**
- * `resetPlacedOfferData(keepMover)`: the object put in the room for a purchase goes - the preview
- * furni, or the room's own planes back for a floor, wallpaper or landscape - and, unless
- * `keepMover`, the mover is reset too.
+ * Removes the preview put in the room for a purchase (or restores the room's planes) and, unless
+ * `keepMover`, resets the mover.
  */
 export const resetPlacedOfferData = (keepMover: boolean = false) => {
     if (!keepMover) resetObjectMover();
@@ -271,14 +250,13 @@ export const resetPlacedOfferData = (keepMover: boolean = false) => {
     setPlacedObjectPurchaseData(undefined);
 };
 
-/** `syncPlacedOfferWithPurchase`: a purchase of another offer drops the placed one. */
+/** A purchase of another offer drops the placed one. */
 export const syncPlacedOfferWithPurchase = (offer: IPurchasableOffer) => {
     const { placedObjectPurchaseData } = catalogPurchaseStore.getState();
 
     if (placedObjectPurchaseData && (placedObjectPurchaseData.offerId !== offer.offerId)) resetPlacedOfferData();
 };
 
-/** `cancelFurniInMover`: an offer still in the mover is taken off it. */
 export const cancelFurniInMover = () => {
     const { offerInFurniPlacing, setOfferInFurniPlacing, setIsObjectMoverRequested, callbackReceiver, repeatPlacement } = catalogPurchaseStore.getState();
 
@@ -290,9 +268,8 @@ export const cancelFurniInMover = () => {
 };
 
 /**
- * `toggleCatalog`'s part in the mover: whenever the user opens or closes the catalogue, an offer
- * still being placed is cancelled. The mover's own hiding and showing are not a toggle; the answer
- * says whether this change was one.
+ * Cancels an offer still being placed when the user opens or closes the catalogue. The mover's own
+ * hiding and showing are not a toggle; returns whether this change was one.
  */
 export const cancelMoverOnCatalogToggle = (): boolean => {
     const { windowToggledByMover, setWindowToggledByMover } = catalogPurchaseStore.getState();
@@ -309,12 +286,10 @@ export const cancelMoverOnCatalogToggle = (): boolean => {
 };
 
 /**
- * `onObjectPlacedInRoom`: the catalogue's object was put down - heard by the catalogue the drag
- * started from (each catalogue window listens, as Flash's one `HabboCatalog` does). Placed outside the room (a
- * wallpaper counts when it is over a floor or a wall), the drag just ends. Otherwise the place is
- * kept for the purchase and the receiver is told; the normal catalogue puts a half transparent
- * copy where it landed, the builders club buys it by placing it and starts the next drag when it
- * repeats, or toggles the builders club catalogue (`toggleBuilderCatalog`) when it does not.
+ * Heard by each catalogue window, for drags started from it. Placed outside the room, the drag just
+ * ends (a wallpaper counts when it is over a floor or a wall). Otherwise the place is kept and the
+ * receiver told: the normal catalogue puts a half transparent copy there; the Builders Club buys by
+ * placing it, then starts the next drag when repeating or toggles its catalogue.
  */
 export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: RoomEngineObjectPlacedEvent) => {
     const { isObjectMoverRequested, offerInFurniPlacing: offer, callbackReceiver, catalogStore, repeatPlacement, setPlacedObjectPurchaseData } = catalogPurchaseStore.getState();
@@ -363,7 +338,7 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
     if (catalogType === CatalogTypeEnum.BuildersClub) {
         let pageId = offer.page?.pageId ?? -1;
 
-        // `currentCatalogNavigator.getNodesByOfferId(offerId, true)`: a search hit is placed for its first visible page.
+        // A search hit is placed for its first visible page.
         if (pageId === CATALOG_SEARCH_PAGE_ID) {
             const nodes = (offersToNodes[offer.offerId] ?? []).filter(node => node.visible);
 
@@ -376,7 +351,7 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
         if (repeatPlacement) {
             requestSelectedItemToMover(store, callbackReceiver, offer, true);
         } else {
-            // `toggleCatalog("BUILDERS_CLUB", false, true, "placement")` (build 136): not a manual open.
+            // Not a manual open.
             const { visibleWindows, showWindow, hideWindow } = systemStore.getState();
             const windowName = getCatalogWindowName(CatalogTypeEnum.BuildersClub);
 
@@ -389,8 +364,8 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
 
     const room = getRoom();
 
-    // The receiver's purchase may have been refused already (a short purse clears the placement
-    // as its alert opens, where Flash clears it as the alert closes): then nothing is put back.
+    // The purchase may have been refused already (a short purse clears the placement as its alert
+    // opens, where Flash does so as it closes): then nothing is put back.
     if (!room || (catalogPurchaseStore.getState().placedObjectPurchaseData !== placedData)) return;
 
     if (event.category === RoomObjectCategoryEnum.Floor) {
@@ -404,8 +379,8 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
 };
 
 /**
- * `onObjectPlaceOnUser`: the offer was dropped on an avatar - the receiver hears whose, and the
- * drag ends without the catalogue coming back.
+ * The offer was dropped on an avatar: the receiver hears whose, and the drag ends without the
+ * catalogue coming back.
  */
 export const onObjectPlacedOnUser = (store: CatalogStoreApi, event: RoomEngineObjectPlacedOnUserEvent) => {
     const { isObjectMoverRequested, offerInFurniPlacing, callbackReceiver, catalogStore } = catalogPurchaseStore.getState();
@@ -428,8 +403,8 @@ export const onObjectPlacedOnUser = (store: CatalogStoreApi, event: RoomEngineOb
 };
 
 /**
- * `itemAddedToInventory(typeId, itemId)`: the item bought for a drop has arrived, so it is placed
- * where the offer was put down, if that room is still the one on show.
+ * The item bought for a drop has arrived: it is placed where the offer was put down, if that room is
+ * still on show.
  */
 export const itemAddedToInventory = (send: Send, typeId: number, itemId: number) => {
     const { placedObjectPurchaseData: placed } = catalogPurchaseStore.getState();

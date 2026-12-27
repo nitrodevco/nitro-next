@@ -12,13 +12,11 @@ import { CatalogMarketplaceConfirmationView } from '#base/views/catalog/marketpl
 import { CatalogRentConfirmationView } from '#base/views/catalog/purchase/CatalogRentConfirmationView';
 
 /**
- * The catalogue window's mount, inside the provider of its store (`CatalogWrapper`): registers
- * the window's packet handlers for as long as the store lives, asks for the index the first time
- * the window opens (`HabboCatalog.toggleCatalog` -> `initCatalog`), and shows the window. The
- * purchase flow (`useCatalogPurchaseFlow`) and its dialogs - the purchase confirmation and the
- * rent confirmation - live as long as the store, shown or not, as does the marketplace's purchase
- * confirmation (`MarketplaceConfirmationDialog`, which `MarketPlaceLogic` owns). The first opening
- * also asks for the marketplace configuration (`MarketPlaceLogic`'s constructor).
+ * The catalogue window's mount, inside the provider of its store (`CatalogWrapper`): registers the
+ * window's packet handlers for as long as the store lives, asks for the index and the marketplace
+ * configuration the first time the window opens, and shows the window. The purchase flow
+ * (`useCatalogPurchaseFlow`), its dialogs and the marketplace's purchase confirmation live as long
+ * as the store, shown or not.
  */
 export const CatalogComponent = () => {
     const isVisible = useIsWindowVisible('catalog');
@@ -45,9 +43,8 @@ export const CatalogComponent = () => {
     useEffect(() => {
         if (!isVisible || rootNode) return;
 
-        // `initCatalog` in its order - `createMarketPlace`, `getGiftWrappingConfiguration`, `initBundleDiscounts`, the builders
-        // club count - then `refreshCatalogIndex` (official client capture 2026-10-26, catlab Q1). The club gift info is the club
-        // gift widget's and the club centre's to ask for (`ClubGiftController.set widget`), not the catalogue's.
+        // The order is the one captured from the official client, then `refreshCatalogIndex`. The
+        // club gift info is not asked for here: the club gift widget and the club centre ask for it.
         send(new GetMarketplaceConfigurationComposer({}), new GetGiftWrappingConfigurationComposer({}), new GetBundleDiscountRulesetComposer({}), new BuildersClubQueryFurniCountComposer({}), new GetCatalogIndexComposer({ catalogType }));
     }, [ isVisible, rootNode, catalogType ]);
 

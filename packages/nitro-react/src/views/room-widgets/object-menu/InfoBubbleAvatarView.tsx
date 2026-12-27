@@ -12,17 +12,11 @@ import { useButtonMenu, useMinimizedMenu } from './useButtonMenu';
 import { bindClientModuleMenuRows, useClientModuleMenuButtons } from './useClientModuleMenuButtons';
 
 /**
- * The menu over another user - `AvatarMenuView`, drawn from its
- * `habbo-room-ui-com/avatar_menu_widget` template. What it shows and does is `useAvatarMenu`'s; the
- * bubble, the rows and the sizes are the layout's, the list and the bubble shrinking to the rows
- * shown by the layout's own resize params.
+ * The menu over another user (`AvatarMenuView`, layout `avatar_menu_widget`); `useAvatarMenu`
+ * decides what it shows and does. Its rows keep their colour under the pointer, as in Flash. Client
+ * modules' rows (`api.contextMenu`, menu `user`) follow the actions' rows.
  *
- * `updateButtons` hides every row of `buttons` and shows each mode's rows its conditions pass - the
- * relationship grid in the relationship mode (`showButtonGrid`). A row's click is on its `button`.
- * `AvatarMenuView.buttonEventProc` takes `WME_OVER` for its own tracking and never passes it on, so
- * its rows keep their colour under the pointer. The layout's `blow`, `perform` and `donate_*` rows
- * are not offered: the port has no action behind them. Client modules' rows (`api.contextMenu`, menu
- * `user`) follow the actions' rows.
+ * Not ported: the layout's `blow`, `perform` and `donate_*` rows.
  */
 export interface InfoBubbleAvatarViewProps {
     objectData: ISimpleRoomObjectData;

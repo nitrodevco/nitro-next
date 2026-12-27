@@ -1,10 +1,10 @@
 /**
- * `actiontypes/§_-e1q§` (MOVE_TO_DIRECTION) - the picked furni keep moving in a direction and
- * turn when they hit something.
+ * The picked furni keep moving in a direction and turn when they hit something
+ * (`MOVE_TO_DIRECTION`).
  *
- * Int params: `[ start direction, turn rule, block on user collision ]` - the direction is one of
- * the eight `move_<n>` arrows (0 to 7), the turn rule one of `wiredfurni.params.turn.0` to `.6`,
- * and the last one 1 when a user in the way stops the furni.
+ * Int params: `[ start direction, turn rule, block on user collision ]`. The direction is one of the
+ * eight `move_<n>` arrows (0 to 7), the turn rule one of `wiredfurni.params.turn.0` to `.6`, and the
+ * last one 1 when a user in the way stops the furni.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

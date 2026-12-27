@@ -12,10 +12,10 @@ let frameTime = -1;
 const isPageHidden = () => ((typeof document !== 'undefined') && document.hidden);
 
 /**
- * The time of the frame a ticker listener is running in - what the room is updated to. Pixi moves
- * `lastTime` on only once every listener has run, so inside a listener it is still the frame before's
- * (and after a hidden page, the frame the page was left on); `elapsedMS` is the raw time since then.
- * Only meaningful inside a listener.
+ * The time of the frame a ticker listener is running in, which the room is updated to. Pixi moves
+ * `lastTime` on only once every listener has run, so inside a listener it is still the frame
+ * before's (and after a hidden page, the frame the page was left on); `elapsedMS` is the raw time
+ * since then. Only meaningful inside a listener.
  */
 export const GetTickerFrameTime = (ticker: Ticker) => (ticker.lastTime + ticker.elapsedMS);
 

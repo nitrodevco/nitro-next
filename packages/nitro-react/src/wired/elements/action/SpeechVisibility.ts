@@ -1,10 +1,9 @@
 /**
- * Build 140's `UnknownDefaultActionType_46702a` - sets who sees the speech that triggered the stack,
- * and the colour of the mark its readers get.
+ * Sets who sees the speech that triggered the stack, and the colour of the mark its readers get.
  *
- * Int params: `[ colour ]`, the place in `SPEECH_VISIBILITY_COLORS` (the build's `UnknownClass_1795c4`);
- * one outside the table opens as the first. The box only works stacked with "User Says Keyword", which
- * the server tells with the box (`wiredContext.speechVisibilityEnabled`).
+ * Int params: `[ colour ]`, the place in `SPEECH_VISIBILITY_COLORS`; one outside the table opens as
+ * the first. The box only works stacked with "User Says Keyword", which the server tells with the
+ * box (`wiredContext.speechVisibilityEnabled`).
  */
 import { SPEECH_VISIBILITY_COLORS } from '#base/chat';
 

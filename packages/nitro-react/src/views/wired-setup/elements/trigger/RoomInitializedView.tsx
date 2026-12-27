@@ -1,7 +1,3 @@
-/**
- * `triggerconfs/RoomInitialized.buildInputs` - the usage info (expanded): when a room initializes
- * and why a game should reset itself then.
- */
 import { WiredElementView } from '#base/wired';
 
 import { WiredUsageInfoSection } from '../../kit/WiredUsageInfoSection';

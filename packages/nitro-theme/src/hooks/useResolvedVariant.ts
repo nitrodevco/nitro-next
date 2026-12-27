@@ -7,13 +7,9 @@ export interface ResolvedVariant {
 }
 
 /**
- * The `cascadedVariant`/`resolvedVariant`/`ownCascade` boilerplate every theme component
- * repeats verbatim: read the caller's explicit `variant`, fall back to whatever a parent
- * `VariantCascadeProvider` cascaded down for this component's own cascade key, then to its own
- * `defaultVariant`/`'0'`, then look up what THIS resolved variant cascades to its own children
- * (passed to a `VariantCascadeProvider` wrapping whatever the component renders). Pulled out
- * once here so every component shares the exact same resolution order instead of each
- * reimplementing it.
+ * The variant resolution every theme component shares: the caller's `variant`, else what a parent
+ * `VariantCascadeProvider` cascaded for its cascade key, else `defaultVariant` or `'0'`. Also
+ * returns what that variant cascades to its children.
  */
 export const useResolvedVariant = (cascadeKey: string, variant: string | undefined, defaultVariant: string | undefined): ResolvedVariant => {
     const cascadedVariant = useCascadedVariant(cascadeKey);

@@ -1,24 +1,23 @@
 /**
- * Not Flash's: a patch's `bind` op - what `api.templates.bind` does, written as data, so a theme with
- * no code (a plugin's `template-patches.json`, a hotel's patch in the admin panel) gives an element a
- * value per window or per row of a list: a catalogue tab's icon from the tab's page.
+ * A patch's `bind` op: `api.templates.bind` written as data, so a theme with no code
+ * (`template-patches.json`, an admin panel patch) can give an element a value per window or list
+ * row. Not in Flash.
  *
- * Its values may hold placeholders, filled each time the binding is drawn:
- * - `${ctx.<key>}`: the window's context (for a row, the row's own over it), as a module's binding
- *   function is given it;
- * - `${item.<key>}`: with `items`, the row drawn - `key`, `index`, `list` - or its own context's key;
+ * Values may hold placeholders, filled each time the binding is drawn:
+ * - `${ctx.<key>}`: the window's context (for a row, the row's own over it);
+ * - `${item.<key>}`: with `items`, the row's `key`, `index`, `list` or a key of its context;
  * - `${text.<key>}`: the text of that key;
- * - `${style:<name>}`: a theme style property, filled as the patch file is read.
- * A value that is one placeholder keeps the value's type (a colour stays a number); one inside text is
- * written into it. A relative `asset` is a file beside the patch: the owning plugin's `wwwroot`.
+ * - `${style:<name>}`: a theme style property, filled as the patch file is read. A value that is one
+ *   placeholder keeps its type (a colour stays a number); one inside text is written into it. A
+ *   relative `asset` is a file in the owning plugin's `wwwroot`, beside the patch.
  *
- * Kept free of runtime imports beyond the template helpers, so a test runs it under Node.
+ * No runtime imports beyond the template helpers, so a test runs it under Node.
  */
 import type { TemplateBinding, TemplateItemContext } from './templateBindings';
 import type { TemplateContext } from './templatePatch';
 import { ownedElementName } from './templatePatch';
 
-/** The binding fields a `bind` op may give, and the type each takes. */
+/** With the type each takes. */
 export const TEMPLATE_BIND_FIELDS = {
     caption: 'string',
     htmlText: 'string',
@@ -43,13 +42,13 @@ export const TEMPLATE_BIND_FIELDS = {
 
 export type TemplateBindField = keyof typeof TEMPLATE_BIND_FIELDS;
 
-/** What a `bind` op gives: binding fields, each a value of its type or text with placeholders. */
+/** Each a value of its type or text with placeholders. */
 export type TemplateBindValues = Partial<Record<TemplateBindField, string | number | boolean>>;
 
 /**
- * Binds `element` as `api.templates.bind(template, element, binding, { items, override })` does:
- * without `override` an element its owner added (named as the op's other ops name it), with it one
- * the window's code binds, named as the code names it.
+ * As `api.templates.bind(template, element, binding, { items, override })`: without `override`, an
+ * element its owner added (named as in its other ops); with it, one the window's code binds, named
+ * as the code names it.
  */
 export interface TemplateBindOp {
     element: string;
@@ -60,18 +59,16 @@ export interface TemplateBindOp {
 
 export const isTemplateBindOp = (op: object): op is TemplateBindOp => 'bind' in op;
 
-/** The placeholder roots a `bind` value may name. */
 const PLACEHOLDER = /\$\{([^}]*)\}/g;
 const WHOLE_PLACEHOLDER = /^\$\{([^}]*)\}$/;
 const ROOTED = /^(ctx|item|text)\.(.+)$/;
 const STYLE = /^style:[A-Za-z0-9._:-]+$/;
-/** An address of its own: a scheme, a path from the host's root, or a hotel variable the window fills. */
+/** Not relative: a scheme, a path from the host's root, or a hotel variable the window fills. */
 const NOT_RELATIVE = /^(?:[a-z][a-z\d+.-]*:|\/|\$\{)/i;
 
 /**
- * The element key a `bind` op's binding takes, as the window's bindings are keyed: each part an
- * element `owner` added (`isOwned` of its owned name) by its owned name - and, without `override`,
- * the element itself always, as a module's `bind` names only what it added.
+ * Parts naming elements `owner` added take their owned names. Without `override` the element itself
+ * always does, as a module's `bind` names only what it added.
  */
 export const templateBindElement = (owner: string, op: Pick<TemplateBindOp, 'element' | 'override'>, isOwned: (ownedName: string) => boolean) => {
     const parts = op.element.split('/');
@@ -81,10 +78,7 @@ export const templateBindElement = (owner: string, op: Pick<TemplateBindOp, 'ele
 
 interface AddedInput { name?: string; bindAs?: string; children?: AddedInput[] }
 
-/**
- * The owned names of the elements `ops` add (`insert`'s `add`, `wrap`), their children's too: what a
- * `bind` op beside them names by the short name (`templateBindElement`'s `isOwned`).
- */
+/** Includes their children; a `bind` op names these by the short name. */
 export const templatePatchAddedNames = (owner: string, ops: readonly object[]): Set<string> => {
     const names = new Set<string>();
     const add = (input: AddedInput | undefined) => {
@@ -105,7 +99,7 @@ export const templatePatchAddedNames = (owner: string, ops: readonly object[]): 
     return names;
 };
 
-/** What is wrong with a `bind` op, a sentence each: none for one a client binds. */
+/** One sentence each; empty when the op is valid. */
 export const templateBindProblems = (op: TemplateBindOp): string[] => {
     const problems: string[] = [];
 
@@ -134,8 +128,9 @@ export const templateBindProblems = (op: TemplateBindOp): string[] => {
             for (const [ , name ] of value.matchAll(PLACEHOLDER)) {
                 const rooted = ROOTED.exec(name);
 
-                // `${text.icon.${item.index}}`: filled once, from the key as written, the outer names a
-                // text no hotel has ("icon.${item.index") and the inner is never filled.
+                // Nesting does not work: in `${text.icon.${item.index}}` the outer is read as
+                // written, naming a text no hotel has (`icon.${item.index`), and the inner is never
+                // filled.
                 if (name.includes('${')) problems.push(`bind's ${field} puts a placeholder inside another (${value}): placeholders are filled once and do not nest, so it names no key. Bind each row's own value (\${item.<key>}) or one whole key.`);
                 else if (!rooted && !STYLE.test(name)) problems.push(`bind's ${field} names \${${name}}: a placeholder is \${ctx.<key>}, \${item.<key>}, \${text.<key>} or \${style:<name>}.`);
                 else if (rooted?.[1] === 'item' && op.items !== true) problems.push(`bind's ${field} names \${${name}}, which a row has: give the op "items": true.`);
@@ -153,11 +148,10 @@ export const templateBindProblems = (op: TemplateBindOp): string[] => {
     return problems;
 };
 
-/** What a `bind` op's placeholders are filled from, for one window or row as it is drawn. */
 export interface TemplateBindScope {
-    /** The window's context, a row's own laid over it. */
+    /** With a row's own context laid over it. */
     context: TemplateContext;
-    /** The row drawn, for an `items` binding. */
+    /** For an `items` binding. */
     item?: TemplateItemContext;
     /** The row's own context. */
     itemContext?: TemplateContext;
@@ -181,7 +175,7 @@ const coerce = (value: unknown, type: string): string | number | boolean | undef
     return Number.isFinite(number) ? number : undefined;
 };
 
-/** `path` read from beside `base`; as it is when `base` has no folder to be beside (a `data:` url). */
+/** As is when `base` has no folder (a `data:` url). */
 const beside = (path: string, base: string) => {
     try {
         return new URL(path, base).href;
@@ -209,9 +203,8 @@ const lookup = (name: string, scope: TemplateBindScope): string | number | boole
 };
 
 /**
- * A `bind` op's values as the binding they make for `scope`. A field whose placeholder has no value
- * there (a context key the window does not give), or whose value is not of its type, is left out -
- * the window's own drawn - and passed to `miss`, the placeholder or the field.
+ * A field whose placeholder has no value, or whose value is not of its type, is left out (the
+ * window's own is drawn) and passed to `miss`.
  */
 export const resolveTemplateBind = (values: TemplateBindValues, scope: TemplateBindScope, miss: (what: string) => void): TemplateBinding => {
     const binding: Record<string, unknown> = {};

@@ -1,15 +1,14 @@
 /**
- * `actiontypes/§_-lX§` (OVERRIDE_HEIGHT) - overrides the stacking height of the picked furni.
+ * Overrides the stacking height of the picked furni (`OVERRIDE_HEIGHT`).
  *
- * Int params: `[ height, type ]` - the height 0 to 8000 (slider and input), and the type:
- * 0 sets that height, 1 (`wiredfurni.params.override_height.type.1`) takes no height and greys
- * the slider out.
+ * Int params: `[ height, type ]`. The height is 0 to 8000 (slider and input). Type 0 sets that
+ * height; type 1 (`wiredfurni.params.override_height.type.1`) takes no height and greys the slider
+ * out.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 
-/** `createSliderSection(..., 0, 8000, 1)`. */
 export const OVERRIDE_HEIGHT_MAX = 8000;
 /** The type radio's id that needs no height. */
 export const OVERRIDE_HEIGHT_TYPE_NO_HEIGHT = 1;

@@ -1,10 +1,7 @@
 /**
- * The share panel behind the tool column's link button - `RoomToolsToolbarCtrl.onWindowEvent`'s
- * `button_share`, on `habbo-room-ui-com`'s `share_room` layout, centred (`window.center()`): its
- * `close` tag closes it, `embed_src_txt` holds the embed snippet (`getEmbedData()`),
- * `embed_src_direct_txt` the plain link to the room (`${url.prefix}/room/%roomId%`) and
- * `thumbnail_image` the room's thumbnail (`getThumbnailUrl`), the layout's default room picture while
- * there is none. Flash put the snippet on the clipboard as it opened the window, which the widget does.
+ * The share panel behind the tool column's link button (layout `share_room`): the embed snippet, the
+ * plain room link and the room's thumbnail, or the layout's default picture while there is none. The
+ * widget copies the snippet to the clipboard as it opens, as Flash did.
  */
 import { TemplateWindow } from '#base/theme';
 

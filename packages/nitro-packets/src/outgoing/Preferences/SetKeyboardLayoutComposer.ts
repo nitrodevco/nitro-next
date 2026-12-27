@@ -1,10 +1,7 @@
-// Body filled by hand from build 140's classes - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-/**
- * Build 140's `UnknownClass_57f557`: the other settings' keyboard layout.
- * The header is the port's own (7786).
- */
+/** The keyboard layout from the other settings. The header is the port's own (7786). */
 export type SetKeyboardLayoutComposerType = {
     /** 0 qwerty, 1 azerty, 2 qwertz. */
     layout: number;

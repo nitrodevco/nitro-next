@@ -20,9 +20,8 @@ export interface ImageProps extends ThemeLayoutMeta {
     /** A theme asset key (`'icon-set-src'`) - drawn from the shared atlas, no image of its own. */
     textureKey?: string;
     /**
-     * A texture the caller already holds (an avatar or furni render) - Pixi draws it directly,
-     * so the render is never read back into a base64 URL. Takes precedence over `textureKey`
-     * and `src`.
+     * A texture the caller already holds (an avatar or furni render), drawn directly so it is never
+     * read back into a base64 URL. Takes precedence over `textureKey` and `src`.
      */
     texture?: Texture;
     /** Crop a sub-region out of the image (a shared spritesheet) instead of showing it whole. */
@@ -35,9 +34,8 @@ export interface ImageProps extends ThemeLayoutMeta {
     /** Zoom factor on the render size: `(width ?? native) * scale` - `scale={2}` doubles it, layout box included. */
     scale?: number;
     /**
-     * Per-axis factors on top of `scale`. The magnitude scales that axis's render size; a
-     * negative one mirrors the image along it (`scaleX={-1}` flips it left-to-right) inside the
-     * same box, so a flipped image lays out exactly where the unflipped one would.
+     * Per-axis factors on top of `scale`. A negative one mirrors the image along that axis inside
+     * the same box, so a flipped image lays out where the unflipped one would.
      */
     scaleX?: number;
     scaleY?: number;
@@ -46,45 +44,39 @@ export interface ImageProps extends ThemeLayoutMeta {
     /** The Flash window `blend` of a bitmap - its opacity. */
     alpha?: number;
     /**
-     * The bitmap's `greyscale` variable: drawn as its luminance (`BitmapDataRenderer`'s
-     * `ColorMatrixFilter`, Rec. 709 weights), which `tint` then multiplies like the client's
-     * matrix rows do.
+     * The bitmap's `greyscale` variable: drawn as its luminance (Rec. 709 weights), which `tint`
+     * then multiplies.
      */
     greyscale?: boolean;
     /** The Flash `BLEND_<mode>` tag on a bitmap. */
     blendMode?: BLEND_MODES;
     /**
-     * Draw this as a Flash bitmap window (`static_bitmap` / `bitmap`) with these variables:
-     * `layout` is the window's box, and the image is placed, scaled, tiled, mirrored, turned,
-     * etched and clipped inside it exactly as `BitmapDataRenderer.draw` does - see `FlashBitmap`.
-     * An omitted variable is the client's default, so `bitmap={{}}` stretches the image over its
-     * box. `width`, `height`, `stretch`, `scale*` and `showLoadingPlaceholder` do not apply.
+     * Draw this as a Flash bitmap window (`static_bitmap` / `bitmap`) with these variables: `layout`
+     * is the window's box, and the image is placed, scaled, tiled, mirrored, turned, etched and
+     * clipped inside it (see `FlashBitmap`). An omitted variable is the client's default, so
+     * `bitmap={{}}` stretches the image over its box. `width`, `height`, `stretch`, `scale*` and
+     * `showLoadingPlaceholder` do not apply.
      */
     bitmap?: FlashBitmapVars;
     /**
-     * A `#icon` / `#bg` tag under a `dynamicStyle` host: the host's child rule for its current
-     * state applies - the etching (a solid copy drawn under the bitmap at an offset), the
-     * colour transform and the nudge. See utils/dynamicStyles.ts.
+     * A `#icon` / `#bg` tag under a `dynamicStyle` host: the host's child rule for its current state
+     * applies the etching (a solid copy drawn under the bitmap at an offset), the colour transform
+     * and the nudge.
      */
     dynamicRole?: DynamicStyleRole;
     /**
-     * The window's `mouseThreshold` (0-255, `WindowController.testLocalPointHitAgainstAlpha`):
-     * above 0 a point hits only where the drawn pixel's alpha is at least this much, so a
-     * press on the transparent part of an icon falls through to what is behind it. 0 or absent
-     * is the plain box.
+     * The window's `mouseThreshold` (0-255): above 0 a point hits only where the drawn pixel's alpha
+     * is at least this much, so a press on the transparent part of an icon falls through. 0 or
+     * absent is the plain box.
      */
     hitThreshold?: number;
     /**
-     * The `mouse_dragging_trigger` flag (257): pressing the image drags the nearest enclosing
-     * `Region` with `dragTarget` - see theme/drag.
+     * The `mouse_dragging_trigger` flag: pressing the image drags the nearest enclosing `Region`
+     * with `dragTarget`.
      */
     dragTrigger?: boolean;
     eventMode?: EventMode;
     cursor?: string;
-    /**
-     * Typed as taking Pixi's own event (for a caller who needs it, e.g. to `.stopPropagation()`) -
-     * a plain zero-arg callback is still assignable here.
-     */
     onPointerOver?: (event: FederatedPointerEvent) => void;
     onPointerOut?: (event: FederatedPointerEvent) => void;
     onPointerDown?: (event: FederatedPointerEvent) => void;
@@ -92,17 +84,15 @@ export interface ImageProps extends ThemeLayoutMeta {
     onPointerUpOutside?: (event: FederatedPointerEvent) => void;
     onPointerTap?: (event: FederatedPointerEvent) => void;
     /**
-     * Falls back to `loading.icon.url` while `src` is resolving/erroring, instead of rendering
-     * nothing - or, given as a string, to that texture (an asset key or a url): a furniture icon
-     * waits on the room content loader's `place_holder` icon, as Flash's `getFurnitureIcon` does.
-     * Only meaningful for whole-image (no `frame`) use - for a cropped chrome sprite a generic
-     * loading icon squeezed into that frame's size would look broken.
+     * Shows `loading.icon.url` while `src` is resolving or failing instead of nothing, or, given as
+     * a string, that asset key or url (a furniture icon waits on the `place_holder` icon). Only for
+     * whole images: a loading icon squeezed into a `frame`'s size would look broken.
      */
     showLoadingPlaceholder?: boolean | string;
     /**
-     * Sizes/positions the sprite's own box. A box larger than the image does not stretch it
-     * (unless `width`/`height` ask for that): the image sits centred at its own size inside,
-     * so a caller can still reserve room around an icon without a wrapper.
+     * Sizes and positions the sprite's own box. A box larger than the image does not stretch it
+     * (unless `width`/`height` ask): the image sits centred at its own size, so a caller can reserve
+     * room around an icon without a wrapper.
      */
     layout?: BoxLayout;
 }
@@ -110,17 +100,13 @@ export interface ImageProps extends ThemeLayoutMeta {
 const WHITE = '#ffffff';
 
 /**
- * The single sprite/image primitive - one `pixiSprite`, no wrapper container. Every themed icon, button skin, or loose image (whole, or cropped out of
- * a shared spritesheet via `frame`, or a theme atlas sprite via `textureKey`) goes through this
- * rather than writing a raw `pixiSprite` directly. The `layer/` family (SpriteLayer,
- * CompositePieceSprite, ...) is the deliberate exception: those stretch a texture to exactly
- * fill an arbitrary box, a different contract from this one's "native size, or the size you
- * asked for".
+ * The single sprite primitive, one `pixiSprite` with no wrapper container: icons, button skins and
+ * loose images use it rather than a raw `pixiSprite`. The `layer/` family is the deliberate
+ * exception: it stretches a texture to fill any box.
  *
- * A dynamic style's etching and brightening are the two cases that do need a host container:
- * the etching is the bitmap's silhouette drawn under it, the `+77` brightening its white
- * silhouette added over it (`blendMode: 'add'` at the offset's fraction of white adds exactly
- * that flat amount, where a tint could only multiply).
+ * Only a dynamic style's etching and brightening need a host container: the etching is the bitmap's
+ * silhouette drawn under it, the `+77` brightening its white silhouette added over it (`blendMode:
+ * 'add'` adds that flat amount, where a tint could only multiply).
  */
 export const ThemeImage = forwardRef<PixiContainer, ImageProps>(({
     src,
@@ -235,11 +221,9 @@ export const ThemeImage = forwardRef<PixiContainer, ImageProps>(({
     const objectFit = explicitSize ? 'fill' : 'none';
     const renderWidth = (width ?? texture.width) * scale * Math.abs(scaleX);
     const renderHeight = (height ?? texture.height) * scale * Math.abs(scaleY);
-    // The sprite's local space is its texture's (the layout scales the sprite, not the texture),
-    // so a point is a texel of the drawn - possibly mirrored - texture; its alpha is read off the
-    // unmirrored one, whose alpha the grey copy shares. Outside the texture nothing hits, as
-    // `BitmapData.hitTest` finds nothing off its bitmap; a source a canvas can't read keeps the
-    // sprite's own rect.
+    // The sprite's local space is its texture's, so a point is a texel of the drawn, possibly
+    // mirrored, texture; its alpha is read off the unmirrored one. Outside the texture nothing hits;
+    // a source a canvas can't read keeps the sprite's own rect.
     const sourceAlpha = (hitThreshold > 0 && colourTexture) ? getTextureAlpha(colourTexture) : undefined;
     const hitArea = sourceAlpha && {
         contains: (x: number, y: number): boolean => {
@@ -282,9 +266,9 @@ export const ThemeImage = forwardRef<PixiContainer, ImageProps>(({
         />
     );
 
-    // A layout that spans between insets needs a container to do the spanning - a Yoga leaf
-    // keeps its intrinsic size (see `insetStretchAxes`). The sprite fills that host. The same
-    // host carries an etching or brightening copy, positioned over the sprite's own box.
+    // A layout that spans between insets needs a container to do the spanning, as a Yoga leaf keeps
+    // its intrinsic size. The same host carries an etching or brightening copy over the sprite's own
+    // box.
     const amplify = effect?.amplify;
 
     if (stretchAxes.x || stretchAxes.y || etchingTexture || brightenTexture || amplify) {
@@ -300,9 +284,8 @@ export const ThemeImage = forwardRef<PixiContainer, ImageProps>(({
             />
         );
 
-        // The host must itself be a layout node (`undefined` would drop it and its sprites out
-        // of the Yoga tree, collapsing the parent to 0x0); without a caller layout it simply
-        // wraps the sprite's own size.
+        // The host must be a layout node: `undefined` would drop it and its sprites out of the Yoga
+        // tree, collapsing the parent to 0x0.
         return (
             <pixiContainer
                 eventMode="none"

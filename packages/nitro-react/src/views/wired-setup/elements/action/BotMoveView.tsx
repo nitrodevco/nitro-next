@@ -1,6 +1,3 @@
-/**
- * `actiontypes/BotMove.buildInputs` - the bot name field in the `bot.name` section.
- */
 import { BotMoveActionForm, WiredElementView } from '#base/wired';
 
 import { WiredSection } from '../../kit/WiredSection';

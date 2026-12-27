@@ -1,8 +1,6 @@
 /**
- * `InfoStandWidget.onRoomObjectPlaced`: the infostand hears every `REOE_PLACED` (as
- * `RoomWidgetRoomObjectPlaceEvent`) and acts on its own placements - the place more button's
- * (`onInfostandObjectPlaced`). Mounted with the infostand widget, which stays while the stand is
- * closed, as Flash's widget does.
+ * Acts on the placements made by the infostand's place more button. Mounted with the infostand
+ * widget, which stays while the stand is closed, as in Flash.
  */
 import { RoomEngineObjectEvent, RoomEngineObjectPlacedEvent } from '@nitrodevco/nitro-api';
 

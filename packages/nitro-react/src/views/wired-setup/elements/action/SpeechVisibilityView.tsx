@@ -1,7 +1,4 @@
-/**
- * `UnknownDefaultActionType_46702a.buildInputs` (build 140, "speech visibility") - a warning unless the
- * stack has what the box needs (`speechVisibilityEnabled`), the usage info and the mark's colour.
- */
+/** "Speech visibility". It warns unless the stack has what the box needs. */
 import { SPEECH_VISIBILITY_COLORS } from '#base/chat';
 import { type SpeechVisibilityActionForm, type WiredElementView } from '#base/wired';
 

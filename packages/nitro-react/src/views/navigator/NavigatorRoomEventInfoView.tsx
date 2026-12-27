@@ -1,40 +1,28 @@
 import { TemplateBindings, TemplateWindow, TemplateWindows } from '#base/theme';
 
 /**
- * The room event card - `RoomEventInfoCtrl` over `habbo-navigator-com/iro_event_info_xml`, docked in
- * the toolbar's extension column as `room_event_info`.
- *
- * `refresh` is the bindings: the owner's or the visitor's background for an expanded event, the
- * title bar for a folded one or for no event; the event's name in `header_txt` and, expanded, its
- * description; for whoever may change it the edit link, and the extend link when it may be
- * extended; for a visitor `in_progress_txt`; with no event, `get_event` for whoever may make one.
- * `create_link` never shows. The window is as tall as the background it shows.
+ * The room event card (`RoomEventInfoCtrl`, `iro_event_info_xml`), docked in the toolbar's extension
+ * column: the running event, expanded or folded to its title bar, or the button to make one.
  */
 const TEMPLATE = 'habbo-navigator-com/iro_event_info_xml';
 
-/** `event_bg_visitor`'s height (the expanded card) and `event_bg_contracted`'s (the title bar). */
+/** The expanded card's and the title bar's heights. */
 const EXPANDED_HEIGHT = 135;
 const CONTRACTED_HEIGHT = 25;
 
 export interface NavigatorRoomEventInfoViewProps {
-    /** `roomEventData.eventName` / `eventDescription`, while an event runs. */
+    /** Set while an event runs. */
     eventName: string | undefined;
     eventDescription: string;
-    /** `_expanded`. */
     expanded: boolean;
-    /** `currentRoomOwner`. */
     isOwner: boolean;
-    /** The owner, an event moderator or a room controller (`roomControllerLevel == 1`). */
+    /** The owner, an event moderator or a room controller (level 1). */
     canModify: boolean;
-    /** Whoever may modify one, or an admin of the room's group (build 140). */
+    /** Whoever may modify one, or an admin of the room's group. */
     canCreate: boolean;
-    /** `canExtend`. */
     canExtend: boolean;
-    /** `onGetEventClick`. */
     onBackgroundClick: () => void;
-    /** `onModify`. */
     onModify: () => void;
-    /** `onExtend`. */
     onExtend: () => void;
 }
 

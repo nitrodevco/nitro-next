@@ -1,17 +1,16 @@
-/** Pure presentation rules from AS3 AchievementData, AchievementCategories and AchievementCategory. */
+/** Presentation rules of the achievement browser (`AchievementCategories`). */
 import type { IAchievement } from '@nitrodevco/nitro-packets';
 
-/** `AchievementData.currentPoints`, `scoreLimit` and the level `AchievementCategory.getProgress` counts. */
 export const achievementProgress = (achievement: IAchievement) => ({
     current: achievement.field_EX - achievement.scoreAtStartOfLevel,
     limit: Math.max(1, achievement.field_V1O) - achievement.scoreAtStartOfLevel,
     earned: achievement.finalLevel ? achievement.level : achievement.level - 1,
 });
 
-/** `AchievementData.setMaxProgress`: the bar fills before the next level is shown. */
+/** The bar fills before the next level is shown. */
 export const withMaxProgress = (achievement: IAchievement): IAchievement => ({ ...achievement, field_EX: achievement.field_V1O });
 
-/** `BadgeBaseAndLevel`: a badge code split into its base and trailing level (1 without digits). */
+/** Splits a badge code into its base and trailing level (1 without digits). */
 const baseAndLevel = (code: string) => {
     let at = code.length - 1;
 
@@ -22,7 +21,7 @@ const baseAndLevel = (code: string) => {
     return { base: code.substring(0, at + 1), level: digits ? parseInt(digits) : 1 };
 };
 
-/** `AchievementController.getAchievedBadgeId` with `getPreviousLevelBadgeId` (the level is clamped to 1). */
+/** The level is at least 1. */
 export const achievedBadgeCode = (achievement: IAchievement) => {
     if (achievement.levelCount === 1 || achievement.finalLevel) return achievement.badgeId;
 
@@ -31,7 +30,7 @@ export const achievedBadgeCode = (achievement: IAchievement) => {
     return base + Math.max(1, level - 1);
 };
 
-/** `AchievementData`: first level reached, which decides whether the badge is greyscale. */
+/** Without the first level reached, the badge is greyscale. */
 export const firstLevelAchieved = (achievement: IAchievement) => achievement.level > 1 || achievement.finalLevel;
 
 export interface AchievementCategory {
@@ -39,23 +38,21 @@ export interface AchievementCategory {
     achievements: IAchievement[];
 }
 
-/** `AchievementCategory.visibleInList`. */
 export const categoryVisibleInList = (category: AchievementCategory) => category.code !== 'new' && category.code !== 'wired_games';
 
-/** `AchievementCategory.getProgress` / `getMaxProgress`. */
 export const categoryProgress = (category: AchievementCategory) => ({
     progress: category.achievements.reduce((total, entry) => total + achievementProgress(entry).earned, 0),
     max: category.achievements.reduce((total, entry) => total + entry.levelCount, 0),
 });
 
-/** `AchievementCategories.getProgress` / `getMaxProgress`: sums the whole list, including `new`. */
+/** Sums the whole list, including `new`. */
 export const totalProgress = (categories: AchievementCategory[]) => categories.reduce((total, entry) => {
     const { progress, max } = categoryProgress(entry);
 
     return { progress: total.progress + progress, max: total.max + max };
 }, { progress: 0, max: 0 });
 
-/** `AchievementCategories` constructor: `archive` and `wired_games` always exist, `new` only with entries. */
+/** `archive` and `wired_games` always exist, `new` only with entries. */
 export const buildCategories = (achievements: IAchievement[], newCodes: string[] = []): AchievementCategory[] => {
     const byCode = new Map<string, AchievementCategory>([ [ 'archive', { code: 'archive', achievements: [] } ], [ 'wired_games', { code: 'wired_games', achievements: [] } ] ]);
     const list: AchievementCategory[] = [];
@@ -91,7 +88,7 @@ export const buildCategories = (achievements: IAchievement[], newCodes: string[]
     return list;
 };
 
-/** `AchievementCategories.update`: replaces the record in its category and in `new`. */
+/** Replaces the record in its category and in `new`. */
 export const updateCategories = (categories: AchievementCategory[], achievement: IAchievement): AchievementCategory[] => {
     if (achievement.category === '') return categories;
 
@@ -100,7 +97,7 @@ export const updateCategories = (categories: AchievementCategory[], achievement:
         : category);
 };
 
-/** `AchievementController.achievementIsVisible`: only the room's enabled WF achievements in `wired_games`. */
+/** In `wired_games`, only the room's enabled WF achievements are visible. */
 export const achievementVisibleInCategory = (category: string, achievement: IAchievement, roomCodes: string[]) => {
     if (category !== 'wired_games') return true;
     if (!achievement.code.startsWith('WF_')) return false;

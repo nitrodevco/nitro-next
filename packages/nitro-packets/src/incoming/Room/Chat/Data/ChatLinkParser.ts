@@ -1,6 +1,6 @@
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** One `{n}` placeholder link inside a chat message - the Flash client read `[String, String, Boolean]` triples. */
+/** One `{n}` placeholder link inside a chat message: a `[String, String, Boolean]` triple. */
 export interface IChatLink {
     text: string;
     url: string;

@@ -1,9 +1,7 @@
 /**
- * `addons/variablefx/presets/VariableFxAdvancedRangePreset` - the folded "advanced range" section
- * (`SectionParam.COLLAPSED`): the override min and override max rows, `genericVerticalSpacing`
- * apart, each taking the range's end from a variable instead. Hidden for the categories without a
- * range. The rows are re-read from the state when the box's source type changes
- * (`refreshForSourceType`, done by `setVariableFxSourceType`).
+ * The folded "advanced range" section: the override min and max rows, each taking that end of the
+ * range from a variable. Hidden for the categories without a range. The rows are re-read when the
+ * box's source type changes (`setVariableFxSourceType`).
  */
 import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 
@@ -15,7 +13,7 @@ import { useWiredStyle } from '../../../../kit/WiredStyleContext';
 import { VariableFxVariableOverrideRow } from './VariableFxVariableOverrideRow';
 
 export interface VariableFxAdvancedRangeProps {
-    /** `visible = VariableFxEditorMetadata.categoryUsesValueRange(categoryId)` - hidden, the section keeps its place in the frame's list. */
+    /** Hidden, the section keeps its place in the frame's list. */
     visible: boolean;
     overrideMin: VariableFxOverrideRow;
     overrideMax: VariableFxOverrideRow;

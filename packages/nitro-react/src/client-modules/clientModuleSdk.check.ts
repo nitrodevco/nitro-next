@@ -1,10 +1,10 @@
 /**
- * Not Flash's: the client module SDK (`packages/client-module-sdk`) types the API for module authors
- * without the client's internals. This file only type-checks: it fails `tsc` when the API here and
- * the SDK's differ, so a member added to or changed in `ClientModuleApi` is added to the SDK in the
- * same change. Each part of the API must be the same both ways, except where the SDK types less than
- * the client takes (theme props, template patches and bindings): there the client must take every
- * field the SDK lets a module pass, and give back what the SDK says it does.
+ * Not in Flash. Type check only: `tsc` fails when `ClientModuleApi` and the client module SDK
+ * (`packages/client-module-sdk`) differ, so change both together.
+ *
+ * Both must be the same both ways, except where the SDK types less than the client takes (theme
+ * props, template patches and bindings): there the client must take every field the SDK lets a
+ * module pass, and give back what the SDK says it does.
  */
 import type * as Sdk from '@nitrodevco/client-module-sdk/types';
 import type { TemplateBinding, TemplateContext, TemplateItemContext, TemplatePatchOp, TemplatePatchReport, TemplateWindows } from '@nitrodevco/nitro-theme';

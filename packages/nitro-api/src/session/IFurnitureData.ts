@@ -8,14 +8,14 @@ export interface IFurnitureData {
     readonly category: string;
     /** The name shown: the active `:lang` language's furnidata name when it gives one (`translatedName`), else `originalName`. */
     readonly localizedName: string;
-    /** Build 136's `FurnitureData.localizedName2`: the furnidata's own name, which the catalogue, inventory and wired searches also match. */
+    /** The furnidata's own name, which the catalogue, inventory and wired searches also match. */
     readonly originalName: string;
-    /** Build 136's `FurnitureData._product`: the name the active `:lang` language's furnidata gives the class, when it gives one. */
+    /** The name the active `:lang` language's furnidata gives the class, when it gives one. */
     readonly translatedName?: string;
     /**
-     * Build 136's `FurnitureData.obf_ai2`: the language `localizedName` is in - the active `:lang`
-     * language's code for a translated name, or for every name while that language's furnidata is
-     * the one loaded - else undefined. A Turkish (`tr`) name is searched in Turkish case.
+     * The language `localizedName` is in: the active `:lang` language's code for a translated name,
+     * or for every name while that language's furnidata is the one loaded, else undefined. A Turkish
+     * (`tr`) name is searched in Turkish case.
      */
     readonly nameLanguage?: string;
     readonly description: string;
@@ -51,7 +51,10 @@ export interface IFurnitureData {
     readonly tradeable: boolean;
     /** Furnidata `recyclable`: the catalogue's product view marks a furni the recycler refuses (`updateAvailabilityIndicators`). */
     readonly recyclable: boolean;
-    /** Furnidata `canrelink` (build 116, floor items): a teleport its owner may link to another of theirs - the infostand's `relink` button. */
+    /**
+     * Furnidata `canrelink`, on floor items: a teleport its owner may link to another of theirs (the
+     * infostand's `relink` button).
+     */
     readonly canRelink: boolean;
     readonly isExternalImage: boolean;
 }

@@ -3,7 +3,6 @@ import { ICatalogNode } from '@nitrodevco/nitro-api';
 import { getCatalogNodesByOfferId } from '#base/commands';
 import { useCatalogRootNode, useCatalogStore } from '#base/context/catalog';
 
-/** Finding nodes in the catalogue index - `CatalogNavigator.getNodeById`, `getNodeByName`, `getNodesByOfferId`. */
 export const useCatalogNodeActions = () => {
     const rootNode = useCatalogRootNode();
     const offersToNodes = useCatalogStore(x => x.offersToNodes);

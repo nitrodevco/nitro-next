@@ -1,6 +1,6 @@
 /**
  * The infostand's pick up / eject button (`nitro-react/src/utils/furniturePickupMode.ts`) against
- * `InfoStandFurniView.updatePickupMode` (1318 `InfoStandFurniView.as:689-728`) and where Turbo's
+ * `InfoStandFurniView.updatePickupMode` and where Turbo's
  * `RoomSecurityModule.GetFurniPickupTypeAsync` sends the furni: the label names what happens.
  */
 import assert from 'node:assert/strict';

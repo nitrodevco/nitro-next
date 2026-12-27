@@ -40,9 +40,8 @@ export const SystemDialogsView = () => {
 };
 
 /**
- * `SimpleAlertDialog`'s behaviour around the view: `close_button` disposes it, which runs the
- * close callback; the link follows an `event:` url on the client's link bus and closes, opens any
- * other url as a web page and stays, and with no url runs the link callback and closes.
+ * The link follows an `event:` url on the client's link bus and closes, opens any other url as a web
+ * page and stays open, and with no url runs the link callback and closes.
  */
 const SystemSimpleAlertView = ({ dialog }: { dialog: SystemSimpleAlertDialog }) => {
     const { closeDialog } = useWindowActions();
@@ -87,32 +86,27 @@ const SystemSimpleAlertView = ({ dialog }: { dialog: SystemSimpleAlertDialog }) 
     );
 };
 
-/** `alert` passes no button flags, so `AlertDialog` keeps only `_alert_button_ok`; a confirmation has cancel and ok. */
+/** An alert has only the ok button; a confirmation has cancel and ok. */
 const TEMPLATES = {
     alert: 'habbo-window-manager-com/habbo_window_alert_xml',
     confirm: 'habbo-window-manager-com/habbo_window_confirm_xml',
 } as const;
 
-/** `ConfirmDialog.unk_2bd26f`: the picture at most 96 wide and 72 high, 8 clear of the ok button and 12 from the text. */
+/** The most a confirmation's picture is drawn at. */
 const ILLUSTRATION_MAX_WIDTH = 96;
 const ILLUSTRATION_MAX_HEIGHT = 72;
 const ILLUSTRATION_BUTTON_GAP = 8;
 const ILLUSTRATION_TEXT_GAP = 12;
 
-/**
- * `unk_2bd26f`'s `_alert_illustration`: a static bitmap made in the window's content, its size the
- * picture's (`fitSizeToContents`) until it is measured, then stretched to the size it is given.
- */
+/** A confirmation's picture bitmap, made in the window's content. */
 const ILLUSTRATION_NAME = '_alert_illustration';
 const ILLUSTRATION: TemplateElement = { tag: 'static_bitmap', name: ILLUSTRATION_NAME, x: 0, y: 0, width: 0, height: 0, vars: {}, children: [] };
 
 const illustrationItem = (asset: string): TemplateItem => ({ key: 'illustration', from: ILLUSTRATION, bindings: { '': { asset, fitToBitmap: true } } });
 
 /**
- * `unk_2bd26f` once the picture has its size (its first `WE_RESIZED`): shrunk to fit 96 wide and as
- * high as the text's top leaves above the ok button (72 at most), never enlarged; put at the text's
- * left, centred in that height; the window widened by its width and 12, and the text and the ok
- * button moved right by as much - the cancel link stays - and the window centred at its new size.
+ * Once the picture has its size: shrinks it to fit (never enlarges it), puts it left of the text,
+ * and widens and re-centres the window.
  */
 const arrangeIllustration = ({ find, root }: TemplateWindows) => {
     const window = root();
@@ -164,26 +158,20 @@ const useIllustrationFetched = (illustration: string | undefined) => {
 };
 
 /**
- * `window/utils/AlertDialog` and `ConfirmDialog` over `habbo_window_alert_xml` and
- * `habbo_window_confirm_xml`: the frame captioned with the title and the `DESCRIPTION`-tagged text
- * the message, centred (`window.center()`) - or, built by `alertWithModal` / `confirmWithModal`, a
- * modal dialog over the darkened desktop. An alert disposes its cancel and custom buttons. `WE_OK`
- * is the ok button; `WE_CANCEL` the header close and the cancel link. A confirmation given a
- * picture (build 145's `unk_2bd26f`) shows it left of the text.
+ * Alerts and confirmations (`AlertDialog`, `ConfirmDialog`), modal when asked. Cancel is both the
+ * header close and the cancel link. A confirmation given a picture shows it left of the text.
  */
 const SystemMessageDialogView = ({ dialog }: { dialog: SystemMessageDialog }) => {
     const { closeDialog } = useWindowActions();
     const illustration = (dialog.kind === 'confirm') ? dialog.illustration : undefined;
     const illustrationFetched = useIllustrationFetched(illustration);
 
-    // `WE_CANCEL`: the header close and the cancel link.
     const cancel = () => {
         closeDialog(dialog.id);
         dialog.onCancel?.();
         dialog.onClose?.('WE_CANCEL');
     };
 
-    // `WE_OK`.
     const confirm = () => {
         closeDialog(dialog.id);
         dialog.onConfirm?.();
@@ -201,8 +189,8 @@ const SystemMessageDialogView = ({ dialog }: { dialog: SystemMessageDialog }) =>
             arrange={illustration ? arrangeIllustration : undefined}
             bindings={{
                 '': { caption: dialog.title, ...(illustration ? { added: [ illustrationItem(illustration) ] } : {}) },
-                // `AlertDialog.summary` is set on the built window, so a text taller than the layout's grows the
-                // frame with it (its `reflect_vertical_resize_to_parent`) and the buttons move down.
+                // Set on the built window, so that a taller text grows the frame and moves the
+                // buttons down.
                 '#DESCRIPTION': { caption: dialog.message, setCaptionAfterBuild: true },
                 _alert_button_ok: { ...((dialog.okCaption !== undefined) ? { caption: dialog.okCaption } : {}), onPointerTap: confirm },
                 _alert_button_cancel: { visible: dialog.kind === 'confirm', onPointerTap: cancel },

@@ -25,10 +25,7 @@ import {
 } from '../../../messages';
 import { MovingObjectLogic } from '../MovingObjectLogic';
 
-/**
- * Port of Flash's obfuscated `§_-q1B§`, the logic `RoomObjectFactory` builds for
- * `furniture_basic`.
- */
+/** The logic for `furniture_basic`. */
 export class FurnitureLogic extends MovingObjectLogic {
     private static BOUNCING_STEPS: number = 8;
     private static BOUNCING_Z: number = 0.0625;
@@ -83,7 +80,7 @@ export class FurnitureLogic extends MovingObjectLogic {
 
         this._centerX = this._sizeX / 2;
         this._centerY = this._sizeY / 2;
-        // `FurnitureLogic.initialize`: an explicit `centerZ` wins over half the height.
+        // An explicit `centerZ` wins over half the height.
         this._centerZ = dimensions.centerZ ?? (this._sizeZ / 2);
 
         const directions = asset.logic?.model?.directions;

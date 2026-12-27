@@ -1,6 +1,6 @@
 /**
- * `UnknownAbstractSectionPreset_9ff764.unk_79340e` (build 140) - a trax pack's furni icon centred in
- * its 40x40 box, the small furni placeholder until it is in, and for a pack without a furni.
+ * A trax pack's furni icon centred in its 40x40 box. The small furni placeholder shows until it is
+ * in, and for a pack without a furni.
  */
 import { GetRoomEngine } from '@nitrodevco/nitro-renderer';
 

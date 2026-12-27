@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetModeratorUserInfoMessageComposer(userId)`.
 export type GetModeratorUserInfoComposerType = {
     userId: number;
 };

@@ -9,15 +9,12 @@ import { PET_PACKAGE_WIDGET } from '#base/utils';
 import { FurnitureBannerDialogView } from '#base/views/room-widgets/furniture/FurnitureBannerDialogView';
 
 /**
- * Naming the pet inside an unopened package, on the `petpackage_new` layout that
- * `PetPackageFurniWidget.showInterface` builds: its `input` takes the name and `pick_name` sends it
- * (`FurnitureBannerDialogView`). The server has the last word
- * on the name - it is checked rather than merely accepted - so a refusal comes back here and the
- * box stays shut until something acceptable is typed.
+ * Naming the pet inside an unopened package (`petpackage_new` layout). The server has the last word
+ * on the name: a refusal comes back here and the box stays shut until something acceptable is typed.
  *
- * Flash says why a name was refused in an alert (`windowManager.alert`); the port writes the reason
- * under the field instead - the one line of this dialog the layout does not place. Flash builds the older `petpackage` layout instead when the request
- * carries the pet's image; the port's request carries none, so `petpackage_new` is always the one.
+ * Unlike Flash, which says why a name was refused in an alert, the reason is written under the
+ * field. Flash builds the older `petpackage` layout when the request carries the pet's image; ours
+ * carries none.
  */
 export const FurniturePetPackageWidget = () => {
     const request = useRoomWidget<PetPackageData>(PET_PACKAGE_WIDGET);

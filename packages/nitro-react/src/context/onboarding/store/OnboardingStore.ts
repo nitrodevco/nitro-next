@@ -1,30 +1,26 @@
 /**
- * The new user flow's store - the state Flash keeps across `HabboLandingView` and
- * `friendbar/onBoardingHc/OnBoardingHcFlow`:
+ * The new user flow's state (`OnBoardingHcFlow`):
  *
- * - `loginActions` (`HabboCommunicationManager.suggestedLoginActions`): `AuthenticationOK`'s list.
- *   `0` asks for the look and name step, `1` for the starter room; either one shows the flow
- *   (`HabboLandingView.isOnboardingRequired`).
- * - `finished` (`HabboLandingView`'s flag, set by `onNewUserReceptionFinished`): the flow has run
- *   this session and does not show again, whatever the list says.
- * - `step`: `startNameChange` puts up the look and name step, `startRoomPicking` the room picker.
- * - `nameCheck`: the last `CheckUserNameResult` (`NameChangeDialog.checkNameResponse`), which the
- *   name box only takes when it is for the name it holds.
- * - `editor`: the look editor (`onBoardingHcSteps/AvatarEditor`), made when the flow is first drawn
- *   - the figure data has to be there for its grid - and kept while the flow runs.
- * - `starterRoomCamera`: not Flash's - Turbo's starter room camera (`starter.rooms`), opened by the
+ * - `loginActions`: `AuthenticationOK`'s list. `0` asks for the look and name step, `1` for the
+ *   starter room; either one shows the flow.
+ * - `finished`: the flow has run this session and does not show again, whatever the list says.
+ * - `step`: which step is up, the look and name one or the room picker.
+ * - `nameCheck`: the last `CheckUserNameResult`, which the name box only takes when it is for the
+ *   name it holds.
+ * - `editor`: the look editor, made when the flow is first drawn (the figure data has to be there
+ *   for its grid) and kept while the flow runs.
+ * - `starterRoomCamera`: not in Flash. Turbo's starter room camera (`starter.rooms`), opened by the
  *   server for the room the user is in, while it is up.
- * - `noobLobbyOffer` (`nux/HabboNuxDialogs`' `NuxNoobRoomOfferView`): "Enter a room to meet other new
- *   users", up while it is shown.
- * - `giftOffer` (`HabboNuxDialogs`' `NuxGiftSelectionView`): the steps of `NewUserExperienceGiftOffer`
- *   while "Choose gift option" is up; the view walks through them and sends every pick at the end.
+ * - `noobLobbyOffer`: "Enter a room to meet other new users", while it is shown.
+ * - `giftOffer`: the steps of `NewUserExperienceGiftOffer` while "Choose gift option" is up; the
+ *   view walks through them and sends every pick at the end.
  */
 import type { INewUserExperienceGiftOfferGiftOption } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
 import { chooseOnboardingGender, clickOnboardingPart, createOnboardingEditor, OnboardingEditorState, OnboardingGender, rollOnboardingFigure, selectOnboardingColor } from '#base/utils';
 
-/** `OnBoardingHcFlow.AVATAR_NAME_CHANGE` / `NEW_ROOM_SELECT`. */
+/** The login actions for the look and name step and the starter room. */
 export const ONBOARDING_ACTION_NAME_CHANGE = 0;
 export const ONBOARDING_ACTION_ROOM_SELECT = 1;
 
@@ -56,13 +52,13 @@ type State = {
 };
 
 type Actions = {
-    /** `AuthenticationOK`: the steps the server suggests; the flow starts on the name step when it lists one. */
+    /** The steps the server suggests; the flow starts on the name step when it lists one. */
     setLoginActions: (loginActions: number[]) => void;
     setStep: (step: OnboardingStep) => void;
     setNameCheck: (nameCheck: OnboardingNameCheck) => void;
-    /** `AvatarEditor.onAddedToStage`: a boy with a random look, once. */
+    /** A boy with a random look, once. */
     startEditor: () => void;
-    /** The dice (`onRandomize`). */
+    /** The dice. */
     rollFigure: () => void;
     chooseGender: (gender: OnboardingGender) => void;
     clickPart: (category: string, part: string) => void;
@@ -70,11 +66,10 @@ type Actions = {
     openStarterRoomCamera: (roomId: number) => void;
     setStarterRoomCameraStatus: (status: StarterRoomCamera['status']) => void;
     closeStarterRoomCamera: () => void;
-    /** `createNoobRoomOfferView` / `destroyNoobRoomOfferView`. */
     setNoobLobbyOffer: (noobLobbyOffer: boolean) => void;
-    /** `createGiftSelectionView` with the offer's steps / `destroyGiftSelectionView` with none. */
+    /** The offer's steps, or none to take it down. */
     setGiftOffer: (giftOffer: INewUserExperienceGiftOfferGiftOption[] | undefined) => void;
-    /** `onNewUserReceptionFinished`: the flow is done for this session. */
+    /** The flow is done for this session. */
     finish: () => void;
 };
 

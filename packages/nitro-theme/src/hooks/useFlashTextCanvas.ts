@@ -6,10 +6,10 @@ import { flashFaceOverride } from '../utils/textStyles';
 import { readAtGlyphRevision, useMissingGlyphRefresh } from './useMissingGlyphRefresh';
 
 /**
- * A text window's `overflow_replace` truncation (`TextController.refreshTextImage`): the text is
- * cut and `replace` appended until it fits. `width` / `height` are the space the field has - the
- * window's size minus its margins - and `marginX` / `marginY` the margins themselves (left + right,
- * top + bottom), which Flash adds to the text's size once more before comparing.
+ * A text window's `overflow_replace` truncation: the text is cut and `replace` appended until it
+ * fits. `width` / `height` are the window's size minus its margins. `marginX` / `marginY` are the
+ * margins (left + right, top + bottom), which Flash adds to the text's size once more before
+ * comparing.
  */
 export interface FlashTextOverflowReplace {
     replace: string;
@@ -54,18 +54,14 @@ export const resolveMarkupFace = (face: string): Partial<FlashTextFormat> | unde
 };
 
 /**
- * `TextController.refreshTextImage`'s `overflow_replace` passes, over the exact layout rather
- * than a rasterised field: `textWidth` / `textHeight` are the laid-out lines' (`flashTextHeight`), and
- * `getCharBoundaries` is read in field space (the 2px gutter included) off the same layout.
+ * `TextController.refreshTextImage`'s `overflow_replace` passes, over the exact layout.
  *
- * Height first: from the end of the last line whose first character's bottom is inside the
- * space, one character at a time is cut from the original text (`replace` appended) while the
- * text is too tall. Then width: from the last character whose right edge is inside the space,
- * characters are cut from the height pass's result while the text is too wide. A pass that would
- * run off the start of the text (`getLineOffset(-1)` throws in Flash) leaves the text as it is.
- * `getTextFormat`'s `indent` / `leftMargin` / `rightMargin` are 0 for every style the client
- * has, so the width pass adds the margins alone. Returns `text` unchanged when it fits, or when
- * it cannot be laid out exactly.
+ * Height first: starting at the end of the last line whose first character's bottom fits, characters
+ * are cut from the original text (`replace` appended) while it is too tall. Then width: starting at
+ * the last character whose right edge fits, characters are cut from that result while it is too
+ * wide. A pass that would run off the start leaves the text as is (Flash throws there). Every client
+ * style has zero indent and text margins, so the width pass adds only the window margins. Returns
+ * `text` unchanged when it fits or cannot be laid out exactly.
  */
 const truncateOverflow = (text: string, format: FlashTextFormat, options: FlashTextLayoutOptions, align: 'left' | 'center' | 'right', lineHeightOverride: number | undefined, { replace, width, height, marginX, marginY }: FlashTextOverflowReplace): string => {
     const lineHeight = lineHeightOverride ?? flashTextLineHeight(format);
@@ -152,15 +148,14 @@ const truncateOverflow = (text: string, format: FlashTextFormat, options: FlashT
     return current;
 };
 
-/** `TextCropper`'s `...`, and how far short of the field's right edge it cuts (`obf_A1A`). */
+/** `TextCropper`'s suffix. It cuts 20 px short of the field's right edge. */
 const CROP_REPLACE = '...';
 const CROP_MARGIN = 20;
 
 /**
- * `TextCropper.crop` (the friend bar's): the first line, laid out alone in the text's format, is
- * measured, and when it is wider than the field the text is cut before the character at
- * `width - 20` in field space (`getCharIndexAtPoint`, the 2px gutter included) and `...` appended.
- * A point past the last character finds none, and the text stays as it is.
+ * `TextCropper.crop` (the friend bar's): if the first line, laid out alone, is wider than the field,
+ * the text is cut before the character at `width - 20` (gutter included) and `...` appended. With no
+ * character at that point the text stays as is.
  */
 const cropText = (text: string, format: FlashTextFormat, width: number): string => {
     const line = text.split(/\r\n|\r|\n/)[0] ?? '';
@@ -178,14 +173,12 @@ const cropText = (text: string, format: FlashTextFormat, width: number): string 
 };
 
 /**
- * Rasterises `text` in a Habbo text style, exactly as the Flash client drew it. `undefined`
- * when there is no style to render in or the exact renderer cannot take the string (a glyph
- * the font bundles do not carry) - the caller then shows the browser's own text instead.
+ * Rasterises `text` in a Habbo text style as Flash draws it. `undefined` with no style or when the
+ * exact renderer cannot take the string; the caller then shows browser text.
  *
- * With `markup` the text is `htmlText` and renders as format runs, its `<a href>` ranges carried
- * on the result for the link hit test. With `overflowReplace` the
- * text is first truncated the way `TextController.refreshTextImage` does; like Flash's
- * `_field.text = ...`, a truncated markup text loses its tags and renders plain.
+ * With `markup` the text is `htmlText`, rendered as runs with its links kept for the hit test.
+ * `overflowReplace` truncates first; as with Flash's `_field.text = ...`, truncated markup text
+ * loses its tags.
  */
 export const useFlashTextCanvas = (text: string, habboKey: HabboTextStyleName | undefined, { color, fontSize, face, field, dropShadow, align, wordWrap, wordWrapWidth, breakWords, lineHeight, markup, styleSheet, overflowReplace, crop }: FlashTextCanvasConfig): FlashTextCanvas | undefined => {
     // The shadow is compared by value: callers resolve it to a fresh object on every render.
@@ -197,9 +190,8 @@ export const useFlashTextCanvas = (text: string, habboKey: HabboTextStyleName | 
     const faceFamily = face?.fontFamily;
     const faceBold = face?.bold;
     const faceItalic = face?.italic;
-    // So are the field vars - a view writes them as an object literal, and an identity-compared
-    // dependency would re-rasterise the text on every render. Serialised rather than pulled apart
-    // one const per property, because there are a dozen of them. The overflow box likewise.
+    // The field vars and the overflow box are compared by value too, since views write them as
+    // object literals. Serialised because there are a dozen of them.
     const fieldKey = field ? JSON.stringify(field) : '';
     const overflowKey = overflowReplace ? JSON.stringify(overflowReplace) : '';
     // A text with a glyph still loading falls back, then draws again when it lands.
@@ -208,8 +200,6 @@ export const useFlashTextCanvas = (text: string, habboKey: HabboTextStyleName | 
     const rendered = useMemo(() => readAtGlyphRevision(glyphRevision, () => {
         if (!habboKey || !text?.length) return undefined;
 
-        // The style first, then the element's own vars over it, exactly as
-        // `TextController.setTextFormatting` layers them.
         const format = resolveFlashTextFormat({
             style: HABBO_TEXT_STYLES[habboKey],
             field: fieldKey ? JSON.parse(fieldKey) as FlashTextFieldOverrides : undefined,

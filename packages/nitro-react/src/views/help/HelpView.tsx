@@ -1,35 +1,10 @@
 /**
- * The help window - `TopicsFlowHelpController` over `habbo-help-com/topics_flow_help_xml`, built as a
- * modal dialog (`HabboHelp.getModalXmlWindow("topics_flow_help")`, centred over the darkened client).
+ * The help window, a modal dialog showing one container at a time (`TopicsFlowHelpController`,
+ * `topics_flow_help_xml`).
  *
- * `toggleWindow` opens it on `start_container`. `showContainer` shows one container at a time: it
- * hides every container of `_containers` (`start_container`, `help_container`, `users_container`,
- * `user`, `reason_container`, `message_container`, `chat_container`, `back_button`,
- * `summary_container`), shows the continue button for `REQUIRES_CONTINUE_BUTTON`, the reported
- * user's strip (`user`) for `REQUIRES_USER_DATA`, and the back button everywhere but the start page
- * (`updateBackButtonVisibility` for a report started here). `openWindow` hides the reports status
- * link and its icon unless `my.reports.status.enabled`. The layout itself hides `button_habbo_help`.
- *
- * The start page (`windowEventProcedure`):
- * - `button_account` opens `zendesk.url` in the hotel's main browser window and closes the window.
- * - `faq_link` opens `cfh.faq.url` (`openCfhFaq`, nothing when it is empty); the window stays.
- * - `sanction_info_link` / `reports_status` ask for the sanction / reports status and close it.
- * - `button_user_report` ("Someone is misbehaving") starts a report:
- *   1. `users_container` (`populateUsers`): one `user_prototype` per user of the user registry who
- *      said something the chat registry kept - their head, name and the room they were seen in, the
- *      user being reported highlighted (`user_bg` at full blend). A click picks the user and their
- *      room (`selectUserToReport`). With nobody to list, `help.cfh.error.nochathistory` instead.
- *   2. Continue (`verifyUserSelected`) -> `chat_container` (`populateChatMessage`): the reported
- *      user's lines with a checkbox each; a line ticked from another room makes that room the
- *      reported one (`onChatEntryEvent`).
- *   3. Continue (`verifySelectedChatLines`) -> `reason_container` (`populateReasons`): one button per
- *      category (`help.cfh.reason.<name>`); a category's button lists its topics in the same list
- *      (`populateTopics`, `help.cfh.topic.<id>` with the user's name), and a topic opens
- *      `message_container` (`onReportTopic`).
- *   4. Continue (`verifyMessage`) -> `summary_container`; `submit_button` sends the report
- *      (`submitCallForHelp`) and closes the window.
- *   Back walks the steps back as `windowEventProcedure`'s `back_button` does; `change_user` goes to
- *   the user list again.
+ * A user report goes: pick a user who has chat history, tick their lines, pick a category and topic,
+ * write the message, then check the summary and send. A line ticked from another room makes that
+ * room the reported one.
  */
 import type { ICallForHelpTopic } from '@nitrodevco/nitro-packets';
 import { useEffect, useState } from 'react';
@@ -47,24 +22,22 @@ import { HelpMessageInput } from './HelpMessageInput';
 
 const TEMPLATE = 'habbo-help-com/topics_flow_help_xml';
 
-/** `_containers`: what `showContainer` hides before it shows one. */
 const CONTAINERS = [ 'start_container', 'help_container', 'users_container', 'user', 'reason_container', 'message_container', 'chat_container', 'back_button', 'summary_container' ];
 const REQUIRES_CONTINUE_BUTTON = [ 'users_container', 'message_container', 'chat_container' ];
 const REQUIRES_USER_DATA = [ 'reason_container', 'message_container', 'chat_container', 'summary_container' ];
 
-/** `_unlawfulCategories`. */
 const UNLAWFUL_CATEGORIES = [ 'unlawful_activity' ];
 
-/** `FIELD_MAX_CHARS`: `help_message`'s `maxChars`. */
+/** The most characters `help_message` takes. */
 const FIELD_MAX_CHARS = 253;
-/** `showContainer("message_container")` makes `help_message` this high. */
+/** `help_message`'s height in the message container. */
 const HELP_MESSAGE_HEIGHT = 220;
 /** `help.cfh.length.minimum`'s default. */
 const MESSAGE_MINIMUM_LENGTH_DEFAULT = 15;
 
 type Container = 'start_container' | 'help_container' | 'users_container' | 'reason_container' | 'topic_container' | 'message_container' | 'chat_container' | 'summary_container';
 
-/** A list item's text grown to its lines plus 5 and the item to hold it (`populateTopics`, `populateChatMessage`). */
+/** Grows a list item's text to its lines plus 5, and the item to hold it. */
 const fitListText = (textName: string, extra: number) => ({ find, root }: TemplateWindows) => {
     const text = find(textName);
     const item = root();
@@ -76,17 +49,17 @@ const fitListText = (textName: string, extra: number) => ({ find, root }: Templa
     if (item.height < (text.height + (text.y * 2) + extra)) item.setHeight(text.height + (text.y * 2) + extra);
 };
 
-/** `populateRoomReportButton`'s topic: the room report's one button (`help.cfh.topic.34`). */
+/** The topic of the room report's one button (`help.cfh.topic.34`). */
 const ROOM_REPORT_TOPIC_ID = 34;
 const ROOM_REPORT_TOPIC_NAME = 'inappropiate_room_group_event';
 
 export interface HelpViewProps {
-    /** The report that opened the window; the start page when there is none (`toggleWindow`). */
+    /** The report that opened the window; the start page when there is none. */
     entry?: HelpReportEntry;
     onClose: () => void;
 }
 
-/** Where each entry opens: `openReportingChatLineSelection`, `showReasons(4)`, `openReportingIMSelection`. */
+/** Where each entry opens. */
 const firstContainer = (entry: HelpReportEntry | undefined): Container => {
     switch (entry) {
         case 'user':
@@ -119,33 +92,30 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
     const reportedRoomName = useHelpStore(x => x.reportedRoomName);
     const storedReportedUserName = useHelpStore(x => x.reportedUserName);
     const imItems = useHelpStore(x => x.imItems);
-    /** `_-UZ`. */
     const [ container, setContainer ] = useState<Container>(() => firstContainer(entry));
-    /** `name`: the category picked; `room_report` once `populateRoomReportButton` has run. */
+    /** The category picked; `room_report` for a room report. */
     const [ categoryName, setCategoryName ] = useState(() => ((entry === 'room') ? 'room_report' : ''));
-    /** What the reason list holds: the room report's one button until `populateReasons` lists the categories. */
+    /** What the reason list holds: the room report's one button until the categories are listed. */
     const [ roomReportButton, setRoomReportButton ] = useState(entry === 'room');
-    /** `_-325`: the topic picked. */
     const [ topic, setTopic ] = useState<ICallForHelpTopic | undefined>(undefined);
     const [ message, setMessage ] = useState('');
 
     const alert = (key: string) => showAlert(t('generic.alert.title'), t(key), { modal: true });
 
     /**
-     * `populateUsers`: the registry's users who said something the chat registry kept. Each is added
-     * at the top of the list, and after the reported user at the second place - so the reported
-     * user first, then the others newest first.
+     * The users who said something the chat registry kept: the reported user first, then the others
+     * newest first.
      */
     const withLines = users.filter(user => chatItems.some(item => item.userId === user.userId)).reverse();
     const listedUsers = [ ...withLines.filter(user => user.userId === reportedUserId), ...withLines.filter(user => user.userId !== reportedUserId) ];
     const reportedUser = users.find(user => user.userId === reportedUserId);
-    /** `updateUserData`: the registry's name, or the one the report came with. */
+    /** The registry's name, or the one the report came with. */
     const reportedUserName = reportedUser?.userName ?? storedReportedUserName;
 
-    /** `populateUsers`' side effect: a reported user who is not listed is forgotten. */
+    /** A reported user who is not listed is forgotten. */
     const listUsers = (): boolean => forgetUnlistedReportedUser(listedUsers.map(user => user.userId));
 
-    // `openWindow`, then the entry's own start - closed again with an alert when the report cannot go on.
+    // Starts the entry's report, and closes the window again with an alert when it cannot go on.
     useEffect(() => {
         const error = startHelpReport(entry, listedUsers.map(user => user.userId));
 
@@ -156,27 +126,24 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
         // Once, as the window opens.
     }, []);
 
-    /** `button_user_report` / `change_user`. */
     const showUsers = () => {
         if (listUsers()) setContainer('users_container');
         else alert('help.cfh.error.nochathistory');
     };
 
-    /** `selectUserToReport`. */
     const selectUser = (user: HelpUserItem) => selectHelpReportedUser(user.userId, user.roomId);
 
-    /** `populateChatMessage`: the reported user's lines (every line with nobody reported), never the user's own. */
+    /** The reported user's lines (every line with nobody reported), never the user's own. */
     const chatLines = chatItems.filter(item => ((reportedUserId > 0) ? (item.userId === reportedUserId) : true) && (item.userId !== ownUserId));
-    /** `populateInstantMessages`: the reported conversation's messages. */
+    /** The reported conversation's messages. */
     const imLines = imItems.find(([ chatId ]) => chatId === reportedUserId)?.[1] ?? [];
 
-    /** `populateReasons`. */
     const showReasons = () => {
         setRoomReportButton(false);
         setContainer('reason_container');
     };
 
-    /** `populateTopics`: the category's topics in the reason list, or false when it has none. */
+    /** Lists the category's topics in the reason list, if it has any. */
     const showTopics = (name: string) => {
         setCategoryName(name);
 
@@ -185,7 +152,6 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
         if (topics?.length) setContainer('topic_container');
     };
 
-    /** `onReportTopic`. */
     const pickTopic = (picked: ICallForHelpTopic) => {
         setTopic(picked);
         setContainer('message_container');
@@ -238,7 +204,6 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
     const onContinue = () => {
         switch (container) {
             case 'users_container':
-                // `verifyUserSelected`.
                 if (!confirmHelpReportedUser()) {
                     alert('guide.bully.request.usermissing');
                     break;
@@ -250,7 +215,7 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
                 if (verifyMessage()) setContainer('summary_container');
                 break;
             case 'chat_container':
-                // `verifySelectedChatLines`: the lines `collectSelectedEntries` would send for this mode.
+                // Checks the lines that would be sent for this mode.
                 if (!hasSelectedHelpLines(entry)) {
                     alert('help.cfh.error.chatmissing');
                     break;
@@ -274,7 +239,7 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
         onClose();
     };
 
-    /** The container `showContainer` showed; `topic_container` is the reason list showing topics. */
+    /** `topic_container` is the reason list showing topics. */
     const shown = (container === 'topic_container') ? 'reason_container' : container;
 
     const userItems: TemplateItem[] = listedUsers.map(user => ({
@@ -314,14 +279,14 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
             }));
 
     const topics = (container === 'topic_container') ? (categories.find(category => category.name === categoryName)?.topics ?? []) : [];
-    /** `populateRoomReportButton`: one button, `help.cfh.topic.34` with the user's name, opening the room topic. */
+    /** The room report's one button, which opens the room topic. */
     const roomReportItems: TemplateItem[] = [ {
         key: ROOM_REPORT_TOPIC_NAME,
         from: 'reason_prototype',
         bindings: {
             '': {
                 onPointerTap: () => {
-                    // `onReportTopic` -> `getTopic`: the topic of that name the server listed, if any.
+                    // The topic of that name the server listed, if any.
                     setTopic(categories.flatMap(category => category.topics).find(topicData => topicData.name === ROOM_REPORT_TOPIC_NAME));
                     setContainer('message_container');
                 },
@@ -351,7 +316,7 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
                         },
                     }));
 
-    /** `updateUserData`: a forum thread's or message's report shows no user at all. */
+    /** A forum thread's or message's report shows no user at all. */
     const forumReport = (entry === 'thread') || (entry === 'message');
 
     const bindings: TemplateBindings = {
@@ -359,10 +324,8 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
         [shown]: { visible: true },
         continue_button: { visible: REQUIRES_CONTINUE_BUTTON.includes(shown), onPointerTap: onContinue },
         user: { visible: REQUIRES_USER_DATA.includes(shown) },
-        // `updateBackButtonVisibility`, by the reporting mode.
         back_button: { visible: (container !== 'start_container') && ((entry === 'im') ? (container !== 'chat_container') : ((entry === 'room') || (entry === 'photo') || (entry === 'thread') || (entry === 'message')) ? (container !== 'reason_container') : true), onPointerTap: onBack },
 
-        // `start_container`.
         reports_status_bitmap: { visible: reportsStatusEnabled },
         reports_status: {
             visible: reportsStatusEnabled,
@@ -386,10 +349,9 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
         },
         button_user_report: { onPointerTap: showUsers },
 
-        // `users_container`.
         user_list: { items: userItems },
 
-        // `user` (`updateUserData`): a room report shows the room's name alone.
+        // A room report shows the room's name alone.
         user_info_title: { visible: (entry !== 'room') && !forumReport },
         reported_user_avatar: { visible: (entry !== 'room') && !forumReport && !!reportedUser, children: reportedUser && (
             <AvatarImageWidgetHead
@@ -398,16 +360,14 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
             />
         ) },
         reported_user_name: { visible: !forumReport, caption: (entry === 'room') ? reportedRoomName : reportedUserName },
-        // `showReportingDialog`'s second argument: only the avatar menu's report offers another user.
+        // Only the avatar menu's report offers another user.
         change_user: { visible: (entry === undefined) || (entry === 'user'), onPointerTap: showUsers },
 
-        // `chat_container`.
         chat_list: { items: chatLineItems },
 
-        // `reason_container`.
         reason_list: { items: reasonItems },
 
-        // `message_container`: the unlawful fields stay hidden, and the description is the default one.
+        // The unlawful fields stay hidden, and the description is the default one.
         unlawful_message_content: { visible: false },
         message_container_description: { caption: '${help.emergency.main.step.one.description}' },
         help_message: {
@@ -423,7 +383,6 @@ export const HelpView = ({ entry, onClose }: HelpViewProps) => {
             ),
         },
 
-        // `summary_container`.
         submit_button: { onPointerTap: onSubmit },
     };
 

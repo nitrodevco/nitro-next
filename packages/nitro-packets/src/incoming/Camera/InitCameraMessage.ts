@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `InitCameraMessageParser`: the poster's credit and ducket prices, then the publish price when the body has it. */
+/** The poster's credit and ducket prices, then the publish price when the body has it. */
 export type InitCameraMessageType = {
     creditPrice: number;
     ducketPrice: number;

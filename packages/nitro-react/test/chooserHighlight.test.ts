@@ -1,7 +1,6 @@
 /**
- * `utils/chooserHighlight`: build 135's `RoomDesktop.unk_6d2c5e` - one chooser holds the highlight
- * at a time, and a chooser that lets go of a row it does not hold changes nothing - and
- * `RoomEngine.unk_5f0bea`'s avatar-only tint for a user or a bot.
+ * `utils/chooserHighlight`: one chooser holds the highlight at a time, and a chooser that lets go of
+ * a row it does not hold changes nothing. Also the avatar-only tint for a user or a bot.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

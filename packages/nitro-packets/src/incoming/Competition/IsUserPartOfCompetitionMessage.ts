@@ -1,4 +1,4 @@
-// Body filled by hand from the packet generator output - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type IsUserPartOfCompetitionMessageType = {
@@ -8,7 +8,7 @@ export type IsUserPartOfCompetitionMessageType = {
     targetId: number;
 };
 
-/** `IsUserPartOfCompetitionMessageParser`: the answer to `GetIsUserPartOfCompetitionMessageComposer`. */
+/** The answer to `GetIsUserPartOfCompetitionMessageComposer`. */
 export class IsUserPartOfCompetitionMessage implements IIncomingPacket<IsUserPartOfCompetitionMessageType> {
     public parse(wrapper: IMessageDataWrapper): IsUserPartOfCompetitionMessageType {
         const packet: IsUserPartOfCompetitionMessageType = {

@@ -1,7 +1,3 @@
-/**
- * `variables/§_-34§.buildInputs` - the variable name and the daily task name
- * (`TextInputParam("", 100, "1234..")`).
- */
 import { WiredSection } from '#base/views/wired-setup/kit/WiredSection';
 import { WiredTextInput } from '#base/views/wired-setup/kit/WiredTextInput';
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';

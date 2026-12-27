@@ -1,11 +1,7 @@
 /**
- * A text's `textHeight` is Flash's `TextField.textHeight`: its lines at their exact heights in twips,
- * with the leading between them and no gutters - not the whole-pixel `lineHeight` they are drawn
- * apart times the lines. Ubuntu 11's lines are 12.3 px, so seven are 86.1 (87 rounded up, the WIRED
- * label bubble's `Math.ceil(textHeight)`), where whole-pixel lines made them 84; Ubuntu 13's are
- * 14.55 and its whole-pixel line 15, so the old height ran over rather than under. An `autoSize`
- * field is `textHeight` and the two gutters. A chat bubble truncates it with its margins
- * (`PooledChatBubble.recreate`'s `var height:int`), as Flash did.
+ * A text's `textHeight` is Flash's: its lines at their exact heights in twips, with the leading
+ * between them and no gutters, not the whole-pixel `lineHeight` times the lines. An `autoSize` field
+ * is `textHeight` and the two gutters. A chat bubble truncates it with its margins, as Flash did.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

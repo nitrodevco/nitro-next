@@ -1,10 +1,9 @@
 /**
  * The bundler preset for client modules (esbuild). A module is one file the client runs from the
- * bytes it checked, so everything is bundled into it - except the libraries the client shares, which
- * must be the client's own: a second React cannot draw into the client's tree. `react`,
- * `react/jsx-runtime` and `zustand` therefore resolve to the client's, read from
- * `globalThis.NitroClientModuleHost` when the module runs; the theme (`@nitrodevco/client-module-sdk/theme`)
- * reads the same global itself.
+ * bytes it checked, so everything is bundled into it, except the libraries the client shares: a
+ * second React cannot draw into the client's tree. `react`, `react/jsx-runtime` and `zustand`
+ * therefore resolve to the client's, read from `globalThis.NitroClientModuleHost` when the module
+ * runs; the theme (`@nitrodevco/client-module-sdk/theme`) reads the same global itself.
  *
  *   import * as esbuild from 'esbuild';
  *   import { clientModuleBuildOptions } from '@nitrodevco/client-module-sdk/build';

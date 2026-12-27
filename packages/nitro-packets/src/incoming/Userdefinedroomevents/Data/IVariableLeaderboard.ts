@@ -1,4 +1,4 @@
-/** One leaderboard column (Flash `variableleaderboard/_-53.as`): type, header name and width option. */
+/** One leaderboard column: type, header name and width option. */
 export interface IVariableLeaderboardColumn {
     /** 0 username, 1 value, 2 last update, 3 creation time, 4 level, 5 text connection. */
     type: number;
@@ -7,13 +7,12 @@ export interface IVariableLeaderboardColumn {
     width: number;
 }
 
-/** A variable a viewer can pick on a leaderboard (Flash `variableleaderboard/_-a7.as`). */
+/** A variable a viewer can pick on a leaderboard. */
 export interface IVariableLeaderboardChoice {
     variableId: string;
     displayName: string;
 }
 
-/** A published leaderboard (Flash `VariableLeaderboardDescriptorData`). */
 export interface IVariableLeaderboardDescriptor {
     overlayInstanceId: number;
     queryRevision: number;
@@ -32,7 +31,6 @@ export interface IVariableLeaderboardDescriptor {
     pageSizeOption: number;
 }
 
-/** One leaderboard entry (Flash `variableleaderboard/_-02R.as`). */
 export interface IVariableLeaderboardRow {
     rank: number;
     userId: number;
@@ -45,7 +43,7 @@ export interface IVariableLeaderboardRow {
     textConnection: string | null;
 }
 
-/** A stacked variable as the Leaderboard editor sees it (`wiredcontext/params/VariableLeaderboardChoice.as`). */
+/** A stacked variable as the Leaderboard editor sees it. */
 export interface IVariableLeaderboardContextChoice {
     variableId: string;
     technicalName: string;
@@ -54,7 +52,7 @@ export interface IVariableLeaderboardContextChoice {
     applicableLevelUpCount: number;
 }
 
-/** Wired context section 8 (`wiredcontext/params/VariableLeaderboardContext.as`). */
+/** Wired context section 8. */
 export interface IVariableLeaderboardContext {
     /** 0 while the add-on is unpublished (`published` is `overlayInstanceId > 0`). */
     overlayInstanceId: number;
@@ -64,8 +62,8 @@ export interface IVariableLeaderboardContext {
     choices: IVariableLeaderboardContextChoice[];
 }
 
-/** Rows per page by page size option (`VariableLeaderboardDescriptorData`). */
+/** Rows per page by page size option. */
 export const VARIABLE_LEADERBOARD_PAGE_SIZES = [ 10, 15, 20 ];
 
-/** Rows per chunk the server sends (`VariableLeaderboardPagingState`). */
+/** Rows per chunk the server sends. */
 export const VARIABLE_LEADERBOARD_CHUNK_SIZE = 50;

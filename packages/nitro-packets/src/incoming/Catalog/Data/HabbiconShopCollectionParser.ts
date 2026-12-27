@@ -1,16 +1,16 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IHabbiconShopItem, parseHabbiconShopItem } from './HabbiconShopItemParser';
 
-/** One habbicon set of the shop - Flash `§_-y1e§.§_-81y§`. */
+/** One habbicon set of the shop. */
 export interface IHabbiconShopCollection {
     collectionId: number;
     name: string;
     completed: boolean;
-    /** `§_-AH§`: the habbicon the set rewards once it is complete, 0 for none. */
+    /** The habbicon the set rewards once it is complete, 0 for none. */
     rewardHabbiconId: number;
-    /** `§_-P1X§`: the reward's `HabbiconState`. */
+    /** The reward's `HabbiconState`. */
     rewardState: number;
     priceCredits: number;
     priceActivityPoints: number;
@@ -18,7 +18,6 @@ export interface IHabbiconShopCollection {
     habbicons: IHabbiconShopItem[];
 }
 
-/** Flash `HabbiconShopCollectionDataParser.parse`. */
 export const parseHabbiconShopCollection = (wrapper: IMessageDataWrapper): IHabbiconShopCollection => {
     const collectionId = wrapper.readInt();
     const name = wrapper.readString();

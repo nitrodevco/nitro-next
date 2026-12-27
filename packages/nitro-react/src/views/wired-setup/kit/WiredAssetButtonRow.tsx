@@ -1,13 +1,4 @@
-/**
- * `wired_setup.uibuilder.presets.AssetButtonRowPreset` with `params.AssetButtonParam` - a row of
- * asset buttons with the style's `genericHorizontalSpacing` between them. A button flagged
- * `followedBySplitter` gets a vertical splitter of its own height after it (the button's height
- * once its bitmap has sized it, `useWiredAssetButtonSize`), and one flagged
- * `alignRight` takes the rest of the row and sits at its right end.
- *
- * Which button is down is the caller's: Flash reaches into `buttons[i].selected`, here it is
- * `selected` on the button's entry.
- */
+/** A row of asset buttons. The caller says which one is down, with `selected` on the button's entry. */
 import { Fragment } from 'react';
 
 import { useWiredAssetButtonSize } from './useWiredAssetButtonSize';
@@ -17,24 +8,19 @@ import { WiredSimpleList } from './WiredSimpleList';
 import { useWiredStyle } from './WiredStyleContext';
 import { WiredVerticalSplitter } from './WiredVerticalSplitter';
 
-/** `AssetButtonParam`. */
 export interface WiredAssetButtonParam {
-    /** `assetName`. */
     asset: string;
-    /** `tooltip` - a literal or `${key}`. */
+    /** A literal or `${key}`. */
     tooltip?: string;
-    /** `onClick`. */
     onPress: () => void;
-    /** `isFollowedBySplitter`. */
+    /** A vertical splitter as high as the button follows it. */
     followedBySplitter?: boolean;
-    /** `alignRight`. */
+    /** Takes the rest of the row and sits at its right end. */
     alignRight?: boolean;
-    /** `AssetButtonPreset.selected`. */
     selected?: boolean;
     disabled?: boolean;
 }
 
-/** The splitter after a button: `VerticalSplitterPreset` as high as that button's window. */
 const WiredAssetButtonSplitter = ({ asset }: { asset: string }) => {
     const style = useWiredStyle();
     const { height } = useWiredAssetButtonSize(style, asset);

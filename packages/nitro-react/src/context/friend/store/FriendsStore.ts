@@ -36,8 +36,8 @@ const initialState: State = {
 };
 
 /**
- * The friend list window's own state - its search and filter inputs and what is selected.
- * Window-scoped: created with the window and dropped when it closes.
+ * The friend list window's search and filter inputs and selection. Created with the window and
+ * dropped when it closes.
  */
 export type FriendsStore = State & Actions;
 

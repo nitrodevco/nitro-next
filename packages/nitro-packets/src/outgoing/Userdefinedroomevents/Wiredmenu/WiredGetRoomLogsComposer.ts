@@ -1,4 +1,4 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type WiredGetRoomLogsComposerType = {
@@ -14,11 +14,7 @@ export type WiredGetRoomLogsComposerType = {
     query: string;
 };
 
-/**
- * Flash `_-F26.WiredGetRoomLogsComposer`, sent by `WiredRoomLogListView.requestPageWithFilters`
- * (which passes the level before the source) and, as `(1, 50, -1, -1, '')`, when the monitor tab
- * opens the log; answered by `WiredRoomLogsMessage`.
- */
+/** Answered by `WiredRoomLogsMessage`. The level is passed before the source. */
 export class WiredGetRoomLogsComposer implements IOutgoingPacket<WiredGetRoomLogsComposerType> {
     public constructor(private params: WiredGetRoomLogsComposerType) { }
 

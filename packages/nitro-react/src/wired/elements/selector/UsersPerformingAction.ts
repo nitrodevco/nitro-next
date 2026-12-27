@@ -1,7 +1,7 @@
 /**
- * `selectors/§_-O21§` (USERS_PERFORMING_ACTION) - selects the users performing the chosen avatar
- * action. Its body is `triggerconfs/PerformAction`'s line for line; the form, the param layout
- * and the view are that trigger's (`PerformActionForm`, `PerformActionView`).
+ * Selects the users performing the chosen avatar action (`USERS_PERFORMING_ACTION`). It matches the
+ * `PerformAction` trigger, so the form, the param layout and the view are that trigger's
+ * (`PerformActionForm`, `PerformActionView`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { createPerformActionForm, PerformActionForm, readPerformActionIntParams, readPerformActionStringParam } from '../trigger/PerformAction';

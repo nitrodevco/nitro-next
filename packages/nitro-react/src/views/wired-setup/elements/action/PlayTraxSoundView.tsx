@@ -1,7 +1,3 @@
-/**
- * `UnknownDefaultActionType_1da837.buildInputs` (build 140, "play trax sample") - the sample picker,
- * then whose pack it is out of (the one picked here, or the furni source's) and who hears it.
- */
 import { getMergedSourceOptions, getWiredRoomVariables, playTraxSoundAction, type PlayTraxSoundActionForm, TRAX_SOUND_CONFIGURED_PACK, TRAX_SOUND_CUSTOM_AUDIENCE, TRAX_SOUND_CUSTOM_PACK, TRAX_SOUND_EVERYONE, type WiredElementView, withTraxSample } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

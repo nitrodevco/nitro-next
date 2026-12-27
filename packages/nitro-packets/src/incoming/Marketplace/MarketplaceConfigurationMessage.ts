@@ -1,12 +1,12 @@
-// Body filled by hand from build 116's parser - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /**
- * Flash `MarketplaceConfigurationEvent` (parser `§_-2w§`), then build 116's seven fields
- * (`MarketplaceConfigurationParser`), read together only when bytes remain after the eleventh -
- * else `false` and 0, as a server of an earlier revision leaves them. They are the emerald (NFT)
- * offers' settings, which build 116's `MarketplaceModel` uses only while an emerald offer is being
- * made; the port has no emerald selling, so nothing reads them yet.
+ * The last seven fields are the emerald (NFT) offers' settings, read together only when bytes remain
+ * after the eleventh; else `false` and 0, as a server of an earlier revision leaves them. Habbo's
+ * client uses them only while an emerald offer is being made.
+ *
+ * Not ported: emerald selling, so nothing reads them yet.
  */
 export type MarketplaceConfigurationMessageType = {
     isEnabled: boolean;
@@ -20,16 +20,16 @@ export type MarketplaceConfigurationMessageType = {
     sellingFeePercentage: number;
     revenueLimit: number;
     halfTaxLimit: number;
-    /** `unk_d5d1f1`: emerald selling is on - an `nft_` item's sell button does nothing without it. */
+    /** Emerald selling is on; an `nft_` item's sell button does nothing without it. */
     emeraldSellingEnabled: boolean;
-    /** `unk_2300c1` / `unk_f3eb9e`: an emerald offer's price bounds. */
+    /** An emerald offer's price bounds. */
     emeraldOfferMinPrice: number;
     emeraldOfferMaxPrice: number;
-    /** `unk_d7ef06`: an emerald offer's lifetime, in minutes. */
+    /** An emerald offer's lifetime, in minutes. */
     emeraldOfferLifetimeMinutes: number;
-    /** `unk_3af043`: parsed, and never read by build 116. */
+    /** Parsed, and never read by Habbo's client. */
     emeraldUnused: number;
-    /** `unk_1e0679` / `unk_40204d`: the emerald offers' selling fee and half-tax limit. */
+    /** The emerald offers' selling fee and half-tax limit. */
     emeraldSellingFeePercentage: number;
     emeraldHalfTaxLimit: number;
 };

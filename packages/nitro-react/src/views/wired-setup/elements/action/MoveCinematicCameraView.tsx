@@ -1,4 +1,3 @@
-/** `UnknownDefaultActionType_59ec5c.buildInputs` (build 140, "move the camera") - the easing and the duration. */
 import { CAMERA_EASINGS, CAMERA_MOVE_DURATION, type MoveCinematicCameraActionForm, type WiredElementView } from '#base/wired';
 
 import { WiredDropdown } from '../../kit/WiredDropdown';

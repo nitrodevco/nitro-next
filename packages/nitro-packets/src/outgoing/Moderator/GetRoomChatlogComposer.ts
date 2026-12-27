@@ -1,8 +1,7 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetRoomChatlogMessageComposer(roomType, flatId)`.
 export type GetRoomChatlogComposerType = {
-    /** 0 for a guest room, 1 for a public one (`StartPanelCtrl.as:142`). */
+    /** 0 for a guest room, 1 for a public one. */
     roomType: number;
     roomId: number;
 };

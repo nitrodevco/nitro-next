@@ -5,10 +5,7 @@ export type SetFurnitureLabelDataComposerType = {
     text: string;
 };
 
-/**
- * Flash `SetFurnitureLabelDataMessageComposer` (WIN63-202610121624): a label's text, sent by
- * `FurnitureLabelWidgetHandler.saveLabel` when the bubble closes or loses focus with new text.
- */
+/** A label's text, sent when the bubble closes or loses focus with new text. */
 export class SetFurnitureLabelDataComposer implements IOutgoingPacket<SetFurnitureLabelDataComposerType> {
     public constructor(private params: SetFurnitureLabelDataComposerType) { }
 

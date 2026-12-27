@@ -1,7 +1,4 @@
-/**
- * `HabboTracking`'s latency test (`LatencyTracker`): the pings it sends for the connection and their
- * answers (`onPingResponse`). What each does is in `latencyCommands`.
- */
+/** The latency test's pings and their answers. What each does is in `latencyCommands`. */
 import { LatencyPingResponseMessage } from '@nitrodevco/nitro-packets';
 
 import { onLatencyPingResponse, startLatencyTracking } from '#base/commands';

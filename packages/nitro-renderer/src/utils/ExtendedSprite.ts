@@ -39,8 +39,8 @@ export const isCpuReadable = (resource: unknown): resource is CanvasImageSource 
 
 export class ExtendedSprite extends Sprite {
     /**
-     * Per texture - one frame of a sheet, not the whole sheet: a sprite tests only its own frame,
-     * so only the frames something was pointed at are read, each the size of the frame.
+     * Per texture (one frame of a sheet, not the whole sheet): a sprite tests only its own frame, so
+     * only the frames something was pointed at are read, each the size of the frame.
      */
     private static readonly _hitMaps = new WeakMap<Texture, HitMap>();
     /** Per texture, the frame's alpha bytes for an avatar frame to be built from (`getFrameAlpha`). */
@@ -86,7 +86,10 @@ export class ExtendedSprite extends Sprite {
         else this._alphaProviders.delete(source);
     }
 
-    /** The texture's frame alpha bytes - an avatar part's, for its frame's alpha: cached per texture and source version. */
+    /**
+     * The texture's frame alpha bytes (an avatar part's, for its frame's alpha), cached per texture
+     * and source version.
+     */
     public static getFrameAlpha(texture: Texture): SourceAlpha | undefined {
         const version = ExtendedSprite._sourceVersions.get(texture.source) ?? 0;
         const cached = ExtendedSprite._frameAlpha.get(texture);
@@ -120,8 +123,8 @@ export class ExtendedSprite extends Sprite {
     }
 
     /**
-     * The sprite's own colour under the room canvas's (`RoomSpriteCanvas.setSpriteColor`): the tint
-     * is the two multiplied, channel by channel, as build 116's `ExtendedSprite` does it.
+     * The sprite's own colour under the room canvas's: the tint is the two multiplied, channel by
+     * channel.
      */
     public setColors(ownColor: number, roomColor: number): void {
         if ((this._ownColor === ownColor) && (this._roomColor === roomColor) && (this.tint === this.multipliedColor)) return;
@@ -225,9 +228,9 @@ export class ExtendedSprite extends Sprite {
     }
 
     /**
-     * Build 116's `ExtendedSprite.unk_155805`: `containsXY` at the point, or, with a tolerance, at any
-     * whole pixel of the square `tolerance` px around it, clipped to the sprite's own extent - which
-     * runs left of (or above) the sprite's x for a mirrored one.
+     * `containsXY` at the point, or, with a tolerance, at any whole pixel of the square `tolerance`
+     * px around it, clipped to the sprite's own extent, which runs left of (or above) the sprite's x
+     * for a mirrored one.
      */
     public containsXYWithin(x: number, y: number, tolerance: number): boolean {
         if (this.containsXY(x, y)) return true;

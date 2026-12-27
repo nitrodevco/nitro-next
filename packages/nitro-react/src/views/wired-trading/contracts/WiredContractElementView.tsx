@@ -1,12 +1,10 @@
 /**
- * Adding or editing one node of a contract rule - Flash `contracts/subcontrollers/AddEditContractElement`,
- * an ubuntu wired window 420 wide that opens 375px right of the centre and keeps its place
- * afterwards: the node's type (coins or furni) beside its amount (1-100000), the furni type
- * selection (disabled for coins), and the footer ("ready" needs the wired write permission).
+ * The window that adds or edits one node of a contract rule (`AddEditContractElement`): coins or
+ * furni, the amount, and the furni type. It opens to the right of the centre and keeps its place
+ * afterwards.
  *
- * `onEdit` loads the node; `onAdd` starts from 1 coin. `validate`: at most 500 of a furni, and
- * the furni must be known and tradeable - otherwise an alert and nothing changes. "Ready" writes
- * the node into its rule (`updateNode` / `addNode`) and closes.
+ * A new node starts from 1 coin. At most 500 of a furni, which must be known and tradeable;
+ * otherwise an alert and nothing changes.
  */
 import type { IChestItemType } from '@nitrodevco/nitro-api';
 import type { ITradeRequirementNode } from '@nitrodevco/nitro-packets';
@@ -25,7 +23,7 @@ import { WiredItemTypeSelectionSection } from '#base/views/wired-trading/common/
 import { WiredTradingFrame } from '#base/views/wired-trading/common/WiredTradingFrame';
 
 const FRAME_WIDTH = 420;
-/** `xOffsetFromCenter`: beside the contract window rather than over it. */
+/** Beside the contract window rather than over it. */
 const X_OFFSET_FROM_CENTER = 375;
 
 interface ElementForm {
@@ -34,7 +32,6 @@ interface ElementForm {
     itemType: IChestItemType | undefined;
 }
 
-/** `onEdit` / `onAdd`. */
 const readForm = (node: ITradeRequirementNode | undefined): ElementForm => (node
     ? { type: node.type, amount: node.amount, itemType: node.itemType }
     : { type: TradeRequirementNodeType.Coin, amount: 1, itemType: undefined });
@@ -52,7 +49,7 @@ export const WiredContractElementView = ({ edit }: WiredContractElementViewProps
     const [ form, setForm ] = useState<ElementForm>(() => readForm(edit.node));
     const [ formFor, setFormFor ] = useState(edit);
 
-    // The window is reused: a new edit reloads it (`onEdit` / `onAdd` on an open window).
+    // The window is reused, so a new edit reloads it.
     if (formFor !== edit) {
         setFormFor(edit);
         setForm(readForm(edit.node));
@@ -63,7 +60,6 @@ export const WiredContractElementView = ({ edit }: WiredContractElementViewProps
     const isEditMode = (edit.nodeKey !== -1);
     const close = () => setContractElementEdit(undefined);
 
-    /** `validate`. */
     const validate = (): string | undefined => {
         if (isFurni && (form.amount > WIRED_CONTRACT_ELEMENT_MAX_FURNI)) return t('wiredcontracts.element.too_many_items', '', { amount: String(WIRED_CONTRACT_ELEMENT_MAX_FURNI) });
 
@@ -74,7 +70,6 @@ export const WiredContractElementView = ({ edit }: WiredContractElementViewProps
         return undefined;
     };
 
-    /** `onSaveClicked`. */
     const onSave = () => {
         const error = validate();
 

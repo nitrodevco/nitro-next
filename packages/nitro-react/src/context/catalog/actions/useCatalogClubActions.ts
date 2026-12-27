@@ -1,10 +1,5 @@
 import { useCatalogStoreApi } from '../useCatalogStoreApi';
 
-/**
- * `CatalogClubSlice`'s actions, read off the store once (they never change), so a component using
- * them re-renders for nothing - the club dialogs close themselves, the club gift list opens its
- * confirmation.
- */
 export const useCatalogClubActions = () => {
     const state = useCatalogStoreApi().getState();
 

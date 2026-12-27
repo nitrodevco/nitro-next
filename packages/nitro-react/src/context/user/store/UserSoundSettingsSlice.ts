@@ -1,12 +1,13 @@
 /**
- * The volumes `HabboSoundManagerFlash10` keeps - the client's own sounds ("generic"), furni, Trax
- * and, since build 140, the samples wired plays - as `SoundSettingsView` shows and `AccountPreferencesEventMessage` delivers them.
+ * The volumes of the client's own sounds ("generic"), furni, Trax and wired samples, as the sound
+ * settings window shows them and `AccountPreferencesEventMessage` delivers them.
  *
- * Flash holds each as 0..1 and stores it as an int percentage (`storeVolumeSetting`); that is what
- * `soundSettingsCommands` sends. The sound manager (`src/sound`, Flash's `HabboSoundManagerFlash10`)
- * plays at them: `bridgeSoundManager` hands every change to its `updateVolumeSetting`, so a slider
- * dragged in the window is heard at once. The `muted` flag `updateVolumeSetting` applies over them
- * has no store field: only Flash's video offers set it, and they are not ported.
+ * Held as 0..1; `soundSettingsCommands` sends them as int percentages. `bridgeSoundManager` hands
+ * every change to the sound manager (`src/sound`), so a slider dragged in the window is heard at
+ * once.
+ *
+ * Not ported: Flash's video offers, the only thing that sets the `muted` flag over these volumes, so
+ * it has no store field.
  */
 import { StateCreator } from 'zustand';
 
@@ -14,7 +15,7 @@ import { StateCreator } from 'zustand';
 export const SOUND_VOLUME_SCALE = 100;
 
 type State = {
-    /** Flash's `genericVolume`, 0..1. */
+    /** The client's own sounds, 0..1. */
     uiVolume: number;
     furniVolume: number;
     traxVolume: number;
@@ -22,7 +23,7 @@ type State = {
 };
 
 type Actions = {
-    /** `updateVolumeSetting` - each already scaled to 0..1 by its caller; without a wired volume the one kept stays. */
+    /** Each already scaled to 0..1 by the caller. Without a wired volume the one kept stays. */
     setSoundVolumes: (uiVolume: number, furniVolume: number, traxVolume: number, wiredVolume?: number) => void;
 };
 

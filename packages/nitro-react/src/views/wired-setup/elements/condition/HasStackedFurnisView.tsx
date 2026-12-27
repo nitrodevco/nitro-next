@@ -1,7 +1,3 @@
-/**
- * `conditions/HasStackedFurnis.buildInputs` - the `requireall` section: any picked furni
- * (`requireall.0`, 0) or all of them (`requireall.1`, 1).
- */
 import { HasStackedFurnisConditionForm, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

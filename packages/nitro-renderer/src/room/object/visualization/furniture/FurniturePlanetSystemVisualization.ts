@@ -4,9 +4,8 @@ import { AnimatedFurnitureVisualization } from './AnimatedFurnitureVisualization
 import { FurniturePlanetSystemVisualizationPlanetObject } from './FurniturePlanetSystemVisualizationPlanetObject';
 
 /**
- * Port of Flash `FurniturePlanetSystemVisualization` (`furniture_planet_system`): an animated furni
- * whose layers named in the logic's planet system data orbit each other
- * (`FurniturePlanetSystemVisualizationPlanetObject`), each planet's offset replacing its layer's.
+ * An animated furni (`furniture_planet_system`) whose layers named in the logic's planet system data
+ * orbit each other, each planet's offset replacing its layer's.
  */
 export class FurniturePlanetSystemVisualization extends AnimatedFurnitureVisualization {
     private _planetIndex: FurniturePlanetSystemVisualizationPlanetObject[] | undefined = undefined;
@@ -22,8 +21,8 @@ export class FurniturePlanetSystemVisualization extends AnimatedFurnitureVisuali
         this._planetIndex = undefined;
         this._planetNameIndex = [];
 
-        // Flash's `dispose` stops here and never calls `super.dispose()`, so its sprites and its
-        // asset collection's reference outlive the furni. Here that reference is what lets
+        // Flash's `dispose` stops here without `super.dispose()`, so its sprites and its asset
+        // collection's reference outlive the furni. Here that reference is what lets
         // `RoomContentLoader.purge` release the collection, so the base dispose still runs.
         super.dispose();
     }

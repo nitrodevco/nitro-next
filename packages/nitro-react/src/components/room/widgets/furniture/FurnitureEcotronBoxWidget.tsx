@@ -8,11 +8,10 @@ import { useRoomFurnitureData } from '#base/hooks';
 import { FurnitureEcotronBoxView } from '#base/views/room-widgets/furniture/FurnitureEcotronBoxView';
 
 /**
- * A recycler prize box's card - `EcotronBoxFurniWidget`'s `UPDATE_PACKAGEINFO`, with what
- * `FurnitureEcotronBoxWidgetHandler` reads off the box: its date (`furniture_data`), its class and
- * whether the player may open it (`controller`: `isRoomOwner || isAnyRoomController`). Open sends
- * the gift's `PresentOpen` and leaves the card up until the box leaves the room; the prize comes
- * back on `FurnitureEcotronBoxOpenedWidget`, which this card makes way for.
+ * A recycler prize box's card, showing its date, its class and whether the player may open it (owner
+ * or any room controller). Open sends the gift's `PresentOpen` and leaves the card up until the box
+ * leaves the room; the prize comes back on `FurnitureEcotronBoxOpenedWidget`, which this card makes
+ * way for.
  */
 export const FurnitureEcotronBoxWidget = () => {
     const request = useRoomWidget(RoomObjectWidgetRequestEvent.ECOTRONBOX);
@@ -22,7 +21,7 @@ export const FurnitureEcotronBoxWidget = () => {
     const isAnyRoomController = useClientGate(ClientGates.AnyRoomController);
     const { send } = useWebSocketContext();
 
-    // The prize is drawn on the same card (`RWEBDUE_CONTENTS` builds it again), so this one goes.
+    // The prize is drawn on the same card, so this one goes.
     if (!request || opened?.data?.contents) return null;
 
     const furniTypeName = furnitureData?.furnitureData?.className ?? '';

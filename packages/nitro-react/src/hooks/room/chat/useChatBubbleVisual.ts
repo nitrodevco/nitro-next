@@ -1,10 +1,8 @@
 /**
- * Everything a chat bubble draws, from its data: the style's bitmaps, the speaker's head or the
- * pet's face, the rasterised text and the size arithmetic (`PooledChatBubble.recreate`, whose
- * result `ChatBubbleFactory.getHistoryLineEntry` draws into a bitmap as well). The live bubble
- * adds its motion to this; the chat history only places it. `maxWidth` is the wrap width the
- * bubble-width setting maps to; `preview` is `getNewChatBubble`'s third argument (the paid name
- * change's bubble, and the port's own preview tools), which gives a forced figure its colour.
+ * Everything a chat bubble draws: the style's bitmaps, the speaker's head or the pet's face, the
+ * rasterised text and the size. The live bubble adds its motion to this; the chat history only
+ * places it. `maxWidth` is the wrap width the bubble-width setting maps to; `preview` (the paid name
+ * change's bubble and our own preview tools) gives a forced figure its colour.
  */
 import { AvatarGenderType, RoomObjectCategoryEnum, RoomObjectUserType, RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 import { chatFontSizeScale, computeChatBubbleLayout } from '@nitrodevco/nitro-theme/chat';
@@ -38,7 +36,7 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
 
     if (liveUserData && (liveUserData !== userData)) setUserData(liveUserData);
     const chatSizePreference = useUserStore(x => x.chatSizePreference);
-    // `recreate` read the scale once; the state keeps the mode this bubble was built with.
+    // Flash read the scale once; the state keeps the mode this bubble was built with.
     const [ builtWithSizePreference ] = useState(chatSizePreference);
     const fontSizeScale = chatFontSizeScale(builtWithSizePreference);
     const displayFontSizeScale = chatFontSizeScale(chatSizePreference);
@@ -50,7 +48,7 @@ export const useChatBubbleVisual = (data: ChatBubbleData, maxWidth: number, { pr
 
     const head = useChatAvatarHead(figure, userData?.gender ?? AvatarGenderType.Male);
     const pet = useChatPetFace(isPet ? userData?.figure : undefined, petPosture);
-    // `ChatBubbleFactory.getNewChatBubble`: the style's icon, else a forced figure's head, a user's head or a pet's face - bots get none.
+    // The style's icon, else a forced figure's head, a user's head or a pet's face. Bots get none.
     const isForced = !!(data.forcedFigure || data.forcedUserName);
     const faceTexture = style?.iconTexture ?? ((isForced || (userData?.userType === RoomObjectUserType.User)) ? head.texture : (isPet ? pet.texture : undefined));
     // A forced item has no colour - the colour layer darkened to black - unless a preview shows a

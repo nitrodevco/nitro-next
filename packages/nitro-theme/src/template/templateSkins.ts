@@ -1,31 +1,28 @@
 /**
- * Not Flash's: the skin map - which skin of the theme (a component's variant: `border` style `9`) a
- * template element draws, which sprites of the window manager library's theme sheet that skin is cut
- * from (their names, sizes and nine-slice), and which windows draw it. A theme author restyling a
- * frame finds the sprite to overlay (`asset.overlays`) and its size here instead of in the bundles,
- * and sees that the overlay re-skins every window drawing that skin, not only the one they looked at.
+ * The skin map: which theme skin (`border` style `9`) a template element draws, the theme sheet
+ * sprites it is cut from, and which windows draw it. A theme author finds here the sprite to overlay
+ * (`asset.overlays`) and its size, and every window the overlay re-skins. Not in Flash.
  *
- * The extension inspector reads one element's skins (`templateElementSkins`, `themeSkinSprites`) out
- * of the theme the client loaded; `tools/skin-map.mjs` writes the whole map (`buildSkinMap`) from the
- * published bundles to the client's `skins.json`. Pure and free of Pixi, so the tool loads it under Node.
+ * The extension inspector reads one element's skins (`templateElementSkins`, `themeSkinSprites`)
+ * from the loaded theme; `tools/skin-map.mjs` writes the whole map (`buildSkinMap`) to `skins.json`.
+ * Pure and free of Pixi, so the tool loads it under Node.
  *
- * A skin is resolved as the components resolve their variant (`useResolvedVariant`): the element's
- * `style` - its layout's, else its parent's, which `layoutToTemplate` writes on every element - and
- * for the parts a component draws inside itself, what that component cascades
- * (`theme-variants.json`'s `cascade`).
- * An element of an older bundle with no `style` takes what the components around it cascade, else
- * `0` - a tab its own `0` (`TemplateView`'s `TAB_TAGS`). A window's code may set another style as it
- * draws (`TemplateBinding.style`): the map has the template's.
+ * A skin resolves as components resolve their variant (`useResolvedVariant`): the element's `style`
+ * (its layout's, else its parent's, which `layoutToTemplate` writes on every element), and for parts
+ * a component draws inside itself, what that component cascades (`theme-variants.json`'s `cascade`).
+ * An element of an older bundle with no `style` takes the surrounding cascade, else `0` (tabs always
+ * `0`, `TAB_TAGS`). The map has the template's style, not one a window's code sets
+ * (`TemplateBinding.style`).
  */
 import type { VariantCascadeMap } from '../cascade/VariantCascadeMap';
 import type { ThemeVariantsData } from '../utils/themeRegistry';
 import { skinUnder, type Template, type TemplateElement, templateSkinKey } from './templateData';
 import { templateElementKey } from './templateElementKey';
 
-/** The library whose bundle carries the theme sheet: a sprite's `asset.overlays` key is `<this>/<sprite>`. */
+/** The library whose bundle has the theme sheet: a sprite's `asset.overlays` key is `<this>/<sprite>`. */
 export const THEME_SKIN_LIBRARY = 'habbo-window-manager-com';
 
-/** The theme components (cascade keys) each template element type draws as `TemplateView` draws it. */
+/** The theme components (cascade keys) each element type draws, as `TemplateView` draws it. */
 export const TEMPLATE_SKIN_COMPONENTS: Readonly<Record<string, readonly string[]>> = {
     frame: [ 'frame' ],
     header: [ 'header' ],
@@ -66,19 +63,17 @@ export const TEMPLATE_SKIN_COMPONENTS: Readonly<Record<string, readonly string[]
     frame_pointer_down: [ 'framePointerDown' ],
 };
 
-/** The tab types, whose skin is their own style's, `0` without one - not one cascaded (`TemplateView`'s `TAB_TAGS`). */
+/** A tab's skin is its own style's, `0` without one, never a cascaded one (`TemplateView`'s `TAB_TAGS`). */
 const TAB_TAGS = new Set([ 'tab_context', 'tab_button' ]);
 
-/** What a component draws inside itself, in its own cascade: a frame its header, content area and scaler (`Frame`), a header its close button (`Header`). */
+/** Parts a component draws inside itself, in its own cascade (`Frame`, `Header`). */
 const DRAWN_INSIDE: Readonly<Record<string, readonly string[]>> = {
     frame: [ 'header', 'contentArea', 'scaler' ],
     header: [ 'closeButton' ],
 };
 
-/** The frame style that draws no frame (`FRAMELESS_VARIANT`). */
 const FRAMELESS = 'none';
 
-/** One skin: a theme component's variant. */
 export interface TemplateSkinRef {
     component: string;
     style: string;
@@ -89,7 +84,6 @@ export interface TemplateSkinRef {
 /** A skin's id in the map: `<component>:<style>` (`border:9`). */
 export const skinId = (component: string, style: string) => `${component}:${style}`;
 
-/** The nine-slice insets a sprite is drawn with. */
 export interface SkinSlice {
     left: number;
     top: number;
@@ -97,7 +91,6 @@ export interface SkinSlice {
     bottom: number;
 }
 
-/** One sprite of the theme sheet a skin draws. */
 export interface SkinSprite {
     /** Where in the skin: `layer`, `plain`, `states.hovering`, `states.default.pieces.1`, `icons.13`. */
     part: string;
@@ -123,9 +116,8 @@ export const skinSpriteOf = (textureKey: string, aliases: Readonly<Record<string
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && (typeof value === 'object') && !Array.isArray(value);
 
 /**
- * Every sprite one skin draws, each part once, in the variant's order - its layer, its untintable
- * `plain`, each interaction state's and each composite piece's. Empty for a skin with no art (a
- * content area's margins) or one the theme does not have.
+ * Each part once, in the variant's order. Empty for a skin with no art (a content area's margins) or
+ * one the theme lacks.
  */
 export const themeSkinSprites = (theme: Pick<ThemeVariantsData, 'variants' | 'icons' | 'textures'>, component: string, style: string, frames?: SkinSheetFrames): SkinSprite[] => {
     const sprites: SkinSprite[] = [];
@@ -178,7 +170,7 @@ export const themeSkinSprites = (theme: Pick<ThemeVariantsData, 'variants' | 'ic
     return sprites;
 };
 
-/** Every skin of the theme that draws a sprite, by sprite name: each one an overlay of that sprite re-skins. */
+/** Each skin listed is re-skinned by an overlay of that sprite. */
 export const themeSpriteSkins = (theme: Pick<ThemeVariantsData, 'variants' | 'icons' | 'textures'>): Map<string, string[]> => {
     const bySprite = new Map<string, string[]>();
     const skins: [ string, string ][] = [
@@ -199,7 +191,7 @@ export const themeSpriteSkins = (theme: Pick<ThemeVariantsData, 'variants' | 'ic
     return bySprite;
 };
 
-/** The skins a component draws inside itself, each in its own cascade over the one around it. */
+/** In the component's own cascade over the one around it. */
 const insideSkins = (theme: Pick<ThemeVariantsData, 'cascade'>, ref: TemplateSkinRef, around: VariantCascadeMap, into: TemplateSkinRef[]) => {
     const own = { ...around, ...theme.cascade[ref.component]?.[ref.style] };
 
@@ -211,7 +203,7 @@ const insideSkins = (theme: Pick<ThemeVariantsData, 'cascade'>, ref: TemplateSki
     }
 };
 
-/** The skins one element draws, given what the components around it cascade. */
+/** Given what the components around it cascade. */
 const ownSkins = (theme: Pick<ThemeVariantsData, 'cascade'>, element: TemplateElement, cascade: VariantCascadeMap): TemplateSkinRef[] => {
     const refs: TemplateSkinRef[] = [];
 
@@ -227,14 +219,14 @@ const ownSkins = (theme: Pick<ThemeVariantsData, 'cascade'>, element: TemplateEl
     return refs;
 };
 
-/** The cascade the children of an element drawing `refs` see: each skin's own over the one around it. */
+/** Each skin's own over the one around it. */
 const cascadeUnder = (theme: Pick<ThemeVariantsData, 'cascade'>, refs: readonly TemplateSkinRef[], around: VariantCascadeMap): VariantCascadeMap => refs
     .filter(ref => !ref.via)
     .reduce<VariantCascadeMap>((cascade, ref) => ({ ...cascade, ...theme.cascade[ref.component]?.[ref.style] }), around);
 
 /**
- * The skins the last element of `chain` (from the window's root down) draws: its own and those it
- * draws inside itself (a frame's header), each with the variant the components around it cascade.
+ * The skins the last element of `chain` (window root down) draws, including those inside itself (a
+ * frame's header), with the variants cascaded to it.
  */
 export const templateElementSkins = (chain: readonly TemplateElement[], theme: Pick<ThemeVariantsData, 'cascade'>): TemplateSkinRef[] => {
     let cascade: VariantCascadeMap = {};
@@ -250,7 +242,6 @@ export const templateElementSkins = (chain: readonly TemplateElement[], theme: P
     return [];
 };
 
-/** A skin in the map. */
 export interface SkinMapEntry {
     component: string;
     style: string;
@@ -258,30 +249,26 @@ export interface SkinMapEntry {
     tintColor?: string;
     sprites: SkinSprite[];
     /**
-     * The windows that draw it: template windows by template id, the keys of the elements that do
-     * (`''` the window's root), and the frames of windows Nitro draws without a template by their frame
-     * id (`wired-setup`: `['']`) - what a patch names them by.
+     * Template windows by template id with the keys of the drawing elements (`''` the root), and
+     * Nitro's untemplated frames by frame id (`wired-setup`: `['']`). A patch names them by these.
      */
     windows: Record<string, string[]>;
 }
 
-/** `skins.json`: every skin with art, and every sprite they draw. */
+/** `skins.json`. */
 export interface SkinMap {
     version: 1;
-    /** By `skinId` (`border:9`). */
     skins: Record<string, SkinMapEntry>;
-    /** By sprite name: its size and the skins drawing it - every one of which an overlay of it re-skins. */
+    /** An overlay of a sprite re-skins every skin listed. */
     sprites: Record<string, { width?: number; height?: number; skins: string[] }>;
 }
 
 const sorted = <T>(record: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(record).sort(([ a ], [ b ]) => a.localeCompare(b)));
 
 /**
- * The skin map of a theme and the templates drawn with it: every skin of the theme that draws a sprite
- * (React-drawn windows use those no template names), each with the template elements that draw it - a
- * composite element's (`scrollable_itemlist_vertical`) inner window layout's skins its own - and the
- * frames of Nitro's own windows (`nitroFrames`: frame id to the frame styles it is drawn in), and every
- * sprite with the skins it is in. Keys are sorted, so the same input writes the same file.
+ * Includes skins no template names (React-drawn windows use those), composite elements' inner
+ * layouts (`scrollable_itemlist_vertical`) and the frames of Nitro's own windows (`nitroFrames`:
+ * frame id to frame styles). Keys are sorted, so the same input writes the same file.
  */
 export const buildSkinMap = (theme: ThemeVariantsData, frames: SkinSheetFrames, templates: Readonly<Record<string, Template>>, nitroFrames: Readonly<Record<string, readonly string[]>> = {}): SkinMap => {
     const skins: Record<string, SkinMapEntry> = {};
@@ -311,7 +298,8 @@ export const buildSkinMap = (theme: ThemeVariantsData, frames: SkinSheetFrames, 
     };
 
     for (const [ id, template ] of Object.entries(templates)) {
-        // `key` names the element a composite's inner layout is drawn for: its own elements are no template's.
+        // `key` names the composite element an inner layout is drawn for, as its own elements belong
+        // to no template.
         const walk = (elements: readonly TemplateElement[], chain: readonly TemplateElement[], cascade: VariantCascadeMap, key?: string) => {
             for (const element of elements) {
                 const at = [ ...chain, element ];
@@ -329,7 +317,7 @@ export const buildSkinMap = (theme: ThemeVariantsData, frames: SkinSheetFrames, 
             }
         };
 
-        // The window's root is its first element: the chain a key is counted from starts there.
+        // A key's chain starts at the window's root, its first element.
         for (const root of template.elements) {
             const refs = ownSkins(theme, root, {});
 
@@ -365,9 +353,8 @@ export interface SkinSpriteAlpha {
 }
 
 /**
- * How much of a skin's tinted art (its `layer` sprite) its `plain` twin covers with opaque pixels, 0
- * to 1: the untinted pieces are drawn over the tinted layer, so the window's colour shows only where
- * the plain sprite is transparent. 0 when the layer paints nothing.
+ * The fraction (0 to 1) of the tinted `layer` art its untinted `plain` twin covers opaquely: the
+ * window's colour shows only where `plain` is transparent. 0 when the layer paints nothing.
  */
 export const plainCoverOfTint = (layer: SkinSpriteAlpha, plain: SkinSpriteAlpha): number => {
     let painted = 0;

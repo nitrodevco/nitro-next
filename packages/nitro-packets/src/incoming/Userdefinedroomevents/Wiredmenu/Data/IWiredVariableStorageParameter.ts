@@ -1,5 +1,5 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** Flash `WiredVariableStorageParameter`: the stored value of one permanent variable. */
+// Body filled by hand: the packet sync must not replace it.
+/** The stored value of one permanent variable. */
 export interface IWiredVariableStorageParameter {
     /** Only in `IWiredUserPermanentVariablesList`; in a `IWiredUserVariablesPage` the page names the variable. */
     variableId?: string;

@@ -1,9 +1,8 @@
 /**
- * A text field's caret goes by the lines the field is drawn in. Ubuntu 12's lines are 13.4 px, drawn 13 or
- * 14 apart; a caret on lines of 13 each was a line off some thirty lines down, so a press deep in a forum
- * post landed on another line than the one pressed. Up, Down, Home and End were left to a hidden native
- * field one pixel wide, where a line is a character and Up moves one to the left. And a scroll worked out
- * from the caret alone moved the text away from under the press.
+ * A field's caret goes by the lines as drawn. Ubuntu 12's lines are 13.4 px, drawn 13 or 14 apart,
+ * so a caret assuming 13 was a line off some thirty lines down. Up, Down, Home and End were left to
+ * a hidden one-pixel native field, where Up moves one character left. A scroll worked out from the
+ * caret alone moved the text from under the press.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

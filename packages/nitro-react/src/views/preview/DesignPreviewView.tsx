@@ -1,14 +1,17 @@
 /**
- * The preview host's design window (`window: 'design'`, `previewHost`): one of the game's windows - a
- * template by id, one window of it (`part`), or a frame Nitro draws itself by its frame id - drawn
- * with an appearance editor's draft before it is saved: its patch files, style values, variables and
- * texts in place of the hotel's, or Habbo's own (`base`). Not a Flash feature.
+ * The preview host's design window (`window: 'design'`): one of the game's windows, drawn with an
+ * appearance editor's draft (patch files, style values, variables and texts) in place of the
+ * hotel's, or Habbo's own (`base`). It is a template by id, one window of it (`part`), or a frame
+ * Nitro draws itself by its frame id. Not a Flash feature.
  *
- * What the window's patches did is said back (`report`: per owner the ops given and applied, those
- * that match nothing, those that change nothing drawn, conflicts, styles with no value); a press on
- * the window names the element under it (`select`: its key, as a patch names it, what it is drawn
- * with and where), and a `highlight` key outlines that element, saying where it is drawn (`rect`)
- * each time it moves, so a panel's handles can sit on it. The draft never leaves this page: nothing is saved and nothing is sent.
+ * - `report` says what the window's patches did: per owner the ops given and applied, those that
+ *   match nothing or change nothing drawn, conflicts and styles with no value.
+ * - A press on the window names the element under it (`select`: its key as a patch names it, what it
+ *   is drawn with and where).
+ * - A `highlight` key outlines that element and says where it is drawn (`rect`) each time it moves,
+ *   so a panel's handles can sit on it.
+ *
+ * The draft never leaves this page: nothing is saved and nothing is sent.
  */
 import { ClientPointToStage, GetStagePixelScale, inspectAt, inspectElements, inspectFind, inspectPart, inspectTemplates, setTemplateInspecting, TemplateBindings } from '@nitrodevco/nitro-theme';
 import { useApplication } from '@pixi/react';
@@ -46,7 +49,7 @@ const FRAME_SIZE = { width: 320, height: 200 };
 
 const HIGHLIGHT_COLOR = 0x1e90ff;
 
-/** How often every element's boxes are measured while an editor asks for them: often enough to follow a drag. */
+/** How often boxes are measured, in milliseconds: often enough to follow a drag. */
 const BOXES_EVERY_MS = 120;
 
 /** Where `containers` are drawn, in the page's CSS pixels. */
@@ -66,7 +69,6 @@ const boxesOf = (stage: Container, canvas: HTMLCanvasElement, containers: readon
 /** Where the containers drawing the element `key` names are, in the page's CSS pixels. */
 const drawnBoxes = (stage: Container, canvas: HTMLCanvasElement, template: string, key: string): DesignBox[] => boxesOf(stage, canvas, inspectFind(stage, template, key));
 
-/** A list's sample rows as the bindings its code would give it. */
 const sampleBindings = (items: DesignMessage['items']): TemplateBindings => Object.fromEntries(Object.entries(items).map(([ name, rows ]) => [ name, {
     items: rows.map((row, index) => ({
         key: `${index}`,
@@ -112,8 +114,9 @@ export const DesignPreviewView = () => {
                 return;
             }
 
-            // Inside a part built from another template (a grid item) the element is named in that template; a clone
-            // the window's code made has no key of its own: the nearest element that has one is named.
+            // Inside a part built from another template (a grid item) the element is named in that
+            // template. A clone the window's code made has no key, so the nearest element that has
+            // one is named.
             let node: typeof hit.node | undefined = hit.node;
             let named = inspectPart(node, hit.window);
 

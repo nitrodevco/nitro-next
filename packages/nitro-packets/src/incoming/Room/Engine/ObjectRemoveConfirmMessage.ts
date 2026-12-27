@@ -9,7 +9,6 @@ export type ObjectRemoveConfirmMessageType = {
     confirmBody: string;
 };
 
-/** `ObjectRemoveConfirmMessageParser`. */
 export class ObjectRemoveConfirmMessage implements IIncomingPacket<ObjectRemoveConfirmMessageType> {
     public parse(wrapper: IMessageDataWrapper): ObjectRemoveConfirmMessageType {
         return {

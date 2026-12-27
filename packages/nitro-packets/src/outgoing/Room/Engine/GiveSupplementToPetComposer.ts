@@ -1,13 +1,12 @@
-// Body filled by hand from the AS3 (`GiveSupplementToPetMessageComposer`) - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GiveSupplementToPetComposerType = {
     petId: number;
-    /** `InfoStandWidgetHandler`: 0 water (`RWUAM_GIVE_WATER_TO_PET`), 1 light (`RWUAM_GIVE_LIGHT_TO_PET`). */
+    /** 0 water, 1 light. */
     supplementType: number;
 };
 
-/** `GiveSupplementToPetMessageComposer`: the pet, then the supplement. */
 export class GiveSupplementToPetComposer implements IOutgoingPacket<GiveSupplementToPetComposerType> {
     public constructor(private params: GiveSupplementToPetComposerType) { }
 

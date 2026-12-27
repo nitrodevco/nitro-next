@@ -1,8 +1,3 @@
-/**
- * `actiontypes/§_-lX§.buildInputs` (OVERRIDE_HEIGHT) - the type radio
- * (`wiredfurni.params.override_height.type.0` / `.1`) and the height slider section (0 to 8000,
- * with its number input), which `onChangeType` disables for type 1.
- */
 import { OVERRIDE_HEIGHT_MAX, OVERRIDE_HEIGHT_TYPE_NO_HEIGHT, OverrideHeightActionForm, SLIDER_CONVERTER_ECHO, WiredElementView } from '#base/wired';
 
 import { WiredRadioGroup } from '../../kit/WiredRadioGroup';

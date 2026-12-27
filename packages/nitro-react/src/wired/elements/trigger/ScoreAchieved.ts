@@ -1,15 +1,13 @@
 /**
- * `triggerconfs/ScoreAchieved` (SCORE_ACHIEVED) - fires when a team (or any team) reaches the
- * given score.
+ * Fires when a team (or any team) reaches the given score (`ScoreAchieved`).
  *
- * Int params: `[ score, team ]` - the score 1 to `SCORE_ACHIEVED_MAX_SCORE`, the team 0 (any) to 4.
+ * Int params: `[ score, team ]`; the score 1 to `SCORE_ACHIEVED_MAX_SCORE`, the team 0 (any) to 4.
  */
 import { clampSliderValue } from '../../common/WiredUtil';
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
 import { TriggerConfCodes } from './triggerCodes';
 
-/** `createSliderSection("wiredfurni.params.setscore2", "points", new §_-L3§(), 1, 1000, 1)`. */
 export const SCORE_ACHIEVED_MIN_SCORE = 1;
 export const SCORE_ACHIEVED_MAX_SCORE = 1000;
 

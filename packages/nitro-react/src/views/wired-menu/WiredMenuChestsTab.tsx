@@ -1,15 +1,10 @@
 /**
- * The wired menu's chests tab - `WiredMenuChestsTab` on `chests_container` of `wired_menu_view_xml`:
- * locking and unlocking the user's own chests in the room, locking every chest (owner or staff,
- * after a confirmation), and the room's last ten chest transactions (`TransactionPreviewTableObject`)
- * in `logs_table_container`, with a button to the full transaction log, which is the wired trading
- * windows' own.
+ * The wired menu's chests tab (`WiredMenuChestsTab`): locking and unlocking the user's own chests in
+ * the room, locking every chest (owner or staff, after a confirmation), and the room's last ten
+ * chest transactions.
  *
- * `updateButtonsUI`: the own chests' buttons need write permission, locking all the owner or staff,
- * and all three wait out a lock just sent.
- *
- * The reference server (turbo-cloud) implements no chest or transaction packets, so against it
- * the tab stays on its loading view.
+ * The turbo-cloud server implements no chest or transaction packets, so against it the tab stays on
+ * its loading view.
  */
 import type { IWiredTransactionInfo } from '@nitrodevco/nitro-packets';
 
@@ -30,7 +25,6 @@ export const WiredMenuChestsTab = () => {
 
     const loc = (key: string) => t(key, '');
 
-    // `createTransactionTable`.
     const columns: TableColumn[] = [
         { id: 'type', title: loc('wiredmenu.chests.room_logs.column.type'), widthFactor: 0.28 },
         { id: 'username', title: loc('wiredmenu.chests.room_logs.column.username'), widthFactor: 0.24 },
@@ -38,7 +32,6 @@ export const WiredMenuChestsTab = () => {
         { id: 'deposits', title: loc('wiredmenu.chests.room_logs.column.deposits'), widthFactor: 0.24 },
     ];
 
-    // `TransactionPreviewTableObject.summarize`.
     const summarize = (furni: number, coins: number): string => {
         if ((furni <= 0) && (coins <= 0)) return '-';
         if ((furni > 0) && (coins === 0)) return t('wiredmenu.chests.room_logs.only_furni', '', { amount: String(furni) });
@@ -57,9 +50,8 @@ export const WiredMenuChestsTab = () => {
     };
 
     /*
-     * `updateTransactionLogsUI`: `Util.disableSection(logs_table_container, logs.length == 0)`. The
-     * section's walk reaches the `TableView`'s windows in Flash, but a binding's `disableSection`
-     * stops at what the layout holds, so the table the code adds is faded and disabled here.
+     * Disabled while there are no logs. A binding's `disableSection` stops at what the layout holds,
+     * unlike Flash's, so the table the code adds is faded and disabled here.
      */
     const tableDisabled = (preview !== null) && !preview.length;
 

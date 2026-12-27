@@ -1,8 +1,4 @@
-/**
- * The achievement resolution furni's packets as AS3 reads and writes them: `AchievementResolutionsMessageParser`
- * with its `AchievementResolutionData`, `AchievementResolutionProgressMessageParser`,
- * `AchievementResolutionCompletedMessageParser`, and the two composers its windows send.
- */
+/** The achievement resolution furni's packets as AS3 reads and writes them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

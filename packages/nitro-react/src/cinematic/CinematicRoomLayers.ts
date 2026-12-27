@@ -1,9 +1,9 @@
 /**
- * What the cinematic camera draws on the room itself, under the UI (build 140's
- * `UnknownClass_6a3629.unk_21a376` and `unk_84b999`): the blur effect on the room's canvas, and the
- * darkness in a layer right over it. Flash blurs a quarter-size copy laid over the room and fades it
- * in; here the canvas itself is blurred with the same box blur, which looks the same without the copy.
- * Nothing is attached while neither shows, and the room is left as it was found.
+ * What the cinematic camera draws on the room itself, under the UI: the blur effect on the room's
+ * canvas, and the darkness in a layer right over it. Flash blurs a quarter-size copy laid over the
+ * room and fades it in; here the canvas itself is blurred with the same box blur, which looks the
+ * same without the copy. Nothing is attached while neither shows, and the room is left as it was
+ * found.
  */
 import { IRoom } from '@nitrodevco/nitro-api';
 import { FlashFilter, GetRenderer, RoomDarknessFilter, RoomSilhouetteMask } from '@nitrodevco/nitro-renderer';

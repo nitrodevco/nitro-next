@@ -1,8 +1,7 @@
 /**
- * A clock for `useSyncExternalStore`: `read` (`performance.now`, `Date.now`) sampled by one interval
- * of `periodMs` that every subscriber shares, started by the first and stopped with the last, so a
- * render reads the snapshot instead of asking the time. `refreshOnSubscribe` samples it again
- * whenever a component subscribes - React then reads the snapshot once more and draws that time.
+ * A clock for `useSyncExternalStore`: `read` sampled by one interval of `periodMs` that all
+ * subscribers share, so a render reads the snapshot instead of asking the time. `refreshOnSubscribe`
+ * samples again whenever a component subscribes, and that time is drawn.
  */
 export const clockTicker = (read: () => number, periodMs: number, refreshOnSubscribe: boolean = false) => {
     let now = read();

@@ -1,10 +1,9 @@
-// Body filled by hand from build 116's composer - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /**
- * Build 116's `UnknownClass_f98328`: the teleport relink dialog linking the teleport its infostand
- * button was pressed on to the one chosen in its menu (`UnknownClass_0f9d2a.submit`). The header is
- * the port's own (7710), which only a server that has it answers.
+ * The teleport relink dialog linking the teleport whose infostand button was pressed to the one
+ * chosen in its menu. The header is the port's own (7710), which only a server that has it answers.
  */
 export type RelinkTeleportComposerType = {
     sourceItemId: number;

@@ -1,4 +1,3 @@
-/** `DailyTasksController`'s three packets. */
 import { DailyTasksActiveListMessage, DailyTasksTasksAddedMessage, DailyTasksTaskUpdateMessage } from '@nitrodevco/nitro-packets';
 
 import { onDailyTasksActiveList, onDailyTasksAdded, onDailyTaskUpdated } from '#base/commands';

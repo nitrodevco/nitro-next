@@ -10,9 +10,8 @@ import { InfostandFurni } from './InfostandFurni';
 import { InfostandPet } from './InfostandPet';
 
 /**
- * The infostand - Flash's `InfoStandWidget`: whatever is selected gets its panel (user, bot,
- * pet or furniture), and the panel closes when the selection does or the object leaves the
- * room.
+ * The infostand (`InfoStandWidget`): whatever is selected gets its panel (user, bot, pet or
+ * furniture), and the panel closes when the selection does or the object leaves the room.
  */
 export const RoomObjectInfostandWidget = () => {
     const [ selectedData, setSelectedData ] = useState<ISimpleRoomObjectData | undefined>(undefined);
@@ -31,7 +30,7 @@ export const RoomObjectInfostandWidget = () => {
         setSelectedData(undefined);
     });
 
-    // `InfoStandWidget`: whatever the stand shows leaving the room closes it.
+    // Whatever the stand shows closes it by leaving the room.
     useRoomEventDispatcher<RoomWidgetUpdateRoomObjectEvent>([ RoomWidgetUpdateRoomObjectEvent.USER_REMOVED, RoomWidgetUpdateRoomObjectEvent.FURNI_REMOVED ], (event) => {
         if (selectedData && (selectedData.objectId === event.objectId) && (selectedData.category === event.category)) setSelectedData(undefined);
     });

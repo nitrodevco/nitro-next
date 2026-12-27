@@ -1,28 +1,21 @@
 /**
- * `CoreLocalizationManager.parseLocalizationData` - the rules by which a localization file
- * becomes key/value pairs, for both shapes the client can be served:
+ * How a localization file becomes key/value pairs, for both shapes the client can be served:
  *
- * - Flash's own `external_texts` file, one `key=value` per line: a line starting with `#` is a
- *   comment, the key is everything before the FIRST `=` and the value everything after it (a
- *   value is free to contain `=`, as `<font color="...">` and `<a href="...">` do), both trimmed;
+ * - Flash's `external_texts`, one `key=value` per line: `#` starts a comment, the key is before the
+ *   FIRST `=` and the value after it (which may contain `=`), both trimmed;
  * - the converted JSON map of the same file.
  *
- * Either way a value then has its literal `\n` escapes turned into line breaks - Flash does it
- * here, at load time, so no text field ever sees the two characters - and a line without a key
- * is skipped.
+ * Literal `\n` escapes become line breaks at load time, and a line without a key is skipped.
  *
- * One difference on purpose: Flash does not store an empty value, and its `getLocalization`
- * then answers with the caller's default (`""` when none is given). The ~1700 empty values
- * (`badge_desc_*`, `abtest.motd`) are kept here, which gives a caller with no default the same
- * `""`; a caller that passes a default for one of them gets `""` rather than that default.
+ * Unlike Flash, empty values (~1700, such as `badge_desc_*`) are kept, so a caller that passes a
+ * default for one gets `""` rather than the default.
  */
 const LINE_SEPARATOR = /\n\r+|\n+|\r+/gm;
 const ESCAPED_NEWLINE = /\\n/gm;
 
 /**
- * A value as Flash stores it: trimmed, `\n` escapes resolved. `trim` removes the same characters
- * as Flash's `/^\s+|\s+$/g`; the escape pass runs only on the values that have one (the texts
- * file has ~54k lines, so the per-line regex passes were most of its parse time).
+ * Trimmed as Flash trims, with `\n` escapes resolved. The escape pass runs only on values that have
+ * one, as the per-line regex passes were most of the parse time over ~54k lines.
  */
 export const normalizeLocalizationValue = (value: string): string => {
     const trimmed = value.trim();
@@ -30,7 +23,6 @@ export const normalizeLocalizationValue = (value: string): string => {
     return trimmed.includes('\\n') ? trimmed.replace(ESCAPED_NEWLINE, '\n') : trimmed;
 };
 
-/** Parses a Flash `external_texts` file (`key=value` lines). */
 export const parseLocalizationText = (text: string): Record<string, string> => {
     const data: Record<string, string> = {};
 
@@ -48,7 +40,6 @@ export const parseLocalizationText = (text: string): Record<string, string> => {
     return data;
 };
 
-/** Applies the same value rules to an already converted JSON map. */
 export const normalizeLocalizationMap = (source: Record<string, unknown>): Record<string, string> => {
     const data: Record<string, string> = {};
 
@@ -63,7 +54,7 @@ export const normalizeLocalizationMap = (source: Record<string, unknown>): Recor
     return data;
 };
 
-/** A localization response body: the JSON map when it is one, Flash's text file otherwise. */
+/** The JSON map when the body is one, Flash's text file otherwise. */
 export const parseLocalizationData = (body: string): Record<string, string> => {
     const trimmed = body.trimStart();
 

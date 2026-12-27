@@ -1,6 +1,6 @@
 /**
- * The last `maxSize` numbers added, overwriting the oldest, with their maximum and minimum -
- * Flash's `FixedSizeStack`, which smooths a context bubble's height over recent frames.
+ * The last `maxSize` numbers added, with their maximum and minimum (`FixedSizeStack`). It smooths a
+ * context bubble's height over recent frames.
  */
 export class FixedSizeStack {
     private _data: number[] = [];

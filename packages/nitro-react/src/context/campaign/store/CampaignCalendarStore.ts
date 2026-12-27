@@ -1,23 +1,21 @@
 /**
- * The campaign calendar's store - the state `HabboCampaigns` keeps:
+ * The campaign calendar's state (`HabboCampaigns`):
  *
- * - `calendar` (`calendarData`): the last `CampaignCalendarData`, which the server sends unasked;
- *   the window opens only with one (`showCalendar`). A door opened is added to its `openedDays`
- *   here, not by a new one from the server (`showProductNotification`).
- * - `visible`: the `CalendarView` is up (`openView/calendar`), until its close (`hideCalendar`).
- * - `selected` (`CalendarView`'s selected index): the door the view has in the middle, -1 when none.
- * - `pendingDay` (`_pendingDayIndex`): the door last asked to open, -1 when none.
- * - `received` (`CalendarView.setReceivedProduct`): what the last door opened gave, while the view
- *   that showed it is up - its product's name and the picture drawn in the selected door.
+ * - `calendar`: the last `CampaignCalendarData`, which the server sends unasked; the window opens
+ *   only with one. A door opened is added to its `openedDays` here, not by a new one from the
+ *   server.
+ * - `selected`: the door the view has in the middle, -1 when none.
+ * - `pendingDay`: the door last asked to open, -1 when none.
+ * - `received`: what the last door opened gave, while the view that showed it is up.
  */
 import type { CampaignCalendarDataMessageType } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
 export interface CampaignCalendarReceived {
-    /** The door it was drawn in: the one selected when it came (`updateThumbnail`). */
+    /** The door it was drawn in: the one selected when it came. */
     day: number;
     productName: string;
-    /** The custom image's url (drawn in `bitmap_icon`), or the furni's icon url (`bitmap_icon2`). */
+    /** The custom image's url, or the furni's icon url. */
     image: string;
     furnitureIcon: boolean;
 }
@@ -32,13 +30,12 @@ type State = {
 
 type Actions = {
     setCalendar: (calendar: CampaignCalendarDataMessageType) => void;
-    /** `showCalendar`: only with a calendar. */
     show: () => void;
     hide: () => void;
-    /** `setSelectedIndex`: a door of the calendar; any other index changes nothing. */
+    /** A door of the calendar; any other index changes nothing. */
     select: (selected: number) => void;
     setPendingDay: (pendingDay: number) => void;
-    /** `showProductNotification`, for a product the client knows: the pending door is opened. */
+    /** For a product the client knows: the pending door is opened. */
     doorOpened: (received: Omit<CampaignCalendarReceived, 'day'>) => void;
 };
 
@@ -55,7 +52,7 @@ const INITIAL: State = {
 export const createCampaignCalendarStore = () => createStore<CampaignCalendarStore>()(set => ({
     ...INITIAL,
     setCalendar: calendar => set({ calendar }),
-    // A new view starts on today's door (`setSelectedIndex(currentDay)`).
+    // Nothing selected here; the new view selects today's door.
     show: () => set(x => (x.calendar && !x.visible ? { visible: true, received: undefined, selected: -1 } : x)),
     hide: () => set({ visible: false, received: undefined, selected: -1 }),
     select: selected => set(x => ((x.calendar && selected >= 0 && selected < x.calendar.campaignDays) ? { selected, received: undefined } : x)),

@@ -1,12 +1,11 @@
 /**
- * The WIRED labels over the room (`FurnitureLabelWidget` + `FurnitureLabelView` as of
- * WIN63-202610131318, desktop widget `RWE_FURNITURE_LABEL`): each bubble is a room-scaled window that
- * zooms with the room. A furni with a label (its model's `furniture_label_data`)
- * shows it in a bubble above it: while the pointer is over the furni as a faded preview, open after
- * a click on the furni until the next click, and all the time when the label is always open. Its
- * viewer sees it when everyone may, or with the room's wired read permission (`canView`); with the
- * modify permission they may type into an open one, and the text is sent (`SetFurnitureLabelData`)
- * when the bubble closes or loses the focus with a text it has not sent yet (`saveIfChanged`).
+ * The WIRED labels over the room (`FurnitureLabelWidget`): each bubble is a room-scaled window that
+ * zooms with the room. A furni with a label (its model's `furniture_label_data`) shows it in a
+ * bubble above it: as a faded preview while the pointer is over the furni, open after a click on the
+ * furni until the next click, and all the time when the label is always open. A viewer sees it when
+ * everyone may, or with the room's wired read permission; with the modify permission they may type
+ * into an open one, and the text is sent (`SetFurnitureLabelData`) when the bubble closes or loses
+ * the focus with a text it has not sent yet.
  */
 import { FurnitureLabelData, IRoom, RoomEngineFurnitureLabelEvent, RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomWidgetUpdateRoomObjectEvent } from '@nitrodevco/nitro-api';
 import { SetFurnitureLabelDataComposer } from '@nitrodevco/nitro-packets';
@@ -20,7 +19,7 @@ import { FurnitureLabelView } from '#base/views/room-widgets/furniture/Furniture
 
 import { ScaledRoomOverlay } from '../../overlay';
 
-/** `FurnitureLabelView.updatePosition`: the bubble's bottom this many room pixels above the furni's top. */
+/** The bubble's bottom is this many room pixels above the furni's top. */
 const GAP = 4;
 
 /** One label's view: opened by a click, hovered, and the text typed but not yet confirmed by the room. */
@@ -29,16 +28,15 @@ interface LabelViewState {
     hovered: boolean;
     /** What the input holds when it is not the label's text. */
     draft?: string;
-    /** `_lastSubmittedText`: the text sent and not yet confirmed. */
+    /** The text sent and not yet confirmed. */
     submitted?: string;
 }
 
 const getLabelData = (room: IRoom | undefined, furnitureId: number): FurnitureLabelData | undefined => room?.getRoomObject(furnitureId, RoomObjectCategoryEnum.Floor)?.model.getValue<FurnitureLabelData | undefined>(RoomObjectVariableEnum.FurnitureLabelData);
 
 /**
- * `FurnitureLabelView.updatePosition` (WIN63-202610131318, line 169-171): the bubble at the room's zoom,
- * centred over the furni with its bottom `4 * scale` above the furni's top; nowhere while the furni has
- * no place on screen.
+ * The bubble at the room's zoom, centred over the furni with its bottom `GAP * scale` above the
+ * furni's top; nowhere while the furni has no place on screen.
  */
 const placeOver = (room: IRoom, furnitureId: number) => (width: number, height: number, scale: number) => {
     const bounds = room.getRoomObjectBoundingRectangle(furnitureId, RoomObjectCategoryEnum.Floor);
@@ -72,7 +70,7 @@ export const FurnitureLabelWidget = () => {
         setViews(next);
     };
 
-    /** `saveIfChanged`: without the permission the input goes back to the label's text. */
+    /** Without the permission the input goes back to the label's text. */
     const saveIfChanged = (furnitureId: number, view: LabelViewState): LabelViewState => {
         const data = getLabelData(room, furnitureId);
         const text = view.draft;
@@ -98,12 +96,10 @@ export const FurnitureLabelWidget = () => {
 
         switch (event.type) {
             case RoomWidgetUpdateRoomObjectEvent.OBJECT_SELECTED:
-                // `toggleLabel`.
                 if (!canView(getLabelData(room, furnitureId))) return update(furnitureId, () => undefined);
 
                 return update(furnitureId, view => (view?.open ? { ...saveIfChanged(furnitureId, view), open: false } : { ...(view ?? { hovered: false }), open: true }));
             case RoomWidgetUpdateRoomObjectEvent.OBJECT_ROLL_OVER:
-                // `hoverLabel(true)`.
                 if (!canView(getLabelData(room, furnitureId))) return update(furnitureId, () => undefined);
 
                 return update(furnitureId, view => ({ ...(view ?? { open: false }), hovered: true }));
@@ -114,7 +110,7 @@ export const FurnitureLabelWidget = () => {
         }
     });
 
-    // `refreshLabel`: a label that may not be seen goes; one with no view yet gets one only when always open.
+    // A label that may not be seen goes; one with no view yet gets one only when always open.
     useRoomEventDispatcher<RoomEngineFurnitureLabelEvent>(RoomEngineFurnitureLabelEvent.UPDATED, (event) => {
         const data = getLabelData(room, event.furnitureId);
 
@@ -122,15 +118,16 @@ export const FurnitureLabelWidget = () => {
         else update(event.furnitureId, (view) => {
             if (!view) return data.alwaysOpen ? { open: false, hovered: false } : undefined;
 
-            // `applyData`: a text being typed that is neither the old text nor the one sent stays; otherwise the new one shows.
+            // A text being typed that is neither the old text nor the one sent stays; otherwise the
+            // new one shows.
             return ((view.draft !== undefined) && (view.draft !== view.submitted) && canModify) ? { ...view, submitted: undefined } : { ...view, draft: undefined, submitted: undefined };
         });
 
         setRevision(revision => revision + 1);
     });
 
-    // The desktop widget is built with the room in Flash, before any label arrives; here the engine may
-    // have read the room's labels first, so the always open ones already there get their views.
+    // The engine may have read the room's labels before this mounted, so the always open ones
+    // already there get their views.
     useEffect(() => {
         if (!room) return;
 
@@ -148,14 +145,14 @@ export const FurnitureLabelWidget = () => {
             {[ ...views.entries() ].map(([ furnitureId, view ]) => {
                 const data = getLabelData(room, furnitureId);
 
-                // `permissionsChanged`: one that may no longer be seen is not drawn.
+                // One that may no longer be seen is not drawn.
                 if (!canView(data)) return null;
 
                 const shown = view.open || data.alwaysOpen;
                 const interactive = view.open || (data.alwaysOpen && canModify);
 
                 return (
-                    // A bubble that is neither open, always open nor hovered is not drawn (`updatePresentation`).
+                    // A bubble that is neither open, always open nor hovered is not drawn.
                     (shown || view.hovered) && (
                         <ScaledRoomOverlay
                             key={furnitureId}

@@ -1,13 +1,6 @@
 /**
- * Renting a rentable furni again or buying it out - Flash's `RentConfirmationWindow` (`show`,
- * `onFurniRentOrBuyoutOffer`, `windowProcedure`, `close`) behind
- * `HabboCatalog.openRentConfirmationWindow`. The window's state is `CatalogRentSlice` of the
- * app-wide `catalogPurchaseStore`, because the infostand and the inventory open it; the view is
- * `views/catalog/purchase/CatalogRentConfirmationView`.
- *
- * `openRentConfirmationWindow` is what `InfoStandFurniView.onExtendButtonClicked` /
- * `onBuyoutButtonClicked` (with the room object id) and `FurniModel`'s rent extend and buyout
- * (with the strip id) call.
+ * Renting a rentable furni again or buying it out (`RentConfirmationWindow`). The window's state is
+ * in the app-wide `catalogPurchaseStore`, because the infostand and the inventory open it.
  */
 import { FurnitureTypeEnum, IFurnitureData } from '@nitrodevco/nitro-api';
 import { ExtendRentOrBuyoutFurniComposer, ExtendRentOrBuyoutStripItemComposer, GetRentOrBuyoutOfferComposer } from '@nitrodevco/nitro-packets';
@@ -19,8 +12,8 @@ import { userStore } from '#base/context/user';
 import { showNotEnoughActivityPointsAlert, showNotEnoughCreditsAlert } from './catalogClubCommands';
 
 /**
- * `openRentConfirmationWindow(furniData, isBuyout, objectId, stripId)` -> `show`: the open window
- * closes, the mode follows from which id was given, and the server is asked what it would cost.
+ * The infostand passes a room object id, the inventory a strip id; which one is given sets the mode.
+ * An open window closes and the server is asked for the cost.
  */
 export const openRentConfirmationWindow = (send: Send, furniData: IFurnitureData, isBuyout: boolean, objectId: number = -1, stripId: number = -1) => {
     catalogPurchaseStore.getState().setRentRequest({
@@ -35,8 +28,8 @@ export const openRentConfirmationWindow = (send: Send, furniData: IFurnitureData
 };
 
 /**
- * `onFurniRentOrBuyoutOffer`: an answer for the furni type asked about builds the window, unless
- * the purse cannot pay it (the not enough credits / activity points alerts instead).
+ * An answer for the furni type asked about builds the window, unless the purse cannot pay (the "not
+ * enough" alerts instead).
  */
 export const onFurniRentOrBuyoutOffer = (offer: { furniTypeName: string; buyout: boolean; priceInCredits: number; priceInActivityPoints: number; activityPointType: number }) => {
     const { rentRequest, setRentOffer } = catalogPurchaseStore.getState();
@@ -60,13 +53,10 @@ export const onFurniRentOrBuyoutOffer = (offer: { furniTypeName: string; buyout:
     setRentOffer({ isBuyout: offer.buyout, priceInCredits: offer.priceInCredits, priceInActivityPoints: offer.priceInActivityPoints, activityPointType: offer.activityPointType });
 };
 
-/** `close()`: the window goes; the furni type it was for is kept, as Flash keeps `§_-V2i§`. */
+/** The furni type it was for is kept, as in Flash. */
 export const closeRentConfirmation = () => catalogPurchaseStore.getState().setRentOffer(undefined);
 
-/**
- * `ok_button`: extend or buy out the furni in the room (`ExtendRentOrBuyoutFurniMessageComposer`)
- * or in the inventory (`ExtendRentOrBuyoutStripItemMessageComposer`), then close.
- */
+/** Extends or buys out the furni in the room or in the inventory, then closes. */
 export const confirmRentConfirmation = (send: Send) => {
     const { rentRequest, rentOffer } = catalogPurchaseStore.getState();
 

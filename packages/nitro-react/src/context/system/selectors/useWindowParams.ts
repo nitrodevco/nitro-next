@@ -2,8 +2,8 @@ import { WindowName, WindowRegistry } from '../store/WindowRegistry';
 import { useSystemStore } from '../useSystemStore';
 
 /**
- * The params an open window was shown with, typed by its registry entry - empty when it was
- * given none or is closed.
+ * The params an open window was shown with, typed by its registry entry. Empty when it was given
+ * none or is closed.
  */
 const EMPTY_PARAMS = {};
 

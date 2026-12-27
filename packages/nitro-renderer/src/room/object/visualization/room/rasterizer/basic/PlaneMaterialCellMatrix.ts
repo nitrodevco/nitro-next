@@ -8,10 +8,9 @@ import { PlaneMaterialCellColumn } from './PlaneMaterialCellColumn';
 
 /**
  * The columns of a material for one range of plane normals, laid side by side across the plane by
- * `repeatMode` and aligned to its top or bottom. Ports Flash `PlaneMaterialCellMatrix`, repeat modes
- * and their quirks included (`renderRepeatBorders` reads a column object as a bitmap and measures
- * its right side against the height, both as Flash does); `MIN_NORMAL_COORDINATE_VALUE` is its
- * obfuscated `§_-r1m§`.
+ * `repeatMode` and aligned to its top or bottom. Flash's repeat modes are kept, quirks included
+ * (`renderRepeatBorders` reads a column object as a bitmap and measures its right side against the
+ * height).
  *
  * Where Flash repeats one end column until the canvas is full, the loop here also stops when the
  * column draws nothing, which would have hung the Flash loop.
@@ -86,12 +85,11 @@ export class PlaneMaterialCellMatrix {
         return this._normalMaxY;
     }
 
-    /** Flash `isBottomAligned` (its build 1745 decompiles the align check against a constant of the same value). */
     public isBottomAligned(): boolean {
         return this._align === PlaneMaterialCellMatrix.ALIGN_BOTTOM;
     }
 
-    /** Flash `getColumns`: the columns, or for random repeat a random run of them `width` pixels wide. */
+    /** The columns, or for random repeat a random run of them `width` pixels wide. */
     public getColumns(width: number): PlaneMaterialCellColumn[] {
         if (this._repeatMode !== PlaneMaterialCellMatrix.REPEAT_MODE_RANDOM) return this._columns.filter(column => !!column);
 
@@ -345,7 +343,7 @@ export class PlaneMaterialCellMatrix {
             center.push(column);
         }
 
-        // Flash reads `§_-D2f§[0] as BitmapData` here, a column object, which is always null.
+        // Flash reads a column object as a bitmap here, which is always null.
 
         let left = (canvas.width - width) >> 1;
         let point = this.renderColumns(canvas, center, left, true);
@@ -370,7 +368,7 @@ export class PlaneMaterialCellMatrix {
         const last = columns[columns.length - 1];
 
         if (last) {
-            // Flash measures against the height here, not the width.
+            // As in Flash, this measures against the height, not the width.
             while (right < canvas.height) {
                 point = this.renderColumns(canvas, [ last ], right, true);
 

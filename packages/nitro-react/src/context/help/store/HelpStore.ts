@@ -1,44 +1,35 @@
 /**
- * The help store - what Flash's `HabboHelp` keeps for the call-for-help flow:
+ * What the client keeps for the call-for-help flow (`HabboHelp`):
  *
- * - `chatItems` (`ChatRegistry`): every chat line of another user heard in a room, fed by
- *   `ChatEventHandler.onRoomChat`. `addChatItem` purges (`purgeRegistry`) unless `holdPurges` is on:
- *   lines older than 16 x 65.5 s go (`int(age / 65500) <= 15` stay), and past 120 lines only the
- *   last 100 stay. `selected` is the line's checkbox in the report flow.
- * - `users` (`UserRegistry`): the users seen in rooms (`HabboHelp.onUsers`), newest last, at most
- *   80 (`purgeUserIndex` drops the oldest); each with the room it was seen in. A user seen before
- *   the room's name is known gets it when `registerRoom` brings one (`addRoomNameForMissing`).
- * - `imItems` (`InstantMessageRegistry`): each conversation's messages from the other side
- *   (`InstantMessageEventHandler`: new messages, the history's, room invites), by conversation, the
- *   conversation last written to last. Every third message purges (`purgeRegistry`, unless held):
- *   the same 16 x 65.5 s age, and past 20 messages a conversation keeps its last 15.
- * - `callForHelpCategories` (`onCfhTopics`): the report reasons and their topics.
+ * - `chatItems`: every chat line of another user heard in a room. Adding one purges unless
+ *   `holdPurges` is on: lines older than 16 x 65.5 s go (`int(age / 65500) <= 15` stay), and past
+ *   120 lines only the last 100 stay. `selected` is the line's checkbox in the report flow.
+ * - `users`: the users seen in rooms, newest last, at most 80 (the oldest are dropped), each with
+ *   the room it was seen in. A user seen before the room's name is known gets it when `registerRoom`
+ *   brings one.
+ * - `imItems`: each conversation's messages from the other side (new messages, the history's, room
+ *   invites), by conversation, the conversation last written to last. Every third message purges
+ *   unless held: the same 16 x 65.5 s age, and past 20 messages a conversation keeps its last 15.
+ * - `callForHelpCategories`: the report reasons and their topics.
  * - `reportedUserId` / `reportedRoomId` / `reportedRoomName` / `reportedUserName` and, for a photo,
- *   `reportedRoomObjectId` / `reportedExtraDataId` (`CallForHelpManager`'s): who, where and what is
- *   being reported.
+ *   `reportedRoomObjectId` / `reportedExtraDataId`: who, where and what is being reported.
  */
 import type { ICallForHelpCategory } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
-/** `ChatRegistry.MAX_ITEMS_TO_STORE` / `ITEMS_TO_PURGE`. */
 const MAX_CHAT_ITEMS = 120;
 const CHAT_ITEMS_TO_PURGE = 20;
-/** `purgeRegistry`: a line stays while `int(age / 65500) <= 15`. */
+/** A line stays while `int(age / 65500) <= 15`. */
 const CHAT_AGE_UNIT_MS = 65500;
 const CHAT_MAX_AGE_UNITS = 15;
-/** `UserRegistry.MAX_USERS_TO_STORE`. */
 const MAX_USERS = 80;
-/** `InstantMessageRegistry.MAX_MESSAGES_TO_STORE` / `ITEMS_TO_PURGE`, and the adds between two purges. */
 const MAX_IM_ITEMS = 20;
 const IM_ITEMS_TO_PURGE = 5;
 const IM_PURGE_EVERY = 3;
 
-/** `ChatRegistryItem`. */
 /**
- * Where a report opens the help window (`_-nL`, the reporting mode): `user` is
- * `openReportingChatLineSelection` (mode -1), `room` is `openReportingContentReasonCategory(4)`, `im`
- * is `openReportingIMSelection` (mode 3), `thread` and `message` are `openReportingContentReasonCategory(7)` and
- * `(8)` (a group forum's thread or message) and `photo` is `openReportingContentReasonCategory(9)`.
+ * Where a report opens the help window: `user` starts at choosing chat lines, `im` at choosing IM
+ * messages, and `room`, `photo`, `thread` and `message` (a group forum's) at choosing a reason.
  */
 export type HelpReportEntry = 'user' | 'room' | 'im' | 'photo' | 'thread' | 'message';
 
@@ -53,7 +44,7 @@ export interface HelpChatItem {
     chatTime: number;
 }
 
-/** `InstantMessageRegistryItem`: `userId` is the conversation's id (negative for a group chat). */
+/** `userId` is the conversation's id (negative for a group chat). */
 export interface HelpImItem {
     index: number;
     userId: number;
@@ -63,7 +54,6 @@ export interface HelpImItem {
     chatTime: number;
 }
 
-/** `UserRegistryItem`. */
 export interface HelpUserItem {
     userId: number;
     userName: string;
@@ -74,20 +64,20 @@ export interface HelpUserItem {
 
 type State = {
     chatItems: HelpChatItem[];
-    /** `_-s13`: the next line's index. */
+    /** The next line's index. */
     nextChatIndex: number;
     holdPurges: boolean;
     users: HelpUserItem[];
-    /** `UserRegistry.roomId` / `roomName`: the room the next users are seen in. */
+    /** The room the next users are seen in. */
     userRoomId: number;
     userRoomName: string;
-    /** `_-22V`: users registered while the room had no name yet. */
+    /** Users registered while the room had no name yet. */
     usersMissingRoomName: number[];
     /** Conversation id against its messages; the conversation last written to is last. */
     imItems: [ number, HelpImItem[] ][];
-    /** `MAX_MESSAGES_TO_STORE` (an instance counter in the AS3): the next message's index. */
+    /** The next message's index. */
     nextImIndex: number;
-    /** `_-M2k`: messages added, for the purge every third. */
+    /** Messages added, for the purge every third. */
     imAddCount: number;
     imHoldPurges: boolean;
     callForHelpCategories: ICallForHelpCategory[];
@@ -97,34 +87,28 @@ type State = {
     reportedUserName: string;
     reportedRoomObjectId: number;
     reportedExtraDataId: string;
-    /** `CallForHelpManager.reportedGroupId` / `reportedThreadId` / `reportedMessageId`: the forum post being reported. */
+    /** The forum post being reported. */
     reportedGroupId: number;
     reportedThreadId: number;
     reportedMessageId: number;
 };
 
 type Actions = {
-    /** `ChatRegistry.addItem`. */
     addChatItem: (roomId: number, roomName: string, userId: number, userName: string, text: string) => void;
     setChatItemSelected: (index: number, selected: boolean) => void;
     setHoldPurges: (holdPurges: boolean) => void;
-    /** `TopicsFlowHelpController.deselectChatEntries`: both registries' ticks. */
+    /** Unticks both the chat lines and the IM messages. */
     deselectChatItems: () => void;
-    /** `InstantMessageRegistry.addItem`. */
     addImItem: (chatId: number, userName: string, text: string) => void;
     setImItemSelected: (chatId: number, index: number, selected: boolean) => void;
     setImHoldPurges: (imHoldPurges: boolean) => void;
-    /** `UserRegistry.registerRoom`. */
     registerRoom: (roomId: number, roomName: string) => void;
-    /** `UserRegistry.registerUser`. */
     registerUser: (userId: number, userName: string, figure: string) => void;
     setCallForHelpCategories: (categories: ICallForHelpCategory[]) => void;
     setReportedUserId: (reportedUserId: number) => void;
     setReportedRoomId: (reportedRoomId: number) => void;
     setReportedRoomName: (reportedRoomName: string) => void;
-    /** `HabboHelp.startPhotoReportingInNewCfhFlow`'s fields. */
     setReportedPhoto: (reportedUserName: string, reportedRoomObjectId: number, reportedExtraDataId: string) => void;
-    /** `HabboHelp.reportThread` / `reportMessage`'s fields. */
     setReportedForumPost: (reportedGroupId: number, reportedThreadId: number, reportedMessageId: number) => void;
 };
 
@@ -154,14 +138,13 @@ const INITIAL: State = {
     reportedMessageId: -1,
 };
 
-/** `ChatRegistry.purgeRegistry`. */
 const purgeChatItems = (items: HelpChatItem[], now: number): HelpChatItem[] => {
     const kept = items.filter(item => Math.trunc((now - item.chatTime) / CHAT_AGE_UNIT_MS) <= CHAT_MAX_AGE_UNITS);
 
     return (kept.length > MAX_CHAT_ITEMS) ? kept.slice(kept.length - (MAX_CHAT_ITEMS - CHAT_ITEMS_TO_PURGE)) : kept;
 };
 
-/** `InstantMessageRegistry.purgeRegistry`: each conversation keeps its recent messages, at most the last 15 past 20. */
+/** Each conversation keeps its recent messages, and only the last 15 once past 20. */
 const purgeImItems = (conversations: [ number, HelpImItem[] ][], now: number): [ number, HelpImItem[] ][] => conversations.map(([ chatId, items ]) => {
     const kept = items.filter(item => Math.trunc((now - item.chatTime) / CHAT_AGE_UNIT_MS) <= CHAT_MAX_AGE_UNITS);
 
@@ -186,7 +169,7 @@ export const createHelpStore = () => createStore<HelpStore>()(set => ({
         const now = Date.now();
         const item: HelpImItem = { index: x.nextImIndex, userId: chatId, userName, text, selected: false, chatTime: now };
         const existing = x.imItems.find(([ id ]) => id === chatId)?.[1] ?? [];
-        // The conversation written to moves to the end (`remove` then `add`).
+        // The conversation written to moves to the end.
         const imItems: [ number, HelpImItem[] ][] = [ ...x.imItems.filter(([ id ]) => id !== chatId), [ chatId, [ ...existing, item ] ] ];
         const imAddCount = x.imAddCount + 1;
 

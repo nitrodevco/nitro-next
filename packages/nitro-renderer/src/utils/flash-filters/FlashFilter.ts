@@ -33,9 +33,9 @@ const PASSTHROUGH_WGSL = `${FLASH_FILTER_WGSL_COMMON}
 /**
  * Flash's `BlurFilter` and `GlowFilter` on the GPU, computed as Flash computes them: box blurs
  * repeated `quality` times, and for a glow the object's alpha blurred, scaled by the strength and
- * coloured, composited behind, inside or instead of the object. `pixi-filters`' `GlowFilter`
- * samples a fixed distance with its own falloff instead, so a Flash glow's blur, strength and
- * quality could only be approximated through it - and a knockout not at all.
+ * coloured, composited behind, inside or instead of the object. `pixi-filters`' `GlowFilter` samples
+ * a fixed distance with its own falloff, so a Flash glow's blur, strength and quality could only be
+ * approximated through it, and a knockout not at all.
  *
  * The passes keep no per-object state, so one instance can serve every object that shares a look.
  */

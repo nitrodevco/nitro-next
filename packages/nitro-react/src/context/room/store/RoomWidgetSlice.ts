@@ -2,9 +2,8 @@ import { IRoomWidgetContextMenu, IRoomWidgetRequest, RoomObjectCategoryEnum } fr
 import { StateCreator } from 'zustand';
 
 /**
- * The furniture widgets a room object has asked to open, keyed by the request type that asked -
- * the Flash client ran one handler per widget type, so a dimmer and a stickie can be open at
- * once and each closes on its own.
+ * The furniture widgets room objects have asked to open, keyed by request type, as Flash runs one
+ * handler per widget type: a dimmer and a stickie can be open at once and each closes on its own.
  */
 type State = {
     openWidgets: Record<string, IRoomWidgetRequest>;

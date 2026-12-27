@@ -3,10 +3,10 @@ import { IMessageDataWrapper, ReadLong } from '@nitrodevco/nitro-api';
 import { IVariableLeaderboardChoice, IVariableLeaderboardColumn, IVariableLeaderboardContext, IVariableLeaderboardContextChoice, IVariableLeaderboardDescriptor, IVariableLeaderboardRow } from './IVariableLeaderboard';
 
 /**
- * Flash `VariableLeaderboardDescriptorData.fromMessage`: int overlay, int revision, string title,
- * string description, 4 x int location, int sort, int c (1..4) x (int type, string label, int width),
- * int k (0..10) x (string id, string name), string default id, int page size option. Null when a count
- * is out of range, as Flash drops the message then.
+ * int overlay, int revision, string title, string description, 4 x int location, int sort, int c
+ * (1..4) x (int type, string label, int width), int k (0..10) x (string id, string name), string
+ * default id, int page size option. Null when a count is out of range, as Flash drops the message
+ * then.
  */
 export const VariableLeaderboardDescriptorParser = (wrapper: IMessageDataWrapper): IVariableLeaderboardDescriptor | null => {
     const overlayInstanceId = wrapper.readInt();
@@ -40,7 +40,7 @@ export const VariableLeaderboardDescriptorParser = (wrapper: IMessageDataWrapper
     return { overlayInstanceId, queryRevision, title, description, tileX, tileY, offsetX, altitude, sortMode, columns, choices, defaultVariableId, pageSizeOption };
 };
 
-/** Flash `variableleaderboard/_-02R.fromMessage`: the optional level and text follow their flags. */
+/** The optional level and text follow their flags. */
 export const VariableLeaderboardRowParser = (wrapper: IMessageDataWrapper): IVariableLeaderboardRow => {
     const rank = wrapper.readInt();
     const userId = wrapper.readInt();
@@ -55,7 +55,7 @@ export const VariableLeaderboardRowParser = (wrapper: IMessageDataWrapper): IVar
     return { rank, userId, username, figure, rawValue, creationTime, lastUpdateTime, level, textConnection };
 };
 
-/** Wired context section 8 (`wiredcontext/params/VariableLeaderboardContext.as` + `VariableLeaderboardChoice.as`). */
+/** Wired context section 8. */
 export const VariableLeaderboardContextParser = (wrapper: IMessageDataWrapper): IVariableLeaderboardContext => {
     const overlayInstanceId = wrapper.readInt();
     const physicalTileX = wrapper.readInt();

@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { GetObjectDataFromWrapper, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ITradingItemListData } from './ITradingItemListData';
 
 /**
- * Flash `ItemDataStructure(IMessageDataWrapper)`, the constructor trades use. The fields it sets
- * without reading (`secondsToExpiration = -1`, `flatId = -1`, `isRented = false`, ...) are not
- * on the wire and are left out.
+ * An item as trades read it. The fields Flash sets without reading (`secondsToExpiration = -1`,
+ * `flatId = -1`, `isRented = false`, ...) are not on the wire and are left out.
  */
 export const TradingItemListDataParser = (wrapper: IMessageDataWrapper): ITradingItemListData => {
     const itemId = wrapper.readInt();

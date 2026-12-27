@@ -3,14 +3,12 @@ import { TemplateBindings, TemplateWindow } from '#base/theme';
 
 import { useButtonMenu } from './useButtonMenu';
 
-/** `DecorateModeView.maximumBlend`: what `ContextInfoView.update` sets the window's blend to every frame. */
+/** The bubble's opacity; the layout's own `blend` of 0.5 never shows. */
 const BLEND = 0.8;
 
 /**
- * The bubble that stays over your avatar while you decorate - `DecorateModeView`, drawn from its
- * `own_avatar_decorating` template: no header, the black rule and its one `decorate` row
- * (`${widget.avatar.stop_decorating}`), which ends decorating. The layout's own `blend` of 0.5 never
- * shows: the view draws the bubble at its `maximumBlend`.
+ * The bubble over your avatar while you decorate (`DecorateModeView`, layout
+ * `own_avatar_decorating`), with the one row that ends decorating.
  */
 export const DecorateModeBubbleView = () => {
     const { setIsDecorating } = useRoomSessionActions();

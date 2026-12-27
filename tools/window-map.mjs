@@ -1,27 +1,29 @@
 /**
- * The window map in `template-index.json` (`tools/skin-map.mjs` writes it): which templates are the WINDOWS a
- * player sees - a template the client opens as a window of its own, or a frame Nitro draws itself - and which
- * are PARTS drawn inside them (item renderers like `badgeGridItem`, the catalogue's page layouts, widgets, list
- * rows), each window with a friendly name and an area, read from the client's source:
+ * The window map in `template-index.json` (`tools/skin-map.mjs` writes it): which templates are
+ * windows a player sees (one the client opens on its own, or a frame Nitro draws itself) and which
+ * are parts drawn inside them, each window with a friendly name and an area, read from the client's
+ * source.
  *
- * - What a source file draws: the template ids it names (`'habbo-catalog-com/purse_xml'`), an asset name with
- *   its library in reach (`catalogTemplateId('badgeGridItem')`, the library named in the file or a file it
- *   imports), a template literal standing for a family (`layout_${name}`: every `layout_*` of the library),
- *   and a `<Frame id>` of Nitro's own - in its code: a name in a comment is none of them.
- * - Which file holds which: the imports, through the barrels (`#base/theme`'s `export *`) to the file that
- *   exports the name. A file's OWNERS are the nearest files above it, by imports, that draw something.
- * - A window: a template whose root is a `frame` (Flash's window type), a frame of Nitro's own, and the main
- *   template of a file no other drawing file holds (the toolbar, the purse, the infostand: the largest
- *   template it names, but a menu it opens over it, like the toolbar's me menu, which is a window of its
- *   own). Every other template a file names is a part of that file's windows, or of its owners' windows
- *   when it has none, up the imports.
- * - A window's name: its caption's text in English (`${catalog.title}` -> "Catalogue", from `--texts` or the
- *   config's `gamedata.urls.externalTexts`), else a name made from its asset; its area: the feature folder of
+ * - What a source file draws: the template ids it names (`'habbo-catalog-com/purse_xml'`), an asset
+ *   name with its library in reach (`catalogTemplateId('badgeGridItem')`, the library named in the
+ *   file or a file it imports), a template literal standing for a family (`layout_${name}`: every
+ *   `layout_*` of the library), and a `<Frame id>` of Nitro's own. Only in code: a name in a comment
+ *   is none of them.
+ * - Which file holds which: the imports, through the barrels (`#base/theme`'s `export *`) to the
+ *   file that exports the name. A file's owners are the nearest files above it, by imports, that
+ *   draw something.
+ * - A window: a template whose root is a `frame`, a frame of Nitro's own, and the main template of a
+ *   file no other drawing file holds (the largest template it names, but a menu it opens over it,
+ *   which is a window of its own). Every other template a file names is a part of that file's
+ *   windows, or of its owners' windows when it has none, up the imports.
+ * - A window's name: its caption's text in English (from `--texts` or the config's
+ *   `gamedata.urls.externalTexts`), else a name made from its asset. Its area: the feature folder of
  *   the file that draws it, else its library.
  *
- * Templates the client never draws are `unused` (Habbo's windows not ported yet); a template drawn but owned
- * by no window is an `orphan`. The preview host (`preview/`, `views/preview`) is not the client: what it
- * names is not drawn. Pure Node, no TypeScript: `skin-map.mjs` passes the templates it read.
+ * Templates the client never draws are `unused` (Habbo's windows not ported yet); one drawn but
+ * owned by no window is an `orphan`. The preview host (`preview/`, `views/preview`) is not the
+ * client: what it names is not drawn. Pure Node, no TypeScript: `skin-map.mjs` passes the templates
+ * it read.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -114,17 +116,16 @@ const CURATED_NAMES = {
 };
 
 /**
- * Templates that are windows of their own though no frame holds them and their file names others: the
- * infostand draws one of its layouts by what is selected (`InfostandFurniView`'s `VARIANT_TEMPLATES`), each
- * a window a player sees, none a part of another.
+ * Templates that are windows of their own though no frame holds them and their file names others:
+ * the infostand draws one of its layouts by what is selected (`InfostandFurniView`'s
+ * `VARIANT_TEMPLATES`).
  */
 const OWN_WINDOWS = new Set([ 'habbo-room-ui-com/furni_view', 'habbo-room-ui-com/jukebox_view', 'habbo-room-ui-com/songdisk_view', 'habbo-room-ui-com/crackable_furni_view' ]);
 
 /**
- * Menus a view opens over the window it draws: each a window of its own, but not the view's. Its window is
- * still its largest other template, and its parts are that window's, not the menus'. The toolbar opens the me
- * menu and the progression menu over its bar (`ToolbarExtendedMenu`); taken as the toolbar's largest template,
- * the me menu was its window, with the bar, the friend bar and the progression menu drawn inside it.
+ * Menus a view opens over the window it draws: each a window of its own, but not the view's. The
+ * view's window is still its largest other template, and its parts are that window's, not the
+ * menus'. Without this the toolbar's window would be its me menu, with the bar drawn inside it.
  */
 const MENUS = new Set([ 'habbo-toolbar-com/me_menu_new_view_xml', 'habbo-toolbar-com/prog_menu_view_xml' ]);
 
@@ -198,13 +199,12 @@ const regexEnd = (text, at) => {
 };
 
 /**
- * The source with its comments blanked out - each of their characters a space, their line breaks kept,
- * so every offset stays where it was. A template, an import or a library a comment names is not one the
- * code uses: `CatalogLayouts.ts`'s docblock naming `layout_frontpage_featured` made that layout a part of
- * every catalogue dialog importing `catalogTemplates.ts`. Strings are stepped over to their closing quote
- * or the line's end (a quote in JSX text opens none past it), template literals with their `${}` holes, a
- * regular expression where an expression starts (`replace(/"/g, '')`: its quote opens no string), and a
- * backslash outside them takes the next character.
+ * The source with its comments blanked out (each character a space, line breaks kept), so every
+ * offset stays where it was: a name in a comment is not one the code uses. Strings are stepped over
+ * to their closing quote or the line's end (a quote in JSX text opens none past it), as are template
+ * literals with their `${}` holes and a regular expression where an expression starts
+ * (`replace(/"/g, '')`: its quote opens no string). A backslash outside them takes the next
+ * character.
  */
 export const withoutComments = (text) => {
     const out = text.split('');
@@ -275,9 +275,10 @@ export const withoutComments = (text) => {
 };
 
 /**
- * Every source file of the client, by absolute path, with its text, comments blanked out - not the preview
- * host's own, its logic (`preview/`) or its views (`views/preview`): `designStates.ts` names the windows it
- * shows and a state `memenu`, which made the room's `memenu` template a part of each of those windows.
+ * Every source file of the client, by absolute path, with its text, comments blanked out. The
+ * preview host's logic (`preview/`) and views (`views/preview`) are left out: `designStates.ts`
+ * names the windows it shows and a state `memenu`, which would make the room's `memenu` template a
+ * part of each of those windows.
  */
 const readSources = (src) => {
     const files = new Map();

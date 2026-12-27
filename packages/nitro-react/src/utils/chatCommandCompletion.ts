@@ -1,30 +1,29 @@
 /**
- * What the chat input offers while a `:command` is typed, from the tree a Turbo server sent
- * (`chat.commands.v2`) and the commands the client runs itself. Not Flash's: Habbo's chat input
- * completes nothing. What it offers is shaped as Habbo's one completion is - the gift window's
- * friend suggestions (`PurchaseConfirmationDialog.onNameInputChange` / `updateSuggestions`): at
- * most ten rows, a name matching wherever the typed text appears in it (`search`), the matched
- * run in bold, the first row highlighted. Those that start with it come first here.
+ * What the chat input offers while a `:command` is typed, from a Turbo server's command tree
+ * (`chat.commands.v2`) and the client's own commands. Not Flash's, whose chat input completes
+ * nothing. Shaped like the gift window's friend suggestions: at most ten rows, matching anywhere in
+ * the name with the match in bold, the first row highlighted, and those starting with the text
+ * first.
  *
- * - While the command's name is typed, the commands it matches, each shown as its usage line with
- *   what it does after it.
- * - After it, the values the current parameter takes: an enumeration's members, true and false,
- *   the usual durations, the room's users - all known here - or what the server offered for a
- *   player or a named source, which the input asks for with `request`.
- * - When there is nothing to offer, the usage line alone, the current parameter in bold, so the
- *   user still sees what comes next.
+ * - While the command name is typed: the matching commands, each as its usage line and what it does.
+ * - After it: the values the current parameter takes, known here or offered by the server for a
+ *   player or named source (`request`).
+ * - With nothing to offer: the usage line with the current parameter in bold, so the user sees what
+ *   comes next.
  *
  * `findInvalidArguments` says which arguments the server's binder would refuse, for the input to
- * draw in red. Words are split on runs of whitespace, as the binder splits them.
+ * draw in red. Words split on runs of whitespace, as the binder does.
  *
- * Kept free of runtime imports so it can be tested under Node as it stands.
+ * Kept free of runtime imports so it can be tested under Node as it is.
  */
 import type { ITurboCommand, ITurboCommandParameter } from '@nitrodevco/nitro-packets';
 
-/** `PurchaseConfirmationDialog.MAX_SUGGESTIONS`. */
 export const MAX_CHAT_COMMAND_SUGGESTIONS = 10;
 
-/** `TurboCommandParameterKind`, as the wire numbers it; spelled out here to keep this file runtime-free. */
+/**
+ * The server's parameter kinds, as the wire numbers them. Spelled out here to keep this file
+ * runtime-free.
+ */
 const KIND_INTEGER = 1;
 const KIND_LONG = 2;
 const KIND_BOOLEAN = 3;
@@ -33,10 +32,8 @@ const KIND_ROOM_PLAYER = 5;
 const KIND_PLAYER = 6;
 const KIND_DURATION = 7;
 const KIND_REST = 8;
-/** `TurboCommandSuggestType.Server`. */
 const SUGGEST_SERVER = 2;
 
-/** A parameter's kind and suggestion type as the wire numbers them, which the constants above name. */
 const kindOf = (parameter: ITurboCommandParameter): number => parameter.kind;
 const suggestOf = (parameter: ITurboCommandParameter): number => parameter.suggest;
 
@@ -51,10 +48,13 @@ const DURATION_PREFIX = /^(\d+|p|pe|per|perm|perma|perman|permane|permanen)$/i;
 const NUMBER = /^[+-]?\d+$/;
 const NUMBER_PREFIX = /^[+-]?\d*$/;
 const SELECTORS = [ '@online', '@room' ];
-/** Turbo's `MinPlayerPrefix`: a shorter name is not asked for, as the server would answer with nothing. */
+/**
+ * A shorter player name is not asked for, as the server would answer with nothing (Turbo's
+ * `MinPlayerPrefix`).
+ */
 const MIN_PLAYER_PREFIX = 2;
 
-/** One row: what it reads, the part to show in bold, what follows it in grey, and the line taking it leaves. */
+/** One row of suggestions. */
 export interface IChatCommandSuggestion {
     label: string;
     /** Where the bold run starts and ends in `label`; equal for none. */
@@ -64,7 +64,7 @@ export interface IChatCommandSuggestion {
     detail: string;
     /** The input's text once this row is taken; null for a row that is only a hint. */
     replacement: string | null;
-    /** Caret position to apply after the replacement, when supplied. */
+    /** Caret position after the replacement, when given. */
     replacementCursor?: number;
 }
 
@@ -82,7 +82,7 @@ export interface IChatCommandCompletion {
     request: IChatCommandSuggestRequest | null;
 }
 
-/** A run of the line, `start` to `end` (exclusive). */
+/** `end` is exclusive. */
 export interface IChatCommandRange {
     start: number;
     end: number;
@@ -107,15 +107,14 @@ interface IToken {
     closed: boolean;
 }
 
-/** No suggestions and nothing to ask the server. */
 export const NO_CHAT_COMMAND_COMPLETION: IChatCommandCompletion = { suggestions: [], request: null };
 
 /** The key a request and its answer share. */
 export const chatCommandSuggestKey = (command: string, parameter: number, _prefix: string, syntax = '', argumentText = '') => `${command}|${parameter}|${syntax.toLowerCase()}|${argumentText.toLowerCase()}`;
 
 /**
- * The commands to complete from: the client's own first, as it runs them, then the server's that
- * do not take one of their names.
+ * The client's own commands first, as it runs them, then the server's that do not take one of their
+ * names.
  */
 export const mergeChatCommands = (clientCommands: readonly ITurboCommand[], serverCommands: readonly ITurboCommand[]): ITurboCommand[] => {
     const taken = new Set(clientCommands.flatMap(x => [ x.name, ...x.aliases ]).map(x => x.toLowerCase()));
@@ -180,7 +179,7 @@ const encodeArgument = (value: string) => /[\s"\\]/.test(value)
     ? `"${value.replace(/[\\"]/g, char => `\\${char}`)}"`
     : value;
 
-/** `onNameInputChange`'s match - anywhere in the value - with those starting with it first, each list keeping its order. */
+/** Matches anywhere in the value, with those starting with it first, each list keeping its order. */
 const rankByMatch = <T>(items: readonly T[], valueOf: (item: T) => string, typed: string): T[] => {
     const starting: T[] = [];
     const containing: T[] = [];
@@ -195,7 +194,7 @@ const rankByMatch = <T>(items: readonly T[], valueOf: (item: T) => string, typed
     return [ ...starting, ...containing ];
 };
 
-/** A command the user may use where they are: the client hides one whose room level it does not reach. */
+/** The client hides a command whose room level the user does not reach. */
 const usableHere = (command: ITurboCommand, controllerLevel: number) => command.operator || (command.roomLevel < 0) || (controllerLevel >= command.roomLevel);
 
 /** The command a typed name stands for, by name or alias, ignoring case. */
@@ -206,8 +205,8 @@ const findCommand = (commands: readonly ITurboCommand[], name: string) => {
 };
 
 /**
- * The usage line with the parameter at `index` in bold - the hint row - and what the server says
- * that parameter is after it, so `:gift <who> <furni> <note>` also says the note goes in quotes.
+ * The hint row: the usage line with the parameter at `index` in bold, then what the server says it
+ * is, so `:gift <who> <furni> <note>` also says the note goes in quotes.
  */
 const usageHint = (command: ITurboCommand, index: number, usage = command.usage, parameters = command.parameters): IChatCommandSuggestion => {
     const parameter = parameters[index];
@@ -217,7 +216,7 @@ const usageHint = (command: ITurboCommand, index: number, usage = command.usage,
     return { label: usage, boldStart: start, boldEnd: (start > 0) ? (start + token.length) : 0, detail: parameter?.description ?? '', replacement: null };
 };
 
-/** The values the client knows for a parameter, or null when only the server does. */
+/** Null when only the server knows them. */
 const localValues = (parameter: ITurboCommandParameter, roomUserNames: readonly string[]): readonly string[] | null => {
     switch (kindOf(parameter)) {
         case KIND_ENUMERATION: return parameter.members;
@@ -229,7 +228,7 @@ const localValues = (parameter: ITurboCommandParameter, roomUserNames: readonly 
     return (suggestOf(parameter) === SUGGEST_SERVER) ? null : [];
 };
 
-/** The line as the binder reads it: the command typed, its arguments, and whether the last one is finished. */
+/** The command typed, its arguments, and whether the last one is finished, as the binder reads them. */
 const parseLine = (text: string, commands: readonly ITurboCommand[], controllerLevel: number) => {
     if (!text.startsWith(':') || (text.length < 2) || /^:\s/.test(text)) return null;
 
@@ -370,8 +369,8 @@ export const completeChatCommand = ({ text, commands, controllerLevel, roomUserN
 
         if (!isPlayer || ((prefix.length >= MIN_PLAYER_PREFIX) && !prefix.startsWith('@'))) request = { command: command.name, parameter: index, prefix, syntax: syntaxPath, argumentText };
 
-        // The server's last answer for this parameter, narrowed to what has been typed since,
-        // keeps the list steady while the next one is on its way.
+        // The server's last answer for this parameter, narrowed to what has been typed since, keeps
+        // the list steady while the next one is on its way.
         values = serverValues?.key === chatCommandSuggestKey(command.name, index, prefix, syntaxPath, argumentText) ? serverValues.values : [];
 
         if (isPlayer && parameter.selectors && prefix.startsWith('@')) values = SELECTORS;
@@ -395,7 +394,7 @@ export const completeChatCommand = ({ text, commands, controllerLevel, roomUserN
             };
         });
 
-    // Nothing to offer, or only what is typed already: the usage line says what comes next.
+    // With nothing but what is typed already on offer, the usage line says what comes next.
     if (!suggestions.length || ((suggestions.length === 1) && !!current && (cursorIndex === current.end)
         && (suggestions[0].label.toLowerCase() === current.text.toLowerCase()))) {
         return { suggestions: [ usageHint(command, index, selectedUsage, selectedParameters) ], request };
@@ -405,9 +404,9 @@ export const completeChatCommand = ({ text, commands, controllerLevel, roomUserN
 };
 
 /**
- * Whether a word fits a parameter as far as the client can tell: a number, a boolean, a member,
- * a duration or someone in the room. A player anywhere and a free word are the server's to judge.
- * The word still being typed only has to be the start of something that would fit.
+ * Whether a word fits a parameter as far as the client can tell. A player anywhere and a free word
+ * are the server's to judge. The word still being typed only has to be the start of something that
+ * would fit.
  */
 const fits = (parameter: ITurboCommandParameter, word: string, typing: boolean, roomUserNames: readonly string[]): boolean => {
     const startOf = (values: readonly string[]) => values.some(x => typing ? x.toLowerCase().startsWith(word.toLowerCase()) : (x.toLowerCase() === word.toLowerCase()));
@@ -443,10 +442,10 @@ const fits = (parameter: ITurboCommandParameter, word: string, typing: boolean, 
 };
 
 /**
- * The arguments of a known command that the server's binder would refuse (`ArgumentsBinder.Bind`):
- * one that does not fit its parameter, and any word past the last parameter. The word still being
- * typed at the end of the line is judged as the start of a value, so typing is not marked as it
- * goes; an unknown command is chat to the server and is never marked.
+ * The arguments of a known command the server's binder would refuse: one that does not fit its
+ * parameter, and any word past the last parameter. The word being typed at the end is judged as the
+ * start of a value, so typing is not marked as it goes. An unknown command is chat to the server and
+ * never marked.
  */
 export const findInvalidArguments = ({ text, commands, controllerLevel, roomUserNames }: Omit<IChatCommandCompletionInput, 'serverValues'>): IChatCommandRange[] => {
     const line = parseLine(text, commands, controllerLevel);

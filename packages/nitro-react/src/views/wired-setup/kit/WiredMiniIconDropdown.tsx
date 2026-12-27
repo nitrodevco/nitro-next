@@ -1,9 +1,7 @@
 /**
- * `uibuilder/presets/MiniIconDropdownPreset` (WIN63-202610121624) - a mini asset icon button
- * that opens a dropdown's list: the dropdown itself is never shown, it sits right-aligned under
- * the button (`x = button width - dropdown width`, `y = button height`) and a press on the button
- * opens its list (`requestOpen`). The box is the button's size; `asset` is the button's icon, which
- * the owner swaps with the selection (`assetName`).
+ * A mini asset icon button that opens a dropdown's list (`MiniIconDropdownPreset`). The dropdown
+ * itself is never shown: it sits right-aligned under the button. The box is the button's size, and
+ * the owner swaps `asset` with the selection.
  */
 import { useState } from 'react';
 
@@ -18,7 +16,7 @@ export interface WiredMiniIconDropdownProps {
     options: readonly WiredDropdownOption[];
     selected: number;
     onSelect: (id: number) => void;
-    /** `DropdownParam`'s width - the list's. */
+    /** The list's width. */
     width: number;
     asset: string;
     /** A literal or `${key}`. */

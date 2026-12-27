@@ -1,6 +1,6 @@
 /**
- * Build 140's `UnknownDefaultActionType_f3e025` - walks a user whose camera wired controls to a furni.
- * No params, only the usage info and the two sources.
+ * Walks a user whose camera wired controls to a furni. No params, only the usage info and the two
+ * sources.
  */
 import { noInputElement } from '../../WiredElement';
 import { ActionTypeCodes } from './actionCodes';

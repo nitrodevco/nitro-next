@@ -1,74 +1,59 @@
 /**
- * The marketplace's data and the pure parts of its logic, shared by the catalogue's side
- * (`catalog/marketplace/MarketPlaceLogic`, the two marketplace page widgets and
- * `MarketplaceConfirmationDialog`) and the inventory's (`inventory/marketplace/MarketplaceModel`
- * and `MarketplaceView`).
- *
- * - `MarketplaceOfferData` is Flash's `MarketPlaceOfferData`, immutable here: where Flash writes
- *   `offerId`, `price` or `offerCount` of a held offer (`MarketPlaceLogic.onBuyResult`, result 3),
- *   the port replaces the object. `image` / `imageCallback` are not kept - the views draw the
- *   furni icon from the room engine by type id.
- * - `MarketplaceItemStats` is `catalog/marketplace/§_-xH§`, which both `HabboCatalog` and the
- *   inventory's `IncomingMessages` build from `MarketplaceItemStatsEvent`.
- * - The constant tables are `§_-u1f§` (an offer's status), `§_-z1j§` (the own offers' categories)
- *   and `MarketPlaceOfferData`'s two furni types, under Flash's names where they have one.
- * - Build 116's additions: the emerald offer type, the search's offer source, the public price line,
- *   the private marketplace's two pages in the catalogue index (`CatalogNavigator`) and what its
- *   list (`UnknownClass_7924a9`) shows of an offer, and the recipients of an offer made from the
- *   inventory (`MarketplaceView.showOffer`).
+ * The marketplace's data and pure logic (`MarketPlaceLogic`), shared by the catalogue and the
+ * inventory. `MarketplaceOfferData` is immutable: where Flash writes to a held offer, the object is
+ * replaced. Views draw the furni icon from the room engine by type id.
  */
 import { ICatalogNode, IFurnitureData, IObjectData } from '@nitrodevco/nitro-api';
 import { IMarketPlaceOffersOffer, IPrivateMarketplaceOffer } from '@nitrodevco/nitro-packets';
 
-/** `MarketPlaceOfferData.§_-Y1s§` / `§_-c2Y§`: a floor item and a wall item. */
+/** A floor item and a wall item. */
 export const MARKETPLACE_FURNI_TYPE_FLOOR = 1;
 export const MARKETPLACE_FURNI_TYPE_WALL = 2;
 /**
- * Build 116's `MarketPlaceOffersParser.unk_c9f365`: an emerald (NFT) offer, which keeps its type
- * (`MarketPlaceOfferData.isNft`). Only the public price line tells it apart here: the emerald
- * buying, item stats and icons by furni kind are not ported (docs/feature-gaps.md).
+ * An emerald offer, which keeps its type. Only the public price line tells it apart.
+ *
+ * Not ported: the emerald buying, item stats and icons by furni kind (docs/feature-gaps.md).
  */
 export const MARKETPLACE_FURNI_TYPE_NFT = 5;
 
-/** Build 116's `UnknownClass_7fc0cb`: the search's offer source - every offer, collectibles, furni. */
+/** The search's offer source: every offer, collectibles or furni. */
 export const MARKETPLACE_OFFER_SOURCE_ALL = 0;
 export const MARKETPLACE_OFFER_SOURCE_COLLECTIBLES = 1;
 export const MARKETPLACE_OFFER_SOURCE_FURNI = 2;
 
 /**
- * `MarketPlaceCatalogWidget.unk_b01b95`: the `offer_source_dropmenu`'s entries in their wire order -
- * English in build 116 too, not texts of the hotel's.
+ * The `offer_source_dropmenu` entries in wire order. English, not hotel texts, as in Habbo's
+ * JavaScript client.
  */
 export const MARKETPLACE_OFFER_SOURCE_OPTIONS: readonly string[] = [ 'All', 'Collectibles', 'Furni' ];
 
-/** `§_-u1f§`: an offer's status - `ONGOING` (and its twin `§_-N2W§`), `SOLD`, `EXPIRED`. */
+/** Offer status: ongoing, sold, expired. */
 export const MARKETPLACE_OFFER_STATUS_ONGOING = 1;
 export const MARKETPLACE_OFFER_STATUS_SOLD = 2;
 export const MARKETPLACE_OFFER_STATUS_EXPIRED = 3;
 
-/** `§_-z1j§`: the own offers' categories - `OPEN`, `SOLD`, `EXPIRED`. */
+/** The own offers' categories: open, sold, expired. */
 export const MARKETPLACE_OWN_CATEGORY_OPEN = 1;
 export const MARKETPLACE_OWN_CATEGORY_SOLD = 2;
 export const MARKETPLACE_OWN_CATEGORY_EXPIRED = 3;
 
-/** `§_-z1j§.isClearable`: only sold and expired offers can be marked seen. */
+/** Only sold and expired offers can be marked seen. */
 export const isMarketplaceOwnCategoryClearable = (category: number) => ((category === MARKETPLACE_OWN_CATEGORY_SOLD) || (category === MARKETPLACE_OWN_CATEGORY_EXPIRED));
 
-/** `MarketPlaceLogic.PURCHASE_CONFIRM_TYPE_NORMAL` / `_HIGHER` / `§_-zA§`: which header the purchase confirmation shows. */
+/** Which header the purchase confirmation shows. */
 export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_NORMAL = 1;
 export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_HIGHER = 2;
 export const MARKETPLACE_PURCHASE_CONFIRM_TYPE_3 = 3;
 
-/** `MarketplaceMakeOfferResult`'s success, and the result build 128's `MarketplaceView.showResult` words as an item that cannot be traded. */
+/** Success, and the result worded as an item that cannot be traded. */
 export const MARKETPLACE_MAKE_OFFER_RESULT_OK = 1;
 export const MARKETPLACE_MAKE_OFFER_RESULT_NOT_TRADEABLE = 5;
 
-/** `MarketPlaceLogic.resolveStatsRequestCategory`'s answers: a floor item, a wall item, a limited item. */
+/** A floor item, a wall item, a limited item. */
 export const MARKETPLACE_STATS_CATEGORY_FLOOR = 1;
 export const MARKETPLACE_STATS_CATEGORY_WALL = 2;
 export const MARKETPLACE_STATS_CATEGORY_UNIQUE = 3;
 
-/** `MarketPlaceOfferData`. */
 export interface MarketplaceOfferData {
     offerId: number;
     furniId: number;
@@ -87,7 +72,6 @@ export interface MarketplaceOfferData {
     statusTime: number;
 }
 
-/** `catalog/marketplace/§_-xH§`. */
 export interface MarketplaceItemStats {
     averagePrice: number;
     offerCount: number;
@@ -101,10 +85,7 @@ export interface MarketplaceItemStats {
     suggestedPrice: number;
 }
 
-/**
- * `new MarketPlaceOfferData(...)` as `MarketPlaceLogic.onOffers` (`own` false) and `onOwnOffers`
- * (`own` true) build it: an own offer has no offer count and no usage state, but its status time.
- */
+/** An own offer has no offer count or usage state, but has its status time. */
 export const createMarketplaceOfferData = (offer: IMarketPlaceOffersOffer, own: boolean): MarketplaceOfferData => ({
     offerId: offer.offerId,
     furniId: offer.furniId,
@@ -121,19 +102,17 @@ export const createMarketplaceOfferData = (offer: IMarketPlaceOffersOffer, own: 
     statusTime: own ? (offer.statusTime ?? NaN) : NaN,
 });
 
-/** A text through the hotel's, with build 116's English for it when the hotel has none - `t(key, fallback)`. */
+/** A text from the hotel's, with a fallback English when it has none. */
 export type MarketplaceLocalize = (key: string, fallback: string) => string;
 
-/** `MarketPlaceOfferData.isNft`. */
 export const isMarketplaceNftOffer = (offer: MarketplaceOfferData) => (offer.furniType === MARKETPLACE_FURNI_TYPE_NFT);
 
-/** `onWidgetEvent`'s `offer_source_dropmenu`: collectibles and furni are themselves, any other entry every offer. */
+/** Collectibles and furni are themselves; any other entry is every offer. */
 export const resolveMarketplaceOfferSource = (selection: number) => (((selection === MARKETPLACE_OFFER_SOURCE_COLLECTIBLES) || (selection === MARKETPLACE_OFFER_SOURCE_FURNI)) ? selection : MARKETPLACE_OFFER_SOURCE_ALL);
 
 /**
- * Build 116's `MarketPlaceCatalogWidget.addListItem`: a public offer's price line, now
- * `catalog.marketplace.offer.price_public_item.currency` for every offer, its currency `Emeralds`
- * for an emerald offer and `Credits` for any other - " - " for no average.
+ * A public offer's price line: `Emeralds` for an emerald offer, else `Credits`, and `' - '` for no
+ * average.
  */
 export const getMarketplacePublicPriceText = (offer: MarketplaceOfferData, localize: MarketplaceLocalize): string => {
     const currency = isMarketplaceNftOffer(offer) ? localize('catalog.marketplace.offer.emeralds', 'Emeralds') : localize('catalog.marketplace.offer.credits', 'Credits');
@@ -144,13 +123,12 @@ export const getMarketplacePublicPriceText = (offer: MarketplaceOfferData, local
         .replace('%currency%', currency);
 };
 
-/** `MarketPlaceOfferData.isUniqueLimitedItem`. */
 export const isMarketplaceUniqueLimitedItem = (offer: MarketplaceOfferData) => ((offer.stuffData?.uniqueNumber ?? 0) > 0);
 
-/** `MarketPlaceLogic.isPosterItem`: a wall item whose class is `poster`, with its poster id as the extra data. */
+/** A wall item of class `poster`, with its poster id as the extra data. */
 export const isMarketplacePosterItem = (offer: MarketplaceOfferData, wallItems: Record<number, IFurnitureData>) => ((offer.furniType === MARKETPLACE_FURNI_TYPE_WALL) && (offer.extraData !== undefined) && (wallItems[offer.furniId]?.className === 'poster'));
 
-/** `MarketPlaceLogic.getNameLocalizationKey`: a poster's `poster_<id>_name`, else `roomItem.name.<id>` / `wallItem.name.<id>`, '' for neither type. */
+/** A poster's `poster_<id>_name`, else `roomItem.name.<id>` or `wallItem.name.<id>`, '' for neither type. */
 export const getMarketplaceNameLocalizationKey = (offer: MarketplaceOfferData, wallItems: Record<number, IFurnitureData>): string => {
     if (isMarketplacePosterItem(offer, wallItems)) return `poster_${offer.extraData}_name`;
     if (offer.furniType === MARKETPLACE_FURNI_TYPE_FLOOR) return `roomItem.name.${offer.furniId}`;
@@ -159,7 +137,7 @@ export const getMarketplaceNameLocalizationKey = (offer: MarketplaceOfferData, w
     return '';
 };
 
-/** `MarketPlaceLogic.getDescriptionLocalizationKey`: as the name, with `_desc` / `.desc.`. */
+/** As the name, with `_desc` or `.desc.`. */
 export const getMarketplaceDescriptionLocalizationKey = (offer: MarketplaceOfferData, wallItems: Record<number, IFurnitureData>): string => {
     if (isMarketplacePosterItem(offer, wallItems)) return `poster_${offer.extraData}_desc`;
     if (offer.furniType === MARKETPLACE_FURNI_TYPE_FLOOR) return `roomItem.desc.${offer.furniId}`;
@@ -168,10 +146,7 @@ export const getMarketplaceDescriptionLocalizationKey = (offer: MarketplaceOffer
     return '';
 };
 
-/**
- * The texts the widgets set as `"${" + getNameLocalizationKey(offer) + "}"` and the description's
- * likewise - the localizations `FurnitureDataParser` registers from the furni data, or a poster's.
- */
+/** The offer's name and description texts, from the furni data's localizations or a poster's. */
 export const getMarketplaceOfferTexts = (offer: MarketplaceOfferData, wallItems: Record<number, IFurnitureData>, t: (key: string, defaultValue?: string) => string): { name: string; description: string } => {
     const nameKey = getMarketplaceNameLocalizationKey(offer, wallItems);
     const descriptionKey = getMarketplaceDescriptionLocalizationKey(offer, wallItems);
@@ -179,7 +154,6 @@ export const getMarketplaceOfferTexts = (offer: MarketplaceOfferData, wallItems:
     return { name: nameKey ? t(nameKey, '') : '', description: descriptionKey ? t(descriptionKey, '') : '' };
 };
 
-/** `MarketPlaceLogic.resolveStatsRequestCategory`. */
 export const resolveMarketplaceStatsCategory = (offer: MarketplaceOfferData) => {
     if (isMarketplaceUniqueLimitedItem(offer)) return MARKETPLACE_STATS_CATEGORY_UNIQUE;
 
@@ -187,9 +161,8 @@ export const resolveMarketplaceStatsCategory = (offer: MarketplaceOfferData) => 
 };
 
 /**
- * `MarketplaceView.calculateFinalPrice`: what the seller gets for an asking price - the selling
- * fee plus a tax that grows with the price up to half of it at `halfTaxLimit`, rounded to three
- * places, then up.
+ * What the seller gets: the asking price less the selling fee and a tax that grows with the price up
+ * to half of it at `halfTaxLimit`, rounded to three places, then up.
  */
 export const calculateMarketplaceFinalPrice = (price: number, sellingFeePercentage: number, halfTaxLimit: number): number => {
     const tax = Math.ceil(Math.round(1000 * (price * ((sellingFeePercentage / 100) + ((0.5 * price) / halfTaxLimit)))) / 1000);
@@ -197,10 +170,8 @@ export const calculateMarketplaceFinalPrice = (price: number, sellingFeePercenta
     return price - tax;
 };
 
-/** `new Date(statusTime).toLocaleString()` - `MarketPlaceOwnItemsCatalogWidget.formatStatusTime`. */
 export const formatMarketplaceStatusTime = (statusTime: number) => new Date(statusTime).toLocaleString();
 
-/** `MarketplaceItemStatsEvent` read into `§_-xH§`. */
 export const createMarketplaceItemStats = (data: MarketplaceItemStats): MarketplaceItemStats => ({
     averagePrice: data.averagePrice,
     offerCount: data.offerCount,
@@ -214,42 +185,43 @@ export const createMarketplaceItemStats = (data: MarketplaceItemStats): Marketpl
     suggestedPrice: data.suggestedPrice,
 });
 
-/** Build 116's private offer lists (`UnknownClass_7924a9._direction`): the offers made to the user, or by them. */
+/** The offers made to the user, or by them. */
 export type PrivateMarketplaceDirection = 'received' | 'sent';
 
-/** One of build 116's private marketplace pages (`_unmatched/m3.js`'s `xze`): a page the client makes itself. */
+/** A private marketplace page, which the client makes itself. */
 export interface PrivateMarketplacePage {
     pageId: number;
     pageName: string;
     direction: PrivateMarketplaceDirection;
-    /** Its title's text, and build 116's English for it. */
+    /** The title's text key, with its English. */
     localizationKey: string;
     title: string;
 }
 
-/** `xze`: "Private for me" and "My private offers", under page ids the server never uses. */
+/** Under page ids the server never uses. */
 export const PRIVATE_MARKETPLACE_PAGES: readonly PrivateMarketplacePage[] = [
     { pageId: -2, pageName: 'marketplace_private_for_me', direction: 'received', localizationKey: 'shop.marketplace.private.offers', title: 'Private for me' },
     { pageId: -3, pageName: 'marketplace_my_private_offers', direction: 'sent', localizationKey: 'shop.marketplace.my.private.offers', title: 'My private offers' },
 ];
 
-/** The layout `HabboCatalog.loadCatalogPage` shows a private page on, without asking the server for it. */
+/** A private page is shown on this layout without asking the server for it. */
 export const PRIVATE_MARKETPLACE_LAYOUT = 'marketplace_private';
 
-/** The page whose children the private pages join, and its sales page - `martketplace_my_sales` is the client's own typo, matched too. */
+/**
+ * The private pages join this page's children. `martketplace_my_sales` is the client's own typo,
+ * matched too.
+ */
 const MARKETPLACE_OFFERS_PAGE = 'marketplace_offers';
 const MARKETPLACE_MY_SALES_PAGES = [ 'martketplace_my_sales', 'marketplace_my_sales' ];
 
-/** `m3`: the private page a page id is, if it is one. */
 export const getPrivateMarketplacePage = (pageId: number): PrivateMarketplacePage | undefined => PRIVATE_MARKETPLACE_PAGES.find(page => page.pageId === pageId);
 
-/** Whether `m3` knows the page id: build 116's `CatalogNavigator` opens and searches a private page as it does one of the server's. */
+/** A private page is opened and searched like a server's. */
 export const isPrivateMarketplacePageId = (pageId: number) => (getPrivateMarketplacePage(pageId) !== undefined);
 
 /**
- * `CatalogNavigator.unk_3bfa1a`: depth first over the visible nodes, the first that has a visible
- * `marketplace_offers` child - where `buildIndexNode` puts the private pages. Only the normal
- * catalogue looks for it.
+ * Depth first over the visible nodes, the first with a visible `marketplace_offers` child, where the
+ * private pages go. Only the normal catalogue looks for it.
  */
 export const findPrivateMarketplaceParent = (node: ICatalogNode): ICatalogNode | undefined => {
     if (node.visible && node.children.some(child => child.visible && (child.pageName === MARKETPLACE_OFFERS_PAGE))) return node;
@@ -266,10 +238,9 @@ export const findPrivateMarketplaceParent = (node: ICatalogNode): ICatalogNode |
 };
 
 /**
- * `CatalogNavigator.unk_f1d845`: that node's children with the private pages in them - where
- * `marketplace_offers` or the sales page stood first, the offers, "Private for me", the sales page
- * when there is one, then "My private offers". Each is titled by its text (its English without
- * one) and shows the offers page's icon, "My private offers" the sales page's when there is one.
+ * That node's children with the private pages in them: where `marketplace_offers` or the sales page
+ * stood first, the offers, "Private for me", the sales page if any, then "My private offers". Each
+ * shows the offers page's icon, "My private offers" the sales page's when there is one.
  */
 export const withPrivateMarketplacePages = (node: ICatalogNode, localize: MarketplaceLocalize): ICatalogNode[] => {
     const offers = node.children.find(child => child.visible && (child.pageName === MARKETPLACE_OFFERS_PAGE));
@@ -296,7 +267,7 @@ export const withPrivateMarketplacePages = (node: ICatalogNode, localize: Market
     return children;
 };
 
-/** `UnknownClass_7924a9.render`'s `new MarketPlaceOfferData(...)`: a private offer as a marketplace offer, one of it on offer. */
+/** A private offer as a marketplace offer, one of it on offer. */
 export const createPrivateMarketplaceOfferData = (offer: IPrivateMarketplaceOffer): MarketplaceOfferData => ({
     offerId: offer.offerId,
     furniId: offer.furniId,
@@ -320,9 +291,8 @@ export interface MarketplaceRecipient {
 }
 
 /**
- * Build 116's `MarketplaceView.showOffer`: the friends an offer can go to - every friend, online or
- * not - by their names (`localeCompare`), as the `offer_recipient` menu lists them after
- * "Public offer".
+ * The friends an offer can go to, online or not, sorted by name; the `offer_recipient` menu lists
+ * them after "Public offer".
  */
 export const getMarketplaceRecipients = (friends: Readonly<Record<number, { playerId: number; name: string }>>): MarketplaceRecipient[] => Object.values(friends)
     .map(friend => ({ id: friend.playerId, name: friend.name }))

@@ -4,11 +4,11 @@ import { ColorMatrix, ColorMatrixFilter } from 'pixi.js';
 import { FurnitureVisualization, RoomVisualization } from '../object';
 
 /**
- * Port of Flash `room/utils/RoomAreaSelectionManager.as`: dragging out a rectangle of floor
- * tiles, for the area hide furni and the wired "in area" selectors. While it is active every
- * furni is drawn see-through (`FurnitureVisualization.lookThrough`) and the chosen tiles are
- * tinted by one of three colour matrices, which are Flash's with the offsets brought from 0-255
- * to Pixi's 0-1. The room lives no longer than this does, so its listener is never removed.
+ * Dragging out a rectangle of floor tiles, for the area hide furni and the wired "in area"
+ * selectors. While it is active every furni is drawn see-through
+ * (`FurnitureVisualization.lookThrough`) and the chosen tiles are tinted by one of three colour
+ * matrices, which are Flash's with the offsets brought from 0-255 to Pixi's 0-1. The room lives no
+ * longer than this does, so its listener is never removed.
  */
 export class RoomAreaSelectionManager implements IRoomAreaSelectionManager {
     public static NOT_ACTIVE: number = 0;

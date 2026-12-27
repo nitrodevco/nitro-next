@@ -1,12 +1,10 @@
 /**
- * The wired chat commands of `ChatInputWidgetHandler` (`RWCM_MESSAGE_CHAT`): a message whose
- * first word is one of these is a command, and is not said.
+ * The wired chat commands: a message whose first word is one of these is a command, and is not said.
  *
- * - `:wiredreset` - `HabboUserDefinedRoomEvents.resetCache`, which is
- *   `UserDefinedRoomEventsCtrl.clearCache`: the open dialog closes (there is no window cache
- *   here to drop, see `WiredConfigurationCache` in `wiredCommands.ts`);
- * - `:wf` / `:wired`, `:var` / `:variables`, `:inspect` / `:inspection` - the wired menu links;
- * - `:playtest` - `switchPlayTestMode`.
+ * - `:wiredreset` closes the open dialog (there is no window cache here to drop, see
+ *   `wiredCommands.ts`);
+ * - `:wf` / `:wired`, `:var` / `:variables`, `:inspect` / `:inspection` are the wired menu links;
+ * - `:playtest` switches play test mode.
  *
  * The chat input's other commands are `runRoomChatCommand` (`commands/room/roomChatCommands`), and
  * the list the completion offers is `chatInputClientCommands`.

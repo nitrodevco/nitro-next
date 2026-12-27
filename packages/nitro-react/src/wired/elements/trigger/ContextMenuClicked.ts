@@ -1,10 +1,10 @@
 /**
- * Build 140's `UnknownDefaultTriggerConf_ceb21a` - fires when a user presses a context menu button a
- * "context menu item" add-on of the room made, on a furni or (header type 1) on a user.
+ * Fires when a user presses a context menu button that a "context menu item" add-on of the room
+ * made, on a furni or (header type 1) on a user.
  *
- * Int params: `[ type ]`; string param: the button's id, as its add-on named it. The buttons come with
- * the box (`wiredContext.contextMenuOptions`), the ones for the header's type on offer; switching the
- * type keeps the choice only when the other type has a button of the same name.
+ * Int params: `[ type ]`; string param: the button's id, as its add-on named it. The buttons come
+ * with the box (`wiredContext.contextMenuOptions`), those of the header's type on offer; switching
+ * the type keeps the choice only when the other type has a button of the same name.
  */
 import type { WiredDropdownOption } from '../../common/expandableDropdown';
 import type { WiredElementDefinition } from '../../WiredElement';
@@ -34,7 +34,7 @@ export interface ContextMenuClickedTriggerForm {
 
 const buttonsOfType = (buttons: readonly ContextMenuButton[], type: number): ContextMenuButton[] => buttons.filter(button => button.forUsers === (type === CONTEXT_MENU_TYPE_USERS));
 
-/** The button of a type with that name; the last, as the build's loop leaves it, when there are more. */
+/** The button of a type with that name; the last when several share it, as in Flash. */
 const findButton = (buttons: readonly ContextMenuButton[], type: number, name: string): number => buttonsOfType(buttons, type).findLast(button => button.name === name)?.id ?? UNCONFIGURED;
 
 const selectedName = ({ buttons, type, selected }: ContextMenuClickedTriggerForm): string => buttonsOfType(buttons, type).find(button => button.id === selected)?.name ?? '';

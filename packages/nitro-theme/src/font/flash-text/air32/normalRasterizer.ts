@@ -1,11 +1,11 @@
 /**
- * `AntiAliasType.NORMAL` - what the pixel font Volter renders with. Every pixel is sampled on a
- * 4x4 grid against the outline's winding (one sample at low stage quality), and the retained
- * bitmap helpers composite coverage into premultiplied RGBA.
+ * `AntiAliasType.NORMAL`, what the pixel font Volter renders with. Every pixel is sampled on a 4x4
+ * grid against the outline's winding (one sample at low stage quality), and the retained bitmap
+ * helpers composite coverage into premultiplied RGBA.
  *
- * Ported from Sulake's own JavaScript build of the Habbo client, where this code reproduces
- * Adobe AIR 51's text rasterizer bit for bit. Every float goes through `Math.fround` exactly
- * where AIR used a 32-bit float - reordering or "simplifying" the arithmetic changes pixels.
+ * Ported from Habbo's JavaScript client, where this code reproduces Adobe AIR 51's text rasterizer
+ * bit for bit. Every float goes through `Math.fround` where AIR used a 32-bit float: reordering or
+ * "simplifying" the arithmetic changes pixels.
  */
 
 import { blendAir32Component, premultiplyAir32Color } from './mathColor';

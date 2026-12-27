@@ -1,8 +1,7 @@
 /**
- * Not Flash's: a plugin's window defined as data (`client-modules/templates/dataWindows.ts`), drawn from its template as
- * any template window is. Its frame opens centred and its close button closes it; each button its
- * file names closes the window, opens its in-client link, as a habbo page's link does, or shows its
- * page and hides the other buttons' pages (tabs: the button of the page shown is selected).
+ * Not Flash's: a plugin's window defined as data (`client-modules/templates/dataWindows.ts`), drawn
+ * from its template. It opens centred. Each button its file names closes the window, opens an
+ * in-client link, or shows its page and hides the other buttons' pages (tabs).
  */
 import { TemplateBindings } from '@nitrodevco/nitro-theme';
 import { useMemo, useState, useSyncExternalStore } from 'react';
@@ -21,7 +20,7 @@ export const DataWindowView = ({ templateId, close }: DataWindowViewProps) => {
     const window = useSyncExternalStore(subscribeDataWindows, () => dataWindowOf(templateId));
     const { send } = useWebSocketContext();
     const buttons = window?.buttons;
-    // The page shown of those its buttons show: the first named until one is clicked.
+    // The page shown: the first one named until a button is clicked.
     const pages = useMemo(() => [ ...new Set(Object.values(buttons ?? {}).flatMap(action => (action.show ? [ action.show ] : []))) ], [ buttons ]);
     const [ picked, setPicked ] = useState<string | null>(null);
     const shown = (picked && pages.includes(picked)) ? picked : (pages[0] ?? null);
@@ -31,7 +30,7 @@ export const DataWindowView = ({ templateId, close }: DataWindowViewProps) => {
         for (const page of pages) list[page] = { visible: page === shown };
 
         for (const [ name, action ] of Object.entries(buttons ?? {})) {
-            // A link as a habbo page or a notice writes it (`event:navigator/goto/1`) or bare.
+            // A link with the `event:` prefix, as a habbo page or notice writes it, or without.
             const link = action.link?.replace(/^event:/, '');
 
             list[name] = action.show

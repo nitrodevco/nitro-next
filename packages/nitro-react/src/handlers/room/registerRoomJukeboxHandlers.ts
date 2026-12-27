@@ -8,8 +8,8 @@ import { soundStore } from '#base/context/sound';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * Everything the playlist editor is told, gathered from the four messages that tell it. Each one
- * lands on its own, so until all have arrived any of these can still be missing.
+ * What the playlist editor is told by four messages. Any of it can be missing until they have all
+ * arrived.
  */
 export type JukeboxData = {
     /** Your own disks: the disk id against the song on it. */
@@ -23,12 +23,12 @@ export type JukeboxData = {
 };
 
 /**
- * A jukebox keeps nothing on the furni: the disks in it, the disks you own and the names of the
- * songs on them all arrive separately, and the editor needs all of it at once. Each message
- * merges what it knows into the open request, so none of them has to know about the others.
+ * A jukebox keeps nothing on the furni: the disks in it, your own disks and the song names arrive
+ * separately, and the editor needs all of it at once. Each message merges what it knows into the
+ * open request.
  *
- * A disk only carries the id of its song, so any name the client has not been told yet is asked
- * for as soon as the disk turns up.
+ * A disk only carries its song's id, so a name the client has not been told is asked for as soon as
+ * the disk turns up.
  */
 export const registerRoomJukeboxHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const getRequest = () => roomStore.getState().openWidgets[RoomObjectWidgetRequestEvent.JUKEBOX_PLAYLIST_EDITOR] as IRoomWidgetRequest<JukeboxData> | undefined;
@@ -59,8 +59,8 @@ export const registerRoomJukeboxHandlers = ({ send, subscribe }: WebSocketConnec
             requestMissingSongs(data.songDisks.map(disk => disk.songId));
         }),
 
-        // Names arrive in batches, and two batches can land between renders, so the map is built
-        // from what the store holds rather than from what this render happened to see.
+        // Two batches of names can land between renders, so the map is built from what the store
+        // holds rather than what this render saw.
         on(TraxSongInfoMessage, (data) => {
             merge((previous) => {
                 const songs = { ...previous.songs };

@@ -1,13 +1,12 @@
 /**
- * `WiredVariablesSynchronizer` - keeps the room's wired variables cached on the client without
- * re-sending them every time a dialog needs the list. The server has one hash over all variables
- * and one per variable: the client asks for the big hash, and only when that differs from what it
- * has does it send its own `(variable id, hash)` list and get back what was removed, added or
- * changed.
+ * Keeps the room's wired variables cached on the client without re-sending them every time a dialog
+ * needs the list (`WiredVariablesSynchronizer`). The server has one hash over all variables and one
+ * per variable: the client asks for the big hash, and only when that differs from what it has does
+ * it send its own `(variable id, hash)` list and get back what was removed, added or changed.
  *
- * The cache and the request state live in `WiredVariablesSlice`; the two packet listeners in
- * `handlers/wired/registerWiredVariablesHandlers.ts` call `onWiredAllVariablesHash` and
- * `onWiredAllVariablesDiffs` below. Flash clears all of it on `REE_DISPOSED` - `resetRoom` here.
+ * The cache and the request state live in `WiredVariablesSlice`; `registerWiredVariablesHandlers`
+ * calls `onWiredAllVariablesHash` and `onWiredAllVariablesDiffs`. All of it is cleared when the room
+ * is disposed (`resetRoom`).
  */
 import type { IWiredVariable, WiredAllVariablesDiffsMessageType } from '@nitrodevco/nitro-packets';
 import { WiredGetAllVariablesDiffsComposer, WiredGetAllVariablesHashComposer } from '@nitrodevco/nitro-packets';
@@ -16,9 +15,9 @@ import { Send } from '#base/context/communication';
 import { WIRED_VARIABLES_STATUS_AWAIT_DIFFS, WIRED_VARIABLES_STATUS_AWAIT_HASH, WIRED_VARIABLES_STATUS_IDLE, wiredStore, WiredVariablesListener } from '#base/context/wired';
 import { sortVariables } from '#base/wired';
 
-/** `REQUEST_OFFSET` - an answer younger than this is served from the cache without asking again. */
+/** An answer younger than this is served from the cache without asking again. */
 const REQUEST_OFFSET_MS = 800;
-/** `INVALIDATE_REQUEST_OFFSET` - a request the server has not answered for this long is given up on. */
+/** A request the server has not answered for this long is given up on. */
 const INVALIDATE_REQUEST_OFFSET_MS = 4000;
 
 const addListener = (listener: WiredVariablesListener) => {
@@ -27,7 +26,7 @@ const addListener = (listener: WiredVariablesListener) => {
     if (!variablesListeners.includes(listener)) setVariablesListeners([ ...variablesListeners, listener ]);
 };
 
-/** `updateListeners` - every waiting callback gets the sorted list once, then the list of callbacks is emptied. */
+/** Every waiting callback gets the sorted list once, then the list of callbacks is emptied. */
 const updateListeners = () => {
     const { variablesListeners, sortedVariables, setVariablesListeners } = wiredStore.getState();
 
@@ -36,17 +35,15 @@ const updateListeners = () => {
     for (const listener of variablesListeners) listener(sortedVariables);
 };
 
-/** `WiredVariablesSynchronizer.removeListener`. */
 export const removeWiredVariablesListener = (listener: WiredVariablesListener) => {
     const { variablesListeners, setVariablesListeners } = wiredStore.getState();
 
     if (variablesListeners.includes(listener)) setVariablesListeners(variablesListeners.filter(x => x !== listener));
 };
 
-/** `WiredVariablesSynchronizer.getCachedVariableById`. */
 export const getCachedWiredVariableById = (variableId: string): IWiredVariable | undefined => wiredStore.getState().variablesById?.[variableId];
 
-/** `onAllVariablesHash` - the room's hash, from the server or from a triggerable that carried it. */
+/** The room's hash, from the server or from a triggerable that carried it. */
 export const onWiredAllVariablesHash = (send: Send, allVariablesHash: number) => {
     const state = wiredStore.getState();
 
@@ -67,7 +64,7 @@ export const onWiredAllVariablesHash = (send: Send, allVariablesHash: number) =>
     send(new WiredGetAllVariablesDiffsComposer({ variableIdToHash: new Map(Object.entries(state.variableHashesById ?? {})) }));
 };
 
-/** `onAllVariablesDiffEvent` - one chunk of the difference; the listeners are told after the last. */
+/** One chunk of the difference; the listeners are told after the last. */
 export const onWiredAllVariablesDiffs = (data: WiredAllVariablesDiffsMessageType) => {
     const state = wiredStore.getState();
 
@@ -98,8 +95,8 @@ export const onWiredAllVariablesDiffs = (data: WiredAllVariablesDiffsMessageType
 };
 
 /**
- * `WiredVariablesSynchronizer.getAllVariables`. Returns `true` when `listener` was answered
- * from the cache on the spot, `false` when it will be called once the server has answered.
+ * Returns `true` when `listener` was answered from the cache on the spot, `false` when it will be
+ * called once the server has answered.
  *
  * - `forceRefresh` `false` is content with whatever is cached, however old.
  * - `knownHash` is the room's hash when the caller already has it (a triggerable carries it in

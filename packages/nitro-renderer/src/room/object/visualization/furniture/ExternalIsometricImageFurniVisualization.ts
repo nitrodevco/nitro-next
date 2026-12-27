@@ -5,10 +5,7 @@ import { TextureUtils } from '#renderer/utils';
 
 import { IsometricImageFurniVisualization } from './IsometricImageFurniVisualization';
 
-/**
- * Port of Flash's obfuscated `§_-m1j§`: an isometric image furni whose picture is downloaded from
- * its thumbnail url.
- */
+/** An isometric image furni whose picture is downloaded from its thumbnail url. */
 export class ExternalIsometricImageFurniVisualization extends IsometricImageFurniVisualization {
     private _cachedUrl: string | undefined = undefined;
     /** The downloaded picture, ours alone: the thumbnails are rendered from it on every direction change. */
@@ -44,9 +41,9 @@ export class ExternalIsometricImageFurniVisualization extends IsometricImageFurn
                     // Disposed, or moved on to another picture, while this one downloaded.
                     if (this._cachedUrl !== url) return;
 
-                    // Drawn to a canvas first: an image element is one Pixi copies to a canvas itself on upload,
-                    // with a "PixiJS Warning" for each picture. Uncached: `Texture.from` would otherwise keep
-                    // every picture in Pixi's global cache for good.
+                    // Drawn to a canvas first: Pixi copies an image element to a canvas itself on
+                    // upload, with a "PixiJS Warning" for each picture. Uncached, as `Texture.from`
+                    // would otherwise keep every picture in Pixi's global cache for good.
                     const canvas = document.createElement('canvas');
 
                     canvas.width = image.width;

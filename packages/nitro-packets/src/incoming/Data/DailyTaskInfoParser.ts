@@ -1,9 +1,9 @@
-// Body filled by hand from the AS3 parser (`quest/dailytasks/DailyTaskInfo`).
+// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { DailyTaskRewardParser, IDailyTaskReward } from './DailyTaskRewardParser';
 
-/** `DailyTaskInfo`'s status: still to do, done and waiting for its claim, claimed. */
+/** The task's status: still to do, done and waiting for its claim, claimed. */
 export const DAILY_TASK_STATUS_ACTIVE = 0;
 export const DAILY_TASK_STATUS_COMPLETED = 1;
 export const DAILY_TASK_STATUS_CLAIMED = 2;
@@ -20,12 +20,12 @@ export interface IDailyTaskInfo {
     status: number;
     /** As the packet gave it; `getDailyTaskSecondsLeft` counts it down from `receivedAt`. */
     secondsLeft: number;
-    /** `receiveTime`: when the packet was read. */
+    /** When the packet was read. */
     receivedAt: number;
     rewards: IDailyTaskReward[];
 }
 
-/** `IMessageDataWrapper.readLong`: a signed 64-bit integer, high word first. */
+/** A signed 64-bit integer, high word first. */
 export const readDailyTaskLong = (wrapper: IMessageDataWrapper): number => {
     const high = wrapper.readInt();
     const low = wrapper.readInt() >>> 0;

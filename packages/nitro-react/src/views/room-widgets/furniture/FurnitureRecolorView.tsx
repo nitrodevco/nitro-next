@@ -3,10 +3,9 @@ import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { useFurnitureImageTexture } from '#base/hooks';
 import { TemplateBindings, TemplateItem, TemplateWindow, ThemeImage } from '#base/theme';
 
-/** `FurnitureRecolorView`'s layout, from the room UI library's `furniture_recolor_xml`. */
 const TEMPLATE = 'habbo-room-ui-com/furniture_recolor_xml';
 
-/** The swatch prototype `FurnitureRecolorView` takes out of `default_colors` (`removeGridItemAt(0)`). */
+/** The swatch prototype, taken out of `default_colors`. */
 const SWATCH = 'color_template';
 
 export interface FurnitureRecolorViewProps {
@@ -17,7 +16,7 @@ export interface FurnitureRecolorViewProps {
     /** The colour the furni has (the left preview), and the one picked (the right preview and the selected swatch). */
     originalColor: number;
     color: number;
-    /** `allowedColors` (the furni's palette) and `collectRoomColors` (the palette's colours furni in the room have). */
+    /** The furni's palette, and the palette's colours that furni in the room have. */
     defaultColors: readonly number[];
     roomColors: readonly number[];
     /** The "Apply to" menu's entry (`furniture.recolor.scope.0-3`). */
@@ -28,7 +27,7 @@ export interface FurnitureRecolorViewProps {
     onClose: () => void;
 }
 
-/** `FurnitureRecolorPreviewView`: the furni at 64 in its own direction, with the colour written into its map data, scaled down to fit. */
+/** The furni at 64 in its own direction, with the colour written into its map data, scaled down to fit. */
 const RecolorPreview = ({ typeName, direction, stuffData, color }: { typeName: string; direction: number; stuffData: Readonly<Record<string, string>>; color: number }) => {
     const { texture } = useFurnitureImageTexture(typeName, 0, direction, RoomGeometryScaleType.ZoomedIn, 0, undefined, {
         ...stuffData,
@@ -49,11 +48,8 @@ const RecolorPreview = ({ typeName, direction, stuffData, color }: { typeName: s
 };
 
 /**
- * The recolor window (WIN63-202610121624 `FurnitureRecolorView`, layout `furniture_recolor`,
- * 388x551): the furni before and after, the palette (`default_colors`) and the palette's colours
- * already in the room (`room_colors`) as `FurnitureRecolorSwatchView`s - the swatch's `color`
- * tinted, its `selection` shown on the picked one - the "Apply to" menu (`scope`) and Apply,
- * enabled only for a colour of the palette. Close hides it.
+ * The recolor window (`FurnitureRecolorView`, `furniture_recolor`). Apply is enabled only for a
+ * colour of the palette.
  */
 export const FurnitureRecolorView = ({ typeName, direction, stuffData, originalColor, color, defaultColors, roomColors, scope, onColor, onScope, onApply, onClose }: FurnitureRecolorViewProps) => {
     const swatches = (colors: readonly number[]): TemplateItem[] => colors.map(swatchColor => ({

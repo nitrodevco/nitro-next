@@ -1,7 +1,7 @@
 /**
- * A chat line's bubble width: the one the server forces for it (a wired message's "chat bubble width"),
- * else the viewer's own setting (`ChatMessageParser.chatBubbleWidthOverride`, `PooledChatBubble.recreate`).
- * 0 is a width of its own - wide - so the parsers may not default to it.
+ * A chat line's bubble width is the one the server forces for it (a wired message's "chat bubble
+ * width"), else the viewer's own setting. 0 is a width of its own (wide), so the parsers may not
+ * default to it.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

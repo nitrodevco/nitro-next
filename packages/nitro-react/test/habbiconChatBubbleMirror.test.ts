@@ -1,6 +1,6 @@
 /**
- * `IlluminaChatBubbleWidget.shouldMirrorHabbicon`: the messenger's chat bubble mirrors a habbicon
- * that faces away from the bubble's side, and never one that faces either way.
+ * The messenger's chat bubble mirrors a habbicon that faces away from the bubble's side, and never
+ * one that faces either way (`IlluminaChatBubbleWidget`).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

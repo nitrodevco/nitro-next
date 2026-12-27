@@ -17,8 +17,10 @@ A Habbo Flash client port on Pixi v8 and React, with Yarn workspaces under `pack
 
 - The AS3 in `scripts/habbo-as3` is the behavioral source of truth. `scripts/habbo-js`, Habbo's own
   JavaScript port, shows how it can be done in JavaScript; the AS3 wins where they differ.
-  `scripts/habbo-js-resources` holds the client's bundled templates and assets. Port docblocks name
-  the AS3 class/method. See [Habbo reference code](docs/development.md#habbo-reference-code).
+  `scripts/habbo-js-resources` holds the client's bundled templates and assets. See
+  [Habbo reference code](docs/development.md#habbo-reference-code).
+- Comments are short and say what the code cannot; they do not retell the code or Flash. See
+  [Comments](docs/client-conventions.md#comments).
 - Match reachable behavior, configuration gates and packet contracts. Trace initialization, reset,
   mutable-value ownership and numeric units where they affect the change.
 - Turbo is the development server: use its configured endpoint and Turbo-issued SSO tickets.

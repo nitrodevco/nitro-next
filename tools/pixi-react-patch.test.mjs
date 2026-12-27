@@ -1,15 +1,16 @@
 /**
- * The patched `@pixi/react` (`.yarn/patches/@pixi-react-*.patch`), which a version update has to carry
- * over:
+ * The patched `@pixi/react` (`.yarn/patches/@pixi-react-*.patch`), which a version update has to
+ * carry over:
  *
- * - `diffProps`: a prop passed as `undefined` is an unset prop. Assigned as-is,
- *   `alpha={cond ? 0.5 : undefined}` left `container.alpha = undefined`, which renders nothing; it is
- *   skipped on creation and resets to the instance's default on an update.
- * - `removeChild`: React removes only the topmost host instance of a subtree, and a plain `destroy()`
- *   left its descendants - and each one's @pixi/layout Yoga node - undestroyed. The descendants React
- *   made are destroyed with it; a child added imperatively is detached and left to whoever added it.
+ * - `diffProps`: a prop passed as `undefined` is an unset prop. Assigned as-is, `alpha={cond ? 0.5 :
+ *   undefined}` left `container.alpha = undefined`, which renders nothing. It is skipped on creation
+ *   and resets to the instance's default on an update.
+ * - `removeChild`: React removes only the topmost host instance of a subtree, and a plain
+ *   `destroy()` left its descendants and their @pixi/layout Yoga nodes undestroyed. The descendants
+ *   React made are destroyed with it; a child added imperatively is detached and left to whoever
+ *   added it.
  *
- * The helpers are not in the package's `exports`, so they are loaded by path - the CommonJS build, as
+ * The helpers are not in the package's `exports`, so they are loaded by path: the CommonJS build, as
  * the ES one imports `react-reconciler/constants` without the extension Node asks for.
  */
 import assert from 'node:assert/strict';

@@ -1,7 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** Flash `IncomeRewardNotificationMessageEventParser`: the category of the reward that just came in (a byte). */
+/** The category of the reward that just came in (a byte). */
 export type IncomeRewardNotificationMessageType = {
     rewardCategory: number;
 };

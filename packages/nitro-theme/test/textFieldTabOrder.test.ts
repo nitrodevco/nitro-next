@@ -1,6 +1,6 @@
 /**
- * Tab goes from a text field to the next one drawn. The hidden native field left it to the browser, which
- * took the keyboard to the page's next element: the client has none, so typing stopped.
+ * Tab goes to the next text field drawn. Left to the browser, the hidden native field gave the
+ * keyboard to the page's next element; the client has none, so typing stopped.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

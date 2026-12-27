@@ -1,7 +1,4 @@
-/**
- * Mounts the WIRED Link windows - Flash `WiredLinkController`'s `WiredLinkView` and the
- * `WiredLinkConnectionsView` it opens over it. Each shows while the store says it is up.
- */
+/** Mounts the WIRED Link window and the connections view it opens over it (`WiredLinkController`). */
 import { useWiredStore } from '#base/context/wired';
 import { WiredLinkConnectionsView } from '#base/views/wired-link/WiredLinkConnectionsView';
 import { WiredLinkView } from '#base/views/wired-link/WiredLinkView';

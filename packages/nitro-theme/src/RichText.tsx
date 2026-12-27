@@ -11,7 +11,7 @@ import { parseRichText, RichTextAlign, RichTextBlock, RichTextBlockRole, TextSty
 const HEADING_GROWTH: Partial<Record<RichTextBlockRole, number>> = { h1: 8, h2: 5, h3: 2 };
 
 export interface RichTextProps {
-    /** The HTML: read into blocks of the subset `parseRichText` keeps, never drawn or run as HTML. */
+    /** The HTML, read into the blocks `parseRichText` keeps; never drawn or run as HTML. */
     html: string;
     /** The width the text wraps at and the pictures are scaled down to. */
     width: number;
@@ -22,7 +22,10 @@ export interface RichTextProps {
     imageHosts?: readonly string[];
     /** What relative links and pictures resolve against: the page's address unless given. */
     baseUrl?: string;
-    /** A click on a link's glyphs (an `http(s)` address or an in-client `event:` link) - exact (Flash face) text only. */
+    /**
+     * A click on a link's glyphs (an `http(s)` address or an in-client `event:` link), in exact
+     * (Flash face) text only.
+     */
     onLink?: (link: string) => void;
     /** The gap between blocks, in pixels. */
     blockSpacing?: number;
@@ -61,10 +64,10 @@ const RichTextImage = ({ block, width }: { block: Extract<RichTextBlock, { kind:
 };
 
 /**
- * Not Flash's: a label for module content written as HTML - a news article's body. The HTML is read
- * into blocks (`parseRichText`: paragraphs, headings, lists, line breaks, pictures from allowed hosts,
- * bold, italic, underline, colour, safe links) and each text block drawn as `ThemeText` markup, so it
- * renders in the hotel's faces like any other text and nothing of it ever runs.
+ * Not Flash's: shows module content written as HTML, such as a news article's body. The HTML is read
+ * into blocks (`parseRichText`: paragraphs, headings, lists, line breaks, pictures from allowed
+ * hosts, bold, italic, underline, colour, safe links) drawn as `ThemeText` markup, so it renders in
+ * the hotel's faces and nothing of it ever runs.
  */
 export const RichText = ({ html, width, textStyle, textOptions, imageHosts, baseUrl, onLink, blockSpacing = 6, listIndent = 14, listMarker, layout }: RichTextProps) => {
     const pageUrl = baseUrl ?? ((typeof location !== 'undefined') ? location.href : undefined);

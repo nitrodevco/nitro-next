@@ -1,7 +1,7 @@
 /**
- * The editor of a wired's keyboard - build 140's `UnknownWiredUIPreset_cb5f01`: the window's title, a
- * keyboard to pick its keys on, and whether W, A, S and D are the arrows and a held key repeats. The tooltip
- * of a key is the input its trigger goes by. T is the chat's and cannot be picked.
+ * The editor of a wired's keyboard: the window's title, a keyboard to pick its keys on, and whether
+ * W, A, S and D are the arrows and a held key repeats. The tooltip of a key is the input its trigger
+ * goes by. T is the chat's and cannot be picked.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 import { Container } from 'pixi.js';

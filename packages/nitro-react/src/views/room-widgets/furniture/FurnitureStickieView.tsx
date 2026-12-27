@@ -5,9 +5,8 @@ import { LayoutImage, TemplateBindings } from '#base/theme';
 import { FurnitureTemplatePanel } from './FurnitureTemplatePanel';
 
 /**
- * `StickieFurniWidget.COLOR_BUTTON_NAMES`, with the colour each button of the `stickie` layout is
- * (`sendSetColor(button.color)`). They are the eight `FurnitureStickieLogic.setColorIndexFromItemData`
- * maps to `furniture_color` 1-8 in the room.
+ * The `stickie` layout's colour buttons and their colours: the eight that
+ * `FurnitureStickieLogic.setColorIndexFromItemData` maps to `furniture_color` 1-8 in the room.
  */
 const STICKIE_COLORS: readonly (readonly [ name: string, hex: string ])[] = [
     [ 'blue', '9CCEFF' ],
@@ -20,7 +19,7 @@ const STICKIE_COLORS: readonly (readonly [ name: string, hex: string ])[] = [
     [ 'cyan', '9CFFFF' ],
 ];
 
-/** `showInterface`: the container the layout is built into is made at (100, 100). */
+/** Where Flash makes the note's container, on both axes. */
 const NOTE_POSITION = 100;
 
 export interface FurnitureStickieViewProps {
@@ -35,17 +34,13 @@ export interface FurnitureStickieViewProps {
 }
 
 /**
- * A post-it - `StickieFurniWidget.showInterface`, which builds the `stickie` layout into a container
- * at (100, 100): `text` the note, `bg` (tag `bg`) its paper, `close_button` the close and
- * `delete_button` the bin, each bitmap drawn from the library's art (`stickie_close`,
- * `stickie_remove`), and the colour buttons (`setColorButtons`) shown only to a controller of a
- * plain `post_it`. The note drags by its paper: the root is only the drag target, `bg` its trigger.
+ * A post-it (`StickieFurniWidget`, `stickie` layout). A plain `post_it` is tinted to its colour; a
+ * themed one brings its own art (its type with `post_it` read as `stickie`) and has no colours. The
+ * colour buttons and the bin are the controller's only.
  *
- * A plain `post_it` is `stickie_blanco` tinted to its colour (`bg.color = 0xFF<colour>`); a themed one
- * brings its own art untinted (`post_it` read as `stickie` in its type). The bin and its press are
- * the controller's only. Flash leaves the field editable for everyone and lets the server refuse,
- * where this shows the text read-only in the field (`disabled`); the text is saved when the field
- * loses the focus, and a colour press saves it with the colour (`storeTextFromField`).
+ * Flash leaves the field editable for everyone and lets the server refuse; here it is read-only for
+ * others. The text is saved when the field loses the focus, and a colour press saves it with the
+ * colour.
  */
 export const FurnitureStickieView = ({ objectType, colorHex, text, canModify, onSave, onDelete, onClose }: FurnitureStickieViewProps) => {
     const [ draft, setDraft ] = useState<string>(text);

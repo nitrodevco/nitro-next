@@ -1,25 +1,22 @@
 /**
- * The rules of `wired_setup.uibuilder.presets.NumberInputPreset` as pure functions: which
- * characters the field takes (`restrict`), how an int is displayed (`displayValue`), how the
- * text is read back (`parseDisplayValue`), and the message for a text that is not a number or
- * is out of range (`invalidNumberMessage` / `rangeValidationMessage`).
+ * The wired number input's rules as pure functions (`NumberInputPreset`): which characters the field
+ * takes, how an int is displayed, how the text is read back, and the error for a text that is not a
+ * number or is out of range.
  *
- * A value is an int in the box's own unit. `precision` shifts the decimal point of what is
- * shown (2: `150` reads `1.5`; -1: `15` reads `150`), and `endsWithFive` shows the value times
- * five and refuses a text that does not end in 0 or 5 - `min` and `max` are scaled with it.
+ * A value is an int in the box's own unit. `precision` shifts the decimal point of what is shown (2:
+ * `150` reads `1.5`; -1: `15` reads `150`). `endsWithFive` shows the value times five and refuses a
+ * text that does not end in 0 or 5; `min` and `max` are scaled with it.
  */
 import { toInt } from './WiredUtil';
 
 export interface WiredNumberInputRules {
-    /** `NumberInputParam.min`. */
     min: number;
-    /** `NumberInputParam.max`. */
     max: number;
-    /** `NumberInputParam.precision`. Default 0. */
+    /** Default 0. */
     precision?: number;
-    /** `NumberInputParam.endsWithFive`. Default `false`. */
+    /** Default `false`. */
     endsWithFive?: boolean;
-    /** `NumberInputParam.nonDecimalNotations` - `0b...` and `0x...` are accepted. Default `false`. */
+    /** `0b...` and `0x...` are accepted. Default `false`. */
     nonDecimalNotations?: boolean;
 }
 
@@ -39,14 +36,14 @@ const swapChars = (text: string, a: number, b: number): string => {
     return chars.join('');
 };
 
-/** The field's `restrict`, as a filter over typed text. */
+/** Removes typed characters the field does not take. */
 export const restrictNumberInputText = (text: string, { min, precision = 0, nonDecimalNotations = false }: WiredNumberInputRules): string => {
     const allowed = `0-9${(min < 0) ? '\\-' : ''}${(precision > 0) ? ',.' : ''}${nonDecimalNotations ? 'xba-fA-F' : ''}`;
 
     return text.replace(new RegExp(`[^${allowed}]`, 'g'), '');
 };
 
-/** `displayValue` - the shown (already times-five) int with its decimal point moved by `precision`. */
+/** The shown (already times-five) int with its decimal point moved by `precision`. */
 export const formatNumberInputValue = (shownValue: number, precision = 0): string => {
     let text = shownValue.toString();
 
@@ -65,11 +62,11 @@ export const formatNumberInputValue = (shownValue: number, precision = 0): strin
     return text;
 };
 
-/** What the field shows for `value` - `setValue`'s `displayValue(endsWithFive ? value * 5 : value)`. */
+/** What the field shows for `value`. */
 export const numberInputText = (value: number, { precision = 0, endsWithFive = false }: WiredNumberInputRules): string =>
     formatNumberInputValue(endsWithFive ? (value * 5) : value, precision);
 
-/** `parseDisplayValue` - the shown int the text stands for, `NaN` when it is not one. */
+/** The shown int the text stands for, `NaN` when it is not one. */
 export const parseNumberInputText = (text: string, { min, precision = 0, endsWithFive = false, nonDecimalNotations = false }: WiredNumberInputRules): number => {
     if ((text === '') || ((text === '-') && (min < 0))) return NaN;
 
@@ -120,7 +117,7 @@ export type WiredNumberInputResult =
     | { valid: true; value: number }
     | { valid: false; reason: 'invalid' | 'range' };
 
-/** `onTextChange` - the value a text stands for, or why it stands for none. */
+/** The value a text stands for, or why it stands for none. */
 export const readNumberInputText = (text: string, rules: WiredNumberInputRules): WiredNumberInputResult => {
     const parsed = parseNumberInputText(text, rules);
 
@@ -136,7 +133,6 @@ export const readNumberInputText = (text: string, rules: WiredNumberInputRules):
 
 type Localize = (key: string, fallback: string, replacements?: Record<string, string>) => string;
 
-/** `invalidNumberMessage` / `rangeValidationMessage`, through the caller's localization. */
 export const numberInputErrorMessage = (reason: 'invalid' | 'range', rules: WiredNumberInputRules, localize: Localize): string => {
     const scale = rules.endsWithFive ? 5 : 1;
     const min = rules.min * scale;

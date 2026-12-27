@@ -1,8 +1,7 @@
 /**
- * `conditions/DontHaveStackedFurnis` (`wf_cnd_not_furni_on`, `NOT_HAS_STACKED_FURNIS`) - nothing
- * is stacked on the picked furni.
+ * Nothing is stacked on the picked furni (`wf_cnd_not_furni_on`, `NOT_HAS_STACKED_FURNIS`).
  *
- * Int params: `[ require all ]` - 0 (`not_requireall.0`) or 1 (`not_requireall.1`).
+ * Int params: `[ require all ]`, 0 (`not_requireall.0`) or 1 (`not_requireall.1`).
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';

@@ -1,7 +1,6 @@
 /**
- * Where and how big each frame was left, kept per frame `id` in the browser's `localStorage`, so a
- * window reopens as the user arranged it (`useFrameDrag`'s `remember`, `useFrameResize`). Storage
- * that is unavailable or full only means nothing is remembered.
+ * Where and how big each frame was left, kept by frame `id` in `localStorage`, so a window reopens
+ * as arranged. Unavailable or full storage only means nothing is remembered.
  */
 
 /** A frame's drag offset from where its layout puts it. */
@@ -13,7 +12,7 @@ export type FrameSize = { width: number; height: number };
 const POSITION_KEY_PREFIX = 'nitro:frame-position:';
 const SIZE_KEY_PREFIX = 'nitro:frame-size:';
 
-/** The two numbers stored under `key`, or `undefined` when there are none (or storage is unavailable). */
+/** `undefined` when there are none or storage is unavailable. */
 const readStored = <K extends string>(key: string, fields: readonly [ K, K ]): Record<K, number> | undefined => {
     if (typeof window === 'undefined') return undefined;
 
@@ -32,7 +31,7 @@ const readStored = <K extends string>(key: string, fields: readonly [ K, K ]): R
     }
 };
 
-/** Stores `value` under `key`, or removes it for `undefined`. */
+/** `undefined` removes the key. */
 const writeStored = (key: string, value: object | undefined): void => {
     if (typeof window === 'undefined') return;
 
@@ -57,7 +56,7 @@ type FrameListeners<T> = Map<string, Set<(value: T) => void>>;
 const sizeListeners: FrameListeners<FrameSize> = new Map();
 const positionListeners: FrameListeners<FramePositionOffset> = new Map();
 
-/** Adds `listener` to the frame `id`'s; answers the unsubscribe. */
+/** Returns the unsubscribe. */
 const subscribe = <T>(frames: FrameListeners<T>, id: string, listener: (value: T) => void) => {
     const listeners = frames.get(id) ?? new Set();
 
@@ -71,19 +70,19 @@ const subscribe = <T>(frames: FrameListeners<T>, id: string, listener: (value: T
     };
 };
 
-/** Told when `resizeFrame` sizes the frame `id`; answers the unsubscribe. */
+/** Told when `resizeFrame` sizes the frame; returns the unsubscribe. */
 export const subscribeFrameSize = (id: string, listener: (size: FrameSize) => void) => subscribe(sizeListeners, id, listener);
 
-/** Told when `moveFrame` moves the frame `id`; answers the unsubscribe. */
+/** Told when `moveFrame` moves the frame; returns the unsubscribe. */
 export const subscribeFramePosition = (id: string, listener: (offset: FramePositionOffset) => void) => subscribe(positionListeners, id, listener);
 
 /**
- * The window's own code moving an open frame (`_window.x = ...`). One being dragged stays with the
- * pointer, and the new place is not remembered as the user's.
+ * The window's code moving an open frame. A dragged one stays with the pointer, and the place is not
+ * remembered as the user's.
  */
 export const moveFrame = (id: string, offset: FramePositionOffset): void => positionListeners.get(id)?.forEach(listener => listener(offset));
 
-/** The window's own code sizing a frame the user resizes (`_window.height = ...`), open or not. */
+/** The window's code sizing a user-resizable frame, open or not. */
 export const resizeFrame = (id: string, size: FrameSize): void => {
     setStoredFrameSize(id, size);
 

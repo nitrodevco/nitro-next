@@ -1,6 +1,5 @@
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
-// `GetUserChatlogMessageComposer(userId)`.
 export type GetUserChatlogComposerType = {
     userId: number;
 };

@@ -1,18 +1,6 @@
 /**
- * `HabbiconPopupController` - the item popup over a clicked tile, `habbicon_view.xml`'s
- * `habbicon_item_popup` in its `habbicon_popup_layer`.
- *
- * `configurePopup` by `HabbiconPopupMode.resolve`: the habbicon's name, then
- * - purchase: `habbicon.popup.desc.not_owned` and `habbicon_popup_bottom_bar` - its price in two
- *   rows (build 128: credits, activity points; `habbiconPrice`), their icons in one column 4px
- *   past the wider amount shown (`arrangeHabbiconPopupPrice`), and the buy button;
- * - info (a reward, or a habbicon without a price): what it is - owned, claim or locked;
- * - claim / add to favourites (green) / remove from favourites (`#7a0030`): the action button.
- *
- * `positionPopup` (`placeHabbiconPopup`) centres it over the tile, 2px into the tile's top edge,
- * kept 4px inside the layer's sides and within its height, once its lists are arranged to what it
- * shows. The hub hides it on a press outside it and the tile (not within 75ms of showing it) and on
- * any mouse wheel (`onStageMouseDown`, `onStageMouseWheel`).
+ * The item popup over a clicked habbicon tile (`HabbiconPopupController`): a price and buy button,
+ * what the habbicon is, or a claim or favourite button.
  */
 import { HabbiconEntryModel, HabbiconPopupMode, HabbiconPopupModeName } from '#base/context/habbicons';
 import { useTranslation } from '#base/context/system';
@@ -22,11 +10,11 @@ import { getCurrencyIconStyle } from '#base/utils';
 import { HABBICON_POPUP_PRICE, habbiconPopupPriceIconX, habbiconPriceBindings, habbiconPriceRows } from './habbiconPrice';
 import { fitHabbiconPriceIcons } from './habbiconTemplate';
 
-/** `HABBICON_POPUP_HORIZONTAL_MARGIN`, `HABBICON_POPUP_VERTICAL_OFFSET`. */
+/** The least gap to the layer's sides, and how far the popup overlaps the tile's top edge. */
 const HORIZONTAL_MARGIN = 4;
 const VERTICAL_OFFSET = 2;
 
-/** The action button's green (`106753`), and `§_-71P§` for removing a favourite. */
+/** The action button's green; the next is for removing a favourite. */
 const ACTION_COLOR = 0x01a101;
 const REMOVE_FAVORITE_COLOR = 0x7a0030;
 
@@ -40,11 +28,10 @@ export interface HabbiconPopupBindingsOptions {
     onBuy: (entry: HabbiconEntryModel) => void;
 }
 
-/** `showForTile` / `hide`, and `configurePopup`. */
 export const habbiconPopupBindings = ({ entry, mode, t, config, onAction, onBuy }: HabbiconPopupBindingsOptions): TemplateBindings => {
     if (!entry) return { habbicon_item_popup: { visible: false } };
 
-    // `localize`: the fallback for a missing or empty text.
+    // The fallback is used for a missing or empty text.
     const localize = (key: string, fallback: string) => {
         const value = t(key, fallback);
 
@@ -53,7 +40,6 @@ export const habbiconPopupBindings = ({ entry, mode, t, config, onAction, onBuy 
     const purchase = (mode === HabbiconPopupMode.PURCHASE);
     const described = purchase || (mode === HabbiconPopupMode.INFO);
 
-    // `resolveDescription`.
     let description = localize('habbicon.popup.desc.not_owned', 'Not owned');
 
     if (mode === HabbiconPopupMode.INFO) {
@@ -86,10 +72,7 @@ export const habbiconPopupBindings = ({ entry, mode, t, config, onAction, onBuy 
     };
 };
 
-/**
- * `configurePopup`'s purchase price, laid out: both icons fitted and centred in their boxes, and the
- * boxes moved 4px past the wider of the amounts shown.
- */
+/** Fits and centres both price icons and moves their boxes just past the wider amount shown. */
 export const arrangeHabbiconPopupPrice = (windows: TemplateWindows, entry: HabbiconEntryModel, config: Record<string, unknown>) => {
     const { find } = windows;
 
@@ -102,8 +85,8 @@ export const arrangeHabbiconPopupPrice = (windows: TemplateWindows, entry: Habbi
 };
 
 /**
- * `positionPopup`: the tile's rect relative to the layer in; the popup moved over it, and its rect
- * in the layer out (for the outside-press test).
+ * Centres the popup over the tile, kept inside the layer. Returns its rect in the layer, for the
+ * outside-press test.
  */
 export const placeHabbiconPopup = ({ find }: TemplateWindows, tile: { x: number; y: number; width: number }): TemplateRect | undefined => {
     const layer = find('habbicon_popup_layer');

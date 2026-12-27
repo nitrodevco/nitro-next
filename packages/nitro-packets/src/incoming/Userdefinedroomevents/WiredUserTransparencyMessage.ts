@@ -14,10 +14,7 @@ export type WiredUserTransparencyMessageType = {
     easingMode: number;
 };
 
-/**
- * Flash `WiredUserTransparencyMessageParser` (WIN63-202610201032): a WIRED Set Visibility on users;
- * `RoomMessageHandler.onWiredUserTransparency` hands it to `RoomEngine.updateWiredUserTransparency`.
- */
+/** A wired Set Visibility on users. */
 export class WiredUserTransparencyMessage implements IIncomingPacket<WiredUserTransparencyMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredUserTransparencyMessageType {
         const roomIndices = parseWiredIdList(wrapper);

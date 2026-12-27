@@ -1,17 +1,15 @@
 /**
- * The chest capacity upgrade - Flash `chests/upgrade_confirmation/WiredChestUpgradeConfirmationView`,
- * drawn from its template `chest_upgrade_xml` (353x287): the chest's picture, what the upgrade adds,
- * the capacity now and after, how many upgrades to buy, the price, and cancel / buy.
+ * The chest capacity upgrade window, drawn from its Flash template `chest_upgrade_xml`
+ * (`WiredChestUpgradeConfirmationView`).
  *
- * - `initializeDropMenu`: the amount runs from 1 up to what is left of
- *   `wired.<coins|furni>_chest.max_upgrades` after the levels already bought; at the maximum the
- *   selection is disabled.
- * - `updateUI`: each upgrade adds `upgrade_capacity` to `initial_capacity + level * upgrade_capacity`,
- *   and costs `wired.chests.upgrade_cost_credits` credits and `upgrade_cost_diamonds` diamonds
- *   (999 each when unset; a zero price is hidden, the "+" only shows with both). At the maximum,
- *   or when the purse cannot pay, `error_text` shows the reason and buy is disabled.
- * - Buy sends `UpgradeChest` with the amount and disables itself; the window closes on the
- *   result, which the handler turns into a notification.
+ * - The amount runs from 1 up to what is left of `wired.<coins|furni>_chest.max_upgrades` after the
+ *   levels already bought; at the maximum the selection is disabled.
+ * - Each upgrade adds `upgrade_capacity` to `initial_capacity + level * upgrade_capacity`, and costs
+ *   `wired.chests.upgrade_cost_credits` credits and `upgrade_cost_diamonds` diamonds (999 each when
+ *   unset; a zero price is hidden, the "+" only shows with both). At the maximum, or when the purse
+ *   cannot pay, `error_text` shows the reason and buy is disabled.
+ * - Buy sends `UpgradeChest` and disables itself; the window closes on the result, which the handler
+ *   turns into a notification.
  */
 import { RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
@@ -25,21 +23,18 @@ import { useFurnitureImageTexture } from '#base/hooks';
 import { TemplateWindow, ThemeImage } from '#base/theme';
 import { configReader } from '#base/utils';
 
-/** `getActivityPointsForType(5)`: diamonds. */
+/** The activity point type of diamonds. */
 const DIAMONDS_TYPE = 5;
 const DEFAULT_UPGRADE_COST = 999;
 
-/** `getFurnitureImage(type, Vector3d(90), 64)`: the chest furni at 64, facing 90 degrees. */
+/** The chest furni at 64, facing 90 degrees. */
 const useChestTexture = (furniTypeId: number) => {
     const furniData = useSystemStore(x => x.floorItems[furniTypeId]);
 
     return useFurnitureImageTexture(furniData?.className, furniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn, 0).texture;
 };
 
-/**
- * `showChestPreview`: the picture in a template's `product_image`, unscaled in its middle
- * (`pivot_point` center) - given to it as its children.
- */
+/** The chest's picture, given as children to a template's `product_image` and unscaled in its middle. */
 export const WiredChestImage = ({ furniTypeId }: { furniTypeId: number }) => {
     const texture = useChestTexture(furniTypeId);
 
@@ -72,12 +67,11 @@ export const WiredChestUpgradeView = ({ request, onClose }: WiredChestUpgradeVie
     const initialCapacity = getWiredChestConfigInteger(config, chestType, 'initial_capacity');
     const upgradeCapacity = getWiredChestConfigInteger(config, chestType, 'upgrade_capacity');
     const maxUpgrades = getWiredChestConfigInteger(config, chestType, 'max_upgrades');
-    // `getInteger(key, 999)`.
     const { configInteger } = configReader(config);
     const costCredits = configInteger('wired.chests.upgrade_cost_credits', DEFAULT_UPGRADE_COST);
     const costDiamonds = configInteger('wired.chests.upgrade_cost_diamonds', DEFAULT_UPGRADE_COST);
 
-    // `initializeDropMenu`: "1", then one more for every level still to buy after the next.
+    // "1", then one more for every level still to buy after the next.
     const amounts = [ '1' ];
 
     for (let level = capacityLevel + 2, amount = 2; level <= maxUpgrades; level++, amount++) amounts.push(String(amount));

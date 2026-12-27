@@ -1,8 +1,6 @@
 /**
- * The purse in the preview host's design window, drawn by the game's own `PurseTemplateView` with sample
- * currencies - credits, duckets, diamonds - and a club subscription or none by the state, as
- * `CreditBalance`, `ActivityPointNotification` and `ScrSendUserInfo` would fill them. Nothing is sent.
- * Not a Flash feature.
+ * The purse in the preview host's design window: the game's own `PurseTemplateView` with sample
+ * currencies, and a club subscription or none by the state. Nothing is sent. Not a Flash feature.
  */
 import { useEffect } from 'react';
 
@@ -28,7 +26,7 @@ export const DesignPurseView = ({ state }: { state: string }) => {
         });
     }, [ state ]);
 
-    // `extension_grid`'s place (`MainView`): top right, the purse's -38 taken in as padding.
+    // Where `extension_grid` sits (`MainView`): top right, with the purse's -38 taken in as padding.
     return (
         <Box layout={{ position: 'absolute', top: 0, right: 0, marginRight: 3, width: 230, paddingLeft: 38, flexDirection: 'column', alignItems: 'flex-start' }}>
             <PurseTemplateView />

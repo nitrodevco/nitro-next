@@ -1,6 +1,6 @@
 /**
- * The menu the room's wired put over a user or a furni (build 140): when a user's waits, shows or gives way
- * (`AvatarInfoWidget.unk_6b848d`), and how it fits its texts (`UnknownClass_706519`, `UnknownClass_0efbc4`).
+ * The menu the room's wired put over a user or a furni: when a user's waits, shows or gives way, and
+ * how it fits its texts.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

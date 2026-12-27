@@ -1,18 +1,15 @@
 /**
- * Buying as a gift - the two things Flash's `HabboCatalog` keeps for it:
+ * Buying as a gift.
  *
- * - `giftWrappingConfiguration` - `GiftWrappingConfiguration`, built from
- *   `GiftWrappingConfigurationEvent` (`onGiftWrappingConfiguration`), which `CatalogComponent`
- *   asks for when the catalogue first opens: whether wrapping is on, its price, the box furni
- *   types (`stuffTypes`), the box and ribbon types, and the default boxes one of which a gift gets
- *   when no box is picked (`defaultStuffTypes`).
- * - `purchaseWillBeGift` - `§_-1h§`, set by `purchaseWillBeGift(isGift)`: the purchase widget's
- *   gift button opens the purchase confirmation turned into gifting (`turnIntoGifting`), and
- *   `showPurchaseConfirmation` clears it again once it has done so.
+ * - `giftWrappingConfiguration`, asked for when the catalogue first opens: whether wrapping is on,
+ *   its price, the box furni types (`stuffTypes`), the box and ribbon types, and the default boxes,
+ *   one of which a gift gets when no box is picked (`defaultStuffTypes`).
+ * - `purchaseWillBeGift`: set by the purchase widget's gift button, so the purchase confirmation
+ *   opens as a gift; the confirmation clears it.
  */
 import { StateCreator } from 'zustand';
 
-/** `GiftWrappingConfiguration`: the parser's lists as the gift dialog reads them. */
+/** The parser's lists as the gift dialog reads them. */
 export interface CatalogGiftWrappingConfiguration {
     readonly isEnabled: boolean;
     readonly price: number;

@@ -1,17 +1,15 @@
 /**
- * Not Flash's: the `subtract` tint mode of a theme's skins, beside the client's own multiply
- * (`ColorTransform`, a sprite's `tint`). Each channel of a coloured pixel becomes the colour less
- * the pixel's darkness, `colour - (255 - value)`, never under 0, alpha kept: white art takes the
- * colour, black stays black, and a grey comes out darker than multiply makes it (#e0e0e0 under
- * #6fa6e2 is #5087c3, multiply's #6192c6). For a theme whose art was drawn for this tint: it names
- * the mode per variant (`tintMode`), or a call site per window.
+ * The `subtract` tint mode for theme skins, beside the client's multiply: each channel of a coloured
+ * pixel becomes `colour - (255 - value)`, not under 0, alpha kept. White takes the colour, black
+ * stays black and greys come out darker than with multiply. For art drawn for it, chosen per variant
+ * (`tintMode`) or window. Not in Flash.
  */
 export type ThemeTintMode = 'multiply' | 'subtract';
 
-/** Whether a variant's or a call site's value is a mode this reads; anything else is multiply. */
+/** Anything else is multiply. */
 export const isSubtractTint = (mode: unknown): mode is 'subtract' => mode === 'subtract';
 
-/** The subtract tint over RGBA pixels, in place; a fully transparent pixel is left as it is. */
+/** In place; fully transparent pixels are left. */
 export const subtractTintPixels = (pixels: Uint8ClampedArray, color: number): void => {
     const red = (color >> 16) & 0xff;
     const green = (color >> 8) & 0xff;

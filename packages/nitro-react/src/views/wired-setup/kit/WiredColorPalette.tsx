@@ -1,9 +1,6 @@
 /**
- * `wired_setup.uibuilder.presets.ColorPalettePreset` (WIN63-202610201032) - a grid of colour swatches,
- * at most 10 to a row, 18 px each with 3 px between them; a click on a swatch picks its colour. The
- * picked one has a white border and a black one inside it, the others a grey border
- * (`renderPalette`). Flash draws it into one bitmap; here each swatch is a `Region`. Static width: the
- * palette's.
+ * A grid of colour swatches, at most 10 to a row (`ColorPalettePreset`). Flash draws it into one
+ * bitmap; here each swatch is a `Region`.
  */
 import { FederatedPointerEvent } from 'pixi.js';
 
@@ -18,7 +15,7 @@ const PITCH = SWATCH + GAP;
 
 export interface WiredColorPaletteProps {
     colors: readonly number[];
-    /** The picked colour; one not in `colors` shows the first as picked (`set color`). */
+    /** The picked colour; one that is not in `colors` shows the first as picked. */
     color: number;
     onSelect: (color: number) => void;
     visible?: boolean;
@@ -35,7 +32,7 @@ export const WiredColorPalette = ({ colors, color, onSelect, visible = true }: W
     const height = rows * SWATCH + (rows - 1) * GAP;
     const picked = colors.includes(color) ? color : colors[0];
 
-    // `onPaletteClicked`: the gaps between swatches pick nothing.
+    // The gaps between swatches pick nothing.
     const handleTap = (event: FederatedPointerEvent) => {
         const local = event.getLocalPosition(event.currentTarget);
         const column = Math.floor(local.x / PITCH);

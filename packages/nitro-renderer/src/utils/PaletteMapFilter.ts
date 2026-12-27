@@ -1,16 +1,16 @@
 import { BufferImageSource, defaultFilterVert, Filter, GlProgram, GpuProgram, Texture } from 'pixi.js';
 
 /**
- * The two post-passes Flash `AvatarImage.getImage` ran over a finished avatar bitmap when the
- * effect carried `<avatar>` data:
- * - `GrayscaleMap`: `convertToGrayscale` (equal 0.33 weights) then `paletteMap` with the
- *   effect's red lookup - every grey level becomes a colour on the background->foreground
- *   gradient, the bitmap's own alpha is kept (the lookup carries no alpha of its own).
- * - `GreenToAlpha`: `copyChannel(GREEN -> ALPHA)` for ink 37 - the pixel's green level becomes
- *   its opacity.
+ * The two post-passes Flash `AvatarImage.getImage` ran over a finished avatar bitmap when the effect
+ * carried `<avatar>` data:
+ * - `GrayscaleMap`: `convertToGrayscale` (equal 0.33 weights) then `paletteMap` with the effect's
+ *   red lookup. Every grey level becomes a colour on the background to foreground gradient, and the
+ *   bitmap's own alpha is kept.
+ * - `GreenToAlpha`: `copyChannel(GREEN, ALPHA)` for ink 37. The pixel's green level becomes its
+ *   opacity.
  *
- * Pixi textures are premultiplied, so the shader un-premultiplies before sampling the lookup
- * and premultiplies the result again.
+ * Pixi textures are premultiplied, so the shader un-premultiplies before sampling the lookup and
+ * premultiplies the result again.
  */
 export enum PaletteMapFilterMode {
     GrayscaleMap = 1,
@@ -115,9 +115,7 @@ export class PaletteMapFilter extends Filter {
     private _lut: Texture;
 
     /**
-     * @param colors the 256-entry lookup as 0xAARRGGBB numbers (`IAvatarDataContainer.reds`);
-     * only the colour channels are used - alpha comes from the filtered image. Ignored for
-     * `GreenToAlpha`, which needs no lookup.
+     * @param colors the 256-entry lookup as 0xAARRGGBB numbers (`IAvatarDataContainer.reds`). Only the colour channels are used; alpha comes from the filtered image. Ignored for `GreenToAlpha`, which needs no lookup.
      */
     constructor(mode: PaletteMapFilterMode, colors: number[] | undefined = undefined) {
         const lut = PaletteMapFilter.createLookup(colors);

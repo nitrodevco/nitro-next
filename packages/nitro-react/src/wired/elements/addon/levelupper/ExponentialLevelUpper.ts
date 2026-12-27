@@ -1,6 +1,6 @@
 /**
- * `addons/levelupper/ExponentialLevelUpper` - the first level-up needs `firstLevelXp` and each
- * one after it `increaseFactor` percent more, up to `maxLevel`.
+ * The first level-up needs `firstLevelXp` and each one after it `increaseFactor` percent more, up to
+ * `maxLevel`.
  */
 import { toInt } from '../../../common/WiredUtil';
 import { AbstractLevelUpConfig } from './AbstractLevelUpConfig';

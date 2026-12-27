@@ -1,8 +1,7 @@
 /**
- * WIN63-202610131318 `VariableLeaderboardLocationProjector`: a leaderboard location (tile, `offsetX`
- * room pixels right of the tile centre, `altitude` room pixels up, at the room's zoom) to a point on
- * screen and back; a panel's bottom centre sits on that point. The room view's size is the canvas's
- * (`getRoomViewRect`), the scale its zoom (`getScale`, `getRoomOverlayScale`).
+ * Converts a leaderboard location (tile, `offsetX` room pixels right of the tile centre, `altitude`
+ * room pixels up, at the room's zoom) to a point on screen and back
+ * (`VariableLeaderboardLocationProjector`). A panel's bottom centre sits on that point.
  */
 import { IRoom, Vector3d } from '@nitrodevco/nitro-api';
 import { Point } from 'pixi.js';
@@ -13,7 +12,7 @@ import { getRoomOverlayScale } from '../../overlay';
 
 const canvasOf = (room: IRoom) => room.canvas ?? null;
 
-/** `getRoomCanvasScale` - negative for a flipped room, as the room engine reports it. */
+/** Negative for a flipped room. */
 const canvasScaleOf = (room: IRoom): number => {
     const canvas = canvasOf(room);
 
@@ -22,7 +21,6 @@ const canvasScaleOf = (room: IRoom): number => {
     return canvas.isFlipped ? -canvas.scale : canvas.scale;
 };
 
-/** `projectTileCenter`: the centre of a tile's floor on screen. */
 const projectTileCenter = (room: IRoom, tileX: number, tileY: number): { x: number; y: number } | null => {
     const canvas = canvasOf(room);
 
@@ -37,7 +35,6 @@ const projectTileCenter = (room: IRoom, tileX: number, tileY: number): { x: numb
     return { x: ((point.x + (canvas.width / 2)) * scale) + canvas.screenOffsetX, y: ((point.y + (canvas.height / 2)) * scale) + canvas.screenOffsetY };
 };
 
-/** `project`: the location's anchor on screen. */
 export const projectLeaderboardLocation = (room: IRoom, location: VariableLeaderboardLocation): { x: number; y: number } | null => {
     const center = projectTileCenter(room, location.tileX, location.tileY);
 
@@ -48,7 +45,7 @@ export const projectLeaderboardLocation = (room: IRoom, location: VariableLeader
     return { x: center.x + (location.offsetX * scale), y: center.y - (location.altitude * scale) };
 };
 
-/** `project` + `getWindowPosition`: the window's top-left, its bottom centre on the anchor. */
+/** The window's top-left, with its bottom centre on the anchor. */
 export const placeLeaderboardWindow = (room: IRoom, location: VariableLeaderboardLocation, width: number, height: number): { x: number; y: number } | null => {
     const anchor = projectLeaderboardLocation(room, location);
 
@@ -56,10 +53,10 @@ export const placeLeaderboardWindow = (room: IRoom, location: VariableLeaderboar
 };
 
 /**
- * `getScreenAnchor` + `unproject`: the location of a window dragged to `x`, `y` - the floor tile
- * under its bottom centre, then the pixels right of and above that tile's centre. When the
- * horizontal offset leaves -32..32, the anchor moves to the neighbour tile along the axis that
- * runs most sideways on screen and the offset is measured again.
+ * The location of a window dragged to `x`, `y`: the floor tile under its bottom centre, then the
+ * pixels right of and above that tile's centre. When the horizontal offset leaves -32..32, the
+ * anchor moves to the neighbour tile along the axis that runs most sideways on screen and the offset
+ * is measured again.
  */
 export const unprojectLeaderboardWindow = (room: IRoom, x: number, y: number, width: number, height: number): VariableLeaderboardLocation | null => {
     const canvas = canvasOf(room);

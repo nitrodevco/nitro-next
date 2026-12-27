@@ -1,12 +1,9 @@
 /**
- * The clickable elements of a catalogue page - `LocalizationCatalogWidget.onClickLink`, for the
- * elements `PageLocalization.LAYOUT_LINKS` makes clickable (`initLinks`). A layout view calls
+ * The clickable elements of a catalogue page (`LocalizationCatalogWidget`). A layout view calls
  * `followCatalogPageLink(page, '<element name>')` from the element's click.
  *
- * `onClickLink` also has cases for `frontpage3`, `info_pixels`, `info_credits`, `collectibles` and
- * `club1`, but no layout of the client has those codes and `LAYOUT_LINKS` makes nothing of them
- * clickable, so they can never run and are not carried; `pets3` is in `LAYOUT_LINKS` with no case,
- * and falls through to the log line as in Flash.
+ * As in Flash, `pets3` is clickable with no case and falls through to the log line. Its cases that
+ * no layout can reach are left out.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 
@@ -14,11 +11,9 @@ import { CatalogLocalizedPage } from '#base/context/catalog';
 import { configString, systemStore } from '#base/context/system';
 import { openHabboMainPage } from '#base/utils';
 
-/** `getProperty` / `getBoolean` over the current config - see `configReader`. */
-
 /**
- * `openExternalLink`: the "leaving the hotel" alert, and the page in the hotel's main browser
- * window (`HabboWebTools.navigateToURL(url, "habboMain")`). An empty link does nothing.
+ * Shows the "leaving the hotel" alert and opens the page in the hotel's main browser window. An
+ * empty link does nothing.
  */
 export const openCatalogExternalLink = (url: string) => {
     if (!url.length) return;
@@ -30,7 +25,7 @@ export const openCatalogExternalLink = (url: string) => {
     openHabboMainPage(url);
 };
 
-/** `onClickLink`: what clicking `elementName` on the page does, by the page's layout code. */
+/** By the page's layout code. */
 export const followCatalogPageLink = (page: CatalogLocalizedPage, elementName: string) => {
     const { getLocalizationValue } = systemStore.getState();
 

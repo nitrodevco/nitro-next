@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `CameraPublishStatusMessageParser`: ok, the seconds to wait, and on success the published photo's id when the body has it. */
+/** Ok, the seconds to wait, and on success the published photo's id when the body has it. */
 export type CameraPublishStatusMessageType = {
     isOk: boolean;
     secondsToWait: number;

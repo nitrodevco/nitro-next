@@ -1,11 +1,9 @@
 /**
- * The collectibles store - what Flash's `catalog/collectibles/CollectiblesController` and the
- * windows it owns keep: the hub (`CollectiblesView`) and its five tabs, the NFT reward box and the
- * purchase confirmation of a token pack or shop offer. One slice each.
+ * The collectibles store (`CollectiblesController`): the hub, the NFT reward box and the purchase
+ * confirmation of a token pack or shop offer.
  *
- * An app-wide singleton, as the Flash component is: the controller lives as long as the session,
- * the hub is built on the first `collectibles/open` and afterwards only hidden and shown, so it
- * finds its tabs as they were left. Nothing here is per room.
+ * An app-wide singleton: the hub is built on the first `collectibles/open` and afterwards only
+ * hidden and shown, so its tabs are found as they were left. Nothing here is per room.
  */
 import { createStore } from 'zustand';
 

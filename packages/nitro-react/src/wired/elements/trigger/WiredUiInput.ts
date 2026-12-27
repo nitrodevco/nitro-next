@@ -1,6 +1,6 @@
 /**
- * Build 140's `UnknownDefaultTriggerConf_c515e4` with its list preset (`UnknownWiredUIPreset_7f9c20`) -
- * fires when a wired UI furni's window sends one of the chosen inputs (a key of the keyboard window).
+ * Fires when a wired UI furni's window sends one of the chosen inputs (a key of the keyboard
+ * window).
  *
  * String param: the inputs' paths (`keyboard.key_left`), joined with tabs. The paths on offer come
  * with the box (`wiredContext.wiredUiInputs`) and show as a drop-down with sub menus, one level per
@@ -27,7 +27,7 @@ interface InputBranch {
     children: InputBranch[];
 }
 
-/** The build's comparator as it is: next to a key with a place, one without (-1) goes first. */
+/** As in Flash: next to a key with a place, one without (-1) goes first. */
 const compareKeys = (a: InputBranch, b: InputBranch): number => {
     const placeA = KEYBOARD_ORDER.indexOf(a.label);
     const placeB = KEYBOARD_ORDER.indexOf(b.label);
@@ -39,7 +39,7 @@ const compareKeys = (a: InputBranch, b: InputBranch): number => {
 
 const toOption = ({ label, value, children }: InputBranch): HierarchicalOption => ((children.length > 0) ? { label, children: children.map(toOption) } : { label, value });
 
-/** `buildOptions` - the paths as a tree. */
+/** The paths as a tree. */
 export const buildWiredUiInputOptions = (paths: readonly string[]): HierarchicalOption[] => {
     const root: InputBranch[] = [];
 

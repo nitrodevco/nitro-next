@@ -1,21 +1,19 @@
 /**
- * Not Flash's: windows a plugin defines as data, with no module - its `wwwroot/src/windows/<name>.json`,
- * listed by the hotel in `templates.windows` (`{ "<plugin key>/<name>": "<url>" }`). A file holds a
- * template in the shape the template bundles carry, what its named buttons do (`close`, or open an
- * in-client `link`) and where players open it from (`entries`: the me menu, the toolbar). Its
- * template is read under the id `<plugin key>/windows/<name>`, so it is drawn, patched, bound and
- * inspected as any template is (`useTemplate`); a draft the preview host is given stands in for the
- * saved file (`setDataWindowDrafts`).
+ * Not in Flash. Windows a plugin defines as data, with no module: `wwwroot/src/windows/<name>.json`,
+ * listed by the hotel in `templates.windows` (`{ "<plugin key>/<name>": "<url>" }`). A file holds:
+ * - a template in the shape the template bundles carry, read under the id `<plugin
+ *   key>/windows/<name>`, so it is drawn, patched, bound and inspected as any template is;
+ * - what its named buttons do;
+ * - where players open it from (`entries`).
  *
- * Kept free of React: the loader (`commands/client-modules/dataWindowCommands`) registers what it
- * reads here as the module windows, me menu entries and toolbar icons the client draws.
+ * Kept free of React: `commands/client-modules/dataWindowCommands` registers what it reads.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import type { Template, TemplateElement } from '@nitrodevco/nitro-theme';
 
 /**
- * What a named element does when clicked: close its window, open an in-client link, or show the
- * element `show` names and hide the others buttons show - tabs, each showing its page.
+ * `close` closes the window, `link` opens an in-client link, `show` shows the element it names and
+ * hides the others that buttons show (tabs).
  */
 export interface DataWindowButton {
     close?: boolean;
@@ -23,22 +21,22 @@ export interface DataWindowButton {
     show?: string;
 }
 
-/** Where players open the window from. */
+/** Where players open the window from: the me menu or the toolbar. */
 export interface DataWindowEntry {
     where: 'memenu' | 'toolbar';
     caption?: string;
-    /** A toolbar icon's address: a file of the plugin's wwwroot/src by its path there, or a url. */
+    /** A path under the plugin's `wwwroot/src`, or a URL. */
     icon?: string;
     tooltip?: string;
 }
 
 export interface DataWindow {
-    /** `<plugin key>/<name>`: its entry in `templates.windows`, and its link `window/<plugin key>/<name>`. */
+    /** `<plugin key>/<name>`: its entry in `templates.windows`; its link is `window/<id>`. */
     id: string;
     owner: string;
     name: string;
     title: string;
-    /** `<plugin key>/windows/<name>`: the id its template is read under. */
+    /** The id its template is read under: `<plugin key>/windows/<name>`. */
     templateId: string;
     template: Template;
     buttons: Readonly<Record<string, DataWindowButton>>;
@@ -46,7 +44,7 @@ export interface DataWindow {
 }
 
 const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
-/** A file of its own: an image beside the window's file, not a bundle's bitmap name. */
+/** An image file beside the window's file, not a bundle's bitmap name. */
 const RELATIVE_IMAGE = /^(?![a-z][a-z\d+.-]*:|\/|\$\{)[^?#]+\.(?:png|gif|jpe?g|webp)(?:[?#].*)?$/i;
 
 const isObject = (value: unknown): value is Record<string, unknown> => (typeof value === 'object') && (value !== null) && !Array.isArray(value);
@@ -55,7 +53,7 @@ const isNumber = (value: unknown): value is number => (typeof value === 'number'
 
 const resolve = (value: string, base: string) => (RELATIVE_IMAGE.test(value) ? new URL(value, base).href : value);
 
-/** An element as `TemplateView` draws it: its `vars` and `children` always there, a relative image read from the plugin's wwwroot/src. */
+/** `vars` and `children` are always there; a relative image is read from the plugin's `wwwroot/src`. */
 const readElement = (value: unknown, base: string): TemplateElement | undefined => {
     if (!isObject(value) || (typeof value.tag !== 'string') || !isNumber(value.x) || !isNumber(value.y) || !isNumber(value.width) || !isNumber(value.height)) return undefined;
 
@@ -68,7 +66,7 @@ const readElement = (value: unknown, base: string): TemplateElement | undefined 
     return { ...value, vars, children } as TemplateElement;
 };
 
-/** The window a file holds, or why it is none. */
+/** The window a file holds, or the reason it is none. */
 export const readDataWindow = (id: string, file: unknown, base: string): DataWindow | string => {
     const at = id.indexOf('/');
     const owner = id.slice(0, at);
@@ -118,7 +116,7 @@ export const readDataWindow = (id: string, file: unknown, base: string): DataWin
 let saved: ReadonlyMap<string, DataWindow> = new Map();
 let drafts: ReadonlyMap<string, DataWindow> = new Map();
 let windows: ReadonlyMap<string, DataWindow> = new Map();
-/** By template id, for `useTemplate`. */
+/** By template id. */
 let byTemplate: ReadonlyMap<string, DataWindow> = new Map();
 const listeners = new Set<() => void>();
 
@@ -136,22 +134,19 @@ export const subscribeDataWindows = (listener: () => void) => {
     };
 };
 
-/** Every window defined as data, the preview's drafts over the saved ones, by `<plugin key>/<name>`. */
+/** By `<plugin key>/<name>`, the preview's drafts over the saved ones. */
 export const getDataWindows = () => windows;
 
-/** The template of the data window `templateId` names, if one is defined. */
 export const dataWindowTemplate = (templateId: string) => byTemplate.get(templateId)?.template;
 
-/** The data window whose template id is `templateId`. */
 export const dataWindowOf = (templateId: string) => byTemplate.get(templateId);
 
-/** The files that loaded, by entry, with the url each was read from: a changed list reads only what changed. */
+/** By entry, with the URL each was read from, so a changed list reads only what changed. */
 const files = new Map<string, { url: string; window: DataWindow }>();
 
 /**
- * Reads the window files `templates.windows` names (`{ "<plugin key>/<name>": "<url>" }`, or that
- * object as JSON text). A file that does not load or is no window is logged and adds nothing; the
- * others still do.
+ * Takes `{ "<plugin key>/<name>": "<url>" }`, or that object as JSON text. A file that does not load
+ * or is no window is logged and adds nothing; the others still load.
  */
 export const loadDataWindowFiles = async (value: unknown) => {
     let entries: Record<string, unknown> = {};
@@ -176,7 +171,8 @@ export const loadDataWindowFiles = async (value: unknown) => {
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-            // A relative image is a file of the plugin's wwwroot/src by its path there, as a patch file's is: the folder above `windows/`.
+            // A relative image is a path under the plugin's `wwwroot/src` (the folder above
+            // `windows/`), as a patch file's is.
             const window = readDataWindow(id, await response.json(), new URL('..', new URL(url, globalThis.location?.href)).href);
 
             if (typeof window === 'string') throw new Error(window);
@@ -192,9 +188,9 @@ export const loadDataWindowFiles = async (value: unknown) => {
 };
 
 /**
- * Where a plugin's files are, from the files the hotel lists of it (`templates.windows`, else its
- * `templates.patches` file, which Turbo serves at `<its files>/patches/<hash>`): what a draft's
- * relative image is read from. The page's own address for a plugin the hotel lists nothing of.
+ * The base URL of a plugin's files, for a draft's relative images: taken from the files the hotel
+ * lists of it (`templates.windows`, else its `templates.patches` file, served at `<its
+ * files>/patches/<hash>`). The page's own address for a plugin the hotel lists nothing of.
  */
 export const pluginFilesBase = (owner: string, windowsValue: unknown, patchesValue: unknown) => {
     const read = (value: unknown) => {
@@ -217,9 +213,9 @@ export const pluginFilesBase = (owner: string, windowsValue: unknown, patchesVal
 };
 
 /**
- * The preview host's unsaved windows (`{ "<plugin key>/<name>": <window file> }`), each over the saved
- * one of its id until the next draft, a relative image read from `baseOf` its plugin; null or `{}`
- * takes them away. Gives why each that is no window is none.
+ * The preview host's unsaved windows (`{ "<plugin key>/<name>": <window file> }`), each over the
+ * saved one of its id until the next draft; null or `{}` removes them. Returns why each rejected one
+ * is no window.
  */
 export const setDataWindowDrafts = (value: unknown, baseOf: (owner: string) => string): string[] => {
     const problems: string[] = [];

@@ -21,9 +21,8 @@ export type WiredVisualizationStateType = {
 };
 
 /**
- * Flash `WiredFurniVisualizationStateMessageParser` / `WiredUserVisualizationStateMessageParser` (WIN63-202610201032),
- * which read the same thing: the transparencies (id, transparency, allow click through, easing) and then the
- * highlights (id, type, strength, colour, animation, easing).
+ * The furni and user messages read the same thing: the transparencies (id, transparency, allow click
+ * through, easing) and then the highlights (id, type, strength, colour, animation, easing).
  */
 export const parseWiredVisualizationState = (wrapper: IMessageDataWrapper): WiredVisualizationStateType => {
     const invalid: WiredVisualizationStateType = { valid: false, transparencies: [], highlights: [] };

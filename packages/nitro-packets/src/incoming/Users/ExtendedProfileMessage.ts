@@ -1,8 +1,7 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
-/** Parses Flash's `ExtendedProfileData` (`_SafeStr_2218`), including its embedded group entries. */
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** A group shown in the profile - Flash's `ExtendedProfileData` embedded group entry. */
+/** A group shown in the profile. */
 export interface IExtendedProfileGroup {
     groupId: number;
     groupName: string;
@@ -14,7 +13,6 @@ export interface IExtendedProfileGroup {
     hasForum: boolean;
 }
 
-/** `ExtendedProfileData` in `ExtendedProfileMessageEvent` (`_SafeStr_2218` in the current SWF). */
 export type ExtendedProfileMessageType = {
     userId: number;
     userName: string;
@@ -25,7 +23,7 @@ export type ExtendedProfileMessageType = {
     friendCount: number;
     isFriend: boolean;
     isFriendRequestSent: boolean;
-    /** 0 offline, 1 online, 2 hidden; see `ExtendedProfileWindowCtrl.refreshHeader`. */
+    /** 0 offline, 1 online, 2 hidden. */
     onlineStatus: number;
     guilds: IExtendedProfileGroup[];
     lastAccessSinceInSeconds: number;
@@ -73,10 +71,10 @@ export class ExtendedProfileMessage implements IIncomingPacket<ExtendedProfileMe
         const openProfileWindow = wrapper.readBoolean();
         const isHidden = wrapper.readBoolean();
         const accountLevel = wrapper.readInt();
-        wrapper.readInt(); // `_SafeStr_7464`: read by Flash, with no public data getter.
+        wrapper.readInt(); // Flash reads it but has no getter for it.
         const starGemCount = wrapper.readInt();
-        wrapper.readBoolean(); // `_SafeStr_7466`: read by Flash, with no public data getter.
-        wrapper.readBoolean(); // `_SafeStr_7467`: read by Flash, with no public data getter.
+        wrapper.readBoolean(); // Flash reads it but has no getter for it.
+        wrapper.readBoolean(); // Flash reads it but has no getter for it.
         const totalBadges = wrapper.readInt();
         const achievementLevel = wrapper.readInt();
         const badgeRarityCounts: { rarityId: number; count: number }[] = [];

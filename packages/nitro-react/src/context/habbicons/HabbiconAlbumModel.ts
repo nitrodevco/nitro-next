@@ -1,13 +1,7 @@
 /**
- * The hub's view model - Flash `HabbiconAlbumModel`, `HabbiconAlbumStats`, `HabbiconSetModel` and
- * `HabbiconEntryModel`, and `HabbiconView.buildAlbumFromController`, which builds them from the
- * controller's shop collections every time the hub refreshes.
- *
- * Which habbicons the user has is read from the shop data's own `state` (the controller keeps it
- * in step with `UserHabbiconStatusChanged`), not from the owned list.
- *
- * Left out of the entry: `description` (two fixed English sentences), `color` (`seededColor`) and
- * `§_-c1e§` (the slot index) - `buildAlbumFromController` fills them, but no view reads them.
+ * The habbicon hub's view model (`HabbiconAlbumModel`), built from the shop data every time the hub
+ * refreshes. Which habbicons the user has comes from the shop data's own `state` (kept in step with
+ * `UserHabbiconStatusChanged`), not from the owned list.
  */
 import type { IHabbiconShopCollection, IHabbiconShopItem } from '@nitrodevco/nitro-packets';
 import type { Texture } from 'pixi.js';
@@ -40,7 +34,7 @@ export interface HabbiconSetModel {
     name: string;
     title: string;
     description: string;
-    /** `_bitmapData`: the collection icon of `collection_icons_spritesheet.png`. */
+    /** From `collection_icons_spritesheet.png`. */
     icon: Texture | undefined;
     habbicons: HabbiconEntryModel[];
     rewardHabbicon: HabbiconEntryModel | undefined;
@@ -61,35 +55,27 @@ export interface HabbiconAlbumStats {
 
 export interface HabbiconAlbumModel {
     sets: HabbiconSetModel[];
-    /** `§_-B9§`: the owned tab's groups, one per set with owned habbicons. */
+    /** One group per set with owned habbicons. */
     ownedGroups: HabbiconSetModel[];
     favouriteGroups: HabbiconSetModel[];
     stats: HabbiconAlbumStats;
 }
 
-/** What the builder needs besides the shop data: the asset manager's name keys and icons, and the localization. */
 export interface HabbiconAlbumSources {
-    /** `HabbiconAssetManager.getHabbiconNameKey`. */
     nameKeys: Record<number, string>;
-    /** `HabbiconAssetManager.getCollectionIconBitmap`. */
     collectionIcons: Record<number, Texture>;
-    /** `getLocalization(key, fallback)`. */
     localize: (key: string, fallback: string) => string;
 }
 
-/** `HabbiconSetModel.complete`. */
 export const isHabbiconSetComplete = (set: HabbiconSetModel): boolean => (set.total > 0) && (set.completed >= set.total);
 
-/** `HabbiconSetModel.progressRatio`. */
 export const getHabbiconSetProgressRatio = (set: HabbiconSetModel): number => ((set.total <= 0) ? 0 : Math.max(0, Math.min(1, set.completed / set.total)));
 
-/** `HabbiconAlbumStats.progressRatio`. */
 export const getHabbiconAlbumProgressRatio = (stats: HabbiconAlbumStats): number => ((stats.total <= 0) ? 0 : Math.max(0, Math.min(1, stats.collected / stats.total)));
 
-/** `HabbiconAlbumModel.findSetByCollectionId`. */
 export const findHabbiconSetByCollectionId = (album: HabbiconAlbumModel, collectionId: number): HabbiconSetModel | undefined => album.sets.find(set => set.collectionId === collectionId);
 
-/** `HabbiconAlbumModel.findEntryByHabbiconId`: a set's own habbicons first, then its reward. */
+/** A set's own habbicons first, then its reward. */
 export const findHabbiconEntryByHabbiconId = (album: HabbiconAlbumModel, habbiconId: number): HabbiconEntryModel | undefined => {
     for (const set of album.sets) {
         const entry = set.habbicons.find(habbicon => habbicon.habbiconId === habbiconId);
@@ -101,15 +87,9 @@ export const findHabbiconEntryByHabbiconId = (album: HabbiconAlbumModel, habbico
     return undefined;
 };
 
-/** `HabbiconView.hasHabbiconPrice`. */
 export const hasHabbiconPrice = (entry: HabbiconEntryModel | undefined): boolean => !!entry && ((entry.priceCredits > 0) || (entry.priceActivityPoints > 0));
 
-/**
- * `§_-u1R§.CREDITS`: the currency the purchase confirmation's set value rows name with a `c`
- * (`getSetCurrencyType`, `formatInlinePrice`). Build 128 shows a price in two rows, credits and
- * activity points (`views/habbicons/habbiconPrice`); `HabbiconView`'s own `formatPrice` and
- * `getPriceIconStyle`, which wrote it as one amount, are left there uncalled and not carried.
- */
+/** The currency type of credits, which the purchase confirmation's set value rows name with a `c`. */
 export const HABBICON_PRICE_CREDITS = 7;
 
 const localizeOr = (sources: HabbiconAlbumSources, key: string, fallback: string): string => {
@@ -118,17 +98,15 @@ const localizeOr = (sources: HabbiconAlbumSources, key: string, fallback: string
     return (value && value.length) ? value : fallback;
 };
 
-/** `resolveCollectionTitle`. */
 const resolveCollectionTitle = (sources: HabbiconAlbumSources, collection: IHabbiconShopCollection): string => (collection.name?.length
     ? localizeOr(sources, `habbicon_collection_${collection.name.toLowerCase()}_name`, collection.name)
     : 'Habbicon Collection');
 
-/** `resolveCollectionDescription`. */
 const resolveCollectionDescription = (sources: HabbiconAlbumSources, collection: IHabbiconShopCollection): string => (collection.name?.length
     ? localizeOr(sources, `habbicon_collection_${collection.name.toLowerCase()}_description`, `${collection.name} set description`)
     : '');
 
-/** `HabbiconView.resolveHabbiconDisplayName`: the asset manager's name key, else the server's name. */
+/** The asset manager's name key, else the server's name. */
 export const resolveHabbiconDisplayName = (sources: HabbiconAlbumSources, habbiconId: number, name: string | null = null): string => {
     const nameKey = sources.nameKeys[habbiconId];
     const key = (nameKey && nameKey.length) ? nameKey : (name ?? '');
@@ -138,7 +116,6 @@ export const resolveHabbiconDisplayName = (sources: HabbiconAlbumSources, habbic
     return localizeOr(sources, `habbicon_${key.toLowerCase()}_name`, (name && name.length) ? name : 'Habbicon');
 };
 
-/** `createEntryFromData`. */
 const createEntry = (sources: HabbiconAlbumSources, item: IHabbiconShopItem, set: HabbiconSetModel): HabbiconEntryModel => {
     const favorite = (item.state === HabbiconState.FAVORITE);
     const entry: HabbiconEntryModel = {
@@ -164,7 +141,7 @@ const createEntry = (sources: HabbiconAlbumSources, item: IHabbiconShopItem, set
     return entry;
 };
 
-/** `createRewardEntry`: none when the set rewards nothing. */
+/** None when the set rewards nothing. */
 const createRewardEntry = (sources: HabbiconAlbumSources, collection: IHabbiconShopCollection, set: HabbiconSetModel): HabbiconEntryModel | undefined => {
     if (collection.rewardHabbiconId <= 0) return undefined;
 
@@ -190,7 +167,7 @@ const createRewardEntry = (sources: HabbiconAlbumSources, collection: IHabbiconS
     };
 };
 
-/** `updateSetProgress`: every non-reward habbicon counts, an owned or claimable one as collected. */
+/** Every non-reward habbicon counts, an owned or claimable one as collected. */
 const updateSetProgress = (set: HabbiconSetModel) => {
     set.completed = 0;
     set.total = 0;
@@ -204,7 +181,7 @@ const updateSetProgress = (set: HabbiconSetModel) => {
     }
 };
 
-/** `updateAlbumStats`: a set's reward counts towards the album's total, and towards collected once owned. */
+/** A set's reward counts towards the album's total, and towards collected once owned. */
 const createAlbumStats = (sets: HabbiconSetModel[]): HabbiconAlbumStats => {
     const stats: HabbiconAlbumStats = { ownedHabbicons: 0, completedSets: 0, collected: 0, total: 0 };
 
@@ -231,10 +208,10 @@ const createAlbumStats = (sets: HabbiconSetModel[]): HabbiconAlbumStats => {
     return stats;
 };
 
-/** `createTrayGroup`: a copy of the set holding only `habbicons`, with no reward of its own. */
+/** A copy of the set holding only `habbicons`, with no reward of its own. */
 const createTrayGroup = (set: HabbiconSetModel, habbicons: HabbiconEntryModel[]): HabbiconSetModel => ({ ...set, habbicons, rewardHabbicon: undefined });
 
-/** `createTrayGroups(album, false)`: per set, its owned habbicons and its reward when owned. */
+/** Per set, its owned habbicons and its reward when owned. */
 const createOwnedGroups = (sets: HabbiconSetModel[]): HabbiconSetModel[] => {
     const groups: HabbiconSetModel[] = [];
 
@@ -248,7 +225,7 @@ const createOwnedGroups = (sets: HabbiconSetModel[]): HabbiconSetModel[] => {
     return groups;
 };
 
-/** `createFavouriteTrayGroups`: every favourite of every set in one `${habbicons.favourites.title}` group. */
+/** Every favourite of every set in one `${habbicons.favourites.title}` group. */
 const createFavouriteGroups = (sets: HabbiconSetModel[]): HabbiconSetModel[] => {
     const habbicons: HabbiconEntryModel[] = [];
 
@@ -278,7 +255,6 @@ const createFavouriteGroups = (sets: HabbiconSetModel[]): HabbiconSetModel[] => 
     } ];
 };
 
-/** `HabbiconView.buildAlbumFromController`. */
 export const buildHabbiconAlbum = (collections: IHabbiconShopCollection[], sources: HabbiconAlbumSources): HabbiconAlbumModel => {
     const sets: HabbiconSetModel[] = [];
 

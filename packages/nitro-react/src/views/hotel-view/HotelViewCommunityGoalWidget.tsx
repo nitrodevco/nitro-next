@@ -1,27 +1,11 @@
 /**
- * `CommunityGoalWidget` and its `CommunityGoalVsModeWidget` / `CommunityGoalVsModeWidgetWithVoting`
- * subclasses: the community goal's texts and meter, from `community_goal` - or, voting,
- * `community_goal_voting` - with the progress `registerHotelViewHandlers` asks for.
+ * The community goal's texts and meter (`CommunityGoalWidget` and its vs-mode subclasses), hidden
+ * until the progress arrives.
  *
- * Hidden until the progress arrives. The texts are the goal's own (`landing.view.community.*.<goal>`),
- * the meter's level bitmaps its own art (`meter_level_<n>_<goal>.png`). The needle points at the
- * frame the progress gives:
- *
- * - `communitygoal`: 1.5 seconds after the progress first arrives the needle sweeps up to its frame
- *   over a second, lighting each level it passes (`update`). Flash keeps that progress on the widget,
- *   which outlives the landing view, so the sweep plays once a session; it is kept here the same way.
- *   The catalogue button shows under `landing.view.community.interactive` and opens
- *   `landing.view.community.catalog.target`.
- * - `communitygoalvsmode`: a needle that swings either way from the middle, no levels lit and no
- *   total, set straight away.
- * - `communitygoalvsmodevote`: that, with the two vote buttons in the catalogue button's place.
- *   A vote hides them and sends `CommunityGoalVoteComposer`, as does the server taking a vote
- *   (`CommunityVoteReceivedMessage`). Otherwise `refresh` shows them only to a user who has not
- *   contributed - from the progress known when the landing view opens, which is when this mounts;
- *   until any is known they show, as the layout has them.
- *
- * `refreshContent` also sizes `goal_info` to its text (`textHeight + 6`) once the progress is in, so
- * the buttons under it in `info_container` move with it.
+ * - `communitygoal`: 1.5 s after the first progress the needle sweeps up to its frame, lighting each
+ *   level it passes. This plays once a session.
+ * - `communitygoalvsmode`: the needle swings either way from the middle and is set at once.
+ * - `communitygoalvsmodevote`: the same, with two vote buttons for a user who has not contributed.
  */
 import { GetTicker } from '@nitrodevco/nitro-renderer';
 import { Ticker } from 'pixi.js';
@@ -48,18 +32,17 @@ import { Box, LayoutImage, TemplateBindings, TemplateWindow, TemplateWindows } f
 
 import { positionAfterAndStretch } from './hotelViewTemplate';
 
-/** The texts the layouts tag `COLORABLE`. */
+/** The texts the hotel's widget settings colour. */
 const COLORABLE = [ 'community_title', 'goal_caption', 'goal_info', 'community_total_status' ] as const;
 
-/** `CommunityGoalWidget`'s own progress through its meter's sweep, which outlives the landing view as the widget does. */
+/** Outlives the view, so the sweep plays once a session. */
 const sweep = { elapsed: 0, buildup: 0 };
 
-/** `refreshContent`'s `goal_info.height = textHeight + 6`. */
 const GOAL_INFO_PADDING = 6;
 
 const arrange = (windows: TemplateWindows) => positionAfterAndStretch(windows, 'community_title', 'hdr_line');
 
-/** `refreshContent`, once there is progress: the title line, and `goal_info` as tall as its text. */
+/** `goal_info` is as tall as its text, which moves the buttons under it. */
 const arrangeWithProgress = (windows: TemplateWindows) => {
     arrange(windows);
 
@@ -68,7 +51,7 @@ const arrangeWithProgress = (windows: TemplateWindows) => {
     if (info) info.setHeight(info.textHeight + GOAL_INFO_PADDING);
 };
 
-/** `updateMeter(frame, lit)`, or `undefined` before the first: the levels the needle has reached, and the needle. */
+/** The needle's frame, and whether the levels it has reached are lit. */
 interface MeterState {
     frame: number;
     lit: boolean;
@@ -87,9 +70,9 @@ export const HotelViewCommunityGoalWidget = ({ type, settings }: HotelViewCommun
     const { hideWindow, showWindow } = useWindowActions();
     const vsMode = type !== LandingViewWidgetType.COMMUNITYGOAL;
     const voting = type === LandingViewWidgetType.COMMUNITYGOALVSVOTE;
-    // `refresh` on activation: the buttons for a user who has not contributed, as far as is known yet.
+    // Decided once, as the reception opens; with no progress known yet the buttons show.
     const [ showVoteButtons, setShowVoteButtons ] = useState(() => !goal || (goal.personalContributionScore === 0));
-    // Only the sweep is animated; once it is over - or for a VS needle - the frame is the progress's own.
+    // Only the sweep is animated; after it, and for a vs-mode needle, the frame follows the progress.
     const [ sweepMeter, setSweepMeter ] = useState<MeterState | undefined>(undefined);
     const sweeping = !!goal && !vsMode && (sweep.buildup < 1);
 
@@ -146,7 +129,7 @@ export const HotelViewCommunityGoalWidget = ({ type, settings }: HotelViewCommun
         const reached = !!meter && meter.lit && (meter.frame >= COMMUNITY_GOAL_NEEDLE_BASE_FRAMES[level]);
 
         bindings[`meter_level_${level}`] = { visible: reached, asset: `${imageLibrary}reception/meter_level_${level}_${goalCode}.png` };
-        // The layout's icons have no art: `campaignizeMeterElementAssetUri` makes them `_<goal>.png`, which loads nothing.
+        // There is no art for the goals' icons.
         bindings[`meter_level_${level}_icon`] = { visible: reached, asset: '' };
         bindings[`meter_level_${level}_icon_locked`] = { visible: !!meter && !reached, asset: '' };
     }

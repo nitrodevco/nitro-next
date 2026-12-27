@@ -1,8 +1,7 @@
 /**
- * WIN63-202610121624 "Order in FX stack": `VariableFxConfigData.stackOrder` reads the config's
- * `stack_order` extra (0 when absent), `VariableFxStackController` hands it to
- * `StackedAdditionStack.add`, and `sortEntries` puts a higher order first inside a layer, before
- * the creation time decides.
+ * "Order in FX stack": the config's `stack_order` extra (0 when absent) reaches
+ * `StackedAdditionStack.add`, and a higher order comes first inside a layer, before the creation
+ * time decides.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

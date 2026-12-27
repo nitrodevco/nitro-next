@@ -7,8 +7,8 @@ import { createRoomStore } from '../src/context/room/store/RoomStore';
 
 const room = (roomId: number) => ({ roomId, setStackingHeightMap: () => undefined, dispose: () => undefined }) as unknown as IRoom;
 
-// Reported by players, 2026-12-25: the countdown stopped on a room change. Flash hands the chat input widget, and
-// the countdown it runs, to the next room (`RoomUI._reuseRoomDesktopWidgetTypes`).
+// The countdown stopped on a room change. Flash hands the chat input widget, and the countdown it
+// runs, to the next room.
 void test('the flood control block goes with the user into the next room, and nothing else of the chat does', () => {
     const store = createRoomStore();
 

@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 parser (`users/BadgeLeaderboardResultMessageParser`, an obfuscated class in this build).
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { BadgeLeaderboardEntryDataParser, IBadgeLeaderboardEntryData } from '../Data/BadgeLeaderboardEntryDataParser';

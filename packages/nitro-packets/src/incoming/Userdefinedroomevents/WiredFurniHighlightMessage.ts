@@ -14,10 +14,7 @@ export type WiredFurniHighlightMessageType = {
     easingMode: number;
 };
 
-/**
- * Flash `WiredFurniHighlightMessageParser` (WIN63-202610201032): a WIRED Set Highlight on furni;
- * `RoomMessageHandler.onWiredFurniHighlight` hands it to `RoomEngine.updateWiredFurniHighlight`.
- */
+/** A wired Set Highlight on furni. */
 export class WiredFurniHighlightMessage implements IIncomingPacket<WiredFurniHighlightMessageType> {
     public parse(wrapper: IMessageDataWrapper): WiredFurniHighlightMessageType {
         const furniIds = parseWiredIdList(wrapper);

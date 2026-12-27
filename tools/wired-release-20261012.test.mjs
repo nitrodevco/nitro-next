@@ -1,10 +1,8 @@
 /**
- * WIN63-202610121624 wired variables round: what the new editors write and read
- * (`readIntParamsFromForm` / `onEditStart` of GiveVariable, ChangeVariable, VariableValue,
- * WithVariable, VariableAge, VariableUpdate and `variablefx/_-j10`), the unified input's text rules
- * (`ValueOrVariableSection.onInputTextChanged` / `currentValidationError`), the precise delay
- * converter (`slider_converter/_-Cw`), `WiredVariable`'s two new fields and `Util`'s connected and
- * packed texts.
+ * The wired variable boxes: what their editors write and read (GiveVariable, ChangeVariable,
+ * VariableValue, WithVariable, VariableAge, VariableUpdate and the variable effects), the unified
+ * input's text rules, the precise delay converter, `WiredVariable`'s two new fields and `Util`'s
+ * connected and packed texts.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -99,7 +97,7 @@ const roundTrip = (definition, intParams, variableIds) => {
 await test('GiveVariable writes [target, value hi, lo, override, option, ref target, same holder] and [variable, reference]', () => {
     // A value read from "bonus" on each furni itself.
     assert.deepEqual(roundTrip(giveVariableAction, [ FURNI, 0, 0, 1, 1, FURNI, 1 ], [ level.variableId, bonus.variableId ]), { ints: [ FURNI, 0, 0, 1, 1, FURNI, 1 ], ids: [ level.variableId, bonus.variableId ] });
-    // A typed value: the reference is WiredVariable.§_-7h§ ("n").
+    // A typed value: the reference is "n".
     assert.deepEqual(roundTrip(giveVariableAction, [ FURNI, -1, -5, 0, 0, FURNI, 0 ], [ level.variableId, 'n' ]), { ints: [ FURNI, -1, -5, 0, 0, FURNI, 0 ], ids: [ level.variableId, 'n' ] });
 });
 
@@ -123,8 +121,8 @@ await test('VariableAge writes the duration option and target at [6] and [7] and
 });
 
 await test('an empty variable slot is sent as "n", as the official client does', () => {
-    // Official client capture (WIN63-202610121709): Variable Age with nothing picked ["n","n"];
-    // a value-mode Change Variable [variable, "n"].
+    // Official client capture: Variable Age with nothing picked is ["n","n"]; a value-mode Change
+    // Variable is [variable, "n"].
     assert.deepEqual(roundTrip(variableAgeCondition, [ USER, 0, 0, 0, 0, 1, 0, -10 ], []).ids, [ 'n', 'n' ]);
     assert.deepEqual(roundTrip(changeVariableAction, [ FURNI, 0, 0, 0, 0, -10, 0 ], [ level.variableId ]).ids, [ level.variableId, 'n' ]);
     assert.deepEqual(roundTrip(variableUpdateTrigger, [ 1, 1, 0, 7, -1, 1 ], []).ids, [ 'n' ]);

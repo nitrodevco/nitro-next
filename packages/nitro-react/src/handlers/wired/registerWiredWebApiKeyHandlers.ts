@@ -1,7 +1,6 @@
 /**
- * `VariablesWebApiAddon.onWiredApiKeyResultEvent` - a web api key the server generated. Flash's
- * element listens for it itself and takes it only when it is for the box being edited
- * (`getCurrentWiredId`); here the key goes into that box's form, the read or the write key.
+ * A web api key the server generated, for the box being edited only: it goes into that box's form,
+ * as the read or the write key.
  */
 import { WiredWebApiKeyResultMessage } from '@nitrodevco/nitro-packets';
 

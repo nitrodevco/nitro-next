@@ -1,12 +1,11 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { GetObjectDataForFlags, GetObjectDataFromWrapper, IIncomingPacket, IMessageDataWrapper, IObjectData, ReadLong } from '@nitrodevco/nitro-api';
 
 import { IMarketPlaceOffersOffer } from './Data/IMarketPlaceOffersOffer';
 
 /**
- * Flash `MarketPlaceOwnOffersEvent`: the credits waiting, then the own offers of one category. Build
- * 116's `MarketPlaceOwnOffersParser` reads offer type 5 as the search does (`MarketPlaceOffersMessage`):
- * the product code, the furni type id and its kind.
+ * The credits waiting, then the own offers of one category. Offer type 5 is read as the search does
+ * (`MarketPlaceOffersMessage`): the product code, the furni type id and its kind.
  */
 export type MarketPlaceOwnOffersMessageType = {
     offers: IMarketPlaceOffersOffer[];

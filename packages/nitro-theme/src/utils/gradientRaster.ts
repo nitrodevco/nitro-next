@@ -1,27 +1,21 @@
 /**
- * The client's `GradientSkinRenderer.drawGradient` (`com.sulake.core.window.graphics.renderer`),
- * rasterising one `gradient` window into a canvas of the window's size. Flash fills the rect with
- * `beginGradientFill(mode, [ rgb1, rgb2 ], [ a1, a2 ], [ 0, 255 ], matrix, 'pad', 'rgb')`, the
- * matrix being `createGradientBox(w, h, angle, 0, 0)` (the angle only for a linear fill). Here
- * each pixel centre is mapped back through that matrix into the gradient's own
- * `-819.2 .. 819.2` space:
+ * Rasterises a `gradient` window into a canvas of its size, as `GradientSkinRenderer.drawGradient`
+ * fills it with `beginGradientFill` and `createGradientBox` (angle only for linear). Each pixel
+ * centre maps back through that matrix:
  *
- * - linear: `t = cos(angle) * (x - w/2) / w + sin(angle) * (y - h/2) / h + 1/2` - the colour lines
- *   run along the box's own transformed axis, so a diagonal over a non-square box is skewed the
- *   way Flash skews it rather than kept perpendicular to the direction;
- * - radial: `t = 2 * sqrt(((x - w/2) / w)^2 + ((y - h/2) / h)^2)`, an ellipse filling the box;
+ * - linear: `t = cos(angle) * (x - w/2) / w + sin(angle) * (y - h/2) / h + 1/2`, so a diagonal over
+ *   a non-square box is skewed as in Flash;
+ * - radial: `t = 2 * sqrt(((x - w/2) / w)^2 + ((y - h/2) / h)^2)`.
  *
- * then padded to `0 .. 1`, looked up in the 256-entry ramp between the two stops, and the two
- * colours and alphas interpolated straight (`interpolationMethod="rgb"`). An alpha byte of 0 counts
- * as opaque (`alphaFromColor`). Flash's own ramp lookup and edge rounding are not published; the
- * `floor(t * 256)` index used here can differ from it by one ramp step.
+ * `t` is clamped to 0..1 and looked up in a 256-entry ramp; colours and alphas interpolate in RGB,
+ * and an alpha byte of 0 is opaque. Flash's ramp lookup is unpublished, so `floor(t * 256)` can
+ * differ by one step.
  */
 
 export type GradientMode = 'linear' | 'radial';
 
 export type GradientDirection = 'up' | 'down' | 'left' | 'right' | 'up_left' | 'up_right' | 'down_left' | 'down_right';
 
-/** `GradientSkinRenderer.angleForDirection`. */
 const gradientAngleForDirection = (direction: GradientDirection | undefined): number => {
     switch (direction) {
         case 'right': return 0;
@@ -52,7 +46,7 @@ const alphaByte = (color: number): number => {
     return (alpha === 0) ? 255 : alpha;
 };
 
-/** The gradient at `width` x `height` (rounded to whole pixels), or `undefined` for an empty box. */
+/** Size rounded to whole pixels; `undefined` for an empty box. */
 export const rasterizeGradient = ({ width: rawWidth, height: rawHeight, color1, color2, mode, direction }: GradientRasterOptions): HTMLCanvasElement | undefined => {
     const width = Math.round(rawWidth);
     const height = Math.round(rawHeight);

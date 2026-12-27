@@ -1,4 +1,3 @@
-/** `RaidProtectionSettingsSnapshot`: one room's raid protection, as the server sends it. */
 export interface IRaidProtectionSettings {
     roomId: number;
     enabled: boolean;

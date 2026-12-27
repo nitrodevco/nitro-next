@@ -1,15 +1,15 @@
-// Body filled by hand from D:\Habbo\packet-tool\out - the generator has no preserve step, so re-apply after a regeneration.
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type NowPlayingMessageType = {
     /** -1 while the jukebox plays nothing. */
     currentSongId: number;
-    /** The playing song's index in the jukebox's list (`JukeboxPlayListController.playPosition`). */
+    /** The playing song's index in the jukebox's list. */
     currentPosition: number;
     nextSongId: number;
     /** The next song's index in the list. */
     nextPosition: number;
-    /** Milliseconds into the playing song, so a late arrival joins it where it is (`playSong(..., syncCount / 1000, ...)`). */
+    /** Milliseconds into the playing song, so a late arrival joins it where it is. */
     syncCount: number;
 };
 

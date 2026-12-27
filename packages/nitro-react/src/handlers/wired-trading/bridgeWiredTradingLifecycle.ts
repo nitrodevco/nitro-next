@@ -1,13 +1,9 @@
 /**
- * What the wired trading windows do when the room or the wired permissions change - not a packet
+ * What the wired trading windows do when the room or the wired permissions change. Not a packet
  * listener, hence not a `*Handlers`.
- *
- * - Flash's `REE_DISPOSED`: `WiredChestController` hides the chest window (telling the server the
- *   chest is closed), the two transaction controllers hide their windows,
- *   `WiredContractController.clear` closes the contract windows and `RewardNotificationController`
- *   drops its popups. All of that follows the room store's room changing.
- * - `WiredMenuController.onPermissionsChanged` -> `WiredChestController.onPermissionsChanged`: a
- *   viewer who may no longer read the chest loses its window unless it is open to everyone.
+ * - A room change closes the chest window (telling the server), the transaction and contract windows
+ *   and the reward popups.
+ * - A viewer who may no longer read the chest loses its window unless it is open to everyone.
  */
 import { checkWiredChestAccess, closeWiredChest } from '#base/commands';
 import { WebSocketConnection } from '#base/context/communication';

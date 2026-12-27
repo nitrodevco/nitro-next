@@ -6,13 +6,11 @@ import { userStore } from '#base/context/user';
 import { on, subscribeAll } from '../packetSubscriptions';
 
 /**
- * The lists the avatar menu consults about other people - who is ignored, who is blocked - and
- * the group badges seen so far. `SessionDataManager` asked for both lists once the user was known,
- * and kept them current from the server's answers to every ignore and block.
+ * Who is ignored and blocked, which the avatar menu consults, and the group badges seen so far. Both
+ * lists are asked for once the user is known and kept current from the server's answers to every
+ * ignore and block.
  *
- * A group's own details are `HabboGroupsManager`'s, so `HabboGroupDetailsMessage` is subscribed by
- * `registerGroupHandlers` and cached in `groupStore` - one record per group for every window that
- * names one.
+ * A group's details are cached in `groupStore` by `registerGroupHandlers`.
  */
 export const registerUserSocialHandlers = ({ send, subscribe }: WebSocketConnection) => {
     const { setIgnoredUsers, applyIgnoreResult, setBlockedUsers, applyBlockUpdate, mergeGroupBadges } = userStore.getState();

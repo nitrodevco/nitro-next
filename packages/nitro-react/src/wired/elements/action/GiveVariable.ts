@@ -1,20 +1,16 @@
 /**
- * `actiontypes/GiveVariable` (GIVE_VARIABLE) - gives the selected furni, users or the context a
- * variable, with an initial value typed or, since WIN63-202610121624, read from another variable
- * (Wired Faculty 12/10/2026: "Give Variable can initialize from a variable").
+ * Gives the selected furni, users or the context a variable, with an initial value typed or read
+ * from another variable (`GIVE_VARIABLE`).
  *
  * Int params: `[ target, initial value as a long (high, low), override existing, value option,
- * reference target, same holder ]` - the target is the merged source type the variable goes to
- * (furni, users or `VariableExtraSourceTypes` CONTEXT), picked in the variable section's header;
- * the value is sent through `Util.pushIntAsLong` and read back from its low word; the option is
- * the `ValueOrVariableSection`'s (0 a value, 1 a variable), the reference target merged section
- * 1's type, and "same holder" 1 when the reference is read on each target itself. Variable ids:
- * `[ the variable, the reference or "n" ]` - the variable one the box may create and delete
- * (`canCreateAndDelete`).
+ * reference target, same holder ]`. The target (furni, users or `VariableExtraSourceTypes` CONTEXT)
+ * is picked in the variable section's header; the value is read back from its low word; the option
+ * is 0 a value or 1 a variable; the reference target is merged section 1's type; same holder is 1
+ * when the reference is read on each target itself. Variable ids: `[ the variable, the reference or
+ * "n" ]`, the variable one the box may create and delete.
  *
- * `onEditStart` zeroes the initial value when the variable it opens with cannot be written or the
- * value comes from a variable, and `onVariableSelected` greys the value section out for a variable
- * without a value - the view derives that from the picker's selection.
+ * The initial value is zeroed on opening when the variable cannot be written or the value comes from
+ * a variable. The view greys the value section out for a variable without a value.
  */
 import { IWiredVariable, VariableExtraSourceTypes } from '@nitrodevco/nitro-packets';
 
@@ -26,16 +22,16 @@ import { getWiredInt, getWiredRoomVariables } from '../../WiredTriggerable';
 import { ActionTypeCodes } from './actionCodes';
 import { WIRED_VARIABLE_ID_NONE } from './ActionVariableReference';
 
-/** `GiveVariable.variableSelectionFilter` - only a variable the box may create and delete. */
+/** Only a variable the box may create and delete. */
 export const giveVariableFilter = (variable: IWiredVariable): boolean => variable.canCreateAndDelete;
 
 export interface GiveVariableActionForm {
-    /** The picker; its `target` is Flash's `variableTarget`, the merged type of section 0. */
+    /** The picker's `target` is the merged type of section 0. */
     picker: WiredVariablePickerState;
-    /** `_initialValue`; its picker's target is merged section 1's type. */
+    /** Its picker's target is merged section 1's type. */
     initialValue: WiredValueOrVariableState;
     overrideExisting: boolean;
-    /** `_initialValue.disabled` - no variable with a value is picked. */
+    /** No variable with a value is picked. */
     valueDisabled: boolean;
 }
 

@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type GetThreadsComposerType = {
@@ -7,7 +7,6 @@ export type GetThreadsComposerType = {
     amount: number;
 };
 
-/** `GetThreadsMessageComposer`. */
 export class GetThreadsComposer implements IOutgoingPacket<GetThreadsComposerType> {
     public constructor(private params: GetThreadsComposerType) { }
 

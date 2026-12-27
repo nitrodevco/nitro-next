@@ -1,6 +1,6 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-/** `ModeratorActionResultMessageParser` (1318 AS3 :26): the player acted on and whether it went through. */
+/** The player acted on and whether it went through. */
 export type ModeratorActionResultMessageType = {
     userId: number;
     success: boolean;

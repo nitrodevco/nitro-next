@@ -1,7 +1,4 @@
-/**
- * `variables/§_-g16§.buildInputs` - the variable name, the "has value" setting and the
- * availability radio (0: while the user is in the room, 10: persistent, 11: shared).
- */
+/** Availability 0 is while the user is in the room, 10 is persistent, 11 is shared. */
 import { WiredVariableNameSection } from '#base/views/wired-setup/kit/WiredVariableNameSection';
 import { USER_VARIABLE_AVAILABILITIES, UserVariableForm, WiredElementView } from '#base/wired';
 

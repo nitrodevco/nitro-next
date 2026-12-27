@@ -1,15 +1,7 @@
 /**
- * The raid protection window - `RaidProtectionSettingsView` over `habbo-navigator-com/raid_protection_settings_xml`
- * (`getXmlWindow("raid_protection_settings")`, `center()`ed when it is built).
- *
- * `update` puts the controls back to the settings it is given: the two checkboxes, the five drop
- * menus (their entries `populate`d in `ensureWindow`) and the incident line - `incident_active_text`
- * while a raid is on, otherwise `incident_inactive_text`, which names the last raid when there was
- * one (`status.inactive.last` with the time `toLocaleString()`). `refreshState` greys what does not
- * apply (`WindowUtils.disableSection`): the protection controls while protection is off, the ban
- * length while the action is a kick, the guard's controls while the guard is off, and the save
- * button while a save or its confirmation is out. Save collects the controls (`collectDraft`) and
- * hands them to the controller; cancel and the frame's close close it.
+ * The raid protection window (`RaidProtectionSettingsView`, `raid_protection_settings_xml`). The
+ * controls show the settings it is given, those that do not apply are greyed, and Save hands them
+ * on.
  */
 import { closeRaidProtection, RAID_PROTECTION_ACTION_KICK, RAID_PROTECTION_ACTION_VALUES, RAID_PROTECTION_BAN_DURATION_VALUES, RAID_PROTECTION_GUARD_DURATION_VALUES, RAID_PROTECTION_SENSITIVITY_VALUES, requestRaidProtectionSave } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
@@ -19,16 +11,15 @@ import { TemplateBindings, TemplateWindow, useTemplateFrame } from '#base/theme'
 
 const TEMPLATE = 'habbo-navigator-com/raid_protection_settings_xml';
 
-/** `disableSection`'s blend for what it greys. */
+/** The blend of what is greyed. */
 const DISABLED_ALPHA = 0.5;
 
 const SENSITIVITY_TEXTS = [ '${raid.protection.settings.sensitivity.low}', '${raid.protection.settings.sensitivity.medium}', '${raid.protection.settings.sensitivity.high}' ];
 const ACTION_TEXTS = [ '${raid.protection.settings.action.kick}', '${raid.protection.settings.action.temporary_ban}' ];
 
-/** `durationLabels`. */
 const durationTexts = (values: number[]) => values.map(seconds => `\${raid.protection.settings.duration.${seconds}}`);
 
-/** A label and a drop menu greyed together (`disableSection` on their container). */
+/** A label and a drop menu greyed together. */
 const section = (disabled: boolean) => ({ disabled, alpha: disabled ? DISABLED_ALPHA : 1 });
 
 export const RaidProtectionSettingsView = () => {
@@ -43,12 +34,11 @@ export const RaidProtectionSettingsView = () => {
 
     const { settings, draft } = view;
     const change = (changes: Partial<RaidProtectionDraft>) => setDraft(changes);
-    // `refreshState`.
     const protectionOff = !draft.enabled;
     const banOff = protectionOff || (draft.actionType === RAID_PROTECTION_ACTION_KICK);
     const guardOff = protectionOff || !draft.guardEnabled;
 
-    /** A drop menu over one of the value lists: the entry of the draft's value, and the value of the entry picked. */
+    /** A drop menu over one of the value lists: it shows the draft's value and reports the value picked. */
     const dropmenu = (options: string[], values: number[], value: number, disabled: boolean, onValue: (value: number) => void) => ({
         options,
         selection: values.indexOf(value),

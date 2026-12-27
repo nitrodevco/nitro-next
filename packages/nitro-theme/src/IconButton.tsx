@@ -1,9 +1,6 @@
 /**
- * The Flash `iconbutton`: a button whose whole face is one fixed-size bitmap per render state,
- * with no caption and no children. The client only ever defines two of them - the ubuntu skin's
- * 22x22 "+" (`habbo_skin_button_plus_3`, `plus_button_skin_3`) and "-"
- * (`habbo_skin_button_minus_3`) - both cut from `habbo_skin_ubuntu_png` and both `scale="fixed"`
- * in their layout, so the art is never stretched.
+ * A button whose whole face is one fixed-size bitmap per state, never stretched (`iconbutton`). The
+ * client defines only two, the ubuntu skin's 22x22 "+" and "-".
  */
 import { Container as PixiContainer } from 'pixi.js';
 import { forwardRef, ForwardRefExoticComponent, RefAttributes } from 'react';

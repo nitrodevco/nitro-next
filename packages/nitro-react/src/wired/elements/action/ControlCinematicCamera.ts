@@ -1,10 +1,9 @@
 /**
- * Build 140's `UnknownDefaultActionType_9620d3` - takes control of the affected users' camera, and says
- * what they may still do meanwhile.
+ * Takes control of the affected users' camera, and says what they may still do meanwhile.
  *
  * Int params: `[ walking, chat, zoom, initial zoom in percent, zoom duration in ms, furniture
- * interaction, skip, room speech visible, clicking users, clicking furni ]`. The chat bar is an option
- * under "keep room speech visible": without the speech it is neither opened nor saved as on.
+ * interaction, skip, room speech visible, clicking users, clicking furni ]`. The chat bar is an
+ * option under "keep room speech visible": without the speech it is neither opened nor saved as on.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredBoolean, getWiredInt } from '../../WiredTriggerable';

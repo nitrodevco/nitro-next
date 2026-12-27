@@ -2,9 +2,8 @@ import { useUserStore } from '../../useUserStore';
 import { useFriends } from './useFriends';
 
 /**
- * The friends the friend bar shows, in its order - `HabboFriendBarData.getFriendAt`: the online
- * friends as `friendBarIds` lists them (see `friendBarOrder`). A group chat's entry (negative id)
- * gets no tab: `HabboFriendBarView.populateFriendEntities` allocates tabs only for `id > 0`.
+ * The online friends the friend bar shows, in the order of `friendBarIds` (see `friendBarOrder`). A
+ * group chat's entry (negative id) gets no tab.
  */
 export const useFriendBarFriends = () => {
     const ids = useUserStore(x => x.friendBarIds);

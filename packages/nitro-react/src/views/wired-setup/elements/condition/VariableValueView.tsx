@@ -1,9 +1,3 @@
-/**
- * `conditions/§_-d1W§.buildInputs` (variable value) - the `variables.variable_selection` section
- * (picker of variables with a value, merged section 0's type selector in its header), the
- * `comparison_selection` section (the six operators in one row) and the
- * `variables.reference_value` section (a typed int or a variable, merged section 1).
- */
 import { setWiredMergedSourceType } from '#base/commands';
 import { conditionMergedSourceOptions, getWiredRoomVariables, variableValueCondition, variableValueConditionFilter, VariableValueConditionForm, WIRED_COMPARISON_OPERATORS, WIRED_INT_MAX, WIRED_INT_MIN, WiredElementView } from '#base/wired';
 

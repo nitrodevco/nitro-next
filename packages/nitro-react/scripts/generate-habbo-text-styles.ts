@@ -1,8 +1,8 @@
 /**
  * Turns the Flash client's own `styles.css` (the `styles_css` binary asset of the SWF) into
- * `nitro-theme/src/font/flash-text/habboTextStyles.ts`: one `FlashTextFormat` override per text style,
- * resolved the way `TextStyleManager` and `TextFieldCache` resolved them - advanced
- * anti-aliasing unless a style says `normal`, and no kerning unless it asks for it.
+ * `nitro-theme/src/font/flash-text/habboTextStyles.ts`: one `FlashTextFormat` override per text
+ * style, resolved as Flash does, with advanced anti-aliasing unless a style says `normal` and no
+ * kerning unless it asks for it.
  *
  *   node scripts/generate-habbo-text-styles.ts <path to styles.css>
  */

@@ -1,4 +1,3 @@
-/** `RoomThumbnailCameraWidgetHandler`'s one packet. */
 import { ThumbnailStatusMessage } from '@nitrodevco/nitro-packets';
 
 import { onThumbnailStatus } from '#base/commands';

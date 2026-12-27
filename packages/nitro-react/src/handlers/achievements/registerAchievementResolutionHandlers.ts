@@ -1,4 +1,4 @@
-/** The achievement resolution furni's packets: AS3 `quest/IncomingMessages` on to `AchievementsResolutionController`. */
+/** The achievement resolution furni's packets (`AchievementsResolutionController`). */
 import { AchievementEventMessage, AchievementResolutionCompletedMessage, AchievementResolutionProgressMessage, AchievementResolutionsMessage, HabboAchievementNotificationMessage } from '@nitrodevco/nitro-packets';
 
 import { refreshAchievementResolution } from '#base/commands';

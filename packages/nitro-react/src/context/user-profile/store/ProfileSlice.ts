@@ -1,4 +1,4 @@
-/** The extended profile and its selected badges / relationship data from `ExtendedProfileWindowCtrl`. */
+/** The extended profile and its selected badges and relationship data. */
 import { ExtendedProfileMessageType, IHabboUserBadge, IRelationshipStatusInfo } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
 
@@ -6,7 +6,7 @@ type State = {
     profile: ExtendedProfileMessageType | undefined;
     badges: IHabboUserBadge[];
     relationships: IRelationshipStatusInfo[];
-    /** `_selectedGroupId`: the controller's, so it outlives a refresh and carries over to the next profile that has it. */
+    /** Outlives a refresh and carries over to the next profile that has the group. */
     selectedGroupId: number;
 };
 
@@ -14,9 +14,8 @@ type Actions = {
     setProfile: (profile: ExtendedProfileMessageType) => void;
     setBadges: (userId: number, badges: IHabboUserBadge[]) => void;
     setRelationships: (userId: number, relationships: IRelationshipStatusInfo[]) => void;
-    /** `ExtendedProfileWindowCtrl.onAddAsFriend`: the shown profile's `isFriendRequestSent`, once the request is out. */
+    /** Sets the shown profile's `isFriendRequestSent`, once the request is out. */
     markFriendRequestSent: (userId: number) => void;
-    /** `onSelectGroup` / `onMakeFavourite` / `onClearFavourite`. */
     selectGroup: (groupId: number) => void;
     clearProfile: () => void;
 };
@@ -32,7 +31,7 @@ export const ProfileSliceInitialState: State = {
 
 export const createProfileSlice: StateCreator<ProfileSlice, [], [], ProfileSlice> = set => ({
     ...ProfileSliceInitialState,
-    // `onProfile` -> `getSelectedGroup`: the selected group while the profile still has it, else the first, else none.
+    // Keeps the selected group while the profile still has it, else takes the first, else none.
     setProfile: profile => set(state => ({
         profile,
         selectedGroupId: profile.guilds.some(group => group.groupId === state.selectedGroupId) ? state.selectedGroupId : (profile.guilds[0]?.groupId ?? 0),

@@ -1,9 +1,9 @@
 /**
- * `actiontypes/chests/§_-P2m§` (CANCEL_TRANSACTION) - cancels a wired transaction (a contract
- * started by `§_-qN§`, INITIATE_TRANSACTION).
+ * Cancels a wired transaction, which is a contract started by `INITIATE_TRANSACTION`
+ * (`CANCEL_TRANSACTION`).
  *
- * Int params: `[ match criteria ]` - `wiredfurni.params.cancel_transaction.match_criteria.0` or
- * `.1`; with 1 the furni selection does not apply and greys out.
+ * Int params: `[ match criteria ]`, `wiredfurni.params.cancel_transaction.match_criteria.0` or `.1`;
+ * with 1 the furni selection does not apply and greys out.
  */
 import { WIRED_SOURCE_FURNI, type WiredElementDefinition } from '../../../WiredElement';
 import { getWiredInt } from '../../../WiredTriggerable';

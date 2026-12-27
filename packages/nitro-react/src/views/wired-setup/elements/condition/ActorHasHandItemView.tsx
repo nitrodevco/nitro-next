@@ -1,8 +1,4 @@
-/**
- * `conditions/ActorHasHandItem.buildInputs` - the `handitem` section (`HandItemSection`): the hand
- * item dropdown over the `capture.handitem` button, which selects what the user's own avatar is
- * carrying (`figure_carry_object` on its room object, `captureHanditem`).
- */
+/** "Capture" selects what the user's own avatar is carrying. */
 import { RoomObjectVariableEnum } from '@nitrodevco/nitro-api';
 
 import { useOwnRoomObject } from '#base/context/room';

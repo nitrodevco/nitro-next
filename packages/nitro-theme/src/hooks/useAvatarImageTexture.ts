@@ -1,4 +1,4 @@
-/** Renders Flash `AvatarImageWidget.refresh` figures as shared Pixi textures, including its cropped-image mode. */
+/** Renders avatar figures (`AvatarImageWidget`, including its cropped mode) as shared Pixi textures. */
 import { AvatarGenderType, AvatarScaleType, AvatarSetType, IAvatarImage } from '@nitrodevco/nitro-api';
 import { GetAvatarRenderManager, TexturePool, TextureUtils } from '@nitrodevco/nitro-renderer';
 import { RenderTexture, Texture } from 'pixi.js';
@@ -100,8 +100,8 @@ const subscribeRender = (request: AvatarRenderRequest, onChange: () => void) => 
     return () => {
         current.subscribers.delete(onChange);
 
-        // Released a moment later rather than at once, so a component that unsubscribes and
-        // subscribes straight back (a re-subscribe, StrictMode's double effect) keeps its render.
+        // Released a moment later, so a component that resubscribes at once (StrictMode's double
+        // effect) keeps its render.
         queueMicrotask(() => {
             if (current.subscribers.size || current.disposed) return;
 
@@ -113,21 +113,15 @@ const subscribeRender = (request: AvatarRenderRequest, onChange: () => void) => 
 };
 
 /**
- * Renders a figure through the avatar render manager and hands back the render texture it
- * draws into - `IAvatarImage.getImage()` - directly. The previous path (`getCroppedImageAsync`)
- * read that texture back off the GPU as a base64 PNG, decoded it into an `<img>` and uploaded
- * it a second time with `Texture.from`; here the one texture the avatar was rendered into is
- * the one the sprite shows.
+ * Renders a figure and hands back the `IAvatarImage.getImage()` texture directly, with no read back
+ * off the GPU.
  *
- * The `AvatarImage` instance owns that texture (plus a cache of body-part textures), so it is
- * disposed as soon as nothing shows that render any more - before this, every figure change
- * created a new instance and never released the old one, which is what made the avatar editor's
- * memory climb with every part clicked. Renders are shared: two components showing the same
- * figure the same way hold one render between them, counted by subscription.
+ * The `AvatarImage` owns that texture and its body-part cache, so it is disposed once nothing shows
+ * the render; otherwise memory climbs with every figure change. Components showing the same figure
+ * the same way share one render, counted by subscription.
  *
- * A `scale` other than 1 hands back a reduced copy instead (`TextureUtils.createReducedTexture`:
- * smoothed and sharpened the way the Flash client shrank its renders) - stretching the sprite
- * would drop pixel rows of the pixel art and look squashed. That copy is owned here too.
+ * A `scale` other than 1 gives a reduced copy (`TextureUtils.createReducedTexture`, shrunk as Flash
+ * does), also owned here. Stretching the sprite would drop pixel rows and look squashed.
  */
 export const useAvatarImageTexture = (
     figure: string | undefined,

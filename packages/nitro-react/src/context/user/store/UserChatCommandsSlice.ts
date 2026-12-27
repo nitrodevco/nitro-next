@@ -1,8 +1,8 @@
 /**
- * Not Flash's: the chat commands a Turbo server says the user may use (its `chat.commands.v2`
+ * Not in Flash: the chat commands a Turbo server says the user may use (its `chat.commands.v2`
  * extension), which the chat input completes from as the user types, and the latest values the
- * server offered for one parameter. Flash has no such thing; the completion borrows the look and
- * keys of its gift window's friend suggestions (`PurchaseConfirmationDialog.updateSuggestions`).
+ * server offered for one parameter. The completion borrows the look and keys of Flash's gift window
+ * friend suggestions.
  */
 import { ITurboCommand } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

@@ -19,46 +19,36 @@ import { RoomObjectMenuNameBubble } from './RoomObjectMenuNameBubble';
 import { RoomObjectMenuPet } from './RoomObjectMenuPet';
 import { RoomObjectMenuWiredFurni, RoomObjectMenuWiredUser } from './RoomObjectMenuWired';
 
-/** `setAvatarHightlightTimer`'s `Timer(5000)`. */
 const AVATAR_HIGHLIGHT_MS = 5000;
 
 /**
- * Everything that sits over a room object - `AvatarInfoWidget` and the furniture context menus.
+ * Everything that sits over a room object: unit and furniture menus, name bubbles and the decorate
+ * bubble (`AvatarInfoWidget`).
  *
- * Selecting a unit opens its menu: your own, another user's, a pet's or a rentable bot's; a plain
- * bot only ever gets its name. Hovering shows a name bubble, but not while a menu is up. While you
- * decorate, your own avatar carries the decorate bubble instead of a menu. Friends wear a name tag
- * of their own when they come in (`RoomObjectMenuFriendNames`).
- *
- * While the room's wired listens for clicks on users (`hasClickUserWired`), a unit's menu is held
- * back (`maybeSetupMenuView`) until the server answers the reported click
- * (`WIRED_USER_CLICK_HANDLED`) with `openMenu` for that same unit (`onUserClickHandledEvent`). Build 140
- * answers with options of the room's own, shown in its place (`RoomObjectMenuWiredUser`), and holds back
- * a plain bot's name as well; a furni that was clicked may get such options too, over any menu of its own.
- * A spectator (`isSpectatorMode`) gets none of the unit parts: Flash does not create the avatar
- * info widget for them, only the furniture context menu.
- * While the room is playing a game - a game arena, or wired click settings that make it one
- * (`isGameMode`: `RoomEngine.getActiveRoomIsPlayingGame`) - users, pets and rentable bots open no
- * menu at all.
- *
- * The own name bubble of a room entry is highlighted (`§_-N2P§`): registered as the `avatar` hint target
- * with the arrow shown at it (`registerHintWindow("avatar", view.window)`, `showHint("avatar")`), and
- * hovering units shows no names meanwhile. For a user who is not new (`isNoob`) the highlight ends after
- * 5 s (`setAvatarHightlightTimer` -> `removeAvatarHighlightTimer`, `unregisterHintWindow("avatar")`);
- * otherwise it lasts as long as the bubble does (`removeView`).
+ * - Selecting a unit opens its menu; a plain bot only gets its name. Hovering shows a name bubble,
+ *   but not while a menu is up.
+ * - While the room's wired listens for clicks on users, a unit's menu (and a plain bot's name) is
+ *   held back until the server answers with `openMenu` for that unit. The answer may bring the
+ *   room's own options, shown in its place; a clicked furni may get such options too, over any menu
+ *   of its own.
+ * - A spectator gets none of the unit parts, only the furniture context menu, as in Flash.
+ * - While the room is playing a game (a game arena, or wired click settings that make it one),
+ *   users, pets and rentable bots open no menu.
+ * - The own name bubble of a room entry is highlighted as the `avatar` hint target, and hovering
+ *   shows no names meanwhile. For a user who is not new the highlight ends after 5 s; otherwise it
+ *   lasts as long as the bubble does.
  */
 export const RoomObjectMenuWidget = () => {
     const [ selectedData, setSelectedData ] = useState<ISimpleRoomObjectData | undefined>(undefined);
     const [ hoverData, setHoverData ] = useState<ISimpleRoomObjectData | undefined>(undefined);
     const room = useRoom();
     const nameChangeAllowed = useUserStore(x => x.nameChangeAllowed);
-    // `RWAIE_AVATAR_INFO`: the own user's name over their avatar from the moment they are in the room.
+    // The room entry whose own name bubble has been dismissed.
     const [ dismissedEntryKey, setDismissedEntryKey ] = useState<string | undefined>(undefined);
     const ownRoomObjectId = useOwnRoomObjectId();
     const contextMenu = useRoomFurnitureContextMenu();
     const isDecorating = useRoomStore(x => x.isDecorating);
     const isPlayingGame = useRoomIsPlayingGame();
-    // `RoomUI` creates `RWE_AVATAR_INFO` - every unit's menu and name, and the decorate bubble - only for a session that is not spectating.
     const isSpectating = useRoomIsSpectating();
     const forcedBotMenuId = useRoomStore(x => x.forcedBotMenuId);
     // The room object's type is a pet's breed name, not its kind; the user list knows the kind.
@@ -67,7 +57,7 @@ export const RoomObjectMenuWidget = () => {
     const forcedBotObjectId = useRoomObjectIdByWebId(forcedBotMenuId ?? -1, RoomObjectUserType.RentableBot);
     const hasClickUserWired = useWiredStore(x => x.hasClickUserWired);
     const userClickHandled = useWiredStore(x => x.userClickHandled);
-    // `§_-M2g§`: the room index whose menu waits for the server's answer, or the options that came of it.
+    // The room index whose menu waits for the server's answer, or the options that came of it.
     const [ wiredMenu, setWiredMenu ] = useState<WiredUserMenuState>(NO_WIRED_USER_MENU);
     const furniContextMenu = useWiredStore(x => x.furniContextMenu);
     const { setFurniContextMenu } = useWiredEnvironmentActions();
@@ -79,15 +69,16 @@ export const RoomObjectMenuWidget = () => {
     const ownAvatarInfoRequests = useRoomStore(x => x.ownAvatarInfoRequests);
     const [ seenOwnAvatarInfoRequests, setSeenOwnAvatarInfoRequests ] = useState(ownAvatarInfoRequests);
 
-    // `onUserClickHandledEvent`: the answer for the selected unit opens its menu, the wired one or none.
+    // The answer for the selected unit opens its menu, the wired one or none.
     if (userClickHandled !== seenClickAnswer) {
         setSeenClickAnswer(userClickHandled);
 
         if (userClickHandled) setWiredMenu(answerWiredUserMenu(wiredMenu, userClickHandled, (Number(selectedData?.category) === Number(RoomObjectCategoryEnum.Unit)) ? selectedData?.objectId : undefined));
     }
 
-    // `RWRBFOCME_OPEN`: the server asked for a bot's menu, so it opens as if the bot were clicked.
-    // The request is cleared from the room store in an effect: clearing it while rendering updates every other component reading the store.
+    // The server asked for a bot's menu, so it opens as if the bot were clicked. The request is
+    // cleared from the room store in an effect: clearing it while rendering updates every other
+    // component reading the store.
     const [ takenForcedBotMenuId, setTakenForcedBotMenuId ] = useState<number | undefined>(undefined);
 
     if ((forcedBotMenuId !== undefined) && (forcedBotObjectId !== undefined) && (forcedBotMenuId !== takenForcedBotMenuId)) {
@@ -108,11 +99,13 @@ export const RoomObjectMenuWidget = () => {
         setFurniContextMenu(undefined);
     };
 
-    // `dispatchOwnAvatarInfo` -> `updateUserView(own, allowNameChange false)`: `AvatarContextInfoButtonView` over the own avatar, once per room entry until something else is selected. A user who may change the name gets the minimised menu selected instead.
+    // The own name bubble, once per room entry until something else is selected. A user who may
+    // change the name gets the minimised menu selected instead.
     const entryKey = (room && !isSpectating && !nameChangeAllowed && (ownRoomObjectId >= 0)) ? `${room.roomId}:${ownRoomObjectId}` : undefined;
     const entryData: ISimpleRoomObjectData | undefined = (entryKey && (entryKey !== dismissedEntryKey)) ? { objectId: ownRoomObjectId, category: RoomObjectCategoryEnum.Unit } : undefined;
 
-    // The own avatar info asked for again (the toolbar's me icon): the name bubble comes back, unhighlighted, unless it or the own menu is already up (`updateUserView`).
+    // The own avatar info asked for again (the toolbar's me icon): the name bubble comes back,
+    // unhighlighted, unless it or the own menu is already up.
     if (ownAvatarInfoRequests !== seenOwnAvatarInfoRequests) {
         setSeenOwnAvatarInfoRequests(ownAvatarInfoRequests);
 
@@ -124,7 +117,6 @@ export const RoomObjectMenuWidget = () => {
         }
     }
 
-    // `§_-N2P§`: the entry's own name bubble is up and its highlight not over.
     const highlighting = !!entryData && !selectedData && (entryKey !== highlightEndedKey);
     const avatarHintTarget = useHintTarget('avatar', highlighting && !isDecorating);
 
@@ -132,7 +124,6 @@ export const RoomObjectMenuWidget = () => {
         if (highlighting && !isDecorating) showHint('avatar');
     }, [ highlighting, isDecorating, showHint ]);
 
-    // `setAvatarHightlightTimer`: 5 s, for a user who is not new.
     useEffect(() => {
         if (!highlighting || isNoob) return;
 
@@ -174,7 +165,7 @@ export const RoomObjectMenuWidget = () => {
 
     if (!room) return null;
 
-    // `updateUserView`: setting up another user's `AvatarMenuView` takes their friend name tag down, held back by wired or not.
+    // Another user's menu takes their friend name tag down, held back by wired or not.
     const avatarMenuObjectId = (selectedData && (selectedData.category === RoomObjectCategoryEnum.Unit) && (selectedUserType === RoomObjectUserType.User) && (selectedData.objectId !== ownRoomObjectId) && !isPlayingGame) ? selectedData.objectId : undefined;
 
     const renderSelected = () => {
@@ -213,7 +204,6 @@ export const RoomObjectMenuWidget = () => {
 
                 if ((userType === undefined) || isSpectating) return null;
 
-                // `isGameMode()` - `updateUserView` / `updatePetView` / `updateRentableBotView` set no menu up.
                 if (isPlayingGame && (userType !== RoomObjectUserType.Bot)) return null;
 
                 const bubble = (children: ReactNode) => (
@@ -238,7 +228,7 @@ export const RoomObjectMenuWidget = () => {
                     );
                 }
 
-                // `maybeSetupMenuView`.
+                // Held back until the server answers the click.
                 if (wiredMenu.heldIndex === selectedData.objectId) return null;
 
                 switch (userType) {

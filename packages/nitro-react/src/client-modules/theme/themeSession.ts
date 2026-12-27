@@ -1,14 +1,13 @@
 /**
- * Not Flash's: the theme this player draws the hotel with (Turbo's `docs/plugin-data.md`, "Who gets
- * which theme"). While the hotel has a theme in development or one players may choose, its variables
- * name `theme.session.url`: before it connects, the client asks there with the ticket it logs in with
- * and gets its theme's merged variables (`templates.patches`, `asset.overlays`, ...) when they are not
- * the ones it loaded, which it reads in their place - so the first frame is already the player's
- * theme. The answer also lists the themes the player may choose, for the chooser in the other
- * settings window; a choice is the named message `turbo.theme.choose`, after which the server sends
- * the player their new look (`turbo.theme.changed`) and live reload draws it (`themeLive.ts`). The page
- * is not reloaded for it: the login used up its ticket (a reusable one aside), so it would not log in
- * again.
+ * Not in Flash. The theme this player draws the hotel with (Turbo's `docs/plugin-data.md`, "Who gets
+ * which theme").
+ * - While the hotel has a theme in development or ones players may choose, its variables name
+ *   `theme.session.url`. Before connecting, the client asks there with the login ticket for the
+ *   player's merged variables and reads them in place of the loaded ones, so the first frame is
+ *   already their theme.
+ * - The answer also lists the themes the player may choose. A choice is sent as
+ *   `turbo.theme.choose`, and live reload draws the new look. The page is not reloaded, since the
+ *   login used up its ticket (a reusable one aside).
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { useSyncExternalStore } from 'react';
@@ -17,7 +16,7 @@ import { sendPluginMessage, subscribePluginMessage } from '#base/client-modules/
 
 export const THEME_SESSION_URL_KEY = 'theme.session.url';
 
-/** The query key staff's "Preview as" link names a theme with, for one load. */
+/** The query key of staff's "Preview as" link, for one load. */
 export const THEME_PREVIEW_PARAM = 'theme';
 
 const OWNER = 'theme';
@@ -28,7 +27,7 @@ export interface ThemeChoice {
 }
 
 export interface ThemeSession {
-    /** The theme drawn; empty for the hotel's default. */
+    /** Empty for the hotel's default. */
     theme: string;
     choices: ThemeChoice[];
     /** The player's own choice; empty for the hotel's default. */
@@ -52,10 +51,10 @@ const subscribe = (listener: () => void) => {
 
 const getSession = () => session;
 
-/** The player's theme and the ones they may choose; undefined when the hotel has no theme to choose. */
+/** Undefined when the hotel has no theme to choose. */
 export const useThemeSession = () => useSyncExternalStore(subscribe, getSession);
 
-/** A merged variable's value as the server keeps it (JSON text), read as the file gives it (its value). */
+/** The server keeps a value as JSON text. */
 const valueOf = (json: string): unknown => {
     try {
         return JSON.parse(json);
@@ -65,9 +64,8 @@ const valueOf = (json: string): unknown => {
 };
 
 /**
- * Asks `theme.session.url` for this player's theme, with the ticket in the page's address; the
- * variables to read in place of the loaded ones, or none (no address, no ticket, the default's own,
- * or the host not answering - the hotel's look is drawn then).
+ * Returns the variables to read in place of the loaded ones, or none: no address, no ticket, the
+ * default theme, or a host not answering (then the hotel's look is drawn).
  */
 export const loadThemeSession = async (url: unknown, query: URLSearchParams): Promise<Record<string, unknown>> => {
     const ticket = query.get('sso');
@@ -96,7 +94,7 @@ export const loadThemeSession = async (url: unknown, query: URLSearchParams): Pr
     }
 };
 
-/** The theme drawn now, live reload having drawn another (`themeLive.ts`). */
+/** Live reload (`themeLive.ts`) has drawn another theme. */
 export const noteThemeDrawn = (theme: string) => {
     if (!session || (session.theme === theme)) return;
 
@@ -104,7 +102,7 @@ export const noteThemeDrawn = (theme: string) => {
     listeners.forEach(listener => listener());
 };
 
-/** Keeps the player's choice (empty: the hotel's default); `done` hears whether it was kept, and why not. */
+/** Empty is the hotel's default. `done` hears whether it was kept, and why not. */
 export const chooseTheme = (key: string, done: (ok: boolean, message: string) => void) => {
     const stop = subscribePluginMessage(OWNER, 'turbo.theme.chosen', (data) => {
         if (data.key !== key) return;

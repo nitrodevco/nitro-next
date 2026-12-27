@@ -1,9 +1,7 @@
 /**
  * The window manager's actions: the windows the registry names, and the client-wide dialogs
- * (`SystemDialogsSlice` - `alert`, `confirm`, `simpleAlert`).
- *
- * Zustand actions are created once and never change, so they are read off the store a single
- * time here rather than subscribed to: a component using these re-renders for nothing.
+ * (`alert`, `confirm`, `simpleAlert`). Read off the store once: a component using these re-renders
+ * for nothing.
  */
 import { systemStore } from '../store/SystemStore';
 

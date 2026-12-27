@@ -1,7 +1,7 @@
 /**
- * The windows the room's wired open for the user, the safety warning before the first of them, and the
- * editor of such a furni - what build 140's `UnknownClass_875458` keeps. Windows are kept by the furni that
- * opened them: one it shows again starts over, one it hides is gone.
+ * The windows the room's wired open for the user, the safety warning before the first of them, and
+ * the editor of such a furni. Windows are kept by the furni that opened them: one it shows again
+ * starts over, one it hides is gone.
  */
 import type { IWiredUi } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';
@@ -9,7 +9,7 @@ import { StateCreator } from 'zustand';
 import { getTimer } from '#base/utils/getTimer';
 import type { WiredUiWindow } from '#base/wired';
 
-/** Build 147's `unk_3a1008`: how long a safety warning the room took away stays away, in ms. */
+/** How long a safety warning the room took away stays away, in ms. */
 const WIRED_UI_SAFETY_SNOOZE_MS = 60000;
 
 /** An editor that is open: the window as the server sent it, and a number of its own, so one opened again starts over. */
@@ -30,18 +30,18 @@ type State = {
     wiredUiSafetyWarningVisible: boolean;
     /** The user has read the safety warning, which comes up once a session. */
     wiredUiSafetyAcknowledged: boolean;
-    /** Build 147's `unk_6ebc842`: the `getTimer()` before which the safety warning does not come up. */
+    /** The `getTimer()` before which the safety warning does not come up. */
     wiredUiSafetySnoozedUntil: number;
 };
 
 type Actions = {
     patchWiredUi: (patch: Partial<State> | ((state: State) => Partial<State>)) => void;
-    /** Puts the furni's window up, changed or - without one - away. */
+    /** Puts the furni's window up or changes it; without one, takes it away. */
     setWiredUiWindow: (furniId: number, window: WiredUiWindow | undefined) => void;
     nextWiredUiSequence: () => number;
 };
 
-/** What `clear` drops as the room goes. */
+/** What leaving the room clears. */
 export const WiredUiSliceRoomState: Pick<State, 'wiredUiWindows' | 'wiredUiEditor' | 'wiredUiPendingEditorId' | 'wiredUiSavingId' | 'wiredUiSafetyWarningVisible'> = {
     wiredUiWindows: {},
     wiredUiEditor: null,
@@ -58,8 +58,8 @@ const WiredUiSliceInitialState: State = {
 };
 
 /**
- * What build 147's `clear` keeps of the safety warning as the room goes: one still up is taken down
- * with the room (`WiredUiSliceRoomState`) and does not come up again for a minute.
+ * What is kept of the safety warning on leaving the room: one still up is taken down with the room
+ * (`WiredUiSliceRoomState`) and does not come up again for a minute.
  */
 export const wiredUiSafetySnooze = (state: Pick<State, 'wiredUiSafetyWarningVisible'>): Partial<Pick<State, 'wiredUiSafetySnoozedUntil'>> => (state.wiredUiSafetyWarningVisible
     ? { wiredUiSafetySnoozedUntil: getTimer() + WIRED_UI_SAFETY_SNOOZE_MS }

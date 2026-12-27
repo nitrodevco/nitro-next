@@ -1,4 +1,4 @@
-// Body filled by hand from the AS3 composer.
+// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type PostMessageComposerType = {
@@ -8,7 +8,7 @@ export type PostMessageComposerType = {
     message: string;
 };
 
-/** `PostMessageMessageComposer`: thread 0 starts a thread with `subject`. */
+/** Thread 0 starts a thread with `subject`. */
 export class PostMessageComposer implements IOutgoingPacket<PostMessageComposerType> {
     public constructor(private params: PostMessageComposerType) { }
 

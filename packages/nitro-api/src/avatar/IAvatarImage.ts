@@ -22,15 +22,18 @@ export interface IAvatarImage {
     getHeadRegPoints(setType: AvatarSetType): Point;
     /** Where the face part landed inside the head body part image, if it was drawn. */
     getFaceOffset(setType: AvatarSetType): Point;
-    /** The set's parts rendered into a texture cropped to their union bounds (the Flash `getImage(setType, scale)` behaviour), optionally scaled - the caller owns the returned texture. */
+    /**
+     * The set's parts rendered into a texture cropped to their union bounds, optionally scaled. The
+     * caller owns the texture.
+     */
     getCroppedImage(setType: AvatarSetType, hightlight: boolean, scale?: number): RenderTexture | undefined;
     /** What the set draws on the avatar canvas, in the canvas's pixels, without drawing it; undefined while it draws nothing. */
     getDrawnBounds(setType: AvatarSetType): Rectangle | undefined;
-    /** The avatar canvas's size - `getImage`'s, whatever it draws. */
+    /** The avatar canvas's size (`getImage`'s), whatever it draws. */
     getCanvasSize(): { width: number; height: number } | undefined;
     /**
-     * Build 140's `AvatarImage.unk_d36de8`: how far the running effect's animation moves the head down on
-     * average, and with `includeAvatarSprite` the whole avatar through the effect's `avatar` sprite.
+     * How far the running effect's animation moves the head down on average; with
+     * `includeAvatarSprite`, the whole avatar through the effect's `avatar` sprite.
      */
     getEffectOffsetY(includeAvatarSprite: boolean): number;
     getCroppedImageAsync(setType: AvatarSetType, hightlight: boolean, scale?: number): Promise<ImageLike | undefined>;
@@ -44,14 +47,14 @@ export interface IAvatarImage {
     getScale(): AvatarScaleType;
     getPartColor(partType: AvatarFigurePartType): IPartColor | undefined;
     getSprites(): ISpriteDataContainer[];
-    /** Flash `getServerRenderData`: the figure's parts as the camera's server render draws them. */
+    /** The figure's parts as the camera's server render draws them. */
     getServerRenderData(): RoomObjectSpriteData[];
     getCanvasOffsets(): number[];
     getAsset(name: string): IGraphicAsset | undefined;
     getDirection(): number;
     isAnimating(): boolean;
     isPlaceholder(): boolean;
-    /** A `BlockedAvatarImage`: the generic figure shown for an ignored user. */
+    /** True for the generic figure shown for an ignored user. */
     isBlocked(): boolean;
     /** Drops every cached body part and full image so the next `getImage` re-renders from the current assets. */
     resetCache(): void;

@@ -1,8 +1,7 @@
 /**
- * Build 128's guards on what the client hands the page around it: `_je` / `navigateToURL` open a
- * page only for an http or https URL with no user name or password, resolved against the page
- * (`resolveWebPageUrl`, `openWebPage`, `openHabboMainPage`), and `ExternalInterface.call` calls only
- * the page functions `installBrowserExternalInterfaces_2` allows (`callPageFunction`).
+ * Guards on what the client hands the page around it: a page is opened only for an http or https URL
+ * with no user name or password, resolved against the page (`resolveWebPageUrl`, `openWebPage`,
+ * `openHabboMainPage`), and only the allowed page functions are called (`callPageFunction`).
  */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';

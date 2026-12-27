@@ -24,17 +24,16 @@ import { getRecyclerItemIconUrl } from '#base/views/catalog/recycler/recyclerIte
 import { CATALOG_LIBRARY, catalogTemplateId } from '../catalogTemplates';
 import { useCatalogWidgetView } from '../catalogWidgetView';
 
-/** `onAbortClick` / `onAnimationComplete`: how long the gauge waits before swinging back. */
+/** How long the gauge waits before swinging back after an abort, in milliseconds. */
 const ABORT_RESET_DELAY = 650;
 const FINISH_RESET_DELAY = 1000;
 
 /** `emoji_2_template`'s `y`, where an emotion starts. */
 const EMOTION_START_Y = 210;
 
-/** The `slot_bg_<n>` / `slot_img_<n>` the layout has. */
+/** How many slots the layout has. */
 const LAYOUT_SLOTS = 12;
 
-/** `FrankRecyclerEmotion`'s art. */
 const EMOTIONS = [ 'franks_emotions_blush', 'franks_emotions_heart' ];
 
 interface FrankEmotion {
@@ -42,15 +41,13 @@ interface FrankEmotion {
     asset: string;
     offsetX: number;
     speed: number;
-    /** Seconds since it started (`getTimer() - _startTime`). */
+    /** Seconds since it started. */
     elapsed: number;
 }
 
 /**
- * `pointer_arrow` turned to `RecyclerEngineAnimator`'s rotation (`_arrow.rotation`): drawn into the
- * bitmap, whose own asset is cleared. A `rotation` binding would republish the widget's view, and so
- * redraw the page's template, on every one of the gauge's 60fps ticks; this reads the rotation
- * itself, so a tick redraws only the arrow.
+ * The gauge's pointer. It reads the rotation itself: a `rotation` binding would redraw the page's
+ * template on every one of the gauge's 60fps ticks, while this redraws only the arrow.
  */
 const RecyclerPointerArrow = () => {
     const rotation = useRecyclerStore(x => x.recyclerArrowRotation);
@@ -66,11 +63,7 @@ const RecyclerPointerArrow = () => {
 
 const POINTER_ARROW = <RecyclerPointerArrow />;
 
-/**
- * One `FrankRecyclerEmotion`: a clone of `emoji_2_template` added to `disabled_border` with a blush
- * or a heart, shifted -20 to +49px, rising at 30 to 110px a second while it fades in over 0.8s in
- * steps of a tenth.
- */
+/** One rising blush or heart, fading in as it climbs. */
 const emotionItem = (from: TemplateElement, emotion: FrankEmotion): TemplateItem => {
     // `blend` follows `min(1, t * 1.25)` a tenth at a time, and lands on 1 exactly.
     const fade = Math.min(1, emotion.elapsed * 1.25);
@@ -89,27 +82,16 @@ const emotionItem = (from: TemplateElement, emotion: FrankEmotion): TemplateItem
 };
 
 /**
- * `recyclerWidget` - Flash's `RecyclerCatalogWidget`, its view attached into the page's container
- * (`attachWidgetView`): `renderDucketCost` (`ducket_cost` and `ducket_icon`, both hidden at a cost
- * of 0), `recycler_recycle` (`updateRecycleButton`: `catalog.recycler.button.wait` with the seconds
- * left while the recycler cools down), the slots (`renderSlotGraphics`: `slot_bg_<n>` and
- * `slot_img_<n>` given `ctlg_recycler_slot_bg` up to `numberOfSlots`; `updateSlots`: each item's
- * icon centred in its `slot_img`; `WME_UP` on a slot takes its item back - `releaseSlot`), the
- * gauge (`pointer_arrow`, which `RecyclerEngineAnimator` swings while it shakes the page's
- * `recycle_machine`, and `abort_region` while it runs), and `disabled_border` while the server has
- * the recycler closed (`updateUI`), whose `pat_frank_btn` sends a blush or a heart floating up
- * (`FrankRecyclerEmotion`).
+ * The recycler (`RecyclerCatalogWidget`): ducket cost, item slots, the gauge, and the closed state
+ * with Frank's floating emotions.
  *
- * `init` registers the widget with the recycler, which asks the server for its status; `dispose`
- * cancels it (the inventory stops recycling and the slots empty). `recycle` checks the duckets
- * (`catalog.alert.notenough.activitypoints.title.0`), then runs the gauge - the easter egg when a
- * `wf_act_reset_timers` is in a slot - and when it finishes the items are recycled and the
- * cool down starts. The button is live when the recycler is ready to recycle, the gauge idle and
- * no cool down left.
+ * Mounting asks the server for the recycler's status, and unmounting cancels it, which stops the
+ * inventory recycling and empties the slots. Recycling checks the duckets, runs the gauge (the
+ * easter egg when a `wf_act_reset_timers` is in a slot), then recycles the items and starts the cool
+ * down. The button is live when the recycler is ready, the gauge idle and no cool down left.
  *
- * An item reaches a slot dragged out of the inventory and let go over it (`onSlotMouseEvent`, its
- * icon over the catalogue meanwhile: `CatalogObjectMoverView`), or by a double click in the
- * inventory while the recycler runs (`HabboInventory.recycleSelectedFurni`).
+ * An item reaches a slot when dragged from the inventory and dropped on it, or by a double click in
+ * the inventory while the recycler runs.
  */
 export const CatalogRecyclerWidgetView = () => {
     const { send } = useWebSocketContext();
@@ -133,7 +115,6 @@ export const CatalogRecyclerWidgetView = () => {
     const numberOfSlots = useConfigValue<number>('recycler.number_of_slots') ?? 5;
     const ducketCost = useConfigValue<number>('recycler.ducket_cost') ?? 0;
 
-    // `init` / `dispose`.
     useEffect(() => {
         let rotation = 0;
 
@@ -145,7 +126,6 @@ export const CatalogRecyclerWidgetView = () => {
             },
             setShake: (x, y) => setRecyclerMachineShake(x, y),
         }, () => {
-            // `onAnimationComplete`.
             executeRecycler(send);
             setRecyclerNextAllowedTimestamp(performance.now() + (getRecyclerTimeout() * 1000));
             setTimeout(() => animator.reset(), FINISH_RESET_DELAY);
@@ -164,7 +144,7 @@ export const CatalogRecyclerWidgetView = () => {
         };
     }, [ send, setRecyclerArrowRotation, setRecyclerMachineShake ]);
 
-    // `FrankRecyclerEmotion.onTick`: a 60fps timer while an emotion rises, each gone once it is 50px above the top.
+    // A 60fps timer while an emotion rises; each is gone once it is 50px above the top.
     const rising = emotions.length > 0;
 
     useEffect(() => {
@@ -192,7 +172,6 @@ export const CatalogRecyclerWidgetView = () => {
             return;
         }
 
-        // `easterEggMode`: a `wf_act_reset_timers` in any slot.
         const easterEgg = slots.some(slot => !!slot && (floorItems[slot.typeId]?.className === 'wf_act_reset_timers'));
 
         animatorRef.current?.start(easterEgg);
@@ -264,7 +243,7 @@ export const CatalogRecyclerWidgetView = () => {
     useCatalogWidgetView({
         template: 'recyclerWidget',
         bindings,
-        // `RecyclerEngineAnimator.setShake`: the page's `recycle_machine` moved off its place.
+        // The gauge shakes the page's `recycle_machine`.
         arrange: ((shake.x !== 0) || (shake.y !== 0))
             ? ({ root }) => {
                     const page = root()?.parent?.parent;

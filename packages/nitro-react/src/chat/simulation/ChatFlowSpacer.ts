@@ -4,9 +4,8 @@ import { Point, Rectangle } from 'pixi.js';
 import { IChatFlowBubble } from './IChatFlowBubble';
 
 /**
- * The invisible row spacer line-by-line mode inserts on every scroll-up cycle (the Flash
- * `BlankStyle` bubble): nothing is drawn, it only occupies one scroll step in the simulation so
- * the next real bubble lands a full row lower. Pure simulation state - no React, no sprite.
+ * The invisible row spacer line-by-line mode inserts on every scroll-up cycle. It only occupies one
+ * scroll step in the simulation so the next real bubble lands a full row lower. No React, no sprite.
  */
 let nextSpacerId = -1;
 

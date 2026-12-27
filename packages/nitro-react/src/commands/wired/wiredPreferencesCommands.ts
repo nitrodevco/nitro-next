@@ -1,7 +1,7 @@
 /**
- * The account's wired preferences - the setters of `WiredMenuController` that do more than keep
- * a value: the UI style decides which style the setup dialog opens in. Build 140 dropped the wired
- * whisper switch; its place in the packet always says it is off.
+ * The account's wired preferences: the setters that do more than keep a value. The UI style decides
+ * which style the setup dialog opens in. The packet's place for the dropped wired whisper switch
+ * always says it is off.
  */
 import { WiredSetPreferencesComposer } from '@nitrodevco/nitro-packets';
 
@@ -12,7 +12,6 @@ import { WIRED_STYLE_DEFAULT, WIRED_STYLES, WiredStyleName } from '#base/wired';
 
 import { closeWiredSetup } from './wiredCommands';
 
-/** `WiredMenuController.sendPreferences`. */
 export const sendWiredPreferences = (send: Send) => {
     const { wiredMenuButton, wiredInspectButton, playTestMode, showAllNotifications, wiredUiStyle } = wiredStore.getState();
 
@@ -20,10 +19,9 @@ export const sendWiredPreferences = (send: Send) => {
 };
 
 /**
- * `WiredMenuController.uiStyle` (the setter) into `UserDefinedRoomEventsCtrl.setPreferredWiredStyleByName`:
- * the preference only reaches the dialog while `wired.ui_picker_enabled` is on, an unknown style
+ * The preference only reaches the dialog while `wired.ui_picker_enabled` is on, an unknown style
  * name is ignored, and a change closes the dialog that is open and drops what the elements
- * remembered between edits (`clearCache`: every element's inputs are built anew).
+ * remembered between edits.
  */
 export const setWiredUiStyle = (wiredUiStyle: string) => {
     const state = wiredStore.getState();

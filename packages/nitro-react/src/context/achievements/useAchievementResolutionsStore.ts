@@ -1,4 +1,3 @@
-/** Reactive selectors for the achievement resolution furni's windows (AS3 `AchievementsResolutionController`). */
 import { useStore } from 'zustand';
 
 import { achievementResolutionsStore } from './store/AchievementResolutionsStore';

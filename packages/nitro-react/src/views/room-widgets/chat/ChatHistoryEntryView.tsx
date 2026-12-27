@@ -8,12 +8,10 @@ import { LayoutImage, useTextureFromUrl } from '#base/theme';
 
 import { ChatBubbleBody } from './ChatBubbleBody';
 
-/** `_SafeStr_174.LEFT_MARGIN` / `TIMESTAMP_FIXED_WIDTH`: an entry sits 3 in, its bubble 62 right of that. */
+/** An entry sits 3 in, its bubble 62 right of that. */
 export const CHAT_HISTORY_LEFT_MARGIN = 3;
 export const CHAT_HISTORY_TIMESTAMP_WIDTH = 62;
-/** `ChatHistoryRoomChangeEntry.TOP_MARGIN_HEIGHT`. */
 const ROOM_CHANGE_TOP_MARGIN = 4;
-/** `TEXT_FORMAT_TIMESTAMP` (Ubuntu 12, italic, 0xa0a0a0) and `TEXT_FORMAT` (Ubuntu 12, 0xff0000). */
 const TIMESTAMP_COLOR = 0xa0a0a0;
 const ROOM_NAME_COLOR = 0xff0000;
 const FONT_SIZE = 12;
@@ -22,9 +20,8 @@ const WIDE = 1000;
 export interface ChatHistoryEntryMeasure {
     /** The entry's bitmap height. */
     height: number;
-    /** `IChatHistoryEntryBitmap.overlap.y`. */
     overlapY: number;
-    /** A chat line's bitmap width (`62 + bubble.width`), which its ignore icon goes 5 right of. */
+    /** A chat line's bitmap width (`62 + bubble.width`); its ignore icon goes 5 right of it. */
     width?: number;
 }
 
@@ -36,21 +33,21 @@ interface ChatHistoryEntryViewProps {
     onTap: (entry: ChatHistoryEntry) => void;
 }
 
-/** `getTimeStampNow` as the bitmap draws it: italic grey. */
 const useTimestamp = (time: string) => useChatBubbleText(`<i>${time}</i>`, 'Ubuntu', FONT_SIZE, TIMESTAMP_COLOR, WIDE);
 
 const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps & { entry: Extract<ChatHistoryEntry, { kind: 'chat' }> }) => {
     const { style, layout, backgroundTexture, shownFaceTexture, render, mark } = useChatBubbleVisual(entry.data, CHAT_BUBBLE_WIDTH_NORMAL);
     const timestamp = useTimestamp(entry.time);
 
-    // `new BitmapData(62 + bubble.width, bubble.height)`, stacked by `height - overlap.y - 8`.
+    // As Flash's bitmap: `62 + bubble.width` by `bubble.height`, stacked by `height - overlap.y -
+    // 8`.
     useLayoutEffect(() => {
         if (style && layout) onMeasure(entry.id, { height: Math.trunc(layout.bubbleHeight), overlapY: layout.overlap.y, width: CHAT_HISTORY_TIMESTAMP_WIDTH + Math.round(layout.bubbleWidth) });
     }, [ entry.id, style, layout, onMeasure ]);
 
     if (!style || !layout || !backgroundTexture) return null;
 
-    // `Math.max(3, 3 + overlap.top)`: the stamp is drawn 3 down, or at the bubble's own top.
+    // The stamp is drawn 3 down, or at the bubble's own top.
     const stampY = Math.max(3, 3 + layout.overlap.y);
 
     return (
@@ -71,7 +68,7 @@ const ChatLineEntry = ({ entry, y, onMeasure, onTap }: ChatHistoryEntryViewProps
                 />
             )}
             <pixiContainer
-                // `drawToBitmap`: what the mark sticks out by is moved into the bitmap.
+                // What the mark sticks out by is moved into the bitmap.
                 x={CHAT_HISTORY_TIMESTAMP_WIDTH - (layout.mark?.x ?? 0)}
                 y={-(layout.mark?.y ?? 0)}
                 eventMode="none"
@@ -94,7 +91,7 @@ const RoomChangeEntry = ({ entry, y, onMeasure }: ChatHistoryEntryViewProps & { 
     const name = useChatBubbleText(entry.roomName, 'Ubuntu', FONT_SIZE, ROOM_NAME_COLOR, WIDE);
     const icon = useTextureFromUrl(LayoutImage('habbo-free-flow-chat-com/room_change.png'));
 
-    // `new BitmapData(415, textHeight + 5 + 8 + 4)`; no overlap.
+    // As Flash's bitmap: 415 by `textHeight + 5 + 8 + 4`, with no overlap.
     useLayoutEffect(() => {
         if (name) onMeasure(entry.id, { height: Math.trunc(name.textHeight + 5 + 8 + ROOM_CHANGE_TOP_MARGIN), overlapY: 0 });
     }, [ entry.id, name, onMeasure ]);
