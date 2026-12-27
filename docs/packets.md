@@ -28,16 +28,44 @@ the two differ. It can be edited by hand for a server with other ids: change an 
 both sides. One that only Habbo's newer clients have takes a free id from 7700-7799, the block the
 two repositories share: Habbo's own ids for it change with every build.
 
-### Building for a hotel
+### One build serves any hotel
 
-A Turbo hotel can give every packet a new random id, and can have its connections encrypted (its
-`docs/packet-ids.md`). It serves the manifest a client must be built with, and the build fetches it
-when the repository's `.env` (or the host's environment) names the hotel:
+A build does not compile the ids in. It writes them, with the hotel's public key when it has one, to
+a file of their own that the page loads before the client: `assets/hotel-<hash>.js`, a plain script
+that sets `NitroPackets` (`packages/nitro-react/scripts/client-release.ts`). A Turbo hotel that
+publishes the client writes its own file in that one's place and changes the name in `index.html`,
+so new ids need no new build. Beside `index.html`, `client.json` says what the server needs to know:
+
+| Key | What it is |
+| --- | --- |
+| `format` | How the build is to be stamped; goes up when a server must do it another way |
+| `build` | The build's name, as `index.html`'s `nitro-build` has it |
+| `hotel` | The hotel's file in this build; `index.html` names it once and nothing else does |
+| `incoming`, `outgoing` | The names of the packets the client has; a server that lacks one refuses the build |
+
+`yarn dev` has no such file: the ids are the module they come from.
+
+### Sending a build to a hotel
 
 ```ini
-TURBO_MANIFEST_URL=https://admin.example.com/api/client-build/manifest
+TURBO_MANIFEST_URL=https://admin.example.com/api/admin/client-build/manifest
 TURBO_BUILD_TOKEN=the hotel's build token
 ```
+
+With these in the repository's `.env` (or the environment), `yarn client:send` builds the client with
+the stock ids, zips `dist` and sends it to the hotel. It is then under **Client → Releases** on the
+hotel's panel, to be deployed to the hotel's targets, or goes live by itself where the hotel says so.
+Zipping `dist` by hand and uploading it there does the same. Turbo's `docs/client-releases.md` has
+the setup.
+
+The token is made on the panel (**Client → Targets**, *Generate a build token*). Neither key starts
+with `VITE_`, so neither reaches the browser: keep the token out of any `VITE_` variable.
+
+### Building for a hotel
+
+For a client the hotel cannot publish itself, such as one on a static host that builds from the
+repository, the build takes that hotel's manifest instead (Turbo's `docs/packet-ids.md`). A plain
+`yarn build-client`, or `yarn dev`, does so when the two keys above are set:
 
 - The fetched manifest takes the committed file's place for that build and for `yarn dev`
   (`packetManifest` in `packages/nitro-react/vite.config.ts`); nothing is written to the
@@ -45,12 +73,10 @@ TURBO_BUILD_TOKEN=the hotel's build token
 - A hotel that cannot be read, a wrong token, or a manifest without an id for a packet this client
   has **fails the build**: a client with other ids is only turned away at its hello.
 - While the hotel's encryption is on, the manifest has its RSA public key too (`encryption`, a
-  `modulus` and an `exponent` in hex). It is compiled in as `SERVER_PUBLIC_KEY`, and a client that has
-  one encrypts its connection
+  `modulus` and an `exponent` in hex), which the client reads as `SERVER_PUBLIC_KEY`. A client that
+  has one encrypts its connection
   ([Encrypting the connection](turbo-development.md#encrypting-the-connection)). The committed file
-  has none.
-- Neither key of the `.env` starts with `VITE_`, so neither reaches the browser. Only what the
-  manifest holds is in the output. Keep the token out of any `VITE_` variable.
+  has none. A shuffle on the hotel's panel changes the ids and the key together.
 - When the build is written it tells the hotel (`POST .../finished` with the revision). The hotel
   warns everyone online, then starts speaking the new ids and closes every connection with
   disconnect reason 122; the client loads its page again on that reason
@@ -60,17 +86,9 @@ TURBO_BUILD_TOKEN=the hotel's build token
   too early, players reload into the old build and are turned away until the new one is up.
 - The page is loaded again at its own address. If that address carries a single-use `sso`
   ticket, the hosting site has to issue a new one on reload, as it does for any refresh.
+- Serve `index.html` uncached, so a reload gets the new build.
 
-Setting this up step by step - the token, which of the three ways of publishing applies to a
-host, caching and `sso` tickets on reload, and a first rotation to try it - is in Turbo's
-`docs/packet-ids.md`, *Setting it up*. In short:
-
-1. Save a build token on the hotel's panel (Server → Packet ids) and put it, with the manifest's
-   address, in the build's environment or the root `.env` (the two keys above).
-2. If the host serves the build's output as soon as the build ends, that is all. If it publishes
-   later, add `TURBO_BUILD_REPORT=off` and make `yarn packets:activate` the last step of the deploy.
-3. Serve `index.html` uncached, so a reload gets the new build.
-4. Build once and look for `Packet ids of revision ..., from the hotel` in the output.
+A build that did take the hotel's manifest says `Packet ids of revision ..., from the hotel`.
 
 ### After updating to manifest ids
 
@@ -88,7 +106,7 @@ Once, for a checkout or a hotel that predates the manifest:
 - **Update client and server together**: Turbo's own packets moved to 19900-19912 in both manifests.
 
 `yarn dev:prebundle` pre-bundles `nitro-packets` outside the plugin, so it always has the
-committed ids and no encryption key; use plain `yarn dev` against a hotel that rotated.
+committed ids and no encryption key; use plain `yarn dev` against a hotel that shuffled its ids.
 
 ### Plugin packets have no id in the client
 

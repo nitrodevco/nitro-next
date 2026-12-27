@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
 import manifest from '../packet-manifest.json';
-import { checkPacketManifest, fetchPacketManifest, finishedUrl, packetManifestSource, reportBuildFinished, reportsWhenBuilt } from '../scripts/packet-manifest';
+import { checkPacketManifest, fetchPacketManifest, finishedUrl, packetManifestSource, reportBuildFinished, reportsWhenBuilt, sendRelease } from '../scripts/packet-manifest';
 import { GetIncomingPackets } from '../src/GetIncomingPackets';
 import { GetOutgoingPackets } from '../src/GetOutgoingPackets';
 import { IncomingHeader } from '../src/IncomingHeader';
@@ -20,22 +20,28 @@ const rotated = () => {
     return { revision: 'TURBO-0123456789abcdef', incoming: move(manifest.incoming, 'DisconnectReasonMessage'), outgoing: move(manifest.outgoing, 'ClientHelloComposer') };
 };
 
-/** A hotel's two build routes: the manifest for the right token, and what it was told is finished. */
+/** A hotel's three build routes: the manifest for the right token, what it was told is finished, and the releases it was sent. */
 const hotel = async (served: unknown) => {
     const finished: string[] = [];
+    const releases: Buffer[] = [];
     const server = createServer((request, response) => {
-        let body = '';
+        const chunks: Buffer[] = [];
 
-        request.on('data', (chunk: Buffer) => (body += chunk.toString()));
+        request.on('data', (chunk: Buffer) => chunks.push(chunk));
         request.on('end', () => {
+            const body = Buffer.concat(chunks).toString();
+
             if (request.headers.authorization !== `Bearer ${TOKEN}`) {
                 response.statusCode = 401;
                 response.end('{"error":"That is not the build token."}');
-            } else if ((request.method === 'GET') && (request.url === '/api/client-build/manifest')) {
+            } else if ((request.method === 'GET') && (request.url === '/api/admin/client-build/manifest')) {
                 response.end(JSON.stringify(served));
-            } else if ((request.method === 'POST') && (request.url === '/api/client-build/finished')) {
+            } else if ((request.method === 'POST') && (request.url === '/api/admin/client-build/finished')) {
                 finished.push((JSON.parse(body) as { revision: string }).revision);
                 response.end('{"activating":true,"reloadNoticeSeconds":30}');
+            } else if ((request.method === 'POST') && (request.url === '/api/admin/client-build/release')) {
+                releases.push(Buffer.concat(chunks));
+                response.end('{"message":"Release 4 waits to be deployed."}');
             } else {
                 response.statusCode = 404;
                 response.end();
@@ -45,7 +51,7 @@ const hotel = async (served: unknown) => {
 
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
 
-    return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/client-build/manifest`, finished, close: () => new Promise(resolve => server.close(resolve)) };
+    return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/admin/client-build/manifest`, finished, releases, close: () => new Promise(resolve => server.close(resolve)) };
 };
 
 void test('the headers are the manifest\'s ids, and the hello\'s revision its revision', () => {
@@ -130,9 +136,22 @@ void test('a build with the wrong token, or a hotel that is not there, fails ins
 void test('the hotel is named by the environment, and never without its token', () => {
     assert.equal(packetManifestSource({}), undefined);
     assert.equal(packetManifestSource({ TURBO_MANIFEST_URL: '  ' }), undefined);
-    assert.deepEqual(packetManifestSource({ TURBO_MANIFEST_URL: 'https://admin.example.com/api/client-build/manifest', TURBO_BUILD_TOKEN: ' t ' }), { url: 'https://admin.example.com/api/client-build/manifest', token: 't' });
-    assert.throws(() => packetManifestSource({ TURBO_MANIFEST_URL: 'https://admin.example.com/api/client-build/manifest' }), /without TURBO_BUILD_TOKEN/);
-    assert.equal(finishedUrl('https://admin.example.com/api/client-build/manifest'), 'https://admin.example.com/api/client-build/finished');
+    assert.deepEqual(packetManifestSource({ TURBO_MANIFEST_URL: 'https://admin.example.com/api/admin/client-build/manifest', TURBO_BUILD_TOKEN: ' t ' }), { url: 'https://admin.example.com/api/admin/client-build/manifest', token: 't' });
+    assert.throws(() => packetManifestSource({ TURBO_MANIFEST_URL: 'https://admin.example.com/api/admin/client-build/manifest' }), /without TURBO_BUILD_TOKEN/);
+    assert.equal(finishedUrl('https://admin.example.com/api/admin/client-build/manifest'), 'https://admin.example.com/api/admin/client-build/finished');
     assert.equal(reportsWhenBuilt({}), true);
     assert.equal(reportsWhenBuilt({ TURBO_BUILD_REPORT: 'OFF' }), false);
+});
+
+void test('a release is sent as it is, with the token, and the hotel says what became of it', async () => {
+    const { url, releases, close } = await hotel(undefined);
+    const zip = Uint8Array.from([ 80, 75, 3, 4, 0, 255 ]);
+
+    try {
+        assert.equal(await sendRelease({ url, token: TOKEN }, zip), 'Release 4 waits to be deployed.');
+        assert.deepEqual(releases.map(sent => [ ...sent ]), [ [ ...zip ] ]);
+        await assert.rejects(sendRelease({ url, token: 'another' }, zip), /Could not send the client to the hotel: the hotel answered 401/);
+    } finally {
+        await close();
+    }
 });

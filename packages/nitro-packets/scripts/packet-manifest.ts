@@ -18,9 +18,9 @@ export type PacketManifestFile = {
     encryption?: { modulus: string; exponent: string };
 };
 
-/** Where a hotel serves the manifest and hears of a finished build, and the token for both. */
+/** Where a hotel serves the manifest, hears of a finished build and takes in a release, and the token for all three. */
 export type PacketManifestSource = {
-    /** The hotel's `GET /api/client-build/manifest`, whole. */
+    /** The hotel's `GET /api/admin/client-build/manifest`, whole. */
     url: string;
     token: string;
 };
@@ -125,7 +125,7 @@ export const fetchPacketManifest = async (source: PacketManifestSource, base: Pa
     try {
         served = await response.json();
     } catch {
-        throw new Error('Could not read the hotel\'s packet manifest: its answer is not JSON. Is TURBO_MANIFEST_URL the whole address of /api/client-build/manifest?');
+        throw new Error('Could not read the hotel\'s packet manifest: its answer is not JSON. Is TURBO_MANIFEST_URL the whole address of /api/admin/client-build/manifest?');
     }
 
     return checkPacketManifest(served, base);
@@ -138,6 +138,17 @@ export const fetchPacketManifest = async (source: PacketManifestSource, base: Pa
  */
 export const reportBuildFinished = async (source: PacketManifestSource, revision: string) => {
     await request(finishedUrl(source.url), source.token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision }) }, `tell the hotel the build of ${revision} is finished`);
+};
+
+/** Where the hotel takes in a build as a release: `release` beside the manifest's own address. */
+export const releaseUrl = (manifestUrl: string) => new URL('release', manifestUrl).toString();
+
+/** Sends the hotel a build of the client, zipped, to publish as its own (`yarn client:send`). Answers with what the hotel says it did with it. */
+export const sendRelease = async (source: PacketManifestSource, zip: Uint8Array<ArrayBuffer>): Promise<string> => {
+    const response = await request(releaseUrl(source.url), source.token, { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: zip }, 'send the client to the hotel');
+    const { message } = await response.json() as { message: string };
+
+    return message;
 };
 
 /** The hotel a build is for, from its environment: undefined when it names none, and an error when it names one without a token. */

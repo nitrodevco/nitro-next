@@ -6,6 +6,7 @@ import path from 'node:path';
 import { defineConfig, loadEnv, Plugin } from 'vite';
 
 import { BUILT_REVISION_FILE, fetchPacketManifest, PacketManifestFile, packetManifestSource, reportBuildFinished, reportsWhenBuilt } from '../nitro-packets/scripts/packet-manifest';
+import { CLIENT_RECORD_FILE, clientRecord, HOTEL_PACKETS_MODULE, hotelFile } from './scripts/client-release';
 
 const r = (p: string) => `${import.meta.dirname}/${p}`;
 
@@ -125,16 +126,26 @@ const skinMap = (): Plugin => {
  * the public key it encrypts with when the hotel does. A hotel that cannot be read fails the build:
  * a client with other ids would only be turned away.
  *
+ * The manifest is built as a file of its own (`scripts/client-release.ts`), which the page loads
+ * before the client, so a hotel that publishes this build can put its own in that file's place.
+ *
  * When the build is written it tells the hotel (`TURBO_BUILD_REPORT=off` leaves that to
  * `yarn packets:activate`, for a host that publishes later), which then warns everyone online and
  * starts speaking the new ids. The token stays in this process: only the manifest reaches the output.
  */
-const packetManifest = (env: Record<string, string | undefined>): Plugin => {
+const packetManifest = (env: Record<string, string | undefined>, build: string): Plugin => {
     const file = path.resolve(r('../nitro-packets/packet-manifest.json'));
     const source = packetManifestSource(env);
+    const hotelPackets = '\0nitro-hotel-packets';
     let manifest: Promise<PacketManifestFile> | undefined;
     let command = 'serve';
     let written = false;
+
+    const read = async () => {
+        const stock = JSON.parse(readFileSync(file, 'utf8')) as PacketManifestFile;
+
+        return source ? fetchPacketManifest(source, stock) : stock;
+    };
 
     return {
         name: 'turbo-packet-manifest',
@@ -142,16 +153,36 @@ const packetManifest = (env: Record<string, string | undefined>): Plugin => {
         configResolved(config) {
             command = config.command;
         },
+        resolveId(id, importer) {
+            return ((command === 'build') && importer && (path.resolve(path.dirname(importer), id) === file)) ? hotelPackets : undefined;
+        },
         async load(id) {
-            if (!source || (path.resolve(id.split('?')[0]) !== file)) return undefined;
+            const built = id === hotelPackets;
 
-            manifest ??= fetchPacketManifest(source, JSON.parse(readFileSync(file, 'utf8')) as PacketManifestFile);
+            if (!built && (!source || (path.resolve(id.split('?')[0]) !== file))) return undefined;
+
+            manifest ??= read();
 
             const served = await manifest;
 
-            this.info(`Packet ids of revision ${served.revision}, from the hotel, ${served.encryption ? 'with its encryption key' : 'which does not encrypt'}`);
+            if (source) this.info(`Packet ids of revision ${served.revision}, from the hotel, ${served.encryption ? 'with its encryption key' : 'which does not encrypt'}`);
 
-            return JSON.stringify(served);
+            return built ? HOTEL_PACKETS_MODULE : JSON.stringify(served);
+        },
+        transformIndexHtml: {
+            order: 'post',
+            async handler() {
+                if (!manifest) return;
+
+                // Deferred: it runs after the page's own inline scripts and before the client, a module further down.
+                return [ { tag: 'script', attrs: { defer: true, src: `/${hotelFile(await manifest).fileName}` }, injectTo: 'head-prepend' } ];
+            },
+        },
+        async generateBundle() {
+            if (!manifest) throw new Error('The build never read packet-manifest.json, so it does not carry the hotel\'s packet ids.');
+
+            this.emitFile({ type: 'asset', ...hotelFile(await manifest) });
+            this.emitFile({ type: 'asset', fileName: CLIENT_RECORD_FILE, source: JSON.stringify(clientRecord(build, await manifest)) });
         },
         writeBundle() {
             written = true;
@@ -161,8 +192,7 @@ const packetManifest = (env: Record<string, string | undefined>): Plugin => {
             order: 'post',
             sequential: true,
             async handler() {
-                if (!source || (command !== 'build') || !written) return;
-                if (!manifest) throw new Error('The build never read packet-manifest.json, so it does not carry the hotel\'s packet ids.');
+                if (!source || !manifest || (command !== 'build') || !written) return;
 
                 const { revision } = await manifest;
                 const kept = r(`../../${BUILT_REVISION_FILE}`);
@@ -274,7 +304,7 @@ export default defineConfig(({ mode, command }) => {
         },
     },
     plugins: [
-        packetManifest(turboEnv),
+        packetManifest(turboEnv, build),
         pruneBundledAssets(),
         skinMap(),
         buildMeta(build),
