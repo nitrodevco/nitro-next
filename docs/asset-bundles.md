@@ -1,23 +1,25 @@
 # Asset bundles
 
-Everything the client draws that is not downloaded from the hotel ships in a `.nitro` bundle, the
-zip archive the room engine loads furniture, pets and figures from, so one `AssetManager` holds
-every bitmap and `GetAssetManager().getTexture(<name>)` reaches any of them from anywhere.
-`scripts/build-asset-bundles.ts` writes them:
+Everything the client draws comes in a `.nitro` bundle, the zip archive the room engine loads
+furniture, pets and figures from, so one `AssetManager` holds every bitmap and
+`GetAssetManager().getTexture(<name>)` reaches any of them from anywhere. The client ships no bitmap
+and no sound of its own: each is a Flash library's, in the bundle turbo-admin builds of that library.
+It ships only its fonts, which `scripts/build-asset-bundles.ts` packs:
 
 ```sh
 yarn workspace @nitrodevco/nitro-react build-asset-bundles     # all of them
-node scripts/build-asset-bundles.ts nitro-layouts fonts        # or just these
+node scripts/build-asset-bundles.ts fonts                      # or just this one
 ```
 
-| Bundle | Mode | Holds |
-|---|---|---|
-| `nitro-layouts` | loose | the client's own art no Flash library has: the floor plan editor's tiles under `assets/window-manager`, `assets/avatar-editor` |
-| `fonts` | loose | the captured `*.air51.json` AIR bundles |
-| `fonts-extended` | loose | the rest of the same captures (Cyrillic, Greek, Latin Extended-B and beyond), loaded the first time a text has a glyph `fonts` lacks |
-| `font-faces` | loose | the `.ttf` faces the browser falls back to |
-| `loading-screen` | loose | `assets/loading-screen` - the loading screen's frame and photos, loaded by name before anything else and unloaded (`unloadAssetBundle`) once the client replaces the screen |
-| `onboarding` | loose | `assets/onboarding` - the new user flow's art, loaded by name when the flow opens |
+| Bundle | Holds |
+|---|---|
+| `fonts` | the captured `*.air51.json` AIR bundles |
+| `fonts-extended` | the rest of the same captures (Cyrillic, Greek, Latin Extended-B and beyond), loaded the first time a text has a glyph `fonts` lacks |
+| `font-faces` | the `.ttf` faces the browser falls back to |
+
+The faces are in the window manager's library too, and the glyphs the captures hold. They stay here
+because turbo-admin's bundles leave a library's fonts out: every boot loads the window manager's
+bundle, which all of that library's fonts would make nearly four times as large.
 
 The window templates are built in turbo-admin from a client release and served from
 images.nitrodev.co, one bundle per Flash library, named after it and loaded from
@@ -61,8 +63,15 @@ The client's own sounds - the UI's, the games' and the cuckoo clock's - are the 
 release with each sound as `<asset>.mp3`. `HabboSoundManager` loads it the first time one plays and
 decodes the bytes (`getBundleBinary`). A hotel that has not published it plays none of them.
 
-The client ships no copy: with a key (or `asset.bundles.templates`) unset, that bundle is not
-loaded - and without the window manager's, no window has its chrome.
+Two screens load a library by name and let go of it (`unloadAssetBundle`) once they are done, as
+nothing else draws from it: the loading screen `habbo-air` - its frame and photos, before anything
+else (`NitroView`) - and the new user flow `habbo-loader-ui`, beside `habbo-friend-bar-com`, which
+stays (`OnboardingComponent`).
+
+turbo-admin builds every library the release has, so a new one can be drawn from once the hotel has
+published it. The client ships no copy: a library the hotel has not published, or with
+`asset.bundles.templates` unset, is not drawn - the loading screen has no photo without `habbo-air`,
+and no window has its chrome without the window manager's.
 
 ### Theme packs
 
@@ -103,41 +112,32 @@ the dead url is not requested again until the page reloads.
   colour of its own through the frame variants' `tintColor`, and the Volter frames' own colours are
   styles 0 (blue), 1 (grey) and 2 (yellow).
 
-An **atlas** bundle packs its PNGs into one sheet plus a Pixi `SpritesheetData` manifest
-(`<name>.png` + `<name>_spritesheet.json`): one GPU upload the per-asset textures share. A
-**loose** bundle has one PNG entry, and texture, per asset. `<name>.json` is the asset data (the
-collection's name and its assets); every other JSON entry is a table for that bundle's own
-consumer, read back with `getBundleFile`, and anything else is bytes (`getBundleBinary`).
-
-Which mode a bundle wants is measured, not a rule. Packing shrank the old wired art by a quarter
-(427 -> 316 KiB) and grew the old layout art by a third (699 -> 902 KiB): many small homogeneous
-PNGs deflate better than one big sheet of mixed art, whose ~7-18% of unused space is real pixels
-that still encode. Re-measure before switching a bundle's mode, and keep the atlas where the win
-is texture count rather than bytes.
+A bundle holds its bitmaps in one of two ways: one PNG entry, and texture, each, or on one sheet with
+a Pixi `SpritesheetData` manifest (`<name>.png` + `<name>_spritesheet.json`), one GPU upload the
+per-asset textures share. `<name>.json` is the asset data (the collection's name and its assets);
+every other JSON entry is a table for that bundle's own consumer, read back with `getBundleFile`, and
+anything else is bytes (`getBundleBinary`).
 
 The rules:
 
-- **An asset's name is its path under `public/assets`**, extension dropped, `/` and any remaining
-  `.` turned into `-`: `window-manager/tile_preview_0.png` -> `window-manager-tile_preview_0`. That
-  makes it unique across every bundle by construction, and the build fails on a collision.
-  `LayoutImage` builds exactly that name, and a library bitmap's `<library>-<asset>` the same way
-  from `<library>/<asset>.png` (no folder here shares a library's name). The dot matters:
+- **A bitmap's name is `<library>-<asset>`**, the asset's name in the library without its `_png`.
+  `LayoutImage` builds it from `<library>/<asset>.png`, any remaining `.` turned into `-`:
   `GraphicAssetCollection.removeFileExtension` cuts a name at its last dot, which would make
-  `x-0.12.png` and its `x-0.2.png` sibling arrive as one asset.
-- **The loose PNGs are build input, not files the client fetches.** They stay under
-  `public/assets/<folder>/` for the drift checks, but `vite.config.ts`'s `pruneBundledAssets`
-  deletes them from `dist/` after the build, by the `absorbed` list in
-  `public/assets/bundles/bundles.json`. There is no url fallback behind a bundle: a missing asset is
-  a console error, not a slow path.
+  `x-0.12.png` and its `x-0.2.png` sibling arrive as one asset. `scripts/drift/assets.py` holds every
+  name in the client's sources to the library as `scripts/habbo-js-resources` has it.
+- **Add no bitmap to the client.** Draw the library's. Anything else goes in a bundle the hotel serves.
+- **The files under `public/assets` are build input, not files the client fetches.**
+  `vite.config.ts`'s `pruneBundledAssets` deletes them from `dist/` after the build, by the `absorbed`
+  list in `public/assets/bundles/bundles.json`. There is no url fallback behind a bundle: a missing
+  asset is a console error, not a slow path.
 - **Rebuild after touching anything under `public/assets/**`.** A bundle a revision behind does not
-  fail; it draws the old art. `bundles.json` records the file behind every asset, so the pack is
-  auditable rather than trusted.
+  fail; `scripts/drift/asset_bundles.py` finds it by the digest in `bundles.json`.
 - **What is preloaded is `asset.bundles.preload` in `nitro-config.json`**, fetched by
   `preloadAssetBundles()` before the first view renders. A Flash library's bundle that is not
   preloaded loads lazily, as above (`lazyBundleForAsset` in `utils/assetBundles.ts`). `font-faces`
   is not preloaded either; `preloadFlashFonts` starts it in the background.
   `scripts/drift/bundle_loading.py` requires every bundle built here to be preloaded or loaded by
-  name in code: a bundle reached by neither is art that never draws.
+  name in code: a bundle reached by neither is never used.
 - **The builder owns `public/assets/bundles/`.** A full run deletes the archives the previous
   `bundles.json` lists that the current table no longer builds, so a renamed bundle leaves no old
   file behind to be served. A `.nitro` no manifest ever named is left alone.

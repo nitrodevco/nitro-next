@@ -1,7 +1,7 @@
 /**
  * The renderer, and what it shows while the client loads - `HabboAir`'s part in the Flash client.
  *
- * As soon as the renderer is up, the loading screen's art (`loading-screen`, the frame and the
+ * As soon as the renderer is up, the loading screen's art (the `habbo-air` library's frame and the
  * photos it picks from) and the fonts its texts are set in come first, and `HabboLoadingScreen`
  * goes up. Then the preloaded bundles, the fonts, the theme, the chat styles and the room engine
  * load together, and once they and the gamedata are in, the connection opens. The client replaces
@@ -31,7 +31,7 @@ import { useWebSocketContext } from '#base/context/communication';
 import { registerAlertDialogHandlers } from '#base/handlers';
 import { ModalLayer, PixiApplicationRoot, preloadFlashFonts, preloadThemeAssets, setFontFaceOverrides, setTextStyleOverrides, WindowLayer } from '#base/theme';
 import { loadTextFonts, TEXT_FONTS_KEY } from '#base/theme/textFonts';
-import { isPreviewHost, loadAssetBundle, preloadAssetBundles, unloadAssetBundle } from '#base/utils';
+import { isPreviewHost, loadTemplateBundle, preloadAssetBundles, unloadAssetBundle } from '#base/utils';
 
 import { MainView } from './MainView';
 import { LOADING_SCREEN_KEY, LoadingScreenStyle, parseLoadingScreenStyle } from './views/loading-screen/loadingScreenStyle';
@@ -44,6 +44,9 @@ const INITIAL_PROGRESS = 0.6;
 
 /** The loads `setup` counts: the bundles, the fonts, the theme, the chat styles and the room engine. */
 const SETUP_STEPS = 5;
+
+/** The library with the loading screen's art, as Habbo's client has it. */
+const SPLASH_LIBRARY = 'habbo-air';
 
 /** `PhotoSplashScreen.unk_63be04`: how many photos it picks from. */
 const SPLASH_PHOTOS = 30;
@@ -120,7 +123,7 @@ export const NitroView = ({ dataLoaded, dataTotal }: NitroViewProps) => {
                 if (!isPreviewHost()) startThemeLive();
 
                 // The theme's font files too: a text style naming one draws in it from the first frame.
-                await Promise.all([ loadAssetBundle('loading-screen'), preloadFlashFonts(), loadTextFonts(GetConfigValue(TEXT_FONTS_KEY)) ]);
+                await Promise.all([ loadTemplateBundle(SPLASH_LIBRARY), preloadFlashFonts(), loadTextFonts(GetConfigValue(TEXT_FONTS_KEY)) ]);
 
                 setSplash({ photo: 1 + Math.floor(Math.random() * SPLASH_PHOTOS), seed: Math.random() });
 
@@ -159,7 +162,7 @@ export const NitroView = ({ dataLoaded, dataTotal }: NitroViewProps) => {
 
     // The screen never comes back once the client is up, so nothing draws its art any more.
     useEffect(() => {
-        if (showClient) unloadAssetBundle('loading-screen');
+        if (showClient) unloadAssetBundle(SPLASH_LIBRARY);
     }, [ showClient ]);
     const stepsDone = 1 + dataLoaded + setupDone + (isAuthenticated ? 1 : 0);
     const stepsTotal = 1 + dataTotal + SETUP_STEPS + (isPreviewHost() ? 0 : 1);

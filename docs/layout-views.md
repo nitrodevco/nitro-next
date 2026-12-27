@@ -56,9 +56,7 @@ whose layout draws the bitmap (or the window manager's, as above), never whichev
 happens to have the name. `scripts/drift/assets.py` holds every literal
 `LayoutImage('<library>/...')` to the library as `scripts/habbo-js-resources` has it.
 
-The art no library has - the floor plan editor's tiles, the avatar editor's remove-selection icon -
-is the client's own, under `public/assets/<folder>/` and named after its path
-(`window-manager/tile_preview_0.png`).
+The client ships no art of its own: a bitmap a view draws is always a library's.
 
 ## Reference builds
 

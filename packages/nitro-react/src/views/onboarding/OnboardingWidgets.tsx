@@ -1,7 +1,7 @@
 /**
  * The new user flow's own widget kit - Flash's `onBoardingHcUi` package, which draws with bitmaps
- * embedded in the client rather than the window manager's skins. The bitmaps are in the
- * `onboarding` bundle, named after the Flash classes that embed them.
+ * embedded in the client rather than the window manager's skins. The bitmaps are the
+ * `habbo-loader-ui` library's.
  *
  * - `OnboardingText`: `LoaderUI.createTextField` - Ubuntu at a size and colour, optionally bold,
  *   italic or wrapped to a width.
@@ -17,9 +17,7 @@
 import { BLEND_MODES, Container as PixiContainer, Texture } from 'pixi.js';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Box, BoxLayout, getTextureSilhouette, ThemeImage, ThemeText, toCssHexColor, useLayoutSize, useTextureFromUrl } from '#base/theme';
-
-import { onboardingAsset } from './onboardingAsset';
+import { Box, BoxLayout, getTextureSilhouette, LayoutImage, ThemeImage, ThemeText, toCssHexColor, useLayoutSize, useTextureFromUrl } from '#base/theme';
 
 /** `LoaderUI.HITCH_TEXT_BODY_COLOUR`. */
 export const HITCH_TEXT_BODY_COLOUR = '#7ecaee';
@@ -52,7 +50,7 @@ export const OnboardingText = ({ text, size, color, bold = false, italic = false
 );
 
 interface OnboardingImageProps {
-    name: string;
+    src: string;
     x?: number;
     y?: number;
     alpha?: number;
@@ -60,11 +58,11 @@ interface OnboardingImageProps {
     visible?: boolean;
 }
 
-/** A bundled bitmap at its own size. */
-export const OnboardingImage = ({ name, x = 0, y = 0, alpha, blendMode, visible = true }: OnboardingImageProps) => (visible
+/** A bitmap at its own size. */
+export const OnboardingImage = ({ src, x = 0, y = 0, alpha, blendMode, visible = true }: OnboardingImageProps) => (visible
     ? (
             <ThemeImage
-                src={onboardingAsset(name)}
+                src={src}
                 alpha={alpha}
                 blendMode={blendMode}
                 layout={{ position: 'absolute', left: x, top: y }}
@@ -73,7 +71,7 @@ export const OnboardingImage = ({ name, x = 0, y = 0, alpha, blendMode, visible 
     : null);
 
 interface OnboardingNineSliceProps {
-    name: string;
+    src: string;
     left: number;
     top: number;
     right: number;
@@ -84,9 +82,9 @@ interface OnboardingNineSliceProps {
     layout?: BoxLayout;
 }
 
-/** A bundled bitmap stretched over a box by its 3x3 grid. */
-export const OnboardingNineSlice = ({ name, left, top, right, bottom, width, height, tint = 0xffffff, layout }: OnboardingNineSliceProps) => {
-    const texture = useTextureFromUrl(onboardingAsset(name));
+/** A bitmap stretched over a box by its 3x3 grid. */
+export const OnboardingNineSlice = ({ src, left, top, right, bottom, width, height, tint = 0xffffff, layout }: OnboardingNineSliceProps) => {
+    const texture = useTextureFromUrl(src);
 
     if (!texture) return null;
 
@@ -181,11 +179,11 @@ export const OnboardingButton = ({ skins, width, height, onPress, active = true,
 
 /** `RoundButton`'s skins: the 50x53 round grid button. */
 const ROUND_BUTTON_SKINS: OnboardingButtonSkins = {
-    normal: <OnboardingImage name="button_grid" />,
-    pressed: <OnboardingImage name="button_grid_selected_inactive" />,
-    inactive: <OnboardingImage name="button_grid" />,
-    editing: <OnboardingImage name="button_grid_selected_active" />,
-    rollover: <OnboardingImage name="button_grid_over" />,
+    normal: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid.png')} />,
+    pressed: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid_selected_inactive.png')} />,
+    inactive: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid.png')} />,
+    editing: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid_selected_active.png')} />,
+    rollover: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid_over.png')} />,
 };
 
 /** `RoundButton` (50x53): a part of the grid, its thumbnail inside. */
@@ -200,9 +198,9 @@ export const OnboardingRoundButton = (props: Omit<OnboardingButtonProps, 'skins'
 
 /** `randomizeButton`: the dice, one bitmap for every state. */
 const RANDOMIZE_BUTTON_SKINS: OnboardingButtonSkins = {
-    normal: <OnboardingImage name="rnd_button" />,
-    pressed: <OnboardingImage name="rnd_button" />,
-    rollover: <OnboardingImage name="rnd_button" />,
+    normal: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
+    pressed: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
+    rollover: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
 };
 
 /** `randomizeButton` (50x52). */
@@ -216,9 +214,9 @@ export const OnboardingRandomizeButton = (props: Omit<OnboardingButtonProps, 'sk
 );
 
 /** `ColouredButton("gfreen")`'s scale-9 grid, `Rectangle(8, 10, 6, 4)` on 24x24 skins. */
-const GREEN = (name: string, width: number) => (
+const GREEN = (src: string, width: number) => (
     <OnboardingNineSlice
-        name={name}
+        src={src}
         left={8}
         top={10}
         right={10}
@@ -253,10 +251,10 @@ export const OnboardingGreenButton = ({ caption, onPress, visible = true, layout
     return (
         <OnboardingButton
             skins={{
-                normal: GREEN('button_skin_green', width),
-                pressed: GREEN('button_skin_green_pressed', width),
-                inactive: GREEN('button_skin_green_inactive', width),
-                rollover: GREEN('button_skin_green_rollover', width),
+                normal: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_hc.png'), width),
+                pressed: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_pressed.png'), width),
+                inactive: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_inactive.png'), width),
+                rollover: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_rollover.png'), width),
             }}
             width={width}
             height={GREEN_BUTTON_HEIGHT}
@@ -294,7 +292,7 @@ interface OnboardingColorButtonProps {
 
 /** `ColorButton` (44x46): the round chip filled with the colour, its frame drawn over it. */
 export const OnboardingColorButton = ({ rgb, selected, onPress, layout }: OnboardingColorButtonProps) => {
-    const inside = useTextureFromUrl(onboardingAsset('color_round_chip_in'));
+    const inside = useTextureFromUrl(LayoutImage('habbo-loader-ui/color_round_chip_in.png'));
     const chip: Texture | undefined = inside && getTextureSilhouette(inside, toCssHexColor(rgb));
     const skin = (frame: string) => (
         <>
@@ -305,16 +303,16 @@ export const OnboardingColorButton = ({ rgb, selected, onPress, layout }: Onboar
                     layout={{ position: 'absolute', left: 0, top: 0, width: chip.width, height: chip.height }}
                 />
             )}
-            <OnboardingImage name={frame} />
+            <OnboardingImage src={frame} />
         </>
     );
 
     return (
         <OnboardingButton
             skins={{
-                normal: skin('color_chip_round_default'),
-                pressed: skin('color_chip_round_selected'),
-                rollover: skin('color_chip_round_press'),
+                normal: skin(LayoutImage('habbo-loader-ui/color_chip_round_default.png')),
+                pressed: skin(LayoutImage('habbo-loader-ui/color_chip_round_selected.png')),
+                rollover: skin(LayoutImage('habbo-loader-ui/color_chip_round_press.png')),
             }}
             width={44}
             height={46}
@@ -350,7 +348,7 @@ export const OnboardingRadioButton = ({ caption, on, off, selected, groupUnset =
             onPointerUp={onSelect}
         >
             <ThemeImage
-                src={onboardingAsset(selected ? on : off)}
+                src={selected ? on : off}
                 alpha={0.8}
                 layout={{ marginRight: 6 }}
             />
@@ -381,7 +379,7 @@ interface OnboardingBalloonProps {
 export const OnboardingBalloon = ({ width, height, color, point = 'none', pointX = 0, layout }: OnboardingBalloonProps) => (
     <Box layout={{ position: 'absolute', width, height: height + ((point === 'down') ? 10 : 0), ...layout }}>
         <OnboardingNineSlice
-            name="block_dark_base"
+            src={LayoutImage('habbo-loader-ui/block_dark_base.png')}
             left={5}
             top={11}
             right={5}
@@ -392,7 +390,7 @@ export const OnboardingBalloon = ({ width, height, color, point = 'none', pointX
         />
         {(point === 'down') && (
             <ThemeImage
-                src={onboardingAsset('block_dark_point_down')}
+                src={LayoutImage('habbo-loader-ui/block_dark_point_down.png')}
                 tint={toCssHexColor(color)}
                 layout={{ position: 'absolute', left: pointX, top: height }}
             />

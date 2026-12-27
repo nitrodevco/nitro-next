@@ -22,7 +22,7 @@ import { AvatarGenderType, IPartColor } from '@nitrodevco/nitro-api';
 
 import { useOnboardingActions, useOnboardingStore } from '#base/context/onboarding';
 import { useTranslation } from '#base/context/system';
-import { Box, useAvatarImageTexture } from '#base/theme';
+import { Box, LayoutImage, useAvatarImageTexture } from '#base/theme';
 import { getOnboardingColors, getOnboardingFigureString, getOnboardingPartFigure, getOnboardingPartIds, getOnboardingWornParts, ONBOARDING_CATEGORIES } from '#base/utils';
 
 import { OnboardingCloudsView } from './OnboardingCloudsView';
@@ -99,13 +99,13 @@ export const OnboardingAvatarEditorView = ({ onReady }: OnboardingAvatarEditorVi
     return (
         <Box layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}>
             <OnboardingImage
-                name="avatar_halo"
+                src={LayoutImage('habbo-friend-bar-com/avatar_halo.png')}
                 x={FIGURE.x + 35}
                 y={290}
                 blendMode="overlay"
             />
             <OnboardingImage
-                name="avatar_glow"
+                src={LayoutImage('habbo-friend-bar-com/avatar_glow.png')}
                 x={FIGURE.x - 55}
                 y={FIGURE.y}
                 blendMode="add"
@@ -133,16 +133,16 @@ export const OnboardingAvatarEditorView = ({ onReady }: OnboardingAvatarEditorVi
             <Box layout={{ position: 'absolute', left: GENDER.x, top: GENDER.y, flexDirection: 'row', alignItems: 'flex-start' }}>
                 <OnboardingRadioButton
                     caption={t('gender.male', 'Male')}
-                    on="button_boy_active"
-                    off="button_boy"
+                    on={LayoutImage('habbo-friend-bar-com/button_boy_active.png')}
+                    off={LayoutImage('habbo-friend-bar-com/button_boy.png')}
                     selected={gender === AvatarGenderType.Male}
                     onSelect={() => (gender !== AvatarGenderType.Male) && chooseGender(AvatarGenderType.Male)}
                 />
                 <Box layout={{ marginLeft: 60 }}>
                     <OnboardingRadioButton
                         caption={t('gender.female', 'Female')}
-                        on="button_girl_active"
-                        off="button_girl"
+                        on={LayoutImage('habbo-friend-bar-com/button_girl_active.png')}
+                        off={LayoutImage('habbo-friend-bar-com/button_girl.png')}
                         selected={gender === AvatarGenderType.Female}
                         onSelect={() => (gender !== AvatarGenderType.Female) && chooseGender(AvatarGenderType.Female)}
                     />

@@ -37,7 +37,7 @@ import { ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
-import { Box, Region, ThemeImage, ThemeText, useTextureFromUrl } from '#base/theme';
+import { Box, LayoutImage, Region, ThemeImage, ThemeText, useTextureFromUrl } from '#base/theme';
 
 import { LOADING_SCREEN_PARTS, LoadingScreenLayer, LoadingScreenPart, LoadingScreenStyle, placeLoadingScreenLayer, saturationMatrix } from './loadingScreenStyle';
 
@@ -361,17 +361,17 @@ export const LoadingScreenView = ({ progress, error, photo, seed, look }: Loadin
                                 layout={{ position: 'absolute', left: Math.trunc((width - SPLASH_WIDTH) / 2), top, width: SPLASH_WIDTH, height: SPLASH_HEIGHT }}
                             >
                                 <ThemeImage
-                                    src="loading-screen-splash_bg"
+                                    src={LayoutImage('habbo-air/splash_bg.png')}
                                     bitmap={{}}
                                     layout={{ position: 'absolute', left: 0, top: 0, width: SPLASH_WIDTH, height: SPLASH_HEIGHT }}
                                 />
                                 <ThemeImage
-                                    src={`loading-screen-userphoto_${photo}`}
+                                    src={LayoutImage(`habbo-air/userphoto_${photo}.png`)}
                                     bitmap={{ stretchedX: false, stretchedY: false, fitSizeToContents: true }}
                                     layout={{ position: 'absolute', left: PHOTO_X, top: PHOTO_Y }}
                                 />
                                 <ThemeImage
-                                    src="loading-screen-splash_top"
+                                    src={LayoutImage('habbo-air/splash_top.png')}
                                     bitmap={{}}
                                     layout={{ position: 'absolute', left: 0, top: 0, width: SPLASH_WIDTH, height: SPLASH_HEIGHT }}
                                 />

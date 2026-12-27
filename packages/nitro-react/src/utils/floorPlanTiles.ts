@@ -15,8 +15,8 @@ export const FLOOR_PLAN_ZOOM_LARGE = 2;
 
 /** The height map tile bitmaps of `HeightMapEditor`, by zoom level. */
 export const FLOOR_PLAN_TILE_IMAGES = {
-    [FLOOR_PLAN_ZOOM_NORMAL]: { base: 'window-manager/floor_editor_tile_base.png', entry: 'window-manager/floor_editor_tile_entry.png', width: 18, height: 9 },
-    [FLOOR_PLAN_ZOOM_LARGE]: { base: 'window-manager/floor_editor_tile_base_large.png', entry: 'window-manager/floor_editor_tile_entry_large.png', width: 34, height: 17 },
+    [FLOOR_PLAN_ZOOM_NORMAL]: { base: 'habbo-window-manager-com/floor_editor_tile_base.png', entry: 'habbo-window-manager-com/floor_editor_tile_entry.png', width: 18, height: 9 },
+    [FLOOR_PLAN_ZOOM_LARGE]: { base: 'habbo-window-manager-com/floor_editor_tile_base_large.png', entry: 'habbo-window-manager-com/floor_editor_tile_entry_large.png', width: 34, height: 17 },
 } as const;
 
 /**
@@ -44,7 +44,7 @@ export const FLOOR_PLAN_PREVIEW_TILE_NAMES = [
     'entry',
 ];
 
-export const FLOOR_PLAN_PREVIEW_TILE_IMAGES = FLOOR_PLAN_PREVIEW_TILE_NAMES.map(name => `window-manager/tile_preview_${name}.png`);
+export const FLOOR_PLAN_PREVIEW_TILE_IMAGES = FLOOR_PLAN_PREVIEW_TILE_NAMES.map(name => `habbo-window-manager-com/tile_preview_${name}.png`);
 
 /** Every preview bitmap is this size; the isometric step is half of each. */
 export const FLOOR_PLAN_PREVIEW_TILE_SIZE = 18;

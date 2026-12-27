@@ -26,9 +26,8 @@ import { useWebSocketContext } from '#base/context/communication';
 import { ONBOARDING_ACTION_NAME_CHANGE, ONBOARDING_ACTION_ROOM_SELECT, useOnboardingActions, useOnboardingStore } from '#base/context/onboarding';
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
-import { Box, Gradient, Region, toCssHexColor, useTextureFromUrl } from '#base/theme';
+import { Box, Gradient, LayoutImage, Region, toCssHexColor, useTextureFromUrl } from '#base/theme';
 
-import { onboardingAsset } from './onboardingAsset';
 import { OnboardingAvatarEditorView } from './OnboardingAvatarEditorView';
 import { OnboardingNameView } from './OnboardingNameView';
 import { OnboardingRoomPickerView } from './OnboardingRoomPickerView';
@@ -53,7 +52,7 @@ const ONBOARDING_MAIN_HEIGHT = 520;
 
 /** `Background`: the gradient, then the tiles over it. */
 const OnboardingBackground = ({ width, height }: { width: number; height: number }) => {
-    const tiles = useTextureFromUrl(onboardingAsset('background_tiles'));
+    const tiles = useTextureFromUrl(LayoutImage('habbo-friend-bar-com/hitchTile.png'));
     const quarter = Math.round(height / 4);
     const half = Math.round(height / 2);
 
@@ -115,7 +114,7 @@ export const OnboardingView = () => {
                 height={height}
             />
             <OnboardingImage
-                name="habbo_logo"
+                src={LayoutImage('habbo-friend-bar-com/logo_new.png')}
                 x={40}
                 y={40}
             />

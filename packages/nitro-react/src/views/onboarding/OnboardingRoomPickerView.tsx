@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 
 import { useConfigValue, useTranslation } from '#base/context/system';
-import { Box, loadTexture, ThemeImage } from '#base/theme';
+import { Box, LayoutImage, loadTexture, ThemeImage } from '#base/theme';
 
 import { HITCH_TEXT_BODY_COLOUR, OnboardingBalloon, OnboardingGreenButton, OnboardingImage, OnboardingText } from './OnboardingWidgets';
 
@@ -124,7 +124,7 @@ export const OnboardingRoomPickerView = ({ onSelect }: OnboardingRoomPickerViewP
                         layout={{ position: 'absolute', left: TEXT_X, top: below + 55 }}
                     />
                     <OnboardingImage
-                        name="icon_yes"
+                        src={LayoutImage('habbo-friend-bar-com/icon_yes.png')}
                         x={pickedX}
                         y={below - TICK_HEIGHT}
                     />

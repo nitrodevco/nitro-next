@@ -1026,7 +1026,6 @@ __metadata:
   dependencies:
     "@babel/core": "npm:^8.1.9"
     "@eslint/js": "npm:^10.0.1"
-    "@napi-rs/canvas": "npm:^1.2.1"
     "@nitrodevco/nitro-api": "workspace:*"
     "@nitrodevco/nitro-packets": "workspace:*"
     "@nitrodevco/nitro-renderer": "workspace:*"
