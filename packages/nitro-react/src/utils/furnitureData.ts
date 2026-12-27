@@ -11,6 +11,16 @@ export interface FurnitureDataLookup {
 
 export const getFurnitureData = (lookup: FurnitureDataLookup, typeId: number, isWallItem: boolean): IFurnitureData | undefined => (isWallItem ? lookup.wallItems : lookup.floorItems)[typeId];
 
+/** Wall furni that change a room plane instead of hanging on the wall. */
+export const ROOM_PLANE_CLASS_NAMES: readonly string[] = [ 'wallpaper', 'floor', 'landscape' ];
+
+/** The wall item's class name when it is one of `ROOM_PLANE_CLASS_NAMES`. */
+export const getRoomPlaneClassName = (lookup: FurnitureDataLookup, typeId: number): string | undefined => {
+    const className = lookup.wallItems[typeId]?.className;
+
+    return ((className !== undefined) && ROOM_PLANE_CLASS_NAMES.includes(className)) ? className : undefined;
+};
+
 /** Each table's items by class name, in id order, built once per table. */
 const byNameCache = new WeakMap<Record<number, IFurnitureData>, Map<string, IFurnitureData>>();
 

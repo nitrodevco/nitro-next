@@ -28,14 +28,11 @@ import { CatalogPlacedObjectPurchaseData, catalogPurchaseStore, ICatalogDragAndD
 import { Send } from '#base/context/communication';
 import { getRoom, getRoomPatterns, roomStore } from '#base/context/room';
 import { configBoolean, systemStore } from '#base/context/system';
-import { createRecolorableStuffData, getOfferProduct, RECOLORABLE_FURNITURE_LAYOUT, setObjectAlphaMultiplier } from '#base/utils';
+import { createRecolorableStuffData, getOfferProduct, RECOLORABLE_FURNITURE_LAYOUT, ROOM_PLANE_CLASS_NAMES, setObjectAlphaMultiplier } from '#base/utils';
 
 import { BUILDER_FURNI_PLACEABLE_STATUS_OKAY, getBuilderFurniPlaceableStatusForOffer } from './catalogBuildersClubCommands';
 
 type CatalogStoreApi = StoreApi<CatalogStore>;
-
-/** These change a room plane instead of being an object in the room. */
-const ROOM_PLANE_CLASSES = [ 'floor', 'wallpaper', 'landscape' ];
 
 /** Shows or hides the catalogue a drag started from, marked as the mover's own change. */
 const setCatalogWindowVisible = (store: CatalogStoreApi, visible: boolean) => {
@@ -240,7 +237,7 @@ export const resetPlacedOfferData = (keepMover: boolean = false) => {
         if (placed.category === RoomObjectCategoryEnum.Floor) {
             room.removeRoomObjectFloor(placed.objectId);
         } else if (placed.category === RoomObjectCategoryEnum.Wall) {
-            if (ROOM_PLANE_CLASSES.includes(placed.furniClassName)) updateRoom('reset', '');
+            if (ROOM_PLANE_CLASS_NAMES.includes(placed.furniClassName)) updateRoom('reset', '');
             else room.removeRoomObjectWall(placed.objectId);
         } else {
             room.removeRoomObject(placed.objectId, placed.category);
@@ -307,7 +304,7 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
     }
 
     const className = product.furnitureData?.className ?? '';
-    const placed = ((event.category === RoomObjectCategoryEnum.Wall) && ROOM_PLANE_CLASSES.includes(className)) ? (event.placedOnFloor || event.placedOnWall) : event.placedInRoom;
+    const placed = ((event.category === RoomObjectCategoryEnum.Wall) && ROOM_PLANE_CLASS_NAMES.includes(className)) ? (event.placedOnFloor || event.placedOnWall) : event.placedInRoom;
 
     if (!placed) {
         resetObjectMover();
@@ -371,7 +368,7 @@ export const onObjectPlacedInRoom = (send: Send, store: CatalogStoreApi, event: 
     if (event.category === RoomObjectCategoryEnum.Floor) {
         room.addFurnitureFloorByTypeId(event.objectId, product.classId, new Vector3d(event.x, event.y, event.z), new Vector3d(event.direction), 0, new LegacyDataType());
     } else if (event.category === RoomObjectCategoryEnum.Wall) {
-        if (ROOM_PLANE_CLASSES.includes(className)) updateRoom(className, product.extraParam);
+        if (ROOM_PLANE_CLASS_NAMES.includes(className)) updateRoom(className, product.extraParam);
         else room.addFurnitureWallByTypeId(event.objectId, product.classId, new Vector3d(event.x, event.y, event.z), new Vector3d(event.direction * 45), 0, event.instanceData, 0);
     }
 

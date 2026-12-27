@@ -15,7 +15,7 @@ import { WebSocketConnection } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { badgeImageUrl, systemStore, translate as t } from '#base/context/system';
 import { LayoutImage } from '#base/theme';
-import { getBadgeName } from '#base/utils';
+import { getBadgeName, getRoomPlaneClassName } from '#base/utils';
 
 import { on, subscribeAll } from '../packetSubscriptions';
 
@@ -28,20 +28,20 @@ const badgeImage = (code: string) => badgeImageUrl(code) || undefined;
 const petImage = ({ typeId, paletteId, color }: IPetFigureData) => ({ typeId, paletteId, color: parseInt(color, 16) || 0 });
 
 /**
- * A floor item's icon, a wall item's, or an effect's `fx_icon_<id>`. Wallpaper (3001), floor (3002)
- * and landscape (4057) have their own pictures, published as `inventory_furni_icon_*`. Nothing for
- * any other type.
+ * A floor item's icon, a wall item's, or an effect's `fx_icon_<id>`. Wallpaper, floor and landscape
+ * have their own pictures, published as `inventory_furni_icon_<class name>`. Nothing for any other
+ * type.
  */
 const productImage = (productType: string, classId: number, extraParam: string): string | undefined => {
     switch (productType) {
         case 's': return GetRoomEngine().getFurnitureFloorIconUrl(classId);
-        case 'i':
-            switch (classId) {
-                case 3001: return LayoutImage('habbo-window-manager-com/inventory_furni_icon_wallpaper.png');
-                case 3002: return LayoutImage('habbo-window-manager-com/inventory_furni_icon_floor.png');
-                case 4057: return LayoutImage('habbo-window-manager-com/inventory_furni_icon_landscape.png');
-                default: return GetRoomEngine().getFurnitureWallIconUrl(classId, extraParam);
-            }
+        case 'i': {
+            const roomPlane = getRoomPlaneClassName(systemStore.getState(), classId);
+
+            if (roomPlane) return LayoutImage(`habbo-window-manager-com/inventory_furni_icon_${roomPlane}.png`);
+
+            return GetRoomEngine().getFurnitureWallIconUrl(classId, extraParam);
+        }
         case 'e': return LayoutImage(`habbo-inventory-com/fx_icon_${classId}.png`);
         default: return undefined;
     }

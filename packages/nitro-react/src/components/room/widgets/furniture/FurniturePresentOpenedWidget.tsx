@@ -11,11 +11,9 @@ import { useRoomStore, useRoomWidget, useRoomWidgetActions } from '#base/context
 import { useSystemStore, useTranslation, useWindowActions } from '#base/context/system';
 import { useFurnitureImageTexture, usePetImageTexture, useRoomEventDispatcher, useRoomObjectModify, useRoomObjectSelect } from '#base/hooks';
 import { LayoutImage, useLatest } from '#base/theme';
-import { PRESENT_OPENED_WIDGET, PresentOpenedData } from '#base/utils';
+import { PRESENT_OPENED_WIDGET, PresentOpenedData, ROOM_PLANE_CLASS_NAMES } from '#base/utils';
 import { FurniturePresentOpenedIcon, FurniturePresentOpenedView } from '#base/views/room-widgets/furniture/FurniturePresentOpenedView';
 
-/** Furni class names a wall item can change the room with. */
-const SPACES_CLASS_NAMES = [ 'floor', 'landscape', 'wallpaper' ];
 /** The wallpaper, floor and landscape categories, which never go to the mover. */
 const ROOM_PLANE_CATEGORIES = [ 2, 3, 4 ];
 
@@ -88,7 +86,7 @@ export const FurniturePresentOpenedWidget = () => {
 
     const wallFurniData = (contents?.itemType === 'i') ? wallItems[contents.classId] : undefined;
     const floorFurniData = contents ? floorItems[contents.classId] : undefined;
-    const isSpacesItem = !!wallFurniData && SPACES_CLASS_NAMES.includes(wallFurniData.className);
+    const isSpacesItem = !!wallFurniData && ROOM_PLANE_CLASS_NAMES.includes(wallFurniData.className);
     const isClubItem = contents?.itemType === 'h';
     const isBuildersClubItem = !!contents && (contents.placedItemId <= 0) && BUILDERS_CLUB_PRODUCT_PREFIXES.some(prefix => contents.productCode.startsWith(prefix));
     const isPlaceable = !!contents && ((contents.placedItemId > 0) || PLACEABLE_ITEM_TYPES.includes(contents.itemType));

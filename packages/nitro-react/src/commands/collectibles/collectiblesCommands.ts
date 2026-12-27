@@ -30,7 +30,7 @@ import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { systemStore, translate as t } from '#base/context/system';
 import { userStore } from '#base/context/user';
-import { getBadgeName, getFurnitureData, openWebPage } from '#base/utils';
+import { getBadgeName, getFurnitureData, openWebPage, ROOM_PLANE_CLASS_NAMES } from '#base/utils';
 
 const COLLECTIBLES_NOTIFICATION_ICON = 'icon_curator_stamp_large_png';
 export const notifyCollectibles = (text: string) => notificationStore.getState().addNotification(text, 'info', COLLECTIBLES_NOTIFICATION_ICON);
@@ -39,19 +39,6 @@ export const notifyCollectibles = (text: string) => notificationStore.getState()
 export const openCollectiblesHtmlLink = (link: string) => openWebPage(link);
 
 // Names, types and previews.
-
-/** Wallpaper (3001), floor (3002) and landscape (4057) are not drawn as wall items. */
-const tempCategoryMapping = (category: string, id: number): number => {
-    if (category === 'S') return 1;
-
-    if (category === 'I') {
-        if (id === 3001) return 2;
-        if (id === 3002) return 3;
-        if (id === 4057) return 4;
-    }
-
-    return 1;
-};
 
 export const getCollectibleProductType = (info: CollectibleProductInfo | null): string => {
     if (!info) return 'unknown';
@@ -90,13 +77,13 @@ export const getCollectibleProductName = (info: CollectibleProductInfo | null): 
     }
 };
 
-/** `none` when the furni data has no such type. */
+/** `none` when the furni data has no such type, and for the room planes, which are not drawn as wall items. */
 const getFurniPreview = (info: CollectibleProductInfo, isWallItem: boolean, icon: boolean): CollectiblePreview => {
     const data = getFurnitureData(systemStore.getState(), parseInt(info.itemTypeId), isWallItem);
 
     if (!data) return COLLECTIBLE_PREVIEW_NONE;
 
-    if (isWallItem && (tempCategoryMapping('I', data.id) !== 1)) return COLLECTIBLE_PREVIEW_NONE;
+    if (isWallItem && ROOM_PLANE_CLASS_NAMES.includes(data.className)) return COLLECTIBLE_PREVIEW_NONE;
 
     return { kind: 'furni', classId: data.id, className: data.className, colorIndex: data.colorIndex ?? 0, isWallItem, icon };
 };
