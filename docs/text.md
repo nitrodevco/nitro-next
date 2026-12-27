@@ -101,7 +101,8 @@ text naming it passes the face through as `fontFamily` and draws in browser text
   run of an `<a href>` marked with its link, hit by the box Pixi's tagged renderer draws it in), as
   the exact path does.
 - A rendered text is a bitmap with Flash's 2px `TextField` gutter on every side; caret and
-  selection geometry (`flashTextCaretRect`) is in that same space.
+  selection geometry (`flashTextFieldLines`, the lines a field is drawn in) is in that same space.
+  Its lines are not all `flashTextLineHeight` apart: place anything on them by `flashTextLineTops`.
 - `textHeight` is Flash's `TextField.textHeight`: the lines at their exact heights in twips, with the
   leading between them (`flashTextHeight`) - 13.4 for a line of Ubuntu 12, 86.1 for seven of Ubuntu
   11 - and an `autoSize` field is that and the two gutters. The drawn lines snap to whole pixels, so

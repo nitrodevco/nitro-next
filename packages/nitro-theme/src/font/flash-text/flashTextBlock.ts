@@ -352,6 +352,14 @@ const uniformLineTops = (count: number, metrics: FlashTextMetrics, leading: numb
     return Array.from({ length: count }, (_, index) => roundTiesEven((firstTwips + (index * advanceTwips)) / 20) - first);
 };
 
+/** Where each of `count` lines of plain text in `format` starts below the top gutter - where `renderTextBlock` draws it. */
+export const flashTextLineTops = (count: number, format: FlashTextFormat): number[] | null => {
+    const metrics = FlashTextRenderer.metrics(format);
+    const lineHeight = flashTextLineHeight(format);
+
+    return (metrics && (lineHeight !== null)) ? uniformLineTops(count, metrics, format.leading, format, lineHeight) : null;
+};
+
 /**
  * `TextField.textHeight`: the lines' exact heights in twips - ascent and descent, with the leading
  * between them - and no gutters. Ubuntu 11's lines are 12.3 px, so seven are 86.1 px where seven

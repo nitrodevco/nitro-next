@@ -1,10 +1,11 @@
-import { CanvasTextMetrics, Container as PixiContainer, FederatedPointerEvent, FederatedWheelEvent, TextStyleOptions } from 'pixi.js';
+import { CanvasTextMetrics, Container as PixiContainer, FederatedPointerEvent, FederatedWheelEvent, TextStyle, TextStyleOptions } from 'pixi.js';
 import { forwardRef, ForwardRefExoticComponent, RefAttributes, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box, BoxLayout } from './Box';
-import { FLASH_TEXT_GUTTER, flashTextCaretRect, FlashTextFieldOverrides, flashTextSelectionRects, HABBO_TEXT_STYLES, resolveFlashTextFormat } from './font/flash-text';
+import { FLASH_TEXT_GUTTER, flashTextFieldLines, FlashTextFieldOverrides, FlashTextRenderer, HABBO_TEXT_STYLES, resolveFlashTextFormat, textFieldCaretRect, textFieldIndexAt, textFieldIndexOnNextLine, TextFieldLine, textFieldLineAt, textFieldScroll, textFieldSelectionRects } from './font/flash-text';
 import { useLayoutSize, useOutsideClick } from './hooks';
 import { useLatest } from './hooks/useLatest';
+import { readAtGlyphRevision, useMissingGlyphRefresh } from './hooks/useMissingGlyphRefresh';
 import type { ScrollController } from './hooks/useScrollController';
 import { ColorLayer } from './layer';
 import { ThemeText } from './ThemeText';
@@ -215,18 +216,27 @@ const parseFlashRestrict = (restrict: string | undefined): ((char: string) => bo
     };
 };
 
-interface CaretGeometry {
-    x: number;
-    y: number;
-    height: number;
-}
+/** The lines of a text Pixi draws in the browser's own fonts, by its metrics. */
+const canvasTextFieldLines = (text: string, style: TextStyle, multiline: boolean): TextFieldLine[] => {
+    const metrics = CanvasTextMetrics.measureText(text.length ? text : ' ', style);
+    const drawn = (multiline && (metrics.lines.length > 1)) ? metrics.lines : [ text ];
+    let start = 0;
 
-interface SelectionRect {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-}
+    return drawn.map((line, index) => {
+        const field: TextFieldLine = {
+            start,
+            end: start + line.length,
+            y: index * metrics.lineHeight,
+            height: metrics.lineHeight,
+            gapAt: column => ((column > 0) ? CanvasTextMetrics.measureText(line.slice(0, column), style).width : 0),
+        };
+
+        // Wrapping consumes the character it breaks at.
+        start = field.end + 1;
+
+        return field;
+    });
+};
 
 /** The blink period of a native caret (~530ms on, ~530ms off). */
 const CARET_BLINK_MS = 530;
@@ -234,8 +244,6 @@ const PADDING_X = 2;
 /** `alwaysShowSelection`'s colour while the field is not focused - Sulake's `TextField` draws `#888888` at 35%. */
 const UNFOCUSED_SELECTION_COLOR = '#888888';
 const UNFOCUSED_SELECTION_ALPHA = 0.35;
-/** Caret placement on click scans the prefix widths of the line under the pointer; a huge line would make that scan noticeable, so it's capped. */
-const MAX_CLICK_SCAN = 500;
 /** What a double-click selects around the pointer: a run of letters, digits and `_`. */
 const WORD_CHARACTER = /[\p{L}\p{N}_]/u;
 
@@ -287,14 +295,17 @@ const hiddenInputStyle: Partial<CSSStyleDeclaration> = {
  * `<textarea>` parked off-screen: tapping the box focuses it, and from then on the browser owns
  * the keyboard - key repeat, caret movement, Shift-selection, Select All, Copy, Cut, Paste,
  * IME composition - with none of the per-keystroke window listeners the earlier version had to
- * re-attach on every render (the lag). The Pixi side only mirrors: the value through
+ * re-attach on every render (the lag). Only the keys that go by the drawn lines (Up, Down, Home
+ * and End in a multiline field) are handled here: the native element is a pixel wide, so its own
+ * lines are a character each. The Pixi side otherwise mirrors: the value through
  * `ThemeText`, the selection as a highlight, and a blinking caret positioned from real glyph
  * metrics - the Flash text layout wherever `ThemeText` draws the value exactly, canvas text
  * metrics only where it falls back to the browser's own text.
  * The mouse works as on a Flash `TextField`: a press places the caret at the nearest glyph
  * boundary, dragging selects from there, Shift with a press extends the selection and a
  * double-click selects the word. A field scrolls to keep the caret in view once the text
- * outgrows the box: a single-line or unwrapped one horizontally, a multiline one vertically.
+ * outgrows the box - a single-line or unwrapped one horizontally, a multiline one vertically -
+ * and stays where it is while the caret is in view, so the text a press lands on does not move.
  * A right click gives the field the focus and opens its Cut / Copy / Paste menu (`openTextContextMenu`).
  *
  * Focus can be controlled from outside (`focused` + `onFocusChange`) - the room chat input
@@ -432,6 +443,12 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
                 }
 
                 if (onKeyDownRef.current?.(event)) {
+                    event.preventDefault();
+
+                    return;
+                }
+
+                if (moveByLineRef.current(event, input)) {
                     event.preventDefault();
 
                     return;
@@ -648,68 +665,21 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
         const measureStyle = useMemo(() => getPixiTextStyle(textStyle ?? DEFAULT_TEXT_STYLE, textOptions), [ textStyle, textOptions ]);
 
-        /** Caret geometry in the text's own space - the Flash text layout wherever the value renders exactly (its 2px `TextField` gutter included), canvas metrics only where it does not. */
-        const measureCaret = useCallback((text: string, index: number): CaretGeometry => {
-            index = Math.max(0, Math.min(index, text.length));
+        // A text with a glyph still loading is drawn in browser text, then again when it lands (`ThemeText`), and laid out with it.
+        const [ glyphRevision, setGlyphRevision ] = useState(() => FlashTextRenderer.revision);
 
+        /** The lines a value is drawn in, in the text's own space - the Flash text layout wherever it renders exactly (its 2px `TextField` gutter included), canvas metrics only where it does not. */
+        const layOut = useCallback((text: string): { exact: boolean; lines: TextFieldLine[] } => readAtGlyphRevision(glyphRevision, () => {
+            const shown = password ? '•'.repeat(text.length) : text;
             // `null` for a character the captured fonts do not carry - ThemeText draws canvas text then, so measure that.
-            const flashRect = flashFormat ? flashTextCaretRect(text, index, flashFormat, { wordWrap: wraps, wrapWidth: wraps ? wrapWidth : undefined, breakWords: wraps }) : null;
+            const exact = flashFormat ? flashTextFieldLines(shown, flashFormat, { wordWrap: wraps, wrapWidth: wraps ? wrapWidth : undefined, breakWords: wraps }) : null;
 
-            if (flashRect) return { x: flashRect.x, y: flashRect.y, height: flashRect.height };
+            return { exact: !!exact, lines: exact ?? canvasTextFieldLines(shown, measureStyle, multiline) };
+        }), [ glyphRevision, flashFormat, measureStyle, multiline, password, wraps, wrapWidth ]);
 
-            const metrics = CanvasTextMetrics.measureText(text.length ? text : ' ', measureStyle);
+        const { exact, lines } = useMemo(() => layOut(value), [ layOut, value ]);
 
-            if (!multiline || metrics.lines.length <= 1) {
-                const width = index > 0 ? CanvasTextMetrics.measureText(text.slice(0, index), measureStyle).width : 0;
-
-                return { x: width, y: 0, height: metrics.lineHeight };
-            }
-
-            // Wrapped text: find the line holding `index` (wrapping consumes the break character).
-            let consumed = 0;
-
-            for (let i = 0; i < metrics.lines.length; i++) {
-                const line = metrics.lines[i];
-                const isLast = (i === metrics.lines.length - 1);
-                const lineEnd = consumed + line.length;
-
-                if (index <= lineEnd || isLast) {
-                    const column = Math.max(0, Math.min(index - consumed, line.length));
-                    const width = column > 0 ? CanvasTextMetrics.measureText(line.slice(0, column), measureStyle).width : 0;
-
-                    return { x: width, y: i * metrics.lineHeight, height: metrics.lineHeight };
-                }
-
-                consumed = lineEnd + 1;
-            }
-
-            return { x: 0, y: 0, height: metrics.lineHeight };
-        }, [ flashFormat, measureStyle, multiline, wraps, wrapWidth ]);
-
-        const measureSelection = useCallback((text: string, start: number, end: number): SelectionRect[] => {
-            if (start === end) return [];
-
-            const flashRects = flashFormat ? flashTextSelectionRects(text, start, end, flashFormat, { wordWrap: wraps, wrapWidth: wraps ? wrapWidth : undefined, breakWords: wraps }) : null;
-
-            if (flashRects) return flashRects;
-
-            const from = measureCaret(text, start);
-            const to = measureCaret(text, end);
-
-            if (from.y === to.y) return [ { x: from.x, y: from.y, width: Math.max(1, to.x - from.x), height: from.height } ];
-
-            // Spanning lines: first line to its end, full middle lines, last line from its start.
-            const rects: SelectionRect[] = [];
-            const lineHeight = from.height;
-
-            rects.push({ x: from.x, y: from.y, width: Math.max(1, wrapWidth - from.x), height: lineHeight });
-
-            for (let y = from.y + lineHeight; y < to.y; y += lineHeight) rects.push({ x: 0, y, width: wrapWidth, height: lineHeight });
-
-            rects.push({ x: 0, y: to.y, width: Math.max(1, to.x), height: lineHeight });
-
-            return rects;
-        }, [ flashFormat, measureCaret, wraps, wrapWidth ]);
+        useMissingGlyphRefresh(!exact && !!flashFormat && !!value.length, glyphRevision, setGlyphRevision);
 
         const displayValue = password ? '•'.repeat(value.length) : value;
         const showPlaceholder = !value.length && !focused && !!placeholder;
@@ -717,17 +687,28 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         const selectionStart = Math.min(selection.start, value.length);
         const selectionEnd = Math.min(selection.end, value.length);
         const selectionCaret = Math.min(selection.caret, value.length);
-        const caret = useMemo(() => measureCaret(displayValue, selectionCaret), [ measureCaret, displayValue, selectionCaret ]);
+        const caret = useMemo(() => textFieldCaretRect(lines, selectionCaret), [ lines, selectionCaret ]);
         const showSelection = focused || alwaysShowSelection;
-        const selectionRects = useMemo(() => (showSelection ? measureSelection(displayValue, Math.min(selectionStart, selectionEnd), Math.max(selectionStart, selectionEnd)) : []), [ showSelection, measureSelection, displayValue, selectionStart, selectionEnd ]);
+        const selectionRects = useMemo(() => (showSelection ? textFieldSelectionRects(lines, Math.min(selectionStart, selectionEnd), Math.max(selectionStart, selectionEnd)) : []), [ showSelection, lines, selectionStart, selectionEnd ]);
 
-        // Unwrapped: slide the text left so the caret stays inside the box; multiline: slide it up.
+        // Unwrapped, the text slides left to keep the caret inside the box; multiline, up. It stays where
+        // it was while the caret is in view (`textFieldScroll`): worked out from the caret alone, a press
+        // on a line slid that line to the box's edge, away from the pointer.
         // An axis a scrollbar scrolls takes its controller's offset instead.
         const viewHeight = flashPlacement ? Math.max(0, boxHeight - FLASH_TEXT_GUTTER) : boxHeight;
         const scrollHorizontal = scroll?.horizontal;
         const scrollVertical = scroll?.vertical;
-        const scrollX = scrollHorizontal ? scrollHorizontal.scrollOffset : ((!wraps && viewWidth > 0 && caret.x > (viewWidth - 1)) ? (caret.x - (viewWidth - 1)) : 0);
-        const scrollY = scrollVertical ? scrollVertical.scrollOffset : ((multiline && viewHeight > 0 && (caret.y + caret.height) > viewHeight) ? ((caret.y + caret.height) - viewHeight) : 0);
+        const [ ownScroll, setOwnScroll ] = useState({ x: 0, y: 0 });
+        const slidesHorizontally = !wraps && !scrollHorizontal;
+        const textRight = useMemo(() => (slidesHorizontally ? Math.max(...lines.map(line => line.gapAt(line.end - line.start))) : 0), [ slidesHorizontally, lines ]);
+        const lastLine = lines[lines.length - 1];
+        const ownScrollX = slidesHorizontally ? textFieldScroll(ownScroll.x, caret.x - lines[0].gapAt(0), caret.x + 1, viewWidth, textRight + 1) : 0;
+        const ownScrollY = (multiline && !scrollVertical) ? textFieldScroll(ownScroll.y, caret.y - lines[0].y, caret.y + caret.height, viewHeight, lastLine.y + lastLine.height) : 0;
+
+        if ((ownScroll.x !== ownScrollX) || (ownScroll.y !== ownScrollY)) setOwnScroll({ x: ownScrollX, y: ownScrollY });
+
+        const scrollX = scrollHorizontal ? scrollHorizontal.scrollOffset : ownScrollX;
+        const scrollY = scrollVertical ? scrollVertical.scrollOffset : ownScrollY;
 
         const scrollRef = useLatest({ scrollHorizontal, scrollVertical, viewWidth, viewHeight });
 
@@ -792,50 +773,7 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
         const onWheel = scroll?.wheel ? (event: FederatedWheelEvent) => (scrollVertical ?? scrollHorizontal)?.onWheel(event) : undefined;
 
         /** The glyph boundary nearest a point in the box's own space. */
-        const indexAt = (local: { x: number; y: number }): number => {
-            if (!value.length) return 0;
-
-            const targetX = (local.x - paddingX) + scrollX;
-            const targetY = local.y + scrollY;
-
-            /** The first index whose caret satisfies `test` - the caret's line only moves down as the index grows. */
-            const firstIndex = (test: (geometry: CaretGeometry) => boolean) => {
-                let low = 0;
-                let high = value.length;
-
-                while (low < high) {
-                    const middle = (low + high) >> 1;
-
-                    if (test(measureCaret(displayValue, middle))) high = middle;
-                    else low = middle + 1;
-                }
-
-                return low;
-            };
-
-            // The line under the pointer - the last one when the pointer is below the text - from its first index.
-            const lineY = multiline ? measureCaret(displayValue, firstIndex(geometry => (geometry.y + geometry.height) > targetY)).y : 0;
-            const lineStart = multiline ? firstIndex(geometry => geometry.y >= lineY) : 0;
-            const limit = Math.min(value.length, lineStart + MAX_CLICK_SCAN);
-
-            let bestIndex = value.length;
-            let bestDistance = Number.POSITIVE_INFINITY;
-
-            for (let i = lineStart; i <= limit; i++) {
-                const geometry = measureCaret(displayValue, i);
-
-                if (multiline && (geometry.y !== lineY)) break;
-
-                const distance = Math.abs(geometry.x - targetX);
-
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    bestIndex = i;
-                }
-            }
-
-            return bestIndex;
-        };
+        const indexAt = (local: { x: number; y: number }): number => textFieldIndexAt(lines, (local.x - paddingX) + scrollX, local.y + scrollY);
 
         // A drag measures against the layout and scroll of the latest render, not the press's.
         const indexAtRef = useLatest(indexAt);
@@ -886,6 +824,43 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
             input.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), (to < anchor) ? 'backward' : 'forward');
             readSelection();
         };
+
+        /** `TextField`'s keys that go by its lines: Up and Down to the next line, Home and End to the caret's own line's ends. Shift selects. */
+        const moveByLine = (event: KeyboardEvent, input: HTMLInputElement | HTMLTextAreaElement): boolean => {
+            // An IME picks its words with these keys, and with Ctrl, Alt or Cmd they go by the paragraph or the whole text.
+            if (!multiline || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return false;
+
+            const start = input.selectionStart ?? 0;
+            const end = input.selectionEnd ?? start;
+            const [ anchor, from ] = (input.selectionDirection === 'backward') ? [ end, start ] : [ start, end ];
+            // A key can follow another before the render that draws it.
+            const drawn = (input.value === value) ? lines : layOut(input.value).lines;
+            const line = drawn[textFieldLineAt(drawn, from)];
+            let to: number;
+
+            switch (event.key) {
+                case 'ArrowUp':
+                    to = textFieldIndexOnNextLine(drawn, from, -1);
+                    break;
+                case 'ArrowDown':
+                    to = textFieldIndexOnNextLine(drawn, from, 1);
+                    break;
+                case 'Home':
+                    to = line.start;
+                    break;
+                case 'End':
+                    to = line.end;
+                    break;
+                default:
+                    return false;
+            }
+
+            select(input, event.shiftKey ? anchor : to, to);
+
+            return true;
+        };
+
+        const moveByLineRef = useLatest(moveByLine);
 
         /** A press places the caret (Shift: extends the selection to it), a drag selects, a double-click takes the word. */
         const onPointerDown = (event: FederatedPointerEvent) => {
