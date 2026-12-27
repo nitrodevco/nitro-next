@@ -1,11 +1,10 @@
 /**
- * The puff of clouds a new look appears in - `onBoardingHcSteps/RandomAvatarCloudsAnimation`.
+ * The puff of clouds a new look appears in (`RandomAvatarCloudsAnimation`).
  *
- * Three clouds start over the figure (`resetAnimation`: down at 75,140, left at 30,115, right at
- * 85,110) and an 80 ms timer moves them on (`onAnimateTimer`): the right one drifts right and the
- * left one left by 10-15 each, both up by the roll's drift, the bottom one down by 1.3 times it;
- * every tick one of the right and bottom clouds shows the fourth set's frame instead of its own.
- * The frames shrink 1, 2, 3, 4 at ticks 3, 5 and 7, and from tick 9 the clouds are gone.
+ * Three clouds start over the figure and an 80 ms timer moves them on: the right one drifts right
+ * and the left one left by 10-15 each, both up by the roll's drift, the bottom one down by 1.3
+ * times it. Every tick either the right or the bottom cloud shows the fourth set's frame instead of
+ * its own. The frames shrink 1, 2, 3, 4 at ticks 3, 5 and 7, and from tick 9 the clouds are gone.
  */
 import { useEffect, useState } from 'react';
 
@@ -18,7 +17,6 @@ const TICK_MS = 80;
 /** One of the four sets' frames (`c1_1` to `c4_4`). */
 const cloud = (set: number, frame: number) => LayoutImage(`habbo-friend-bar-com/c${set}_${frame}.png`);
 
-/** `resetAnimation`'s positions. */
 const START = {
     down: { x: 75, y: 140 },
     left: { x: 30, y: 115 },
@@ -37,7 +35,6 @@ interface CloudsState {
 
 const initialClouds = (): CloudsState => ({ tick: 0, frame: 0, down: START.down, left: START.left, right: START.right, alt: 'none' });
 
-/** `onAnimateTimer`. */
 const stepClouds = (state: CloudsState, drift: number): CloudsState => {
     const tick = state.tick + 1;
     let frame = state.frame;

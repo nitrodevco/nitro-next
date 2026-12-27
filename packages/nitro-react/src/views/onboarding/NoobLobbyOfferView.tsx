@@ -1,9 +1,8 @@
 /**
- * `nux/NuxNoobRoomOfferView`: "Welcome to Habbo - Enter a room to meet other new users", the
- * `habbo-toolbar-com/nux_noob_room_offer_xml` frame at 20,20, put up by `nuxCommands` a while after
- * a new user enters their home room. "Enter the room!" (`btnGo`) asks for a new user lobby and
- * leaves the window up - entering the lobby, or any room but home, takes it down; the close tag
- * takes it down at once.
+ * "Welcome to Habbo - Enter a room to meet other new users" (`NuxNoobRoomOfferView`), put up by
+ * `nuxCommands` a while after a new user enters their home room. "Enter the room!" (`btnGo`) asks
+ * for a new user lobby and leaves the window up: entering the lobby, or any room but home, takes it
+ * down.
  */
 import { goToNoobLobby, hideNoobLobbyOffer } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';

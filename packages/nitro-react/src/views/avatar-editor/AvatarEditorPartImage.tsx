@@ -1,9 +1,7 @@
 /**
- * What a part cell's `bitmap` (50x50) shows - `AvatarEditorGridPartItem.updateThumbVisualization`:
- * the part's thumbnail (`renderThumb`, its colour layers tinted by the figure's colours) centred in
- * the bitmap, `avatar_editor_avatar_editor_download_icon` while its library downloads, and a fifth
- * of its alpha when it cannot be worn (`setAlpha(0.2)`). The clear cell shows the remove icon - the
- * client's own art, as no library has it.
+ * What a part cell's `bitmap` shows (`AvatarEditorGridPartItem`): the part's thumbnail, centred and
+ * tinted by the figure's colours, the download icon while its library downloads, or the remove icon
+ * in the clear cell. A part that cannot be worn shows at a fifth of its alpha.
  */
 import { IPartColor } from '@nitrodevco/nitro-api';
 import { AlphaFilter } from 'pixi.js';
@@ -12,25 +10,25 @@ import { PartThumbnailRequest, usePartThumbnail } from '#base/hooks';
 import { Box, LayoutImage, ThemeImage } from '#base/theme';
 
 export interface AvatarEditorPartImageProps {
-    /** The part this cell shows - its thumbnail is requested (and its library downloaded) when the cell mounts. */
+    /** Its thumbnail is requested, and its library downloaded, when the cell mounts. */
     part: PartThumbnailRequest;
     setType: string;
-    /** The figure's selected colours - layer `n` of the thumbnail is tinted by `colors[n - 1]`. */
+    /** The figure's selected colours: layer `n` of the thumbnail is tinted by `colors[n - 1]`. */
     colors: (IPartColor | undefined)[];
     usesColors: boolean;
     isClear: boolean;
     disabled: boolean;
 }
 
-/** `thumb_template`'s `bitmap`. */
+/** The size of `thumb_template`'s `bitmap`. */
 const CELL = 50;
 
 const CENTERED = { stretchedX: false, stretchedY: false, pivot: 'center' } as const;
 
 /**
- * A part that cannot be worn fades as one bitmap, as Flash fades the one it composed: a container's
- * `alpha` would fade each colour layer on its own, their overlaps showing through one another. One
- * instance for every cell - a filter keeps no state about what it is on.
+ * A part that cannot be worn fades as one bitmap: a container's `alpha` would fade each colour
+ * layer on its own, their overlaps showing through one another. One instance serves every cell, as
+ * a filter keeps no state about what it is on.
  */
 const DISABLED_FILTER = new AlphaFilter({ alpha: 0.2 });
 

@@ -1,18 +1,12 @@
 /**
- * `nux/NuxGiftSelectionView`: "Choose gift option", the `habbo-toolbar-com/nux_gift_selection_xml`
- * frame, centred, put up by `NewUserExperienceGiftOffer`. Its close is hidden: the window goes only
- * once every step has a pick.
+ * "Choose gift option" (`NuxGiftSelectionView`), put up by `NewUserExperienceGiftOffer`. Its close
+ * is hidden: the window goes only once every step has a pick, and then every pick is sent.
  *
- * - `populateStep`: the step's gifts replace the list's items, each a clone of its first
- *   (`nux_gift_option`): `option_heading` names the gift by its products - a product's text key when
- *   it has one, else its product data's name, else `product_<code>_name` - joined by
- *   `nux.gift.selection.separator` (`decodeURI`'d, ", " by default); `option_bitmap` shows the
- *   thumbnail under `image.library.url`. With more than one step the caption counts them
- *   ("Choose gift option 1/2").
- * - `show`: each step builds the window again from its layout, so a step lays out its own gifts.
- * - `onSelectOption`: **Get this** keeps the gift's place in the list for the step and moves to the
- *   next one; after the last, `HabboNuxDialogs.onSendGetGifts` takes the window down and sends every
- *   pick (`NewUserExperienceGetGifts`).
+ * - A gift is named by its products, joined by `nux.gift.selection.separator`. A product's name is
+ *   its text key when it has one, else its product data's name, else `product_<code>_name`.
+ * - The thumbnail is under `image.library.url`.
+ * - With more than one step the caption counts them ("Choose gift option 1/2").
+ * - Each step builds the window again from its layout, so a step lays out its own gifts.
  */
 import { INewUserExperienceGiftOfferGiftOption, INewUserExperienceGiftSelection } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
@@ -25,7 +19,7 @@ import { TemplateWindow, useTemplateFrame } from '#base/theme';
 
 const TEMPLATE = 'habbo-toolbar-com/nux_gift_selection_xml';
 
-/** `getLocalization("nux.gift.selection.separator", ", ")`, as `decodeURI` leaves it. */
+/** For a hotel without `nux.gift.selection.separator`, which is `decodeURI`'d. */
 const DEFAULT_SEPARATOR = ', ';
 
 const decodeSeparator = (value: string) => {
@@ -41,7 +35,7 @@ export const NuxGiftSelectionView = () => {
 
     if (!giftOffer?.length) return null;
 
-    // A new offer builds the window again from its first step, as `createGiftSelectionView` does.
+    // A new offer builds the window again from its first step.
     return (
         <NuxGiftSelectionWindow
             key={offerKey(giftOffer)}
@@ -106,7 +100,7 @@ const NuxGiftSelectionWindow = ({ steps }: { steps: INewUserExperienceGiftOfferG
             key={currentStep}
             id={TEMPLATE}
             frame={frame}
-            // `populateStep` ends with `arrangeListItems`: the gifts side by side, however many.
+            // The gifts side by side, however many.
             arrange={({ find }) => find('nux_gift_selection_list')?.arrangeListItems()}
             bindings={{
                 '': steps.length > 1 ? { caption: `${t('nux.gift.selection.title')} ${currentStep + 1}/${steps.length}` } : {},

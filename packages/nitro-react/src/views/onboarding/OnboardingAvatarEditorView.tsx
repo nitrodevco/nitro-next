@@ -1,21 +1,14 @@
 /**
- * "Choose your style"'s look editor - `friendbar/onBoardingHcSteps/AvatarEditor`, laid out as its
- * `onAddedToStage` lays it out (in the flow's main area, which it fills from 0,0):
+ * "Choose your style"'s look editor (`onBoardingHcSteps/AvatarEditor`), filling the flow's main
+ * area from 0,0: the parts grid, the colours of the category being edited, the figure at twice its
+ * size with its glow, halo and clouds, the gender buttons and dice, and "I'm ready".
  *
- * - three headers in Ubuntu 24 `0x7ECAEE` (thickness 50) at 35, 370 and 650, 5 down;
- * - the parts grid at 40,50: a row per category (`hr hd ch lg sh`), 63 apart, of up to five
- *   50x53 round buttons 60 apart, each drawing its part alone in the category's colours (a head
- *   cropped to the head, anything else to its bounds, facing 2);
- * - the colours of the category being edited at 375,50: four to a row, 52 across and 63 down;
- * - the figure facing 4 at twice its size at 750,90 (`getNameAreaX() + width / 2 + 15` with the
- *   name area still at its first 535 x 400), the glow under it at 695,90 (added) and the halo at
- *   785,290 (overlay), and the clouds over it;
- * - Male, Female and the dice at 655,105 (`lineUpHorizontally`: 60 between the two, 30 before the
- *   dice, the dice 10 up);
- * - "Can't decide?" in Ubuntu 12 bold white, wrapped at 300, at 715,380;
- * - "I'm ready" at 755,435 - its `x` was worked out from a button not yet drawn, so of width 0.
+ * - The grid has a row per category (`hr hd ch lg sh`) of up to five buttons, each drawing its part
+ *   alone in the category's colours. A head is cropped to the head, anything else to its bounds.
+ * - "I'm ready" sits at 755,435 because Flash works out its `x` from a button not yet drawn, so of
+ *   width 0.
  *
- * The HC teaser and its HC-only parts are not shown: `HabboLandingView` turns them off
+ * The HC teaser and its HC-only parts are not shown: Flash turns them off
  * (`setHcVisibility(false)`).
  */
 import { AvatarGenderType, IPartColor } from '@nitrodevco/nitro-api';
@@ -28,7 +21,7 @@ import { getOnboardingColors, getOnboardingFigureString, getOnboardingPartFigure
 import { OnboardingCloudsView } from './OnboardingCloudsView';
 import { HITCH_TEXT_BODY_COLOUR, OnboardingColorButton, OnboardingGreenButton, OnboardingImage, OnboardingRadioButton, OnboardingRandomizeButton, OnboardingRoundButton, OnboardingText } from './OnboardingWidgets';
 
-/** Where the editor's pieces are (`onAddedToStage`, `addFigureImage`, `addGenderButtons`). */
+/** Where the editor's pieces are. */
 const GRID = { x: 40, y: 50 };
 const GRID_COLUMN = 60;
 const GRID_ROW = 63;
@@ -46,8 +39,8 @@ const CANT_DECIDE = { x: 715, y: 380, width: 300 };
 const HEADERS = [ { key: 'onboarding.your.looks', fallback: 'Choose looks', x: 35 }, { key: 'onboarding.your.colour', fallback: 'Choose colour', x: 370 }, { key: 'onboarding.this.is.your.habbo', fallback: 'This is your Habbo', x: 650 } ];
 
 /**
- * A part button's thumbnail: the part on its own, centred in the 50x53 button. Flash makes it with
- * no gender (`createAvatarImage(figure, "h")`), so no body is filled in around the part.
+ * A part button's thumbnail: the part on its own, centred in the 50x53 button. Made with no gender,
+ * as in Flash, so no body is filled in around the part.
  */
 const OnboardingPartThumb = ({ figure, head }: { figure: string; head: boolean }) => {
     const { texture, width, height } = useAvatarImageTexture(figure, undefined, { headOnly: head, cropped: true, direction: THUMB_DIRECTION });
@@ -63,7 +56,7 @@ const OnboardingPartThumb = ({ figure, head }: { figure: string; head: boolean }
     );
 };
 
-/** The figure at twice its size, pixel for pixel (`_figureContainer.scaleX = 2`). */
+/** The figure at twice its size, pixel for pixel. */
 const OnboardingFigure = ({ figure, gender }: { figure: string; gender: AvatarGenderType }) => {
     const { texture, width, height } = useAvatarImageTexture(figure, gender, { direction: FIGURE_DIRECTION });
 
@@ -79,7 +72,7 @@ const OnboardingFigure = ({ figure, gender }: { figure: string; gender: AvatarGe
 };
 
 interface OnboardingAvatarEditorViewProps {
-    /** `saveOutfit`: "I'm ready", with the figure and gender to save. */
+    /** "I'm ready", with the figure and gender to save. */
     onReady: (figure: string, gender: AvatarGenderType) => void;
 }
 

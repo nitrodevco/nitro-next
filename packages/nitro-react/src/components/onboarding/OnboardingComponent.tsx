@@ -1,10 +1,10 @@
 /**
- * Mounts the new user flow over everything while it runs - `HabboLandingView.onAvatarRendererReady`:
- * the flow is shown when `AuthenticationOK` suggested login action 0 or 1 and has not run yet this
- * session (`isOnboardingRequired`), and the toolbar is hidden under it (`activate`). Its bitmaps are
- * two libraries': `habbo-loader-ui`'s, which nothing else draws from, fetched when it is needed and
- * let go of once the flow is over, as the loading screen's are, and `habbo-friend-bar-com`'s, which
- * stays for the friend bar.
+ * Mounts the new user flow over everything while it runs: when `AuthenticationOK` suggested login
+ * action 0 or 1 and the flow has not run yet this session (`isOnboardingRequired`). The toolbar is
+ * hidden under it.
+ *
+ * Its bitmaps are two libraries'. Nothing else draws from `habbo-loader-ui`, so it is fetched when
+ * needed and unloaded once the flow is over; `habbo-friend-bar-com` stays for the friend bar.
  */
 import { useEffect, useState } from 'react';
 

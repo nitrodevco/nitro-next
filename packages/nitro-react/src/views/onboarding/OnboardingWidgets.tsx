@@ -1,25 +1,15 @@
 /**
- * The new user flow's own widget kit - Flash's `onBoardingHcUi` package, which draws with bitmaps
- * embedded in the client rather than the window manager's skins. The bitmaps are the
- * `habbo-loader-ui` library's.
+ * The new user flow's own widget kit (`onBoardingHcUi`), which draws with the `habbo-loader-ui`
+ * library's bitmaps rather than the window manager's skins.
  *
- * - `OnboardingText`: `LoaderUI.createTextField` - Ubuntu at a size and colour, optionally bold,
- *   italic or wrapped to a width.
- * - `OnboardingNineSlice`: `LoaderUI.createScale9GridShapeFromImage` / `NineSplitSprite.render`.
- * - `OnboardingButton`: `onBoardingHcUi.Button` and its skins - `RoundButton` (a part), `ColorButton`
- *   (a colour), `ColouredButton` (the green one) and `randomizeButton` (the dice). `refresh` picks
- *   the skin: inactive, pressed (held down over it, or selected), editing, or the rollover while
- *   hovered; the action runs on release over the button.
- * - `OnboardingRadioButton`: `onBoardingHcUi.RadioButton` in style 2 (the gender choice).
- * - `OnboardingBalloon`: `LoaderUI.createBalloon` - `NineSplitSprite.DARK_BALLOON` tinted by a colour.
- * - `OnboardingWaitIndicator`: `onBoardingHcUi.WaitIndicator` in style 2 - eight dots fading round.
+ * A button's skin is inactive, pressed (held down over it, or selected), editing, or the rollover
+ * while hovered; its action runs on release over the button.
  */
 import { BLEND_MODES, Container as PixiContainer, Texture } from 'pixi.js';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Box, BoxLayout, getTextureSilhouette, LayoutImage, ThemeImage, ThemeText, toCssHexColor, useLayoutSize, useTextureFromUrl } from '#base/theme';
 
-/** `LoaderUI.HITCH_TEXT_BODY_COLOUR`. */
 export const HITCH_TEXT_BODY_COLOUR = '#7ecaee';
 
 interface OnboardingTextProps {
@@ -30,13 +20,13 @@ interface OnboardingTextProps {
     italic?: boolean;
     /** A wrapped (`multiline`) field's width; a single line takes its text's width. */
     width?: number;
-    /** `thickness` (the headers' 50). */
+    /** Flash's text field `thickness` (the headers' 50). */
     thickness?: number;
     alpha?: number;
     layout?: BoxLayout;
 }
 
-/** `LoaderUI.createTextField`: the field's 2px gutter is part of its box, as in Flash. */
+/** The field's 2px gutter is part of its box, as in Flash. */
 export const OnboardingText = ({ text, size, color, bold = false, italic = false, width, thickness, alpha, layout }: OnboardingTextProps) => (
     <ThemeText
         text={text}
@@ -104,17 +94,15 @@ export const OnboardingNineSlice = ({ src, left, top, right, bottom, width, heig
     );
 };
 
-/** The skins one `Button` subclass draws itself with. `undefined` draws nothing in that state. */
+/** The skins a button draws itself with. `undefined` draws nothing in that state. */
 export interface OnboardingButtonSkins {
-    /** `defaultBackground`. */
     normal: ReactNode;
-    /** `pressedBackground`: held down over it, or selected. */
+    /** Held down over it, or selected. */
     pressed: ReactNode;
-    /** `inactiveBackground`. */
     inactive?: ReactNode;
-    /** `currentlyActive`: the part being edited. */
+    /** The part being edited. */
     editing?: ReactNode;
-    /** `rolloverBackground`: hovered while normal. */
+    /** Hovered while normal. */
     rollover?: ReactNode;
 }
 
@@ -131,11 +119,10 @@ interface OnboardingButtonProps {
     children?: ReactNode;
 }
 
-/** `Button.refresh`: 1 normal, 2 pressed, 3 inactive, 4 editing. */
 export const OnboardingButton = ({ skins, width, height, onPress, active = true, selected = false, editing = false, visible = true, layout, children }: OnboardingButtonProps) => {
     const [ hover, setHover ] = useState(false);
     const [ pressed, setPressed ] = useState(false);
-    // Read by the release, which can come in the same frame as the press - before a re-render.
+    // Read by the release, which can come in the same frame as the press, before a re-render.
     const pressedRef = useRef(false);
     const press = (value: boolean) => {
         pressedRef.current = value;
@@ -177,7 +164,7 @@ export const OnboardingButton = ({ skins, width, height, onPress, active = true,
     );
 };
 
-/** `RoundButton`'s skins: the 50x53 round grid button. */
+/** The 50x53 round grid button. */
 const ROUND_BUTTON_SKINS: OnboardingButtonSkins = {
     normal: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid.png')} />,
     pressed: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid_selected_inactive.png')} />,
@@ -186,7 +173,7 @@ const ROUND_BUTTON_SKINS: OnboardingButtonSkins = {
     rollover: <OnboardingImage src={LayoutImage('habbo-loader-ui/button_grid_over.png')} />,
 };
 
-/** `RoundButton` (50x53): a part of the grid, its thumbnail inside. */
+/** A part of the grid, its thumbnail inside. */
 export const OnboardingRoundButton = (props: Omit<OnboardingButtonProps, 'skins' | 'width' | 'height'>) => (
     <OnboardingButton
         {...props}
@@ -196,14 +183,14 @@ export const OnboardingRoundButton = (props: Omit<OnboardingButtonProps, 'skins'
     />
 );
 
-/** `randomizeButton`: the dice, one bitmap for every state. */
+/** The dice has one bitmap for every state. */
 const RANDOMIZE_BUTTON_SKINS: OnboardingButtonSkins = {
     normal: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
     pressed: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
     rollover: <OnboardingImage src={LayoutImage('habbo-loader-ui/rnd_button.png')} />,
 };
 
-/** `randomizeButton` (50x52). */
+/** The dice (50x52). */
 export const OnboardingRandomizeButton = (props: Omit<OnboardingButtonProps, 'skins' | 'width' | 'height'>) => (
     <OnboardingButton
         {...props}
@@ -213,7 +200,7 @@ export const OnboardingRandomizeButton = (props: Omit<OnboardingButtonProps, 'sk
     />
 );
 
-/** `ColouredButton("gfreen")`'s scale-9 grid, `Rectangle(8, 10, 6, 4)` on 24x24 skins. */
+/** The green button's scale-9 grid, on 24x24 skins. */
 const GREEN = (src: string, width: number) => (
     <OnboardingNineSlice
         src={src}
@@ -226,10 +213,9 @@ const GREEN = (src: string, width: number) => (
     />
 );
 
-/** The green button's height (`Rectangle(.., .., 0, 40)`). */
 export const GREEN_BUTTON_HEIGHT = 40;
 
-/** `ColouredButton.padding`: the button is its caption's width and this much. */
+/** The button is its caption's width and this much. */
 const GREEN_BUTTON_PADDING = 64;
 
 interface OnboardingGreenButtonProps {
@@ -240,12 +226,13 @@ interface OnboardingGreenButtonProps {
 }
 
 /**
- * `ColouredButton("gfreen", caption, rect, true, ...)`: as wide as its caption plus 64, the caption
- * in Ubuntu 18 bold white, centred 2px up and left the way `Button.onAddedToStage` places it.
+ * As wide as its caption plus 64, the caption in Ubuntu 18 bold white, centred 2px up and left as
+ * Flash places it.
  */
 export const OnboardingGreenButton = ({ caption, onPress, visible = true, layout }: OnboardingGreenButtonProps) => {
     const [ captionNode, setCaptionNode ] = useState<PixiContainer | null>(null);
-    // The caption's field is its text and the 2px gutter either side; the button is the text and 64.
+    // The caption's field is its text and the 2px gutter either side; the button is the text and
+    // 64.
     const width = Math.max(0, Math.round(useLayoutSize(captionNode).width) - 4) + GREEN_BUTTON_PADDING;
 
     return (
@@ -290,7 +277,7 @@ interface OnboardingColorButtonProps {
     layout?: BoxLayout;
 }
 
-/** `ColorButton` (44x46): the round chip filled with the colour, its frame drawn over it. */
+/** 44x46: the round chip filled with the colour, its frame drawn over it. */
 export const OnboardingColorButton = ({ rgb, selected, onPress, layout }: OnboardingColorButtonProps) => {
     const inside = useTextureFromUrl(LayoutImage('habbo-loader-ui/color_round_chip_in.png'));
     const chip: Texture | undefined = inside && getTextureSilhouette(inside, toCssHexColor(rgb));
@@ -333,11 +320,11 @@ interface OnboardingRadioButtonProps {
     onSelect: () => void;
 }
 
-/** `RadioButton` style 2 captions: `0xE7F6BA` at 0.7, the others `0x7D9A97` at 0.6 once one is chosen. */
+/** The selected caption at 0.7, the others at 0.6 once one is chosen. */
 const RADIO_ON_COLOR = '#e7f6ba';
 const RADIO_OFF_COLOR = '#7d9a97';
 
-/** `RadioButton(caption, group, 2, skinOn, skinOff, 0x7D9A97)`: the mark at 0.8, the caption 6 to its right. */
+/** The mark at 0.8, the caption 6 to its right. */
 export const OnboardingRadioButton = ({ caption, on, off, selected, groupUnset = false, onSelect }: OnboardingRadioButtonProps) => {
     const lit = selected || groupUnset;
 
@@ -368,14 +355,14 @@ interface OnboardingBalloonProps {
     width: number;
     height: number;
     color: number;
-    /** `"none"` or `"down"`: where the point is. */
+    /** Where the point is. */
     point?: 'none' | 'down';
     /** The point's distance from the left. */
     pointX?: number;
     layout?: BoxLayout;
 }
 
-/** `LoaderUI.createBalloon`: `DARK_BALLOON` (`[5, 4, 5]` x `[11, 1, 5]`) multiplied by the colour. */
+/** The dark balloon's 3x3 grid (`[5, 4, 5]` x `[11, 1, 5]`), multiplied by the colour. */
 export const OnboardingBalloon = ({ width, height, color, point = 'none', pointX = 0, layout }: OnboardingBalloonProps) => (
     <Box layout={{ position: 'absolute', width, height: height + ((point === 'down') ? 10 : 0), ...layout }}>
         <OnboardingNineSlice
@@ -398,7 +385,7 @@ export const OnboardingBalloon = ({ width, height, color, point = 'none', pointX
     </Box>
 );
 
-/** `WaitIndicator`: eight 4x4 dots on a circle (8 across in style 2), each fading as the circle turns. */
+/** Eight 4x4 dots on a circle, each fading as the circle turns. */
 const WAIT_DOTS = 8;
 const WAIT_RADIUS = 8;
 

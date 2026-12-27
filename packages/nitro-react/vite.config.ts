@@ -42,7 +42,7 @@ const pruneBundledAssets = (): Plugin => ({
         }
 
         // Bottom-up, so a folder emptied by the pass above goes with its contents. `dist/assets`
-        // itself always holds the built chunks, so it is never a candidate.
+        // always holds the built chunks, so it is never a candidate.
         const pruneEmpty = (dir: string): boolean => {
             for (const entry of readdirSync(dir)) {
                 const full = path.join(dir, entry);
@@ -53,8 +53,8 @@ const pruneBundledAssets = (): Plugin => ({
             return !readdirSync(dir).length;
         };
 
-        // The manifest itself is a build record, not a runtime file - it is read from `public/`
-        // above, so the copy in the output goes too.
+        // The manifest is a build record, read from `public/` above, so the copy in the output goes
+        // too.
         const shipped = path.join(root, 'bundles/bundles.json');
 
         if (existsSync(shipped)) rmSync(shipped);
@@ -66,12 +66,14 @@ const pruneBundledAssets = (): Plugin => ({
 });
 
 /**
- * The skin map, `skins.json` (`tools/skin-map.mjs`): every skin of the theme, the sprites it draws with
- * their sizes, and the windows that draw it, from the template bundles `nitro-config.json` names - and beside
- * it `template-index.json`, every template window's element tree. Written into the build's output; in
- * development made the first time either is asked for and kept until the server restarts. Only the extension
- * inspector, the development build's overlay check and the admin panel's windows browser read them, so a
- * bundle host the build cannot reach only leaves them out, with a warning.
+ * The skin map, `skins.json` (`tools/skin-map.mjs`): every skin of the theme, the sprites it draws
+ * with and their sizes, and the windows that draw it, from the template bundles `nitro-config.json`
+ * names. Beside it `template-index.json`, every template window's element tree.
+ *
+ * Written into the build's output; in development made the first time either is asked for and kept
+ * until the server restarts. Only the extension inspector, the development build's overlay check
+ * and the admin panel's windows browser read them, so a bundle host the build cannot reach only
+ * leaves them out, with a warning.
  */
 const skinMap = (): Plugin => {
     const make = (out: string) => new Promise<string>((resolve, reject) => {
@@ -181,25 +183,21 @@ const packetManifest = (env: Record<string, string | undefined>): Plugin => {
 };
 
 /**
- * Dev-server speed. The workspace packages resolve to their TypeScript sources, so by default
- * the unbundled dev server sends every one of their modules to the browser individually -
- * roughly 2,400 requests before the first frame (nitro-packets alone is 1,100 files behind one
- * barrel). Two opt-in modes trade hot reload of those packages for a fast first load:
+ * Dev-server speed. The workspace packages resolve to their TypeScript sources, so by default the
+ * unbundled dev server sends each of their modules to the browser: roughly 2,400 requests before
+ * the first frame. Two opt-in modes trade hot reload of those packages for a fast first load:
  *
- * - `yarn dev:prebundle` (`--mode prebundle`): pre-bundle `@nitrodevco/*` with the dependency
- *   optimizer, the way node_modules packages are. The app keeps full HMR; a change inside
- *   nitro-renderer / nitro-packets / nitro-api needs a restart (`--force` re-optimizes).
- * - `yarn dev:bundled` (`--mode bundled`): Vite 8's experimental full-bundle dev mode - the
- *   whole app is bundled by rolldown and served from memory, with HMR. Fastest cold load.
- *
- * Either way the React Compiler only runs on this package's sources: the others have no
- * components, and compiling them was pure transform cost on every file.
+ * - `yarn dev:prebundle` (`--mode prebundle`): pre-bundles `@nitrodevco/*` with the dependency
+ *   optimizer. The app keeps full HMR; a change inside nitro-renderer, nitro-packets or nitro-api
+ *   needs a restart (`--force` re-optimizes).
+ * - `yarn dev:bundled` (`--mode bundled`): Vite 8's experimental full-bundle dev mode. The whole
+ *   app is bundled by rolldown and served from memory, with HMR. Fastest cold load.
  */
 const WORKSPACE_PACKAGES = [ '@nitrodevco/nitro-api', '@nitrodevco/nitro-packets', '@nitrodevco/nitro-renderer', '@nitrodevco/nitro-theme' ];
 
 /**
- * The build's own name, as a bug report carries it: `NITRO_BUILD` when the host sets one,
- * otherwise the commit it was built from, `dev` outside a git checkout.
+ * The build's name, as a bug report carries it: `NITRO_BUILD` when the host sets one, otherwise the
+ * commit it was built from, `dev` outside a git checkout.
  */
 const buildId = () => {
     if (process.env.NITRO_BUILD) return process.env.NITRO_BUILD;
@@ -212,8 +210,8 @@ const buildId = () => {
 };
 
 /**
- * Names the build in the page itself, `<meta name="nitro-build" content="...">`, so which commit a
- * host serves can be read from its `index.html` without running the client.
+ * Names the build in the page itself, so which commit a host serves can be read from its
+ * `index.html` without running the client.
  */
 const buildMeta = (build: string): Plugin => ({
     name: 'nitro-build-meta',
@@ -228,7 +226,7 @@ export default defineConfig(({ mode, command }) => {
     const turboEnv = loadEnv(mode, r('../..'), 'TURBO_');
 
     return {
-    // The repository root's `.env` - where a host such as Ploi writes the site's environment.
+    // The repository root's `.env`, where a host such as Ploi writes the site's environment.
     envDir: r('../..'),
     define: {
         __NITRO_BUILD__: JSON.stringify(build),
@@ -247,14 +245,12 @@ export default defineConfig(({ mode, command }) => {
         rollupOptions: {
             output: {
                 manualChunks: (id, meta) => {
-                    // A module that something `import()`s has to keep a chunk of its own. Folding
-                    // it into the chunk that imports it turns that `import()` into a self-import -
-                    // a promise that only settles once the importing chunk has finished evaluating -
-                    // so any top-level await on it deadlocks: the chunk never finishes, nothing
-                    // downstream of it ever evaluates, and the browser reports nothing at all.
-                    // The blanket `node_modules -> vendor` rule below would otherwise put both
-                    // sides of such an `import()` in `vendor` - a silent black screen in the
-                    // production build while dev (unbundled) is fine.
+                    // A module that something `import()`s keeps a chunk of its own. Folded into the
+                    // chunk that imports it, the `import()` becomes a self-import, which settles
+                    // only once that chunk has finished evaluating, so any top-level await on it
+                    // deadlocks: a silent black screen in the production build while dev is fine.
+                    // The `node_modules -> vendor` rule below would otherwise put both sides in
+                    // `vendor`.
                     if (meta.getModuleInfo(id)?.dynamicImporters?.length) return;
 
                     if (id.includes('/packages/nitro-api/')) {
@@ -284,9 +280,9 @@ export default defineConfig(({ mode, command }) => {
         react(),
         babel({
             plugins: ['babel-plugin-react-compiler'],
-            // Replaces the plugin's default (every script file anywhere), so it has to keep
-            // the script-extension part of that default - without it babel is handed CSS too.
-            // The theme's components are compiled with the client's: they are the same React tree.
+            // Replaces the plugin's default (every script file), so it has to keep the script
+            // extensions: without them babel is handed CSS too. The theme's components are compiled
+            // with the client's, as they are the same React tree.
             include: [ /[\\/]packages[\\/]nitro-(?:react|theme)[\\/]src[\\/].*\.(?:[jt]sx?|[cm][jt]s)(?:$|\?)/ ],
             // In worker threads (up to 4): on one thread the compiler was nearly all of a build's
             // time (18 of 19 seconds; 7 in all now), and the output is the same.
@@ -308,7 +304,8 @@ export default defineConfig(({ mode, command }) => {
                         { find: '@nitrodevco/nitro-api', replacement: r('../nitro-api/src') },
                         { find: '@nitrodevco/nitro-renderer', replacement: r('../nitro-renderer/src') },
                         { find: '@nitrodevco/nitro-packets', replacement: r('../nitro-packets/src') },
-                        // The theme's entry points, as its `exports` name them - its sub-paths are not its folders.
+                        // The theme's entry points, as its `exports` name them: its sub-paths are
+                        // not its folders.
                         { find: /^@nitrodevco\/nitro-theme\/flash-text\/(.*)$/, replacement: r('../nitro-theme/src/font/flash-text/$1') },
                         { find: /^@nitrodevco\/nitro-theme\/flash-text$/, replacement: r('../nitro-theme/src/font/flash-text/index.ts') },
                         { find: /^@nitrodevco\/nitro-theme\/utils\/(.*)$/, replacement: r('../nitro-theme/src/utils/$1') },

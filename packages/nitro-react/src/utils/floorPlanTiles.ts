@@ -1,28 +1,24 @@
 /**
- * The two pictures the floor plan editor draws - the flat, colour-coded height map you edit and
- * the isometric preview beside it. Ports the geometry and the colour table of `HeightMapEditor`
- * and `FloorPlanPreviewer`.
+ * The two pictures the floor plan editor draws: the flat, colour-coded height map you edit
+ * (`HeightMapEditor`) and the isometric preview beside it (`FloorPlanPreviewer`).
  *
- * Flash composited both into a `BitmapData` and handed it to a bitmap window. Here each tile is
- * its own sprite in a container, so the height map's colouring is a sprite `tint` rather than a
- * `ColorTransform` on a cloned bitmap - the same multiply, without a cache of tinted clones.
+ * Each tile is its own sprite, so the height map's colouring is a sprite `tint` where Flash used a
+ * `ColorTransform` on a cloned bitmap.
  */
 import { FloorPlanModel, getFloorPlanHeightAt, isFloorPlanTileReserved } from './floorPlanModel';
 
-/** `HeightMapEditor.zoomLevel` - the only two the client offers, with a tile bitmap each. */
+/** The only two zoom levels the client offers, with a tile bitmap each. */
 export const FLOOR_PLAN_ZOOM_NORMAL = 1;
 export const FLOOR_PLAN_ZOOM_LARGE = 2;
 
-/** The height map tile bitmaps of `HeightMapEditor`, by zoom level. */
 export const FLOOR_PLAN_TILE_IMAGES = {
     [FLOOR_PLAN_ZOOM_NORMAL]: { base: 'habbo-window-manager-com/floor_editor_tile_base.png', entry: 'habbo-window-manager-com/floor_editor_tile_entry.png', width: 18, height: 9 },
     [FLOOR_PLAN_ZOOM_LARGE]: { base: 'habbo-window-manager-com/floor_editor_tile_base_large.png', entry: 'habbo-window-manager-com/floor_editor_tile_entry_large.png', width: 34, height: 17 },
 } as const;
 
 /**
- * `FloorPlanPreviewer`'s seventeen bitmaps, in the order it pushes them: sixteen tile shapes
- * indexed by the edge mask below, then the entry tile. The names are the hex digits the client
- * gave them, and the order is load-bearing - the index *is* the mask.
+ * The preview's bitmaps: sixteen tile shapes indexed by the edge mask below, then the entry tile.
+ * The order matters: the index is the mask.
  */
 export const FLOOR_PLAN_PREVIEW_TILE_NAMES = [
     '0',
@@ -49,10 +45,9 @@ export const FLOOR_PLAN_PREVIEW_TILE_IMAGES = FLOOR_PLAN_PREVIEW_TILE_NAMES.map(
 /** Every preview bitmap is this size; the isometric step is half of each. */
 export const FLOOR_PLAN_PREVIEW_TILE_SIZE = 18;
 
-/** `FloorPlanPreviewer.updatePreview` caps the canvas it allocates. */
+/** Flash caps the preview's canvas at this. */
 const PREVIEW_MAX_SIZE = 4095;
 
-/** `HeightMapEditor.hslToRgb`'s helper, on 0..1 components. */
 const hueToRgb = (p: number, q: number, t: number): number => {
     let hue = t;
 
@@ -66,7 +61,7 @@ const hueToRgb = (p: number, q: number, t: number): number => {
     return p;
 };
 
-/** `HeightMapEditor.hslToRgb` - components in 0..1, as the colour transform multipliers Flash used them for. */
+/** All components, in and out, are 0 to 1. */
 const hslToRgb = (h: number, s: number, l: number): [ number, number, number ] => {
     if (s === 0) return [ l, l, l ];
 
@@ -76,13 +71,12 @@ const hslToRgb = (h: number, s: number, l: number): [ number, number, number ] =
     return [ hueToRgb(p, q, h + (1 / 3)), hueToRgb(p, q, h), hueToRgb(p, q, h - (1 / 3)) ];
 };
 
-/** `uint(255 * v)` per component, as Pixi wants a tint - truncated, the way Flash's `uint` cast is. */
+/** Truncated, as Flash's `uint` cast is. */
 const toTint = ([ r, g, b ]: [ number, number, number ]): number => (Math.trunc(255 * r) << 16) + (Math.trunc(255 * g) << 8) + Math.trunc(255 * b);
 
 /**
- * The hue `HeightMapEditor`'s constructor starts its colour ramp at, and how far down it walks
- * over the levels - it runs off the bottom and wraps into the reds, which is what gives the ramp
- * its blue-to-red sweep.
+ * The hue the colour ramp starts at, and how far down it walks over the levels. It runs off the
+ * bottom and wraps into the reds, which gives the blue-to-red sweep.
  */
 export const HEIGHT_HUE_START = 0.6;
 export const HEIGHT_HUE_SPAN = 0.85;
@@ -91,11 +85,13 @@ export const HEIGHT_HUE_SPAN = 0.85;
 export const HEIGHT_SATURATION = 1;
 export const HEIGHT_LIGHTNESS = 0.5;
 
-/** A tile something is standing on: the same hue, washed out and darker, so it reads as untouchable. */
+/**
+ * A tile something is standing on: the same hue, washed out and darker, so it reads as untouchable.
+ */
 export const OCCUPIED_SATURATION = 0.33;
 export const OCCUPIED_LIGHTNESS = 0.4;
 
-/** `HeightMapEditor`'s constructor builds both colour maps, one entry per level. */
+/** One entry per level. */
 const buildHeightColors = (saturation: number, lightness: number, levels: number): number[] => {
     const colors: number[] = [];
 
@@ -110,22 +106,21 @@ const buildHeightColors = (saturation: number, lightness: number, levels: number
     return colors;
 };
 
-/** `HeightMapEditor.heigthColorMap` - the draw-height slider's gradient, and a free tile's colour. */
+/** The draw-height slider's gradient, and a free tile's colour. */
 export const floorPlanHeightColors = (levels: number): number[] => buildHeightColors(HEIGHT_SATURATION, HEIGHT_LIGHTNESS, levels);
 
-/** `HeightMapEditor._occupiedHeigthColorMap` - the same hue for a tile that cannot be changed. */
+/** The same hue for a tile that cannot be changed. */
 export const floorPlanOccupiedHeightColors = (levels: number): number[] => buildHeightColors(OCCUPIED_SATURATION, OCCUPIED_LIGHTNESS, levels);
 
-/** `HeightMapEditor.transformToScreenSpace` - the tile's top-left corner in the height map picture. */
+/** The tile's top-left corner in the height map picture. */
 export const floorPlanTileToScreen = (x: number, y: number, zoom: number) => ({
     x: zoom * 8 * (x - y),
     y: zoom * 4 * (x + y),
 });
 
 /**
- * `HeightMapEditor.transformFromScreenSpace` - which tile a point in the height map picture is
- * over. The map's row count is part of it, because the picture's left edge is the last row's
- * corner; `originX` below is the same offset from the other side.
+ * Which tile a point in the height map picture is over. The map's row count is part of it because
+ * the picture's left edge is the last row's corner (`floorPlanOriginX`, from the other side).
  */
 export const floorPlanScreenToTile = (screenX: number, screenY: number, zoom: number, floorHeight: number) => {
     const u = screenX / 16 / zoom;
@@ -138,9 +133,8 @@ export const floorPlanScreenToTile = (screenX: number, screenY: number, zoom: nu
 };
 
 /**
- * Where tile (0, 0) sits in the height map picture. Flash shifted every tile by the minimum it
- * had measured; the leftmost tile is always the last row's first column, and the topmost is
- * always (0, 0), so the shift is this and nothing else.
+ * Where tile (0, 0) sits in the height map picture. The leftmost tile is always the last row's
+ * first column and the topmost is always (0, 0), so nothing needs measuring.
  */
 export const floorPlanOriginX = (floorHeight: number, zoom: number): number => Math.max(0, zoom * 8 * (floorHeight - 1));
 
@@ -161,14 +155,13 @@ export interface FloorPlanPicture<T> {
 }
 
 /**
- * `HeightMapEditor.updateView` - one sprite per tile that has a floor, plus the entry tile on top
- * of whatever it covers, in row order so a later tile overlaps an earlier one the way the client's
- * `copyPixels` calls did.
+ * One sprite per tile that has a floor, plus the entry tile on top of whatever it covers, in row
+ * order so a later tile overlaps an earlier one.
  *
- * The picture spans the whole grid rather than the filled tiles, as Flash measured it: an empty
- * column still holds its place, so the tile under the pointer does not shift as the map is drawn.
- * Flash then padded that with a literal 18 x 27 whatever the zoom was, which cut the large tiles
- * off; here the padding is the tile's own size.
+ * The picture spans the whole grid rather than the filled tiles, as in Flash: an empty column still
+ * holds its place, so the tile under the pointer does not shift as the map is drawn. Flash pads it
+ * with 18 x 27 whatever the zoom, which cuts the large tiles off; here the padding is the tile's
+ * own size.
  */
 export const buildFloorPlanHeightMap = (model: FloorPlanModel, zoom: number, entryPoint: { x: number; y: number } | null, colors: number[], occupiedColors: number[]): FloorPlanPicture<FloorPlanHeightMapTile> => {
     const { width: tileWidth, height: tileHeight } = FLOOR_PLAN_TILE_IMAGES[zoom === FLOOR_PLAN_ZOOM_LARGE ? FLOOR_PLAN_ZOOM_LARGE : FLOOR_PLAN_ZOOM_NORMAL];
@@ -187,7 +180,7 @@ export const buildFloorPlanHeightMap = (model: FloorPlanModel, zoom: number, ent
             bottom = Math.max(bottom, screen.y + tileHeight);
 
             const isEntry = !!entryPoint && (entryPoint.x === x) && (entryPoint.y === y);
-            // `Math.min(getHeightAt, LEVELS - 1)`: a height of exactly LEVELS is drawn as the last colour.
+            // A height past the last level is drawn as the last colour.
             const height = Math.min(getFloorPlanHeightAt(model, x, y), colors.length - 1);
 
             if (!isEntry && (height < 0)) continue;
@@ -214,9 +207,9 @@ export interface FloorPlanPreviewTile {
 }
 
 /**
- * `FloorPlanPreviewer.updatePreview` - the isometric picture. A tile's bitmap is chosen by which
- * of its four corners has a neighbour exactly one level above it, one bit per corner; a tile
- * walled in on all four is drawn flat instead, and the entry tile has a bitmap of its own.
+ * The isometric picture. A tile's bitmap is chosen by which of its four corners has a neighbour
+ * exactly one level above it, one bit per corner. A tile walled in on all four is drawn flat
+ * instead, and the entry tile has a bitmap of its own.
  */
 export const buildFloorPlanPreview = (model: FloorPlanModel, entryPoint: { x: number; y: number } | null): FloorPlanPicture<FloorPlanPreviewTile> => {
     const entryType = FLOOR_PLAN_PREVIEW_TILE_IMAGES.length - 1;
@@ -233,7 +226,7 @@ export const buildFloorPlanPreview = (model: FloorPlanModel, entryPoint: { x: nu
 
             if (height < 0) continue;
 
-            // `getCanvasPoint`: the isometric step, with the height lifting the tile.
+            // The isometric step, with the height lifting the tile.
             const pointX = 8 * (x - y);
             const pointY = (4 * (x + y)) - (8 * height);
 

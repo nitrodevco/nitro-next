@@ -1,14 +1,12 @@
 /**
- * The client's own `.nitro` asset bundles: where they live, which ones are fetched before the
- * first view renders, and how a bundled bitmap is named.
+ * The client's `.nitro` asset bundles: where they are, which are fetched before the first view
+ * renders, and how a bundled bitmap is named.
  *
- * The client ships no bitmap: every one is a Flash library's, which turbo-admin publishes in that
- * library's template bundle (`loadTemplateBundle`), named `<library>-<asset>` - the name
- * `LayoutImage` builds from `<library>/<asset>.png`. Loading one hands every bitmap in it to the
- * shared `AssetManager` under its own name, so the room engine and the UI share one decoded,
- * GPU-uploaded copy and `getTexture(name)` reaches it from anywhere - the same contract furniture,
- * pet and figure libraries have always had. What the client does ship is its fonts, packed by
- * `scripts/build-asset-bundles.ts`.
+ * The client ships no bitmap: each is a Flash library's, which turbo-admin publishes in that
+ * library's template bundle (`loadTemplateBundle`), named `<library>-<asset>`, the name
+ * `LayoutImage` builds from `<library>/<asset>.png`. Loading a bundle hands its bitmaps to the
+ * shared `AssetManager`, so the room engine and the UI share one decoded, GPU-uploaded copy. What
+ * the client does ship is its fonts, packed by `scripts/build-asset-bundles.ts`.
  */
 import { GetConfigValue, GetTemplateBundleUrl, NitroLogger } from '@nitrodevco/nitro-api';
 import { DownloadTemplateBundle, GetAssetManager } from '@nitrodevco/nitro-renderer';
@@ -20,13 +18,13 @@ import { applyAssetOverlays, forgetAssetOverlays } from './assetOverlays';
 const DEFAULT_BUNDLE_URL = '/assets/bundles/%name%.nitro';
 
 /**
- * Everything the client cannot draw its first frame without. `font-faces` is deliberately absent:
- * it is only the browser's fallback for a string the exact text renderer cannot take, so
- * `preloadFlashFonts` starts it in the background instead of blocking on it. The window
- * manager's library bundle is in it - it carries the UI theme, and most of the art the views draw
- * by name is that library's - and the chat styles' and the avatar render library's, which the room
- * cannot draw its chat and avatar additions without. The room object visualization library's is the room engine's to load
- * (`VariableFxAssetLibrary`).
+ * What the client cannot draw its first frame without. The window manager's library carries the UI
+ * theme and most of the art the views draw; the room cannot draw its chat and avatar additions
+ * without the chat styles' and the avatar render library's.
+ *
+ * Left out: `font-faces`, only the browser's fallback for a string the exact text renderer cannot
+ * take, which `preloadFlashFonts` starts in the background, and the room object visualization
+ * library, which the room engine loads (`VariableFxAssetLibrary`).
  */
 const DEFAULT_PRELOAD = [ 'fonts', 'habbo-window-manager-com', 'habbo-free-flow-chat-com', 'habbo-avatar-render-lib' ];
 
@@ -36,21 +34,22 @@ const DEFAULT_PRELOAD = [ 'fonts', 'habbo-window-manager-com', 'habbo-free-flow-
  */
 const BACKGROUND_LIBRARIES = [ 'habbo-inventory-com', 'habbo-catalog-com', 'habbo-quest-engine-com', 'habbo-games-com' ];
 
-/** Tells a bundle asset name from a url - the theme's own. */
+/** Tells a bundle asset name from a url. */
 export { isAssetName } from '@nitrodevco/nitro-theme';
 
 /**
- * A Flash library's bundle is named after the library (`loadTemplateBundle`), and every library's
- * name starts with this - none of the client's own bundles' does.
+ * What every library's name, and so its bundle's, starts with. None of the client's own bundles'
+ * does.
  */
 const LIBRARY_PREFIX = 'habbo-';
 
 /**
- * The not-preloaded bundle an asset belongs to: a Flash library's bitmap is in the library's template
- * bundle (`habbo-room-ui-com-roomtools_gear` is `habbo-room-ui-com`'s). A Flash asset name has no `-`,
- * so the library is everything before the last one. `undefined` for any other name. A texture request
- * for one loads the bundle first (`loadTexture`), so a window opening for the first time pulls in its
- * art and every later open finds it cached - the caller never names a bundle.
+ * The not-preloaded bundle an asset belongs to: a Flash library's bitmap is in the library's
+ * template bundle (`habbo-room-ui-com-roomtools_gear` is `habbo-room-ui-com`'s). A Flash asset name
+ * has no `-`, so the library is everything before the last one. `undefined` for any other name.
+ *
+ * A texture request for one loads the bundle first (`loadTexture`), so a window opening for the
+ * first time pulls in its art and the caller never names a bundle.
  */
 export const lazyBundleForAsset = (name: string): string | undefined => {
     const end = name.lastIndexOf('-');
@@ -70,11 +69,13 @@ export const assetBundleUrl = (name: string): string | undefined => {
 };
 
 /**
- * Fetches a bundle, or joins the fetch already in flight for it. Safe to call on every render
- * path that needs one: the `AssetManager` keeps the promise, so a bundle is only ever read once.
- * `false` without a request for a library's bundle when the config names no url for it. A library's
- * bundle a theme pack's url fails to load comes from the hotel's own url instead (`DownloadTemplateBundle`).
- * The hotel's `asset.overlays` for the bundle are over its bitmaps by the time it resolves (`applyAssetOverlays`).
+ * Fetches a bundle, or joins the fetch already in flight for it, so it is safe to call on every
+ * render path that needs one. `false` without a request for a library's bundle when the config
+ * names no url for it.
+ *
+ * A library's bundle a theme pack's url fails to load comes from the hotel's own url instead
+ * (`DownloadTemplateBundle`). The hotel's `asset.overlays` for the bundle are over its bitmaps by
+ * the time it resolves (`applyAssetOverlays`).
  */
 export const loadAssetBundle = async (name: string): Promise<boolean> => {
     const url = name.startsWith(LIBRARY_PREFIX) ? undefined : assetBundleUrl(name);
@@ -86,8 +87,8 @@ export const loadAssetBundle = async (name: string): Promise<boolean> => {
 };
 
 /**
- * Drops a bundle that is done with - the loading screen's, once the client has replaced it - and
- * frees its textures on the GPU. Nothing may still draw from it.
+ * Drops a bundle that is done with and frees its textures on the GPU. Nothing may still draw from
+ * it.
  */
 export const unloadAssetBundle = (name: string): void => {
     GetAssetManager().removeAssetBundle(name);
@@ -95,12 +96,10 @@ export const unloadAssetBundle = (name: string): void => {
 };
 
 /**
- * A Flash library's window templates and every bitmap of the library's, in a bundle named after it -
- * which turbo-admin publishes from the client release, one bundle per library, at
- * `asset.bundles.templates` with `%libname%` the library. Loaded the first time a template of the library
- * is drawn (`useTemplate`) or one of its bitmaps is asked for (`lazyBundleForAsset`); the window
- * manager's, which holds most of the art the views draw, is preloaded. `false` without a request
- * when the config names no url: the client ships none.
+ * A Flash library's window templates and all its bitmaps, in a bundle named after it at
+ * `asset.bundles.templates`, with `%libname%` the library. Loaded the first time a template of the
+ * library is drawn (`useTemplate`) or one of its bitmaps is asked for (`lazyBundleForAsset`).
+ * `false` without a request when the config names no url: the client ships none.
  */
 export const loadTemplateBundle = (library: string): Promise<boolean> => loadAssetBundle(library);
 
@@ -115,9 +114,8 @@ export const loadBackgroundLibraries = async (): Promise<void> => {
 };
 
 /**
- * The boot load. A bundle that fails is logged and skipped rather than failing the boot - the
- * client comes up missing that bundle's art, which is far easier to diagnose than a blank
- * screen, and every other bundle still lands.
+ * The boot load. A bundle that fails is logged and skipped: a client missing that bundle's art is
+ * far easier to diagnose than a blank screen.
  */
 export const preloadAssetBundles = async (): Promise<void> => {
     const names = GetConfigValue<string[]>('asset.bundles.preload') ?? DEFAULT_PRELOAD;

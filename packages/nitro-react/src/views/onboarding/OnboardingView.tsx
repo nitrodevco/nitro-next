@@ -1,22 +1,17 @@
 /**
- * The new user flow - `friendbar/onBoardingHc/OnBoardingHcFlow`, the full-screen sequence Habbo
- * shows a new account before the hotel view: "Choose your style" (the look editor and, with login
- * action 0, the name box) and then, with action 1, "Choose your room".
+ * The new user flow (`OnBoardingHcFlow`), the full-screen sequence a new account sees before the
+ * hotel view: "Choose your style" (the look editor and, with login action 0, the name box) and
+ * then, with action 1, "Choose your room".
  *
- * Laid out as `init` and `layoutMainElements` do over the whole stage:
+ * - The background is a vertical gradient, one colour down to a quarter of the height and blending
+ *   to the other at half of it, with `hitchTile` tiled over everything.
+ * - The main area is centred, or at 0 when the stage is narrower: then the right of it is cut off,
+ *   as in Habbo. Its width is the name box's right edge: the name area starts 125 short of the look
+ *   editor's right edge (982, where its widest text ends), and the 330-wide field sits 200 left of
+ *   that.
  *
- * - `Background`: a vertical gradient - `0x0C5A7F` down to a quarter of the height, blending to
- *   `0x0C3A65` at half of it and that colour below (`createGradientBox(50, 100)` turned and scaled
- *   to the stage, ratios 127 and 255) - with `hitchTile` tiled over everything;
- * - the logo at 40,40 and the step's title in Ubuntu 40 white (thickness 50) at 185,45;
- * - the main area 95 down, centred: `(stage width - (its width + 20)) / 2`, or 0 when the stage is
- *   narrower - then the right of it is cut off, as it is in Habbo. Its width is the name box's
- *   right edge: the name area starts 125 short of the look editor's right edge (982, where its
- *   widest text ends), and the 330-wide field sits 200 left of that.
- *
- * "I'm ready" saves the look and claims the name and moves straight on (`saveOutfit`,
- * `submitName`, `editorFinished`): to the room picker with action 1, else the flow ends. The room
- * picker's answer ends it too (`registerOnboardingHandlers`).
+ * "I'm ready" saves the look, claims the name and moves straight on: to the room picker with action
+ * 1, else the flow ends. The room picker's answer ends it too (`registerOnboardingHandlers`).
  */
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 import { useState } from 'react';
@@ -33,24 +28,24 @@ import { OnboardingNameView } from './OnboardingNameView';
 import { OnboardingRoomPickerView } from './OnboardingRoomPickerView';
 import { OnboardingImage, OnboardingText } from './OnboardingWidgets';
 
-/** `Background.resize`'s colours. */
+/** The background gradient's colours. */
 const TOP_COLOR = 0x0c5a7f;
 const BOTTOM_COLOR = 0x0c3a65;
 
-/** `LOGO_AREA_HEIGHT`: the main area's top. */
+/** The main area's top. */
 const MAIN_Y = 95;
 
-/** The name area (`§_-p1H§` after `layoutMainElements`) and its width (`_nameAreaWidth`). */
+/** The name area's place and width. */
 const NAME_AREA_X = 982 - 125;
 const NAME_AREA_WIDTH = 400;
-/** The name box's field, as `HitchNameChangeDialog` puts it: half the area left, 50 up. */
+/** The name box's field: half the area left, 50 up. */
 const NAME_FIELD = { x: NAME_AREA_X - (NAME_AREA_WIDTH / 2), y: MAIN_Y - 50 };
 /** The main area's width: the name field's right edge. */
 const MAIN_WIDTH = NAME_FIELD.x + 330;
 /** Tall enough for both steps' lowest buttons; a press only reaches what is inside it. */
 const ONBOARDING_MAIN_HEIGHT = 520;
 
-/** `Background`: the gradient, then the tiles over it. */
+/** The gradient, then the tiles over it. */
 const OnboardingBackground = ({ width, height }: { width: number; height: number }) => {
     const tiles = useTextureFromUrl(LayoutImage('habbo-friend-bar-com/hitchTile.png'));
     const quarter = Math.round(height / 4);
@@ -96,7 +91,6 @@ export const OnboardingView = () => {
     const roomStep = loginActions.includes(ONBOARDING_ACTION_ROOM_SELECT);
     const mainX = Math.max(0, Math.trunc((width - (MAIN_WIDTH + 20)) / 2));
 
-    /** `saveOutfit` -> `submitName` -> `editorFinished`. */
     const ready = (figure: string, gender: AvatarGenderType) => {
         submitOnboardingLook(send, figure, gender, nameStep ? name : undefined);
 

@@ -94,10 +94,9 @@ const reports: BundleReport[] = [];
 
 for (const definition of definitions) reports.push(await buildBundle(definition));
 
-// The output folder is this script's, but only for what it has written: a full run drops the
-// archives the previous manifest lists and this one no longer builds, so renaming or removing a
-// bundle does not leave the old file behind to be served and puzzled over. A `.nitro` no previous
-// manifest names - something dropped in here by hand - is left alone.
+// A full run drops the archives the previous manifest lists and this one no longer builds, so a
+// renamed or removed bundle leaves no old file behind to be served. A `.nitro` no manifest named
+// (put here by hand) is left alone.
 if (!only.length) {
     const manifestPath = join(OUT_DIR, 'bundles.json');
     const built = new Set(reports.map(report => report.name));

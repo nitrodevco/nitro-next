@@ -1,36 +1,24 @@
 /**
- * The loading screen - `HabboLoadingScreen` (`splash/UnknownSprite_2e9dcc` in the JS client), laid
- * out by `positionLoadingScreenDisplayElements` over the whole desktop:
+ * The loading screen (`HabboLoadingScreen`): a framed photo, a line of `client.starting.revolving`
+ * (`/`-separated), the bar and the percentage, centred 20 above the middle of the desktop.
  *
- * - the `0x0e151c` background;
- * - `PhotoSplashScreen`: `splash_bg`, one of thirty user photos at (96, 51) and `splash_top` over
- *   it, 500x434, centred;
- * - a line from `client.starting.revolving` (`/`-separated) in Ubuntu bold 28, white, 50 below it;
- * - the 400x25 bar 10 under that - a white outline with its corners left open, and a black well
- *   the fill runs along, `0xbacad3` over `0x8ca1ad`;
- * - the percentage in Ubuntu bold 14, `0x999999`, 5 under the bar.
- *
- * The whole block is centred vertically, 20 above the middle. The bar does not measure anything: a
- * 750 ms timer (`onBarProgressEvent`) fills it by 35-55 points a tick, empties it once full and on
- * that turn moves to the next line of the revolving text (`(index + 1) % (lines - 1)`, which never
- * comes back to the last line - Flash's own arithmetic). What loading has really done is the
- * percentage, `progress`, which the caller works out the way `HabboAir.updateProgressBar` does.
+ * The bar measures nothing. A 750 ms timer fills it by 35-55 points a tick, empties it once full
+ * and then moves to the next line, `(index + 1) % (lines - 1)`, which as in Flash never comes back
+ * to the last line. What loading has really done is the percentage (`progress`).
  *
  * With `error` set the timer stops, the line becomes `${client.loading.failed}` ("Loading failed"
- * when that is not a text), the percentage empties and the message shows under it in Ubuntu 16,
- * `0x7ecaee`, wrapping at `max(320, min(width - 80, 760))` (`showError`).
+ * when that is not a text), the percentage empties and the message shows under it.
  *
- * The photo and the first line are picked at random when the screen is built; the caller passes
- * those picks (`photo`, `seed`) so rendering stays pure. The version text in the top right corner
- * is the AIR application's version, which the JS client leaves out when it has none - as the port
- * does.
+ * The caller passes the random picks (`photo`, `seed`) so rendering stays pure. Flash's version
+ * text in the top right corner is the AIR application's, so there is none here.
  *
  * Flash lays the block out again on every resize from where the photo already is, so it creeps
  * towards a different resting place; here the first layout's formula is used at every size.
  *
- * Not Flash's: a hotel restyles it with `loading.screen` (`loadingScreenStyle.ts`) - its colours,
- * pictures behind it (placed, sized and tiled as CSS backgrounds are), a logo and a panel in place of
- * the photo frame, the parts' order and the line's wrap - as no client module has loaded yet to draw one.
+ * Not Flash's: a hotel restyles it with `loading.screen` (`loadingScreenStyle.ts`): its colours,
+ * pictures behind it (placed, sized and tiled as CSS backgrounds are), a logo and a panel in place
+ * of the photo frame, the parts' order and the line's wrap. No client module has loaded yet to draw
+ * one.
  */
 import { ColorMatrix, ColorMatrixFilter, Graphics } from 'pixi.js';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
@@ -41,16 +29,14 @@ import { Box, LayoutImage, Region, ThemeImage, ThemeText, useTextureFromUrl } fr
 
 import { LOADING_SCREEN_PARTS, LoadingScreenLayer, LoadingScreenPart, LoadingScreenStyle, placeLoadingScreenLayer, saturationMatrix } from './loadingScreenStyle';
 
-/** `HabboLoadingScreen`'s background. */
 const BACKGROUND = '#0e151c';
 
-/** `PhotoSplashScreen`: the frame's size, and where the photo sits in it. */
+/** The frame's size, and where the photo sits in it. */
 const SPLASH_WIDTH = 500;
 const SPLASH_HEIGHT = 434;
 const PHOTO_X = 96;
 const PHOTO_Y = 51;
 
-/** `LOADING_BAR_WIDTH` / `_HEIGHT` / `_BORDER_WIDTH` / `_BORDER_SPACING`. */
 const BAR_WIDTH = 400;
 const BAR_HEIGHT = 25;
 const BAR_BORDER_WIDTH = 2;
@@ -60,17 +46,14 @@ const BAR_BOX_HEIGHT = BAR_HEIGHT + 1;
 const BAR_FILL_TOP = '#bacad3';
 const BAR_FILL_BOTTOM = '#8ca1ad';
 
-/** `positionLoadingScreenDisplayElements`' spacing unit. */
 const SPACING = 10;
 /** The text's distance below the photo. */
 const TEXT_GAP = 50;
 /** The gap above each part that follows another: the logo's 10 under it, the bar 10 under the text, the percentage 5 under the bar. */
 const PART_GAPS: Record<LoadingScreenPart, number> = { logo: SPACING, text: SPACING, bar: SPACING, percent: SPACING / 2 };
 
-/** `onBarProgressEvent`'s timer. */
 const BAR_TICK_MS = 750;
 
-/** `showError`'s message field. */
 const ERROR_COLOR = '#7ecaee';
 const ERROR_MIN_WIDTH = 320;
 const ERROR_MAX_WIDTH = 760;
@@ -79,7 +62,7 @@ const ERROR_MARGIN = 80;
 const TEXT_COLOR = '#ffffff';
 const NUMBER_COLOR = '#999999';
 
-/** `randomNumber(min, max)`: an integer in `[min, max]`. */
+/** An integer in `[min, max]`. */
 const randomNumber = (min: number, max: number) => Math.floor(Math.random() * ((max - min) + 1)) + min;
 
 interface BarState {
@@ -87,15 +70,14 @@ interface BarState {
     fill: number;
     /** The revolving text moves on at the next tick. */
     pending: boolean;
-    /** `§_-q1J§`: the line the text moves to next; `undefined` until the timer has moved it. */
+    /** The line the text moves to next; `undefined` until the timer has moved it. */
     index?: number;
     /** The line on screen; `undefined` until the first move, while the random pick shows. */
     shown?: number;
 }
 
 /**
- * `onBarProgressEvent` (the JS client's arithmetic): the fill empties the tick after it reached
- * 100, putting up the line `index` moved to when it did.
+ * The fill empties the tick after it reached 100, putting up the line `index` moved to when it did.
  */
 const stepBar = (state: BarState, lines: number, firstLine: number): BarState => {
     let { fill, pending, index, shown } = state;
@@ -118,11 +100,11 @@ const stepBar = (state: BarState, lines: number, firstLine: number): BarState =>
 };
 
 export interface LoadingScreenViewProps {
-    /** `updateLoadingBar`: 0-1. */
+    /** 0 to 1. */
     progress: number;
-    /** `showError`'s message, when loading failed. */
+    /** The message, when loading failed. */
     error?: string;
-    /** `PhotoSplashScreen`'s pick, 1-30. */
+    /** 1 to 30. */
     photo: number;
     /** A random number in [0, 1) the first line of the revolving text is picked with. */
     seed: number;
@@ -216,7 +198,7 @@ export const LoadingScreenView = ({ progress, error, photo, seed, look }: Loadin
     const top = Math.trunc(((height - (SPLASH_HEIGHT + BAR_BOX_HEIGHT)) / 2) - (SPACING * 2));
     const captionTop = top + SPLASH_HEIGHT + TEXT_GAP;
     const fillHeight = BAR_HEIGHT - (BAR_BORDER_WIDTH * 2) - (BAR_BORDER_SPACING * 2);
-    // `bar.width`: a hotel's panel narrower than Habbo's 400.
+    // A hotel's panel can be narrower than Habbo's 400.
     const barWidth = look?.bar.width ?? BAR_WIDTH;
     const fillWidth = (barWidth - (BAR_BORDER_WIDTH * 2) - (BAR_BORDER_SPACING * 2)) * (bar.fill / 100);
     const inset = BAR_BORDER_WIDTH + BAR_BORDER_SPACING;
@@ -226,8 +208,8 @@ export const LoadingScreenView = ({ progress, error, photo, seed, look }: Loadin
     const box = look?.box;
 
     const textWidth = look?.textWidth;
-    // The logo (a hotel's), the text, the bar and the percentage, each centred, in Habbo's order or the hotel's (`order`):
-    // a part after another is the gap of its own kind below it (`PART_GAPS`), the first none.
+    // Each part is centred, in Habbo's order or the hotel's (`order`). A part after another is the
+    // gap of its own kind below it (`PART_GAPS`), the first none.
     const parts: Record<LoadingScreenPart, (gap: number) => ReactNode> = {
         logo: gap => look?.logo && (
             <ThemeImage
