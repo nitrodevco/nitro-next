@@ -94,18 +94,18 @@ const prizeLevelItem = (templates: Record<string, Template>, level: RecyclerPriz
     },
 });
 
-/** The `product_image` widget for a floor or wall prize: its 64px image facing 90 degrees, centred. */
+/**
+ * The `product_image` widget for a floor or wall prize: its 64px image facing 90 degrees, centred.
+ * `ThemeImage` states its size: a sprite left to be measured keeps the loading placeholder's box
+ * for a few frames, which shows the finished image off centre.
+ */
 const PrizeFurnitureImage = ({ className, colorIndex }: { className: string; colorIndex: number }) => {
-    const { texture, width, height } = useFurnitureImageTexture(className, colorIndex, 2, RoomGeometryScaleType.ZoomedIn, 0);
+    const { texture } = useFurnitureImageTexture(className, colorIndex, 2, RoomGeometryScaleType.ZoomedIn, 0);
 
-    if (!texture) return null;
-
-    return (
-        <pixiSprite
+    return texture && (
+        <ThemeImage
             texture={texture}
-            width={width}
-            height={height}
-            layout={{}}
+            layout={{ flexShrink: 0 }}
         />
     );
 };
@@ -152,7 +152,6 @@ export const CatalogRecyclerPrizesWidgetView = () => {
                         <Centred>
                             {furniture && (
                                 <PrizeFurnitureImage
-                                    key={`${shown.productItemType}${shown.productItemTypeId}`}
                                     className={furniture.className}
                                     colorIndex={furniture.colorIndex}
                                 />

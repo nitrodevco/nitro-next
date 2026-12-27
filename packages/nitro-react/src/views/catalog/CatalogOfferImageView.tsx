@@ -20,6 +20,13 @@ const SHIPPED_PRODUCT_IMAGES: Record<string, string> = {
     snowwar_tokens_10: LayoutImage('habbo-catalog-com/snowwar_tokens_10.png'),
 };
 
+/**
+ * A rendered picture keeps its own size and is cut by the box around it, as in Flash. `ThemeImage`
+ * states that size: a sprite left to be measured keeps the loading placeholder's box for a few
+ * frames, which shows the finished picture off centre.
+ */
+const PICTURE_LAYOUT = { flexShrink: 0 } as const;
+
 export interface CatalogOfferImageViewProps {
     offer: IPurchasableOffer;
     stuffData?: IObjectData;
@@ -49,7 +56,7 @@ export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImage
         ? ((productType === FurnitureTypeEnum.Wall) ? GetRoomContentLoader().getFurnitureWallNameForTypeId(product.furnitureData.id, product.extraParam || undefined) : product.furnitureData.className)
         : undefined;
 
-    const { texture, width, height } = useFurnitureImageTexture(
+    const { texture } = useFurnitureImageTexture(
         furniType,
         product?.furnitureData && isFurni ? product.furnitureData.colorIndex : undefined,
         2,
@@ -74,9 +81,9 @@ export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImage
         if (!petTexture) return null;
 
         return (
-            <pixiSprite
+            <ThemeImage
                 texture={petTexture}
-                layout={{}}
+                layout={PICTURE_LAYOUT}
             />
         );
     }
@@ -87,11 +94,9 @@ export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImage
             if (!texture) return null;
 
             return (
-                <pixiSprite
+                <ThemeImage
                     texture={texture}
-                    width={width}
-                    height={height}
-                    layout={{}}
+                    layout={PICTURE_LAYOUT}
                 />
             );
         case FurnitureTypeEnum.Effect:
@@ -114,9 +119,9 @@ export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImage
             if (!preview) return null;
 
             return (
-                <pixiSprite
+                <ThemeImage
                     texture={preview}
-                    layout={{}}
+                    layout={PICTURE_LAYOUT}
                 />
             );
         }
@@ -124,11 +129,9 @@ export const CatalogOfferImageView = ({ offer, previewImage }: CatalogOfferImage
             if (!bot.texture) return null;
 
             return (
-                <pixiSprite
+                <ThemeImage
                     texture={bot.texture}
-                    width={bot.width}
-                    height={bot.height}
-                    layout={{}}
+                    layout={PICTURE_LAYOUT}
                 />
             );
         case FurnitureTypeEnum.Habbicon:

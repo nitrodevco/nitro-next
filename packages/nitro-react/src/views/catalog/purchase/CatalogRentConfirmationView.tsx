@@ -5,7 +5,7 @@ import { closeRentConfirmation, confirmRentConfirmation } from '#base/commands';
 import { useCatalogPurchaseStore } from '#base/context/catalog-purchase';
 import { useWebSocketContext } from '#base/context/communication';
 import { useFurnitureImageTexture } from '#base/hooks';
-import { Box, TemplateWindow } from '#base/theme';
+import { Box, TemplateWindow, ThemeImage } from '#base/theme';
 
 import { catalogTemplateId } from '../page/catalogTemplates';
 
@@ -19,7 +19,7 @@ export const CatalogRentConfirmationView = () => {
     const rentOffer = useCatalogPurchaseStore(x => x.rentOffer);
     const { send } = useWebSocketContext();
     const furniData = rentOffer ? rentRequest?.furniData : undefined;
-    const { texture, width, height } = useFurnitureImageTexture(furniData?.className, furniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn);
+    const { texture } = useFurnitureImageTexture(furniData?.className, furniData?.colorIndex ?? 0, 2, RoomGeometryScaleType.ZoomedIn);
     const [ frame ] = useState(() => ({ id: 'catalog-rent-confirmation', centered: true, rememberPosition: false, onClose: closeRentConfirmation }));
 
     if (!rentRequest || !rentOffer || !furniData) return null;
@@ -34,11 +34,9 @@ export const CatalogRentConfirmationView = () => {
                 '': rentOffer.isBuyout ? { caption: '${rent.confirmation.title.buyout}' } : {},
                 image: { children: texture && (
                     <Box layout={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
-                        <pixiSprite
+                        <ThemeImage
                             texture={texture}
-                            width={width}
-                            height={height}
-                            layout={{}}
+                            layout={{ flexShrink: 0 }}
                         />
                     </Box>
                 ) },

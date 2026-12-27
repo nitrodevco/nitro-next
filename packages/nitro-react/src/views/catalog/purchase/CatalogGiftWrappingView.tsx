@@ -357,11 +357,9 @@ export const CatalogGiftWrappingView = ({ purchase }: CatalogGiftWrappingViewPro
                 show_face_checkbox_title: { visible: isModerator },
                 product_image: { children: preview.texture && (
                     <Box layout={CENTRED}>
-                        <pixiSprite
+                        <ThemeImage
                             texture={preview.texture}
-                            width={preview.width}
-                            height={preview.height}
-                            layout={{}}
+                            layout={{ flexShrink: 0 }}
                         />
                     </Box>
                 ) },
