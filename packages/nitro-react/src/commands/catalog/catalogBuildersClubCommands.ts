@@ -9,10 +9,10 @@
  * which only `HabboNotifications` hears (`onBuilderMembershipInGrace` / `_Expired`): each is a
  * `showNotification` of `builders_club.membership_in_grace` / `_expired`, called here directly.
  */
-import { IPurchasableOffer, RoomControllerLevelEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
+import { CatalogTypeEnum, IPurchasableOffer, RoomControllerLevelEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { StoreApi } from 'zustand';
 
-import { CatalogStore, CatalogWidgetEventEnum } from '#base/context/catalog';
+import { CatalogStore, CatalogWidgetEventEnum, getCatalogStore, getCreatedCatalogStores } from '#base/context/catalog';
 import { getRoom, roomStore } from '#base/context/room';
 import { configBoolean } from '#base/context/system';
 
@@ -51,8 +51,12 @@ export const getBuilderSecondsLeftWithGrace = (store: CatalogStoreApi, now: numb
     return builderSecondsLeftWithGraceAtUpdate - ((now - builderMembershipUpdateTime) / 1000);
 };
 
-/** `builderSecondsLeft > 0` now - what the builders club pages check when they are built or told the membership changed. */
-export const hasBuilderSecondsLeft = (store: CatalogStoreApi): boolean => (getBuilderSecondsLeft(store, performance.now()) > 0);
+/**
+ * `builderSecondsLeft > 0` now - what the builders club pages check when they are built or told the
+ * membership changed. Those pages are in the normal catalogue too, so it takes no store: the
+ * membership is only in the Builders Club catalogue's.
+ */
+export const hasBuilderSecondsLeft = (): boolean => (getBuilderSecondsLeft(getCatalogStore(CatalogTypeEnum.BuildersClub), performance.now()) > 0);
 
 /**
  * `refreshBuilderStatus`: whether the user is a member or in the grace period now, and the seconds
@@ -91,9 +95,9 @@ export const updateBuilderStatus = (store: CatalogStoreApi) => {
     if (nearExpiry(secondsLeft) || nearExpiry(secondsLeftWithGrace)) refreshBuilderStatus(store);
 };
 
-/** `dispatchBuilderSubscriptionUpdatedToCatalogPages`: the page on show hears the membership changed. */
-export const dispatchBuilderSubscriptionUpdated = (store: CatalogStoreApi) => {
-    store.getState().activePage?.dispatchWidgetEvent({ type: CatalogWidgetEventEnum.BUILDER_SUBSCRIPTION_UPDATED });
+/** `dispatchBuilderSubscriptionUpdatedToCatalogPages`: the page on show in each catalogue hears the membership changed. */
+export const dispatchBuilderSubscriptionUpdated = () => {
+    for (const store of getCreatedCatalogStores()) store.getState().activePage?.dispatchWidgetEvent({ type: CatalogWidgetEventEnum.BUILDER_SUBSCRIPTION_UPDATED });
 };
 
 /**

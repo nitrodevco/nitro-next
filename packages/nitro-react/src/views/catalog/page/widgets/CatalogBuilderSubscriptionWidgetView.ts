@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { hasBuilderSecondsLeft } from '#base/commands';
-import { CatalogWidgetEventEnum, useCatalogRootNode, useCatalogStoreApi } from '#base/context/catalog';
+import { CatalogWidgetEventEnum, useCatalogRootNode } from '#base/context/catalog';
 import { useConfigValue } from '#base/context/system';
 import { useCatalogNavigation, useCatalogNodeActions, useCatalogWidgetEvent } from '#base/hooks';
 import { openWebPage } from '#base/utils';
@@ -26,16 +26,15 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
  * opens the try page in this catalogue (`windowProcedure`).
  */
 export const CatalogBuilderSubscriptionWidgetView = ({ page }: CatalogWidgetProps) => {
-    const store = useCatalogStoreApi();
     const rootNode = useCatalogRootNode();
-    const [ hasSecondsLeft, setHasSecondsLeft ] = useState(() => hasBuilderSecondsLeft(store));
+    const [ hasSecondsLeft, setHasSecondsLeft ] = useState(hasBuilderSecondsLeft);
     const buyMembershipPage = useConfigValue<string>('builders_club.buy_membership_page') ?? '';
     const tryPage = useConfigValue<string>('builders_club.try_page') ?? '';
     const subscriptionUrl = useConfigValue<string>('web.shop.subscription.relativeUrl') ?? '';
     const { getNodeByPageName } = useCatalogNodeActions();
     const { openPageByName } = useCatalogNavigation();
 
-    useCatalogWidgetEvent(page, CatalogWidgetEventEnum.BUILDER_SUBSCRIPTION_UPDATED, () => setHasSecondsLeft(hasBuilderSecondsLeft(store)));
+    useCatalogWidgetEvent(page, CatalogWidgetEventEnum.BUILDER_SUBSCRIPTION_UPDATED, () => setHasSecondsLeft(hasBuilderSecondsLeft()));
 
     const hasTryPage = !!rootNode && !!getNodeByPageName(tryPage, rootNode);
 

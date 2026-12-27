@@ -1,11 +1,11 @@
 /**
  * The Builders Club packets the catalogue listens to - `HabboCatalog.onBuildersClubSubscriptionStatus`
  * and `onBuildersClubFurniCount`, and the `YouAreOwnerMessageEvent` `BuilderCatalogWidget` adds to
- * the connection for itself. The first two store what they carry, tell the open page the
- * membership changed (`CWE_BUILDER_SUBSCRIPTION_UPDATED`) and refresh the header's status
- * (`refreshBuilderStatus`); the third is counted for the widget to act on (see
- * `CatalogBuildersClubSlice`). Window-scoped like the rest of `handlers/catalog`: each catalogue
- * window's store keeps its own copy, as each of Flash's catalogue states reads the one `HabboCatalog`.
+ * the connection for itself. The first two store what they carry, tell the open page of each
+ * catalogue the membership changed (`CWE_BUILDER_SUBSCRIPTION_UPDATED`) and refresh the header's
+ * status (`refreshBuilderStatus`); the third is counted for the widget to act on (see
+ * `CatalogBuildersClubSlice`). Only the Builders Club window registers these, so its store holds the
+ * one copy, and `refreshBuilderStatus` shows its notifications once.
  *
  * The subscription packet also goes to the floor plan editor, which keeps its own countdown
  * (`registerRoomFloorPlanHandlers`), and Flash tells the web page through
@@ -26,13 +26,13 @@ export const registerCatalogBuildersClubHandlers = (store: StoreApi<CatalogStore
     return subscribeAll(subscribe, [
         on(BuildersClubSubscriptionStatusMessage, (data) => {
             setBuildersClubSubscription(data.secondsLeft, data.secondsLeftWithGrace, data.furniLimit, data.maxFurniLimit, performance.now());
-            dispatchBuilderSubscriptionUpdated(store);
+            dispatchBuilderSubscriptionUpdated();
             refreshBuilderStatus(store);
         }),
 
         on(BuildersClubFurniCountMessage, (data) => {
             setBuilderFurniCount(data.furniCount);
-            dispatchBuilderSubscriptionUpdated(store);
+            dispatchBuilderSubscriptionUpdated();
             refreshBuilderStatus(store);
         }),
 

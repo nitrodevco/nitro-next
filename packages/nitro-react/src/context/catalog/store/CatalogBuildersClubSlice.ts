@@ -4,7 +4,8 @@
  * period) as `BuildersClubSubscriptionStatusMessage` last sent them, the time that packet landed
  * (`_builderMembershipUpdateTime`, so `builderSecondsLeft` keeps counting down from it), the
  * furni the user has placed (`BuildersClubFurniCountMessage`), and what `refreshBuilderStatus`
- * last worked out for the window header.
+ * last worked out for the window header. Only the Builders Club catalogue's store is filled in;
+ * the normal catalogue's keeps the initial values.
  *
  * The floor plan editor keeps a countdown of its own in the user store (`BCFloorPlanEditor`'s
  * `_bcSecondsLeft`, which it counts down by ten every ten seconds), exactly as Flash keeps the two
