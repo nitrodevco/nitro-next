@@ -181,7 +181,7 @@ configuration names the features its server honours (`client.capabilities`, none
 (`ClientHelloComposer`, which sends no list at all for none), and a parser whose layout changes
 reads by `hasClientCapability(...)` - never by what happens to be left in the packet. To port a
 feature: write its layouts behind its name, add the name to `PORTED` in the same change, give
-`tools/client-capabilities.test.mjs` both layouts, and record the difference from the tool in
+`nitro-packets/test/clientCapabilities.test.mjs` both layouts, and record the difference from the tool in
 `WIRE_DIFFERENCES`. Turbo's side is its client features (`docs/client-features.md` there): a
 feature serializer per changed composer, chosen for a session that announced the feature.
 

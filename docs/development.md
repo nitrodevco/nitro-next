@@ -20,7 +20,7 @@ Two TypeScripts are installed, as Microsoft recommends while tools catch up with
 `@typescript/typescript6`, for typescript-eslint and the editor (`.vscode/settings.json`'s tsdk),
 which need TypeScript 6's JavaScript API: 7.0 shipped none, and typescript-eslint uses 7.1's only
 through an experimental backend its peer range does not cover yet. Its compiler is `tsc6`. Drop it
-once typescript-eslint supports TypeScript 7 outright (its issue #10940). The `tools/` tests need
+once typescript-eslint supports TypeScript 7 outright (its issue #10940). The `.test.mjs` tests need
 neither: they load sources through `tools/load-source.mjs`, with esbuild.
 
 ## Habbo reference code
@@ -66,15 +66,19 @@ same environment variables.
 
 ## Tool availability
 
-`corepack yarn test` runs every package's tests (`packages/*/test`) and the tools tests in one
-`node --test`, as CI does; Nitro Studio's suites are its own (`node test/unit.ts` in its folder) and
-are left out. It is `tools/run-tests.mjs`, which bundles the package tests with esbuild before they
-run: `node tools/run-tests.mjs nitro-react` runs only the test files whose path names
-`nitro-react`, and a `--test-*` option goes to `node --test`. `corepack yarn lint` is
-`tools/lint.mjs`: ESLint with a process per package, several at once, as CI lints; given files, it
+A test lives in the package it tests, `packages/<name>/test`; one that spans packages, in the package
+of the behavior it checks. `tools/test` has only the tests of the tools and of the patched Pixi. A
+`.test.ts` file imports what it tests; a `.test.mjs` file loads its sources with stubs
+([refactoring](refactoring.md)).
+
+`corepack yarn test` runs them all in one `node --test`, as CI does; Nitro Studio's suites are its
+own (`node test/unit.ts` in its folder) and are left out. It is `tools/run-tests.mjs`, which bundles
+the `.test.ts` files with esbuild before they run: `node tools/run-tests.mjs nitro-react` runs only
+the test files whose path names `nitro-react`, and a `--test-*` option goes to `node --test`.
+`corepack yarn lint` is `tools/lint.mjs`: ESLint with a process per package, several at once, as CI lints; given files, it
 lints each with its own package's process (the AGENTS.md gate).
-Shared test and diagnostic scripts are in the [tools directory](../tools/); the two with written
-guides are `hotel-view-reference.md` and `profile-visual-check.md`. [Nitro Studio](nitro-studio.md)
+Shared check and diagnostic scripts, and the test runner, are in the [tools directory](../tools/); the
+two with written guides are `hotel-view-reference.md` and `profile-visual-check.md`. [Nitro Studio](nitro-studio.md)
 documents its workflow whether or not it is checked out. Scripts and external inputs the topic
 guides name (asset generation, packet synchronization, drift auditing) may be absent from a
 checkout, and a package script does not guarantee its underlying generator is included: check that

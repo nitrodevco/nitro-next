@@ -65,6 +65,7 @@ picker does not list, such as `CONTEXT` while `wired.variables.context_visible` 
 Only a click on another option changes the field, so the form keeps the raw target and only the
 picker's display falls back to its first option (`WiredSourceTypePicker`,
 `WiredNewSourceTypePicker` - a fresh Flash window's look; a cached one shows the last edit's
-choice). Do not resolve the form at `createForm` (`tools/wired-unoffered-source-type.test.mjs`).
+choice). Do not resolve the form at `createForm`
+(`packages/nitro-react/test/wiredUnofferedSourceType.test.mjs`).
 `VariableUpdate` only looks like an exception: its target is not saved, so resolving it just
 retargets the variable picker, as Flash's selector does.

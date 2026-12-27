@@ -139,6 +139,6 @@ jobs:
       - name: Install
         run: yarn install --no-immutable
 
-      # Every package's tests and the tools tests (tools/run-tests.mjs): what `yarn test` runs anywhere.
+      # Every package's tests and those of the tools (tools/run-tests.mjs): what `yarn test` runs anywhere.
       - name: Tests
         run: yarn test

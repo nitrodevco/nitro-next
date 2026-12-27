@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "test": "tsx --test test/*.test.ts",
+        "test": "tsx --test test/*.test.ts test/*.test.mjs",
         "typecheck": "tsc -p tsconfig.json --noEmit"
     },
     "exports": {

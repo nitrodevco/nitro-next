@@ -1,10 +1,11 @@
 /**
- * `yarn test`: every package's tests (`packages/<name>/test/*.test.ts`; Nitro Studio's suites are
- * its own) and the tools tests (`tools/*.test.mjs`), in one `node --test`.
+ * `yarn test`: every package's tests (`packages/<name>/test`; Nitro Studio's suites are its own) and
+ * the tests of the tools and the patched Pixi (`tools/test`), in one `node --test`.
  *
- * The package tests are bundled with esbuild first, shared code split into chunks. Through tsx, each
- * test file resolved and transpiled the workspace packages from source, so a file of a few tests
- * took 2 to 8 seconds; bundled, a fifth of a second.
+ * A `.test.ts` file imports what it tests, and is bundled with esbuild first, shared code split into
+ * chunks. Through tsx, each test file resolved and transpiled the workspace packages from source, so a
+ * file of a few tests took 2 to 8 seconds; bundled, a fifth of a second. A `.test.mjs` file loads its
+ * sources itself, most through `load-source.mjs`, and runs as it is.
  *
  * A bundle runs from `node_modules/.cache/nitro-tests`, not beside its source, so the repository's
  * own `import.meta.url`, `.dirname` and `.filename` are written in as the source file's: a module
@@ -14,7 +15,7 @@
  *   node tools/run-tests.mjs [filter...] [--test-<option>...]
  *
  * A filter keeps the test files whose path from the repository root contains it (`nitro-react`,
- * `secondaryRooms`, `tools/`); an option starting `--test` goes to `node --test`
+ * `secondaryRooms`, `tools/test`); an option starting `--test` goes to `node --test`
  * (`--test-name-pattern=camera`). A package's own `yarn test` still runs its tests through tsx.
  */
 import { spawnSync } from 'node:child_process';
@@ -48,13 +49,16 @@ const testsIn = (dir, extension) => existsSync(dir)
     ? readdirSync(dir).filter(name => name.endsWith(extension)).sort().map(name => path.join(dir, name)).filter(wanted)
     : [];
 
-const packageTests = readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
+const packages = readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !SKIPPED_PACKAGES.has(entry.name))
-    .flatMap(entry => testsIn(path.join(ROOT, 'packages', entry.name, 'test'), '.test.ts')
-        .map(file => ({ in: file, out: `${entry.name}/${path.basename(file, '.ts')}` })));
-const toolTests = testsIn(path.join(ROOT, 'tools'), '.test.mjs');
+    .map(entry => entry.name);
+const bundledTests = packages
+    .flatMap(name => testsIn(path.join(ROOT, 'packages', name, 'test'), '.test.ts')
+        .map(file => ({ in: file, out: `${name}/${path.basename(file, '.ts')}` })));
+const plainTests = [ ...packages.map(name => path.join('packages', name, 'test')), 'tools/test' ]
+    .flatMap(dir => testsIn(path.join(ROOT, dir), '.test.mjs'));
 
-if (!packageTests.length && !toolTests.length) {
+if (!bundledTests.length && !plainTests.length) {
     console.error(`No test file matches ${filters.join(', ')}.`);
     process.exit(1);
 }
@@ -88,9 +92,9 @@ mkdirSync(CACHE, { recursive: true });
 const outdir = mkdtempSync(path.join(CACHE, 'run-'));
 
 try {
-    if (packageTests.length) {
+    if (bundledTests.length) {
         await build({
-            entryPoints: packageTests,
+            entryPoints: bundledTests,
             outdir,
             bundle: true,
             splitting: true,
@@ -109,8 +113,8 @@ try {
     }
 
     const files = [
-        ...packageTests.map(entry => path.join(outdir, `${entry.out}.mjs`)),
-        ...toolTests,
+        ...bundledTests.map(entry => path.join(outdir, `${entry.out}.mjs`)),
+        ...plainTests,
     ];
     const run = spawnSync(process.execPath, [ '--enable-source-maps', '--test', ...testOptions, ...files ], { cwd: ROOT, stdio: 'inherit' });
 

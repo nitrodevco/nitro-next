@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "sync-packets": "node scripts/sync-generated-packets.ts",
-        "test": "tsx --test test/*.test.ts"
+        "test": "tsx --test test/*.test.ts test/*.test.mjs"
     },
     "exports": {
         ".": "./src/index.ts"

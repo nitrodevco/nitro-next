@@ -239,7 +239,7 @@ more (130 textures, mostly the room's plane textures at the canvas size). Dispos
 textures go back to the render texture pool, which destroys them after about a minute unused (GPU
 back to 40.9 MB from 42.0 MB before); three more create, feed and dispose cycles left no room,
 ticker or plane texture behind. Tests: `test/secondaryRooms.test.ts`,
-`tools/room-camera-sizing.test.mjs`.
+`test/roomCameraSizing.test.mjs`.
 
 ## Drawing a module's windows
 

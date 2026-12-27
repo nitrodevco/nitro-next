@@ -19,7 +19,7 @@
  *
  * Flash's `int` truncation is kept where values go out as `int`s.
  *
- * The `configReader` readers are copied, since `tools/habbo-tracking.test.mjs` loads this file alone
+ * The `configReader` readers are copied, since `test/habboTracking.test.mjs` loads this file alone
  * and Node does not resolve an extensionless sibling import.
  */
 /** Unset gives the default, else `int(value)`; text that is no number is 0. */

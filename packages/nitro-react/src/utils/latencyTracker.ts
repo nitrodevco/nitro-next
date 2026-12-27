@@ -11,7 +11,7 @@
  *
  * Averages are whole milliseconds, as with Flash's `int`.
  *
- * The `configReader` readers are copied, since `tools/latency-tracker.test.mjs` loads this file
+ * The `configReader` readers are copied, since `test/latencyTracker.test.mjs` loads this file
  * alone and Node does not resolve an extensionless sibling import.
  */
 export interface LatencyReport {

@@ -7,7 +7,7 @@
  * - An export nothing else names. A barrel re-exports everything, so a module can be "imported"
  *   through its barrel while no file uses what it exports. UPPER_CASE constants (a Flash class is
  *   mirrored whole, readers or not) and types are left out. An action hook is not exempt: a slice
- *   has one only where a component calls its actions. The tool tests count as users.
+ *   has one only where a component calls its actions. The tests and the tools count as users.
  * - A window nothing opens: every `WindowRegistry` name needs a `showWindow('<name>')` /
  *   `toggleWindow('<name>')` somewhere, or a `useWindowVisibility('<name>')` whose `show` / `toggle`
  *   is used.
@@ -20,11 +20,12 @@
  * Prints `ok` or one `DRIFT` line per finding (the format of the local drift checks) and exits 1
  * when it found anything.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SRC = fileURLToPath(new URL('../packages/nitro-react/src/', import.meta.url));
+const PACKAGES = fileURLToPath(new URL('../packages/', import.meta.url));
 const TOOLS = fileURLToPath(new URL('.', import.meta.url));
 const ENTRY = new Set([ 'index.tsx', 'index.ts', 'vite-env.d.ts' ]);
 const EXPORT = /^export (?:const|function|class|abstract class) ([A-Za-z_]\w*)/gm;
@@ -84,11 +85,15 @@ try {
         if (!new RegExp(`(?:from|import\\(?)\\s*'[^']*(?:/|^)${stem}'`).test(everything)) problems.push(`${where}: nothing imports it`);
     }
 
-    // The tool tests (and other tools) count as users; these two checks name code, they do not use it.
-    const tools = readdirSync(TOOLS)
-        .filter(file => file.endsWith('.mjs') && ![ 'dead-code.mjs', 'store-access.mjs' ].includes(file))
-        .map(file => readFileSync(join(TOOLS, file), 'utf8'))
-        .join('');
+    // The tests and the tools count as users; these two checks name code, they do not use it. Nitro
+    // Studio is a repository of its own, which a checkout may not have.
+    const testFolders = readdirSync(PACKAGES).filter(name => name !== 'nitro-studio').map(name => join(PACKAGES, name, 'test'));
+    const testsAndTools = [ TOOLS, join(TOOLS, 'test'), ...testFolders ]
+        .filter(dir => existsSync(dir))
+        .flatMap(dir => readdirSync(dir)
+            .filter(file => (file.endsWith('.mjs') || file.endsWith('.test.ts')) && ![ 'dead-code.mjs', 'store-access.mjs' ].includes(file))
+            .map(file => readFileSync(join(dir, file), 'utf8')))
+        .join('\n');
     const words = new Map();
 
     for (const [ where, source ] of sources) {
@@ -111,7 +116,7 @@ try {
 
             users.delete(where);
 
-            if (users.size || occurrences(name, tools)) continue;
+            if (users.size || occurrences(name, testsAndTools)) continue;
             // Used in its own file only: exported needlessly, but not dead.
             if (occurrences(name, source) > 1) continue;
             if (EXPORTS_UNUSED.has(name)) continue;

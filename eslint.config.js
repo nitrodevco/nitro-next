@@ -128,6 +128,16 @@ const config = [
         },
     },
     {
+        // Plain JavaScript, which the packages' own tsconfigs leave out.
+        files: ['packages/*/test/**/*.mjs'],
+        languageOptions: {
+            parserOptions: {
+                projectService: false,
+                project: 'tools/tsconfig.json',
+            },
+        },
+    },
+    {
         // Much legacy and ported code has assignments this rule calls dead (reused loop variables),
         // so it is off here to avoid a wave of errors.
         files: ['packages/nitro-renderer/**/*.{ts,tsx}', 'packages/nitro-imager/**/*.{ts,tsx}'],

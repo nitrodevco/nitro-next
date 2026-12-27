@@ -35,6 +35,7 @@
     "exclude": [
         "dist",
         "node_modules",
+        "test/**/*.mjs",
         "vite.config.ts"
     ]
 }

@@ -1,5 +1,5 @@
 /**
- * How the tools tests load the repository's TypeScript: transpiled with esbuild (TypeScript 7 has no
+ * How a `.test.mjs` file loads the repository's TypeScript: transpiled with esbuild (TypeScript 7 has no
  * `transpileModule`), then run in a fresh context with stubs for what it imports.
  *
  * - `transpile`: CommonJS by default, an ES module (`format: 'esm'`, for an `import()` of a `data:`

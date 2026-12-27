@@ -11,7 +11,7 @@ and `ShoreMaskCreatorUtility`. A passing unit test does not establish whole-clie
 From the repository root:
 
 ```sh
-node --test tools/plane-rasterizer.test.mjs tools/plane-material.test.mjs tools/water-rasterizer.test.mjs
+node tools/run-tests.mjs planeRasterizer planeMaterial waterRasterizer
 ```
 
 Check signed shear, geometry scales 64 and 32, plane color rounding, water border traversal,
