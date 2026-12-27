@@ -1,0 +1,111 @@
+/** LegacyWallGeometry floor altitude checks against Flash's stair comparison (every height through AS3 `int()`). */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { LegacyWallGeometry } from '../../src/room/utils/LegacyWallGeometry';
+
+const createGeometry = () => {
+    const geometry = new LegacyWallGeometry();
+
+    geometry.initialize(3, 3, 0);
+    geometry.setHeight(1, 1, 2);
+
+    return geometry;
+};
+
+for (const [ x, y, direction ] of [
+    [ 0, 0, 'diagonal' ],
+    [ 1, 0, 'cardinal' ],
+] as const) {
+    void test(`fractional ${direction} neighbor is truncated before the comparison`, () => {
+        const geometry = createGeometry();
+
+        geometry.setHeight(x, y, 3.6);
+
+        assert.equal(geometry.getFloorAltitude(1, 1), 2.5);
+    });
+}
+
+void test('an integer cardinal or diagonal stair neighbor lifts the plateau', () => {
+    for (const [ x, y ] of [ [ 1, 0 ], [ 0, 0 ] ]) {
+        const geometry = createGeometry();
+
+        geometry.setHeight(x, y, 3);
+
+        assert.equal(geometry.getFloorAltitude(1, 1), 2.5);
+    }
+});
+
+void test('the current tile is truncated before calculating the next height', () => {
+    const geometry = createGeometry();
+
+    geometry.setHeight(1, 1, 2.9);
+    geometry.setHeight(1, 0, 3);
+
+    assert.equal(geometry.getFloorAltitude(1, 1), 2.5);
+});
+
+const neighbors = [ [ -1, -1 ], [ 0, -1 ], [ 1, -1 ], [ -1, 0 ], [ 1, 0 ], [ -1, 1 ], [ 0, 1 ], [ 1, 1 ] ];
+
+void test('all eight neighbors lift when their truncated height is the next integer', () => {
+    for (const [ dx, dy ] of neighbors) {
+        for (const neighbor of [ 1, 2, 2.5, 2.999, 3, 3.001, 3.5, 4 ]) {
+            const geometry = createGeometry();
+            geometry.setHeight(1 + dx, 1 + dy, neighbor);
+            assert.equal(geometry.getFloorAltitude(1, 1), Math.trunc(neighbor) === 3 ? 2.5 : 2, `${dx},${dy}: ${neighbor}`);
+        }
+    }
+});
+
+void test('current and next heights follow AS3 int coercion', () => {
+    for (const [ height, next, expected ] of [
+        [ -2.9, -1, -1.5 ],
+        [ 2147483647, -2147483648, 2147483647.5 ],
+        [ 4294967298, 3, 2.5 ],
+        [ NaN, 1, 0.5 ],
+        [ Infinity, 1, 0.5 ],
+    ]) {
+        const geometry = createGeometry();
+        geometry.setHeight(1, 1, height);
+        geometry.setHeight(0, 0, next);
+        assert.equal(geometry.getFloorAltitude(1, 1), expected);
+    }
+});
+
+void test('flat rooms, map boundaries and multiple matching neighbors preserve the half-step rule', () => {
+    const geometry = createGeometry();
+    for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 3; x++) geometry.setHeight(x, y, 2);
+    }
+    for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 3; x++) assert.equal(geometry.getFloorAltitude(x, y), 2);
+    }
+    geometry.setHeight(1, 0, 3);
+    geometry.setHeight(0, 1, 3);
+    assert.equal(geometry.getFloorAltitude(0, 0), 2.5);
+    assert.equal(geometry.getFloorAltitude(1, 1), 2.5, 'multiple neighbors must not add multiple half-steps');
+    assert.equal(geometry.getFloorAltitude(-1, -1), 0);
+    assert.equal(geometry.getFloorAltitude(3, 3), 0);
+});
+
+void test('deterministic height maps match a source-derived AS3 altitude oracle', () => {
+    // AS3 declares current and next as int, int()-coerces all eight neighbors, and adds once.
+    const heights = [ -1, 0, 0.5, 1, 1.25, 2, 2.9, 3, 3.6, 20 ];
+    let comparisons = 0;
+    for (let seed = 0; seed < 100; seed++) {
+        const geometry = createGeometry();
+        for (let y = 0; y < 3; y++) {
+            for (let x = 0; x < 3; x++) geometry.setHeight(x, y, heights[(seed * (x + 1) + y * 7 + x * y) % heights.length]);
+        }
+        for (let y = 0; y < 3; y++) {
+            for (let x = 0; x < 3; x++) {
+                const current = geometry.getHeight(x, y) | 0;
+                const next = (current + 1) | 0;
+                const raised = neighbors.some(([ dx, dy ]) => (geometry.getHeight(x + dx, y + dy) | 0) === next);
+                assert.equal(geometry.getFloorAltitude(x, y), current + (raised ? 0.5 : 0));
+                comparisons++;
+            }
+        }
+    }
+    assert.equal(comparisons, 900);
+});

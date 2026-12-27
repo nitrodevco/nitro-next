@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "test": "tsx --test test/*.test.ts test/*.test.mjs",
+        "test": "node ../../tools/run-tests.mjs",
         "typecheck": "tsc -p tsconfig.json --noEmit"
     },
     "exports": {
@@ -27,7 +27,6 @@
     "devDependencies": {
         "@types/react": "^19.3.4",
         "@typescript/native": "npm:typescript@^7.1.2",
-        "tsx": "^4.23.16",
         "typescript": "npm:@typescript/typescript6@^6.0.2"
     }
 }

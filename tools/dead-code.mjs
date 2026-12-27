@@ -90,7 +90,7 @@ try {
     const testFolders = readdirSync(PACKAGES).filter(name => name !== 'nitro-studio').map(name => join(PACKAGES, name, 'test'));
     const testsAndTools = [ TOOLS, join(TOOLS, 'test'), ...testFolders ]
         .filter(dir => existsSync(dir))
-        .flatMap(dir => readdirSync(dir)
+        .flatMap(dir => readdirSync(dir, { recursive: dir !== TOOLS })
             .filter(file => (file.endsWith('.mjs') || file.endsWith('.test.ts')) && ![ 'dead-code.mjs', 'store-access.mjs' ].includes(file))
             .map(file => readFileSync(join(dir, file), 'utf8')))
         .join('\n');

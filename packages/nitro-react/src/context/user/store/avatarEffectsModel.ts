@@ -64,8 +64,6 @@ export const EFFECT_SECONDS_PER_DAY = 86400;
 
 /** An effect's time left as `hh:mm:ss` from an hour up, `mm:ss` under it. */
 export const formatEffectTimeLeft = (seconds: number): string => {
-    // Kept here because this model loads without the client's imports
-    // (test/avatarEffects.test.mjs).
     const twoDigits = (value: number) => String(value).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor(seconds / 60) % 60;

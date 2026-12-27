@@ -22,11 +22,11 @@ the current reference folders: the bundle's layout matches the `official-default
 repinning; never repin only to make the test pass.
 
 ```powershell
-node --test packages/nitro-react/test/hotelView.test.mjs
+node --test packages/nitro-react/test/hotel-view/hotelView.test.mjs
 ```
 
 The background-table test reads the pinned layout from an ignored local path that no longer exists
-(see `packages/nitro-react/test/hotelView.test.mjs`), so it is always skipped for now. The other
+(see `packages/nitro-react/test/hotel-view/hotelView.test.mjs`), so it is always skipped for now. The other
 tests cover packet field order, composer payload, schedule filtering, room-hidden updates, activation requests,
 retained images and listener cleanup.
 

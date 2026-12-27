@@ -238,8 +238,8 @@ itself; frame work = the ticker's callbacks and Pixi's render, CPU): 0.19 ms a f
 more (130 textures, mostly the room's plane textures at the canvas size). Disposed, the plane
 textures go back to the render texture pool, which destroys them after about a minute unused (GPU
 back to 40.9 MB from 42.0 MB before); three more create, feed and dispose cycles left no room,
-ticker or plane texture behind. Tests: `test/secondaryRooms.test.ts`,
-`test/roomCameraSizing.test.mjs`.
+ticker or plane texture behind. Tests: `test/room/secondaryRooms.test.ts`,
+`test/room/roomCameraSizing.test.mjs`.
 
 ## Drawing a module's windows
 
@@ -339,7 +339,7 @@ A value of the wrong type is ignored, and an `art` the bundle lacks is a console
 keeps its own). Costs, measured on the rig: a line's markup is the same with no theme (0.6-0.7 ms
 per 1000 lines either way); a `subtract` tint reads the layer's pixels back once per colour (about
 1.3-1.8 ms, against 0.13-0.16 ms for `multiply`), kept with the other tinted backgrounds. Tests:
-`test/chatBubbleTheme.test.ts`.
+`test/chat/chatBubbleTheme.test.ts`.
 
 ## Replacing the toolbar
 
@@ -382,9 +382,10 @@ nothing. For typed modules a generator can map the schema to TypeScript: `int`, 
 `double` are `number`, `bool` is `boolean`, `string` is `string`, an array `T[]`, a map
 `Record<string, T>` and an object an interface of its fields (`ClientModuleMessageOf` in the SDK
 does this; a `'packet'` is a `ClientModuleCarriedPacket`). Tests:
-`packages/nitro-react/test/pluginMessageCodec.test.ts`, `pluginMessageCarriedPacket.test.ts` (a
+`pluginMessageCodec.test.ts` and `pluginMessageCarriedPacket.test.ts` in
+`packages/nitro-react/test/client-modules` (a
 room watch's envelope as the server frames it, through the listener)
-(`yarn workspace @nitrodevco/nitro-react test`).
+(`node tools/run-tests.mjs client-modules`).
 
 ## Example
 

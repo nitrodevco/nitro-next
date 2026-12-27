@@ -7,5 +7,5 @@
         "module": "NodeNext",
         "moduleResolution": "NodeNext"
     },
-    "include": ["*.mjs", "test/*.mjs", "../packages/*/test/*.mjs"]
+    "include": ["*.mjs", "test/*.mjs", "../packages/*/test/**/*.mjs"]
 }

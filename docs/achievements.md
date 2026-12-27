@@ -80,7 +80,7 @@ the level's badge and removes `removedBadgeCode`. A player holds one badge per a
 the replaced level is always removed. The server then republishes the badge directory and worn
 slots, which hand a worn level's slot to the new one and have the last word.
 
-Run `node --test packages/nitro-react/test/achievements.test.mjs` for typed packet fixtures,
+Run `node tools/run-tests.mjs test/achievements` for typed packet fixtures,
 cumulative offsets, final levels, categories, links, unseen entries, session reset, room exit and
 transition scheduling. `fixtures/achievements.json` beside it holds portable `[type, value]` packet
 fixtures for backend and client checks. UI fixture checks do not establish pixel parity or prove a live Turbo

@@ -1,0 +1,75 @@
+/**
+ * A previewer's room (`RoomId.makeRoomPreviewerId`) is disposed without a
+ * `RoomEngineEvent.DISPOSED`, which a real room's disposal still sends. The room's modules import
+ * each other through `GetRoomEngine`, a cycle a bundled `.test.ts` cannot order, which is why
+ * this one loads them with stubs.
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+import { classMembers, loadSource, readSource, transpile } from '../../../../tools/load-source.mjs';
+
+const { RoomId } = loadSource('nitro-api/src/utils/RoomId');
+
+class RoomEngineEvent {
+    static DISPOSED = 'REE_DISPOSED';
+
+    constructor(type, roomId) {
+        this.type = type;
+        this.roomId = roomId;
+    }
+}
+
+const subjectOf = (path, names, globals) => {
+    const members = classMembers(readSource(path), names);
+
+    assert.equal(members.length, names.length, `${path}: ${names.join(', ')}`);
+
+    return runInNewContext(transpile(`class Subject { ${members.join('\n')} }; Subject;`, { format: 'script' }), globals);
+};
+
+const Room = subjectOf('nitro-renderer/src/room/Room.ts', [ 'dispose' ], {
+    GetRoomContentLoader: () => ({ cancelDownloads() {} }),
+    RoomEngineEvent,
+    RoomId,
+});
+const Engine = subjectOf('nitro-renderer/src/room/RoomEngine.ts', [ 'disposeRoom' ], { LoadMetrics: { event() {} } });
+
+/** The events a room with this id sends when the engine disposes it. */
+const eventsOnDispose = (roomId) => {
+    const events = [];
+    const disposable = () => ({ dispose() {} });
+    const room = Object.assign(new Room(), {
+        _roomId: roomId,
+        _disposed: false,
+        _eventDispatcher: {},
+        _floorStack: new Map(),
+        _wallStack: new Map(),
+        _areaHides: new Map(),
+        _bufferedWiredEffects: new Map(),
+        _variableFx: disposable(),
+        _model: disposable(),
+        removeAllRoomObjectManagers() {},
+        dispatchEvent: event => events.push(event),
+    });
+    const engine = Object.assign(new Engine(), { _rooms: new Map([ [ roomId, room ] ]) });
+
+    engine.disposeRoom(roomId);
+
+    assert.equal(room._disposed, true);
+    assert.equal(engine._rooms.has(roomId), false);
+
+    return events;
+};
+
+await test('disposing a room sends DISPOSED for it', () => {
+    const events = eventsOnDispose(1234);
+
+    assert.deepEqual(events.map(event => [ event.type, event.roomId ]), [ [ RoomEngineEvent.DISPOSED, 1234 ] ]);
+});
+
+await test('disposing a previewer\'s room sends no DISPOSED', () => {
+    assert.deepEqual(eventsOnDispose(RoomId.makeRoomPreviewerId(RoomId.TEMP_ROOM_CATALOG)), []);
+    assert.deepEqual(eventsOnDispose(RoomId.makeRoomPreviewerId(0xFFFF)), []);
+});

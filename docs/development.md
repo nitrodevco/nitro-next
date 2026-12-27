@@ -67,14 +67,16 @@ same environment variables.
 ## Tool availability
 
 A test lives in the package it tests, `packages/<name>/test`; one that spans packages, in the package
-of the behavior it checks. `tools/test` has only the tests of the tools and of the patched Pixi. A
-`.test.ts` file imports what it tests; a `.test.mjs` file loads its sources with stubs
-([refactoring](refactoring.md)).
+of the behavior it checks. nitro-react, nitro-renderer and nitro-theme have a folder per feature there
+(`test/wired`, `test/planes`), and a file is named for what it checks, not for the release that
+brought it. `tools/test` has only the tests of the tools and of the patched Pixi. A `.test.ts` file
+imports what it tests; a `.test.mjs` file loads its sources with stubs ([refactoring](refactoring.md)).
 
 `corepack yarn test` runs them all in one `node --test`, as CI does; Nitro Studio's suites are its
 own (`node test/unit.ts` in its folder) and are left out. It is `tools/run-tests.mjs`, which bundles
-the `.test.ts` files with esbuild before they run: `node tools/run-tests.mjs nitro-react` runs only
-the test files whose path names `nitro-react`, and a `--test-*` option goes to `node --test`.
+the `.test.ts` files with esbuild before they run: `node tools/run-tests.mjs test/wired` runs only
+the test files whose path has `test/wired` in it, and a `--test-*` option goes to `node --test`. A
+package's own `yarn test` is the same runner, kept to that package.
 `corepack yarn lint` is `tools/lint.mjs`: ESLint with a process per package, several at once, as CI lints; given files, it
 lints each with its own package's process (the AGENTS.md gate).
 Shared check and diagnostic scripts, and the test runner, are in the [tools directory](../tools/); the

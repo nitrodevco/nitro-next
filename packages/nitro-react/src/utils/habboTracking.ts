@@ -18,29 +18,8 @@
  *   (10).
  *
  * Flash's `int` truncation is kept where values go out as `int`s.
- *
- * The `configReader` readers are copied, since `test/habboTracking.test.mjs` loads this file alone
- * and Node does not resolve an extensionless sibling import.
  */
-/** Unset gives the default, else `int(value)`; text that is no number is 0. */
-const configInteger = (config: Record<string, unknown>, key: string, defaultValue: number): number => {
-    const value = config[key];
-
-    if ((value === undefined) || (value === null)) return defaultValue;
-
-    return Number(value) | 0;
-};
-
-/** `"1"` or `"true"` in any case; anything else, unset included, is false. */
-const configBoolean = (config: Record<string, unknown>, key: string): boolean => {
-    const value = config[key];
-
-    if ((typeof value !== 'string') && (typeof value !== 'number') && (typeof value !== 'boolean')) return false;
-
-    const text = String(value);
-
-    return (text === '1') || (text.toLowerCase() === 'true');
-};
+import { configReader } from './configReader';
 
 /** How far the smaller value is under the larger, in percent. */
 const differenceInPercents = (first: number, second: number): number => {
@@ -97,15 +76,16 @@ export class PerformanceTracker {
     private _lastReportedAverage = 0;
 
     public constructor(config: Record<string, unknown>, environment: PerformanceEnvironment, now: number) {
+        const { configBoolean, configInteger } = configReader(config);
         const devianceLimit = config['performancetest.distribution.deviancelimit.percent'];
 
         this._environment = environment;
-        this._garbageMonitored = configBoolean(config, 'monitor.garbage.collection');
-        this._slowUpdateLimit = configInteger(config, 'performancetest.slowupdatelimit', 1000);
-        this._reportInterval = configInteger(config, 'performancetest.interval', 60);
-        this._reportLimit = configInteger(config, 'performancetest.reportlimit', 10);
+        this._garbageMonitored = configBoolean('monitor.garbage.collection');
+        this._slowUpdateLimit = configInteger('performancetest.slowupdatelimit', 1000);
+        this._reportInterval = configInteger('performancetest.interval', 60);
+        this._reportLimit = configInteger('performancetest.reportlimit', 10);
         this._meanDevianceLimit = ((devianceLimit !== undefined) && (devianceLimit !== null)) ? Number(devianceLimit) : 10;
-        this._useDistribution = configBoolean(config, 'performancetest.distribution.enabled');
+        this._useDistribution = configBoolean('performancetest.distribution.enabled');
         this._lastReport = now;
     }
 
@@ -189,8 +169,10 @@ export class FramerateTracker {
     private _eventCount = 0;
 
     public constructor(config: Record<string, unknown>) {
-        this._reportInterval = configInteger(config, 'tracking.framerate.reportInterval.seconds', 300);
-        this._maximumEvents = configInteger(config, 'tracking.framerate.maximumEvents', 5);
+        const { configInteger } = configReader(config);
+
+        this._reportInterval = configInteger('tracking.framerate.reportInterval.seconds', 300);
+        this._maximumEvents = configInteger('tracking.framerate.maximumEvents', 5);
     }
 
     /** Frames a second. */
@@ -231,8 +213,10 @@ export class LagWarningLogger {
     private _warningCount = 0;
 
     public constructor(config: Record<string, unknown>) {
-        this._enabled = configBoolean(config, 'lagWarningLog.enabled');
-        this._warningInterval = configInteger(config, 'lagWarningLog.interval.seconds', 10) * 1000;
+        const { configBoolean, configInteger } = configReader(config);
+
+        this._enabled = configBoolean('lagWarningLog.enabled');
+        this._warningInterval = configInteger('lagWarningLog.interval.seconds', 10) * 1000;
     }
 
     /** One more late chat. Returns the warning count to report now, if any. */

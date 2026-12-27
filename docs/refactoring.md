@@ -74,8 +74,7 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   window type's face is a `TemplateFace` in `view/faces/`, registered by tag in one of its records
   (`BUTTON_FACES`, `TEXT_FACES`, ...) - a new type adds a face there, not a `case`. A component has
   a file of its own (the lint's fast-refresh rule), and `layout/` keeps its type-only imports as
-  `import type`, as `packages/nitro-theme/test/templateLayout.test.mjs` runs it under Node's own
-  TypeScript loading.
+  `import type`.
 - The chat definitions (`ChatStyleDefinitions`, `ChatConstants`, `ChatMarkup`, `ChatTabLayout`,
   `ChatBubbleText`) and a bubble's layout (`ChatBubbleLayout`: `computeChatBubbleLayout`, and the
   `ChatStyleParts` that nitro-react's `ChatStyle` extends) are nitro-theme's `src/chat`. So is a
@@ -103,14 +102,14 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   branch cannot bring back what they report; the drift checks that need Habbo's client stay local.
 - The preview host's logic is `src/preview/` and its views `views/preview`: a view fills the
   stores with samples through `preview/designSamples.ts` and takes actions from the action hooks.
-- A test lives in the `test/` of the package it tests, whatever it needs. One that needs no stubs is
-  a `.test.ts` that imports the module. One that does is a `.test.mjs` that loads the TypeScript
-  through `tools/load-source.mjs` (esbuild): `loadModule` for one module and its stubs,
-  `createLoader` for a module and the real sources it imports. Some run its `transpile`d output in a
-  context of their own: lazily built stubs, methods lifted out of a class, a source rewritten before
-  it runs. A `.test.mjs` that needs no stubs is older than this rule. `tools/test` has the tests of
-  the tools and of the patched Pixi. `yarn test` (`tools/run-tests.mjs`), which CI runs, runs them
-  all, Nitro Studio's aside.
+- A test lives in the `test/` of the package it tests, in its feature's folder, whatever it needs. One
+  that needs no stubs is a `.test.ts` that imports the module, and is typechecked. One that does is a
+  `.test.mjs` that loads the TypeScript through `tools/load-source.mjs` (esbuild), by its path from
+  `packages/`: `loadSource` for one module and its stubs, `createLoader` for a module and the real
+  sources it imports. Some run its `transpile`d output in a context of their own: lazily built stubs,
+  methods lifted out of a class, a source rewritten before it runs. `tools/test` has the tests of the
+  tools and of the patched Pixi. `yarn test` (`tools/run-tests.mjs`), which CI runs, runs them all,
+  Nitro Studio's aside.
 - nitro-react's tests are typechecked by its `typecheck` script (and CI) through
   `test/tsconfig.json`: `composite` off, so the sources they import need no listing, and `node`
   types beside `vite/client`, which the app's own program leaves out.

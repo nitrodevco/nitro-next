@@ -2,13 +2,16 @@
  * How a `.test.mjs` file loads the repository's TypeScript: transpiled with esbuild (TypeScript 7 has no
  * `transpileModule`), then run in a fresh context with stubs for what it imports.
  *
+ * - `sourceUrl`, `readSource`: a file by its path from `packages/` (`nitro-react/src/chat/chatFlow.ts`),
+ *   wherever the test is.
  * - `transpile`: CommonJS by default, an ES module (`format: 'esm'`, for an `import()` of a `data:`
  *   url), or a plain script (`format: 'script'`, for code with no imports or exports). Its CommonJS
  *   writes its exports onto the context's `exports` object. Class fields keep ES2022's define
  *   semantics.
  * - `loadModule`: one module run in a context holding `globals`, its exports back. Imports are
  *   answered from `dependencies`: a map, where one it does not list fails the test, or a function of
- *   the specifier.
+ *   the specifier. `loadSource` takes a `.ts` file's path from `packages/`, without the extension,
+ *   instead of its source.
  * - `createLoader`: a module and what it imports. An import `external` names is that stub, a
  *   relative one the real source (`<name>.ts`, else `<name>/index.ts`) or the parsed data of a
  *   `.json`; anything else fails the test. Modules are cached by url across the loader's loads, and
@@ -22,6 +25,10 @@ import { runInNewContext } from 'node:vm';
 
 import { parse } from '@babel/parser';
 import { transformSync } from 'esbuild';
+
+export const sourceUrl = path => new URL(`../packages/${path}`, import.meta.url);
+
+export const readSource = path => readFileSync(sourceUrl(path), 'utf8');
 
 export const transpile = (source, { format = 'cjs', tsx = false } = {}) => {
     const { code } = transformSync(source, {
@@ -49,6 +56,8 @@ export const loadModule = (source, dependencies = {}, globals = {}) => {
 
     return exports;
 };
+
+export const loadSource = (path, dependencies, globals) => loadModule(readSource(`${path}.ts`), dependencies, globals);
 
 export const createLoader = () => {
     const cache = new Map();

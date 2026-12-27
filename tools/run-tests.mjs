@@ -1,6 +1,7 @@
 /**
- * `yarn test`: every package's tests (`packages/<name>/test`; Nitro Studio's suites are its own) and
- * the tests of the tools and the patched Pixi (`tools/test`), in one `node --test`.
+ * `yarn test`: every package's tests (`packages/<name>/test` and its folders; Nitro Studio's suites
+ * are its own) and the tests of the tools and the patched Pixi (`tools/test`), in one `node --test`.
+ * Run in a package's folder, as the package's own `yarn test` is, it keeps that package's.
  *
  * A `.test.ts` file imports what it tests, and is bundled with esbuild first, shared code split into
  * chunks. Through tsx, each test file resolved and transpiled the workspace packages from source, so a
@@ -10,13 +11,13 @@
  * A bundle runs from `node_modules/.cache/nitro-tests`, not beside its source, so the repository's
  * own `import.meta.url`, `.dirname` and `.filename` are written in as the source file's: a module
  * that reads a file beside itself still finds it. esbuild, which a test runs, and native packages
- * stay external. Stack traces map to the sources.
+ * stay external. Stack traces map to the sources. Vite's `import.meta.env` is empty, so `DEV` is off.
  *
  *   node tools/run-tests.mjs [filter...] [--test-<option>...]
  *
  * A filter keeps the test files whose path from the repository root contains it (`nitro-react`,
- * `secondaryRooms`, `tools/test`); an option starting `--test` goes to `node --test`
- * (`--test-name-pattern=camera`). A package's own `yarn test` still runs its tests through tsx.
+ * `test/wired`, `secondaryRooms`, `tools/test`); an option starting `--test` goes to `node --test`
+ * (`--test-name-pattern=camera`).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -43,23 +44,22 @@ if (unknown.length) {
 }
 
 const relative = file => path.relative(ROOT, file).split(path.sep).join('/');
+const [ , here ] = relative(process.cwd()).match(/^packages\/([^/]+)/) ?? [];
 const wanted = file => !filters.length || filters.some(filter => relative(file).includes(filter));
 
-const testsIn = (dir, extension) => existsSync(dir)
-    ? readdirSync(dir).filter(name => name.endsWith(extension)).sort().map(name => path.join(dir, name)).filter(wanted)
-    : [];
-
 const packages = readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !SKIPPED_PACKAGES.has(entry.name))
+    .filter(entry => entry.isDirectory() && !SKIPPED_PACKAGES.has(entry.name) && (!here || (entry.name === here)))
     .map(entry => entry.name);
-const bundledTests = packages
-    .flatMap(name => testsIn(path.join(ROOT, 'packages', name, 'test'), '.test.ts')
-        .map(file => ({ in: file, out: `${name}/${path.basename(file, '.ts')}` })));
-const plainTests = [ ...packages.map(name => path.join('packages', name, 'test')), 'tools/test' ]
-    .flatMap(dir => testsIn(path.join(ROOT, dir), '.test.mjs'));
+const tests = [ ...packages.map(name => `packages/${name}/test`), ...(here ? [] : [ 'tools/test' ]) ]
+    .map(dir => path.join(ROOT, dir))
+    .filter(dir => existsSync(dir))
+    .flatMap(dir => readdirSync(dir, { recursive: true }).sort().map(name => path.join(dir, name)))
+    .filter(wanted);
+const bundledTests = tests.filter(file => file.endsWith('.test.ts')).map(file => ({ in: file, out: relative(file).replace(/\.ts$/, '') }));
+const plainTests = tests.filter(file => file.endsWith('.test.mjs'));
 
 if (!bundledTests.length && !plainTests.length) {
-    console.error(`No test file matches ${filters.join(', ')}.`);
+    console.error(`No test file${filters.length ? ` matches ${filters.join(', ')}` : ''}${here ? ` in packages/${here}` : ''}.`);
     process.exit(1);
 }
 
@@ -105,6 +105,7 @@ try {
             outExtension: { '.js': '.mjs' },
             chunkNames: '_chunks/[name]-[hash]',
             external: EXTERNAL,
+            define: { 'import.meta.env': '{}' },
             // The CommonJS packages bundled in (React) still `require` Node's own modules.
             banner: { js: 'import { createRequire as __createRequire } from \'node:module\'; const require = __createRequire(import.meta.url);' },
             plugins: [ pinImportMeta ],

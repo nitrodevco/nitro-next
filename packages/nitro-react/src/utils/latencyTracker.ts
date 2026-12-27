@@ -10,24 +10,14 @@
  *   the last report. The answers then start over.
  *
  * Averages are whole milliseconds, as with Flash's `int`.
- *
- * The `configReader` readers are copied, since `test/latencyTracker.test.mjs` loads this file
- * alone and Node does not resolve an extensionless sibling import.
  */
+import { configReader } from './configReader';
+
 export interface LatencyReport {
     averageLatency: number;
     validPingAverage: number;
     numPings: number;
 }
-
-/** Unset gives the default, else `int(value)`; text that is no number is 0. */
-const configInteger = (config: Record<string, unknown>, key: string, defaultValue: number): number => {
-    const value = config[key];
-
-    if ((value === undefined) || (value === null)) return defaultValue;
-
-    return Number(value) | 0;
-};
 
 export class LatencyTracker {
     private _enabled = false;
@@ -42,9 +32,11 @@ export class LatencyTracker {
     private _pendingRequests = new Map<number, number>();
 
     public init(config: Record<string, unknown>): void {
-        this._interval = configInteger(config, 'latencytest.interval', 20000);
-        this._reportIndex = configInteger(config, 'latencytest.report.index', 100);
-        this._reportDelta = configInteger(config, 'latencytest.report.delta', 3);
+        const { configInteger } = configReader(config);
+
+        this._interval = configInteger('latencytest.interval', 20000);
+        this._reportIndex = configInteger('latencytest.report.index', 100);
+        this._reportDelta = configInteger('latencytest.report.delta', 3);
 
         if (this._interval < 1) return;
 

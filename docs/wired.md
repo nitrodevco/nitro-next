@@ -66,6 +66,6 @@ Only a click on another option changes the field, so the form keeps the raw targ
 picker's display falls back to its first option (`WiredSourceTypePicker`,
 `WiredNewSourceTypePicker` - a fresh Flash window's look; a cached one shows the last edit's
 choice). Do not resolve the form at `createForm`
-(`packages/nitro-react/test/wiredUnofferedSourceType.test.mjs`).
+(`packages/nitro-react/test/wired/wiredUnofferedSourceType.test.ts`).
 `VariableUpdate` only looks like an exception: its target is not saved, so resolving it just
 retargets the variable picker, as Flash's selector does.
