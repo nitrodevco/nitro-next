@@ -1,16 +1,9 @@
 import { IRoom, NitroLogger, RoomObjectBadgeAssetEvent } from '@nitrodevco/nitro-api';
-import { GetRenderer, GetRoomContentLoader, ObjectGroupBadgeUpdateMessage } from '@nitrodevco/nitro-renderer';
+import { getBadgeAssetName, GetRenderer, GetRoomContentLoader, ObjectGroupBadgeUpdateMessage } from '@nitrodevco/nitro-renderer';
 import { RenderTexture, Sprite, Texture } from 'pixi.js';
 
 import { useConfigValue } from '#base/context/system';
 import { loadTexture } from '#base/theme';
-
-/**
- * The asset name a badge is registered under, and what the badge visualizations look for once
- * the logic has written it onto the model. The zoomed-out layer asks for the same name with
- * `_32` appended, which is the half-size copy made below.
- */
-const badgeAssetName = (badgeId: string, groupBadge: boolean) => `badge_${groupBadge ? 'group_' : ''}${badgeId}`;
 
 type BadgeTextures = { texture: Texture; small: Texture | undefined };
 
@@ -81,7 +74,8 @@ const createSmallTexture = (texture: Texture): Texture | undefined => {
  * Badges on furniture - a badge display, a guild-customised sofa - are not part of the furni's
  * own asset bundle: the logic asks for one by code and something has to fetch it, register it
  * on the furni's asset collection and tell the logic what it ended up being called. That is all
- * this does, and it is what `RoomEngine.requestBadgeImageAsset` did.
+ * this does, and it is what `RoomEngine.requestBadgeImageAsset` did. One the collection holds already
+ * never gets here: the engine answers it (`RoomEventHandler.showLoadedBadge`).
  *
  * The furni is told twice, as Flash told it: once with `loading_icon` so the visualization has
  * something to hold while the download runs, and again with the real asset name once it is in
@@ -112,7 +106,7 @@ export const useRoomBadgeAssetHandler = (room: IRoom | undefined) => {
             return;
         }
 
-        const assetName = badgeAssetName(event.badgeId, event.groupBadge);
+        const assetName = getBadgeAssetName(event.badgeId, event.groupBadge);
         const collection = roomObject.type;
         const contentLoader = GetRoomContentLoader();
 

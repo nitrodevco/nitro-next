@@ -1,11 +1,14 @@
 import { CommandBotComposer, GetBotCommandConfigurationDataComposer } from '@nitrodevco/nitro-packets';
+import { PointData } from 'pixi.js';
 import { ReactNode, useEffect, useState } from 'react';
 
 import { useWebSocketContext } from '#base/context/communication';
-import { BOT_SKILL_CHANGE_NAME, BOT_SKILL_SETUP_CHAT, useRoomBotsActions, useRoomStore } from '#base/context/room';
+import { BOT_SKILL_CHANGE_NAME, BOT_SKILL_SETUP_CHAT, RoomBotSkillConfiguration, useRoomBotsActions, useRoomStore } from '#base/context/room';
 import { useConfigValue, useTranslation } from '#base/context/system';
-import { Bubble, ButtonThick, CheckBox, Region, TextInput, ThemeText } from '#base/theme';
+import { Bubble, ButtonThick, CheckBox, GetDesktopSize, Region, TextInput, ThemeText } from '#base/theme';
 import { openWebPage } from '#base/utils';
+
+import { getBotSkillWindowPosition } from './botSkillWindowPosition';
 
 /** Older servers separate the chatter fields with `;`, newer ones with `;#;`. */
 const CHATTER_SEPARATOR = ';#;';
@@ -31,8 +34,8 @@ const parseChatter = (data: string): ChatterConfiguration => {
 };
 
 interface BotSkillBubbleProps {
-    /** Where the window opens; Flash puts it under the bot menu that opened it (see the docblock). */
-    position: { x: number; y: number };
+    /** The bottom centre of the bot menu that opened the window (`RoomBotSkillConfiguration.point`). */
+    point: PointData;
     width: number;
     height: number;
     caption: string;
@@ -52,38 +55,43 @@ interface BotSkillBubbleProps {
  * down, `draggable_with_mouse`, the black 20px title bar at (1, 1) with the `u_bold` white title
  * centred in it, and the item list.
  */
-const BotSkillBubble = ({ position, width, height, caption, headerWidth, titleLeft, titleWidth, itemsWidth, itemsHeight, children }: BotSkillBubbleProps) => (
-    <Region
-        dragTarget
-        dragTrigger
-        layout={{ position: 'absolute', left: position.x, top: position.y, width, height }}
-    >
-        <Bubble
-            variant="100"
-            tintColor="#6e6b67"
-            margins={[ 8, 8, 8, 8 ]}
-            layout={{ position: 'absolute', left: 0, top: 0, width, height }}
+const BotSkillBubble = ({ point, width, height, caption, headerWidth, titleLeft, titleWidth, itemsWidth, itemsHeight, children }: BotSkillBubbleProps) => {
+    // Placed as it opens only: neither its bot nor the room takes it along, and the user may drag it.
+    const [ position ] = useState(() => getBotSkillWindowPosition(point, { width, height }, GetDesktopSize()));
+
+    return (
+        <Region
+            dragTarget
+            dragTrigger
+            layout={{ position: 'absolute', left: position.x, top: position.y, width, height }}
         >
-            <Region
-                backgroundColor="#000000"
-                layout={{ position: 'absolute', left: 1, top: 1, width: headerWidth, height: 20 }}
+            <Bubble
+                variant="100"
+                tintColor="#6e6b67"
+                margins={[ 8, 8, 8, 8 ]}
+                layout={{ position: 'absolute', left: 0, top: 0, width, height }}
             >
-                <Region layout={{ position: 'absolute', left: titleLeft, top: 2, width: titleWidth, flexDirection: 'row', justifyContent: 'center' }}>
-                    <ThemeText
-                        text={caption}
-                        textStyle="u_bold"
-                        textOptions={{ fill: '#ffffff' }}
-                        verticalAlign="top"
-                        layout={{ flexShrink: 0 }}
-                    />
+                <Region
+                    backgroundColor="#000000"
+                    layout={{ position: 'absolute', left: 1, top: 1, width: headerWidth, height: 20 }}
+                >
+                    <Region layout={{ position: 'absolute', left: titleLeft, top: 2, width: titleWidth, flexDirection: 'row', justifyContent: 'center' }}>
+                        <ThemeText
+                            text={caption}
+                            textStyle="u_bold"
+                            textOptions={{ fill: '#ffffff' }}
+                            verticalAlign="top"
+                            layout={{ flexShrink: 0 }}
+                        />
+                    </Region>
                 </Region>
-            </Region>
-            <Region layout={{ position: 'absolute', left: 7, top: 25, width: itemsWidth, height: itemsHeight, overflow: 'hidden', flexDirection: 'column', gap: 2 }}>
-                {children}
-            </Region>
-        </Bubble>
-    </Region>
-);
+                <Region layout={{ position: 'absolute', left: 7, top: 25, width: itemsWidth, height: itemsHeight, overflow: 'hidden', flexDirection: 'column', gap: 2 }}>
+                    {children}
+                </Region>
+            </Bubble>
+        </Region>
+    );
+};
 
 interface BotSkillButtonsProps {
     /** The row's container: 36 high, the buttons' `itemlist_horizontal` kept 1px past its right edge (`on_resize_align_right`). */
@@ -130,52 +138,30 @@ const BotSkillRowLabel = ({ text }: { text: string }) => (
     />
 );
 
-/**
- * The two windows a rentable bot's owner configures it through - `BotChangeNameConfiguration`
- * (`name_configuration`, 209x119) and `BotChatterMarkovConfiguration` (`chatter_configuration`,
- * 278x369). Opening one asks the server for the bot's current setting; saving sends it back as
- * the skill's command.
- *
- * `BotSkillConfigurationViewBase.open` places the window with its bottom centre on the bottom
- * centre of the bot menu that opened it, then `fitToScreen`s it. The store records only which bot
- * and skill, not where the menu was, so the windows open at a fixed spot instead.
- */
-export const RoomBotSkillConfigurationWidget = () => {
-    const configuration = useRoomStore(x => x.botSkillConfiguration);
+/** One open window. It asks the server for the bot's current setting as it opens, as every `open` does. */
+const BotSkillWindow = ({ botId, skillType, point, data }: RoomBotSkillConfiguration) => {
     const { closeBotSkillConfiguration } = useRoomBotsActions();
     const t = useTranslation();
     const { send } = useWebSocketContext();
     const helpLink = useConfigValue<string>('link.format.bots.help') ?? '';
 
-    const [ loadedFor, setLoadedFor ] = useState<string | undefined>(undefined);
+    const [ loaded, setLoaded ] = useState(false);
     const [ name, setName ] = useState('');
     const [ chatter, setChatter ] = useState<ChatterConfiguration>({ text: '', autoChat: false, delay: '0', markov: false });
 
-    const botId = configuration?.botId ?? -1;
-    const skillType = configuration?.skillType ?? -1;
-
     useEffect(() => {
-        if (botId < 0) return;
-
         send(new GetBotCommandConfigurationDataComposer({ botId, skillType }));
     }, [ botId, skillType, send ]);
 
     // The fields take the server's answer once, when it lands; after that they are the user's.
-    const loadKey = (configuration?.data !== undefined) ? `${botId}:${skillType}` : undefined;
+    if ((data !== undefined) && !loaded) {
+        setLoaded(true);
 
-    if (loadKey && (loadKey !== loadedFor)) {
-        setLoadedFor(loadKey);
-
-        if (skillType === BOT_SKILL_CHANGE_NAME) setName(configuration?.data ?? '');
-        else setChatter(parseChatter(configuration?.data ?? ''));
+        if (skillType === BOT_SKILL_CHANGE_NAME) setName(data);
+        else setChatter(parseChatter(data));
     }
 
-    if (!configuration || ((skillType !== BOT_SKILL_CHANGE_NAME) && (skillType !== BOT_SKILL_SETUP_CHAT))) return null;
-
-    const close = () => {
-        setLoadedFor(undefined);
-        closeBotSkillConfiguration();
-    };
+    const close = () => closeBotSkillConfiguration(skillType);
 
     const save = (command: string) => {
         send(new CommandBotComposer({ botId, skillType, command }));
@@ -185,7 +171,7 @@ export const RoomBotSkillConfigurationWidget = () => {
     if (skillType === BOT_SKILL_CHANGE_NAME) {
         return (
             <BotSkillBubble
-                position={{ x: 420, y: 200 }}
+                point={point}
                 width={209}
                 height={119}
                 caption={t('bot.skill.name.configuration.title')}
@@ -228,7 +214,7 @@ export const RoomBotSkillConfigurationWidget = () => {
 
     return (
         <BotSkillBubble
-            position={{ x: 400, y: 140 }}
+            point={point}
             width={278}
             height={369}
             caption={t('bot.skill.chatter.configuration.title')}
@@ -312,4 +298,28 @@ export const RoomBotSkillConfigurationWidget = () => {
             />
         </BotSkillBubble>
     );
+};
+
+/**
+ * The two windows a rentable bot's owner configures it through - `BotChangeNameConfiguration`
+ * (`name_configuration`, 209x119) and `BotChatterMarkovConfiguration` (`chatter_configuration`,
+ * 278x369). Opening one asks the server for the bot's current setting; saving sends it back as
+ * the skill's command.
+ *
+ * `BotSkillConfigurationViewBase.open` places the window with its bottom centre on the bottom
+ * centre of the bot menu that opened it, then `fitToScreen`s it. There is one window for each skill
+ * (`AvatarInfoWidget.openBotSkillConfigurationView`), so both can be open; one opened again moves to
+ * the menu it was opened from.
+ */
+export const RoomBotSkillConfigurationWidget = () => {
+    const configurations = useRoomStore(x => x.botSkillConfigurations);
+
+    return configurations
+        .filter(({ skillType }) => (skillType === BOT_SKILL_CHANGE_NAME) || (skillType === BOT_SKILL_SETUP_CHAT))
+        .map(configuration => (
+            <BotSkillWindow
+                key={configuration.openingId}
+                {...configuration}
+            />
+        ));
 };

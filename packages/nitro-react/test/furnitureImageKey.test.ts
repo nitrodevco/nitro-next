@@ -76,3 +76,20 @@ void test('what else getRoomObjectImage draws from counts: type, colour index, e
 void test('a legacy state change asks for no new picture', () => {
     assert.equal(getFurnitureImageKey(furni('lamp', legacy('1'))), getFurnitureImageKey(furni('lamp', legacy('0'))));
 });
+
+// Reported 2026-12-26: a badge case showed its badge in the room and none in its infostand, which was
+// drawn before the badge had loaded and never again.
+void test('a furni that shows a badge is drawn again once the badge has loaded', () => {
+    for (const variable of [ RoomObjectVariableEnum.FurnitureBadgeAssetName, RoomObjectVariableEnum.FurnitureGuildCustomizedAssetName ]) {
+        const data = new StringDataType();
+
+        data.setValue([ '0', 'HC1', 'Claudia', '26-12-2026' ]);
+
+        const object = furni('badge_display', data);
+        const before = getFurnitureImageKey(object);
+
+        object.model.setValue(variable, 'badge_HC1');
+
+        assert.notEqual(getFurnitureImageKey(object), before);
+    }
+});

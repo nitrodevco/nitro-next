@@ -192,6 +192,8 @@ export interface TemplateBinding {
     restrict?: string;
     /** An input's `ITextFieldWindow.maxChars`, over the layout's `max_chars`; 0 for no limit. */
     maxChars?: number;
+    /** An input's `TextField.tabEnabled`: `false` for one Tab passes over. */
+    tabEnabled?: boolean;
     /**
      * An input's `ITextFieldWindow.wordWrap`, over the layout's `word_wrap`: code that wraps a field
      * only once its text is wider than it can grow (`FurnitureLabelView.updateInputSize`).
@@ -691,6 +693,7 @@ export const sameTemplateBinding = (a: TemplateBinding | undefined, b: TemplateB
         && a.crop === b.crop
         && a.restrict === b.restrict
         && a.maxChars === b.maxChars
+        && a.tabEnabled === b.tabEnabled
         && a.backgroundColor === b.backgroundColor
         && a.focused === b.focused
         && a.selectRange?.request === b.selectRange?.request

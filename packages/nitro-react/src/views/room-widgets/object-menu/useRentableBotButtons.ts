@@ -3,11 +3,14 @@
  * the menu itself and by the wired menu over a bot, which offers the way back to it only when there is
  * something in it (build 140's `RentableBotMenuView.unk_8d9b83`).
  */
+import { use } from 'react';
+
 import { commandBot, openClientLink, pickUpBot } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { BOT_SKILL_CHANGE_NAME, BOT_SKILL_SETUP_CHAT, useIsRoomOwner, useRoomBotsActions, useRoomStore, useRoomUserByObjectId } from '#base/context/room';
 import { useOwnIsAnyRoomController } from '#base/context/user';
 import { useWiredShowInspectButton } from '#base/context/wired';
+import { RoomObjectBubbleContext } from '#base/hooks';
 
 /** `BotSkillEnum` ids the menu offers buttons for. */
 const SKILL_DRESS_UP = 1;
@@ -47,6 +50,7 @@ export const useRentableBotButtons = (objectId: number): MenuButton[] => {
     const { send } = useWebSocketContext();
     const { openBotSkillConfiguration } = useRoomBotsActions();
     const showWiredInspect = useWiredShowInspectButton();
+    const bubble = use(RoomObjectBubbleContext);
 
     if (!userData) return [];
 
@@ -56,7 +60,8 @@ export const useRentableBotButtons = (objectId: number): MenuButton[] => {
     // `updateButtons`: `amIOwner || amIAnyRoomController` - room rights alone do not pick a bot up.
     const canManage = isRoomOwner || isAnyRoomController;
     const command = (skill: number, data = '') => () => commandBot(send, botId, skill, data);
-    const configure = (skill: number) => () => openBotSkillConfiguration(botId, skill);
+    // `buttonEventProc`: the window opens over the menu it was asked for from, bottom centre on bottom centre.
+    const configure = (skill: number) => () => openBotSkillConfiguration(botId, skill, bubble?.getBottomCentre() ?? { x: 0, y: 0 });
 
     const buttons: MenuButton[] = [];
     const add = (visible: boolean, key: string, onPress: () => void, row = key, caption?: string) => {

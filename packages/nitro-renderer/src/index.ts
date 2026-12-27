@@ -406,6 +406,7 @@ export * from './room/RoomEngine';
 export * from './room/RoomEventHandler';
 export * from './room/RoomSpriteCanvas';
 export * from './room/utils/ColorTransitioner';
+export * from './room/utils/getBadgeAssetName';
 export * from './room/utils/LegacyWallGeometry';
 export * from './room/utils/ObjectMouseData';
 export * from './room/utils/petImageValue';

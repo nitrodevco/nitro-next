@@ -86,7 +86,7 @@ export const RoomObjectMenuBubble = (props: RoomObjectMenuBubbleProps) => {
      * a scoreboard, a guild menu - and one sharing its stack with another would be dragged
      * about by whatever that one is following.
      */
-    const { setHovered, forcePlacement } = useRoomObjectBubblePlacement(bubbleRef, {
+    const { setHovered, forcePlacement, getBottomCentre } = useRoomObjectBubblePlacement(bubbleRef, {
         objectId,
         category,
         isAvatar: isAvatar(userType),
@@ -118,7 +118,7 @@ export const RoomObjectMenuBubble = (props: RoomObjectMenuBubbleProps) => {
     // Pixi's enter and leave answer for the bubble and everything in it, as `WME_OVER` and a
     // `WME_OUT` that `hitTestGlobalPoint` finds off the window do; they reach only a hit target.
     return (
-        <RoomObjectBubbleContext value={{ forcePlacement }}>
+        <RoomObjectBubbleContext value={{ forcePlacement, getBottomCentre }}>
             <Box
                 ref={attachBubble}
                 layout={{ position: 'absolute', top: 0, left: 0 }}

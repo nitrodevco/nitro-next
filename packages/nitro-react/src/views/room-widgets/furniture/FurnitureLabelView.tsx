@@ -69,7 +69,8 @@ export const FurnitureLabelView = ({ text, bubbleColor, shown, interactive, edit
 
     const bindings: TemplateBindings = {
         label: { color: (0xff000000 | bubbleColor) >>> 0, alpha: shown ? 1 : PREVIEW_BLEND },
-        input: { caption: text, wordWrap: !!size?.wraps, onChange: (value) => { if (editable) onChange(value); }, onBlur, disabled: !interactive && !(shown && size?.scrolls) },
+        // `tabEnabled` off: Tab does not go to a label over the room (Sulake's constructor sets it so).
+        input: { caption: text, tabEnabled: false, wordWrap: !!size?.wraps, onChange: (value) => { if (editable) onChange(value); }, onBlur, disabled: !interactive && !(shown && size?.scrolls) },
         placeholder: { visible: shown && editable && (text.length === 0) },
         scrollbar: { visible: !!size?.scrolls },
     };

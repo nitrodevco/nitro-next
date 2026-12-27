@@ -70,10 +70,13 @@ export interface RoomObjectBubblePlacementOptions {
 
 /**
  * What a bubble hands what it holds: `forcePlacement` - a menu minimised or brought back
- * (`ContextInfoView.setMinimized`) is placed by its object though the pointer is over it.
+ * (`ContextInfoView.setMinimized`) is placed by its object though the pointer is over it - and
+ * where it is.
  */
 export interface RoomObjectBubbleContextValue {
     forcePlacement: () => void;
+    /** The bottom centre of the bubble's window on the desktop, where what a menu opens is put (`RentableBotMenuView.buttonEventProc`). */
+    getBottomCentre: () => PointData;
 }
 
 export const RoomObjectBubbleContext = createContext<RoomObjectBubbleContextValue | undefined>(undefined);
@@ -205,6 +208,15 @@ export const useRoomObjectBubblePlacement = (bubbleRef: RefObject<PixiContainer 
         /** Call once the new content is in the tree (a layout effect), so the next layout pass is its. */
         forcePlacement: () => {
             forced.current = true;
+        },
+        getBottomCentre: (): PointData => {
+            const node = bubbleRef.current;
+
+            if (!node) return { x: 0, y: 0 };
+
+            const { width, height } = getLayoutSize(node);
+
+            return { x: node.x + (width / 2), y: node.y + height };
         },
     };
 };

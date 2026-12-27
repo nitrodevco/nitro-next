@@ -5,7 +5,7 @@
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
 import { InventoryBot } from '#base/context/inventory';
-import { useAvatarImageTexture } from '#base/theme';
+import { Box, ThemeImage, useAvatarImageTexture } from '#base/theme';
 
 /** `BotData.gender` is `'m'` or `'f'`, in whichever case the hotel sends. */
 const getBotGender = (bot: InventoryBot): AvatarGenderType => ((bot.gender.toLowerCase() === 'f') ? AvatarGenderType.Female : AvatarGenderType.Male);
@@ -24,13 +24,15 @@ export const InventoryBotImage = ({ bot, headOnly, direction, width, height }: I
 
     if (!avatar.texture) return null;
 
+    // `copyPixels` into a bitmap of the window's size: tall hair that falls outside it is cut off.
     return (
-        <pixiSprite
-            texture={avatar.texture}
-            eventMode="none"
-            x={Math.trunc((width / 2) - (avatar.width / 2))}
-            y={Math.trunc((height / 2) - (avatar.height / 2))}
-            layout={false}
-        />
+        <Box layout={{ position: 'absolute', left: 0, top: 0, width, height, overflow: 'hidden' }}>
+            <ThemeImage
+                texture={avatar.texture}
+                width={avatar.width}
+                height={avatar.height}
+                layout={{ position: 'absolute', left: Math.trunc((width / 2) - (avatar.width / 2)), top: Math.trunc((height / 2) - (avatar.height / 2)) }}
+            />
+        </Box>
     );
 };

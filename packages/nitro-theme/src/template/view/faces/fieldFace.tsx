@@ -52,6 +52,7 @@ const fieldFace: TemplateFace = ({ element, context, binding, caption }) => {
             selectionRequestId={binding?.selectRange?.request}
             // A disabled field (`Util.disableSection`) shows its text and takes no typing.
             editable={binding?.disabled ? false : undefined}
+            tabEnabled={binding?.tabEnabled}
             textStyle={templateTextStyle(element)}
             fontFamily={fontFamily}
             fontSize={templateFontSize(element)}

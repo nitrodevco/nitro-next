@@ -1,4 +1,5 @@
 export * from './ColorTransitioner';
+export * from './getBadgeAssetName';
 export * from './LegacyWallGeometry';
 export * from './ObjectMouseData';
 export * from './petImageValue';

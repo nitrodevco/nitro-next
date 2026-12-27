@@ -5,6 +5,7 @@ import {
     IRoomObject,
     IRoomObjectEvent,
     IRoomSpriteMouseEvent,
+    RoomObjectBadgeAssetEvent,
     RoomObjectCategoryEnum,
     type RoomObjectEvent,
     RoomObjectFurniIconAssetEvent,
@@ -12,14 +13,17 @@ import {
 } from '@nitrodevco/nitro-api';
 
 import { GetFurniIconImageManager } from './FurniIconImageManager';
-import { RoomEnterEffect } from './utils';
+import { GetRoomContentLoader } from './GetRoomContentLoader';
+import { ObjectGroupBadgeUpdateMessage } from './messages';
+import { getBadgeAssetName, RoomEnterEffect } from './utils';
 
 /**
  * The engine's end of Flash `RoomObjectEventHandler`: room object events and canvas mouse events
  * pass through here on their way to the UI, which holds the rest of that class
  * (`RoomEventHandler.ts`, `useRoomEventHandler`). What is decided here is what Flash decided
- * before looking at the event at all - the head of `processRoomCanvasMouseEvent` - and the one
- * request the engine answers without the UI, a furni asking for another furni's icon.
+ * before looking at the event at all - the head of `processRoomCanvasMouseEvent` - and what the
+ * engine answers without the UI: a furni asking for another furni's icon, and one asking for a badge
+ * its asset collection holds already.
  */
 export class RoomEventHandler implements IRoomEventHandler {
     private static MAX_EVENTS_BEFORE_HANDLER = 500;
@@ -48,6 +52,8 @@ export class RoomEventHandler implements IRoomEventHandler {
             return;
         }
 
+        if (event instanceof RoomObjectBadgeAssetEvent && event.type === RoomObjectBadgeAssetEvent.LOAD_BADGE && this.showLoadedBadge(event)) return;
+
         if (!this._roomObjectEventHandler) {
             // A room nobody takes events from (a previewer) keeps only the first few.
             if (this._eventsBeforeHandler && (this._eventsBeforeHandler.length < RoomEventHandler.MAX_EVENTS_BEFORE_HANDLER)) this._eventsBeforeHandler.push(event);
@@ -56,6 +62,23 @@ export class RoomEventHandler implements IRoomEventHandler {
         }
 
         this._roomObjectEventHandler(event);
+    }
+
+    /**
+     * `RoomEngine.requestBadgeImageAsset` for a badge that is here: the furni is told its name at once.
+     * A picture of a furni is drawn from a copy in a room of its own, in one go and with nobody taking
+     * that room's events, so a badge that came any later was not on it. One not here yet is the UI's
+     * to fetch (`useRoomBadgeAssetHandler`).
+     */
+    private showLoadedBadge(event: RoomObjectBadgeAssetEvent): boolean {
+        const object = this._room.getRoomObject(event.objectId, this._room.getRoomObjectCategoryForType(event.objectType));
+        const assetName = getBadgeAssetName(event.badgeId, event.groupBadge);
+
+        if (!object?.logic || !GetRoomContentLoader().getCollection(object.type)?.getAsset(assetName)) return false;
+
+        object.logic.processUpdateMessage(new ObjectGroupBadgeUpdateMessage(event.badgeId, assetName));
+
+        return true;
     }
 
     public handleRoomCanvasMouseEvent(event: RoomSpriteMouseEvent, object: IRoomObject): void {

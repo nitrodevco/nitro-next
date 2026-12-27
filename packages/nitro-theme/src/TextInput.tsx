@@ -12,6 +12,7 @@ import { ThemeText } from './ThemeText';
 import { DEFAULT_TEXT_STYLE, escapeMarkup, flashFaceOverride, getPixiTextStyle, resolveFlashStyle, TextStyleKey } from './utils';
 import { whenPressCounted } from './utils/clickCount';
 import { isContextMenuPress, openTextContextMenu } from './utils/textContextMenu';
+import { focusNextTabField, registerTabField } from './utils/textFieldTabOrder';
 
 /** A run of a `TextInput`'s value, `start` to `end` (exclusive), drawn in `color` (`#rrggbb`). */
 export interface TextInputMark {
@@ -131,6 +132,8 @@ export interface TextInputProps {
     restrict?: string;
     /** `false` for a field that shows and selects its text but cannot be edited (a non-`input` `TextField`); no caret. */
     editable?: boolean;
+    /** `TextField.tabEnabled`: `false` for a field Tab passes over. */
+    tabEnabled?: boolean;
     /**
      * Runs of the value drawn in another colour, as a `TextField` does with `setTextFormat(color,
      * start, end)` - the chat input marking a command argument the server would refuse. Only the
@@ -307,13 +310,14 @@ const hiddenInputStyle: Partial<CSSStyleDeclaration> = {
  * outgrows the box - a single-line or unwrapped one horizontally, a multiline one vertically -
  * and stays where it is while the caret is in view, so the text a press lands on does not move.
  * A right click gives the field the focus and opens its Cut / Copy / Paste menu (`openTextContextMenu`).
+ * Tab and Shift+Tab go to the next field and the one before (`focusNextTabField`).
  *
  * Focus can be controlled from outside (`focused` + `onFocusChange`) - the room chat input
  * grabs focus when the user starts typing anywhere, or when the avatar menu asks it to whisper
  * to someone - and a caller can intercept keys (`onKeyDown`) before the browser edits.
  */
 export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes<PixiContainer>> = forwardRef<PixiContainer, TextInputProps>(
-    ({ value: rawValue, onChange, onSelectionChange, selectionAfterChange, selectionEndAfterChange, selectionRequestId, onEnter, onKeyDown, focused: controlledFocused, onFocusChange, focusCapturer = false, placeholder, placeholderColor = '#999999', maxLength, multiline = false, lineBreaks = true, wordWrap = true, password = false, fontSize, textStyle, fontFamily, textColor = '#000000', backgroundColor = '#ffffff', focusedBackgroundColor = '#eef6ff', selectionColor = '#b4d5fe', caretColor, layout, border, restrict, editable = true, marks, alwaysShowSelection = false, flashPlacement = false, flashFormat: fieldFormat, scroll }, ref) => {
+    ({ value: rawValue, onChange, onSelectionChange, selectionAfterChange, selectionEndAfterChange, selectionRequestId, onEnter, onKeyDown, focused: controlledFocused, onFocusChange, focusCapturer = false, placeholder, placeholderColor = '#999999', maxLength, multiline = false, lineBreaks = true, wordWrap = true, password = false, fontSize, textStyle, fontFamily, textColor = '#000000', backgroundColor = '#ffffff', focusedBackgroundColor = '#eef6ff', selectionColor = '#b4d5fe', caretColor, layout, border, restrict, editable = true, tabEnabled = true, marks, alwaysShowSelection = false, flashPlacement = false, flashFormat: fieldFormat, scroll }, ref) => {
         // The hidden `<textarea>` holds line breaks as `\n` only, and the Flash text layout breaks
         // lines on `\n` only. A value with Flash's `\r` (the floor plan's map text) would never equal
         // the native value and would be measured as one long line - the caret and the selection
@@ -435,6 +439,8 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
                 if (!focusedRef.current && focusCapturerRef.current) {
                     if (!typesText(event)) {
                         if (!MODIFIER_KEYS.has(event.key)) event.preventDefault();
+                        // It has the keyboard all the same, so Tab goes on from it.
+                        if ((event.key === 'Tab') && boxRef.current) focusNextTabField(boxRef.current, event.shiftKey);
 
                         return;
                     }
@@ -444,6 +450,15 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
                 if (onKeyDownRef.current?.(event)) {
                     event.preventDefault();
+
+                    return;
+                }
+
+                // Never the browser's own: it would take the keyboard out of the client.
+                if (event.key === 'Tab') {
+                    event.preventDefault();
+
+                    if (boxRef.current) focusNextTabField(boxRef.current, event.shiftKey);
 
                     return;
                 }
@@ -520,6 +535,22 @@ export const TextInput: ForwardRefExoticComponent<TextInputProps & RefAttributes
 
             if (input) input.readOnly = !editable;
         }, [ editable, multiline, password ]);
+
+        // Tab gives an editable field the keyboard with all of its text selected.
+        useEffect(() => {
+            if (!boxNode || !editable || !tabEnabled) return;
+
+            return registerTabField(boxNode, () => {
+                const input = inputRef.current;
+
+                if (!input) return;
+
+                input.focus({ preventScroll: true });
+                setFocused(true);
+                input.select();
+                readSelection();
+            });
+        }, [ boxNode, editable, tabEnabled, setFocused, readSelection ]);
 
         useEffect(() => {
             const input = inputRef.current;
