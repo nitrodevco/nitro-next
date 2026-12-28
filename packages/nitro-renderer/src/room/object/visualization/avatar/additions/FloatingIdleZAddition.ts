@@ -97,7 +97,9 @@ export class FloatingIdleZAddition implements IAvatarAddition {
             sprite.offsetX = offsetX;
             sprite.offsetY = this._offsetY;
             sprite.relativeDepth = -0.02;
-            sprite.alpha = 0;
+            // Shown here too: frames are drawn between the ticks that call `animate`.
+            sprite.alpha = 255;
+            sprite.visible = true;
         }
     }
 
