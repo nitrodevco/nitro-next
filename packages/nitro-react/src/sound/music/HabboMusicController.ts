@@ -257,6 +257,8 @@ export class HabboMusicController {
         this._requests[priority] = new SongStartRequestData(songId, startPos, playLength, fadeInSeconds, fadeOutSeconds);
         this._requestCounts[priority]++;
 
+        if (priority === HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY) this._soundManager.onSongPreviewChanged(songId);
+
         return true;
     }
 
@@ -286,6 +288,8 @@ export class HabboMusicController {
 
     private resetSongStartRequest(priority: number): void {
         if ((priority >= 0) && (priority < HabboMusicPrioritiesEnum.PRIORITY_COUNT)) this._requests[priority] = null;
+
+        if (priority === HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY) this._soundManager.onSongPreviewChanged(undefined);
     }
 
     private reRequestSongAtPriority(priority: number): void {

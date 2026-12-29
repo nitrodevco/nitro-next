@@ -13,7 +13,7 @@ import { on, subscribeAll } from '../packetSubscriptions';
  * Flash.
  *
  * The controller asks for song info through this connection, so the sound manager holds the socket
- * while these handlers are registered. The jukebox editor reads the same packets from the room store
+ * while these handlers are registered. The jukebox editor reads its disks from the room store
  * (`registerRoomJukeboxHandlers`).
  */
 export const registerSoundManagerHandlers = ({ send, subscribe }: WebSocketConnection) => {
