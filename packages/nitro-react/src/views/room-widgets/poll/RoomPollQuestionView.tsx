@@ -3,10 +3,7 @@
  * question per window and each answer is sent as it is given, so a poll abandoned halfway still
  * counts what was answered. The window grows with its content.
  *
- * Unlike Flash, Close and Cancel give up the poll at once, and the frame is centred when it opens,
- * not again after each question's resize.
- *
- * Not ported: the `poll_cancel_confirm` window.
+ * Unlike Flash, the frame is centred when it opens, not again after each question's resize.
  */
 import { IPollQuestion, PollQuestionType } from '@nitrodevco/nitro-packets';
 
