@@ -53,7 +53,7 @@ import {
 } from '#base/context/wired-trading';
 import { configReader, getFurnitureData } from '#base/utils';
 
-const SELF_DONATION_ENVIRONMENT_IDS = [ 's1', 's2', 'd63', 'dev', 'local' ];
+export const WIRED_SELF_DONATION_ENVIRONMENT_IDS = [ 's1', 's2', 'd63', 'dev', 'local' ];
 export const WIRED_SELF_DONATION_MAX_AMOUNT = 500;
 
 /** Undefined when the chest is not in the room. */
@@ -245,7 +245,7 @@ export const openWiredRewardView = (internalId: number) => {
 
 /** `environment.id` is one of the sandbox hotels. */
 export const isWiredSelfDonationAllowed = (): boolean => {
-    return SELF_DONATION_ENVIRONMENT_IDS.includes(configString('environment.id'));
+    return WIRED_SELF_DONATION_ENVIRONMENT_IDS.includes(configString('environment.id'));
 };
 
 /** The `selfdonation/open` link; nothing outside a sandbox hotel. */

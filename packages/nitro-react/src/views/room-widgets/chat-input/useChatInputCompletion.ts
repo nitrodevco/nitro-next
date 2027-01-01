@@ -1,13 +1,13 @@
-import { RoomObjectUserType } from '@nitrodevco/nitro-api';
+import { ClubLevelEnum, RoomObjectUserType } from '@nitrodevco/nitro-api';
 import { RefObject, useEffect, useMemo, useState } from 'react';
 
-import { requestChatCommandSuggestions } from '#base/commands';
+import { requestChatCommandSuggestions, WIRED_SELF_DONATION_ENVIRONMENT_IDS } from '#base/commands';
 import { clientModuleChatCommandEntry, useClientModulesStore } from '#base/context/client-modules';
 import { useWebSocketContext } from '#base/context/communication';
 import { useOwnControllerLevel, useRoomStore } from '#base/context/room';
-import { useTranslation } from '#base/context/system';
-import { ClientGates, useClientGate, useUserStore } from '#base/context/user';
-import { completeChatCommand, findInvalidArguments, IChatCommandCompletion, mergeChatCommands, NO_CHAT_COMMAND_COMPLETION } from '#base/utils';
+import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
+import { ClientGates, PerkCodes, useClientGate, useOwnClubLevel, useOwnIsAmbassador, useOwnIsAnyRoomController, useOwnPerkAllowed, useUserStore } from '#base/context/user';
+import { completeChatCommand, findInvalidArguments, IChatCommandCompletion, isLoneLetterCommand, mergeChatCommands, NO_CHAT_COMMAND_COMPLETION } from '#base/utils';
 
 import { chatInputClientCommands } from './chatInputClientCommands';
 
@@ -33,12 +33,23 @@ interface ChatInputCompletionOptions {
  *
  * The list's keys are those of Habbo's gift window friend suggestions: Up and Down move the
  * highlight round the list, Enter takes it when it would change the line (a line already whole is
- * still sent), Tab always does, and Escape puts the list away until the line changes.
+ * still sent, and so is a lone letter until the highlight moves: `:D` is a smiley), Tab always does,
+ * and Escape puts the list away until the line changes.
  */
 export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTake }: ChatInputCompletionOptions) => {
     const t = useTranslation();
     const { send } = useWebSocketContext();
     const mayUseWired = useClientGate(ClientGates.WiredMenu);
+    const isStaff = useClientGate(ClientGates.ChatStaffCommands);
+    const mayListAnyFurni = useClientGate(ClientGates.FurniChooserAnyRoom);
+    const mayResetAnyRoom = useClientGate(ClientGates.RoomStateAnyRoom);
+    const isAnyRoomController = useOwnIsAnyRoomController();
+    const isAmbassador = useOwnIsAmbassador();
+    const clubLevel = useOwnClubLevel();
+    const mayUseCamera = useOwnPerkAllowed(PerkCodes.Camera);
+    const newsEnabled = useConfigBoolean('client.news.embed.enabled');
+    const expression67Enabled = useConfigBoolean('avatar.expression.67.enabled');
+    const environmentId = useConfigValue<string>('environment.id') ?? '';
     const chatCommands = useUserStore(x => x.chatCommands);
     const moduleChatCommands = useClientModulesStore(x => x.chatCommands);
     const chatCommandSuggestions = useUserStore(x => x.chatCommandSuggestions);
@@ -53,26 +64,19 @@ export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTak
     const roomUserNames = useMemo(() => Object.values(usersByRoomObjectId).filter(x => x.userType === RoomObjectUserType.User).map(x => x.name), [ usersByRoomObjectId ]);
 
     // The client's own `:words`, the client modules' (`api.chatCommands`) and, from a Turbo server, the commands it says the user may use.
-    const commands = useMemo(() => mergeChatCommands(chatInputClientCommands({
-        whisperMode: t('widgets.chatinput.mode.whisper', ':whisper'),
-        shoutMode: t('widgets.chatinput.mode.shout', ':shout'),
-        speakMode: t('widgets.chatinput.mode.speak', ':speak'),
-        whisper: t('widgets.chatinput.command.whisper', 'Whisper to someone in the room'),
-        shout: t('widgets.chatinput.command.shout', 'Shout to the whole room'),
-        speak: t('widgets.chatinput.command.speak', 'Talk normally'),
-        wiredMenu: t('widgets.chatinput.command.wired', 'Open the wired menu'),
-        variables: t('widgets.chatinput.command.variables', 'Open the wired variables'),
-        inspection: t('widgets.chatinput.command.inspection', 'Open the wired inspection'),
-        playTest: t('widgets.chatinput.command.playtest', 'Turn wired play test on or off'),
-        wiredReset: t('widgets.chatinput.command.wiredreset', 'Close the wired setup'),
-        userChooser: t('widgets.chatinput.command.chooser', 'List everyone in the room'),
-        furniChooser: t('widgets.chatinput.command.furni', 'List the furni in the room'),
-        pickAll: t('widgets.chatinput.command.pickall', 'Pick up all your furni in the room'),
-        pickAllBuildersClub: t('widgets.chatinput.command.pickallbc', 'Pick up all Builders Club furni in the room'),
-        resetScores: t('widgets.chatinput.command.resetscores', 'Reset the room\'s scores'),
-        ejectAll: t('widgets.chatinput.command.ejectall', 'Eject everyone else\'s furni from the room'),
-        ejectPets: t('widgets.chatinput.command.ejectpets', 'Send the pets in the room home'),
-    }, mayUseWired), mergeChatCommands(moduleChatCommands.map(entry => clientModuleChatCommandEntry(entry.moduleKey, entry.command)), chatCommands ?? [])), [ t, mayUseWired, chatCommands, moduleChatCommands ]);
+    const commands = useMemo(() => mergeChatCommands(chatInputClientCommands(t, {
+        wired: mayUseWired,
+        staff: isStaff,
+        ambassador: isAmbassador,
+        vip: clubLevel >= ClubLevelEnum.Vip,
+        camera: mayUseCamera,
+        anyRoomController: isAnyRoomController,
+        furniChooserAnyRoom: mayListAnyFurni,
+        roomStateAnyRoom: mayResetAnyRoom,
+        news: newsEnabled,
+        expression67: expression67Enabled,
+        selfDonation: WIRED_SELF_DONATION_ENVIRONMENT_IDS.includes(environmentId),
+    }), mergeChatCommands(moduleChatCommands.map(entry => clientModuleChatCommandEntry(entry.moduleKey, entry.command)), chatCommands ?? [])), [ t, mayUseWired, isStaff, isAmbassador, clubLevel, mayUseCamera, isAnyRoomController, mayListAnyFurni, mayResetAnyRoom, newsEnabled, expression67Enabled, environmentId, chatCommands, moduleChatCommands ]);
 
     const completion = useMemo<IChatCommandCompletion>(() => (focused
         ? completeChatCommand({ text: value, cursor, commands, controllerLevel, roomUserNames, serverValues: chatCommandSuggestions })
@@ -145,6 +149,7 @@ export const useChatInputCompletion = ({ value, valueRef, cursor, focused, onTak
                 // A line that taking the row would not change goes as it is.
                 const replacement = suggestions[highlightIndex]?.replacement;
 
+                if ((highlightIndex === 0) && isLoneLetterCommand(valueRef.current)) return false;
                 if (!replacement || (replacement.trim() === valueRef.current.trim()) || event.shiftKey) return false;
 
                 takeSuggestion(highlightIndex);

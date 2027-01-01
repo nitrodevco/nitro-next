@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chatCommandSuggestKey, completeChatCommand, findInvalidArguments, MAX_CHAT_COMMAND_SUGGESTIONS, mergeChatCommands } from '../../src/utils/chatCommandCompletion';
+import { chatCommandSuggestKey, completeChatCommand, findInvalidArguments, isLoneLetterCommand, MAX_CHAT_COMMAND_SUGGESTIONS, mergeChatCommands } from '../../src/utils/chatCommandCompletion';
 
 const WORD = 0;
 const INTEGER = 1;
@@ -174,6 +174,18 @@ void test('arguments the server would refuse are found; a word still being typed
     assert.deepEqual(invalid(':commands extra'), [ 'extra' ]);
     assert.deepEqual(invalid(':nosuch thing'), [], 'an unknown command is chat');
     assert.deepEqual(invalid('just talking 7x'), []);
+});
+
+void test('x for the selected avatar is not marked', () => {
+    const invalid = text => findInvalidArguments({ text, commands: TREE, controllerLevel: 1, roomUserNames: [ 'Alice' ] }).map(x => text.slice(x.start, x.end));
+
+    assert.deepEqual(invalid(':boot x 3 small'), []);
+    assert.deepEqual(invalid(':boot alice x '), [ 'x' ], 'only as the second word');
+});
+
+void test('a lone letter may be a smiley, more is a command', () => {
+    for (const text of [ ':D', ':p', ':3', ':o ' ]) assert.equal(isLoneLetterCommand(text), true, text);
+    for (const text of [ ':', ':fs', ':D hello', 'D' ]) assert.equal(isLoneLetterCommand(text), false, text);
 });
 
 void test('the client commands win a name the server also uses, and the rest are kept', () => {

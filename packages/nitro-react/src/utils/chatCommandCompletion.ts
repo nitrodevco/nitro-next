@@ -125,6 +125,9 @@ export const mergeChatCommands = (clientCommands: readonly ITurboCommand[], serv
     ].sort((a, b) => a.name.localeCompare(b.name));
 };
 
+/** One letter after the colon is as likely a smiley (`:D`, `:p`) as the start of a command. */
+export const isLoneLetterCommand = (text: string) => /^:[a-z0-9]$/i.test(text.trim());
+
 const tokenize = (text: string, allowUnclosedLast = true): IToken[] => {
     const tokens: IToken[] = [];
     let index = 0;
@@ -476,6 +479,9 @@ export const findInvalidArguments = ({ text, commands, controllerLevel, roomUser
         }
 
         if (kindOf(parameter) === KIND_REST) break;
+
+        // Sent as the selected avatar's name (`withSelectedAvatarName`).
+        if ((i === 1) && (token.text === 'x') && (kindOf(parameter) === KIND_ROOM_PLAYER)) continue;
 
         if (!token.valid || !token.closed) {
             invalid.push({ start: token.start, end: token.end });
