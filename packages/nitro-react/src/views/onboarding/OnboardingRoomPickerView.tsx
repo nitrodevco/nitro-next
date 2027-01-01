@@ -5,18 +5,18 @@
  * sends the pick. The first room is picked to begin with.
  *
  * The pictures' address is fixed in Flash; here it is the hotel's `new.user.flow.room.image.url`,
- * with `%type%` the type. The balloon, the texts and the button wait until every picture has
+ * with `%type%` the type, else the one in its image library. The balloon, the texts and the button wait until every picture has
  * loaded.
  */
 import { useEffect, useState } from 'react';
 
-import { useConfigValue, useTranslation } from '#base/context/system';
+import { useConfigValue, useInterpolate, useTranslation } from '#base/context/system';
 import { Box, LayoutImage, loadTexture, ThemeImage } from '#base/theme';
 
 import { HITCH_TEXT_BODY_COLOUR, OnboardingBalloon, OnboardingGreenButton, OnboardingImage, OnboardingText } from './OnboardingWidgets';
 
 /** When the hotel names no other picture. */
-const DEFAULT_ROOM_IMAGE_URL = 'https://images.habbo.com/c_images/nux/nux_room_%type%_round.png';
+const DEFAULT_ROOM_IMAGE_URL = '${image.library.url}nux/nux_room_%type%_round.png';
 
 /** When the hotel has no `new.user.flow.roomTypes`. */
 const DEFAULT_ROOM_TYPES = '10,11,12';
@@ -53,7 +53,8 @@ interface OnboardingRoomPickerViewProps {
 export const OnboardingRoomPickerView = ({ onSelect }: OnboardingRoomPickerViewProps) => {
     const t = useTranslation();
     const roomTypesValue = useConfigValue<string>('new.user.flow.roomTypes') ?? DEFAULT_ROOM_TYPES;
-    const imageUrl = useConfigValue<string>('new.user.flow.room.image.url') || DEFAULT_ROOM_IMAGE_URL;
+    const interpolate = useInterpolate();
+    const imageUrl = interpolate(useConfigValue<string>('new.user.flow.room.image.url') || DEFAULT_ROOM_IMAGE_URL);
     const roomTypes = roomTypesValue.split(',');
     const [ picked, setPicked ] = useState(0);
     const [ loadedTypes, setLoadedTypes ] = useState<string | undefined>(undefined);

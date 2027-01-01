@@ -7,8 +7,8 @@ import type { HabbiconAnimationStep, HabbiconDefinition, HabbiconRuntimeFrameDef
 import { clamp } from './clamp';
 import { configReader } from './configReader';
 
-/** The root when the hotel names a hash but no `habbicons.url`. */
-export const HABBICONS_DEFAULT_ASSET_ROOT = 'https://images.habbo.com/habbicons';
+/** Their folder in the hotel's image library: the root when the hotel names a hash but no `habbicons.url`. */
+const HABBICONS_LIBRARY_FOLDER = 'habbicons';
 export const HABBICONS_METADATA_FILE = 'habbicons.json';
 export const HABBICONS_SPRITESHEET_FILE = 'habbicons_spritesheet.png';
 export const HABBICONS_COLLECTION_ICONS_SPRITESHEET_FILE = 'collection_icons_spritesheet.png';
@@ -38,7 +38,8 @@ export interface HabbiconMetadata {
 /**
  * The asset root with its trailing `/`, or `''` when the hotel configures none.
  *
- * The hash is `habbicons.hash` and the root `habbicons.url`, else the default. Without that hash,
+ * The hash is `habbicons.hash` and the root `habbicons.url`, else the default: Flash's is Habbo's own
+ * host, ours the hotel's image library. Without that hash,
  * `habbicons.asset.hash` gets the default root and `habbicons.asset.root` alone is used as given.
  * The hash then fills `{hash}` or `%hash%` in the root, or is appended as a path segment unless the
  * root already ends in it.
@@ -50,12 +51,14 @@ export const resolveHabbiconAssetRoot = (config: Record<string, unknown>): strin
     let root = configString('habbicons.asset.root');
     let hash = configString('habbicons.asset.hash');
     const externalHash = configString('habbicons.hash');
+    const library = configString('image.library.url');
+    const defaultRoot = library.length ? `${library}${HABBICONS_LIBRARY_FOLDER}` : '';
 
     if (externalHash.length) {
         hash = externalHash;
-        root = (config['habbicons.url'] !== undefined) ? configString('habbicons.url') : HABBICONS_DEFAULT_ASSET_ROOT;
+        root = (config['habbicons.url'] !== undefined) ? configString('habbicons.url') : defaultRoot;
     } else if (config['habbicons.asset.hash'] !== undefined) {
-        root = HABBICONS_DEFAULT_ASSET_ROOT;
+        root = defaultRoot;
     }
 
     if (!root.length) return '';
