@@ -10,12 +10,15 @@ yarn workspace @nitrodevco/nitro-imager build                      # into dist/
 yarn workspace @nitrodevco/nitro-imager start                      # runs dist/main.js; or: dev (watch), test
 ```
 
-`build.ts` bundles it with esbuild, including the `@nitrodevco/*` packages (they export TypeScript
-source); Node loads every other package from `node_modules`. `main.ts`'s dynamic import of
-`startImager` stays a separate chunk, loaded after the Node environment is installed. `dev` and
-`test` run the source through tsx.
+`build.ts` bundles it with esbuild, every package included but the canvas, whose compiled library for
+this machine it copies to `dist/node_modules`. So `dist`, `data` and `package.json` run from any
+folder, without the repository or its packages: Turbo keeps them so while the repository is at another
+commit. `main.ts`'s dynamic import of `startImager` stays a separate chunk, loaded after the Node
+environment is installed. `dev` and `test` run the source through tsx.
 
-For a server managed by Ploi, see [Running the imager on Ploi](imager-ploi.md).
+A Turbo hotel that builds its own client builds the imager with it, fills in its settings and hands it
+to a service that runs it: see "The imager" in Turbo's `docs/client-releases.md`. To run one by
+yourself on a server managed by Ploi, see [Running the imager on Ploi](imager-ploi.md).
 
 | Request | Draws |
 |---|---|

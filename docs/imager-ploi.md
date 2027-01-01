@@ -1,5 +1,9 @@
 # Running the imager on Ploi
 
+**A Turbo hotel can build and run the imager for you**, with its client and at an address such as
+`https://play.example.com/imager`: see "The imager" in Turbo's `docs/client-releases.md`. This page is
+for one you run by yourself.
+
 This sets up [the imager](imager.md) on a server managed by [Ploi](https://ploi.io): a site for its
 domain and certificate, Ploi's NGINX in front of it, and a Ploi daemon (Supervisor) keeping it
 running. The examples use `habbo-imaging.example.com` and Ploi's default `ploi` user; put your
