@@ -1,12 +1,11 @@
 import babel from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import { execFile, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, loadEnv, Plugin } from 'vite';
+import { defineConfig, Plugin } from 'vite';
 
-import { BUILT_REVISION_FILE, fetchPacketManifest, PacketManifestFile, packetManifestSource, reportBuildFinished, reportsWhenBuilt } from '../nitro-packets/scripts/packet-manifest';
-import { CLIENT_RECORD_FILE, clientRecord, HOTEL_PACKETS_MODULE, hotelFile } from './scripts/client-release';
+import { CLIENT_RECORD_FILE, clientRecord, HOTEL_PACKETS_MODULE, hotelFile, PacketManifestFile } from './scripts/client-release';
 
 const r = (p: string) => `${import.meta.dirname}/${p}`;
 
@@ -119,96 +118,41 @@ const skinMap = (): Plugin => {
 };
 
 /**
- * The hotel's packet ids (Turbo's `docs/packet-ids.md`). The client is written against
- * `nitro-packets/packet-manifest.json`, the stock ids; a build whose environment names a hotel
- * (`TURBO_MANIFEST_URL`, with `TURBO_BUILD_TOKEN`) is given that hotel's manifest in the file's
- * place, so it speaks the ids the hotel rotated to and names their revision in its hello, and has
- * the public key it encrypts with when the hotel does. A hotel that cannot be read fails the build:
- * a client with other ids would only be turned away.
- *
- * The manifest is built as a file of its own (`scripts/client-release.ts`), which the page loads
- * before the client, so a hotel that publishes this build can put its own in that file's place.
- *
- * When the build is written it tells the hotel (`TURBO_BUILD_REPORT=off` leaves that to
- * `yarn packets:activate`, for a host that publishes later), which then warns everyone online and
- * starts speaking the new ids. The token stays in this process: only the manifest reaches the output.
+ * A build's packet ids, in a file of their own that the page loads before the client
+ * (`scripts/client-release.ts`). A build has the stock ones of `nitro-packets/packet-manifest.json`;
+ * the hotel that publishes it puts its own, and its public key, in that file's place (Turbo's
+ * `docs/packet-ids.md`).
  */
-const packetManifest = (env: Record<string, string | undefined>, build: string): Plugin => {
+const hotelPackets = (build: string): Plugin => {
     const file = path.resolve(r('../nitro-packets/packet-manifest.json'));
-    const source = packetManifestSource(env);
-    const hotelPackets = '\0nitro-hotel-packets';
-    let manifest: Promise<PacketManifestFile> | undefined;
-    let command = 'serve';
-    let written = false;
-
-    const read = async () => {
-        const stock = JSON.parse(readFileSync(file, 'utf8')) as PacketManifestFile;
-
-        return source ? fetchPacketManifest(source, stock) : stock;
-    };
+    const hotelModule = '\0nitro-hotel-packets';
+    const manifest = JSON.parse(readFileSync(file, 'utf8')) as PacketManifestFile;
+    let read = false;
 
     return {
-        name: 'turbo-packet-manifest',
+        name: 'nitro-hotel-packets',
+        apply: 'build',
         enforce: 'pre',
-        configResolved(config) {
-            command = config.command;
-        },
         resolveId(id, importer) {
-            return ((command === 'build') && importer && (path.resolve(path.dirname(importer), id) === file)) ? hotelPackets : undefined;
+            return (importer && (path.resolve(path.dirname(importer), id) === file)) ? hotelModule : undefined;
         },
-        async load(id) {
-            const built = id === hotelPackets;
+        load(id) {
+            if (id !== hotelModule) return undefined;
 
-            if (!built && (!source || (path.resolve(id.split('?')[0]) !== file))) return undefined;
+            read = true;
 
-            manifest ??= read();
-
-            const served = await manifest;
-
-            if (source) this.info(`Packet ids of revision ${served.revision}, from the hotel, ${served.encryption ? 'with its encryption key' : 'which does not encrypt'}`);
-
-            return built ? HOTEL_PACKETS_MODULE : JSON.stringify(served);
+            return HOTEL_PACKETS_MODULE;
         },
         transformIndexHtml: {
             order: 'post',
-            async handler() {
-                if (!manifest) return;
-
-                // Deferred: it runs after the page's own inline scripts and before the client, a module further down.
-                return [ { tag: 'script', attrs: { defer: true, src: `/${hotelFile(await manifest).fileName}` }, injectTo: 'head-prepend' } ];
-            },
+            // Deferred: it runs after the page's own inline scripts and before the client, a module further down.
+            handler: () => [ { tag: 'script', attrs: { defer: true, src: `/${hotelFile(manifest).fileName}` }, injectTo: 'head-prepend' } ],
         },
-        async generateBundle() {
-            if (!manifest) throw new Error('The build never read packet-manifest.json, so it does not carry the hotel\'s packet ids.');
+        generateBundle() {
+            if (!read) throw new Error('The build never read packet-manifest.json, so no hotel could put its packet ids in it.');
 
-            this.emitFile({ type: 'asset', ...hotelFile(await manifest) });
-            this.emitFile({ type: 'asset', fileName: CLIENT_RECORD_FILE, source: JSON.stringify(clientRecord(build, await manifest)) });
-        },
-        writeBundle() {
-            written = true;
-        },
-        closeBundle: {
-            // After the plugins that finish the output: the hotel changes over on this.
-            order: 'post',
-            sequential: true,
-            async handler() {
-                if (!source || !manifest || (command !== 'build') || !written) return;
-
-                const { revision } = await manifest;
-                const kept = r(`../../${BUILT_REVISION_FILE}`);
-
-                mkdirSync(path.dirname(kept), { recursive: true });
-                writeFileSync(kept, JSON.stringify({ revision }));
-
-                if (!reportsWhenBuilt(env)) {
-                    this.info(`Built with revision ${revision}. Run \`yarn packets:activate\` once it is published.`);
-
-                    return;
-                }
-
-                await reportBuildFinished(source, revision);
-                this.info(`The hotel was told the client built with ${revision} is finished.`);
-            },
+            this.emitFile({ type: 'asset', ...hotelFile(manifest) });
+            this.emitFile({ type: 'asset', fileName: CLIENT_RECORD_FILE, source: JSON.stringify(clientRecord(build, manifest)) });
         },
     };
 };
@@ -253,8 +197,6 @@ export default defineConfig(({ mode, command }) => {
     const prebundleWorkspace = mode === 'prebundle';
     const bundledDev = mode === 'bundled';
     const build = buildId();
-    // The repository root's `.env`, under what the host's environment names. Only the `TURBO_` keys, none of which reach the client.
-    const turboEnv = loadEnv(mode, r('../..'), 'TURBO_');
 
     return {
     // The repository root's `.env`, where a host such as Ploi writes the site's environment.
@@ -304,7 +246,7 @@ export default defineConfig(({ mode, command }) => {
         },
     },
     plugins: [
-        packetManifest(turboEnv, build),
+        hotelPackets(build),
         pruneBundledAssets(),
         skinMap(),
         buildMeta(build),
