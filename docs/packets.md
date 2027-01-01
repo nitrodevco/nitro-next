@@ -55,8 +55,7 @@ TURBO_BUILD_TOKEN=the hotel's build token
 With these in the repository's `.env` (or the environment), `yarn client:send` builds the client with
 the stock ids, zips `dist` and sends it to the hotel. It is then under **Client → Releases** on the
 hotel's panel, to be deployed to the hotel's targets, or goes live by itself where the hotel says so.
-Zipping `dist` by hand and uploading it there does the same. Turbo's `docs/client-releases.md` has
-the setup.
+Turbo's `docs/client-releases.md` has the setup.
 
 The token is made on the panel (**Client → Targets**, *Generate a build token*). Neither key starts
 with `VITE_`, so neither reaches the browser: keep the token out of any `VITE_` variable.
