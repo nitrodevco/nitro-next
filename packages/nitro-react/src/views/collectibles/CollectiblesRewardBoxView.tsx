@@ -29,7 +29,7 @@ const REWARD_PRODUCT_IMAGE_SLOTS: CollectiblesPreviewSlots = {
 export const CollectiblesRewardBoxView = () => {
     const reward = useCollectiblesStore(x => x.rewardBoxCurrent);
     const preview = useCollectiblesStore(x => x.rewardBoxPreview);
-    const frame = useTemplateFrame({ id: 'CollectibleReward', defaultPosition: { x: 59, y: 79 }, onClose: showNextCollectiblesReward });
+    const frame = useTemplateFrame({ id: 'CollectibleReward', defaultPosition: { x: 59, y: 79 }, onTop: true, onClose: showNextCollectiblesReward });
     const color = reward ? getCollectibleRarityColor(reward.rarity) : undefined;
 
     return (

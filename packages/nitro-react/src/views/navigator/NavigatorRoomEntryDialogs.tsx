@@ -32,7 +32,7 @@ const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
 
         onClose();
     };
-    const frame = useTemplateFrame({ id: 'navigator_doorbell', defaultPosition: DOORBELL_POSITION, rememberPosition: false, onClose: cancel });
+    const frame = useTemplateFrame({ id: 'navigator_doorbell', defaultPosition: DOORBELL_POSITION, onTop: true, rememberPosition: false, onClose: cancel });
 
     const info = (mode === 'doorbell_no_answer') ? '${navigator.doorbell.no.answer}' : (waiting ? '${navigator.doorbell.waiting}' : '${navigator.doorbell.info}');
 
@@ -67,7 +67,7 @@ const PasswordDialog = ({ dialog, onClose }: DialogProps) => {
     const { setRoomEntryDialogMode } = useNavigatorActions();
     const { send } = useWebSocketContext();
     const interpolate = useInterpolate();
-    const frame = useTemplateFrame({ id: 'navigator_password', defaultPosition: PASSWORD_POSITION, rememberPosition: false, onClose });
+    const frame = useTemplateFrame({ id: 'navigator_password', defaultPosition: PASSWORD_POSITION, onTop: true, rememberPosition: false, onClose });
     const [ password, setPassword ] = useState('');
     const { room, mode } = dialog;
 

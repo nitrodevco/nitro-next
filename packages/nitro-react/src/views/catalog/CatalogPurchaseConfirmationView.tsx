@@ -62,7 +62,7 @@ const CatalogPurchaseConfirmationDialogView = ({ purchase }: { purchase: Catalog
     const dots = useRaffleDots(ltdRaffleRunning);
     const { setPurchaseIconNode } = useCatalogPurchaseActions();
     const iconRef = useCallback((node: PixiContainer | null) => setPurchaseIconNode(node ?? undefined), [ setPurchaseIconNode ]);
-    const [ frame ] = useState(() => ({ id: 'catalog-purchase-confirmation', centered: true, rememberPosition: false, onClose: () => closePurchaseDialog(store) }));
+    const [ frame ] = useState(() => ({ id: 'catalog-purchase-confirmation', centered: true, onTop: true, rememberPosition: false, onClose: () => closePurchaseDialog(store) }));
 
     const { offer, quantity, asGift } = purchase;
     const disclaimerAccepted = !disclaimerEnabled || (acceptedFor === purchase);

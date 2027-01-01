@@ -47,7 +47,7 @@ export const CollectiblesPurchaseConfirmationView = () => {
     // Accepted for the offer on show only; a new offer starts unticked.
     const [ acceptedFor, setAcceptedFor ] = useState<unknown>(undefined);
     const priceDisplay = useTemplate('habbo-catalog-com/price_display');
-    const frame = useTemplateFrame({ id: 'collectibles-purchase-confirmation', centered: true, rememberPosition: false, onClose: closeCollectiblesPurchase });
+    const frame = useTemplateFrame({ id: 'collectibles-purchase-confirmation', centered: true, onTop: true, rememberPosition: false, onClose: closeCollectiblesPurchase });
 
     if (!purchaseOffer || !priceDisplay) return null;
 
