@@ -6,6 +6,9 @@
  */
 export const ClientCapability = {
     AvatarCollectibles: 'avatar_collectibles',
+    AvatarManagement: 'avatar_management',
+    AvatarManagementState: 'avatar_management_state',
+    AvatarRosterCapacity: 'avatar_roster_capacity',
     PaidNameChange: 'paid_name_change',
     PetInventoryLocations: 'pet_inventory_locations',
     PrivateMarketplaceOffers: 'private_marketplace_offers',
@@ -25,9 +28,16 @@ export type ClientCapabilityName = typeof ClientCapability[keyof typeof ClientCa
  * has the private marketplace pages, whose packets only it asks for. `trax_playlist_machine_id` puts
  * the sound machine's id at the end of its playlist, which `PlayListMessage` reads by its being
  * there.
+ *
+ * The `avatar_*` three after the collectibles are the avatar switcher's: the avatar id at the end of
+ * the user object, `AvatarManagementStateMessage`, and the empty slots at the end of the avatar
+ * list. The parsers read each by its being there.
  */
 const PORTED: ReadonlySet<string> = new Set<string>([
     ClientCapability.AvatarCollectibles,
+    ClientCapability.AvatarManagement,
+    ClientCapability.AvatarManagementState,
+    ClientCapability.AvatarRosterCapacity,
     ClientCapability.PaidNameChange,
     ClientCapability.PetInventoryLocations,
     ClientCapability.PrivateMarketplaceOffers,

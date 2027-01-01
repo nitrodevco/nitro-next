@@ -1,8 +1,7 @@
 /**
  * The wired UI style the kit draws with. Mount the provider around a dialog's content with a
- * `WiredStyle` from `#base/wired` (`getWiredStyleByName`); every kit component underneath reads its
- * metrics, colours, theme variants and text styles from it. Without a provider the kit renders in
- * `WIRED_STYLE_DEFAULT` (illumina).
+ * `WiredStyle` from `#base/wired`; every kit component underneath reads its metrics, colours, theme
+ * variants and text styles from it. Without a provider the kit renders in illumina.
  *
  * The provider is written with `createElement` so that the module stays a plain `.ts` file.
  */

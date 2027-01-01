@@ -75,7 +75,6 @@ export const placeFurniAction: WiredElementDefinition<PlaceFurniActionForm> = {
     hasStateSnapshot: true,
     forceHidePickFurniInstructions: true,
     widthModifier: 1.2,
-    allowScrolling: true,
     createForm: (triggerable) => {
         const variables = getWiredRoomVariables(triggerable);
         const offsets = [ getWiredInt(triggerable, 3), getWiredInt(triggerable, 4), getWiredInt(triggerable, 5) ];

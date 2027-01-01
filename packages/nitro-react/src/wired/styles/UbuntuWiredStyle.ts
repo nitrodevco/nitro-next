@@ -9,11 +9,19 @@
  * the volters' flat one.
  */
 import { WiredStyle } from './WiredStyle';
+import { PLAIN_WIRED_PICKER } from './wiredStylePickers';
 
 export const UBUNTU_WIRED_STYLE: WiredStyle = {
     name: 'ubuntu',
     isVolter: false,
     useInnerBorder: false,
+    dark: false,
+    assetPrefixes: [],
+    scrollbarVariant: '100',
+    picker: PLAIN_WIRED_PICKER,
+    hierarchicalDropdown: null,
+    headerTypeColor: null,
+    headerNameColor: '#494949',
 
     radioButtonSpacing: 3,
     checkboxSpacing: 3,
@@ -65,6 +73,7 @@ export const UBUNTU_WIRED_STYLE: WiredStyle = {
             width: 178,
             height: 24,
             borderVariant: '4',
+            borderColor: null,
             fieldLeft: 5,
             fieldTop: 3,
             fieldRight: 5,
@@ -73,8 +82,8 @@ export const UBUNTU_WIRED_STYLE: WiredStyle = {
             textColor: '#000000',
             backgroundColor: '#ffffff',
             fieldBorderColor: null,
-            hasCharLimitWarn: false,
-            hasWarningDisplay: false,
+            charLimitWarn: null,
+            warningDisplay: null,
         },
         dropdown: { variant: '3', width: 149, height: 24 },
         checkbox: { variant: '3', width: 17, height: 15 },

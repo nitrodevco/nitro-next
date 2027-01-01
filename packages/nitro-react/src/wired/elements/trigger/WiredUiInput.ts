@@ -81,6 +81,5 @@ export const wiredUiInputTrigger: WiredElementDefinition<WiredUiInputTriggerForm
         return inputs.some((input, index) => (input === '') || (inputs.indexOf(input) !== index)) ? ctx.localize('wired.ui.input.invalid_selection') : null;
     },
     widthModifier: 1.2,
-    allowScrolling: true,
     ...WIRED_UI_SOURCES,
 };

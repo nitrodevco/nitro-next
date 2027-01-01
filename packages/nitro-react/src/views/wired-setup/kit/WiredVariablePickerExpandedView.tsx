@@ -16,6 +16,7 @@ import { useTranslation } from '#base/context/system';
 import { Border, Box, GetDesktopSize, GlobalRect, LayoutImage, Region, TextInput, ThemeImage, ThemeText } from '#base/theme';
 import { canSelectVariableNode, findPickerVariableByDisplayName, VARIABLE_PICKER_TAB_SEARCH, VARIABLE_PICKER_TABS, variableNodeListHeight, variableNodeListScrollbarWidth, variablePickerTabNodes, variablePickerTabWidths, WiredVariableFilter, WiredVariableNode } from '#base/wired';
 
+import { useWiredStyle } from './WiredStyleContext';
 import { WiredVariablePickerNodeList } from './WiredVariablePickerNodeList';
 import { WiredVariablePickerTabButton } from './WiredVariablePickerTabButton';
 
@@ -34,7 +35,6 @@ export interface WiredVariablePickerExpandedViewProps {
     x: number;
     y: number;
     width: number;
-    borderVariant: string;
     pickerVariables: readonly IWiredVariable[];
     history: readonly string[];
     filter?: WiredVariableFilter;
@@ -49,8 +49,9 @@ export interface WiredVariablePickerExpandedViewProps {
     header?: ReactNode;
 }
 
-export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pickerVariables, history, filter, query, tabId, onQueryChange, onTabChange, onSelect, onEscape, header }: WiredVariablePickerExpandedViewProps) => {
+export const WiredVariablePickerExpandedView = ({ x, y, width, pickerVariables, history, filter, query, tabId, onQueryChange, onTabChange, onSelect, onEscape, header }: WiredVariablePickerExpandedViewProps) => {
     const t = useTranslation();
+    const { picker } = useWiredStyle();
     const [ openPath, setOpenPath ] = useState<OpenNode[]>([]);
 
     const tabWidths = variablePickerTabWidths(width);
@@ -103,7 +104,8 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
     return (
         <>
             <Border
-                variant={borderVariant}
+                variant={picker.borderVariant}
+                tintColor={picker.borderColor ?? undefined}
                 layout={{ width, flexDirection: 'column' }}
             >
                 {header && (
@@ -116,6 +118,13 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                  * their last pixel as it does in the layout.
                  */}
                 <Box layout={{ flexDirection: 'row', height: 20, marginLeft: 1, marginTop: 1 }}>
+                    {picker.tabRowColor && (
+                        <Border
+                            variant="3"
+                            tintColor={picker.tabRowColor}
+                            layout={{ position: 'absolute', left: 4, top: 0, width: width - 10, height: 18 }}
+                        />
+                    )}
                     {VARIABLE_PICKER_TABS.map((tab, index) => (
                         <WiredVariablePickerTabButton
                             key={tab.tabId}
@@ -133,7 +142,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                     {(query.length === 0) && (
                         <ThemeText
                             text={t('wiredfurni.variable_picker.search', 'wiredfurni.variable_picker.search')}
-                            textOptions={{ fill: '#808080' }}
+                            textOptions={{ fill: picker.placeholderColor }}
                             flashFormat={{ antiAliasType: 'advanced' }}
                             layout={{ position: 'absolute', left: 7, top: 3 }}
                         />
@@ -155,6 +164,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                         focused={true}
                         maxLength={MAX_CHARS}
                         textStyle="regular"
+                        textColor={picker.textColor}
                         // A 190x17 input at (7, 3) of the 197px field, flush with its right edge
                         // under the cancel button, with no fill of its own.
                         flashPlacement
@@ -172,7 +182,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                             layout={{ position: 'absolute', right: 8, top: 5, width: 9, height: 9 }}
                         >
                             <ThemeImage
-                                src={LayoutImage('habbo-window-manager-com/var_picker_cancel_search.png')}
+                                src={LayoutImage(`habbo-window-manager-com/${picker.assetPrefix}var_picker_cancel_search.png`)}
                                 bitmap={{ stretchedX: false, stretchedY: false, fitSizeToContents: true }}
                                 layout={{ position: 'absolute', left: 0, top: 0 }}
                             />
@@ -181,7 +191,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                 </Box>
                 <Box layout={{ width: contentWidth, height: 2, marginLeft: 1 }}>
                     <Region
-                        backgroundColor="#dddddd"
+                        backgroundColor={picker.splitterColor}
                         layout={{ width: contentWidth, height: 1 }}
                     />
                 </Box>
@@ -191,7 +201,7 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                                 <Box layout={{ width: contentWidth, height: 52, alignItems: 'center', justifyContent: 'center' }}>
                                     <ThemeText
                                         text={t('wiredfurni.variable_picker.empty', 'wiredfurni.variable_picker.empty')}
-                                        textOptions={{ fill: '#333333' }}
+                                        textOptions={{ fill: picker.emptyColor }}
                                         flashFormat={{ antiAliasType: 'advanced' }}
                                         alpha={0.5}
                                     />
@@ -202,7 +212,6 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                                     nodes={rootNodes}
                                     width={contentWidth}
                                     isRoot={true}
-                                    borderVariant={borderVariant}
                                     hoveredIndex={openPath[0]?.index ?? -1}
                                     filter={filter}
                                     onHover={(index, rowRect) => handleHover(0, index, rowRect)}
@@ -220,7 +229,6 @@ export const WiredVariablePickerExpandedView = ({ x, y, width, borderVariant, pi
                         nodes={list.nodes}
                         width={list.open.width}
                         isRoot={false}
-                        borderVariant={borderVariant}
                         hoveredIndex={openPath[index + 1]?.index ?? -1}
                         filter={filter}
                         onHover={(rowIndex, rowRect) => handleHover(index + 1, rowIndex, rowRect)}

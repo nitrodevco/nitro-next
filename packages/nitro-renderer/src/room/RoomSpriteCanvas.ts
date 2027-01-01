@@ -38,6 +38,7 @@ import {
 
 import { ExtendedSprite, GetTicker, TextureUtils } from '../utils';
 import { RoomObjectCache, RoomObjectCacheItem } from './object';
+import { FurnitureHighlightComposite } from './object/visualization/furniture/FurnitureHighlightComposite';
 import {
     ObjectMouseData,
     RoomEnterEffect,
@@ -481,9 +482,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
     }
 
     /**
-     * Every sprite is multiplied by this colour except the lights, which keep their own: what a room
-     * dimmer set to "keep furniture lights unchanged" colours the room with, in place of the
-     * multiply layer over the whole view.
+     * Every sprite is multiplied by this colour except the lights and the WIRED highlight glows,
+     * which keep their own: what a room dimmer set to "keep furniture lights unchanged" colours the
+     * room with, in place of the multiply layer over the whole view.
      */
     public setSpriteColor(color: number): void {
         if (color === this._spriteColor) return;
@@ -496,13 +497,13 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
             if (!(child instanceof ExtendedSprite)) continue;
 
             // A batched additive sprite carries the normal blend; it is still a light.
-            child.setColors(child.ownColor, this.roomColorFor(child.batchAdditive ? 'add' : child.blendMode));
+            child.setColors(child.ownColor, this.roomColorFor(child.batchAdditive ? 'add' : child.blendMode, child.tag));
         }
     }
 
-    /** The canvas colour as a sprite of that blend takes it: white for a light (`add`, `screen`). */
-    private roomColorFor(blendMode: ExtendedSprite['blendMode']): number {
-        return ((blendMode === 'add') || (blendMode === 'screen')) ? 0xFFFFFF : this._spriteColor;
+    /** The canvas colour as a sprite takes it: white for a light (`add`, `screen`) or a WIRED highlight glow. */
+    private roomColorFor(blendMode: ExtendedSprite['blendMode'], tag: string | undefined): number {
+        return ((blendMode === 'add') || (blendMode === 'screen') || (tag === FurnitureHighlightComposite.SPRITE_TAG)) ? 0xFFFFFF : this._spriteColor;
     }
 
     /**
@@ -1034,7 +1035,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
 
             if (extendedSprite.alpha !== alpha) extendedSprite.alpha = alpha;
 
-            extendedSprite.setColors(objectSprite.color, this.roomColorFor(objectSprite.blendMode));
+            extendedSprite.setColors(objectSprite.color, this.roomColorFor(objectSprite.blendMode, objectSprite.tag));
 
             this.applyBlendMode(extendedSprite, objectSprite.blendMode, objectSprite.filters);
 
@@ -1115,7 +1116,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas {
         extendedSprite.tag = sprite.tag;
         extendedSprite.alphaTolerance = sprite.alphaTolerance;
         extendedSprite.alpha = sprite.alpha / 255;
-        extendedSprite.setColors(sprite.color, this.roomColorFor(sprite.blendMode));
+        extendedSprite.setColors(sprite.color, this.roomColorFor(sprite.blendMode, sprite.tag));
         extendedSprite.x = sortableSprite.x;
         extendedSprite.y = sortableSprite.y;
         extendedSprite.offsetX = sprite.offsetX;

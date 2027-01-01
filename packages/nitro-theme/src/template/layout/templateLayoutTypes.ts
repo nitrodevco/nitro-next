@@ -16,6 +16,8 @@ export interface TemplateRect {
      * scrolled within the list's own rect.
      */
     scrollContent?: { width: number; height: number };
+    /** Hidden by its window's code as it laid the window out (`LayoutWindow.visible`), over its binding. */
+    hidden?: boolean;
     /** A text's font size as its code set it once the window was built (`LayoutWindow.setFontSize`). */
     fontSize?: number;
 }

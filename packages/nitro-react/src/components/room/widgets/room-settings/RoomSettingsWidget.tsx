@@ -137,6 +137,9 @@ export const RoomSettingsWidget = () => {
         setSelectedBannedUser(0);
     }
 
+    // Someone no longer on the ban list is not selected any more either.
+    if (selectedBannedUser && !bannedUsers.some(user => user.userId === selectedBannedUser)) setSelectedBannedUser(0);
+
     if (error !== shownError) {
         setShownError(error);
 

@@ -6,10 +6,10 @@
  * - Each part between header and footer is a `WiredFrameListItem`, which draws its spacer and
  *   splitter by whether it is first. A view hides a section with `visible`, not by removing it,
  *   since Flash keeps its index and spacer.
- * - With `allowScrolling`, the part between header and footer scrolls; the whole list is at most
- *   `screenResolutionY / 1.8` high.
+ * - The part between header and footer scrolls once the dialog would be taller than the desktop,
+ *   and all of the dialog is kept on it.
  * - The light volter styles put the elements on an inner border: the first has no splitter or spacer
- *   after it, every later one does. There is no footer splitter, scrolling or quick menu.
+ *   after it, every later one does. There is no footer splitter or quick menu.
  * - It opens centred the first time, then where it was left. It is mounted per edit, so a paste or
  *   reset starts afresh.
  */
@@ -21,7 +21,7 @@ import { useWebSocketContext } from '#base/context/communication';
 import { useSystemStore, useTranslation } from '#base/context/system';
 import { useWiredHasWritePermission, useWiredMenuEnabled, useWiredSetupActions, useWiredStore, wiredClipboardKey, WiredSetupSession } from '#base/context/wired';
 import { useWiredActiveStyle, useWiredElementContext } from '#base/hooks';
-import { Border, Box, Frame, GetDesktopSize, ScrollArea, useLayoutSize } from '#base/theme';
+import { Border, Box, Frame, ScrollArea, useLayoutSize, useViewportSize } from '#base/theme';
 import { ActionTypeCodes, getInputSourceState, hasWiredAdvancedSettings, hidesPickFurniInstructions, isDualFurniPickingMode, WIRED_SOURCE_MERGED } from '#base/wired';
 
 import { WiredActionDelaySection } from './kit/WiredActionDelaySection';
@@ -33,26 +33,28 @@ import { WiredSection } from './kit/WiredSection';
 import { WiredSpacer } from './kit/WiredSpacer';
 import { WiredStyleProvider } from './kit/WiredStyleContext';
 import { WiredText } from './kit/WiredText';
+import { wiredHeaderNameRect } from './wiredHeaderName';
+import { WiredHolidayHeader } from './WiredHolidayHeader';
 import { WiredSetupAdvancedSettings } from './WiredSetupAdvancedSettings';
 import { WiredSetupBanner } from './WiredSetupBanner';
 import { WiredSetupHeader, WiredSetupHeaderSourceTypeSelector } from './WiredSetupHeader';
 import { WiredSetupInputSourceControl, WiredSetupInputSourcePicks } from './WiredSetupInputSourceSection';
 import { WiredSetupQuickMenu, WiredSetupQuickMenuItem } from './WiredSetupQuickMenu';
 
+/** The banner lies inside the frame's line. */
+const BANNER_INSET = 1;
+
 const INNER_BORDER_PADDING = { left: 9, top: 8, right: 9, bottom: 8 };
 
-/** A scrolling dialog is at most the screen's height divided by this. */
-const SCROLL_SCREEN_SHARE = 1.8;
+/** To the right of the scrollbar. */
+const SCROLLBAR_MARGIN = 3;
 
 /**
  * Where the bottom left corner of the skin's menu button (`header_button_menu`) is, from the frame's
  * top left: the menu opens there.
  */
-const MENU_ANCHORS: Record<string, { x: number; y: number }> = {
-    102: { x: 8, y: 29 },
-    0: { x: 7, y: 21 },
-    2: { x: 7, y: 21 },
-};
+const ILLUMINA_MENU_ANCHOR = { x: 8, y: 29 };
+const VOLTER_MENU_ANCHOR = { x: 7, y: 21 };
 
 /** The furni's localized name, or `NAME: <type id>` when the furnidata does not know it. */
 const useWiredElementName = (stuffTypeId: number): string => {
@@ -82,16 +84,19 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
     const [ menuOpen, setMenuOpen ] = useState(false);
     const [ contentNode, setContentNode ] = useState<Container | null>(null);
     const [ headerNode, setHeaderNode ] = useState<Container | null>(null);
+    const [ nameNode, setNameNode ] = useState<Container | null>(null);
     const [ middleNode, setMiddleNode ] = useState<Container | null>(null);
     const [ footerNode, setFooterNode ] = useState<Container | null>(null);
     const contentSize = useLayoutSize(contentNode);
     const headerSize = useLayoutSize(headerNode);
     const middleSize = useLayoutSize(middleNode);
     const footerSize = useLayoutSize(footerNode);
-    const [ screenHeight ] = useState(() => GetDesktopSize().height);
+    const nameSize = useLayoutSize(nameNode);
+    const desktop = useViewportSize();
 
     const frame = style.templates.frame;
-    const menuAnchor = MENU_ANCHORS[frame.variant] ?? MENU_ANCHORS[0];
+    const { banner } = style.templates;
+    const menuAnchor = banner ? ILLUMINA_MENU_ANCHOR : VOLTER_MENU_ANCHOR;
     const widthModifier = (typeof definition.widthModifier === 'function') ? definition.widthModifier(form) : (definition.widthModifier ?? 1);
     const width = Math.round(frame.width * widthModifier);
     const contentWidth = width - frame.marginLeft - frame.marginRight;
@@ -186,6 +191,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
                 buttonVisible={buttonVisible}
                 onButton={onButton}
                 sourceTypeSelector={headerSourceTypeSelector}
+                nameRef={setNameNode}
             />
         </Box>
     );
@@ -278,21 +284,16 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
 
     if ((definition.holder === 'action') && (definition.code === ActionTypeCodes.RESET)) menuItems.push(null, { name: 'Erase from existence', onClick: () => eraseWiredFromExistence(send) });
 
-    // The scroll list gets what the screen share leaves after the header and the footer, each with
-    // its spacer.
-    const maxMiddleHeight = Math.max(0, Math.floor(screenHeight / SCROLL_SCREEN_SHARE) - (Math.ceil(headerSize.height) + style.sectionSpacing) - (Math.ceil(footerSize.height) + style.sectionSpacing));
-    // An inner border dialog never scrolls. The scroll list is there from the start, whatever the
-    // content's height: wrapping the elements only once they overflow remounts them, and a section
-    // that was just expanded folds again.
-    const scrolls = !style.useInnerBorder && (definition.allowScrolling ?? false);
+    // What the desktop's height leaves for the elements. Never 0, or Yoga would not lay them out.
+    const aroundMiddle = style.useInnerBorder ? ((style.genericHorizontalSpacing * 2) + INNER_BORDER_PADDING.top + INNER_BORDER_PADDING.bottom) : style.sectionSpacing;
+    const maxMiddleHeight = Math.max(1, desktop.height - frame.marginTop - frame.marginBottom - Math.ceil(headerSize.height) - aroundMiddle - Math.ceil(footerSize.height));
+    const overflows = middleSize.height > maxMiddleHeight;
 
-    let middleNodes: ReactNode = (
+    const elementList = (
         <Box
             ref={setMiddleNode}
             layout={{ flexDirection: 'column', alignItems: 'stretch', flexShrink: 0 }}
         >
-            {/* The header's spacer. When the dialog scrolls it is inside the scroll list. */}
-            {!style.useInnerBorder && <WiredSpacer height={style.sectionSpacing} />}
             <WiredFrameList
                 innerBorder={style.useInnerBorder}
                 spacing={style.sectionSpacing}
@@ -302,9 +303,17 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         </Box>
     );
 
-    // As high as the content, at most the screen share. It is sized by its content until it
-    // overflows, so the content is laid out and measured before the cap applies.
-    if (scrolls) middleNodes = <ScrollArea layout={{ flex: 0, flexShrink: 0, height: (middleSize.height > maxMiddleHeight) ? maxMiddleHeight : 'auto' }}>{middleNodes}</ScrollArea>;
+    // It is sized by its content until it overflows, so the content is laid out and measured before
+    // the cap applies. The scroll area is there from the start: adding it later would remount the
+    // elements, and a section just expanded would fold again.
+    const middleNodes = (
+        <ScrollArea
+            variant={style.scrollbarVariant}
+            layout={{ flex: 0, flexShrink: 0, gap: 0, width: 'auto', height: overflows ? maxMiddleHeight : 'auto', marginRight: overflows ? SCROLLBAR_MARGIN : 0 }}
+        >
+            {elementList}
+        </ScrollArea>
+    );
 
     let body: ReactNode;
 
@@ -333,6 +342,7 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
         body = (
             <Box layout={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 {header}
+                <WiredSpacer height={style.sectionSpacing} />
                 {middleNodes}
                 {footer}
             </Box>
@@ -341,6 +351,9 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
 
     const height = Math.ceil(contentSize.height) + frame.marginTop + frame.marginBottom;
     const hasMenu = !style.useInnerBorder;
+    const bannerWidth = width - (BANNER_INSET * 2);
+    const bannerHeight = Math.ceil(headerSize.height) + frame.marginTop + style.sectionSpacing;
+    const nameRect = wiredHeaderNameRect(style, name, nameSize, !!headerSourceTypeSelector);
 
     return (
         <WiredStyleProvider style={style}>
@@ -354,14 +367,25 @@ export const WiredSetupView = ({ setup }: WiredSetupViewProps) => {
                 rememberPosition={false}
                 centered={!initialPosition}
                 defaultPosition={initialPosition}
+                keepFullHeightVisible
                 onPositionChange={setSetupPosition}
                 onClose={closeWiredSetup}
                 onMenu={hasMenu ? () => setMenuOpen(true) : undefined}
-                backdrop={(frame.variant === '102') && (
+                backdrop={banner && (
                     <WiredSetupBanner
-                        width={width - 2}
-                        height={Math.ceil(headerSize.height) + frame.marginTop + style.sectionSpacing}
-                    />
+                        banner={banner}
+                        width={bannerWidth}
+                        height={bannerHeight}
+                    >
+                        {(style.name === 'holidays illumina') && (
+                            <WiredHolidayHeader
+                                width={bannerWidth}
+                                height={bannerHeight}
+                                text={{ ...nameRect, x: nameRect.x + frame.marginLeft - BANNER_INSET, y: nameRect.y + frame.marginTop - BANNER_INSET }}
+                                hasSourceTypeSelector={!!headerSourceTypeSelector}
+                            />
+                        )}
+                    </WiredSetupBanner>
                 )}
                 // The template's `margin_*` vars move `_CONTENT` (`FrameController.marginsCallback`).
                 margins={[ frame.marginLeft, frame.marginTop, frame.marginRight, frame.marginBottom ]}

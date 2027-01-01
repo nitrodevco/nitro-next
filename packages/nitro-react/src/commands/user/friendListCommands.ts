@@ -7,6 +7,7 @@ import { AcceptFriendComposer, DeclineFriendComposer, EventLogComposer, FollowFr
 
 import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
+import { roomStore } from '#base/context/room';
 import { configBoolean, systemStore } from '#base/context/system';
 import { FriendListHighlightedTabs, UserStore, userStore } from '#base/context/user';
 
@@ -70,6 +71,11 @@ export const showFriendRequestSentAlert = (name: string) => {
     });
 };
 
+/** An answered request's bubble over its sender in the room goes, wherever it was answered. */
+const hideRoomFriendRequests = (requestIds: readonly number[]) => {
+    for (const requestId of requestIds) roomStore.getState().removeRoomFriendRequest(requestId);
+};
+
 /**
  * The request is marked accepted before the limit is asked, as in Flash, so a request refused for a
  * full list is dropped on the next tab click without having been sent.
@@ -88,6 +94,7 @@ export const acceptFriendRequest = (send: Send, requestId: number) => {
     }
 
     send(new AcceptFriendComposer({ playerIds: [ requestId ] }));
+    hideRoomFriendRequests([ requestId ]);
 };
 
 /**
@@ -108,6 +115,7 @@ export const acceptAllFriendRequests = (send: Send) => {
 
     setFriendRequestsState(requestIds, FriendRequestStateType.Accepted);
     send(new AcceptFriendComposer({ playerIds: requestIds }));
+    hideRoomFriendRequests(requestIds);
 };
 
 export const declineFriendRequest = (send: Send, requestId: number) => {
@@ -117,14 +125,17 @@ export const declineFriendRequest = (send: Send, requestId: number) => {
 
     setFriendRequestsState([ requestId ], FriendRequestStateType.Declined);
     send(new DeclineFriendComposer({ declineAll: false, playerIds: [ requestId ] }));
+    hideRoomFriendRequests([ requestId ]);
 };
 
 /** The "all" form of the packet, sent even for an empty list. */
 export const declineAllFriendRequests = (send: Send) => {
     const { requests, setFriendRequestsState } = userStore.getState();
+    const requestIds = Object.values(requests).filter(isUnanswered).map(request => request.playerId);
 
     send(new DeclineFriendComposer({ declineAll: true, playerIds: [] }));
-    setFriendRequestsState(Object.values(requests).filter(isUnanswered).map(request => request.playerId), FriendRequestStateType.Declined);
+    setFriendRequestsState(requestIds, FriendRequestStateType.Declined);
+    hideRoomFriendRequests(requestIds);
 };
 
 /** The server refused to accept the request from this requester. */

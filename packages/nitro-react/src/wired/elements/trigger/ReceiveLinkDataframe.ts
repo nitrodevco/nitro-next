@@ -139,7 +139,6 @@ export const receiveLinkDataframeTrigger: WiredElementDefinition<ReceiveLinkData
 
         return storageError ? ctx.localize(storageError) : null;
     },
-    allowScrolling: true,
     widthModifier: 1.4,
     furniSelectionTitle: id => ((id === 0) ? 'wiredfurni.params.link.endpoints' : 'wiredfurni.params.link.source_furni'),
     forceHidePickFurniInstructions: true,

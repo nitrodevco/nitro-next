@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 import { GROUPS_OVERVIEW_FRAME_ID, GroupsOverview, groupsOverviewPageCount } from '#base/context/groups';
 import { useGroupBadgeImageUrl, useTranslation } from '#base/context/system';
-import { findTemplateChild, TemplateBindings, TemplateItem, TemplateWindow, useTemplate, useTemplateFrame } from '#base/theme';
+import { findTemplateChild, TemplateBindings, TemplateItem, TemplateWindow, useTemplate, useTemplateFitHeight, useTemplateFrame } from '#base/theme';
 
 export interface GroupsOverviewViewProps {
     overview: GroupsOverview;
@@ -32,6 +32,11 @@ export interface GroupsOverviewViewProps {
 const TEMPLATE = 'habbo-groups-com/groups_overview';
 
 const CATEGORIES = [ 0, 1, 2, 3, 4, 5 ];
+
+/** The window fits itself to the desktop down to this height; its categories then scroll. */
+const MIN_HEIGHT = 360;
+/** What the categories' box has round the create button, under the last category. */
+const CREATE_BUTTON_MARGINS = 16;
 
 /** A category's background and label colour; the create button lights the same. */
 const SELECTED_COLOR = 0xff377f99;
@@ -83,7 +88,8 @@ export const GroupsOverviewView = ({
     const t = useTranslation();
     const groupBadgeUrl = useGroupBadgeImageUrl();
     const template = useTemplate(TEMPLATE);
-    const frame = useTemplateFrame({ id: GROUPS_OVERVIEW_FRAME_ID, centered: true, rememberPosition: false, onClose });
+    const frame = useTemplateFrame({ id: GROUPS_OVERVIEW_FRAME_ID, centered: true, keepFullHeightVisible: true, rememberPosition: false, onClose });
+    const height = useTemplateFitHeight(template, MIN_HEIGHT);
     const [ hovered, setHovered ] = useState<number | undefined>(undefined);
 
     const { category, search, searchText, pageIndex, entries, totalEntries, loading, errorCode, listedCategory, filled } = overview;
@@ -169,7 +175,14 @@ export const GroupsOverviewView = ({
         <TemplateWindow
             id={TEMPLATE}
             frame={frame}
+            height={height}
             arrange={({ find }) => {
+                const navigation = find('navigation');
+                const lastCategory = find(`navigation_${GROUPS_OVERVIEW_INVITATIONS}`);
+                const create = find('create_group');
+
+                if (navigation && lastCategory && create) navigation.setHeight(Math.max(find('navigation_scroll')?.height ?? 0, lastCategory.y + lastCategory.height + create.height + CREATE_BUTTON_MARGINS));
+
                 find('search_border')?.setWidth(isOnInvitations ? SEARCH_WIDTH_BESIDE_REJECT_ALL : SEARCH_WIDTH);
 
                 const list = find('groups_list');

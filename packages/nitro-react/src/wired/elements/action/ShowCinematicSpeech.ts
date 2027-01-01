@@ -103,5 +103,4 @@ export const showCinematicSpeechAction: WiredElementDefinition<ShowCinematicSpee
     mergedSourceOptions: (form, id) => ((id === CINEMATIC_SPEECH_OPERAND_SOURCE) ? [ WIRED_SOURCE_FURNI, WIRED_SOURCE_USER, ...VARIABLE_REFERENCE_CUSTOM_SOURCES ] : subjectSources.mergedSourceOptions(form, id)),
     isInputSourceDisabled: (form, id, sourceType) => (sourceType === WIRED_SOURCE_MERGED) && (id === CINEMATIC_SPEECH_OPERAND_SOURCE) && !changeVariableOperatorRequiresOperand(form.operator),
     widthModifier: 1.5,
-    allowScrolling: true,
 };

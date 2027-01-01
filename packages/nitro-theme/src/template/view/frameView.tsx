@@ -63,6 +63,8 @@ export const frameViewOf = ({ element, context, id, rect, flow, binding, ownAlph
             }}
             defaultPosition={window ? window.defaultPosition : { x: 0, y: 0 }}
             centered={window?.centered}
+            keepFullHeightVisible={window?.keepFullHeightVisible}
+            keepOnDesktop={!!window}
             onPositionChange={window?.onPositionChange}
             rememberPosition={!!window && (window.rememberPosition ?? true)}
             themePosition={window?.themePosition ?? true}

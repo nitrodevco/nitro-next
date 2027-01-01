@@ -22,6 +22,7 @@ export interface FurnitureMannequinViewProps {
     onSaveName: (name: string) => void;
     onSaveOutfit: () => void;
     onWear: () => void;
+    onGetClub: () => void;
     onClose: () => void;
 }
 
@@ -52,8 +53,6 @@ const VIP_ICON_STYLE = '14';
  *
  * The layout's save screen description names `${mannequin.widget.savetext ` with a stray space and
  * no closing brace, so `mannequin.widget.savetext` is asked for.
- *
- * Not ported: opening the club centre from `get_club_button`, which only closes.
  */
 export const FurnitureMannequinView = ({
     name,
@@ -65,6 +64,7 @@ export const FurnitureMannequinView = ({
     onSaveName,
     onSaveOutfit,
     onWear,
+    onGetClub,
     onClose,
 }: FurnitureMannequinViewProps) => {
     const t = useTranslation();
@@ -159,7 +159,7 @@ export const FurnitureMannequinView = ({
             } satisfies TemplateBindings);
             break;
         case 'no-club':
-            Object.assign(bindings, { get_club_button: { onPointerTap: onClose } } satisfies TemplateBindings);
+            Object.assign(bindings, { get_club_button: { onPointerTap: onGetClub } } satisfies TemplateBindings);
             break;
         case 'wrong-gender':
             Object.assign(bindings, { ok_button: { onPointerTap: onClose } } satisfies TemplateBindings);

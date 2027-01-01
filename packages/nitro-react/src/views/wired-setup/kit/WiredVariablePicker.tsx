@@ -48,7 +48,7 @@ export interface WiredVariablePickerProps {
 
 export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId, disabled: ownDisabled, layout }: WiredVariablePickerProps) => {
     const t = useTranslation();
-    const style = useWiredStyle();
+    const { picker } = useWiredStyle();
     const disabled = useWiredDisabled(ownDisabled);
     const fillLayout = useWiredFillLayout();
     const anchorRef = useRef<Container>(null);
@@ -59,8 +59,6 @@ export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId
     const [ tabId, setTabId ] = useState<number | null>(null);
     const history = useSyncExternalStore(subscribeVariablePickerHistory, () => getVariablePickerHistory(roomId, state.target));
 
-    // Illumina draws the picker with its input border, every other style with border 12.
-    const borderVariant = (style.name === 'illumina') ? '105' : '12';
     const pickerVariables = filterPickerVariables(variables, state.target, state.initialVariableId);
     const selected = findVariableById(pickerVariables, state.variableId);
 
@@ -102,9 +100,16 @@ export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId
         >
             {/* Left in place under the open picker, which covers it: the popup is not drawn until it is laid out. */}
             <Border
-                variant={borderVariant}
+                variant={picker.borderVariant}
+                tintColor={picker.borderColor ?? undefined}
                 layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: 22 }}
             >
+                {/* Under the field, which takes the presses on it. */}
+                <Icon
+                    variant={7}
+                    tintColor={picker.arrowColor}
+                    layout={{ position: 'absolute', right: 8, top: 9 }}
+                />
                 <Region
                     ref={setFieldNode}
                     cursor={disabled ? 'default' : 'pointer'}
@@ -118,7 +123,7 @@ export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId
                     {(fieldWidth > 0) && (
                         <ThemeText
                             text={selected?.variableName ?? t('wiredfurni.variable_picker.search', 'wiredfurni.variable_picker.search')}
-                            textOptions={{ fill: selected ? '#000000' : '#808080', wordWrap: true, wordWrapWidth: Math.max(1, fieldWidth - FIELD_MARGIN_LEFT - 4) }}
+                            textOptions={{ fill: selected ? picker.textColor : picker.placeholderColor, wordWrap: true, wordWrapWidth: Math.max(1, fieldWidth - FIELD_MARGIN_LEFT - 4) }}
                             flashFormat={{ antiAliasType: 'advanced' }}
                             verticalAlign="top"
                             clip
@@ -126,11 +131,6 @@ export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId
                         />
                     )}
                 </Region>
-                <Icon
-                    variant={7}
-                    tintColor="#777777"
-                    layout={{ position: 'absolute', right: 8, top: 9 }}
-                />
             </Border>
             {expanded && (
                 <FloatingPopup
@@ -142,7 +142,6 @@ export const WiredVariablePicker = ({ variables, state, onChange, filter, roomId
                         x={expanded.x}
                         y={expanded.y}
                         width={expanded.width}
-                        borderVariant={borderVariant}
                         pickerVariables={pickerVariables}
                         history={history}
                         filter={filter}

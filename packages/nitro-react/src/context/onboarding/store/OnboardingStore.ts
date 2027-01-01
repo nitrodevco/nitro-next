@@ -8,7 +8,8 @@
  * - `nameCheck`: the last `CheckUserNameResult`, which the name box only takes when it is for the
  *   name it holds.
  * - `editor`: the look editor, made when the flow is first drawn (the figure data has to be there
- *   for its grid) and kept while the flow runs.
+ *   for its grid) and kept while the flow runs. The avatar switcher's full-screen creation uses it
+ *   too.
  * - `starterRoomCamera`: not in Flash. Turbo's starter room camera (`starter.rooms`), opened by the
  *   server for the room the user is in, while it is up.
  * - `noobLobbyOffer`: "Enter a room to meet other new users", while it is shown.
@@ -58,6 +59,8 @@ type Actions = {
     setNameCheck: (nameCheck: OnboardingNameCheck) => void;
     /** A boy with a random look, once. */
     startEditor: () => void;
+    /** The next editor starts anew. */
+    dropEditor: () => void;
     /** The dice. */
     rollFigure: () => void;
     chooseGender: (gender: OnboardingGender) => void;
@@ -98,6 +101,7 @@ export const createOnboardingStore = () => createStore<OnboardingStore>()(set =>
     setStep: step => set({ step }),
     setNameCheck: nameCheck => set({ nameCheck }),
     startEditor: () => set(x => (x.editor ? x : { editor: createOnboardingEditor() })),
+    dropEditor: () => set({ editor: undefined }),
     rollFigure: () => set(x => (x.editor ? { editor: rollOnboardingFigure(x.editor) } : x)),
     chooseGender: gender => set(x => (x.editor ? { editor: chooseOnboardingGender(x.editor, gender) } : x)),
     clickPart: (category, part) => set(x => (x.editor ? { editor: clickOnboardingPart(x.editor, category, part) } : x)),

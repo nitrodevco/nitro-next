@@ -59,7 +59,7 @@ export const ScrolledList = ({ element, context, rect, scroll, flow, alpha, bind
             {face}
             <ScrollArea
                 orientation="vertical"
-                variant={scrollbar?.style}
+                variant={binding?.scrollBarStyle ?? scrollbar?.style}
                 hideDisabledScrollbar={binding?.autoHideScrollBar ?? true}
                 scrollV={binding?.scrollV}
                 scrollEndKey={binding?.scrollEndKey}

@@ -10,9 +10,13 @@
  * colour. Theme variants are the Flash window `style` ids, as the theme components take them; the
  * theme falls back to its default art for an id it has no skin for.
  */
-import type { DynamicStyleName, TextStyleKey } from '#base/theme';
+import type { DynamicStyleName, HierarchicalDropdownColors, TextStyleKey } from '#base/theme';
 
-export type WiredStyleName = 'illumina' | 'volter' | 'volter_yellow' | 'volter_blue' | 'volter_green' | 'ubuntu';
+/** The coloured illumina themes, by the name the account's preference has. */
+export type WiredThemeName = 'dark illumina' | 'midnight illumina' | 'twilight illumina' | 'forest illumina' | 'rose illumina' | 'frost illumina' | 'crimson illumina';
+
+/** `holidays illumina` is midnight's over the holidays, never a preference. */
+export type WiredStyleName = 'illumina' | WiredThemeName | 'holidays illumina' | 'volter' | 'volter_yellow' | 'volter_blue' | 'volter_green' | 'ubuntu';
 
 /** One horizontal line of `ruler_view`, top to bottom. */
 export interface WiredStyleRulerLine {
@@ -31,6 +35,14 @@ export interface WiredStyleTextTemplate {
     height: number;
 }
 
+/** A bubble over the input: a border around one line of text. */
+export interface WiredStyleBubbleTemplate {
+    variant: string;
+    color: string | null;
+    textStyle: TextStyleKey;
+    textColor: string | null;
+}
+
 /** `input_template` - a border (or a bare container) holding the `field` input. */
 export interface WiredStyleInputTemplate {
     /** The template's width; `TextInputParam.width` replaces the field's share of it. */
@@ -38,6 +50,8 @@ export interface WiredStyleInputTemplate {
     height: number;
     /** `Border` variant of the template, `null` for the volters' plain container. */
     borderVariant: string | null;
+    /** The border's own `color`, `null` for none. */
+    borderColor: string | null;
     /** The `field`'s inset inside the template. `width - field.width` is what Flash calls the extra width. */
     fieldLeft: number;
     fieldTop: number;
@@ -53,13 +67,13 @@ export interface WiredStyleInputTemplate {
     backgroundColor: string | null;
     /** The field's own 1px `border_color` (the volters), `null` when the border skin frames it. */
     fieldBorderColor: string | null;
-    /** Whether the template carries the `char_limit_warn` bubble (illumina only). */
-    hasCharLimitWarn: boolean;
+    /** The `char_limit_warn` bubble, which only the illumina templates have. */
+    charLimitWarn: WiredStyleBubbleTemplate | null;
     /**
-     * Whether the template carries `warning_display` / `error_text`, the invalid-number bubble, and
-     * with it the `invalidInputBackgroundColor` tint (illumina only).
+     * `warning_display` / `error_text`, the invalid-number bubble, and with it the
+     * `invalidInputBackgroundColor` tint (illumina only).
      */
-    hasWarningDisplay: boolean;
+    warningDisplay: WiredStyleBubbleTemplate | null;
 }
 
 /** A themed control cloned as-is: its Flash `style` id and template size. */
@@ -215,6 +229,23 @@ export interface WiredStyleQuickMenuTemplate {
     spacerLineInset: number;
 }
 
+/** One of the two bitmaps of the header's banner. */
+export interface WiredStyleBannerBitmap {
+    /** In the window manager's library, without the extension. */
+    asset: string;
+    alpha: number;
+}
+
+/** `wired_banner`, behind the title and header of the illumina frames. */
+export interface WiredStyleBannerTemplate {
+    left: WiredStyleBannerBitmap;
+    right: WiredStyleBannerBitmap;
+    /** The fill over the banner, and over its top three lines, which follow the frame's corners. */
+    fill: { color: string; topColor: string; alpha: number };
+    /** The fill lies over the left bitmap rather than under it. */
+    fillOverLeft: boolean;
+}
+
 /** A plain `border` template: its Flash `style` id and `color`. */
 export interface WiredStyleBorderTemplate {
     variant: string;
@@ -253,13 +284,18 @@ export interface WiredStyleMessageEditorTemplate {
         separators: number[];
         separatorColor: string;
         separatorShadowColor: string;
-        /** `align_button` / `placeholder_button`: `button` style 102, `il_button` text. */
+        /** `align_button` / `placeholder_button`. */
         buttonVariant: string;
+        buttonTextStyle: TextStyleKey;
         buttonHeight: number;
         alignButton: WiredStyleRect;
         placeholderButton: WiredStyleRect;
         counter: WiredStyleRect;
         textStyle: TextStyleKey;
+        textColor: string | null;
+        /** The strip under the colour button's letter that shows the last colour picked, on a pale ground. */
+        colorIndicator: WiredStyleRect;
+        colorIndicatorGround: WiredStyleRect;
     };
     palette: {
         variant: string;
@@ -304,14 +340,54 @@ export interface WiredStyleTemplates {
     border: WiredStyleBorderTemplate;
     /** Only ubuntu's template has one. */
     containerButton: { variant: string };
-    /** The message editor's parts; only illumina's template has them. */
+    /** The message editor's parts; only the illumina templates have them. */
     messageEditor?: WiredStyleMessageEditorTemplate;
+    /** Only the illumina frames have one. */
+    banner?: WiredStyleBannerTemplate;
+}
+
+interface WiredStylePickerTabColors {
+    fill: string;
+    shadow: string;
+    blend: number;
+}
+
+/** How the variable picker and the drop-down with sub menus are coloured. */
+export interface WiredStylePicker {
+    borderVariant: string;
+    /** A sub list's border. */
+    subListVariant: string;
+    borderColor: string | null;
+    /** What comes before the name of the picker's own bitmaps. */
+    assetPrefix: string;
+    textColor: string;
+    placeholderColor: string;
+    arrowColor: string;
+    splitterColor: string;
+    /** "No variables". */
+    emptyColor: string;
+    /** Behind the tab buttons, `null` for nothing. */
+    tabRowColor: string | null;
+    tabs: { selected: WiredStylePickerTabColors; hovered: WiredStylePickerTabColors; idle: WiredStylePickerTabColors };
+    rows: { text: string; hoveredText: string; hovered: string; even: string; odd: string };
 }
 
 export interface WiredStyle {
     name: WiredStyleName;
     isVolter: boolean;
     useInnerBorder: boolean;
+    /** Light text on a dark frame, in the coloured illumina themes. */
+    dark: boolean;
+    /** The themed bitmaps' prefixes, the first that has the bitmap winning. */
+    assetPrefixes: readonly string[];
+    /** The variant of every scrollbar inside the dialog. */
+    scrollbarVariant: string;
+    picker: WiredStylePicker;
+    /** The drop-down with sub menus; `null` keeps its layout's colours. */
+    hierarchicalDropdown: HierarchicalDropdownColors | null;
+    /** The header's two lines; `null` keeps the text template's colour. */
+    headerTypeColor: string | null;
+    headerNameColor: string | null;
 
     radioButtonSpacing: number;
     checkboxSpacing: number;

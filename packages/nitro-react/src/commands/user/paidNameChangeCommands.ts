@@ -12,7 +12,7 @@ import { CheckUserNameComposer, GetExtendedProfileComposer, InfoRetrieveComposer
 
 import { Send } from '#base/context/communication';
 import { configInteger, configString, systemStore, translate } from '#base/context/system';
-import { getPaidNameChangeRequirements, isPaidNameChangeNameAvailable, PAID_NAME_CHANGE_CHECK_RESULT, PAID_NAME_CHANGE_FRAME_ID, PaidNameChangeState, userStore } from '#base/context/user';
+import { getPaidNameChangeRequirements, PAID_NAME_CHANGE_CHECK_RESULT, PAID_NAME_CHANGE_FRAME_ID, PaidNameChangeState, userStore } from '#base/context/user';
 import { PAID_NAME_CHANGE_MIN_LENGTH, PAID_NAME_CHANGE_MIN_LENGTH_KEY, PAID_NAME_CHANGE_RESULT } from '#base/utils';
 
 const IDLE: PaidNameChangeState = { kind: 'idle' };
@@ -203,7 +203,7 @@ export const checkPaidNameChangeName = (send: Send) => {
     }
 
     updatePaidNameChange({ paidNameChangeState: { kind: 'checking', name }, paidNameChangeMessage: localize('help.tutorial.name.wait_while_checking', 'Checking username…') });
-    send(new CheckUserNameComposer({ name }));
+    send(new CheckUserNameComposer({ name, paidNameChange: true }));
 };
 
 /**
@@ -212,11 +212,11 @@ export const checkPaidNameChangeName = (send: Send) => {
  * closed meanwhile is left unchecked. A refused one says why.
  */
 export const onPaidNameChangeNameChecked = (resultCode: number, name: string) => {
-    const { paidNameChangeState, reservedNames, name: userName, updatePaidNameChange } = userStore.getState();
+    const { paidNameChangeState, updatePaidNameChange } = userStore.getState();
 
     if ((paidNameChangeState.kind !== 'checking') || (paidNameChangeState.name.toLowerCase() !== name.toLowerCase())) return;
 
-    const available = isPaidNameChangeNameAvailable(resultCode, name, reservedNames, userName);
+    const available = (resultCode === PAID_NAME_CHANGE_CHECK_RESULT.Available);
     const open = isPaidNameChangeOpen();
 
     updatePaidNameChange({

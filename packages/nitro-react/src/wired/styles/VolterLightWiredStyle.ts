@@ -31,6 +31,7 @@ export const createVolterLightStyle = ({ name, frameColor, backgroundColor, adva
         ...VOLTER_WIRED_STYLE,
         name,
         useInnerBorder: true,
+        assetPrefixes: [],
         frameColor,
         backgroundColor,
         advancedBackgroundColor,

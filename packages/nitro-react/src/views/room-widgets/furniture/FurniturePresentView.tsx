@@ -9,8 +9,7 @@ import { LayoutImage, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImag
  * gets the staff card, anyone else a warning banner. A trusted gift from no one shows `staff_image`
  * instead of a head.
  *
- * Not ported: opening the sender's profile from their name or head, and the hotel's own gift card
- * art (`catalog.gift_wrapping_new.gift_card`).
+ * Not ported: the hotel's own gift card art (`catalog.gift_wrapping_new.gift_card`).
  */
 export interface FurniturePresentViewProps {
     message: string;
@@ -25,6 +24,8 @@ export interface FurniturePresentViewProps {
     canGiveGift: boolean;
     onOpen: () => void;
     onGiveGift: () => void;
+    /** The sender's head or name was clicked; only for a known sender. */
+    onSenderProfile: () => void;
     onClose: () => void;
 }
 
@@ -36,7 +37,7 @@ const UNTRUSTED_ICON = { x: 22, y: 12, width: 26, height: 26 };
 /** `gift_incognito`'s size; it goes where the head does. */
 const INCOGNITO_SIZE = { width: 37, height: 48 };
 
-export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, trustedSender, canOpen, canGiveGift, onOpen, onGiveGift, onClose }: FurniturePresentViewProps) => {
+export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, trustedSender, canOpen, canGiveGift, onOpen, onGiveGift, onSenderProfile, onClose }: FurniturePresentViewProps) => {
     const t = useTranslation();
     const knownSender = !!purchaserName.length;
     const head = useAvatarImageTexture((knownSender && purchaserFigure) ? purchaserFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
@@ -84,6 +85,7 @@ export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, 
                 warning_text: trustedSender ? {} : { caption: t('gift.untrusted.banner.text', purchaserName, { name: 'not trusted gift sender' }) },
                 gift_card: trustedSender ? { asset: LayoutImage('habbo-window-manager-com/catalogue_giftcard_staff.png') } : {},
                 staff_image: { visible: trustedSender },
+                avatar_image_region: knownSender ? { onPointerTap: onSenderProfile } : { disabled: true },
                 avatar_image: knownSender
                     ? {
                             children: showsHead && head.texture && (
@@ -97,7 +99,7 @@ export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, 
                         }
                     : (showsHead ? { asset: LayoutImage('habbo-room-ui-com/gift_incognito.png') } : { visible: false }),
                 message_text: { caption: message },
-                message_from: knownSender ? { caption: t('widget.furni.present.message_from', purchaserName, { name: purchaserName }) } : { visible: false },
+                message_from: knownSender ? { caption: t('widget.furni.present.message_from', purchaserName, { name: purchaserName }), onPointerTap: onSenderProfile } : { visible: false },
                 open_gift_button: canOpen ? { onPointerTap: onOpen } : { visible: false },
                 give_gift_button: canGiveGift ? { caption: t('widget.furni.present.give_gift', purchaserName, { name: purchaserName }), onPointerTap: onGiveGift } : { visible: false },
             }}

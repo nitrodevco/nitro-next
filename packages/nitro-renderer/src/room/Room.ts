@@ -1782,7 +1782,6 @@ export class Room implements IRoom {
             case RoomObjectVariableEnum.FigureGuideStatus:
                 message = new ObjectAvatarGuideStatusUpdateMessage(value);
                 break;
-            // Not ported: no packet plays a habbicon yet (see AvatarLogic).
             case RoomObjectVariableEnum.FigureHabbicon:
                 message = new ObjectAvatarHabbiconUpdateMessage(value);
                 break;

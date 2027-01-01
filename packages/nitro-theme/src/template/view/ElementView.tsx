@@ -72,7 +72,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
 
     if (rect.clip && !clipped) setClipped(true);
     // A list's `show` decides for its items; otherwise the binding, over the layout.
-    const hidden = !reveal && !(shown ?? binding?.visible ?? !element.hidden);
+    const hidden = !reveal && (!!rect.hidden || !(shown ?? binding?.visible ?? !element.hidden));
 
     const concealed = hidden && !context.showHidden;
 
@@ -230,6 +230,7 @@ const ElementContent = ({ element, context, id, flow, shown, reveal }: ElementVi
                 target={scrollTarget}
                 axis={TEMPLATE_SCROLLBAR_TAGS[element.tag]}
                 store={context.scroll}
+                binding={binding}
                 layout={rectOf(rect, flow)}
                 alpha={ownAlpha}
             />

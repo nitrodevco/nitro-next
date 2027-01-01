@@ -11,7 +11,12 @@ import { claimCursedDragon } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { CURSED_DRAGON_CHOICE_BLUE, CURSED_DRAGON_CHOICE_PURPLE, CURSED_DRAGON_CLAIM_STATE_AVAILABLE, CURSED_DRAGON_CLAIM_STATE_CLAIMED, useCursedDragonAdoptionStore } from '#base/context/cursed-dragon-adoption';
 import { useTranslation, useWindowActions } from '#base/context/system';
-import { TemplateWindow, useTemplateFrame } from '#base/theme';
+import { TemplateWindow, useTemplate, useTemplateFitHeight, useTemplateFrame } from '#base/theme';
+
+const TEMPLATE = 'habbo-catalog-com/cursed_dragon_adoption_xml';
+
+/** The window fits itself to the desktop down to its title bar and this much of the scene, which then scrolls. */
+const MIN_CONTENT_HEIGHT = 100;
 
 export interface CursedDragonAdoptionViewProps {
     onClose: () => void;
@@ -48,7 +53,9 @@ export const CursedDragonAdoptionView = ({ onClose }: CursedDragonAdoptionViewPr
         if (confirmationRef.current !== -1) closeDialog(confirmationRef.current);
     }, []);
 
-    const frame = useTemplateFrame({ id: 'cursed_dragon_adoption', centered: true, rememberPosition: false, onClose });
+    const frame = useTemplateFrame({ id: 'cursed_dragon_adoption', centered: true, keepFullHeightVisible: true, rememberPosition: false, onClose });
+    const template = useTemplate(TEMPLATE);
+    const height = useTemplateFitHeight(template, (template?.elements[0]?.margins?.[1] ?? 0) + MIN_CONTENT_HEIGHT);
 
     const confirmAdoption = (choice: number) => {
         if (!canClaim || (confirmationRef.current !== -1)) return;
@@ -77,8 +84,9 @@ export const CursedDragonAdoptionView = ({ onClose }: CursedDragonAdoptionViewPr
 
     return (
         <TemplateWindow
-            id="habbo-catalog-com/cursed_dragon_adoption_xml"
+            id={TEMPLATE}
             frame={frame}
+            height={height}
             bindings={{
                 header_button_help: { visible: false },
                 dragon_live_preview: { visible: false },

@@ -142,6 +142,14 @@ export const showServerError = (errorCode: number) => {
 /** Starts the client again by loading its page again. */
 export const rebootClient = () => window.location.reload();
 
+/** Loads the page again with another login ticket, so the client starts as whoever it is for. */
+export const rebootClientWithTicket = (ticket: string) => {
+    const url = new URL(window.location.href);
+
+    url.searchParams.set('sso', ticket);
+    window.location.replace(url);
+};
+
 /** When the client last started again for a newer build (`sessionStorage`, this tab only). */
 const NEW_CLIENT_REBOOT_KEY = 'nitro.new_client_reboot';
 

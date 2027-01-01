@@ -79,7 +79,7 @@ const gradientFace: TemplateFace = ({ element }) => {
 /** Uses the code's colour over the layout's; a colour with no alpha byte draws opaque. */
 const shapeFace: TemplateFace = ({ element, binding }) => {
     const color = flashUint(binding?.color ?? element.color);
-    const strokeColor = flashUint(element.vars.stroke_color);
+    const strokeColor = binding?.strokeColor ?? flashUint(element.vars.stroke_color);
     const kind = flashString(element.vars.shape);
 
     return drawnOnly(

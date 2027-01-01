@@ -213,7 +213,6 @@ export const contextMenuAddon: WiredElementDefinition<ContextMenuAddonForm> = {
         return firstConditionError(form, ctx);
     },
     widthModifier: 1.2,
-    allowScrolling: true,
     headerSourceTypeSelector: {
         options: () => [ WIRED_SOURCE_FURNI, WIRED_SOURCE_USER ],
         get: form => form.type,

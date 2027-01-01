@@ -1,6 +1,7 @@
-import { openClientLink } from '#base/commands';
+import { openAvatarSwitcher, openClientLink } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useConfigBoolean, useTranslation, useWindowActions } from '#base/context/system';
+import { useUserStore } from '#base/context/user';
 
 import { ToolbarSettingsView } from '../toolbar/ToolbarSettingsView';
 
@@ -15,6 +16,7 @@ export const PurseSettingsList = ({ onClose }: { onClose: () => void }) => {
     // Two optional rows: a hotel that does not set the key does not get the row.
     const discordEnabled = useConfigBoolean('discord.enabled');
     const wordFilterEnabled = useConfigBoolean('user.custom.filter.enabled');
+    const avatarSwitcherAvailable = useUserStore(x => x.avatarSwitcherAvailable);
 
     const openSetting = (open: () => void) => () => {
         open();
@@ -50,6 +52,13 @@ export const PurseSettingsList = ({ onClose }: { onClose: () => void }) => {
                         key: 'word_filter',
                         label: t('word_filter.settings.title', 'Word filter'),
                         onSelect: openSetting(() => showWindow('toolbar_word_filter')),
+                    } ]
+                : []),
+            ...(avatarSwitcherAvailable
+                ? [ {
+                        key: 'select_avatar',
+                        label: t('login.select_avatar.title', 'Select avatar'),
+                        onSelect: openSetting(() => openAvatarSwitcher(send)),
                     } ]
                 : []),
         ]}

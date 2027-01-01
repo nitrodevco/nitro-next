@@ -2,6 +2,7 @@
 export * from './avatarEffectsModel';
 export * from './friendBarOrder';
 export * from './mysteryBoxKeyColors';
+export * from './UserAvatarSwitcherSlice';
 export * from './UserChatCommandsSlice';
 export * from './UserEffectsSlice';
 export * from './UserFriendsSlice';

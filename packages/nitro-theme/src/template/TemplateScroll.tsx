@@ -14,9 +14,11 @@ import { Box, BoxLayout } from '../Box';
 import { ScrollController, useScrollController } from '../hooks/useScrollController';
 import { ScrollbarHorizontal } from '../ScrollbarHorizontal';
 import { ScrollbarVertical } from '../ScrollbarVertical';
+import type { TemplateBinding } from './templateBindings';
 import type { TemplateElement } from './templateData';
 import type { TemplateRect } from './templateLayout';
 import { TemplateScrollAxis, TemplateScrollStore } from './templateScrollStore';
+import { flashColor } from './view/templateValues';
 
 interface TemplateScrollTargetProps {
     element: TemplateElement;
@@ -170,12 +172,13 @@ interface TemplateScrollbarProps {
     target: TemplateElement;
     axis: TemplateScrollAxis;
     store: TemplateScrollStore;
+    binding?: TemplateBinding;
     layout: BoxLayout;
     alpha: number;
 }
 
 /** A layout's scrollbar, drawn from its target's scroll at its own rect in its own style. */
-export const TemplateScrollbar = ({ element, target, axis, store, layout, alpha }: TemplateScrollbarProps) => {
+export const TemplateScrollbar = ({ element, target, axis, store, binding, layout, alpha }: TemplateScrollbarProps) => {
     const subscribe = useCallback((listener: () => void) => store.subscribe(target, listener), [ store, target ]);
     const controller = useSyncExternalStore(subscribe, () => store.get(target, axis));
 
@@ -198,7 +201,9 @@ export const TemplateScrollbar = ({ element, target, axis, store, layout, alpha 
                 stepBackward={controller.stepBackward}
                 stepForward={controller.stepForward}
                 variant={element.style}
-                hideWhenDisabled={false}
+                tintColor={flashColor(binding?.scrollBarColors?.bar)?.hex}
+                trackTintColor={flashColor(binding?.scrollBarColors?.track)?.hex}
+                hideWhenDisabled={binding?.autoHideScrollBar ?? false}
                 layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
             />
         </Box>

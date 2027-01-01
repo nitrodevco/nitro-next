@@ -1,13 +1,10 @@
-/**
- * The paid name change: what a change needs and what blocks it, and when the answer to a check makes
- * a name one the user may take.
- */
+/** The paid name change: what a change needs and what blocks it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IPaidNameChangeOffer, IReservedName } from '@nitrodevco/nitro-packets';
+import type { IPaidNameChangeOffer } from '@nitrodevco/nitro-packets';
 
-import { getPaidNameChangeRequirements, isPaidNameChangeNameAvailable, PAID_NAME_CHANGE_CHECK_RESULT, PaidNameChangePurse } from '../../src/context/user/store/UserPaidNameChangeSlice';
+import { getPaidNameChangeRequirements, PaidNameChangePurse } from '../../src/context/user/store/UserPaidNameChangeSlice';
 
 const DIAMONDS = 5;
 
@@ -23,8 +20,6 @@ const offer = (extra: Partial<IPaidNameChangeOffer> = {}): IPaidNameChangeOffer 
 
 const purse = (credits: number, diamonds = 0): PaidNameChangePurse => ({ credits, activityPoints: { [DIAMONDS]: diamonds } });
 const rich = purse(1000, 1000);
-
-const reserved = (id: number, name: string): IReservedName => ({ id, name });
 
 void test('everything met: nothing blocks the change', () => {
     const { met, blocker } = getPaidNameChangeRequirements(offer(), 0, true, rich);
@@ -75,32 +70,4 @@ void test('the slots: fewer reserved names than the limit, or no limit', () => {
     assert.equal(getPaidNameChangeRequirements(offer({ reservedNamesLimit: 3 }), 2, true, rich).met.slots, true);
     assert.equal(getPaidNameChangeRequirements(offer({ reservedNamesLimit: 3 }), 3, true, rich).met.slots, false);
     assert.equal(getPaidNameChangeRequirements(offer({ reservedNamesLimit: 0 }), 9, true, rich).met.slots, true);
-});
-
-void test('a free name is available', () => {
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.Available, 'Newbie', [], 'Frank'), true);
-});
-
-void test('a name in use or not a name is available when it is one of the user\'s reserved names, as spelled', () => {
-    const names = [ reserved(1, 'OldName'), reserved(2, 'Older') ];
-
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'OldName', names, 'Frank'), true);
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.Invalid, 'Older', names, 'Frank'), true);
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'oldname', names, 'Frank'), false);
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'Someone', names, 'Frank'), false);
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'OldName', null, 'Frank'), false);
-});
-
-void test('the user\'s own name differing only in case is available; the same spelling is not', () => {
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'FRANK', [], 'Frank'), true);
-    assert.equal(isPaidNameChangeNameAvailable(PAID_NAME_CHANGE_CHECK_RESULT.InUse, 'Frank', [], 'Frank'), false);
-});
-
-void test('too short, too long, a bad format or a change not allowed stays refused, reserved or not', () => {
-    const names = [ reserved(1, 'OldName') ];
-
-    for (const code of [ PAID_NAME_CHANGE_CHECK_RESULT.TooShort, PAID_NAME_CHANGE_CHECK_RESULT.InvalidFormat, PAID_NAME_CHANGE_CHECK_RESULT.TooLong, PAID_NAME_CHANGE_CHECK_RESULT.ChangeNotAllowed ]) {
-        assert.equal(isPaidNameChangeNameAvailable(code, 'OldName', names, 'Frank'), false);
-        assert.equal(isPaidNameChangeNameAvailable(code, 'FRANK', names, 'Frank'), false);
-    }
 });

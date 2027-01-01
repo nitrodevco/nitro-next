@@ -7,6 +7,7 @@ const actions = {
     setStep: state.setStep,
     finish: state.finish,
     startEditor: state.startEditor,
+    dropEditor: state.dropEditor,
     rollFigure: state.rollFigure,
     chooseGender: state.chooseGender,
     clickPart: state.clickPart,

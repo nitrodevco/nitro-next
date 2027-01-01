@@ -23,9 +23,6 @@ import { BANNED_USER_TEMPLATE, FLAT_CONTROLLER_TEMPLATE, FRIEND_TEMPLATE, userRo
  *   hidden.
  * - Without club the club settings are disabled at half blend.
  * - A refused field is tinted and gets `nav_error_popup` over it.
- *
- * Not ported: the habbo pages, so the Builders Club FAQ button's `habbopages/builders-club/faq` link
- * is only logged.
  */
 export interface RoomSettingsViewProps {
     settings: RoomSettingsDataEventMessageType;

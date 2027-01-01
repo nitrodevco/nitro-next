@@ -1,5 +1,5 @@
 /**
- * One list of the variable tree (`VariableNodeListView`): 20px rows on alternating greys, a triangle
+ * One list of the variable tree (`VariableNodeListView`): 20px rows in two colours by turns, a triangle
  * on a row that opens a sub list, at most 300px before the list scrolls.
  *
  * A row stays hovered until another row of the same list is (there is no "out"), which is what keeps
@@ -13,9 +13,7 @@ import { useTranslation } from '#base/context/system';
 import { Border, Box, getGlobalRect, GlobalRect, Icon, Region, ScrollArea, ThemeText } from '#base/theme';
 import { canSelectVariableNode, isVariableNodeDisabled, VARIABLE_NODE_LIST_MAX_HEIGHT, VARIABLE_NODE_LIST_PADDING, VARIABLE_NODE_ROW_HEIGHT, variableNodeListScrollbarWidth, WiredVariableFilter, WiredVariableNode } from '#base/wired';
 
-const HOVER_BG = '#e0e0e0';
-const EVEN_BG = '#efefef';
-const ODD_BG = '#fafafa';
+import { useWiredStyle } from './WiredStyleContext';
 
 /** The opacity of a greyed-out row. */
 const DISABLED_BLEND = 0.55;
@@ -28,16 +26,15 @@ export interface WiredVariablePickerNodeListProps {
     width: number;
     /** The top level list of a tab; a sub list is drawn inside a border, its rows inset by it. */
     isRoot: boolean;
-    /** The wired style's border skin for a sub list. */
-    borderVariant: string;
     hoveredIndex: number;
     filter?: WiredVariableFilter;
     onHover: (index: number, rowRect: GlobalRect) => void;
     onSelect: (node: WiredVariableNode) => void;
 }
 
-export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVariant, hoveredIndex, filter, onHover, onSelect }: WiredVariablePickerNodeListProps) => {
+export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, hoveredIndex, filter, onHover, onSelect }: WiredVariablePickerNodeListProps) => {
     const t = useTranslation();
+    const { picker, scrollbarVariant } = useWiredStyle();
     const rowWidth = width - variableNodeListScrollbarWidth(nodes.length) - (isRoot ? 0 : 3);
     const listHeight = Math.min(nodes.length * VARIABLE_NODE_ROW_HEIGHT, VARIABLE_NODE_LIST_MAX_HEIGHT);
 
@@ -45,6 +42,7 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
         const selectable = canSelectVariableNode(node, filter);
         const disabled = isVariableNodeDisabled(node, filter);
         const blend = disabled ? DISABLED_BLEND : 1;
+        const hovered = (index === hoveredIndex);
         const tooltip = disabled
             ? t('wiredfurni.variable_picker.tooltip_disabled', 'wiredfurni.variable_picker.tooltip_disabled')
             : (selectable ? undefined : t('wiredfurni.variable_picker.tooltip_not_selectable', 'wiredfurni.variable_picker.tooltip_not_selectable'));
@@ -54,7 +52,7 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
                 key={node.name}
                 tooltip={tooltip}
                 tooltipDelay={NODE_TOOLTIP_DELAY}
-                backgroundColor={(index === hoveredIndex) ? HOVER_BG : (((index % 2) === 0) ? EVEN_BG : ODD_BG)}
+                backgroundColor={hovered ? picker.rows.hovered : (((index % 2) === 0) ? picker.rows.even : picker.rows.odd)}
                 cursor={selectable ? 'pointer' : 'default'}
                 onPointerOver={(event: FederatedPointerEvent) => onHover(index, getGlobalRect(event.currentTarget))}
                 onPointerTap={() => selectable && onSelect(node)}
@@ -63,7 +61,7 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
                 <ThemeText
                     text={node.name}
                     textStyle="regular"
-                    textOptions={{ fill: '#555555' }}
+                    textOptions={{ fill: hovered ? picker.rows.hoveredText : picker.rows.text }}
                     flashFormat={{ antiAliasType: 'advanced' }}
                     alpha={blend}
                     layout={{ position: 'absolute', left: 7, top: 3 }}
@@ -71,7 +69,7 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
                 {(node.children.length > 0) && (
                     <Icon
                         variant={5}
-                        tintColor="#777777"
+                        tintColor={picker.arrowColor}
                         alpha={blend}
                         layout={{ position: 'absolute', right: 6, top: 5 }}
                     />
@@ -82,9 +80,9 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
 
     const list = (
         <Box layout={{ width, flexDirection: 'column', paddingTop: VARIABLE_NODE_LIST_PADDING, paddingBottom: VARIABLE_NODE_LIST_PADDING }}>
-            {/* The thin illumina scrollbar, which the rows leave room for. */}
+            {/* The thin scrollbar, which the rows leave room for. */}
             <ScrollArea
-                variant="100"
+                variant={scrollbarVariant}
                 layout={{ flex: 0, width, height: listHeight, gap: 0 }}
                 contentLayout={{ position: 'relative', width: '100%', flexDirection: 'column' }}
             >
@@ -97,7 +95,8 @@ export const WiredVariablePickerNodeList = ({ nodes, width, isRoot, borderVarian
 
     return (
         <Border
-            variant={borderVariant}
+            variant={picker.subListVariant}
+            tintColor={picker.borderColor ?? undefined}
             layout={{ width, flexDirection: 'column' }}
         >
             {list}

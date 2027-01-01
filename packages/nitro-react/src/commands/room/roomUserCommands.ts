@@ -15,6 +15,7 @@ import {
     CommandBotComposer,
     DanceComposer,
     DropCarryItemComposer,
+    GetExtendedProfileByNameComposer,
     GetExtendedProfileComposer,
     GetRelationshipStatusInfoComposer,
     GetSelectedBadgesComposer,
@@ -116,6 +117,8 @@ export const takeRights = (send: Send, webId: number) => send(new RemoveRightsCo
 export const startTrading = (send: Send, roomObjectId: number) => send(new OpenTradingComposer({ objectId: roomObjectId }));
 
 export const openProfile = (send: Send, webId: number) => send(new GetExtendedProfileComposer({ userId: webId, openProfile: true }));
+
+export const openProfileByName = (send: Send, userName: string) => send(new GetExtendedProfileByNameComposer({ userName }));
 
 export const passCarryItem = (send: Send, webId: number) => send(new PassCarryItemComposer({ userId: webId }));
 

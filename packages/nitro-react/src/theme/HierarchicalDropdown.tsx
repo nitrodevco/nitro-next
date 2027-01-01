@@ -12,11 +12,13 @@
  *   and scrolling its column drops it, sub menu and all.
  * - A press outside the drop-down and its columns, Escape or a resized desktop closes it.
  *
+ * `colors` dresses it for a wired dialog's theme, over the layout's own.
+ *
  * Controlled: `value` is the picked option's, `onSelect` gets each pick's. The columns open with the
  * options of that moment.
  */
 import { GetRenderer } from '@nitrodevco/nitro-renderer';
-import { Box, ClientPointToStage, findLayoutChildByName, findTemplateChild, FloatingPopup, GetDesktopSize, getGlobalRect, getLayoutListItems, LayoutWindow, Template, TemplateItem, TemplateWindows, useLatest, useLayoutSize } from '@nitrodevco/nitro-theme';
+import { Box, ClientPointToStage, findLayoutChildByName, findTemplateChild, FloatingPopup, GetDesktopSize, getGlobalRect, getLayoutListItems, LayoutWindow, parseCssHexColor, Template, TemplateItem, TemplateWindows, useLatest, useLayoutSize } from '@nitrodevco/nitro-theme';
 import { Container, FederatedPointerEvent } from 'pixi.js';
 import { useEffect, useState } from 'react';
 
@@ -28,6 +30,19 @@ import { useTemplate } from './useTemplate';
 const TEMPLATE = 'habbo-window-manager-com/hierarchical_dropdown_xml';
 const COLUMN = 'column_template';
 const ROW = 'row_template';
+
+/** The colours of a themed drop-down. Each is a CSS colour; the variants are window style ids. */
+export interface HierarchicalDropdownColors {
+    borderVariant: string;
+    borderColor: string;
+    scrollbarVariant: string;
+    textColor: string;
+    arrowColor: string;
+    rowHoveredColor: string;
+    rowSelectedColor: string;
+    /** In turn, from the first row on. */
+    rowColors: readonly [ string, string ];
+}
 
 const ROW_HOVERED_COLOR = 0xFFE0E0E0;
 const ROW_SELECTED_COLOR = 0xFFB8E2FC;
@@ -69,8 +84,22 @@ const arrangeColumn = ({ find, root }: TemplateWindows) => {
     }
 };
 
+/** What the layout and the code give a drop-down without `colors`. */
+const PLAIN_ROW_COLORS = { hovered: ROW_HOVERED_COLOR, selected: ROW_SELECTED_COLOR, rows: ROW_COLORS };
+
+/** A window's `color`, which takes its alpha from the top byte. */
+const opaque = (color: string) => (0xFF000000 | parseCssHexColor(color)) >>> 0;
+
+/** A themed text is not etched. */
+const textBinding = (colors: HierarchicalDropdownColors | null) => (colors ? { color: parseCssHexColor(colors.textColor), etchingColor: 0 } : {});
+
+const rowColorsOf = (colors: HierarchicalDropdownColors | null) => (colors
+    ? { hovered: opaque(colors.rowHoveredColor), selected: opaque(colors.rowSelectedColor), rows: colors.rowColors.map(opaque) }
+    : PLAIN_ROW_COLORS);
+
 interface HierarchicalColumnProps {
     template: Template;
+    colors: HierarchicalDropdownColors | null;
     column: OpenColumn;
     value: string;
     onHover: (index: number, event: FederatedPointerEvent) => void;
@@ -78,15 +107,17 @@ interface HierarchicalColumnProps {
     onScroll: () => void;
 }
 
-const HierarchicalColumn = ({ template, column, value, onHover, onChoose, onScroll }: HierarchicalColumnProps) => {
+const HierarchicalColumn = ({ template, colors, column, value, onHover, onChoose, onScroll }: HierarchicalColumnProps) => {
     const row = findTemplateChild(template.elements, ROW);
 
     if (!row) return null;
 
-    const rowColor = (option: HierarchicalOption, index: number) => {
-        if (index === column.hovered) return ROW_HOVERED_COLOR;
+    const rowColors = rowColorsOf(colors);
 
-        return (option.value === value) ? ROW_SELECTED_COLOR : ROW_COLORS[index % 2];
+    const rowColor = (option: HierarchicalOption, index: number) => {
+        if (index === column.hovered) return rowColors.hovered;
+
+        return (option.value === value) ? rowColors.selected : rowColors.rows[index % 2];
     };
 
     const items: TemplateItem[] = column.options.map((option, index) => ({
@@ -98,8 +129,8 @@ const HierarchicalColumn = ({ template, column, value, onHover, onChoose, onScro
                 onPointerOver: event => onHover(index, event),
                 onPointerTap: event => onChoose(option, index, event),
             },
-            node_label: { caption: option.label },
-            branch_arrow: { visible: !!option.children },
+            node_label: { caption: option.label, ...textBinding(colors) },
+            branch_arrow: { visible: !!option.children, ...(colors && { color: opaque(colors.arrowColor) }) },
         },
     }));
 
@@ -116,7 +147,10 @@ const HierarchicalColumn = ({ template, column, value, onHover, onChoose, onScro
                 part={COLUMN}
                 width={column.rect.width}
                 height={column.rect.height}
-                bindings={{ nodes: { items, onScroll } }}
+                bindings={{
+                    '': (colors && { style: colors.borderVariant, color: parseCssHexColor(colors.borderColor) }) ?? {},
+                    nodes: { items, onScroll, scrollBarStyle: colors?.scrollbarVariant },
+                }}
                 arrange={arrangeColumn}
             />
         </FloatingPopup>
@@ -130,10 +164,11 @@ export interface HierarchicalDropdownProps {
     /** What the closed drop-down shows for a value no option has. Default: nothing. */
     caption?: string;
     disabled?: boolean;
+    colors?: HierarchicalDropdownColors | null;
 }
 
 /** As wide as the box it is in. */
-export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', disabled = false }: HierarchicalDropdownProps) => {
+export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', disabled = false, colors = null }: HierarchicalDropdownProps) => {
     const template = useTemplate(TEMPLATE);
     const [ anchor, setAnchor ] = useState<Container | null>(null);
     const width = Math.floor(useLayoutSize(anchor).width);
@@ -228,7 +263,11 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
                     bindings={{
                         '': { disableSection: disabled },
                         selector: { onPointerTap: toggle },
-                        selection_label: { caption: hierarchicalCaption(options, value) || caption },
+                        selection_label: { caption: hierarchicalCaption(options, value) || caption, ...textBinding(colors) },
+                        ...(colors && {
+                            selector_border: { style: colors.borderVariant, color: parseCssHexColor(colors.borderColor) },
+                            down_arrow: { color: opaque(colors.arrowColor) },
+                        }),
                     }}
                 />
             )}
@@ -236,6 +275,7 @@ export const HierarchicalDropdown = ({ options, value, onSelect, caption = '', d
                 <HierarchicalColumn
                     key={column.key}
                     template={template}
+                    colors={colors}
                     column={column}
                     value={value}
                     onHover={(index, event) => hover(depth, index, event)}

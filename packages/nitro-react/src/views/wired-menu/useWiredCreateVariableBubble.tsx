@@ -13,9 +13,8 @@ import type { IWiredVariable } from '@nitrodevco/nitro-packets';
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
 import { useRef, useState } from 'react';
 
-import { useWiredStore } from '#base/context/wired';
 import { TemplateBindings } from '#base/theme';
-import { createVariablePickerState, getPickerSelectedVariable, getWiredStyleByName, WiredVariableFilter } from '#base/wired';
+import { createVariablePickerState, getPickerSelectedVariable, UBUNTU_WIRED_STYLE, WiredVariableFilter } from '#base/wired';
 
 import { WiredStyleProvider } from '../wired-setup/kit/WiredStyleContext';
 import { WiredVariablePicker } from '../wired-setup/kit/WiredVariablePicker';
@@ -46,7 +45,6 @@ const isWithin = (target: unknown, windows: WeakSet<PixiContainer>) => {
 
 /** The bindings of the bubble and the two buttons, and the window's click. */
 export const useWiredCreateVariableBubble = ({ open, variables, filter, target, roomId, canDelete, canAdd, onDelete, onAdd, onCreate, onClose }: WiredCreateVariableBubbleOptions) => {
-    const preferredWiredStyle = useWiredStore(x => x.preferredWiredStyle);
     const [ pickerState, setPickerState ] = useState(() => createVariablePickerState(variables, '', target));
     const [ shownOpen, setShownOpen ] = useState(open);
     const [ valueText, setValueText ] = useState('0');
@@ -84,7 +82,8 @@ export const useWiredCreateVariableBubble = ({ open, variables, filter, target, 
         variable_setting: { onPointerDown: remember },
         var_picker_container: {
             children: open && (
-                <WiredStyleProvider style={getWiredStyleByName(preferredWiredStyle)}>
+                // The wired menu's picker takes no wired style, whatever the dialogs are drawn in.
+                <WiredStyleProvider style={UBUNTU_WIRED_STYLE}>
                     <WiredVariablePicker
                         variables={variables}
                         state={pickerState}

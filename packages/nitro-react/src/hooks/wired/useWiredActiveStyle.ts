@@ -1,6 +1,6 @@
 import { useSystemStore } from '#base/context/system';
 import { useWiredStore } from '#base/context/wired';
-import { getWiredStyleByName, WIRED_STYLES, WiredStyle } from '#base/wired';
+import { getPreferredWiredStyle, WIRED_STYLES, WiredStyle } from '#base/wired';
 
 /** These prototype boxes keep their own look whatever the user prefers, by furni class name. */
 const PROTOTYPE_STYLES: Record<string, WiredStyle> = {
@@ -9,13 +9,10 @@ const PROTOTYPE_STYLES: Record<string, WiredStyle> = {
     wf_proto_cnd_trggrer_on_frn: WIRED_STYLES.volter_green,
 };
 
-/**
- * The style a box's dialog is drawn in: its prototype style, otherwise the user's preferred style
- * (illumina unless the style picker is enabled and they chose another).
- */
+/** The style a box's dialog is drawn in: its prototype style, otherwise the one the user prefers. */
 export const useWiredActiveStyle = (stuffTypeId: number): WiredStyle => {
     const className = useSystemStore(x => x.floorItems[stuffTypeId]?.className);
-    const preferredWiredStyle = useWiredStore(x => x.preferredWiredStyle);
+    const wiredUiStyle = useWiredStore(x => x.wiredUiStyle);
 
-    return (className ? PROTOTYPE_STYLES[className] : undefined) ?? getWiredStyleByName(preferredWiredStyle);
+    return (className ? PROTOTYPE_STYLES[className] : undefined) ?? getPreferredWiredStyle(wiredUiStyle);
 };

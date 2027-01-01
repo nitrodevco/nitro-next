@@ -3,7 +3,7 @@ import { RemovePetFromFlatComposer } from '@nitrodevco/nitro-packets';
 import { GetRoomEngine, PetFigureData } from '@nitrodevco/nitro-renderer';
 import { useEffect } from 'react';
 
-import { initializeRoomObjectInsert, placeInventoryPetToRoom, removeInventoryUnseenFurniCounter, removeInventoryUnseenPetCounter } from '#base/commands';
+import { initializeRoomObjectInsert, openProfileByName, placeInventoryPetToRoom, removeInventoryUnseenFurniCounter, removeInventoryUnseenPetCounter } from '#base/commands';
 import { useCatalogGiftReceiverActions } from '#base/context/catalog-purchase';
 import { useWebSocketContext } from '#base/context/communication';
 import { INVENTORY_FURNI_CATEGORY_POSTER, useInventoryStore } from '#base/context/inventory';
@@ -220,6 +220,7 @@ export const FurniturePresentOpenedWidget = () => {
             onPlaceInRoom={onPlaceInRoom}
             onPutInInventory={onPutInInventory}
             onGiveGift={onGiveGift}
+            onSenderProfile={() => openProfileByName(send, data.senderName)}
             onClose={onClose}
         />
     );

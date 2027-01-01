@@ -7,11 +7,19 @@
  * `ruler_view_vertical` (Flash builds those under ubuntu only); they get the black classic skins.
  */
 import { WiredStyle } from './WiredStyle';
+import { PLAIN_WIRED_PICKER } from './wiredStylePickers';
 
 export const VOLTER_WIRED_STYLE: WiredStyle = {
     name: 'volter',
     isVolter: true,
     useInnerBorder: false,
+    dark: false,
+    assetPrefixes: [ 'wired_styles_volter_' ],
+    scrollbarVariant: '100',
+    picker: PLAIN_WIRED_PICKER,
+    hierarchicalDropdown: null,
+    headerTypeColor: null,
+    headerNameColor: '#494949',
 
     radioButtonSpacing: 6,
     checkboxSpacing: 2,
@@ -63,6 +71,7 @@ export const VOLTER_WIRED_STYLE: WiredStyle = {
             width: 112,
             height: 15,
             borderVariant: null,
+            borderColor: null,
             fieldLeft: 0,
             fieldTop: 0,
             fieldRight: 0,
@@ -71,8 +80,8 @@ export const VOLTER_WIRED_STYLE: WiredStyle = {
             textColor: '#ffffff',
             backgroundColor: null,
             fieldBorderColor: '#ffffff',
-            hasCharLimitWarn: false,
-            hasWarningDisplay: false,
+            charLimitWarn: null,
+            warningDisplay: null,
         },
         dropdown: { variant: '200', width: 149, height: 22 },
         checkbox: { variant: '1', width: 17, height: 17 },

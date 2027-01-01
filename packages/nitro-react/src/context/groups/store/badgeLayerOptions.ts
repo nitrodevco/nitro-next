@@ -136,13 +136,17 @@ export const badgePartOffset = (options: BadgeLayerOptions, partWidth: number, p
     return { x: Math.floor(x), y: Math.floor(y) };
 };
 
-/** The part's bitmap and its mask, under `image.library.badgepart.url`. A part with no mask file has none. */
+/**
+ * The part's bitmap and its mask, under `image.library.badgepart.url`, whose doubled slashes are
+ * collapsed. A part with no mask file has none.
+ */
 export const badgePartImageUrls = (baseUrl: string, fileName: string, maskFileName: string): { image: string; mask: string | undefined } => {
     const strip = (name: string): string => name.replace('.gif', '').replace('.png', '');
+    const partUrl = (name: string): string => `${baseUrl.replace(/([^:/])\/{2,}/g, '$1/')}badgepart_${name}.png`;
     const mask = strip(maskFileName);
 
     return {
-        image: `${baseUrl}badgepart_${strip(fileName)}.png`,
-        mask: mask.length ? `${baseUrl}badgepart_${mask}.png` : undefined,
+        image: partUrl(strip(fileName)),
+        mask: mask.length ? partUrl(mask) : undefined,
     };
 };

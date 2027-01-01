@@ -3,8 +3,6 @@
  * hotel view: "Choose your style" (the look editor and, with login action 0, the name box) and
  * then, with action 1, "Choose your room".
  *
- * - The background is a vertical gradient, one colour down to a quarter of the height and blending
- *   to the other at half of it, with `hitchTile` tiled over everything.
  * - The main area is centred, or at 0 when the stage is narrower: then the right of it is cut off,
  *   as in Habbo. Its width is the name box's right edge: the name area starts 125 short of the look
  *   editor's right edge (982, where its widest text ends), and the 330-wide field sits 200 left of
@@ -21,16 +19,13 @@ import { useWebSocketContext } from '#base/context/communication';
 import { ONBOARDING_ACTION_NAME_CHANGE, ONBOARDING_ACTION_ROOM_SELECT, useOnboardingActions, useOnboardingStore } from '#base/context/onboarding';
 import { useTranslation } from '#base/context/system';
 import { useViewportSize } from '#base/hooks';
-import { Box, Gradient, LayoutImage, Region, toCssHexColor, useTextureFromUrl } from '#base/theme';
+import { Box, LayoutImage, Region } from '#base/theme';
 
 import { OnboardingAvatarEditorView } from './OnboardingAvatarEditorView';
+import { OnboardingBackground } from './OnboardingBackground';
 import { OnboardingNameView } from './OnboardingNameView';
 import { OnboardingRoomPickerView } from './OnboardingRoomPickerView';
 import { OnboardingImage, OnboardingText } from './OnboardingWidgets';
-
-/** The background gradient's colours. */
-const TOP_COLOR = 0x0c5a7f;
-const BOTTOM_COLOR = 0x0c3a65;
 
 /** The main area's top. */
 const MAIN_Y = 95;
@@ -44,39 +39,6 @@ const NAME_FIELD = { x: NAME_AREA_X - (NAME_AREA_WIDTH / 2), y: MAIN_Y - 50 };
 const MAIN_WIDTH = NAME_FIELD.x + 330;
 /** Tall enough for both steps' lowest buttons; a press only reaches what is inside it. */
 const ONBOARDING_MAIN_HEIGHT = 520;
-
-/** The gradient, then the tiles over it. */
-const OnboardingBackground = ({ width, height }: { width: number; height: number }) => {
-    const tiles = useTextureFromUrl(LayoutImage('habbo-friend-bar-com/hitchTile.png'));
-    const quarter = Math.round(height / 4);
-    const half = Math.round(height / 2);
-
-    return (
-        <>
-            <Region
-                backgroundColor={toCssHexColor(TOP_COLOR)}
-                layout={{ position: 'absolute', left: 0, top: 0, width, height: quarter }}
-            />
-            <Gradient
-                color1={0xff000000 | TOP_COLOR}
-                color2={0xff000000 | BOTTOM_COLOR}
-                direction="down"
-                layout={{ position: 'absolute', left: 0, top: quarter, width, height: half - quarter }}
-            />
-            <Region
-                backgroundColor={toCssHexColor(BOTTOM_COLOR)}
-                layout={{ position: 'absolute', left: 0, top: half, width, height: height - half }}
-            />
-            {tiles && (
-                <pixiTilingSprite
-                    texture={tiles}
-                    eventMode="none"
-                    layout={{ position: 'absolute', left: 0, top: 0, width, height }}
-                />
-            )}
-        </>
-    );
-};
 
 export const OnboardingView = () => {
     const t = useTranslation();

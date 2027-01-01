@@ -1,9 +1,12 @@
+// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type CheckUserNameResultMessageType = {
     resultCode: number;
     name: string;
     nameSuggestions: string[];
+    /** The check was for the paid name change (`CheckUserNameComposer`'s flag). */
+    paidNameChange: boolean;
 };
 
 export class CheckUserNameResultMessage implements IIncomingPacket<CheckUserNameResultMessageType> {
@@ -12,6 +15,7 @@ export class CheckUserNameResultMessage implements IIncomingPacket<CheckUserName
             resultCode: 0,
             name: '',
             nameSuggestions: [],
+            paidNameChange: false,
         };
 
         packet.resultCode = wrapper.readInt();
@@ -21,6 +25,8 @@ export class CheckUserNameResultMessage implements IIncomingPacket<CheckUserName
             packet.nameSuggestions.push(wrapper.readString());
             v1--;
         }
+
+        if (wrapper.bytesAvailable) packet.paidNameChange = wrapper.readBoolean();
 
         return packet;
     }

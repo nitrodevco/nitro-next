@@ -17,6 +17,7 @@ export * from './textRestrict';
 export * from './traxPacks';
 export * from './userEffects';
 export * from './wiredFormValidation';
+export * from './wiredHolidayHeader';
 export * from './WiredRewardRow';
 export * from './wiredStorageLength';
 export * from './wiredUiElements';

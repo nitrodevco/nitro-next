@@ -216,7 +216,12 @@ export const layoutTemplate = (elements: readonly TemplateElement[], input: Temp
     arrange?.(element => windows.get(element));
 
     for (const [ element, window ] of windows) {
+        // What the code sized in a list may have taken it past its height, or back under it.
+        if (arrange && (window instanceof ScrollableWindow)) window.updateScrollbar();
+
         const rect = rectInParentElement(window);
+
+        if (arrange && !window.visible && (input.visibleOf?.(element) ?? !element.hidden)) rect.hidden = true;
 
         if (window instanceof ScrollableWindow && window.list) {
             const { list, scrollbar } = window;

@@ -26,6 +26,8 @@ export interface ScrollbarProps {
     variant?: string;
     defaultVariant?: string;
     tintColor?: string;
+    /** The track's own colour; `tintColor` is the lift's. */
+    trackTintColor?: string;
     /**
      * What happens once the content fits. `true` (the default) removes the scrollbar; `false` keeps
      * it disabled, lift filling the track and no input, as a layout's own `scrollbar_*` window
@@ -51,7 +53,7 @@ export const createScrollbar = (displayName: string, cascadeKey: string, axis: '
 
     const Component = forwardRef<PixiContainer, ScrollbarProps>(
         (
-            { trackRef, thumbSize, thumbOffset, scrollable, onTrackPointerDown, onThumbPointerDown, stepBackward, stepForward, variant, defaultVariant, tintColor, hideWhenDisabled = true, layout },
+            { trackRef, thumbSize, thumbOffset, scrollable, onTrackPointerDown, onThumbPointerDown, stepBackward, stepForward, variant, defaultVariant, tintColor, trackTintColor, hideWhenDisabled = true, layout },
             ref,
         ) => {
             const { resolvedVariant, ownCascade } = useResolvedVariant(cascadeKey, variant, defaultVariant);
@@ -83,6 +85,7 @@ export const createScrollbar = (displayName: string, cascadeKey: string, axis: '
                         <Track
                             ref={node => trackRef(node)}
                             defaultVariant={resolvedVariant}
+                            tintColor={trackTintColor}
                             disabled={disabled}
                             // `relative_*_scale_fixed` across: in a rect wider than its art the track stays as wide as the arrows.
                             layout={{ alignSelf: 'flex-start' }}

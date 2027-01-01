@@ -10,6 +10,7 @@ import { useWindowVisibility } from '#base/hooks';
 
 import { AvatarEditorComponent, CatalogWrapper, FriendListWrapper, InventoryComponent, MysteryBoxToolbarExtensionComponent, NavigatorComponent, NavigatorRoomEventInfoComponent, PurseComponent, RoomWrapper, ToolbarChatSettingsComponent, ToolbarOtherSettingsComponent, ToolbarSoundSettingsComponent, ToolbarWordFilterComponent, WiredChestComponent, WiredContractComponent, WiredLinkComponent, WiredMenuComponent, WiredRewardNotificationsComponent, WiredSelfDonationComponent, WiredSetupComponent, WiredTransactionsComponent, WiredUiComponent } from './components';
 import { AchievementResolutionsComponent, AchievementsComponent } from './components/achievements';
+import { AvatarCreationComponent } from './components/avatar-switcher';
 import { TargetedOfferComponent } from './components/catalog/TargetedOfferComponent';
 import { CollectiblesComponent } from './components/collectibles';
 import { CursedDragonAdoptionComponent } from './components/cursed-dragon-adoption';
@@ -32,6 +33,7 @@ import { useRegisterHandlers } from './hooks';
 import { Box, ModalLayer, TooltipLayer, WindowLayer } from './theme';
 import { loadBackgroundLibraries } from './utils';
 import { PaidNameChangeView } from './views/avatar-editor/PaidNameChangeView';
+import { AvatarSwitcherView } from './views/avatar-switcher/AvatarSwitcherView';
 import { BadgeLeaderboardView } from './views/badge-leaderboard/BadgeLeaderboardView';
 import { CampaignCalendarView } from './views/campaign/CampaignCalendarView';
 import { MallOfferMinimizedView } from './views/catalog/targeted-offers/MallOfferMinimizedView';
@@ -240,6 +242,7 @@ export const MainView = () => {
                     <PetTrainingView />
                     <NameChangeView />
                     <PaidNameChangeView />
+                    <AvatarSwitcherView />
                     <ClientModuleWindowsView />
                     <UserProfileComponent />
                     <CollectiblesComponent />
@@ -272,9 +275,10 @@ export const MainView = () => {
                     <TooltipLayer />
                 </ViewErrorBoundaries>
             </WindowLayer>
-            {/* The new user flow: over the whole client while it runs. */}
+            {/* The new user flow, and making another avatar: over the whole client while they run. */}
             <ViewErrorBoundaries>
                 <OnboardingComponent />
+                <AvatarCreationComponent />
             </ViewErrorBoundaries>
         </>
     );

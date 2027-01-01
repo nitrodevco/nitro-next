@@ -80,23 +80,6 @@ export const getPaidNameChangeRequirements = (offer: IPaidNameChangeOffer | null
     return { met, blocker };
 };
 
-/**
- * Whether the answer to a check makes `name` (the answer's spelling) one the user may change to.
- * Free by the server's word; or, when the server calls it in use or not a name, one of the user's
- * reserved names (as spelled) or the user's own name in other case. Too short, too long or a change
- * not allowed stays refused.
- */
-export const isPaidNameChangeNameAvailable = (resultCode: number, name: string, reservedNames: readonly IReservedName[] | null, userName: string): boolean => {
-    if (resultCode === PAID_NAME_CHANGE_CHECK_RESULT.Available) return true;
-
-    if ((resultCode !== PAID_NAME_CHANGE_CHECK_RESULT.InUse) && (resultCode !== PAID_NAME_CHANGE_CHECK_RESULT.Invalid)) return false;
-
-    const reserved = !!reservedNames?.some(reservedName => reservedName.name === name);
-    const ownInOtherCase = (name.toLowerCase() === userName.toLowerCase()) && (name !== userName);
-
-    return reserved || ownInOtherCase;
-};
-
 /** Nothing under way, a check of `name` sent, `name` checked and free, a change sent, a release sent. */
 export type PaidNameChangeState =
     | { kind: 'idle' }

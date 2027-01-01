@@ -835,3 +835,25 @@ void test('the static resizeToAccommodateChildren: as far as the shown children 
     assert.equal(list.x, 4);
     assert.deepEqual([ content.x, content.y, content.width, content.height ], [ 6, 30, 278, 182 ]);
 });
+
+void test('what the code sizes once the window is laid out shows and hides its scrollbar', { skip: listSkin.skip }, () => {
+    const row = element('container', [ 0, 0, 180, 80 ], { name: 'row' });
+    const list = element('scrollable_itemlist_vertical', [ 0, 0, 200, 100 ], { children: [ row ] });
+    const scrollbarAt = (height: number) => layoutTemplate([ list ], skinned, undefined, windowOf => windowOf(row)!.setHeight(height)).get(list)!.scroll!.scrollbar;
+
+    assert.equal(scrollbarAt(80), undefined);
+    assert.notEqual(scrollbarAt(120), undefined);
+});
+
+void test('a window the code hides as it lays the window out is not drawn, one hidden already says nothing', () => {
+    const shown = element('container', [ 0, 0, 10, 10 ]);
+    const hidden = element('container', [ 0, 0, 10, 10 ], { hidden: true });
+    const root = element('container', [ 0, 0, 100, 100 ], { children: [ shown, hidden ] });
+    const rects = layoutTemplate([ root ], input(undefined), undefined, (windowOf) => {
+        windowOf(shown)!.visible = false;
+    });
+
+    assert.equal(rects.get(shown)!.hidden, true);
+    assert.equal(rects.get(hidden)!.hidden, undefined);
+    assert.equal(rects.get(root)!.hidden, undefined);
+});

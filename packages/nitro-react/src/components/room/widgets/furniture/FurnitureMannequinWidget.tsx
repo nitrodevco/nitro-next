@@ -2,6 +2,7 @@ import { AvatarGenderType, RoomControllerLevelEnum, RoomObjectVariableEnum, Room
 import { SetMannequinFigureComposer, SetMannequinNameComposer, UseFurnitureComposer } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
 
+import { openClubCenter } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useIsRoomOwner, useOwnControllerLevel, useRoom, useRoomWidget, useRoomWidgetActions } from '#base/context/room';
 import { useOwnClubLevel, useOwnUserFigure, useOwnUserGender } from '#base/context/user';
@@ -99,6 +100,10 @@ export const FurnitureMannequinWidget = () => {
                 onClose();
             }}
             onWear={onWear}
+            onGetClub={() => {
+                openClubCenter(send);
+                onClose();
+            }}
             onClose={onClose}
         />
     );

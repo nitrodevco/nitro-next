@@ -31,7 +31,7 @@ const HEADER_BUTTONS: Record<string, HeaderButtonField> = { header_button_close:
 const HEADER_BUTTON_FIELDS = [ 'headerClose', 'headerHelp' ] as const;
 
 const sameTemplateRect = (a: TemplateRect | undefined, b: TemplateRect | undefined) => a === b
-    || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.clip === b.clip && a.fontSize === b.fontSize
+    || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.clip === b.clip && a.hidden === b.hidden && a.fontSize === b.fontSize
         && JSON.stringify(a.scroll) === JSON.stringify(b.scroll)
         && a.scrollContent?.width === b.scrollContent?.width && a.scrollContent?.height === b.scrollContent?.height);
 
@@ -78,6 +78,8 @@ export interface TemplateBinding {
     fitToBitmap?: boolean;
     /** A plain window fills its rect with its colour. */
     background?: boolean;
+    /** A shape's `stroke_color`, `0xAARRGGBB`, over its layout's. */
+    strokeColor?: number;
     /** A bitmap's `pivotPoint`, over its `pivot_point`. */
     pivot?: PivotPoint;
     /** A bubble's pointer side (`IBubbleWindow.direction`), over its `direction` var. */
@@ -175,8 +177,15 @@ export interface TemplateBinding {
     spacing?: number;
     /** An item grid's `verticalSpacing` between its rows, over its `spacing` (`IItemGridWindow.verticalSpacing`). */
     verticalSpacing?: number;
-    /** A scrollable list's `autoHideScrollBar`: `false` keeps its scrollbar, disabled, while its items fit. */
+    /**
+     * A scrollable list's `autoHideScrollBar`: `false` keeps its scrollbar, disabled, while its items
+     * fit. On a layout's own scrollbar, `true` hides it while it is disabled.
+     */
     autoHideScrollBar?: boolean;
+    /** A layout's own scrollbar: the `color` its code sets on `slider_track` and `slider_bar`. */
+    scrollBarColors?: { track: number; bar: number };
+    /** The `style` of a scrollable list's own scrollbar, over its layout's. */
+    scrollBarStyle?: string;
     /**
      * A scrollable list's vertical scroll, 0 (top) to 1 (bottom). Applied on each change, once the
      * list has laid out the items bound with it.
@@ -206,6 +215,8 @@ export interface TemplateBinding {
     etchingPosition?: EtchingPosition;
     /** An input's `ITextFieldWindow.italic`. */
     italic?: boolean;
+    /** A text's `defaultTextFormat.align`, over what its `auto_size` gives it. */
+    textAlign?: 'left' | 'center' | 'right';
     /** A text's `ITextWindow.bold`, over its layout's. */
     bold?: boolean;
     /** A text's `ITextWindow.underline`, over its layout's. */

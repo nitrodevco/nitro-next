@@ -1,8 +1,9 @@
 /**
  * The frame of the ubuntu-styled wired trading windows (`AbstractUbuntuWiredUI`): the `frame`
  * template around a list of parts, as wide as `width` and as high as its parts. With `scroll` the
- * parts scroll between `minHeight` and `maxHeight`; the footer is the last part and scrolls with
- * them, as in Flash, unless it is given as `stickyFooter`, which stays under them.
+ * parts scroll between `minHeight` and `maxHeight`, or once the window would be taller than the
+ * desktop; the footer is the last part and scrolls with them, as in Flash, unless it is given as
+ * `stickyFooter`, which stays under them.
  *
  * The window is centred the first time it shows; with `rememberLocation` it keeps its place after
  * that.
@@ -10,7 +11,7 @@
 import { Container } from 'pixi.js';
 import { ReactNode, useState } from 'react';
 
-import { Box, Frame, GetDesktopSize, useLayoutSize } from '#base/theme';
+import { Box, Frame, GetDesktopSize, useLayoutSize, useViewportSize } from '#base/theme';
 import { WiredScrollList } from '#base/views/wired-setup/kit/WiredScrollList';
 import { WiredSpacer } from '#base/views/wired-setup/kit/WiredSpacer';
 import { WiredStyleProvider } from '#base/views/wired-setup/kit/WiredStyleContext';
@@ -25,7 +26,8 @@ export interface WiredTradingFrameProps {
     /** A literal, already translated. */
     title: string;
     width: number;
-    scroll?: { minHeight: number; maxHeight: number };
+    /** `'desktop'` keeps all of the window on the desktop. */
+    scroll?: { minHeight: number; maxHeight: number } | 'desktop';
     /** The footer, under the parts that scroll. */
     stickyFooter?: ReactNode;
     xOffsetFromCenter?: number;
@@ -48,8 +50,12 @@ export const WiredTradingFrame = ({ id, title, width, scroll, stickyFooter, xOff
     const shown = parts.filter(part => (part !== null) && (part !== false) && (part !== undefined));
     const contentWidth = width - (FRAME_MARGIN_SIDE * 2);
     const style = UBUNTU_WIRED_STYLE;
+    const desktop = useViewportSize();
+    const reserved = stickyFooter ? Math.ceil(footerHeight) : 0;
     // The list's limits are what the footer leaves, the space over it scrolling with the parts.
-    const reserved = stickyFooter ? (Math.ceil(footerHeight) + style.sectionSpacing) : 0;
+    const given = (scroll && (scroll !== 'desktop')) ? { ...scroll, reserved: reserved + (stickyFooter ? style.sectionSpacing : 0) } : { minHeight: 0, maxHeight: desktop.height - FRAME_MARGIN_TOP - FRAME_MARGIN_BOTTOM, reserved };
+    const minHeight = Math.max(0, given.minHeight - given.reserved);
+    const maxHeight = Math.max(minHeight, given.maxHeight - given.reserved);
 
     const list = shown.map((part, index) => (
         <Box
@@ -73,6 +79,7 @@ export const WiredTradingFrame = ({ id, title, width, scroll, stickyFooter, xOff
                 rememberPosition={rememberLocation}
                 centered={!openOffset && !xOffsetFromCenter}
                 defaultPosition={centeredAt}
+                keepFullHeightVisible={scroll === 'desktop'}
                 onClose={onClose}
                 // The template's `margin_*` vars move the content.
                 margins={[ FRAME_MARGIN_SIDE, FRAME_MARGIN_TOP, FRAME_MARGIN_SIDE, FRAME_MARGIN_BOTTOM ]}
@@ -85,8 +92,8 @@ export const WiredTradingFrame = ({ id, title, width, scroll, stickyFooter, xOff
                     {scroll
                         ? (
                                 <WiredScrollList
-                                    minHeight={Math.max(0, scroll.minHeight - reserved)}
-                                    maxHeight={Math.max(0, scroll.minHeight - reserved, scroll.maxHeight - reserved)}
+                                    minHeight={minHeight}
+                                    maxHeight={maxHeight}
                                     spacing={0}
                                 >
                                     {list}

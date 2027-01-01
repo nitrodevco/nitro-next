@@ -3,6 +3,7 @@ export * from './assetBundles';
 export * from './assetOverlayCheck';
 export * from './assetOverlays';
 export * from './avatarEditorParts';
+export * from './avatarNameRules';
 export * from './avatarTurn';
 export * from './badgeLocalization';
 export * from './callPageFunction';
