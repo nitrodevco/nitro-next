@@ -15,7 +15,7 @@ import { ViewErrorBoundary } from '#base/views/system/ViewErrorBoundary';
 
 import { DataWindowView } from './DataWindowView';
 
-/** Over every window's own z-index (they count up from 100), under `ToolbarExtendedMenu`'s 80000. */
+/** Over every window, an `onTop` `Frame` (from 60000) included, under `ToolbarExtendedMenu`'s 80000. */
 const ON_TOP_Z_INDEX = 70000;
 const ABOVE_ON_TOP_Z_INDEX = 75000;
 

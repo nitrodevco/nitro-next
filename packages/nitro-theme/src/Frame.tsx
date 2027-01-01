@@ -12,6 +12,9 @@ import { BackgroundLayer, ShadowLayer } from './layer';
 import { Scaler, ScalerDirection } from './Scaler';
 import { DropShadowConfig, expandSides, FrameOverride, getWindowLayer, isFramelessVariant, subscribeWindowLayer, ThemeProps, ThemeVariant, useFrameOverride, WindowPlacedContext } from './utils';
 
+/** Over every other frame (they count up from 100), under the client modules' `onTop` windows (70000). */
+const ON_TOP_Z_INDEX = 60000;
+
 export type FrameVariant = ThemeVariant;
 
 export interface FrameProps extends Omit<ThemeProps<FrameVariant>, 'dropShadow'> {
@@ -81,6 +84,11 @@ export interface FrameProps extends Omit<ThemeProps<FrameVariant>, 'dropShadow'>
      * where its box is, such as a template's own root in a preview.
      */
     keepOnDesktop?: boolean;
+    /**
+     * Keeps the window over every one without this, whichever was pressed last (window context 2's
+     * desktop). Those with it raise over each other.
+     */
+    onTop?: boolean;
     /** Opens the frame centered in the viewport (`window.center()`) rather than at `defaultPosition` - see `FrameDragOptions.centered`. */
     centered?: boolean;
     /** Told where the frame is after it was centered or dragged, for a caller that keeps the position itself. */
@@ -217,6 +225,7 @@ export const Frame = ({
     keepFullHeightVisible,
     keepOnDesktop = true,
     centered,
+    onTop,
     onPositionChange,
     onClose,
     onResize,
@@ -343,7 +352,7 @@ export const Frame = ({
                 ref={attachFrame}
                 x={offset.dx}
                 y={offset.dy}
-                zIndex={zIndex}
+                zIndex={onTop ? (ON_TOP_Z_INDEX + zIndex) : zIndex}
                 renderable={revealed}
                 alpha={alpha}
                 /*

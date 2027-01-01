@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoomPollActions, useRoomStore } from '#base/context/room';
 import { useTranslation, useWindowActions } from '#base/context/system';
-import { ROOM_POLL_CANCEL_CONFIRM_FRAME_ID, RoomPollCancelConfirmView } from '#base/views/room-widgets/poll/RoomPollCancelConfirmView';
+import { RoomPollCancelConfirmView } from '#base/views/room-widgets/poll/RoomPollCancelConfirmView';
 import { RoomPollOfferView } from '#base/views/room-widgets/poll/RoomPollOfferView';
 import { RoomPollQuestionView } from '#base/views/room-widgets/poll/RoomPollQuestionView';
 
@@ -37,7 +37,7 @@ export const RoomPollWidget = () => {
     const poll = useRoomStore(x => x.poll);
     const { closePoll } = useRoomPollActions();
     const { send } = useWebSocketContext();
-    const { showAlert, bringWindowToFront } = useWindowActions();
+    const { showAlert } = useWindowActions();
     const t = useTranslation();
     const [ progress, setProgress ] = useState<PollProgress>(EMPTY_PROGRESS);
 
@@ -132,12 +132,6 @@ export const RoomPollWidget = () => {
 
     const setCancelling = (isCancelling: boolean) => setProgress(previous => ({ ...previous, isCancelling }));
 
-    const cancel = () => {
-        // Flash keeps the confirmation over every window; here the press has just raised this one.
-        if (progress.isCancelling) bringWindowToFront(ROOM_POLL_CANCEL_CONFIRM_FRAME_ID);
-        else setCancelling(true);
-    };
-
     return (
         <>
             <RoomPollQuestionView
@@ -150,7 +144,7 @@ export const RoomPollWidget = () => {
                 onToggleChoice={toggleChoice}
                 onChangeText={text => setProgress(previous => ({ ...previous, text }))}
                 onSubmit={submit}
-                onCancel={cancel}
+                onCancel={() => setCancelling(true)}
             />
             {progress.isCancelling && (
                 <RoomPollCancelConfirmView

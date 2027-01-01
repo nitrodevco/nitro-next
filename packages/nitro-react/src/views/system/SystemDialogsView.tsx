@@ -178,7 +178,7 @@ const SystemMessageDialogView = ({ dialog }: { dialog: SystemMessageDialog }) =>
         dialog.onClose?.('WE_OK');
     };
 
-    const frame = useTemplateFrame({ id: systemDialogFrameId(dialog.id), modal: dialog.modal, centered: !dialog.modal, rememberPosition: false, onClose: cancel });
+    const frame = useTemplateFrame({ id: systemDialogFrameId(dialog.id), modal: dialog.modal, centered: !dialog.modal, onTop: !dialog.modal, rememberPosition: false, onClose: cancel });
 
     if (!illustrationFetched) return null;
 

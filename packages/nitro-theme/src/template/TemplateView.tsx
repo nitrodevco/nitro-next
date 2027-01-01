@@ -68,7 +68,7 @@ export interface TemplateViewProps {
     rootOverride?: FrameOverride;
 }
 
-export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<FrameProps, 'defaultPosition' | 'centered' | 'keepFullHeightVisible' | 'onPositionChange' | 'onClose' | 'resizeDirection' | 'rememberPosition' | 'themePosition' | 'rememberSize' | 'closeButtonVisible' | 'closeButtonVariant' | 'onHelp' | 'onPointerTap' | 'onPointerDown' | 'headerChildren'> & {
+export type TemplateFrameOptions = Required<Pick<FrameProps, 'id'>> & Pick<FrameProps, 'defaultPosition' | 'centered' | 'onTop' | 'keepFullHeightVisible' | 'onPositionChange' | 'onClose' | 'resizeDirection' | 'rememberPosition' | 'themePosition' | 'rememberSize' | 'closeButtonVisible' | 'closeButtonVariant' | 'onHelp' | 'onPointerTap' | 'onPointerDown' | 'headerChildren'> & {
     /**
      * A modal dialog's frame, drawn inside a `ModalDialog`: it stays in the modal's layer, which
      * centres it, instead of going onto the desktop under the backdrop.
