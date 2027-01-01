@@ -26,6 +26,8 @@ export interface FurniturePresentOpenedViewProps {
     onPlaceInRoom: () => void;
     onPutInInventory: () => void;
     onGiveGift: () => void;
+    /** The sender's head was clicked; only for a known sender. */
+    onSenderProfile: () => void;
     onClose: () => void;
 }
 
@@ -33,10 +35,8 @@ export interface FurniturePresentOpenedViewProps {
  * An opened gift (`PresentFurniWidget`, `packagecard_new_opened`): the prize's picture and message
  * and, for a known sender, their head and a give gift button. The room and inventory buttons show as
  * the widget offers them.
- *
- * Not ported: opening the sender's profile from their head.
  */
-export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, showClose, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onClose }: FurniturePresentOpenedViewProps) => {
+export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSender, message, icon, showKeepInRoom, showPlaceInRoom, showPutInInventory, showClose, onKeepInRoom, onPlaceInRoom, onPutInInventory, onGiveGift, onSenderProfile, onClose }: FurniturePresentOpenedViewProps) => {
     const t = useTranslation();
     const knownSender = !!senderName.length;
     const head = useAvatarImageTexture((knownSender && senderFigure) ? senderFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
@@ -70,6 +70,7 @@ export const FurniturePresentOpenedView = ({ senderName, senderFigure, trustedSe
                 },
                 gift_message: (message !== undefined) ? { caption: message } : { visible: false },
                 give_gift_button: knownSender ? { caption: t('widget.furni.present.give_gift', senderName, { name: senderName }), onPointerTap: onGiveGift } : { visible: false },
+                avatar_image_region: knownSender ? { onPointerTap: onSenderProfile } : { disabled: true },
                 avatar_image: {
                     children: head.texture && (
                         <ThemeImage

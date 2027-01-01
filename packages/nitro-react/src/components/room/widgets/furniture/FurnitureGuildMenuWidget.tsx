@@ -1,8 +1,8 @@
-import { NitroLogger, RoomObjectCategoryEnum, RoomObjectWidgetRequestEvent } from '@nitrodevco/nitro-api';
+import { RoomObjectCategoryEnum, RoomObjectWidgetRequestEvent } from '@nitrodevco/nitro-api';
 import { GuildFurniContextMenuInfoMessageType, JoinHabboGroupComposer } from '@nitrodevco/nitro-packets';
 import { useEffect } from 'react';
 
-import { goToRoom, openGroupInfo } from '#base/commands';
+import { goToRoom, openGroupForum, openGroupInfo } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoomWidget, useRoomWidgetActions } from '#base/context/room';
 import { useWiredStore } from '#base/context/wired';
@@ -53,8 +53,7 @@ export const FurnitureGuildMenuWidget = () => {
                     onClose();
                 }}
                 onForum={() => {
-                    // Not ported: the forum window.
-                    NitroLogger.events('RoomWidgetRequest', 'guild forum', data.guildId);
+                    openGroupForum(send, data.guildId);
                     onClose();
                 }}
             />

@@ -6,10 +6,7 @@ import { useCatalogWidgetView } from '../catalogWidgetView';
 
 /**
  * The group front page's buy button (`start_guild_purchase` in `layout_guild_frontpage`): it asks
- * for the group creation info and closes the catalogue.
- *
- * Not ported: the group creator that `GuildCreationInfoMessage` opens, which belongs to the groups
- * manager, so the answer is not acted on.
+ * for the group creation info, whose answer opens the group creator, and closes the catalogue.
  */
 export const CatalogBuyGuildWidgetView = (_props: CatalogWidgetProps) => {
     const { send } = useWebSocketContext();

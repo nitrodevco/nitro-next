@@ -1,6 +1,7 @@
 import { RoomObjectCategoryEnum, RoomObjectVariableEnum, RoomObjectWidgetRequestEvent } from '@nitrodevco/nitro-api';
 import { PresentOpenComposer } from '@nitrodevco/nitro-packets';
 
+import { openProfileByName } from '#base/commands';
 import { useCatalogGiftReceiverActions } from '#base/context/catalog-purchase';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoom, useRoomWidget, useRoomWidgetActions } from '#base/context/room';
@@ -70,6 +71,7 @@ export const FurniturePresentWidget = () => {
             canGiveGift={isController && !!purchaserName.length}
             onOpen={onOpen}
             onGiveGift={onGiveGift}
+            onSenderProfile={() => openProfileByName(send, purchaserName)}
             onClose={onClose}
         />
     );
