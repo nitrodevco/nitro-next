@@ -1,15 +1,14 @@
 import { AvatarGenderType } from '@nitrodevco/nitro-api';
 
-import { useTranslation } from '#base/context/system';
+import { useConfigValue, useTranslation } from '#base/context/system';
 import { LayoutImage, TemplateWindow, TemplateWindows, ThemeImage, useAvatarImageTexture } from '#base/theme';
 
 /**
  * A wrapped gift (`PresentFurniWidget`, `packagecard_new`): the note, the sender's head or
  * `gift_incognito`, and open and give gift buttons when the widget offers them. A trusted sender
  * gets the staff card, anyone else a warning banner. A trusted gift from no one shows `staff_image`
- * instead of a head.
- *
- * Not ported: the hotel's own gift card art (`catalog.gift_wrapping_new.gift_card`).
+ * instead of a head. An untrusted gift's card is the hotel's own (`catalog.gift_wrapping_new.gift_card`)
+ * when it names one.
  */
 export interface FurniturePresentViewProps {
     message: string;
@@ -39,6 +38,7 @@ const INCOGNITO_SIZE = { width: 37, height: 48 };
 
 export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, trustedSender, canOpen, canGiveGift, onOpen, onGiveGift, onSenderProfile, onClose }: FurniturePresentViewProps) => {
     const t = useTranslation();
+    const giftCard = useConfigValue<string>('catalog.gift_wrapping_new.gift_card') ?? '';
     const knownSender = !!purchaserName.length;
     const head = useAvatarImageTexture((knownSender && purchaserFigure) ? purchaserFigure : undefined, AvatarGenderType.Male, { headOnly: true, cropped: true, direction: 2 });
 
@@ -83,7 +83,9 @@ export const FurniturePresentView = ({ message, purchaserName, purchaserFigure, 
                 warning_foreground_border: trustedSender ? {} : { color: UNTRUSTED_BANNER_COLOR },
                 warning_icon: trustedSender ? {} : { asset: LayoutImage('habbo-window-manager-com/catalogue_icon_alert_s.png') },
                 warning_text: trustedSender ? {} : { caption: t('gift.untrusted.banner.text', purchaserName, { name: 'not trusted gift sender' }) },
-                gift_card: trustedSender ? { asset: LayoutImage('habbo-window-manager-com/catalogue_giftcard_staff.png') } : {},
+                gift_card: trustedSender
+                    ? { asset: LayoutImage('habbo-window-manager-com/catalogue_giftcard_staff.png') }
+                    : (giftCard.length ? { asset: `\${image.library.url}Giftcards/${giftCard}.png` } : {}),
                 staff_image: { visible: trustedSender },
                 avatar_image_region: knownSender ? { onPointerTap: onSenderProfile } : { disabled: true },
                 avatar_image: knownSender

@@ -5,29 +5,32 @@ import { Box, ModalDialog, TemplateWindow, TemplateWindows, ThemeImage, useTempl
 
 /**
  * What the mystery box held (`mystery_box_reward`): the furni's image at scale 64, facing 90
- * degrees, centred in `bitmap_container` over the achievement star.
- *
- * Not ported: the icons of effect (`e`) and subscription (`h`) prizes, which show the star alone.
+ * degrees, or an effect's or the club's icon, centred in `bitmap_container` over the achievement star.
  */
 export interface FurnitureMysteryBoxRewardViewProps {
-    /** The prize's furni class name, for a floor (`s`) or wall (`i`) item; nothing is drawn for other prizes. */
+    /** The prize's furni class name, for a floor (`s`) or wall (`i`) item. */
     rewardType: string | undefined;
     rewardColorIndex: number;
+    /** The picture of a prize that is no furni. */
+    rewardIcon: string | undefined;
     onClose: () => void;
 }
 
-export const FurnitureMysteryBoxRewardView = ({ rewardType, rewardColorIndex, onClose }: FurnitureMysteryBoxRewardViewProps) => {
+export const FurnitureMysteryBoxRewardView = ({ rewardType, rewardColorIndex, rewardIcon, onClose }: FurnitureMysteryBoxRewardViewProps) => {
     const frame = useTemplateFrame({ id: 'mystery-box-reward', modal: true, draggable: false, rememberPosition: false, onClose });
     const reward = useFurnitureImageTexture(rewardType, rewardColorIndex, 90, RoomGeometryScaleType.ZoomedIn);
 
-    // The container takes the bitmap's size, then one more across.
+    // The container takes the bitmap's size, then one more across. An icon is under its least size.
     const arrange = ({ find }: TemplateWindows) => {
         const container = find('bitmap_container');
 
-        if (!container || !reward.texture) return;
+        if (!container || !(rewardIcon || reward.texture)) return;
 
-        container.setWidth(reward.width);
-        container.setHeight(reward.height);
+        if (reward.texture) {
+            container.setWidth(reward.width);
+            container.setHeight(reward.height);
+        }
+
         container.setWidth(container.width + 1);
     };
 
@@ -39,13 +42,17 @@ export const FurnitureMysteryBoxRewardView = ({ rewardType, rewardColorIndex, on
                 arrange={arrange}
                 bindings={{
                     bitmap_container: {
-                        children: reward.texture && (
+                        children: (rewardIcon || reward.texture) && (
                             <Box layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                                <ThemeImage
-                                    texture={reward.texture}
-                                    width={reward.width}
-                                    height={reward.height}
-                                />
+                                {rewardIcon
+                                    ? <ThemeImage src={rewardIcon} />
+                                    : (
+                                            <ThemeImage
+                                                texture={reward.texture}
+                                                width={reward.width}
+                                                height={reward.height}
+                                            />
+                                        )}
                             </Box>
                         ),
                     },

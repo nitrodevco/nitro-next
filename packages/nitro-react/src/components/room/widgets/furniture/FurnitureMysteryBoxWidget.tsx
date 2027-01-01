@@ -8,8 +8,19 @@ import { getMysteryBoxKeyColor, useOwnUserId, useUserStore } from '#base/context
 import { MysteryBoxData } from '#base/handlers';
 import { useRoomFurnitureData } from '#base/hooks';
 import { getFurnitureDataForProductType } from '#base/utils';
+import { pixelEffectIcon, SUBSCRIPTION_PRODUCT_ICON } from '#base/views/catalog/catalogProductIcons';
 import { FurnitureMysteryBoxRewardView } from '#base/views/room-widgets/furniture/FurnitureMysteryBoxRewardView';
 import { FurnitureMysteryBoxView } from '#base/views/room-widgets/furniture/FurnitureMysteryBoxView';
+
+/** The picture of an effect (`e`) or club (`h`) prize. */
+const prizeIcon = (contentType: string, classId: number): string | undefined => {
+    switch (contentType) {
+        case 'e': return pixelEffectIcon(classId);
+        case 'h': return SUBSCRIPTION_PRODUCT_ICON;
+    }
+
+    return undefined;
+};
 
 /**
  * A mystery box, which cannot be opened alone: using it starts a wait for whoever holds the
@@ -41,6 +52,7 @@ export const FurnitureMysteryBoxWidget = () => {
             <FurnitureMysteryBoxRewardView
                 rewardType={product?.className}
                 rewardColorIndex={product?.colorIndex ?? 0}
+                rewardIcon={prizeIcon(data.prize.contentType, data.prize.classId)}
                 onClose={onClose}
             />
         );

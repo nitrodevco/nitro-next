@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useWebSocketContext } from '#base/context/communication';
 import { useRoomPollActions, useRoomStore } from '#base/context/room';
 import { useTranslation, useWindowActions } from '#base/context/system';
+import { ROOM_POLL_CANCEL_CONFIRM_FRAME_ID, RoomPollCancelConfirmView } from '#base/views/room-widgets/poll/RoomPollCancelConfirmView';
 import { RoomPollOfferView } from '#base/views/room-widgets/poll/RoomPollOfferView';
 import { RoomPollQuestionView } from '#base/views/room-widgets/poll/RoomPollQuestionView';
 
@@ -21,9 +22,11 @@ type PollProgress = {
     inFollowUp: boolean;
     selected: string[];
     text: string;
+    /** The user is being asked whether to give the poll up. */
+    isCancelling: boolean;
 };
 
-const EMPTY_PROGRESS: PollProgress = { pollId: 0, index: 0, category: 0, inFollowUp: false, selected: [], text: '' };
+const EMPTY_PROGRESS: PollProgress = { pollId: 0, index: 0, category: 0, inFollowUp: false, selected: [], text: '', isCancelling: false };
 
 /**
  * Polls the server puts to the user: the offer, then its questions one at a time.
@@ -34,7 +37,7 @@ export const RoomPollWidget = () => {
     const poll = useRoomStore(x => x.poll);
     const { closePoll } = useRoomPollActions();
     const { send } = useWebSocketContext();
-    const { showAlert } = useWindowActions();
+    const { showAlert, bringWindowToFront } = useWindowActions();
     const t = useTranslation();
     const [ progress, setProgress ] = useState<PollProgress>(EMPTY_PROGRESS);
 
@@ -127,18 +130,34 @@ export const RoomPollWidget = () => {
         }));
     };
 
+    const setCancelling = (isCancelling: boolean) => setProgress(previous => ({ ...previous, isCancelling }));
+
+    const cancel = () => {
+        // Flash keeps the confirmation over every window; here the press has just raised this one.
+        if (progress.isCancelling) bringWindowToFront(ROOM_POLL_CANCEL_CONFIRM_FRAME_ID);
+        else setCancelling(true);
+    };
+
     return (
-        <RoomPollQuestionView
-            headline={poll.headline}
-            question={question}
-            number={progress.index + 1}
-            count={questions.length}
-            selected={progress.selected}
-            text={progress.text}
-            onToggleChoice={toggleChoice}
-            onChangeText={text => setProgress(previous => ({ ...previous, text }))}
-            onSubmit={submit}
-            onCancel={closePoll}
-        />
+        <>
+            <RoomPollQuestionView
+                headline={poll.headline}
+                question={question}
+                number={progress.index + 1}
+                count={questions.length}
+                selected={progress.selected}
+                text={progress.text}
+                onToggleChoice={toggleChoice}
+                onChangeText={text => setProgress(previous => ({ ...previous, text }))}
+                onSubmit={submit}
+                onCancel={cancel}
+            />
+            {progress.isCancelling && (
+                <RoomPollCancelConfirmView
+                    onConfirm={closePoll}
+                    onClose={() => setCancelling(false)}
+                />
+            )}
+        </>
     );
 };
