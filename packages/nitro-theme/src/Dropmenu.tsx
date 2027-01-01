@@ -29,8 +29,6 @@ import { getGlobalRect } from './utils/getGlobalRect';
 import { GetDesktopSize } from './utils/GetPixelRatio';
 import { TextStyleKey } from './utils/textStyles';
 
-/** The closed menu's caption keeps clear of the arrow. */
-const ARROW_SPACE = 24;
 /** How long after an outside press closed the view a tap on the menu is taken as that same press. */
 const REOPEN_GUARD_MS = 300;
 
@@ -47,9 +45,9 @@ const MENU_SIZE_KEYS = new Set([ 'width', 'height', 'minWidth', 'minHeight', 'ma
 
 const splitMenuLayout = (layout: BoxLayout | undefined): { box: BoxLayout; frame: BoxLayout } => {
     const box: Record<string, unknown> = { flexShrink: 0, flexDirection: 'row' };
-    const frame: Record<string, unknown> = { flexGrow: 1, flexDirection: 'row', alignItems: 'center', paddingRight: ARROW_SPACE };
+    const frame: Record<string, unknown> = { flexGrow: 1, flexDirection: 'row', alignItems: 'center' };
 
-    // The shorthands first, so a caller's `padding` clears the arrow's space instead of losing to it.
+    // The shorthands first, so a caller's `padding` wins over the frame's own sides.
     for (const [ key, value ] of Object.entries(expandSides(layout) ?? {})) {
         if (MENU_BOX_KEYS.has(key)) {
             box[key] = value;

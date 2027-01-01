@@ -88,7 +88,6 @@
     "custom.chat.styles.enabled": true,
     "dailytasks.enabled": true,
     "diamonds.enabled": true,
-    "disabled.custom.chat.styles": "1,2,8,18,23,28,30,31,32,33,34,35,36",
     "disclaimer.credit_spending.enabled": false,
     "discord.enabled": true,
     "duckets.soft_limit": 5200,

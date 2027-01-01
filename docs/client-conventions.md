@@ -278,8 +278,9 @@ counts as a new warning at the verification gate.
   `keepOpen` for an entry that lists more). It opens Flash's expanded view over itself, fits it on
   the screen and scrolls it (`placeExpandedDropmenu`), and closes on a pick or an outside press.
   Its width comes from its `layout` (a size, or a fill), never from its caption: a caption longer
-  than the menu is cut before the arrow, as Flash cuts the title label. The open list still grows
-  to its widest entry. Wrap it for a feature (`WiredDropdown`); do not build another list popup.
+  than the menu runs over the arrow and is cut 6 px from the menu's right edge, as Flash cuts the
+  title label. The open list still grows to its widest entry. Wrap it for a feature
+  (`WiredDropdown`); do not build another list popup.
 - A drop menu with sub menus is the theme's `HierarchicalDropdown` (in a wired dialog,
   `WiredHierarchicalDropdown`): a tree of `HierarchicalOption`s, where an option with `children`
   opens a column beside its row. Use it only where Habbo does, which is the variable FX editor.

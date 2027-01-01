@@ -5,5 +5,6 @@ export * from './ChatBubbleMotion';
 export * from './chatBubbleTheme';
 export * from './chatScreenPoint';
 export * from './ChatStyle';
+export * from './chatStyleAccess';
 export * from './ChatStyleLibrary';
 export * from './simulation';

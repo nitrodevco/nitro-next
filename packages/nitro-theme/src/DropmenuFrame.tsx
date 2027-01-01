@@ -37,6 +37,12 @@ export type DropmenuVariant = (ThemeVariant | ThemeWithStatesVariant) & {
 const DEFAULT_ARROW_LAYOUT: BoxLayout = { right: 5, top: 2, width: 16, height: 16 };
 
 /**
+ * How far from the menu's right edge the closed menu's caption ends: where `_DROPLIST_REGION` does in
+ * every skin layout (`closeExpandedMenuView`). A long caption runs over the arrow.
+ */
+const TITLE_INSET_RIGHT = 6;
+
+/**
  * The closed menu's caption box. A caption longer than the menu is clipped to the room the frame
  * leaves it, as in Flash, and adds no width of its own: a text leaf would otherwise widen the menu,
  * arrow and all, past the window that holds it.
@@ -125,7 +131,7 @@ export const DropmenuFrame: ForwardRefExoticComponent<DropmenuFrameProps & RefAt
                     paddingRight: inset.right,
                     paddingBottom: (DROPMENU_EXPANDED_MARGIN - inset.top) + (scrolls ? 0 : DROPMENU_EXPANDED_PADDING_ITEM_HEIGHT),
                 }
-            : { paddingLeft: titleInsetLeft(resolvedVariant, defaultVariant ?? '0', inset), paddingRight: 2 };
+            : { paddingLeft: titleInsetLeft(resolvedVariant, defaultVariant ?? '0', inset), paddingRight: TITLE_INSET_RIGHT };
         const content = wrapTextChildren(children, { textStyle: resolvedTextStyle, textColor: resolvedTextColor });
         const frameLayout: BoxLayout = { position: 'relative', ...contentLayout, ...config.layout, ...layout };
 

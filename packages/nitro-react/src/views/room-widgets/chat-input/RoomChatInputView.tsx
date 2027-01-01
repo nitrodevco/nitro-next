@@ -1,13 +1,12 @@
-import { isNftChatStyle, isStaticChatStyle } from '@nitrodevco/nitro-theme/chat';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { IChatStyle } from '#base/chat';
+import { canUseChatStyle, IChatStyle } from '#base/chat';
 import { runClientModuleChatCommand } from '#base/client-modules/clientModuleMenus';
 import { openClientLink, openHabbiconHub, resetUnseenHabbicons, runRoomChatCommand, runWiredChatCommand, sayChat, sendChatTyping, setChatFontSizeMode, setPreferredChatStyle, shoutChat, trackEventLogOncePerSession, triggerHabbicon, whisperChat, withSelectedAvatarName } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { HabbiconsStore, useHabbiconsStore } from '#base/context/habbicons';
 import { useCinematicChatInputBlocked, useRoom, useRoomIsSpectating, useRoomStore } from '#base/context/room';
-import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
+import { useConfigBoolean, useTranslation } from '#base/context/system';
 import { ClientGates, useClientGate, useOwnHasClub, useOwnIsAmbassador, useUserStore } from '#base/context/user';
 import { useChatInputContentRequest, useChatStyles, useReopenGuard } from '#base/hooks';
 import { Box, findTemplateChild, GlobalRect, Template, templateFontSize, templateTextFormat, TemplateWindow, TextInput, useLatest, useTemplate } from '#base/theme';
@@ -144,7 +143,6 @@ export const RoomChatInputView = () => {
     const setIconCollectionId = useHabbiconsStore(resolveHabbiconButtonSetIconCollectionId);
     const hasSetIcon = useHabbiconsStore(x => !!x.outlinedCollectionIcons[setIconCollectionId]);
     const setIconAsset = hasSetIcon ? `habbicon_collection_icon_outlined_${setIconCollectionId}` : undefined;
-    const disabledStyles = useConfigValue<string>('disabled.custom.chat.styles') ?? '';
     const template = useTemplate(CHAT_INPUT_TEMPLATE);
     const baseLayout = useMemo(() => (template ? readLayout(template) : undefined), [ template ]);
     const placement = useChatInputPlacement(baseLayout?.width ?? 0, baseLayout?.height ?? 0);
@@ -201,52 +199,16 @@ export const RoomChatInputView = () => {
     const isFloodBlocked = floodRemaining > 0;
 
     /**
-     * The styles this user may pick. System styles never; NFT styles (1000-9999) when the account
-     * holds one; the client's own styles (under 1000, not purchasable) for staff when
-     * staff-overrideable, for ambassadors and staff when ambassador-only, else unless the config
-     * disables them, HC ones only with club; and anything else the account has bought.
+     * The styles this user may speak with. Not Flash's, which goes by id ranges and hides the
+     * styles `disabled.custom.chat.styles` lists: the hotel's flags on each style say it all.
      */
     const pickableStyles = useMemo<IChatStyle[]>(() => {
         if (!customStylesEnabled) return [];
 
-        const disabled = disabledStyles.split(',');
-        const styles: IChatStyle[] = [];
+        const owned = new Set([ ...nftChatStyles, ...purchasableChatStyles ]);
 
-        for (const style of allStyles) {
-            const styleId = style.id;
-
-            if (style.isSystemStyle) continue;
-
-            if (isNftChatStyle(styleId)) {
-                if (nftChatStyles.includes(styleId)) styles.push(style);
-
-                continue;
-            }
-
-            if (isStaticChatStyle(styleId) && !style.isPurchasable) {
-                if (style.isStaffOverrideable && isStaff) {
-                    styles.push(style);
-                    continue;
-                }
-
-                if (style.isAmbassadorOnly && (isStaff || isAmbassador)) {
-                    styles.push(style);
-                    continue;
-                }
-
-                if (disabled.includes(String(styleId))) continue;
-
-                if ((style.isHcOnly && hasClub) || (!style.isHcOnly && !style.isAmbassadorOnly)) {
-                    styles.push(style);
-                    continue;
-                }
-            }
-
-            if (purchasableChatStyles.includes(styleId)) styles.push(style);
-        }
-
-        return styles;
-    }, [ allStyles, customStylesEnabled, disabledStyles, isStaff, hasClub, isAmbassador, nftChatStyles, purchasableChatStyles ]);
+        return allStyles.filter(style => canUseChatStyle(style, { hasClub, isAmbassador, isStaff, ownsStyle: owned.has(style.id) }));
+    }, [ allStyles, customStylesEnabled, isStaff, hasClub, isAmbassador, nftChatStyles, purchasableChatStyles ]);
 
     const sendTypingStatus = () => {
         if (isFloodBlocked) return;

@@ -15,6 +15,7 @@ export interface IChatStyle extends IChatStyleParts<Texture> {
     readonly isPurchasable: boolean;
     readonly isHcOnly: boolean;
     readonly isAmbassadorOnly: boolean;
+    readonly isStaffOnly: boolean;
     readonly isStaffOverrideable: boolean;
     readonly allowHTML: boolean;
     readonly textColor: number;
@@ -129,6 +130,10 @@ export class ChatStyle extends ChatStyleParts<Texture> implements IChatStyle {
 
     public get isAmbassadorOnly(): boolean {
         return this._definition.flags.ambassadorOnly ?? false;
+    }
+
+    public get isStaffOnly(): boolean {
+        return this._definition.flags.staffOnly ?? false;
     }
 
     public get isStaffOverrideable(): boolean {

@@ -1,6 +1,6 @@
 /**
  * Types for the chat style catalogue (`ChatStyleLibrary`): `chatstyles_xml` (every style id, its
- * asset id and flags) merged with each style's `style_<assetId>_regpoints`, plus two id predicates.
+ * asset id and flags) merged with each style's `style_<assetId>_regpoints`.
  * `regPoints` carries exactly the keys the style's file has, so an absent key is absent in Flash too
  * and gets the library's default. Every style has the bitmaps `chat_bubble_base`,
  * `chat_bubble_pointer` and `selector_preview`, plus whatever `bitmaps` lists.
@@ -68,7 +68,7 @@ export interface ChatStyleRegPoints {
     emblemMultilineXY?: ChatStylePoint;
 }
 
-/** The `<style>` attributes of `chatstyles_xml`; an absent attribute is `false`. */
+/** The `<style>` attributes of `chatstyles_xml`, and the hotel's `staffOnly`; an absent one is `false`. */
 export interface ChatStyleFlags {
     systemStyle?: boolean;
     /** Only pickable once the account owns it (`UserPurchasableChatStylesMessage`). */
@@ -78,6 +78,8 @@ export interface ChatStyleFlags {
     staffOverrideable?: boolean;
     allowHTML?: boolean;
     ambassadorOnly?: boolean;
+    /** Not Flash's: set in the hotel's chat bubble editor, and built into the bundle by the server. */
+    staffOnly?: boolean;
     /** A notification bubble: `[b]`/`[red]`... markup in the text and the icon centred vertically. */
     notification?: boolean;
 }
@@ -105,9 +107,3 @@ export const CHAT_STYLE_DEFAULT_ID = 0;
 
 /** A style's bitmap by the name it has in its library's bundle: the library's `style_<assetId>_<file>`, after the library. */
 export const chatStyleAssetName = (assetId: string, file: ChatStyleAssetFile): string => `habbo-free-flow-chat-com-style_${assetId}_${file}`;
-
-/** Ids 1000-9999 are NFT styles, pickable only when the account holds one. */
-export const isNftChatStyle = (styleId: number): boolean => (styleId >= 1000) && (styleId <= 9999);
-
-/** Everything under 1000 comes with the client. */
-export const isStaticChatStyle = (styleId: number): boolean => (styleId < 1000);
