@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react';
 import { execFile, execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, Plugin } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
-import { CLIENT_RECORD_FILE, clientRecord, HOTEL_PACKETS_MODULE, hotelFile, PacketManifestFile } from './scripts/client-release';
+import { CLIENT_RECORD_FILE, clientRecord, HOTEL_PACKETS_MODULE, hotelFile, type PacketManifestFile } from './scripts/client-release.ts';
 
 const r = (p: string) => `${import.meta.dirname}/${p}`;
 
