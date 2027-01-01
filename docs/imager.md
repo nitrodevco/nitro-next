@@ -17,8 +17,8 @@ commit. `main.ts`'s dynamic import of `startImager` stays a separate chunk, load
 environment is installed. `dev` and `test` run the source through tsx.
 
 A Turbo hotel that builds its own client builds the imager with it, fills in its settings and hands it
-to a service that runs it: see "The imager" in Turbo's `docs/client-releases.md`. To run one by
-yourself on a server managed by Ploi, see [Running the imager on Ploi](imager-ploi.md).
+to a service that runs it: see "The imager" in Turbo's `docs/client-releases.md`. [nginx](nginx.md) has
+the web server's part, and how to run one without such a hotel.
 
 | Request | Draws |
 |---|---|

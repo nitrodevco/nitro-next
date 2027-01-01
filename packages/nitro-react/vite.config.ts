@@ -199,8 +199,6 @@ export default defineConfig(({ mode, command }) => {
     const build = buildId();
 
     return {
-    // The repository root's `.env`, where a host such as Ploi writes the site's environment.
-    envDir: r('../..'),
     define: {
         __NITRO_BUILD__: JSON.stringify(build),
     },

@@ -52,6 +52,7 @@ Read only the guides the task touches.
 - Refactoring nitro-react, or code an open refactor touches: [refactoring](docs/refactoring.md)
 - Room rendering, water, zoom, GPU behavior: [renderer-parity](docs/renderer-parity.md)
 - The avatar or group badge imager: [imager](docs/imager.md)
+- Serving the client and the imager from a web server: [nginx](docs/nginx.md)
 - Shared test and diagnostic commands: [tools/](tools/)
 
 ## Working scope
