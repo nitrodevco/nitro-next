@@ -11,7 +11,7 @@ WIP does not prove that either PR works on its own.
 
 | Contract | Nitro side | Turbo side |
 | --- | --- | --- |
-| Protocol revision and packet ids | `packages/nitro-packets/packet-manifest.json`, or the hotel's own, written in by the hotel that publishes the client or fetched by the build ([packets](packets.md#packet-ids-come-from-the-manifest)); its `revision` goes out in the hello | The hotel's stored manifest (`IPacketProtocol`), `Turbo.Protocol/default-manifest.json` until it rotates; a hello naming another revision is closed with reason 122 |
+| Protocol revision and packet ids | `packages/nitro-packets/packet-manifest.json`, or the hotel's own, which the hotel writes into the client it publishes ([packets](packets.md#packet-ids-come-from-the-manifest)); its `revision` goes out in the hello | The hotel's stored manifest (`IPacketProtocol`), `Turbo.Protocol/default-manifest.json` until it rotates; a hello naming another revision is closed with reason 122 |
 | Newer packet layouts | `client.capabilities` in the loaded client configuration, announced in the hello ([packets](packets.md#layouts-a-client-asks-for)) | The session's client features, read from the hello; a feature serializer per changed composer |
 | Connection | `socket.url` | `serverOptions:WebSocketServer:listeners` and any configured proxy/TLS endpoint |
 | Encryption | The hotel's public key, which comes with its packet ids ([Encrypting the connection](#encrypting-the-connection)); no key, no encryption | `Turbo:Crypto`; the key comes with the packet manifest |
@@ -70,19 +70,19 @@ public key, and sends everything from the SSO ticket on through RC4. The server 
 
 The public key is part of the client, as Habbo's is, and comes from the hotel with its packet ids: a
 hotel that publishes the client writes both into it
-([packets](packets.md#one-build-serves-any-hotel)), and a build that names the hotel fetches both. To
-run it in development:
+([packets](packets.md#one-build-serves-any-hotel)). To run it in development:
 
-1. Turn on `Turbo:Crypto:Enabled` on the panel's Settings page. Turbo makes the key pair itself when
-   the first build asks for it.
-2. Build, or start `yarn dev`, with `TURBO_MANIFEST_URL` and `TURBO_BUILD_TOKEN` set. The output says
-   `Packet ids of revision ..., from the hotel, with its encryption key`.
+1. Turn on `Turbo:Crypto:Enabled` on the panel's Settings page.
+2. Deploy the client from the panel, to a folder your machine serves. Turbo makes the key pair as it does,
+   and the client has the public half.
+3. For `yarn dev`, take the ids and the key from that client
+   ([A dev client for a hotel that shuffled](packets.md#a-dev-client-for-a-hotel-that-shuffled)).
 
 A client built any other way has no key and connects in plaintext, which Turbo still accepts.
 
 A client that has the key never falls back to plaintext: a value the key did not sign closes the
 connection (`Key exchange failed` in the console, with `log.error` on). That is what a client built
-for another hotel, or before the hotel's key changed, does: publish or build it again. The exchange is Habbo's,
+for another hotel, or before the hotel's key changed, does: deploy it again. The exchange is Habbo's,
 for parity: use `wss` to protect a hotel's traffic.
 
 ## Trace a feature across the boundary

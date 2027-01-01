@@ -34,7 +34,8 @@ A build does not compile the ids in. It writes them, with the hotel's public key
 a file of their own that the page loads before the client: `assets/hotel-<hash>.js`, a plain script
 that sets `NitroPackets` (`packages/nitro-react/scripts/client-release.ts`). A Turbo hotel that
 publishes the client writes its own file in that one's place and changes the name in `index.html`,
-so new ids need no new build. Beside `index.html`, `client.json` says what the server needs to know:
+so new ids need no new build. It builds the client itself, from the repository and branch staff choose
+(Turbo's `docs/client-releases.md`). Beside `index.html`, `client.json` says what the server needs to know:
 
 | Key | What it is |
 | --- | --- |
@@ -43,52 +44,27 @@ so new ids need no new build. Beside `index.html`, `client.json` says what the s
 | `hotel` | The hotel's file in this build; `index.html` names it once and nothing else does |
 | `incoming`, `outgoing` | The names of the packets the client has; a server that lacks one refuses the build |
 
-`yarn dev` has no such file: the ids are the module they come from.
+While the hotel's encryption is on, its file has its RSA public key too (`encryption`, a `modulus` and an
+`exponent` in hex), which the client reads as `SERVER_PUBLIC_KEY`. A client that has one encrypts its
+connection ([Encrypting the connection](turbo-development.md#encrypting-the-connection)).
 
-### Sending a build to a hotel
+Once the new files are at every place the client is published to, the hotel warns everyone online, starts
+speaking the new ids and closes every connection with disconnect reason 122. The client loads its page
+again on that reason (`rebootForNewClient`, once a minute at most) and comes back as the new build:
 
-```ini
-TURBO_MANIFEST_URL=https://admin.example.com/api/admin/client-build/manifest
-TURBO_BUILD_TOKEN=the hotel's build token
-```
-
-With these in the repository's `.env` (or the environment), `yarn client:send` builds the client with
-the stock ids, zips `dist` and sends it to the hotel. It is then under **Client → Releases** on the
-hotel's panel, to be deployed to the hotel's targets, or goes live by itself where the hotel says so.
-Zipping `dist` by hand and uploading it there does the same. Turbo's `docs/client-releases.md` has
-the setup.
-
-The token is made on the panel (**Client → Targets**, *Generate a build token*). Neither key starts
-with `VITE_`, so neither reaches the browser: keep the token out of any `VITE_` variable.
-
-### Building for a hotel
-
-For a client the hotel cannot publish itself, such as one on a static host that builds from the
-repository, the build takes that hotel's manifest instead (Turbo's `docs/packet-ids.md`). A plain
-`yarn build-client`, or `yarn dev`, does so when the two keys above are set:
-
-- The fetched manifest takes the committed file's place for that build and for `yarn dev`
-  (`packetManifest` in `packages/nitro-react/vite.config.ts`); nothing is written to the
-  repository. Without `TURBO_MANIFEST_URL` the committed file is used.
-- A hotel that cannot be read, a wrong token, or a manifest without an id for a packet this client
-  has **fails the build**: a client with other ids is only turned away at its hello.
-- While the hotel's encryption is on, the manifest has its RSA public key too (`encryption`, a
-  `modulus` and an `exponent` in hex), which the client reads as `SERVER_PUBLIC_KEY`. A client that
-  has one encrypts its connection
-  ([Encrypting the connection](turbo-development.md#encrypting-the-connection)). The committed file
-  has none. A shuffle on the hotel's panel changes the ids and the key together.
-- When the build is written it tells the hotel (`POST .../finished` with the revision). The hotel
-  warns everyone online, then starts speaking the new ids and closes every connection with
-  disconnect reason 122; the client loads its page again on that reason
-  (`rebootForNewClient`, once a minute at most) and comes back as the new build.
-- A host that publishes the output some time after the build sets `TURBO_BUILD_REPORT=off` and
-  runs `yarn packets:activate` as the last step of its deploy, once the new files are live. Told
-  too early, players reload into the old build and are turned away until the new one is up.
 - The page is loaded again at its own address. If that address carries a single-use `sso`
   ticket, the hosting site has to issue a new one on reload, as it does for any refresh.
 - Serve `index.html` uncached, so a reload gets the new build.
 
-A build that did take the hotel's manifest says `Packet ids of revision ..., from the hotel`.
+A client that is published any other way has the stock ids, and a hotel that has shuffled turns it away.
+
+### A dev client for a hotel that shuffled
+
+`yarn dev` has no such file: the ids are the committed ones. Use a development hotel with the stock ids,
+which one keeps while `Turbo:ClientUpdate:ShuffleOnRelease` is off. For one that has shuffled, open the
+`assets/hotel-<hash>.js` its page loads and put the object it gives `NitroPackets` in your
+`packet-manifest.json`. That brings its encryption key too. Don't commit it, and do it again after the
+hotel's next deploy.
 
 ### After updating to manifest ids
 
@@ -104,9 +80,6 @@ Once, for a checkout or a hotel that predates the manifest:
 - **`production.version`** in `nitro-config.json` is no longer what the server checks. Leave it as
   the Habbo release the client follows; bug reports still carry it.
 - **Update client and server together**: Turbo's own packets moved to 19900-19912 in both manifests.
-
-`yarn dev:prebundle` pre-bundles `nitro-packets` outside the plugin, so it always has the
-committed ids and no encryption key; use plain `yarn dev` against a hotel that shuffled its ids.
 
 ### Plugin packets have no id in the client
 

@@ -6,8 +6,8 @@ export type ServerPublicKey = Readonly<{ modulus: string; exponent: string }>;
 /**
  * Not Flash's: the ids this build's packets travel under, by name. `packet-manifest.json` holds
  * the stock ids and can be edited by hand. A build reads them from the hotel's file beside it instead
- * (`nitro-react/scripts/client-release.ts`, `docs/packets.md`), where the build or the hotel that
- * publishes it writes that hotel's own. Nothing else gives a packet a number.
+ * (`nitro-react/scripts/client-release.ts`, `docs/packets.md`), where the hotel that publishes it
+ * writes its own. Nothing else gives a packet a number.
  */
 export const PacketManifest: Readonly<{ revision: string; incoming: Readonly<typeof manifest.incoming>; outgoing: Readonly<typeof manifest.outgoing> }> = manifest;
 

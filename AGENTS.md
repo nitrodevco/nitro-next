@@ -41,7 +41,7 @@ Read only the guides the task touches.
 - Fonts, localization, text rendering: [text](docs/text.md)
 - Bundled images, fonts, asset loading: [asset-bundles](docs/asset-bundles.md)
 - Asset imports, workspace versions, gamedata: [nitro-studio](docs/nitro-studio.md)
-- Parsers, composers, packet registration, packet ids and the manifest a build fetches: [packets](docs/packets.md)
+- Parsers, composers, packet registration, packet ids and how a hotel's own get in a build: [packets](docs/packets.md)
 - Client modules a server's plugins ship, and their API: [client-modules](docs/client-modules.md)
 - Patching a window's template, skins and themes from a plugin: [template-patches](docs/template-patches.md)
 - The achievement browser and its packets: [achievements](docs/achievements.md)
@@ -52,6 +52,7 @@ Read only the guides the task touches.
 - Refactoring nitro-react, or code an open refactor touches: [refactoring](docs/refactoring.md)
 - Room rendering, water, zoom, GPU behavior: [renderer-parity](docs/renderer-parity.md)
 - The avatar or group badge imager: [imager](docs/imager.md)
+- Serving the client and the imager from a web server: [nginx](docs/nginx.md)
 - Shared test and diagnostic commands: [tools/](tools/)
 
 ## Working scope

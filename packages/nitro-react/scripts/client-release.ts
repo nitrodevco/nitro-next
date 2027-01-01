@@ -3,7 +3,7 @@
  * `docs/client-releases.md`). A hotel's packet ids and public key are not compiled in: they are a
  * file of their own, which the page loads before the client. A server publishing the build writes
  * its own in that file's place and changes the one name in `index.html`, so new ids need no new
- * build. `vite.config.ts` writes the file and the record; `send-client.ts` sends a build to a hotel.
+ * build. `vite.config.ts` writes the file and the record.
  */
 import { createHash } from 'node:crypto';
 
@@ -14,7 +14,7 @@ export const CLIENT_RECORD_FILE = 'client.json';
 export const CLIENT_RECORD_FORMAT = 1;
 
 /** As much of a packet manifest as this reads; the hotel's file holds all of it, the public key too. */
-type Manifest = { revision: string; incoming: Record<string, number>; outgoing: Record<string, number> };
+export type PacketManifestFile = { revision: string; incoming: Record<string, number>; outgoing: Record<string, number> };
 
 /** What a server needs to know of a build to publish it as its own. */
 export type ClientRecord = {
@@ -32,7 +32,7 @@ export type ClientRecord = {
  * The hotel's file: a plain script that sets `NitroPackets`. Named by its content, as a page may be
  * cached and the file for ever.
  */
-export const hotelFile = (manifest: Manifest) => {
+export const hotelFile = (manifest: PacketManifestFile) => {
     const source = `globalThis.NitroPackets=${JSON.stringify(manifest)};\n`;
 
     return { fileName: `assets/hotel-${createHash('sha256').update(source).digest('hex').slice(0, 16)}.js`, source };
@@ -47,7 +47,7 @@ if (!packets) throw new Error('The hotel\\'s packet ids did not load (assets/hot
 export default packets;
 `;
 
-export const clientRecord = (build: string, manifest: Manifest): ClientRecord => ({
+export const clientRecord = (build: string, manifest: PacketManifestFile): ClientRecord => ({
     format: CLIENT_RECORD_FORMAT,
     build,
     hotel: hotelFile(manifest).fileName,
