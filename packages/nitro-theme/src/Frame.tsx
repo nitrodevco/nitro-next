@@ -71,6 +71,16 @@ export interface FrameProps extends Omit<ThemeProps<FrameVariant>, 'dropShadow'>
      * stays where it opened.
      */
     draggable?: boolean;
+    /**
+     * A window on the desktop keeps its title bar there. With this all of its height stays, for a
+     * window that fits itself to the desktop.
+     */
+    keepFullHeightVisible?: boolean;
+    /**
+     * Whether the window is kept on the desktop at all (default true); `false` for a frame drawn
+     * where its box is, such as a template's own root in a preview.
+     */
+    keepOnDesktop?: boolean;
     /** Opens the frame centered in the viewport (`window.center()`) rather than at `defaultPosition` - see `FrameDragOptions.centered`. */
     centered?: boolean;
     /** Told where the frame is after it was centered or dragged, for a caller that keeps the position itself. */
@@ -204,6 +214,8 @@ export const Frame = ({
     themePosition = true,
     rememberSize = true,
     draggable = true,
+    keepFullHeightVisible,
+    keepOnDesktop = true,
     centered,
     onPositionChange,
     onClose,
@@ -231,7 +243,8 @@ export const Frame = ({
     const override = useFrameOverride(id, name, patchOverride);
     // Its first position as well: where the player left it still wins (`useFrameDrag`'s stored offset).
     const position = themePosition ? override?.position : undefined;
-    const { frameRef, attachFrame, offset, zIndex, revealed, onHeaderPointerDown, startDrag } = useFrameDrag(id, { defaultPosition: position ?? defaultPosition, remember: rememberPosition, centered: position ? false : centered, onPositionChange });
+    const titleBarRef = useRef<PixiContainer>(null);
+    const { frameRef, attachFrame, offset, zIndex, revealed, onHeaderPointerDown, startDrag } = useFrameDrag(id, { defaultPosition: position ?? defaultPosition, remember: rememberPosition, centered: position ? false : centered, onPositionChange, titleBarRef: keepOnDesktop ? titleBarRef : undefined, keepFullHeightVisible });
     /*
      * The window dragged by a frame that is no drag target itself: a `mouse_dragging_trigger` (a
      * frame skin's header) drags its first ancestor with the target flag, so a nested frame's
@@ -403,6 +416,7 @@ export const Frame = ({
                     : (
                             <VariantCascadeProvider map={ownCascade}>
                                 <Header
+                                    ref={titleBarRef}
                                     caption={caption}
                                     tintColor={resolvedTint}
                                     tintMode={resolvedTintMode}

@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202609091217-117204808` and Habbo's
-JavaScript client build 147: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 153: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -19,7 +19,7 @@ Check each source again after a revision bump or a feature port:
 
 - **Packet coverage.** `node tools/packet-coverage.mjs` lists, by feature area, the incoming
   messages nothing in the client listens to and the outgoing composers nothing sends: on
-  2026-12-26, 73 of 630 incoming and 89 of 620 outgoing. A packet counts as used when its class
+  2027-01-01, 71 of 634 incoming and 88 of 623 outgoing. A packet counts as used when its class
   name appears in the client's source, so a registered listener that does nothing still counts. One
   the manifest names and the port has no class for is not counted at all.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
@@ -96,7 +96,7 @@ Details a ported view leaves out, with no packet or row of their own.
 | Wired menus | A second answer to one click on a user can still open the menu, and a furni menu's answer that comes after another furni was selected is not shown. | `RoomObjectMenuWidget` |
 | Wired setup | An invalid number in a collapsed section is dropped, and the darkness box's variable popups stay open when its shape changes. | `views/wired-setup` |
 
-## Builds 116 to 147 of Habbo's JavaScript client
+## Builds 116 to 153 of Habbo's JavaScript client
 
 The AS3 has none of what these builds added, so the port follows the JavaScript client there. What is
 left out:
@@ -108,6 +108,7 @@ left out:
 | Third-party licences | 116 | The window (`third_party_licenses`) behind the help window's link, which is drawn and does nothing | A page has its own licences, so this may never apply |
 | Window focus | 136 | Telling the server that the window lost or got back the focus, and telling it again after a reconnect (`SessionDataManager.unk_0a8bec`) | Neither side has packet ids for it |
 | Ctrl and a left press on a Mac | 137 | It is a right click in a text field only, not in the room or on a window | |
+| The picnic show | 153 | A timed show over one room of each official hotel, which staff preview with `:picnicshow`, and its notification (`picnic`). Nor are the two things only it uses: the cinematic camera's focus on a point, and the room queue window's compact mode for spectators. | It ended at the turn of 2027 and names Habbo's own rooms |
 
 Class names are build 116's under `scripts/prev-116/habbo-js`, and build 136's for the window focus.
 

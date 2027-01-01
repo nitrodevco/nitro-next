@@ -181,7 +181,6 @@ const world = ({ offer = OFFER, reserved = [], clubLevel = 1, credits = 100, act
         },
         '#base/context/user': {
             getPaidNameChangeRequirements: slice.getPaidNameChangeRequirements,
-            isPaidNameChangeNameAvailable: slice.isPaidNameChangeNameAvailable,
             PAID_NAME_CHANGE_CHECK_RESULT: slice.PAID_NAME_CHANGE_CHECK_RESULT,
             PAID_NAME_CHANGE_FRAME_ID: slice.PAID_NAME_CHANGE_FRAME_ID,
             userStore: {
@@ -283,7 +282,7 @@ await test('a check is refused while the store blocks a change - no offer, banne
     commands.openPaidNameChange();
     commands.editPaidNameChangeName('Bobby');
     commands.checkPaidNameChangeName(send);
-    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby","paidNameChange":true}' ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bobby' });
 });
 
@@ -297,7 +296,7 @@ await test('a check: the trimmed name, at least register.name.min_length long, a
 
     config['register.name.min_length'] = 2;
     commands.checkPaidNameChangeName(send);
-    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bo"}' ]);
+    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bo","paidNameChange":true}' ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checking', name: 'Bo' });
     assert.equal(state.paidNameChangeMessage, CHECKING);
 
@@ -318,7 +317,7 @@ await test('a check: the trimmed name, at least register.name.min_length long, a
     own.commands.editPaidNameChangeName('alice');
     assert.equal(own.state.paidNameChangeMessage, '');
     own.commands.checkPaidNameChangeName(own.send);
-    assert.deepEqual(own.log.sent, [ 'CheckUserName:{"name":"alice"}' ]);
+    assert.deepEqual(own.log.sent, [ 'CheckUserName:{"name":"alice","paidNameChange":true}' ]);
 });
 
 await test('only the answer for the name being checked counts, case aside: a free name goes into the field in its spelling and is checked', () => {
@@ -348,20 +347,20 @@ await test('only the answer for the name being checked counts, case aside: a fre
     assert.equal(log.sent.length, 1);
 });
 
-await test('a name in use or not a name is the user\'s to take as one of their reserved names or their own in other case; a change not allowed never is', () => {
+await test('only a name the server calls free can be taken, the user\'s reserved names and own name included', () => {
     const { state, commands, checked } = world({ reserved: [ BOB ] });
 
-    checked('Bob', 5);
+    checked('Bob', 0);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bob' });
     assert.equal(state.paidNameChangeMessage, AVAILABLE('Bob'));
 
-    checked('ALICE', 4);
-    assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'ALICE' });
-
     for (const name of [ 'Bob', 'ALICE', 'Zed' ]) {
-        checked(name, 6);
-        assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, name);
-        assert.equal(state.paidNameChangeInput, name, name);
+        for (const resultCode of [ 4, 5, 6 ]) {
+            checked(name, resultCode);
+            assert.deepEqual(plain(state.paidNameChangeState), { kind: 'idle' }, name);
+            assert.equal(state.paidNameChangeInput, name, name);
+        }
+
         assert.equal(state.paidNameChangeMessage, NOT_ALLOWED, name);
     }
 
@@ -465,7 +464,7 @@ await test('a change: the checked name confirmed with its price, one confirmatio
     assert.deepEqual(confirmsUp(), [ [ TITLE, 'Are you sure you want to change your name?\nYour new name will be: Bobby\nPrice: 50 Credits + 10 diamonds', true ] ]);
 
     answer(false);
-    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(log.sent, [ 'CheckUserName:{"name":"Bobby","paidNameChange":true}' ]);
     assert.deepEqual(plain(state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
 
     commands.confirmPaidNameChange(send);
@@ -507,7 +506,7 @@ await test('the OK sends the change only for the same check of the same name, at
     dropped.commands.confirmPaidNameChange(dropped.send);
     dropped.commands.editPaidNameChangeName('Bobb');
     dropped.answer(true);
-    assert.deepEqual(dropped.log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(dropped.log.sent, [ 'CheckUserName:{"name":"Bobby","paidNameChange":true}' ]);
 
     // Another name checked meanwhile: its confirmation waits for this one, whose OK sends nothing.
     const other = world();
@@ -519,7 +518,7 @@ await test('the OK sends the change only for the same check of the same name, at
     assert.equal(other.log.confirms.length, 1);
 
     other.answer(true);
-    assert.deepEqual(other.log.sent, [ 'CheckUserName:{"name":"Bobby"}', 'CheckUserName:{"name":"Carl"}' ]);
+    assert.deepEqual(other.log.sent, [ 'CheckUserName:{"name":"Bobby","paidNameChange":true}', 'CheckUserName:{"name":"Carl","paidNameChange":true}' ]);
     assert.deepEqual(plain(other.state.paidNameChangeState), { kind: 'checked', name: 'Carl' });
 
     other.commands.confirmPaidNameChange(other.send);
@@ -533,7 +532,7 @@ await test('the OK sends the change only for the same check of the same name, at
     repriced.commands.confirmPaidNameChange(repriced.send);
     repriced.state.setPaidNameChangeOffer({ ...OFFER, credits: 60 });
     repriced.answer(true);
-    assert.deepEqual(repriced.log.sent, [ 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(repriced.log.sent, [ 'CheckUserName:{"name":"Bobby","paidNameChange":true}' ]);
     assert.deepEqual(plain(repriced.state.paidNameChangeState), { kind: 'checked', name: 'Bobby' });
 });
 
@@ -663,7 +662,7 @@ await test('a release confirmed after a new list sends nothing; one that frees a
     answer(true);
     commands.onReservedNames([ CARL, DAVE ]);
     commands.checkPaidNameChangeName(send);
-    assert.deepEqual(log.sent, [ 'ReleaseReservedName:{"reservedNameId":11}', 'CheckUserName:{"name":"Bobby"}' ]);
+    assert.deepEqual(log.sent, [ 'ReleaseReservedName:{"reservedNameId":11}', 'CheckUserName:{"name":"Bobby","paidNameChange":true}' ]);
 
     commands.onPaidNameChangeNameChecked(0, 'Bobby');
     commands.onReservedNames([ CARL ]);

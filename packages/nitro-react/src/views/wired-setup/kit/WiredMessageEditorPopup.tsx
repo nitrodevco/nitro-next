@@ -13,7 +13,7 @@
  * The editor stops taking the pointer while the palette is hovered or the placeholder list is open.
  */
 import { RoomChatTypeEnum } from '@nitrodevco/nitro-api';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 
 import { useTranslation } from '#base/context/system';
 import { Border, Box, Button, ContainerButton, Dropmenu, Frame, Region, ThemeText, WindowPlacedContext } from '#base/theme';
@@ -51,7 +51,7 @@ interface Selection {
 /** The window's width less the frame's margins and the list's padding. */
 const contentWidthOf = (frameMargins: number) => MESSAGE_EDITOR_POPUP_WIDTH - frameMargins - (MESSAGE_EDITOR_PADDING * 2);
 
-const FormatButton = ({ button, dynamicStyle, tooltip, color, bold, italic, underline, onPress }: { button: WiredStyleMessageEditorFormatButton; dynamicStyle: WiredStyleMessageEditorTemplate['toolbar']['dynamicStyle']; tooltip: string; color?: number; bold?: boolean; italic?: boolean; underline?: boolean; onPress: () => void }) => {
+const FormatButton = ({ button, dynamicStyle, textStyle, textColor, tooltip, bold, italic, underline, onPress, children }: Pick<WiredStyleMessageEditorTemplate['toolbar'], 'dynamicStyle' | 'textStyle' | 'textColor'> & { button: WiredStyleMessageEditorFormatButton; tooltip: string; children?: ReactNode; bold?: boolean; italic?: boolean; underline?: boolean; onPress: () => void }) => {
     const caption = useWiredCaption();
 
     return (
@@ -69,11 +69,12 @@ const FormatButton = ({ button, dynamicStyle, tooltip, color, bold, italic, unde
                 >
                     <ThemeText
                         text={button.label.caption}
-                        textStyle="il_regular"
-                        textOptions={(color === undefined) ? undefined : { fill: toCssHexColor(color) }}
+                        textStyle={textStyle}
+                        textOptions={textColor ? { fill: textColor } : undefined}
                         flashFormat={{ bold, italic, underline }}
                     />
                 </Box>
+                {children}
             </ContainerButton>
         </Box>
     );
@@ -143,6 +144,8 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <FormatButton
                             button={toolbar.bold}
                             dynamicStyle={toolbar.dynamicStyle}
+                            textStyle={toolbar.textStyle}
+                            textColor={toolbar.textColor}
                             tooltip="${wiredfurni.params.message_editor.bold.tooltip}"
                             bold
                             onPress={() => applyTag('b')}
@@ -150,6 +153,8 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <FormatButton
                             button={toolbar.italic}
                             dynamicStyle={toolbar.dynamicStyle}
+                            textStyle={toolbar.textStyle}
+                            textColor={toolbar.textColor}
                             tooltip="${wiredfurni.params.message_editor.italic.tooltip}"
                             italic
                             onPress={() => applyTag('i')}
@@ -157,6 +162,8 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <FormatButton
                             button={toolbar.underline}
                             dynamicStyle={toolbar.dynamicStyle}
+                            textStyle={toolbar.textStyle}
+                            textColor={toolbar.textColor}
                             tooltip="${wiredfurni.params.message_editor.underline.tooltip}"
                             underline
                             onPress={() => applyTag('u')}
@@ -179,10 +186,21 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <FormatButton
                             button={toolbar.color}
                             dynamicStyle={toolbar.dynamicStyle}
+                            textStyle={toolbar.textStyle}
+                            textColor={toolbar.textColor}
                             tooltip="${wiredfurni.params.message_editor.color.tooltip}"
-                            color={colorIndicator}
                             onPress={() => setPaletteOpen(open => !open)}
-                        />
+                        >
+                            <Region
+                                backgroundColor="#ffffff"
+                                alpha={0.4}
+                                layout={{ position: 'absolute', left: toolbar.colorIndicatorGround.x, top: toolbar.colorIndicatorGround.y, width: toolbar.colorIndicatorGround.width, height: toolbar.colorIndicatorGround.height }}
+                            />
+                            <Region
+                                backgroundColor={toCssHexColor(colorIndicator)}
+                                layout={{ position: 'absolute', left: toolbar.colorIndicator.x, top: toolbar.colorIndicator.y, width: toolbar.colorIndicator.width, height: toolbar.colorIndicator.height }}
+                            />
+                        </FormatButton>
                         {/*
                          * "Align" and "Add placeholder" are centred together. The row spans the
                          * toolbar to centre them, so it lets presses through to B/I/U/A beneath it.
@@ -193,7 +211,7 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         >
                             <Button
                                 variant={toolbar.buttonVariant}
-                                textStyle="il_button"
+                                textStyle={toolbar.buttonTextStyle}
                                 tooltip={caption('${wiredfurni.params.message_editor.align.tooltip}')}
                                 onPointerTap={() => insert(MESSAGE_EDITOR_ALIGN_MARKER)}
                                 layout={{ height: toolbar.buttonHeight, minHeight: toolbar.buttonHeight, minWidth: toolbar.alignButton.width, flexShrink: 0 }}
@@ -203,7 +221,7 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                             <Box layout={{ position: 'relative', flexShrink: 0 }}>
                                 <Button
                                     variant={toolbar.buttonVariant}
-                                    textStyle="il_button"
+                                    textStyle={toolbar.buttonTextStyle}
                                     disabled={placeholderNames.length === 0}
                                     onPointerTap={() => setReferenceRequest(request => request + 1)}
                                     layout={{ height: toolbar.buttonHeight, minHeight: toolbar.buttonHeight, minWidth: toolbar.placeholderButton.width, flexShrink: 0 }}
@@ -260,7 +278,7 @@ export const WiredMessageEditorPopup = ({ template, value, onChange, maxCharacte
                         <Box layout={{ height: template.preview.title.height }}>
                             <ThemeText
                                 text={caption('${wiredfurni.params.message_editor.preview.title}')}
-                                textStyle="il_regular"
+                                textStyle={toolbar.textStyle}
                                 textOptions={softText ? { fill: softText } : undefined}
                             />
                         </Box>

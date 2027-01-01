@@ -7,7 +7,6 @@ import { TextureUtils } from '#renderer/utils';
 const PADDING = 32;
 /** The composite sits just behind (or, for an avatar, in front of) its layers. */
 const DEPTH_EPSILON = 0.0005;
-const SPRITE_TAG = 'wired_highlight';
 
 interface ISourceState {
     sprite: IRoomObjectSprite;
@@ -26,6 +25,9 @@ interface ISourceState {
  * asset, offset or flip changed.
  */
 export class FurnitureHighlightComposite {
+    /** What the room canvas knows the glow by. */
+    public static readonly SPRITE_TAG: string = 'wired_highlight';
+
     private static _silhouetteFilter: ColorMatrixFilter | undefined = undefined;
 
     private _silhouette: RenderTexture | undefined = undefined;
@@ -113,7 +115,7 @@ export class FurnitureHighlightComposite {
         sprite.type = type;
         sprite.libraryAssetName = '';
         sprite.posture = undefined;
-        sprite.tag = SPRITE_TAG;
+        sprite.tag = FurnitureHighlightComposite.SPRITE_TAG;
         sprite.color = 0xFFFFFF;
         sprite.blendMode = 'normal';
         if (sprite.filters.length) sprite.filters = [];

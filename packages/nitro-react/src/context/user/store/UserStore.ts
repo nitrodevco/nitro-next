@@ -2,6 +2,7 @@ import { ClubLevelEnum, NoobnessLevelEnum, RoomChatBubbleWidthType, RoomChatMode
 import { DiscordPreferencesMessageType, IPerk } from '@nitrodevco/nitro-packets';
 import { createStore } from 'zustand';
 
+import { createUserAvatarSwitcherSlice, UserAvatarSwitcherSlice } from './UserAvatarSwitcherSlice';
 import { createUserChatCommandsSlice, UserChatCommandsSlice } from './UserChatCommandsSlice';
 import { createUserEffectsSlice, UserEffectsSlice } from './UserEffectsSlice';
 import { createUserFriendsSlice, UserFriendsSlice } from './UserFriendsSlice';
@@ -192,7 +193,7 @@ const initialState: State = {
     mysteryKeyColor: '',
 };
 
-export type UserStore = State & Actions & UserInfoSlice & UserFriendsSlice & UserPurseSlice & UserEffectsSlice & UserSocialSlice & UserSoundSettingsSlice & UserWordFilterSlice & UserChatCommandsSlice & UserPaidNameChangeSlice;
+export type UserStore = State & Actions & UserInfoSlice & UserFriendsSlice & UserPurseSlice & UserEffectsSlice & UserSocialSlice & UserSoundSettingsSlice & UserWordFilterSlice & UserChatCommandsSlice & UserPaidNameChangeSlice & UserAvatarSwitcherSlice;
 
 export const createUserStore = () => createStore<UserStore>()((set, get, store) => ({
     ...initialState,
@@ -250,6 +251,7 @@ export const createUserStore = () => createStore<UserStore>()((set, get, store) 
     ...createUserWordFilterSlice(set, get, store),
     ...createUserChatCommandsSlice(set, get, store),
     ...createUserPaidNameChangeSlice(set, get, store),
+    ...createUserAvatarSwitcherSlice(set, get, store),
 }));
 
 /**

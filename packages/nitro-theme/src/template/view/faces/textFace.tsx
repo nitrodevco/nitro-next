@@ -26,7 +26,7 @@ const textOf = (element: TemplateElement, rect: TemplateRect, context: TemplateV
     const color = inverts ? FLASH_INVERT_COLOR : (label ? textColor !== undefined : !!flashColor(textColor)?.hex && textColor !== '0x0' && textColor !== 0) ? flashColor(textColor)?.hex : undefined;
     const wordWrap = !label && flashBool(element.vars.word_wrap);
     const autoSize = flashString(element.vars.auto_size) ?? (label ? 'left' : 'none');
-    const align = autoSize === 'center' || autoSize === 'right' ? autoSize : undefined;
+    const align = binding?.textAlign ?? (autoSize === 'center' || autoSize === 'right' ? autoSize : undefined);
     const { fontFamily, flash: layoutFlash } = templateTextFormat(formatted);
     const etched = binding?.etchingColor === undefined ? layoutFlash : { ...layoutFlash, etchingColor: binding.etchingColor || undefined };
     const positioned = binding?.etchingPosition === undefined ? etched : { ...etched, etchingPosition: binding.etchingPosition };

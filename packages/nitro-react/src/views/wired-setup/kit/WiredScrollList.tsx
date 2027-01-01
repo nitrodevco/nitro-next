@@ -19,7 +19,7 @@ import { useWiredFillLayout } from './useWiredFillLayout';
 import { WiredFlow } from './WiredFlow';
 import { useWiredStyle } from './WiredStyleContext';
 
-/** Between the content and the scrollbar. */
+/** To the right of the scrollbar. */
 const SCROLLBAR_MARGIN = 3;
 
 export interface WiredScrollListProps {
@@ -46,8 +46,8 @@ export const WiredScrollList = ({ minHeight, maxHeight, centerHorizontally = fal
         <Box layout={{ flexDirection: 'column', height, flexShrink: 0, ...fillLayout }}>
             {backgroundColor && <ColorLayer color={backgroundColor} />}
             <ScrollArea
-                variant="100"
-                layout={{ width: '100%', height, gap: SCROLLBAR_MARGIN }}
+                variant={style.scrollbarVariant}
+                layout={{ width: 'auto', height, gap: 0, marginRight: (contentHeight > height) ? SCROLLBAR_MARGIN : 0 }}
                 contentLayout={{ position: 'relative', width: '100%', flexDirection: 'column' }}
             >
                 <Box

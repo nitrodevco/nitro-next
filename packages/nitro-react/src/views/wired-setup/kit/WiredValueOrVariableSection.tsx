@@ -23,7 +23,7 @@ import { Container } from 'pixi.js';
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useTranslation } from '#base/context/system';
-import { Box, FloatingPopup, getGlobalRect, LayoutImage, Region, ThemeImage, useLatest } from '#base/theme';
+import { Box, ColorLayer, FloatingPopup, getGlobalRect, LayoutImage, Region, ThemeImage, useLatest } from '#base/theme';
 import { determineInitialVariablePickerTab, filterPickerVariables, getPickerSelectedVariable, getTypeNameForSource, getVariablePickerHistory, isValueOrVariableOnSameHolder, isValueOrVariableSameHolderEligible, readValueOrVariableText, registerWiredFormValidationSource, selectPickerVariable, subscribeVariablePickerHistory, VALUE_OR_VARIABLE_ERROR_VARIABLE_OR_EMPTY, VALUE_OR_VARIABLE_OPTION_VARIABLE, valueOrVariableEligibleVariables, valueOrVariableSelectable, valueOrVariableValidationError, VARIABLE_PICKER_TAB_SEARCH, WiredValueOrVariableState } from '#base/wired';
 
 import { useWiredDisabled } from './useWiredDisabled';
@@ -193,6 +193,8 @@ export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions
     const header = (
         // The header list is as wide as the input.
         <Box layout={{ width: popup?.width ?? 0, flexDirection: 'column', alignItems: 'stretch', gap: style.genericVerticalSpacing }}>
+            {/* The picker around it is filled with the themes' field colour. */}
+            {style.picker.borderColor && <ColorLayer color={style.backgroundColor} />}
             {claimed
                 ? (
                         <>
@@ -304,7 +306,6 @@ export const WiredValueOrVariableSection = ({ title, mergedId, sourceTypeOptions
                         x={popup.x}
                         y={popup.y}
                         width={popup.width}
-                        borderVariant={(style.name === 'illumina') ? '105' : '12'}
                         pickerVariables={pickerVariables}
                         history={history}
                         filter={variable => valueOrVariableSelectable(variable, variableFilter)}

@@ -107,8 +107,6 @@ export interface WiredElementDefinition<F> {
      * (`InNeighborhood`'s big mode).
      */
     widthModifier?: number | ((form: F) => number);
-    /** Default `false`. */
-    allowScrolling?: boolean;
 
     /** Localization key. Default `wiredfurni.params.sources.furni.title`. */
     furniSelectionTitle?: (id: number) => string;

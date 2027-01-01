@@ -3,8 +3,8 @@
  * `paid_name_change`, the answer to the window's check, and a change's result. What each does is in
  * `paidNameChangeCommands`.
  *
- * `CheckUserNameResult` also answers the new user flow and the free name change; this takes only the
- * answer for the name its window is checking. A server that does not know the feature never sends
+ * `CheckUserNameResult` also answers the other name boxes; this takes only an answer flagged as its
+ * own, for the name its window is checking. A server that does not know the feature never sends
  * the offer, and the window says changes are unavailable.
  */
 import { CheckUserNameResultMessage, PaidNameChangeOfferMessage, PaidNameChangeResultMessage, ReservedNamesMessage } from '@nitrodevco/nitro-packets';
@@ -24,7 +24,9 @@ export const registerPaidNameChangeHandlers = ({ send, subscribe }: WebSocketCon
 
         on(ReservedNamesMessage, data => onReservedNames(data.reservedNames)),
 
-        on(CheckUserNameResultMessage, data => onPaidNameChangeNameChecked(data.resultCode, data.name)),
+        on(CheckUserNameResultMessage, (data) => {
+            if (data.paidNameChange) onPaidNameChangeNameChecked(data.resultCode, data.name);
+        }),
 
         on(PaidNameChangeResultMessage, data => onPaidNameChangeResult(send, data.result)),
     ]);

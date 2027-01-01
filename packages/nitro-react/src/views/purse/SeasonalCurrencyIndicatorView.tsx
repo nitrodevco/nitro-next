@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useConfigData, useTranslation, useWindowActions } from '#base/context/system';
 import { useUserStore } from '#base/context/user';
 import { Box, TemplateWindow, TemplateWindows, themeIconFrame } from '#base/theme';
-import { configReader, getCurrencyIconStyle } from '#base/utils';
+import { configReader, getCurrencyIconStyle, getSeasonalCurrencyPage } from '#base/utils';
 
 /**
  * One seasonal currency under the purse (`SeasonalCurrencyIndicator`,
@@ -11,9 +11,7 @@ import { configReader, getCurrencyIconStyle } from '#base/utils';
  * `id` being `seasonalcurrency.id.<type>`.
  *
  * A changed balance slides an overlay with the difference along the bar, while the amount counts to
- * the new balance over the second half. A click opens the catalogue page
- * `seasonalcurrencyindicator.page`, which this hotel does not set, so the catalogue opens on no
- * page.
+ * the new balance over the second half. A click opens the currency's catalogue page.
  */
 export interface SeasonalCurrencyIndicatorViewProps {
     /** The activity point type it shows. */
@@ -124,7 +122,7 @@ export const SeasonalCurrencyIndicatorView = ({ type }: SeasonalCurrencyIndicato
                     '': {
                         onPointerOver: () => setBgColor(BG_COLOR_LIGHT),
                         onPointerOut: () => setBgColor(BG_COLOR_DARK),
-                        onPointerTap: () => showWindow('catalog', { pageName: configString('seasonalcurrencyindicator.page') }),
+                        onPointerTap: () => showWindow('catalog', { pageName: getSeasonalCurrencyPage(config, type) }),
                     },
                     ...(bgColor !== undefined ? { '#BGCOLOR': { color: bgColor } } : {}),
                     seasonal_icon: { style: iconStyle },

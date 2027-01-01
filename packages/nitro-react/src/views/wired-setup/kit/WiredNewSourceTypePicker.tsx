@@ -81,7 +81,7 @@ export const WiredNewSourceTypePicker = ({ options, selected, onSelect, disabled
                         key={segment.sourceType}
                         variant={variant}
                         tooltip={t(`wiredfurni.params.sourcetype.${name}`, `wiredfurni.params.sourcetype.${name}`)}
-                        tintColor={uintToHexColor(newSourceTypeOptionColor(segment.sourceType, segment.active, segment.hovered))}
+                        tintColor={uintToHexColor(newSourceTypeOptionColor(segment.sourceType, segment.active, segment.hovered, style.dark))}
                         pressed={segment.active}
                         dynamicStyle={template.dynamicStyle}
                         disabled={disabled}
@@ -105,7 +105,7 @@ export const WiredNewSourceTypePicker = ({ options, selected, onSelect, disabled
                             layout={{ width: 1, height: template.height, flexShrink: 0 }}
                         >
                             <Region
-                                backgroundColor={uintToHexColor(newSourceTypeSplitterColor(splitterBase, segment, next))}
+                                backgroundColor={uintToHexColor(newSourceTypeSplitterColor(splitterBase, segment, next, style.dark))}
                                 layout={{ position: 'absolute', left: 0, top: 0, width: 1, height: template.height - 1 }}
                             />
                             <Region

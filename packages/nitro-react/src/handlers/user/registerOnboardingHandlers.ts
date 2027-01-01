@@ -24,6 +24,8 @@ export const registerOnboardingHandlers = ({ send, subscribe }: WebSocketConnect
 
     return subscribeAll(subscribe, [
         on(CheckUserNameResultMessage, (data) => {
+            if (data.paidNameChange) return;
+
             setNameCheck({ resultCode: data.resultCode, name: data.name });
             // The own avatar menu's name change, when it is open.
             onNameChangeChecked(data.resultCode, data.name, data.nameSuggestions);

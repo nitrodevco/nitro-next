@@ -29,8 +29,6 @@ const DIALOG_WIDTH = 400;
 const KEYBOARD_WIDTH = 460;
 const CUTSCENE_WIDTH = 580;
 const DESKTOP_SIDE_MARGIN = 24;
-const DESKTOP_HEIGHT_MARGIN = 80;
-const MIN_SCROLL_HEIGHT = 160;
 const WINDOW_ID_MAX_LENGTH = 64;
 
 export interface WiredUiEditorViewProps {
@@ -123,18 +121,18 @@ export const WiredUiEditorView = ({ ui }: WiredUiEditorViewProps) => {
                 </WiredSection>,
             ];
 
-    const scrolls = isKeyboard || isCutscene;
+    const wideWidth = isCutscene ? CUTSCENE_WIDTH : KEYBOARD_WIDTH;
 
     return (
         <WiredTradingFrame
             id="wired-ui-editor"
             title={t(`wired.ui.configuration.title.${ui.type}`)}
-            width={scrolls ? Math.min(isCutscene ? CUTSCENE_WIDTH : KEYBOARD_WIDTH, desktop.width - DESKTOP_SIDE_MARGIN) : DIALOG_WIDTH}
-            scroll={scrolls ? { minHeight: 0, maxHeight: Math.max(MIN_SCROLL_HEIGHT, desktop.height - DESKTOP_HEIGHT_MARGIN) } : undefined}
+            width={(isCutscene || isKeyboard) ? Math.min(wideWidth, desktop.width - DESKTOP_SIDE_MARGIN) : DIALOG_WIDTH}
+            scroll="desktop"
             rememberLocation
             onClose={closeWiredUiEditor}
-            parts={isCutscene ? sections : [ ...sections, footer ]}
-            stickyFooter={isCutscene ? footer : undefined}
+            parts={sections}
+            stickyFooter={footer}
         />
     );
 };

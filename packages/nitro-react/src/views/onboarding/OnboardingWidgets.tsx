@@ -200,10 +200,10 @@ export const OnboardingRandomizeButton = (props: Omit<OnboardingButtonProps, 'sk
     />
 );
 
-/** The green button's scale-9 grid, on 24x24 skins. */
-const GREEN = (src: string, width: number) => (
+/** A captioned button's scale-9 grid, on 24x24 skins. */
+const captionedSkin = (name: string, width: number) => (
     <OnboardingNineSlice
-        src={src}
+        src={LayoutImage(`habbo-loader-ui/${name}.png`)}
         left={8}
         top={10}
         right={10}
@@ -213,14 +213,22 @@ const GREEN = (src: string, width: number) => (
     />
 );
 
+/** Each colour's bitmaps: normal, pressed, inactive, rollover. */
+const CAPTIONED_SKINS = {
+    green: [ 'button_skin_green_hc', 'button_skin_green_pressed', 'button_skin_green_inactive', 'button_skin_green_rollover' ],
+    red: [ 'button_skin_pink', 'button_skin_pink_pressed', 'button_skin_pink_inactive', 'button_skin_pink_rollover' ],
+} as const;
+
 export const GREEN_BUTTON_HEIGHT = 40;
 
 /** The button is its caption's width and this much. */
 const GREEN_BUTTON_PADDING = 64;
 
-interface OnboardingGreenButtonProps {
+interface OnboardingCaptionedButtonProps {
+    color: keyof typeof CAPTIONED_SKINS;
     caption: string;
     onPress: () => void;
+    active?: boolean;
     visible?: boolean;
     layout?: BoxLayout;
 }
@@ -229,23 +237,25 @@ interface OnboardingGreenButtonProps {
  * As wide as its caption plus 64, the caption in Ubuntu 18 bold white, centred 2px up and left as
  * Flash places it.
  */
-export const OnboardingGreenButton = ({ caption, onPress, visible = true, layout }: OnboardingGreenButtonProps) => {
+const OnboardingCaptionedButton = ({ color, caption, onPress, active, visible = true, layout }: OnboardingCaptionedButtonProps) => {
     const [ captionNode, setCaptionNode ] = useState<PixiContainer | null>(null);
     // The caption's field is its text and the 2px gutter either side; the button is the text and
     // 64.
     const width = Math.max(0, Math.round(useLayoutSize(captionNode).width) - 4) + GREEN_BUTTON_PADDING;
+    const [ normal, pressed, inactive, rollover ] = CAPTIONED_SKINS[color];
 
     return (
         <OnboardingButton
             skins={{
-                normal: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_hc.png'), width),
-                pressed: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_pressed.png'), width),
-                inactive: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_inactive.png'), width),
-                rollover: GREEN(LayoutImage('habbo-loader-ui/button_skin_green_rollover.png'), width),
+                normal: captionedSkin(normal, width),
+                pressed: captionedSkin(pressed, width),
+                inactive: captionedSkin(inactive, width),
+                rollover: captionedSkin(rollover, width),
             }}
             width={width}
             height={GREEN_BUTTON_HEIGHT}
             onPress={onPress}
+            active={active}
             visible={visible}
             layout={layout}
         >
@@ -269,6 +279,20 @@ export const OnboardingGreenButton = ({ caption, onPress, visible = true, layout
         </OnboardingButton>
     );
 };
+
+export const OnboardingGreenButton = (props: Omit<OnboardingCaptionedButtonProps, 'color'>) => (
+    <OnboardingCaptionedButton
+        {...props}
+        color="green"
+    />
+);
+
+export const OnboardingRedButton = (props: Omit<OnboardingCaptionedButtonProps, 'color'>) => (
+    <OnboardingCaptionedButton
+        {...props}
+        color="red"
+    />
+);
 
 interface OnboardingColorButtonProps {
     rgb: number;

@@ -261,7 +261,6 @@ const createVariableFxForm = (triggerable: WiredTriggerable, options: VariableFx
 /** One subclass. */
 export const createVariableFxAddon = (options: VariableFxAddonOptions): WiredElementDefinition<VariableFxForm> => ({
     holder: 'addon',
-    allowScrolling: true,
     code: options.code,
     widthModifier: VARIABLE_FX_WIDTH_MODIFIER,
     createForm: triggerable => createVariableFxForm(triggerable, options),

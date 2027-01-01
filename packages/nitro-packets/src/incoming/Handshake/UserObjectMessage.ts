@@ -1,3 +1,4 @@
+// Body filled by hand: the packet sync must not replace it.
 import { AvatarGenderType, IIncomingPacket, IMessageDataWrapper, IUserInfo } from '@nitrodevco/nitro-api';
 
 export type UserObjectMessageType = {
@@ -35,6 +36,9 @@ export class UserObjectMessage implements IIncomingPacket<UserObjectMessageType>
             packet.userInfo.respectReplenishesLeft = wrapper.readInt();
             packet.userInfo.maxRespectPerDay = wrapper.readInt();
         }
+
+        // For a client that named `avatar_management`.
+        if (wrapper.bytesAvailable) packet.userInfo.avatarId = wrapper.readString();
 
         return packet;
     }

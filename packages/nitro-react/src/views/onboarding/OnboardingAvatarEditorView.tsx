@@ -74,9 +74,13 @@ const OnboardingFigure = ({ figure, gender }: { figure: string; gender: AvatarGe
 interface OnboardingAvatarEditorViewProps {
     /** "I'm ready", with the figure and gender to save. */
     onReady: (figure: string, gender: AvatarGenderType) => void;
+    /** Off, "I'm ready" cannot be pressed. */
+    readyActive?: boolean;
+    /** Nothing in the editor can be pressed. */
+    locked?: boolean;
 }
 
-export const OnboardingAvatarEditorView = ({ onReady }: OnboardingAvatarEditorViewProps) => {
+export const OnboardingAvatarEditorView = ({ onReady, readyActive = true, locked = false }: OnboardingAvatarEditorViewProps) => {
     const t = useTranslation();
     const editor = useOnboardingStore(x => x.editor);
     const { rollFigure, chooseGender, clickPart, selectColor } = useOnboardingActions();
@@ -90,7 +94,10 @@ export const OnboardingAvatarEditorView = ({ onReady }: OnboardingAvatarEditorVi
     const colors: IPartColor[] = getOnboardingColors(editor.editing);
 
     return (
-        <Box layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}>
+        <Box
+            interactiveChildren={!locked}
+            layout={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
+        >
             <OnboardingImage
                 src={LayoutImage('habbo-friend-bar-com/avatar_halo.png')}
                 x={FIGURE.x + 35}
@@ -150,6 +157,7 @@ export const OnboardingAvatarEditorView = ({ onReady }: OnboardingAvatarEditorVi
             <OnboardingGreenButton
                 caption={t('onboarding.button.ready', 'I\'m ready')}
                 onPress={() => onReady(figureString, gender)}
+                active={readyActive}
                 layout={{ left: READY.x, top: READY.y }}
             />
             <OnboardingText

@@ -26,13 +26,14 @@ export interface WiredMiniAssetIconButtonProps {
     disabled?: boolean;
 }
 
-const ASSET_COLORS: Record<string, { selected: number; hovered: number }> = {
-    furni_picks_1: { selected: 0x6A6E31, hovered: 0x545727 },
-    furni_picks_2: { selected: 0x434980, hovered: 0x333861 },
+/** `darkTheme` is the selected colour in the dark themes. */
+const ASSET_COLORS: Record<string, { selected: number; hovered: number; darkTheme: number }> = {
+    furni_picks_1: { selected: 0x6A6E31, hovered: 0x545727, darkTheme: 0x9CA439 },
+    furni_picks_2: { selected: 0x434980, hovered: 0x333861, darkTheme: 0x606BC0 },
 };
 
 /** Every other asset. */
-const NEUTRAL_COLORS = { selected: 0xFFFFFF, hovered: 0xFFFFFF };
+const NEUTRAL_COLORS = { selected: 0xFFFFFF, hovered: 0xFFFFFF, darkTheme: 0xFFFFFF };
 
 const VOLTER_INACTIVE = 0x222222;
 
@@ -103,7 +104,7 @@ export const WiredMiniAssetIconButton = ({ asset, tooltip, selected = false, onP
     }
 
     // Untinted at rest, otherwise the asset's colour lightened by 1.38 (1.6 while only hovered).
-    const tint = (hovered || selected) ? uintToHexColor(lightenColor(colors.selected, (hovered && !selected) ? 1.6 : 1.38)) : undefined;
+    const tint = (hovered || selected) ? uintToHexColor(lightenColor(style.dark ? colors.darkTheme : colors.selected, (hovered && !selected) ? 1.6 : 1.38)) : undefined;
     const pressedLayer = selected ? wiredPressedLayer(template.variant) : undefined;
 
     return (

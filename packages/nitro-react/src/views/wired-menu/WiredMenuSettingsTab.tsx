@@ -14,10 +14,22 @@
  */
 import { changeWiredMenuPreferences, reloadWiredRoom, rollbackWiredRoom, setWiredPermission, setWiredTimezone } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
-import { useConfigBoolean, useConfigValue, useTranslation } from '#base/context/system';
+import { useConfigValue, useTranslation } from '#base/context/system';
 import { useWiredHasWritePermission, useWiredIsRoomOwnerOrStaff, useWiredStore, WIRED_MODIFY_PERMISSION_LEVELS, WIRED_READ_PERMISSION_LEVELS } from '#base/context/wired';
 import { TemplateBindings, TemplateWindow } from '#base/theme';
-import { snakeToTitle, WIRED_STYLE_DEFAULT, WIRED_STYLE_OPTIONS } from '#base/wired';
+import { isWiredHolidays, WIRED_STYLE_OPTIONS } from '#base/wired';
+
+/** The options' texts, in the order of `WIRED_STYLE_OPTIONS`, with what shows until a hotel has them. */
+const STYLE_LABELS = [
+    { key: 'light', fallback: 'Light' },
+    { key: 'dark', fallback: 'Dark' },
+    { key: 'midnight', fallback: 'Midnight' },
+    { key: 'twilight', fallback: 'Twilight' },
+    { key: 'forest', fallback: 'Forest' },
+    { key: 'rose', fallback: 'Rose' },
+    { key: 'frost', fallback: 'Frost' },
+    { key: 'crimson', fallback: 'Crimson' },
+];
 
 interface PermissionBox {
     selected: boolean;
@@ -57,7 +69,6 @@ export const WiredMenuSettingsTab = () => {
     const isRoomOwnerOrStaff = useWiredIsRoomOwnerOrStaff();
     const hasWritePermission = useWiredHasWritePermission();
     const timezonesConfig = useConfigValue<string>('wired.timezones');
-    const uiPickerEnabled = useConfigBoolean('wired.ui_picker_enabled');
 
     const { modify, read } = permissionBoxes(Math.max(0, modifyMask), Math.max(0, readMask));
 
@@ -65,8 +76,12 @@ export const WiredMenuSettingsTab = () => {
     const configured = (!timezonesConfig || !timezonesConfig.length) ? [ 'UTC' ] : timezonesConfig.split(',');
     const timezones = [ ...((timezone !== null) && (timezone !== '') ? [ timezone ] : []), ...configured.filter(zone => zone !== timezone) ];
 
-    const styleItems = [ t('wiredmenu.settings.preferences.wired_style.default', '', { name: snakeToTitle(WIRED_STYLE_DEFAULT) }), ...WIRED_STYLE_OPTIONS.map(style => snakeToTitle(style)) ];
-    const styleSelection = (wiredUiStyle === '') ? 0 : (WIRED_STYLE_OPTIONS.indexOf(wiredUiStyle as typeof WIRED_STYLE_OPTIONS[number]) + 1);
+    const styleLabel = (key: string, fallback: string) => t(`wiredmenu.settings.preferences.wired_style.${key}`, fallback);
+    const defaultStyleLabel = isWiredHolidays() ? styleLabel('holidays', 'Holidays') : styleLabel('midnight', 'Midnight');
+    const styleItems = [
+        t('wiredmenu.settings.preferences.wired_style.default', `Default (${defaultStyleLabel})`, { name: defaultStyleLabel }),
+        ...STYLE_LABELS.map(({ key, fallback }) => styleLabel(key, fallback)),
+    ];
 
     const permissionBox = (mask: 'modify' | 'read', level: number, box: PermissionBox): TemplateBindings => ({
         [`${mask}_${level}_checkbox`]: {
@@ -103,11 +118,10 @@ export const WiredMenuSettingsTab = () => {
                 ...preferenceBox('preference_inspect_button_checkbox', wiredInspectButton, selected => changeWiredMenuPreferences(send, { wiredInspectButton: selected })),
                 ...preferenceBox('preference_playtest_checkbox', playTestMode, selected => changeWiredMenuPreferences(send, { playTestMode: selected })),
                 ...preferenceBox('preference_all_notifications_checkbox', showAllNotifications, selected => changeWiredMenuPreferences(send, { showAllNotifications: selected })),
-                wired_style_border: { visible: uiPickerEnabled },
                 wired_style_picker: {
                     options: styleItems,
-                    selection: Math.max(0, styleSelection),
-                    onSelect: index => changeWiredMenuPreferences(send, { wiredUiStyle: (index <= 0) ? '' : WIRED_STYLE_OPTIONS[index - 1] }),
+                    selection: WIRED_STYLE_OPTIONS.findIndex(option => option === wiredUiStyle) + 1,
+                    onSelect: index => changeWiredMenuPreferences(send, { wiredUiStyle: WIRED_STYLE_OPTIONS[index - 1] ?? '' }),
                 },
             }}
         />

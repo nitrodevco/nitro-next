@@ -21,7 +21,7 @@ export const MESSAGE_EDITOR_PREVIEW_EXPANDED_PADDING = 5;
 export interface MessageEditorColorOption {
     /** The markup tag (`[red]`). */
     tag: string;
-    /** The colour the tag draws in on a light bubble. The toolbar's "A" takes it once picked. */
+    /** The colour the tag draws in on a light bubble. The toolbar's colour button shows it once picked. */
     color: number;
     /** The swatch's own colour. */
     swatchColor: number;

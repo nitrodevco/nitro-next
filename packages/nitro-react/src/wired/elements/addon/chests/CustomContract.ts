@@ -91,5 +91,4 @@ export const customContractAddon: WiredElementDefinition<CustomContractAddonForm
     forceHidePickFurniInstructions: true,
     getCustomSourcesForMergedType: () => VARIABLE_REFERENCE_CUSTOM_SOURCES,
     hasCustomTypePicker: () => true,
-    allowScrolling: true,
 };

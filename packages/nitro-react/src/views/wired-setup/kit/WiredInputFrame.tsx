@@ -60,7 +60,7 @@ export const WiredInputFrame = ({ fieldWidth, height, invalid = false, alpha, to
                 {template.borderVariant !== null && (
                     <Border
                         variant={template.borderVariant}
-                        tintColor={invalid ? style.invalidInputBackgroundColor : undefined}
+                        tintColor={invalid ? style.invalidInputBackgroundColor : (template.borderColor ?? undefined)}
                         layout={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
                     />
                 )}

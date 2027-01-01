@@ -9,8 +9,8 @@ server answer from a client bug.
 [Feature gaps](feature-gaps.md) is the opposite list: what the client has not ported. A feature
 can be in both, the server's half here and the client's there.
 
-As of client revision `WIN63-202609091217-117204808`, checked on 2026-12-26 against Turbo at
-`bd017bbc0` (2026-12-25): 9 packets sent and 35 listened to. Update the list when a gap is closed
+As of client revision `WIN63-202609091217-117204808`, checked on 2027-01-01 against Turbo at
+`e7f17fdae` with its avatar switcher: 9 packets sent and 35 listened to. Update the list when a gap is closed
 on either side.
 
 ## How the list is made

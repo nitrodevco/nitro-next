@@ -46,11 +46,11 @@ export const sourceTypeOptionColor = (sourceType: number, active: boolean, hover
     return (red << 16) + (green << 8) + blue;
 };
 
-/** The segment's tint: the type's colour lightened, more so while only hovered. */
-export const newSourceTypeOptionColor = (sourceType: number, active: boolean, hovered: boolean): number => {
+/** The segment's tint: the type's colour lightened, more so in a dark theme and while only hovered. */
+export const newSourceTypeOptionColor = (sourceType: number, active: boolean, hovered: boolean, dark: boolean): number => {
     if (!active && !hovered) return NEW_SOURCE_TYPE_IDLE_COLOR;
 
-    return lightenColor(sourceTypeBaseColor(sourceType), (hovered && !active) ? 1.55 : 1.26);
+    return lightenColor(sourceTypeBaseColor(sourceType), (hovered && !active) ? 1.55 : (dark ? 1.62 : 1.26));
 };
 
 /** Channel by channel, `a * b / 255`, truncated. */
@@ -72,11 +72,11 @@ export interface NewSourceTypeSegmentState {
  * The splitter between two segments takes the colour of the selected segment next to it (or the
  * hovered one, the left winning a tie) over its own `baseColor`.
  */
-export const newSourceTypeSplitterColor = (baseColor: number, left: NewSourceTypeSegmentState, right: NewSourceTypeSegmentState): number => {
+export const newSourceTypeSplitterColor = (baseColor: number, left: NewSourceTypeSegmentState, right: NewSourceTypeSegmentState, dark: boolean): number => {
     let color = NEW_SOURCE_TYPE_IDLE_COLOR;
 
-    if (left.active || (!right.active && left.hovered)) color = newSourceTypeOptionColor(left.sourceType, left.active, left.hovered);
-    else if (right.active || right.hovered) color = newSourceTypeOptionColor(right.sourceType, right.active, right.hovered);
+    if (left.active || (!right.active && left.hovered)) color = newSourceTypeOptionColor(left.sourceType, left.active, left.hovered, dark);
+    else if (right.active || right.hovered) color = newSourceTypeOptionColor(right.sourceType, right.active, right.hovered, dark);
 
     return multiplyColors(baseColor, color);
 };

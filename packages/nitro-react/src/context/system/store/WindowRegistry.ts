@@ -40,6 +40,8 @@ export type WindowRegistry = {
      * `change_own_name`). The avatar editor's `avatar_name_change` is never shown.
      */
     paid_name_change: NoWindowParams;
+    /** The account's other avatars, from the purse's settings list. */
+    avatar_switcher: NoWindowParams;
     catalog: CatalogWindowParams;
     /** The Builders Club catalogue, see `getCatalogWindowName`. */
     builders_catalog: CatalogWindowParams;

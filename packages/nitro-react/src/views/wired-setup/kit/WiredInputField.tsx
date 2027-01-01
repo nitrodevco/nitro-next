@@ -97,9 +97,9 @@ export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline
     const caption = useWiredCaption();
     const isDisabled = useWiredDisabled(disabled);
     const fieldFormat = useWiredTextFormat({ textStyle: template.textStyle, bold: false, color: template.textColor, height: template.height });
-    const showsWarn = charLimitWarning && template.hasCharLimitWarn && showsCharLimitWarning(value.length, maxCharacters);
-
-    const showsError = template.hasWarningDisplay && !!warning;
+    const { charLimitWarn, warningDisplay } = template;
+    const showsWarn = charLimitWarning && !!charLimitWarn && showsCharLimitWarning(value.length, maxCharacters);
+    const showsError = !!warningDisplay && !!warning;
 
     // Over the window rather than in it: the bubble is often wider than the dialog, which clips its content.
     const errorOverlay = showsError
@@ -110,12 +110,14 @@ export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline
                         layout={{ position: 'absolute', left: 0, right: 0, top: ERROR_TOP, height: ERROR_HEIGHT - ERROR_TOP, flexDirection: 'column', alignItems: 'center' }}
                     >
                         <Border
-                            variant="0"
+                            variant={warningDisplay.variant}
+                            tintColor={warningDisplay.color ?? undefined}
                             layout={{ flexDirection: 'row', height: ERROR_HEIGHT, paddingLeft: ERROR_PADDING_LEFT, paddingRight: ERROR_PADDING_RIGHT, paddingTop: ERROR_TEXT_TOP }}
                         >
                             <ThemeText
                                 text={warning}
-                                textStyle="il_regular"
+                                textStyle={warningDisplay.textStyle}
+                                textOptions={warningDisplay.textColor ? { fill: warningDisplay.textColor } : undefined}
                             />
                         </Border>
                         <Box layout={{ position: 'absolute', top: ERROR_TIP_TOP - ERROR_TOP, width: ERROR_TIP_WIDTH, height: ERROR_TIP_HEIGHT, overflow: 'hidden' }}>
@@ -135,14 +137,15 @@ export const WiredInputField = ({ value, onChange, fieldWidth, height, multiline
         ? (
                 <Box layout={{ position: 'absolute', right: 0, top: WARN_TOP, height: WARN_HEIGHT, flexDirection: 'row' }}>
                     <Border
-                        variant="2"
-                        tintColor="#222222"
+                        variant={charLimitWarn.variant}
+                        tintColor={charLimitWarn.color ?? undefined}
                         blend={0.7}
                         layout={{ flexDirection: 'row', height: WARN_HEIGHT, paddingLeft: WARN_PADDING, paddingRight: WARN_PADDING, paddingTop: 1 }}
                     >
                         <ThemeText
                             text={`${value.length}/${maxCharacters}`}
-                            textStyle="il_regular_white"
+                            textStyle={charLimitWarn.textStyle}
+                            textOptions={charLimitWarn.textColor ? { fill: charLimitWarn.textColor } : undefined}
                         />
                     </Border>
                 </Box>

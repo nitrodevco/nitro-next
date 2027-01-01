@@ -1,3 +1,4 @@
+import { ILLUMINA_THEME_WIRED_STYLES } from './IlluminaThemeWiredStyles';
 import { ILLUMINA_WIRED_STYLE } from './IlluminaWiredStyle';
 import { UBUNTU_WIRED_STYLE } from './UbuntuWiredStyle';
 import { VOLTER_BLUE_WIRED_STYLE } from './VolterBlueWiredStyle';
@@ -6,29 +7,31 @@ import { VOLTER_WIRED_STYLE } from './VolterWiredStyle';
 import { VOLTER_YELLOW_WIRED_STYLE } from './VolterYellowWiredStyle';
 import { WiredStyle, WiredStyleName } from './WiredStyle';
 
-export const WIRED_STYLE_DEFAULT: WiredStyleName = 'illumina';
-
-/** What the wired menu's settings tab offers, in its order. */
-export const WIRED_STYLE_OPTIONS: readonly WiredStyleName[] = [ 'illumina', 'volter' ];
+/** What the account's preference may name, in the settings tab's order. Without one, or with any other, the default is used. */
+export const WIRED_STYLE_OPTIONS = [ 'illumina', 'dark illumina', 'midnight illumina', 'twilight illumina', 'forest illumina', 'rose illumina', 'frost illumina', 'crimson illumina' ] as const satisfies readonly WiredStyleName[];
 
 export const WIRED_STYLES: Readonly<Record<WiredStyleName, WiredStyle>> = {
     volter: VOLTER_WIRED_STYLE,
     illumina: ILLUMINA_WIRED_STYLE,
+    ...ILLUMINA_THEME_WIRED_STYLES,
     volter_yellow: VOLTER_YELLOW_WIRED_STYLE,
     volter_blue: VOLTER_BLUE_WIRED_STYLE,
     volter_green: VOLTER_GREEN_WIRED_STYLE,
     ubuntu: UBUNTU_WIRED_STYLE,
 };
 
-/** A name no style carries (an old stored preference) gives the default style. */
-export const getWiredStyleByName = (name: string | null | undefined): WiredStyle =>
-    WIRED_STYLES[name as WiredStyleName] ?? WIRED_STYLES[WIRED_STYLE_DEFAULT];
+/** December, and January up to the 6th, in UTC. */
+export const isWiredHolidays = (date: Date = new Date()): boolean => (date.getUTCMonth() === 11) || ((date.getUTCMonth() === 0) && (date.getUTCDate() <= 6));
 
-/**
- * The per-style bitmaps the window manager ships (`wired_styles_<style>_<name>`), as copied to
- * `public/assets/wired`. Only illumina and volter have their own.
- */
-const STYLE_ASSET_NAMES: readonly string[] = [
+export const defaultWiredStyleName = (date?: Date): WiredStyleName => (isWiredHolidays(date) ? 'holidays illumina' : 'midnight illumina');
+
+/** The preference as it is kept: a name that is not offered is the default, `''`. */
+export const knownWiredStyleName = (name: string): string => (WIRED_STYLE_OPTIONS.some(option => option === name) ? name : '');
+
+export const getPreferredWiredStyle = (preference: string): WiredStyle => WIRED_STYLES[(knownWiredStyleName(preference) || defaultWiredStyleName()) as WiredStyleName];
+
+/** The bitmaps the window manager ships per style (`<prefix><name>`). */
+const PICTURE_NAMES: readonly string[] = [
     'furni_picks_1',
     'furni_picks_2',
     'move_0',
@@ -44,17 +47,14 @@ const STYLE_ASSET_NAMES: readonly string[] = [
     'move_vrt',
     'rotate_ccw',
     'rotate_cw',
-    'slider_obj',
 ];
 
+/** The ones every coloured theme has of its own. */
+const THEME_PICTURE_NAMES: readonly string[] = [ 'delay_precise', 'delay_standard', 'enlarge_image', 'message_editor_popout', 'reduce_image' ];
+
 const STYLE_ASSETS: ReadonlySet<string> = new Set([
-    ...STYLE_ASSET_NAMES.map(name => `wired_styles_illumina_${name}`),
-    ...STYLE_ASSET_NAMES.map(name => `wired_styles_volter_${name}`),
-    'wired_styles_volter_slider_bg',
-    'wired_styles_illumina_icon_source_furni',
-    'wired_styles_illumina_icon_source_users',
-    'wired_styles_illumina_icon_source_global',
-    'wired_styles_illumina_icon_source_context',
+    ...[ 'wired_styles_illumina_', 'wired_styles_dark_illumina_', 'wired_styles_volter_' ].flatMap(prefix => PICTURE_NAMES.map(name => `${prefix}${name}`)),
+    ...Object.values(ILLUMINA_THEME_WIRED_STYLES).flatMap(style => THEME_PICTURE_NAMES.map(name => `${style.assetPrefixes[0]}${name}`)),
 ]);
 
 /**
@@ -64,7 +64,7 @@ const STYLE_ASSETS: ReadonlySet<string> = new Set([
  * `LayoutImage` path is `habbo-window-manager-com/<result>.png`.
  */
 export const resolveWiredAssetName = (style: WiredStyle, name: string): string => {
-    const styled = `wired_styles_${style.name}_${name}`;
+    const prefix = style.assetPrefixes.find(candidate => STYLE_ASSETS.has(candidate + name));
 
-    return STYLE_ASSETS.has(styled) ? styled : `wired_${name}`;
+    return `${prefix ?? 'wired_'}${name}`;
 };

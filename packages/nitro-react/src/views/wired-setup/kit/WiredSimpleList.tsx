@@ -8,7 +8,8 @@
  * The default gap is crossed over, as in Flash: the style's `genericHorizontalSpacing` for a column
  * and `genericVerticalSpacing` for a row (both are 5 in every style).
  */
-import { ReactNode } from 'react';
+import { Container } from 'pixi.js';
+import { ReactNode, Ref } from 'react';
 
 import { Box, BoxLayout, ColorLayer } from '#base/theme';
 
@@ -32,24 +33,27 @@ export interface WiredSimpleListProps {
      */
     staticWidth?: WiredStaticWidth;
     layout?: BoxLayout;
+    ref?: Ref<Container>;
     children?: ReactNode;
 }
 
-export const WiredSimpleList = ({ vertical = true, centerVertically = false, spacing, minHeight, backgroundColor, staticWidth, layout, children }: WiredSimpleListProps) => {
+export const WiredSimpleList = ({ vertical = true, centerVertically = false, spacing, minHeight, backgroundColor, staticWidth, layout, ref, children }: WiredSimpleListProps) => {
     const style = useWiredStyle();
     const fillLayout = useWiredFillLayout(vertical ? undefined : staticWidth);
     const gap = spacing ?? (vertical ? style.genericHorizontalSpacing : style.genericVerticalSpacing);
 
     return (
-        <Box layout={{
-            flexDirection: vertical ? 'column' : 'row',
-            alignItems: vertical ? 'stretch' : (centerVertically ? 'center' : 'flex-start'),
-            gap,
-            minHeight,
-            flexShrink: 0,
-            ...fillLayout,
-            ...layout,
-        }}
+        <Box
+            ref={ref}
+            layout={{
+                flexDirection: vertical ? 'column' : 'row',
+                alignItems: vertical ? 'stretch' : (centerVertically ? 'center' : 'flex-start'),
+                gap,
+                minHeight,
+                flexShrink: 0,
+                ...fillLayout,
+                ...layout,
+            }}
         >
             {backgroundColor && <ColorLayer color={backgroundColor} />}
             <WiredFlow direction={vertical ? 'column' : 'row'}>

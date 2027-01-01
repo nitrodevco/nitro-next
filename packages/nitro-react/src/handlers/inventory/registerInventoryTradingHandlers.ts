@@ -115,6 +115,8 @@ export const registerInventoryTradingHandlers = ({ subscribe }: WebSocketConnect
         on(TradingAcceptEventMessage, data => setTradingAccepts(data.userId, data.userAccepts)),
 
         on(TradingConfirmationEventMessage, () => {
+            if (!inventoryStore.getState().tradingActive) return;
+
             setTradingState(INVENTORY_TRADING_STATE_COUNTDOWN);
             startTradingConfirmCountdown();
         }),

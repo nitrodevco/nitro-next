@@ -1,6 +1,7 @@
 import { Container as PixiContainer, FederatedPointerEvent } from 'pixi.js';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
+import { getLaidOutOrigin, isDesktopFrame, keepFrameOnDesktop, markFrameContainer } from '../drag/keepFrameOnDesktop';
 import { themeHost, useThemeWindowZIndex } from '../host';
 import { clamp, ClientToStage, GetDesktopSize, getGlobalRect } from '../utils';
 import { getStoredFramePosition, setStoredFramePosition, subscribeFramePosition } from '../utils/frameStorage';
@@ -15,12 +16,14 @@ type DragState = {
     startY: number;
     startGlobalX: number;
     startGlobalY: number;
-    width: number;
     origDx: number;
     origDy: number;
 };
 
+/** What stays in reach of a dragged window without a title bar, and a title bar's height until it is laid out. */
 const MIN_VISIBLE = 40;
+
+type FrameOffset = { dx: number; dy: number };
 
 export interface FrameDragOptions {
     /**
@@ -43,6 +46,13 @@ export interface FrameDragOptions {
      * back as `defaultPosition`.
      */
     onPositionChange?: (position: { x: number; y: number }) => void;
+    /**
+     * The frame's title bar. A frame on the desktop that has one is kept on it (`keepFrameOnDesktop`)
+     * as it opens, moves or changes size, and as the desktop does; one without moves freely.
+     */
+    titleBarRef?: RefObject<PixiContainer | null>;
+    /** All of the frame's height stays on the desktop, where it fits, and not only its title bar. */
+    keepFullHeightVisible?: boolean;
 }
 
 /**
@@ -51,7 +61,7 @@ export interface FrameDragOptions {
  * @pixi/layout adds to Yoga's position. Drags listen on `window`: Pixi's `FederatedPointerEvent` has
  * no pointer capture.
  */
-export const useFrameDrag = (id: string | undefined, { defaultPosition, remember = true, centered = false, onPositionChange }: FrameDragOptions = {}) => {
+export const useFrameDrag = (id: string | undefined, { defaultPosition, remember = true, centered = false, onPositionChange, titleBarRef, keepFullHeightVisible = false }: FrameDragOptions = {}) => {
     const generatedId = useId();
     const stackId = id ?? generatedId;
 
@@ -60,7 +70,7 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
     const [ frameNode, setFrameNode ] = useState<PixiContainer | null>(null);
     const centeringRef = useRef(centered);
     // Where the frame was last put by a drag or by centering, for the callbacks that report it.
-    const latestOffsetRef = useRef<{ dx: number; dy: number } | null>(null);
+    const latestOffsetRef = useRef<FrameOffset | null>(null);
     const dragStateRef = useRef<DragState | null>(null);
     const pointerDrag = useWindowPointerDrag();
 
@@ -96,49 +106,105 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
     }, [ stopPointerDrag ]);
 
     const attachFrame = useCallback((node: PixiContainer | null) => {
+        if (node) markFrameContainer(node);
+
         frameRef.current = node;
 
         setFrameNode(node);
     }, []);
 
+    /** The offset nearest to `next` that keeps the frame on the desktop. */
+    const keep = (node: PixiContainer, next: FrameOffset): FrameOffset => {
+        const titleBar = titleBarRef?.current;
+        const own = node.layout?.computedLayout;
+
+        if (!titleBar || !own?.width || !own.height || !isDesktopFrame(node)) return next;
+
+        const origin = getLaidOutOrigin(node);
+        const base = { x: origin.x - node.x, y: origin.y - node.y };
+        const title = titleBar.layout?.computedLayout;
+        const reach = keepFullHeightVisible ? own.height : (title?.height ? (title.top + title.height) : MIN_VISIBLE);
+        const kept = keepFrameOnDesktop({ x: base.x + next.dx, y: base.y + next.dy, width: own.width, reach }, GetDesktopSize());
+
+        return { dx: kept.x - base.x, dy: kept.y - base.y };
+    };
+
+    /** Moves the frame to where `next` may take it; whether it moved. */
+    const place = (next: FrameOffset): boolean => {
+        if (!frameNode || frameNode.destroyed || dragStateRef.current) return false;
+
+        const kept = keep(frameNode, next);
+        const current = latestOffsetRef.current ?? { dx: frameNode.x, dy: frameNode.y };
+
+        if ((current.dx === kept.dx) && (current.dy === kept.dy)) return false;
+
+        latestOffsetRef.current = kept;
+
+        setOffset(kept);
+
+        return true;
+    };
+
+    const placeAndReport = (next: FrameOffset) => {
+        if (!place(next) || !latestOffsetRef.current) return;
+
+        onPositionChange?.({ x: latestOffsetRef.current.dx, y: latestOffsetRef.current.dy });
+    };
+
+    const placeRef = useLatest(place);
+    const placeAndReportRef = useLatest(placeAndReport);
+    const keepRef = useLatest(keep);
+
     useLayoutEvent(frameNode, () => {
+        if (!frameNode) return;
+
         // `window.center()` happens once: the frame follows its size while hidden, and later size
-        // changes leave it where it is, as in Flash.
-        if (!centeringRef.current || !frameNode || revealed) return;
+        // changes only keep it on the desktop.
+        if (!centeringRef.current || revealed) {
+            placeAndReport(latestOffsetRef.current ?? { dx: frameNode.x, dy: frameNode.y });
+
+            return;
+        }
 
         const rect = getGlobalRect(frameNode);
 
         if (!rect.width || !rect.height) return;
 
-        // As `WindowController.center`: a frame wider or taller than the desktop hangs over both
-        // edges (frames are not `bound_to_parent_rect`).
         const desktop = GetDesktopSize();
-        const next = {
+
+        placeAndReport({
             dx: Math.trunc((desktop.width - rect.width) / 2),
             dy: Math.trunc((desktop.height - rect.height) / 2),
-        };
-
-        const last = latestOffsetRef.current;
-
-        if (last && (last.dx === next.dx) && (last.dy === next.dy)) return;
-
-        latestOffsetRef.current = next;
-
-        setOffset(next);
-        onPositionChange?.({ x: next.dx, y: next.dy });
+        });
     });
 
-    useEffect(() => {
-        if (!id) return;
+    // The desktop, or the modal layer's box, laid out again or taking the frame in. A layout effect,
+    // so an unmounting frame stops listening before `Frame` hands its container back.
+    useLayoutEffect(() => {
+        if (!(frameNode instanceof PixiContainer)) return;
 
-        return subscribeFramePosition(id, (moved) => {
-            if (dragStateRef.current) return;
+        let parent: PixiContainer | null = null;
 
-            latestOffsetRef.current = moved;
+        const onParentLayout = () => placeAndReportRef.current(latestOffsetRef.current ?? { dx: frameNode.x, dy: frameNode.y });
 
-            setOffset(moved);
-        });
-    }, [ id ]);
+        const follow = () => {
+            parent?.off('layout', onParentLayout);
+            parent = frameNode.parent;
+            parent?.on('layout', onParentLayout);
+
+            onParentLayout();
+        };
+
+        frameNode.on('added', follow);
+        follow();
+
+        return () => {
+            frameNode.off('added', follow);
+            parent?.off('layout', onParentLayout);
+        };
+    }, [ frameNode, placeAndReportRef ]);
+
+    useEffect(() => (id ? subscribeFramePosition(id, moved => void placeRef.current(moved)) : undefined), [ id, placeRef ]);
 
     // What the release reads, so `startDrag` itself never changes.
     const dropOptionsRef = useLatest({ id, remember, onPositionChange });
@@ -166,7 +232,6 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
             startY: ClientToStage(event.clientY),
             startGlobalX: rect.x,
             startGlobalY: rect.y,
-            width: rect.width,
             // The container's own position is the offset - and, while a drag is under way, ahead of the state.
             origDx: node.x,
             origDy: node.y,
@@ -179,15 +244,18 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
 
             const dx = Math.floor(ClientToStage(moveEvent.clientX) - dragState.startX);
             const dy = Math.floor(ClientToStage(moveEvent.clientY) - dragState.startY);
-            const desktop = GetDesktopSize();
+            let next: FrameOffset = { dx: dragState.origDx + dx, dy: dragState.origDy + dy };
 
-            const newLeft = Math.floor(clamp(dragState.startGlobalX + dx, MIN_VISIBLE - dragState.width, desktop.width - MIN_VISIBLE));
-            const newTop = Math.floor(clamp(dragState.startGlobalY + dy, 0, desktop.height - MIN_VISIBLE));
+            if (titleBarRef?.current && isDesktopFrame(node)) {
+                next = keepRef.current(node, next);
+            } else {
+                const desktop = GetDesktopSize();
 
-            const next = {
-                dx: dragState.origDx + (newLeft - dragState.startGlobalX),
-                dy: dragState.origDy + (newTop - dragState.startGlobalY),
-            };
+                next = {
+                    dx: dragState.origDx + Math.floor(clamp(dragState.startGlobalX + dx, MIN_VISIBLE - getGlobalRect(node).width, desktop.width - MIN_VISIBLE)) - dragState.startGlobalX,
+                    dy: dragState.origDy + Math.floor(clamp(dragState.startGlobalY + dy, 0, desktop.height - MIN_VISIBLE)) - dragState.startGlobalY,
+                };
+            }
 
             latestOffsetRef.current = next;
 
@@ -215,7 +283,7 @@ export const useFrameDrag = (id: string | undefined, { defaultPosition, remember
         };
 
         startPointerDrag(event.pointerId, { onMove: handleMove, onEnd: handleUp });
-    }, [ dropOptionsRef, startPointerDrag, stopDragging ]);
+    }, [ dropOptionsRef, keepRef, titleBarRef, startPointerDrag, stopDragging ]);
 
     const handleHeaderPointerDown = useCallback((event: FederatedPointerEvent | PointerEvent) => {
         // Only a press on the header itself drags: one on a button in it (help, menu) is that

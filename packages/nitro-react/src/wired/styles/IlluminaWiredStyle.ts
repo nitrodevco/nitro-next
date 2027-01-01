@@ -6,11 +6,19 @@
  * button and the ruler's dark line.
  */
 import { WiredStyle } from './WiredStyle';
+import { ILLUMINA_WIRED_PICKER } from './wiredStylePickers';
 
 export const ILLUMINA_WIRED_STYLE: WiredStyle = {
     name: 'illumina',
     isVolter: false,
     useInnerBorder: false,
+    dark: false,
+    assetPrefixes: [ 'wired_styles_illumina_' ],
+    scrollbarVariant: '100',
+    picker: ILLUMINA_WIRED_PICKER,
+    hierarchicalDropdown: null,
+    headerTypeColor: null,
+    headerNameColor: '#494949',
 
     radioButtonSpacing: 3,
     checkboxSpacing: 3,
@@ -33,7 +41,7 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
     LRContainerMargin: 9,
     LRContainerSpacing: 6,
     LRContainerTopBottomPadding: 4,
-    inputSourceListMinHeight: 23,
+    inputSourceListMinHeight: 26,
     buttonRowSpacing: 12,
     menuRightOffset: 12,
     containerButtonPaddingTop: 0,
@@ -62,6 +70,7 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
             width: 178,
             height: 21,
             borderVariant: '105',
+            borderColor: null,
             fieldLeft: 4,
             fieldTop: 2,
             fieldRight: 4,
@@ -70,8 +79,8 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
             textColor: '#4a4a4a',
             backgroundColor: '#ffffff',
             fieldBorderColor: null,
-            hasCharLimitWarn: true,
-            hasWarningDisplay: true,
+            charLimitWarn: { variant: '2', color: '#222222', textStyle: 'il_regular_white', textColor: null },
+            warningDisplay: { variant: '0', color: null, textStyle: 'il_regular', textColor: null },
         },
         dropdown: { variant: '100', width: 149, height: 22 },
         checkbox: { variant: '101', width: 19, height: 21 },
@@ -150,16 +159,20 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
                 bold: { x: 0, y: 0, width: 17, height: 19, variant: '104', label: { x: 3, y: 1, width: 11, height: 16, caption: 'B' } },
                 italic: { x: 18, y: 0, width: 14, height: 19, variant: '106', label: { x: 2, y: 1, width: 10, height: 16, caption: 'I' } },
                 underline: { x: 33, y: 0, width: 17, height: 19, variant: '105', label: { x: 3, y: 1, width: 11, height: 16, caption: 'U' } },
-                color: { x: 54, y: 0, width: 19, height: 19, variant: '103', label: { x: 4, y: 1, width: 11, height: 14, caption: 'A' } },
+                color: { x: 54, y: 0, width: 19, height: 19, variant: '102', label: { x: 4, y: 0, width: 11, height: 14, caption: 'A' } },
                 separators: [ 17, 32 ],
                 separatorColor: '#919191',
                 separatorShadowColor: '#f2f2f2',
                 buttonVariant: '102',
+                buttonTextStyle: 'il_button',
                 buttonHeight: 19,
                 alignButton: { x: 56, y: 0, width: 45, height: 19 },
                 placeholderButton: { x: 106, y: 0, width: 105, height: 19 },
                 counter: { x: 308, y: 1, width: 60, height: 16 },
                 textStyle: 'il_regular',
+                textColor: null,
+                colorIndicator: { x: 5, y: 14, width: 9, height: 2 },
+                colorIndicatorGround: { x: 4, y: 13, width: 11, height: 4 },
             },
             palette: { variant: '105', color: '#e2e2e2', padding: 4, swatchWidth: 13, swatchHeight: 14, swatchVariant: '105', spacing: 3 },
             preview: {
@@ -168,6 +181,12 @@ export const ILLUMINA_WIRED_STYLE: WiredStyle = {
                 title: { x: 0, y: 0, width: 434, height: 16 },
                 area: { x: 0, y: 21, width: 434, height: 69 },
             },
+        },
+        banner: {
+            left: { asset: 'illumina_wired_bg_left', alpha: 0.1 },
+            right: { asset: 'illumina_wired_bg_right', alpha: 0.12 },
+            fill: { color: '#000000', topColor: '#000000', alpha: 0x1B / 0xFF },
+            fillOverLeft: true,
         },
     },
 };

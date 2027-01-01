@@ -191,7 +191,8 @@ as a bare string) and `WiredMovementsMessage` (three of its four item layouts). 
 
 From build 116 Habbo's client lists features after the four values of its hello
 (`avatar_collectibles`, `paid_name_change`, `pet_inventory_locations`,
-`private_marketplace_offers`, `room_dimmer_lights`, and `trax_playlist_machine_id` since build 137),
+`private_marketplace_offers`, `room_dimmer_lights`, `trax_playlist_machine_id` since build 137, and
+`avatar_management`, `avatar_management_state` and `avatar_roster_capacity` since build 153),
 and the server sends a packet in its newer layout only to a client that named the feature. Build
 116's changes are not tails read `if (bytesAvailable)`: the dimmer's presets gain a boolean inside
 their loop, the room's users a block in the middle of each. A server of the plain revision never
@@ -212,7 +213,8 @@ Announcing a feature is a promise about the running server. One that is announce
 its layout gets the plain packet, which misparses: with `avatar_collectibles` the own avatar never
 appears in a room. Restart Turbo with the matching change before loading the client. The hosted
 configuration names build 116's five features; `trax_playlist_machine_id` is ported but not named
-there yet (checked 2026-12-26).
+there yet (checked 2026-12-26), nor are build 153's three, without which the avatar switcher is not
+offered.
 
 A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it
 parses short, is registered all the same, and goes unnoticed until something consumes it (fifteen

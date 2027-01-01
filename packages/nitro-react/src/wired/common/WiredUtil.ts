@@ -147,13 +147,6 @@ export const findVariableById = <T extends IWiredVariable>(variables: readonly T
 /** `#rrggbb`, zero padded (an alpha byte, if any, is kept, as in Flash). */
 export const uintToHexColor = (color: number): string => `#${(color >>> 0).toString(16).padStart(6, '0')}`;
 
-/** `SOME_NAME` to `Some Name`. */
-export const snakeToTitle = (text: string): string => {
-    if (!text) return '';
-
-    return text.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-};
-
 /** Scales the HSL lightness byte, capped at 255. */
 export const lightenColor = (color: number, factor: number): number => {
     const hsl = ColorConverter.rgbToHSL(color) >>> 0;

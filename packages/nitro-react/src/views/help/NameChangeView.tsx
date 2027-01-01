@@ -83,6 +83,9 @@ const NameChangeWindow = () => {
 
     /** The server's answers to a name check. */
     const onResult = (result: NameChangeResult) => {
+        // Another name box asks the same question; a check's answer counts only for the name waited on.
+        if ((result.kind === 'check') && (!waiting || (result.name !== input))) return;
+
         if ((result.kind === 'check') && (result.resultCode === RESULT_OK)) {
             setCheckedName(result.name);
 

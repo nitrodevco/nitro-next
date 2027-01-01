@@ -1,14 +1,15 @@
 import { IBreedingPetInfo, IRarityCategoryData } from '@nitrodevco/nitro-packets';
 import { useState } from 'react';
 
-import { Template, TemplateBindings, TemplateWindow, useTemplate } from '#base/theme';
+import { Template, TemplateBindings, TemplateElement, TemplateWindow, useTemplate, useViewportSize } from '#base/theme';
 
 import { PetPortraitView } from './PetPortraitView';
 
 /**
  * Two pets in a nest, waiting for a name for their baby (`ConfirmPetBreedingView`, layout
  * `confirm_pet_breeding_xml`): the parents, the name field and the odds of each rarity class. Save
- * and Cancel are greyed while the server checks the name; a refusal hands the field back.
+ * and Cancel are greyed while the server checks the name; a refusal hands the field back. On a desktop
+ * too low for it the part over the buttons scrolls.
  */
 export interface NestBreedingViewProps {
     pet1: IBreedingPetInfo;
@@ -23,6 +24,11 @@ export interface NestBreedingViewProps {
     onCancel: () => void;
 }
 
+const TEMPLATE = 'habbo-room-ui-com/confirm_pet_breeding_xml';
+/** The scrollbar the code adds along the content's right edge, for the part over the buttons. */
+const SCROLLBAR: TemplateElement = { tag: 'scrollbar_vertical', name: 'breeding_scroll', x: 309, y: 0, width: 9, height: 484, style: '100', vars: { scrollable: 'element_list' }, children: [] };
+/** The least height left over the buttons. */
+const MIN_BUTTONS_Y = 100;
 /** The layout has the lists `breeds1` to `breeds4`; a class past them is not shown. */
 const CATEGORY_LISTS = 4;
 /** The layout of one breed of a rarity class, cloned into its `breeds<n>` list. */
@@ -72,7 +78,9 @@ const breedLists = (categories: readonly IRarityCategoryData[], petType: number,
 ]));
 
 export const NestBreedingView = ({ pet1, pet2, rarityCategories, resultPetType, nameRejected, onBreed, onCancel }: NestBreedingViewProps) => {
+    const contentTop = useTemplate(TEMPLATE)?.elements[0]?.margins?.[1] ?? 0;
     const preview = useTemplate(BREED_PREVIEW_TEMPLATE);
+    const desktop = useViewportSize();
     const [ name, setName ] = useState('');
     const [ sent, setSent ] = useState(false);
 
@@ -81,8 +89,8 @@ export const NestBreedingView = ({ pet1, pet2, rarityCategories, resultPetType, 
 
     return (
         <TemplateWindow
-            id="habbo-room-ui-com/confirm_pet_breeding_xml"
-            frame={{ id: 'nest-breeding', centered: true, rememberPosition: false, onClose: onCancel }}
+            id={TEMPLATE}
+            frame={{ id: 'nest-breeding', centered: true, keepFullHeightVisible: true, rememberPosition: false, onClose: onCancel }}
             parameters={{
                 'breedpets.widget.pet1.name': { name: pet1.name },
                 'breedpets.widget.pet2.name': { name: pet2.name },
@@ -93,6 +101,7 @@ export const NestBreedingView = ({ pet1, pet2, rarityCategories, resultPetType, 
                 ...Object.fromEntries(rarityCategories.map((category, index) => [ `breedpets.confirmation.widget.raritycategory.${index + 1}`, { percent: String(category.chance) } ])),
             }}
             bindings={{
+                '': { added: [ { key: 'breeding_scroll', from: SCROLLBAR } ] },
                 preview_image: parentImage(pet1),
                 preview_image2: parentImage(pet2),
                 'puppy.name.input': { caption: name, onChange: setName },
@@ -108,7 +117,20 @@ export const NestBreedingView = ({ pet1, pet2, rarityCategories, resultPetType, 
                 },
                 cancel_button: { disabled: locked, onPointerTap: () => !locked && onCancel() },
             }}
-            arrange={({ root }) => root()?.resizeToFitContent()}
+            arrange={({ root, find }) => {
+                const list = find('element_list');
+                const buttons = find('button_list');
+                const scrollbar = find('breeding_scroll');
+
+                if (list && buttons && scrollbar) {
+                    buttons.setY(Math.min(buttons.y, Math.max(MIN_BUTTONS_Y, desktop.height - contentTop - buttons.height)));
+                    list.setHeight(Math.min(list.scrollableRegion.height, buttons.y - list.y - list.getSpacing()));
+                    scrollbar.setHeight(list.height);
+                    scrollbar.visible = list.scrollableRegion.height > list.height;
+                }
+
+                root()?.resizeToFitContent();
+            }}
         />
     );
 };

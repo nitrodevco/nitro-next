@@ -61,6 +61,7 @@
     "cfh.faq.url": "",
     "citizenship.vip.quest.promotion.enabled": true,
     "citizenship.vip.tutorial.quest.campaign.name": "VIPTutorials",
+    "classic.avatar.creation.fullscreen.enabled": true,
     "classic.collectibles.hub.enabled": true,
     "client.capabilities": [],
     "client.minimail.embed.enabled": true,
@@ -373,6 +374,7 @@
     "recycler.number_of_slots": 8,
     "recycler.timeout_seconds": 10,
     "register.allowed.characters": "_-=?!@:.,",
+    "register.check_illegal_character": true,
     "register.name.max_length": "15",
     "register.name.min_length": "3",
     "relationship.status.enabled": true,
@@ -509,7 +511,6 @@
     "wired.game_earnings": true,
     "wired.menu.enabled": true,
     "wired.timezones": "Europe/London,America/Antigua,America/Barbados,America/Guyana,America/Jamaica,America/Puerto_Rico,Australia/Adelaide,Australia/Brisbane,Australia/Darwin,Australia/Eucla,Australia/Lord_Howe,Australia/Perth,Australia/Sydney,Canada/Atlantic,Canada/Central,Canada/Eastern,Canada/Mountain,Canada/Newfoundland,Canada/Pacific,Canada/Saskatchewan,Canada/Yukon,Pacific/Auckland,US/Alaska,US/Aleutian,US/Arizona,US/Central,US/East-Indiana,US/Eastern,US/Hawaii,US/Indiana-Starke,US/Michigan,US/Mountain,US/Pacific,US/Samoa",
-    "wired.ui_picker_enabled": false,
     "wired.variables.context_visible": true,
     "zendesk.url": "",
     "zoom.enabled": true

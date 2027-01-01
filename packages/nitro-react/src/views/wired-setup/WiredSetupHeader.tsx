@@ -9,6 +9,9 @@
  * Flash has no header for ubuntu. Ubuntu is not offered as a setup style, and would get the illumina
  * face here.
  */
+import { Container } from 'pixi.js';
+import { Ref } from 'react';
+
 import { WiredHolderKey, WiredStyle } from '#base/wired';
 
 import { WiredAlignCenter } from './kit/WiredAlignCenter';
@@ -18,10 +21,7 @@ import { WiredSpacing } from './kit/WiredSpacing';
 import { WiredStaticBitmap } from './kit/WiredStaticBitmap';
 import { WiredText } from './kit/WiredText';
 import { WiredTextualButton } from './kit/WiredTextualButton';
-
-const ILLUMINA_NAME_COLOR = '#494949';
-const ILLUMINA_TYPE_FONT_SIZE = 11;
-const ILLUMINA_NAME_SPACING = -2;
+import { getWiredNameParts, ILLUMINA_NAME_LEFT, ILLUMINA_NAME_SPACING, ILLUMINA_NAME_TOP, ILLUMINA_TYPE_FONT_SIZE } from './wiredHeaderName';
 
 export interface WiredSetupHeaderSourceTypeSelector {
     options: number[];
@@ -39,18 +39,11 @@ export interface WiredSetupHeaderProps {
     buttonVisible: boolean;
     onButton: () => void;
     sourceTypeSelector?: WiredSetupHeaderSourceTypeSelector;
+    /** The illumina name's box, for `wiredHeaderNameRect`. */
+    nameRef?: Ref<Container>;
 }
 
-/** Only the first two pieces are kept, as with AS3's `split(":", 2)`. */
-const getNameParts = (name: string): [ string, string ] => {
-    const parts = name.split(':').slice(0, 2);
-
-    while (parts.length < 2) parts.push('');
-
-    return [ parts[0].toUpperCase(), parts[1].replace(/^ +/, '') ];
-};
-
-export const WiredSetupHeader = ({ style, name, holder, buttonText, buttonVisible, onButton, sourceTypeSelector }: WiredSetupHeaderProps) => {
+export const WiredSetupHeader = ({ style, name, holder, buttonText, buttonVisible, onButton, sourceTypeSelector, nameRef }: WiredSetupHeaderProps) => {
     const showButton = (buttonText !== undefined) && buttonVisible;
 
     let nameElement;
@@ -68,30 +61,32 @@ export const WiredSetupHeader = ({ style, name, holder, buttonText, buttonVisibl
             </WiredSimpleList>
         );
     } else {
-        const [ typeName, elementName ] = getNameParts(name);
+        const [ typeName, elementName ] = getWiredNameParts(name);
 
         // `spacing = -2`: each line overlaps the one above by 2px. A flex gap is never negative
         // (Yoga clamps it to 0), so the overlap is each later line's own margin.
         nameElement = (
             <WiredSimpleList
                 spacing={0}
-                layout={{ marginLeft: 3 }}
+                ref={nameRef}
+                layout={{ marginLeft: ILLUMINA_NAME_LEFT }}
             >
                 <WiredSpacing
                     vertical
-                    size={3}
+                    size={ILLUMINA_NAME_TOP}
                 />
                 <WiredText
                     text={typeName}
                     bold
                     fontSize={ILLUMINA_TYPE_FONT_SIZE}
+                    color={style.headerTypeColor}
                     layout={{ marginTop: ILLUMINA_NAME_SPACING }}
                 />
                 <WiredText
                     text={elementName}
                     bold
                     fontSize={style.headerNameFontSize}
-                    color={ILLUMINA_NAME_COLOR}
+                    color={style.headerNameColor}
                     layout={{ marginTop: ILLUMINA_NAME_SPACING }}
                 />
             </WiredSimpleList>

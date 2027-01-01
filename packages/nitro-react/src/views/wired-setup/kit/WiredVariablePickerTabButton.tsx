@@ -12,10 +12,7 @@ import { useTranslation } from '#base/context/system';
 import { Border, LayoutImage, Region, ThemeImage } from '#base/theme';
 import { WiredVariablePickerTab } from '#base/wired';
 
-/** The fill and shadow colour of each state. */
-const SELECTED_COLORS = { fill: '#e0e0e0', shadow: '#aaaaaa', blend: 0.6 };
-const HOVER_COLORS = { fill: '#efefef', shadow: '#cccccc', blend: 0.5 };
-const NONE_COLORS = { fill: '#fafafa', shadow: '#dddddd', blend: 0.4 };
+import { useWiredStyle } from './WiredStyleContext';
 
 export interface WiredVariablePickerTabButtonProps {
     tab: WiredVariablePickerTab;
@@ -26,8 +23,9 @@ export interface WiredVariablePickerTabButtonProps {
 
 export const WiredVariablePickerTabButton = ({ tab, width, active, onPress }: WiredVariablePickerTabButtonProps) => {
     const t = useTranslation();
+    const { assetPrefix, tabs } = useWiredStyle().picker;
     const [ hovered, setHovered ] = useState(false);
-    const colors = active ? SELECTED_COLORS : (hovered ? HOVER_COLORS : NONE_COLORS);
+    const colors = active ? tabs.selected : (hovered ? tabs.hovered : tabs.idle);
 
     return (
         <Region
@@ -45,7 +43,7 @@ export const WiredVariablePickerTabButton = ({ tab, width, active, onPress }: Wi
             >
                 {/* Unstretched at the centre of the button less its 2px shadow. */}
                 <ThemeImage
-                    src={LayoutImage(`habbo-window-manager-com/${tab.asset}.png`)}
+                    src={LayoutImage(`habbo-window-manager-com/${assetPrefix}${tab.asset}.png`)}
                     alpha={colors.blend}
                     bitmap={{ stretchedX: false, stretchedY: false, pivot: 'center' }}
                     layout={{ position: 'absolute', left: 0, top: 0, width, height: 18 }}
