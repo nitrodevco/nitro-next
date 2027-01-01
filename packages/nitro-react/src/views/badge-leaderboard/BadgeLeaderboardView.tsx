@@ -53,7 +53,7 @@ const arrangeCanvas = (path: string) => ({ find }: TemplateWindows) => {
 
 /** One row's bindings over `entry_template` or `own_container`. */
 const entryBindings = (prefix: string, rankName: string, entry: IBadgeLeaderboardEntryData, rowAsset: string, onProfile: () => void): TemplateBindings => ({
-    [`${prefix}${rankName}`]: { caption: getBadgeLeaderboardRankText(entry.rank) },
+    [`${prefix}${rankName}`]: { caption: getBadgeLeaderboardRankText(entry.rank), setCaptionAfterBuild: true },
     [`${prefix}rank_border`]: { color: getBadgeLeaderboardRankBorderColor(entry.rank) },
     [`${prefix}username_txt`]: { caption: entry.userName, setCaptionAfterBuild: true },
     [`${prefix}score_txt`]: { caption: String(entry.score), setCaptionAfterBuild: true },

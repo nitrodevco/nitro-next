@@ -49,7 +49,7 @@ const ValueBubble = ({ objectId, category, value, isAvatar }: ValueBubbleProps) 
         >
             <TemplateWindow
                 id="habbo-user-defined-room-events-com/variable_value_info_bubble_xml"
-                bindings={{ value: { caption: value } }}
+                bindings={{ value: { caption: value, setCaptionAfterBuild: true } }}
             />
         </Box>
     );

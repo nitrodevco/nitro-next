@@ -43,7 +43,7 @@ const DoorbellDialog = ({ dialog, onClose }: DialogProps) => {
             bindings={{
                 room_name: { caption: interpolate(room.name) },
                 info: { caption: info },
-                cancel: { caption: waiting ? '${navigator.doorbell.button.cancel.entering}' : '${generic.cancel}' },
+                cancel: { caption: waiting ? '${navigator.doorbell.button.cancel.entering}' : '${generic.cancel}', setCaptionAfterBuild: true },
                 cancel_region: { onPointerTap: cancel },
                 ring: {
                     visible: !waiting,

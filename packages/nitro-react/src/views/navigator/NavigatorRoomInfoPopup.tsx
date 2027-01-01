@@ -240,7 +240,7 @@ export const NavigatorRoomInfoPopup = ({ room, x, y, serial, onClose }: Navigato
                                     onClose();
                                 },
                             },
-                            tag_text: { caption: `#${tag}` },
+                            tag_text: { caption: `#${tag}`, setCaptionAfterBuild: true },
                         },
                     }))
                 : [],

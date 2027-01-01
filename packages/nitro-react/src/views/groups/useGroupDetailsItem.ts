@@ -92,7 +92,7 @@ export const useGroupDetailsItem = (groupId: number): TemplateItem | undefined =
             members_txt: { caption: t('group.membercount', '', { totalMembers: String(details.totalMembers) }) },
             members_region: { onPointerTap: () => toggleGroupMembers(send, groupId, GUILD_MEMBER_SEARCH_MEMBERS) },
             group_room_link_region: { visible: details.roomId > -1, onPointerTap: () => goToGroupBaseRoom(send, groupId, details.roomId) },
-            group_room_link: { caption: t('group.linktobase', '', { room_name: details.roomName }) },
+            group_room_link: { caption: t('group.linktobase', '', { room_name: details.roomName }), setCaptionAfterBuild: true },
             buy_furni_link_region: { onPointerTap: openGroupFurniCatalog },
             invite_friends_link_region: { visible: showInvite, onPointerTap: () => openGroupInviteFriends(groupId, details.groupName) },
             group_logo: { asset: details.badgeCode ? groupBadgeUrl(details.badgeCode) : undefined },

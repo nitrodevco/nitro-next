@@ -116,7 +116,7 @@ const ClubDiscountPromoContent = () => {
                 bindings={{
                     flashing_animation: { visible: !!glint, asset: GLINT_ASSET, frame: glint?.frame },
                     club_icon: { style: ICON_STYLE_CLUB },
-                    promo_text: { caption: '${discount.bar.vip.expiring}', color: hover ? TEXT_COLOR_HIGHLIGHT : TEXT_COLOR_NORMAL },
+                    promo_text: { caption: '${discount.bar.vip.expiring}', setCaptionAfterBuild: true, color: hover ? TEXT_COLOR_HIGHLIGHT : TEXT_COLOR_NORMAL },
                     promo_text_shadow: { caption: '${discount.bar.vip.expiring}' },
                     text_region: {
                         onPointerTap: () => requestClubExtendOfferFromPromo(send),

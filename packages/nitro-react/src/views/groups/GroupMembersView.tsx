@@ -158,7 +158,7 @@ export const GroupMembersView = ({
                 onPointerTap: () => !isOwner && onAction(member),
                 ...hoverHandlers(member, 'action'),
             },
-            action_link: { caption: t(actionKey, actionKey), underline, color: actionHovered ? ACTION_LINK_HOVER_COLOR : ACTION_LINK_COLOR },
+            action_link: { caption: t(actionKey, actionKey), setCaptionAfterBuild: true, underline, color: actionHovered ? ACTION_LINK_HOVER_COLOR : ACTION_LINK_COLOR },
             member_since_txt: { visible: (!manages || isInvited) && (member.memberSince !== ''), caption: t(isInvited ? 'groups.invitation.since' : 'group.members.since', '', { date: member.memberSince }) },
             avatar_image: {
                 children: (

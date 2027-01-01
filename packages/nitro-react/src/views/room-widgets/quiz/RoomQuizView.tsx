@@ -53,9 +53,9 @@ export const RoomQuizView = ({ content, showResult, likes, dislikes, onLike, onD
                             key="result"
                             id={RESULT_TEMPLATE}
                             bindings={{
-                                quiz_topic: { caption: content },
+                                quiz_topic: { caption: content, setCaptionAfterBuild: true },
                                 lbl_like_count: { caption: String(likes) },
-                                lbl_dislike_count: { caption: String(dislikes) },
+                                lbl_dislike_count: { caption: String(dislikes), setCaptionAfterBuild: true },
                             }}
                             arrange={arrange}
                         />
@@ -65,7 +65,7 @@ export const RoomQuizView = ({ content, showResult, likes, dislikes, onLike, onD
                             key="question"
                             id={QUESTION_TEMPLATE}
                             bindings={{
-                                quiz_topic: { caption: content },
+                                quiz_topic: { caption: content, setCaptionAfterBuild: true },
                                 button_like: { onPointerTap: onLike },
                                 button_dislike: { onPointerTap: onDislike },
                             }}

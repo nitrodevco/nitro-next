@@ -201,7 +201,7 @@ export const NavigatorView = () => {
 
     /** What a row and a tile share. */
     const commonEntryBindings = (room: IRoomInfo, tile: boolean): TemplateBindings => ({
-        room_usercount: { caption: String(room.population) },
+        room_usercount: { caption: String(room.population), setCaptionAfterBuild: true },
         room_name: { caption: eventView ? room.adName : room.name },
         go_to_room_region: {
             onPointerTap: () => enterRoom(room),

@@ -97,7 +97,7 @@ export const RoomPollQuestionView = ({
             frame={{ id: 'poll_question_frame', centered: true, rememberPosition: false, onClose: onCancel }}
             bindings={{
                 poll_question_headline: { caption: headline },
-                poll_question_text: { caption: question.questionText },
+                poll_question_text: { caption: question.questionText, setCaptionAfterBuild: true },
                 poll_question_number: { caption: t('poll_question_number', '', { number: String(number), count: String(count) }) },
                 poll_question_answer_container: { added: [ answer ] },
                 poll_question_cancel: { onPointerTap: onCancel },

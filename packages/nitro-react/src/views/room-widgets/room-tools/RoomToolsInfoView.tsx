@@ -53,7 +53,7 @@ export const RoomToolsInfoView = ({ roomName, ownerLine, tags, left, open, onSel
 
         return {
             [`${name}_border`]: { visible: tag !== undefined },
-            [name]: { caption: (tag !== undefined) ? `#${trimTag(tag)}` : '', color: (hoveredTag === index) ? TAG_COLOR_HOVER : TAG_COLOR },
+            [name]: { caption: (tag !== undefined) ? `#${trimTag(tag)}` : '', setCaptionAfterBuild: true, color: (hoveredTag === index) ? TAG_COLOR_HOVER : TAG_COLOR },
             [`${name}_region`]: {
                 onPointerTap: () => tag !== undefined && onSelectTag(tag),
                 onPointerOver: () => setHoveredTag(index),

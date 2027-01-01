@@ -230,8 +230,8 @@ const CampaignCalendarWindow = ({ template }: { template: Template }) => {
                 />
             ),
         },
-        info_heading: { caption: heading },
-        info_body: { caption: body },
+        info_heading: { caption: heading, setCaptionAfterBuild: true },
+        info_body: { caption: body, setCaptionAfterBuild: true },
         btn_back: { onPointerDown: () => selectCalendarDay(selected - 1) },
         btn_forward: { onPointerDown: () => selectCalendarDay(selected + 1) },
         btn_force_open: {

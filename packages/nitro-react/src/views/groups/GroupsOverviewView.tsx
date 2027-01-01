@@ -132,7 +132,7 @@ export const GroupsOverviewView = ({
 
         return {
             group_name: { caption: entry.name },
-            group_description: { caption: entry.description },
+            group_description: { caption: entry.description, setCaptionAfterBuild: true },
             member_count: { caption: t('groups.members', '', { count: String(entry.memberCount) }) },
             open_group: { tooltip: entry.name, onPointerTap: () => onOpenGroup(entry.groupId) },
             details: { onPointerTap: () => onOpenGroup(entry.groupId) },
