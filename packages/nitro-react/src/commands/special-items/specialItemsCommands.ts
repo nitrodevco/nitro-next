@@ -6,9 +6,6 @@
  * - `special_items.<key>.items` is `<itemKey>,<type>,<furni class name>` entries joined by `;`; only
  *   the `furni` type is parsed, and only a furni the furnidata knows is kept.
  * - `special_items.<key>.free_claim` names a product the server can hand out once.
- *
- * The server this client talks to answers neither claim packet yet, so a set with a free claim stays
- * fetching with the claim button disabled, as Flash's would.
  */
 import { ClaimProductComposer, HasClaimedProductComposer } from '@nitrodevco/nitro-packets';
 

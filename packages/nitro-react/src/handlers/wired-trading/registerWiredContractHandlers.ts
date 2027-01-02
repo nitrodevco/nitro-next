@@ -5,8 +5,6 @@
  *
  * A contract that lacks what its type needs (a payment or trade contract without "you give" rules, a
  * trade or reward contract without a "you get" rule) opens nothing, as in Flash.
- *
- * The reference server (turbo-cloud) sends none of the contract packets; this follows Flash.
  */
 import { WiredContractContentsMessage, WiredContractType, WiredContractUpdateResultMessage, WiredOpenContractComposer, WiredOpenContractMessage } from '@nitrodevco/nitro-packets';
 

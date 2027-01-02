@@ -4,9 +4,6 @@
  * Flash showed the trade inside the inventory; here it has its own window. The inventory's furni
  * page offers its selection while the trade runs (`inventoryCommands.offerSelectedFurniToTrade`),
  * and the offer changes when the server answers with `WiredTradeItemsUpdate`.
- *
- * The reference server (turbo-cloud) implements none of the wired trade packets; Flash's behaviour
- * is the specification.
  */
 import type { ITradeRequirement, ITradingItemList } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

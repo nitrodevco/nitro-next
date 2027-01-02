@@ -2,9 +2,6 @@
  * The room's wired log window (`logs_overview_xml`): the page on screen and whether the window is
  * up. A page that arrives while the window is closed is dropped unless it answers a request that was
  * meant to open it. The slice goes with the room.
- *
- * The reference server (turbo-cloud) does not answer `WiredGetRoomLogs` yet, so outside a replay
- * this window never opens.
  */
 import type { IWiredLogPage } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

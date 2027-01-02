@@ -1,16 +1,13 @@
 /**
- * How the stack's conditions are combined (`wf_xtra_or_eval`): all, any, none or not all of them
- * (modes 0 to 3), or a count compared against a number, at least, at most or exactly N of them
- * (modes 4 to 6, each radio carrying its own number input).
+ * How the stack's conditions are combined (`wf_xtra_or_eval`): all, at least one, not all or none of
+ * them (modes 0 to 3), or a count compared against a number, less than, exactly or more than N of
+ * them (modes 4 to 6, each radio carrying its own number input).
  *
  * Int params: `[ mode, compare type, compare value ]`. Modes 0 to 3 are sent as they are with `[ 0,
  * 0 ]` after them; a comparison is sent as mode -1, the comparison's index (0 to 2) and its number.
  *
  * It forces furni picking (`forceFurniSelection`): the box can take conditions and add-ons picked in
  * the room.
- *
- * The reference server reads this box differently (mode 0 to 6 in the first param, N in the second);
- * Flash's layout is the one kept here.
  */
 import type { WiredElementDefinition } from '../../WiredElement';
 import { getWiredInt } from '../../WiredTriggerable';
@@ -18,7 +15,7 @@ import { AddonCodes } from './addonCodes';
 
 /** The radio id of the first comparison mode. */
 export const CONDITION_EVALUATION_FIRST_COMPARISON = 4;
-/** At least, at most, exactly. */
+/** Less than, exactly, more than. */
 export const CONDITION_EVALUATION_COMPARE_TYPES = 3;
 /** The comparison modes' number input maximum. */
 export const CONDITION_EVALUATION_MAX_VALUE = 1000;

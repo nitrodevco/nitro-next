@@ -5,9 +5,6 @@
  * The rules live here, each rule and node with a `key`, so the element window writes into a rule of
  * the contract window without either holding the other. The contract's other fields are the contract
  * window's own form, read back when it saves.
- *
- * The reference server (turbo-cloud) implements none of the contract packets; Flash's behaviour is
- * the specification.
  */
 import type { ITradeRequirementNode, ITradeRequirementRule, IWiredContractContents } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

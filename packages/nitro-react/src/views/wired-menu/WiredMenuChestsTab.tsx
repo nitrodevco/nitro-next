@@ -2,9 +2,6 @@
  * The wired menu's chests tab (`WiredMenuChestsTab`): locking and unlocking the user's own chests in
  * the room, locking every chest (owner or staff, after a confirmation), and the room's last ten
  * chest transactions.
- *
- * The turbo-cloud server implements no chest or transaction packets, so against it the tab stays on
- * its loading view.
  */
 import type { IWiredTransactionInfo } from '@nitrodevco/nitro-packets';
 

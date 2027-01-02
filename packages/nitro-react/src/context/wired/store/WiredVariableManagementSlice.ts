@@ -3,8 +3,7 @@
  * permanent user variable, a page at a time (`variables_management_overview_xml`), and every
  * permanent variable one user, pet or bot holds (`variables_management_detail_xml`).
  *
- * Both windows open when their data arrives, and the slice goes with the room. The reference server
- * (turbo-cloud) implements none of these packets, so outside a replay neither window opens.
+ * Both windows open when their data arrives, and the slice goes with the room.
  */
 import type { IWiredUserPermanentVariablesList, IWiredUserVariablesPage, IWiredVariable } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

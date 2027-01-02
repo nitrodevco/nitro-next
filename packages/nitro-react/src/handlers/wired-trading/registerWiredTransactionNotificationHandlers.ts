@@ -2,8 +2,6 @@
  * The bubbles a wired transaction ends with, and the reward popups. Both come from the same packet:
  * the bubble of a transaction with a reward links to `wiredrewards/open/<internalId>`, and the
  * reward is kept under that id (and opened at once when the server says so).
- *
- * The reference server (turbo-cloud) sends none of the transaction packets; this follows Flash.
  */
 import { WiredTradeTransactionNotificationMessage, WiredTransactionFailMessage, WiredTransactionSuccessMessage } from '@nitrodevco/nitro-packets';
 

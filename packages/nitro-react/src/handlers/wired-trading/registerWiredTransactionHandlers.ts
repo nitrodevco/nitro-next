@@ -3,8 +3,6 @@
  *
  * The log window only takes pages of its own size: the wired menu's chests tab asks for a short
  * preview of the room's log (`WIRED_TRANSACTIONS_PREVIEW_AMOUNT`), and that answer is the tab's.
- *
- * The reference server (turbo-cloud) sends none of the transaction packets; this follows Flash.
  */
 import { WiredTransactionLogDetailsMessage, WiredTransactionLogListMessage } from '@nitrodevco/nitro-packets';
 

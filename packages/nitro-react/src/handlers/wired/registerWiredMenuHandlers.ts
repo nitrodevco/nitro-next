@@ -4,10 +4,6 @@
  * The view is disposed when the room goes and when the read permission is taken away. The
  * permissions and account preferences are stored by `registerWiredPermissionsHandlers`; this only
  * reacts to them.
- *
- * The reference server (turbo-cloud) sends the settings, stats, error logs, variables for an object
- * and variable holders. It never sends `WiredMenuError`, the room logs, the transaction logs or
- * anything of the variable management windows.
  */
 import { WiredAllVariableHoldersMessage, WiredErrorLogsMessage, WiredMenuErrorMessage, WiredPermissionsEventMessage, WiredRoomLogsMessage, WiredRoomSettingsMessage, WiredRoomStatsMessage, WiredSetUserPermanentVariableResultMessage, WiredTransactionLogListMessage, WiredUserPermanentVariablesMessage, WiredUserVariablesListMessage, WiredVariablesForObjectMessage, YouAreControllerMessage } from '@nitrodevco/nitro-packets';
 

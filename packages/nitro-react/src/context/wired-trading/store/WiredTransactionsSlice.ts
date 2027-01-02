@@ -2,9 +2,6 @@
  * The transaction log windows: a page of a chest's or the room's log, and one transaction's details.
  * Each keeps the last packet it accepted and whether its window is up; a new packet shows the window
  * again.
- *
- * The reference server (turbo-cloud) implements none of the transaction packets; Flash's behaviour
- * is the specification.
  */
 import type { IWiredTransactionDetails, IWiredTransactionLogList } from '@nitrodevco/nitro-packets';
 import { StateCreator } from 'zustand';

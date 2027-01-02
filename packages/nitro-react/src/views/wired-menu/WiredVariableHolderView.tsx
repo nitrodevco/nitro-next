@@ -2,8 +2,6 @@
  * Every permanent variable one user, pet or bot holds, to edit, delete, add to and refresh
  * (`VariableManagementDetailView`). It opens centred and stretches in height; the table's container
  * takes the difference.
- *
- * The turbo-cloud server does not implement these packets.
  */
 import { AvatarGenderType, RoomGeometryScaleType } from '@nitrodevco/nitro-api';
 import type { IWiredUserPermanentVariablesList, IWiredVariable } from '@nitrodevco/nitro-packets';

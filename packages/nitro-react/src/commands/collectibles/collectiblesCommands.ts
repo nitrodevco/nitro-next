@@ -2,9 +2,6 @@
  * The collectibles hub's controller (`CollectiblesController`): its names, types and previews. Each
  * window's logic is in its own `collectibles*Commands` module beside it, and the packets they answer
  * are handled in `handlers/collectibles`.
- *
- * The companion server (turbo-cloud) answers none of these requests, so against it the hub stays on
- * its loading views.
  */
 import { NitroLogger } from '@nitrodevco/nitro-api';
 import { ProgressTreasureHuntComposer } from '@nitrodevco/nitro-packets';

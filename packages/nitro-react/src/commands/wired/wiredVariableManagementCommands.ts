@@ -2,8 +2,6 @@
  * The variable management windows: who holds a permanent user variable, and what one user, pet or
  * bot holds, editable. Both wait for the variables synchronizer before they show anything, since a
  * page only names its variables by id. The state is `WiredVariableManagementSlice`.
- *
- * The reference server (turbo-cloud) implements none of these packets.
  */
 import type { IWiredUserPermanentVariablesList, IWiredUserVariablesPage, IWiredVariable } from '@nitrodevco/nitro-packets';
 import { WiredGetUserPermanentVariablesComposer, WiredGetVariableOwnersPageComposer, WiredSetObjectVariableValueOperation, WiredSetUserPermanentVariableComposer } from '@nitrodevco/nitro-packets';

@@ -3,9 +3,6 @@
  * room or by a `wiredmenu/open/inspection/<source>/<id>` link; the tab asks for the object's
  * variable values, waits for the synchronizer to know every variable they belong to, and then shows
  * them, polling every 500 ms while it is viewed. The state is `WiredMenuInspectionSlice`.
- *
- * The reference server (turbo-cloud) always sends `configuredInWireds` empty, so "highlight wireds"
- * stays disabled against it, and it never sends `WiredMenuError`.
  */
 import { RoomObjectCategoryEnum } from '@nitrodevco/nitro-api';
 import type { IWiredObjectInspectionData, IWiredVariable } from '@nitrodevco/nitro-packets';

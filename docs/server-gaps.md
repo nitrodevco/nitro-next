@@ -84,6 +84,13 @@ are found.
   and handled by an empty handler: Turbo has no room competitions or talent tracks, so the
   reception's competition and talents elements get no answer. The daily quest, concurrent users
   and room hopper widgets are answered.
+- **The collectibles hub.** Turbo answers its lists (collections, shop offers, token packs, mintable
+  items, claims) empty, its score, tokens and transfer fee with 0 and its wallets with none.
+  Minting, sending an item, buying a token pack and claiming a collection's items have empty
+  handlers, so no result comes back.
+- **Highlighting the wireds that use a furni.** `WiredVariablesForObject` names no boxes
+  (`ConfiguredInWireds` is always empty), so the button on the wired menu's inspection tab stays
+  disabled.
 - **Mystery box keys.** `MysteryBoxKeys` is sent once at login with no box or key colour, so
   the tracker (`mysterybox.tracker.active`) never shows one, and Turbo has no mystery box furni
   to open.

@@ -3,8 +3,7 @@
  * in the detail window (`VariableManagementOverviewView`). The user type and sort menus ask for page
  * 1 again, and every page that arrives puts its own filters back into the menus.
  *
- * The layout's `searching_icon` stays hidden, as this window never shows it. The turbo-cloud server
- * does not implement these packets.
+ * The layout's `searching_icon` stays hidden, as this window never shows it.
  */
 import type { IWiredUserVariablesElement, IWiredUserVariablesPage, IWiredVariable } from '@nitrodevco/nitro-packets';
 import { useRef, useState } from 'react';

@@ -6,8 +6,6 @@
  * the request limiter (190 ms, no same-page timeout) lets it through; a menu choice it refuses does
  * not happen at all. A page the user asked for puts its filters back into the controls and scrolls
  * to the top; an auto refresh leaves both alone.
- *
- * The turbo-cloud server does not answer `WiredGetRoomLogs`.
  */
 import type { IWiredLogEntry, IWiredLogPage } from '@nitrodevco/nitro-packets';
 import { useEffect, useRef, useState } from 'react';
