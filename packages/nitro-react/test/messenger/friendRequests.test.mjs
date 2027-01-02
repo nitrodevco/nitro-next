@@ -44,6 +44,7 @@ const friendList = ({ friendLimit = 10 } = {}) => {
         '#base/context/room': { roomStore: { getState: () => ({ removeRoomFriendRequest: id => hidden.push(id) }) } },
         '#base/context/system': { systemStore: { getState: () => ({ getLocalizationValue: key => key, showSimpleAlert: () => undefined }) } },
         '#base/context/user': { userStore: { getState: () => state } },
+        '#base/utils': {},
         '../room/roomUserCommands': {},
     });
 

@@ -10,6 +10,7 @@ import {
     declineAllFriendRequests,
     declineFriendRequest,
     followFriend,
+    openFriendHomePage,
     openMessengerConversation,
     openProfile,
     searchAvatar,
@@ -82,6 +83,8 @@ export const FriendListView = () => {
 
     const onlineFriends = useOnlineFriends();
     const offlineFriends = useOfflineFriends();
+    /** The one friend selected, if it is only one. */
+    const selectedFriend = (selectedFriendIds.length === 1) ? [ ...onlineFriends, ...offlineFriends ].find(friend => friend.playerId === selectedFriendIds[0]) : undefined;
     const requests = Object.values(useFriendRequests());
     const searchFriends = useUserStore(x => x.searchFriends);
     const searchOthers = useUserStore(x => x.searchOthers);
@@ -293,7 +296,16 @@ export const FriendListView = () => {
                         },
                     },
                     'button_room_invite/icon': buttonImage('room_invite'),
-                    button_open_homepage: { disabled: selectedFriendIds.length !== 1, ...tip('friendlist.tip.home') },
+                    button_open_homepage: {
+                        disabled: !selectedFriend,
+                        ...tip('friendlist.tip.home'),
+                        onPointerTap: (event: FederatedPointerEvent) => {
+                            if (!selectedFriend) return;
+
+                            openFriendHomePage(selectedFriend);
+                            setOpenedToWebAt({ x: event.global.x, y: event.global.y });
+                        },
+                    },
                     'button_open_homepage/icon': buttonImage('open_homepage'),
                     // The button gives way to the filter input and its clear region.
                     button_search: {

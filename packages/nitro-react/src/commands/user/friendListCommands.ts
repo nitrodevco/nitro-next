@@ -8,8 +8,9 @@ import { AcceptFriendComposer, DeclineFriendComposer, EventLogComposer, FollowFr
 import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
 import { roomStore } from '#base/context/room';
-import { configBoolean, systemStore } from '#base/context/system';
+import { configBoolean, configString, systemStore } from '#base/context/system';
 import { FriendListHighlightedTabs, UserStore, userStore } from '#base/context/user';
+import { openHabboMainPage } from '#base/utils';
 
 import { sendFriendRequest } from '../room/roomUserCommands';
 
@@ -25,6 +26,11 @@ export const searchAvatar = (send: Send, searchQuery: string) => {
     if (searchQuery === '') return;
 
     send(new HabboSearchComposer({ searchQuery }));
+};
+
+/** The friend's page on the hotel's site. The name is encoded, as it may hold a `?` or a `#`. */
+export const openFriendHomePage = ({ playerId, name }: IMessengerFriend) => {
+    openHabboMainPage(configString('link.format.userpage').replaceAll('%ID%', String(playerId)).replaceAll('%username%', encodeURIComponent(name)));
 };
 
 /**
