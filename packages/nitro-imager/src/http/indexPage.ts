@@ -37,7 +37,8 @@ const chips = (tokens: readonly string[]) => tokens.map(token => `<code>${token}
  * and defaults, live examples and a form to try them. Pet and furniture sections say when they are
  * turned off, and then show no examples. The action and gesture names come from
  * `parseAvatarRequest`'s own tables, so the page lists what is accepted. Links and images are
- * relative, so they work under either path.
+ * relative, so they work under either path. Images show at the size they are served: pixel art
+ * scaled to fit a box is uneven, and hides what `size` does.
  */
 export const renderIndexPage = ({ avatarFrameDelay, roomObjectFrameDelay, pets, furniture }: Pick<ImagerServices, 'avatarFrameDelay' | 'roomObjectFrameDelay' | 'pets' | 'furniture'>): string => {
     const figure = (path: string, query: string, label: string, caption: string = query) => {
@@ -101,27 +102,28 @@ th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom
 th { font-size: 13px; color: var(--muted); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
 td:first-child { white-space: nowrap; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 12px; margin-top: 12px; }
 figure {
-    margin: 0; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    margin: 0; padding: 10px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
     text-align: center; font-size: 13px;
 }
 figure img, .preview img {
-    image-rendering: pixelated; max-width: 100%;
+    image-rendering: pixelated;
     background: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
 }
-figure img { height: 130px; object-fit: contain; }
-.preview img { min-width: 80px; min-height: 80px; object-fit: contain; }
+figure a { display: grid; place-items: center; min-height: 132px; }
+figure img { max-width: 100%; }
 figcaption { color: var(--muted); margin-top: 6px; }
-.try { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
-.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.try { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
 label.wide { grid-column: 1 / -1; }
 input, select {
     font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
     border-radius: 6px; padding: 6px 8px; min-width: 0;
 }
-.preview { display: grid; place-items: center; min-height: 200px; }
+.preview { display: grid; min-height: 200px; overflow: auto; }
+.preview img { margin: auto; }
 .url { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .error { color: #d14343; font-size: 13px; }
 .note { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); }
