@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ReadLong } from '@nitrodevco/nitro-api';
 
 import { IWiredLogEntry } from './IWiredLogEntry';

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The chest settings window; each field mirrors a key of the chest furni's data map, which is where the window reads them from. */

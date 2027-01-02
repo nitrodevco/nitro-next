@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 /**
  * How long a wired variable's value lives, `IWiredVariable.availabilityType` (`_-YB._-J1E`, and its
  * twin `_-ZI`, which differs only in `NOT_APPLICABLE` being 999 instead of 0). The member names are

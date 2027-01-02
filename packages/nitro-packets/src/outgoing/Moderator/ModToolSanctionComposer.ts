@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 // An issue's (account -1) or an account's (issue -1) default sanction for a topic, answered with

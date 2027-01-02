@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { Byte, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The reward category to claim, as a byte; -1 claims every category. */

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 // The body: a count, then each mark.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 

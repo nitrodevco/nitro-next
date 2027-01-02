@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** The answer to `GetPetRetirementPriceComposer`: what retiring a pet costs, in credits. 0 is free. */

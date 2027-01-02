@@ -1,13 +1,9 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray } from '@nitrodevco/nitro-api';
 
 import { ITradingItemList } from './ITradingItemList';
 import { TradingItemListDataParser } from './TradingItemListDataParser';
 
-/**
- * Shared by `TradingItemListEventMessage` and `WiredTradeItemsUpdateMessage` (the packet tool
- * repeats the body in both, the second time as `WiredTradeItemsUpdateTradingItemParser`).
- */
+/** Shared by `TradingItemListEventMessage` and `WiredTradeItemsUpdateMessage`. */
 export const TradingItemListParser = (wrapper: IMessageDataWrapper): ITradingItemList => {
     const firstUserID = wrapper.readInt();
     const firstUserItemArray = ParseArray(wrapper, TradingItemListDataParser);

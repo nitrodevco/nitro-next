@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** A cinematic speech ended. The header is the port's own (7781). */

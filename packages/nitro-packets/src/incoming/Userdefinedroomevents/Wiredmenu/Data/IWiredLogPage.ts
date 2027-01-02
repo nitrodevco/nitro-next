@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IWiredLogEntry } from './IWiredLogEntry';
 
 /** One page of the room's wired log, with the filters it was made with. */

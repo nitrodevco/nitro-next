@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { IWiredUi, WiredUiParser } from './Data/WiredUiParser';

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** The answer to an invitation the user sent. The header is the port's own (7766). */

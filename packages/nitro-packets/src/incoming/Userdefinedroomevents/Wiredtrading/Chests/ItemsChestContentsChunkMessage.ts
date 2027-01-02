@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IChestStorage, IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ChestStorageParser } from './Data/ChestStorageParser';

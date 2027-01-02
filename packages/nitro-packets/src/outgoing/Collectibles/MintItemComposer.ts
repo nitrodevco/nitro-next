@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** Mint one inventory furni into a wallet. */

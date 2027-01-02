@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 export enum WiredTransactionLogListType {
     /**
      * `_-M7`: the logs of one chest; `logListId` is the chest id and paging goes through

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 // The body: the count of the ints that follow - three per pick, not the number of picks - then each pick.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 

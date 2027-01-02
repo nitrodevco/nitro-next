@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 /** The keyboard layout from the other settings. The header is the port's own (7786). */

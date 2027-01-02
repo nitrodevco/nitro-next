@@ -1,4 +1,4 @@
-/** `AchievementData`. The generated field names retain absolute cumulative wire values. */
+/** `AchievementData`. */
 export interface IAchievement {
     achievementId: number;
     level: number;

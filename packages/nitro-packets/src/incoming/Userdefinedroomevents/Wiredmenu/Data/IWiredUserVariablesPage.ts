@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IWiredUserVariablesElement } from './IWiredUserVariablesElement';
 
 /** One page of the holders of a permanent user variable, with the filters it was made with. */

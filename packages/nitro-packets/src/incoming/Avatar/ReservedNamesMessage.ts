@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** One of the user's reserved names: a name they once had, which nobody else may take. */

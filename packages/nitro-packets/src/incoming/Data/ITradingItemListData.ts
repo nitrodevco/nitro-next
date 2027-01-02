@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IObjectData } from '@nitrodevco/nitro-api';
 
 /** An item as a trade sends it: the inventory item without its rent and recycle fields. */

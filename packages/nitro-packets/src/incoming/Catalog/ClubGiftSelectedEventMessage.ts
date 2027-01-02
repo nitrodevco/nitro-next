@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { ICatalogProduct, IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { CatalogProductParser } from './Data/CatalogProductParser';

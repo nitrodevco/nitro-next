@@ -61,7 +61,6 @@ export const UserParser = (wrapper: IMessageDataWrapper): IRoomAvatar => {
             break;
         }
         case RoomObjectUserType.Pet: {
-            // Body filled by hand: the packet sync must not replace it.
             const data = {
                 subType: String(wrapper.readInt()),
                 ownerId: wrapper.readInt(),

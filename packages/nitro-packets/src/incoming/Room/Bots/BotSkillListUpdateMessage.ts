@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** One skill a rentable bot has, with whatever its command carries (a link's label and target, a NUX step). */

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 /** Which section of a wired context follows; the members are named for the list each one carries. */
 export enum WiredFurniActionEnum {
     RoomVariables = 0,

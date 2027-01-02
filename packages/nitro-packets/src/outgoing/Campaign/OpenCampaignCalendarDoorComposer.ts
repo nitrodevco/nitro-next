@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 // The body: the campaign's name, then the door's day index.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 

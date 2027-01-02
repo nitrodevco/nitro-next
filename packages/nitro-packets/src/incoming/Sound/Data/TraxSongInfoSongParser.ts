@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ITraxSongInfoSong } from './ITraxSongInfoSong';

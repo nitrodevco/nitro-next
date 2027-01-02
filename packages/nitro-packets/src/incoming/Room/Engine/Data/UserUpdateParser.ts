@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { AvatarActionStateType, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 import { ClientCapability, hasClientCapability } from '../../../../ClientCapabilities';

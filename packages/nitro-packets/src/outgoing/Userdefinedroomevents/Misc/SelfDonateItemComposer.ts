@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IChestItemType, IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type SelfDonateItemComposerType = {
@@ -9,7 +8,7 @@ export type SelfDonateItemComposerType = {
 /**
  * Sent by `roomevents/misc/SelfDonationTool` (sandbox hotels only) with the three fields of the
  * chosen `ChestItemType` and an amount; a null poster id goes out as the empty string. Answered by
- * `SelfDonationResultMessage`. The packet tool files it under `Users/`.
+ * `SelfDonationResultMessage`.
  */
 export class SelfDonateItemComposer implements IOutgoingPacket<SelfDonateItemComposerType> {
     public constructor(private params: SelfDonateItemComposerType) { }

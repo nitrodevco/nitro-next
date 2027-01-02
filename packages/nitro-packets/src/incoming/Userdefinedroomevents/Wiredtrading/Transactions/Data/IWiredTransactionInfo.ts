@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 /** One line of a transaction log. */
 export interface IWiredTransactionInfo {
     /** A long; pass it back in `WiredTransactionGetLogDetailsComposer`. */

@@ -1,5 +1,3 @@
-// The two `ProductType` fields the generator could not map are plain strings, as Flash reads them
-// with `readString`. Filled by hand, so re-apply after a regeneration.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 export type PresentOpenedMessageType = {

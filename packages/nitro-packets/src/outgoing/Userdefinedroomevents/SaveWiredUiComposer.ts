@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOutgoingPacket, Short } from '@nitrodevco/nitro-api';
 
 import { IWiredUi, WIRED_UI_CONFIRMATION, WIRED_UI_CUTSCENE, WIRED_UI_KEYBOARD, WIRED_UI_NOTIFICATION, WIRED_UI_WARNING } from '../../incoming/Userdefinedroomevents/Data/WiredUiParser';

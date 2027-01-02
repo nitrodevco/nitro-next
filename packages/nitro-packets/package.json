@@ -4,7 +4,6 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "sync-packets": "node scripts/sync-generated-packets.ts",
         "test": "node ../../tools/run-tests.mjs"
     },
     "exports": {

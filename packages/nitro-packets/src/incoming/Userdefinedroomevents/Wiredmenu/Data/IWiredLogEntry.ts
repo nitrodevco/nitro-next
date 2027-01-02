@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 /** One line of the room's wired log. */
 export interface IWiredLogEntry {
     /** A long. */

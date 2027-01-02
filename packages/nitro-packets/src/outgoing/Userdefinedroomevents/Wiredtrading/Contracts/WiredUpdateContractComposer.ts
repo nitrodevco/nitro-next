@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { Byte, IOutgoingPacket, Short } from '@nitrodevco/nitro-api';
 
 import { IWiredContractContents } from '../../../../incoming/Userdefinedroomevents/Wiredtrading/Contracts/Data/IWiredContractContents';

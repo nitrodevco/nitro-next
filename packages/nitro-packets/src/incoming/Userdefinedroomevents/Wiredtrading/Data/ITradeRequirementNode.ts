@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IChestItemType } from '@nitrodevco/nitro-api';
 
 import { TradeRequirementNodeType } from './TradeRequirementNodeType';

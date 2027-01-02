@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** One of the two seeds a plant breeding produced; `stuffId` is -1 for the owner who got nothing. */

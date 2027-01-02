@@ -1,4 +1,3 @@
-// Added by hand: the generator did not emit this one, though its header id is already known.
 import { IOutgoingPacket } from '@nitrodevco/nitro-api';
 
 export type HarvestPetComposerType = {

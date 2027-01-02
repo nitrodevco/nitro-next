@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket, IMessageDataWrapper, ReadLong } from '@nitrodevco/nitro-api';
 
 /** The appeal status: none, appealed, appeal decided with action, without. */

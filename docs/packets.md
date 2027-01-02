@@ -78,19 +78,18 @@ client errors plugins register on the server.
 
 ## Filling in a packet
 
-Many generated parsers and composers are empty. To complete one:
+Packets are ported straight from the Flash client. To add one, or to finish one that is still an
+empty stub (`Type = object`):
 
-1. Read the candidate body from the corresponding path in the packet generator output directory.
-   Keep the repo's id in `packet-manifest.json`; never copy the tool's `IncomingHeader.ts`,
-   `OutgoingHeader.ts` or `Get*Packets.ts` maps.
-2. Put the hand-edit marker at the top of the file with the first hand edit, not at the end:
-   `// Body filled by hand: the packet sync must not replace it.` Its first four words are the
-   `PRESERVE_MARKER` that `packages/nitro-packets/scripts/sync-generated-packets.ts` looks for.
-   Renaming one `param1` is a hand edit too: without the marker, `--apply` resets it. If the sync
-   script is unavailable, finish the parser against AS3 manually and report that regeneration
-   safety was not checked.
-3. Rename generic parameters (`param2`) to what they mean, using the Flash parser or
-   `com/sulake/habbo/session/*` for field meanings.
+1. Find its classes in the client's message registry, `com/sulake/habbo/communication/§_-a2f§.as` in
+   `scripts/habbo-as3`: an incoming id names a `*MessageEvent`, whose constructor names the parser
+   that reads the body (`getParser()` can cast to the wrong one, as `Game2StopCounterMessageEvent`'s
+   does), and an outgoing id names the composer. A packet newer than the AS3 is in the same registry
+   of `scripts/habbo-js` (`ObfClass_a2f.js`), whose ids are another build's: the repo's id is the one
+   in `packet-manifest.json`.
+2. Look the header up in `Get*Packets.ts` before adding a class: one served by an older class name
+   (`FigureSetIdsEventMessage`) already has its packet.
+3. Name the fields for what they mean, using the Flash parser or `com/sulake/habbo/session/*`.
 4. Register the class in `GetIncomingPackets.ts` / `GetOutgoingPackets.ts` and both barrels
    (`src/index.ts`, `src/incoming|outgoing/index.ts`, sorted case-insensitively). An
    unregistered packet fails at runtime with "Invalid listener: packet <name> is not registered."
@@ -106,29 +105,14 @@ the one legitimate exception, listed in `scripts/drift/known.py`. Older classes 
 `Event` infix (`AchievementsEventMessage` for `AchievementsMessage`): they are registered and in
 use, so rename one only together with everything that imports it.
 
-Bring packets in from the tool with `yarn sync-packets` in `packages/nitro-packets` when its sync
-script is available (dry by default; see [development prerequisites](development.md)), never a
-folder copy. The tool's tree and the repo's have grown apart in ways a copy gets wrong:
-
-- The tool moves classes between folders (`Wiredtrading/Chests` -> `Vault`, `Data/` -> per-feature
-  `Data/`). The repo keeps its own path; a second copy under the new path is a duplicate export.
-- A header served by an older class name (`FigureSetIdsEventMessage`) already has its packet. Before
-  adding a class, look the header up in `Get*Packets.ts`.
-- An existing file is only overwritten while it is still an empty stub (`Type = object`). The
-  sync lists everything else that differs for a diff by hand; `--force` is for a file you have
-  just read both versions of.
-
 ### The wire format is the contract
 
 A parser that reads the wrong thing does not fail - it hands back plausible garbage, and every
-field after the mistake is wrong too. `scripts/drift/wire.py` reduces each filled-in parser to
-the order of its `read*` calls (helpers expanded) and each composer to the number of values it
-writes, and compares them with the tool's.
+field after the mistake is wrong too. No check compares a packet with the client's, so read the two
+side by side, helpers included.
 
 - Finish a packet against the Flash parser, not against an older Nitro or what the server
-  happened to send. When the tool and the repo disagree, the Flash parser decides: the tool gives
-  up on some loops (`HeightMapUpdateMessage`) and drops helper calls
-  (`WithdrawItemsFromChestComposer`), so it is evidence, not the truth.
+  happened to send.
 - What Flash reads and throws away still has to be read.
 - Flash reads fields added to a packet over time only `if (bytesAvailable)`, each with its own
   default. Read them the same way - `AccountPreferencesMessage`'s tail, the chat messages'
@@ -136,9 +120,6 @@ writes, and compares them with the tool's.
 - A field behind a flag is `readBoolean() ? readInt() : NaN`, never a bare `readInt()`.
 - A composer sends every value the Flash constructor puts in its array, defaults included
   (`BuildersClubPlaceRoomItemComposer`'s trailing `false`).
-- A difference only in the shape of the code, or where the tool is wrong, goes into
-  `WIRE_DIFFERENCES` in `scripts/drift/known.py` with the reason - after reading the Flash
-  parser, not instead of it.
 
 ### Layouts a client asks for
 
@@ -157,10 +138,10 @@ configuration names the features its server honours (`client.capabilities`, none
 `setClientCapabilities` keeps those the port has ported, the hello sends them
 (`ClientHelloComposer`, which sends no list at all for none), and a parser whose layout changes
 reads by `hasClientCapability(...)` - never by what happens to be left in the packet. To port a
-feature: write its layouts behind its name, add the name to `PORTED` in the same change, give
-`nitro-packets/test/clientCapabilities.test.ts` both layouts, and record the difference from the tool in
-`WIRE_DIFFERENCES`. Turbo's side is its client features (`docs/client-features.md` there): a
-feature serializer per changed composer, chosen for a session that announced the feature.
+feature: write its layouts behind its name, add the name to `PORTED` in the same change, and give
+`nitro-packets/test/clientCapabilities.test.ts` both layouts. Turbo's side is its client features
+(`docs/client-features.md` there): a feature serializer per changed composer, chosen for a session
+that announced the feature.
 
 Announcing a feature is a promise about the running server. One that is announced to a Turbo without
 its layout gets the plain packet, which misparses: with `avatar_collectibles` the own avatar never
@@ -169,15 +150,11 @@ configuration names build 116's five features; `trax_playlist_machine_id` is por
 there yet (checked 2027-01-01), nor are build 153's three, without which the avatar switcher is not
 offered.
 
-A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it
-parses short, is registered all the same, and goes unnoticed until something consumes it. Replace
-one with the tool's body (and the `Data/` helpers it imports) or finish it; `packets.py` reports
-any that appear. The tool's output is not lint-clean and
-carries ActionScript idioms that compile and do nothing in JS (`(date as any).month`), so after
-bringing a body in: run `eslint --fix`, fix what is left by hand, put the marker on, and check
-whether the repo already has the helper under another name before keeping the tool's copy
-(`RoomSettingsParser` is the tool's `GetGuestRoomResultDataParser`; `wire.py`'s `reads()` tells
-you whether two parsers are the same).
+A packet with a `TODO` or an `undefined as any` field is unfinished: it parses short, is registered
+all the same, and goes unnoticed until something consumes it. Finish it against the Flash parser;
+`packets.py` reports any that appear. Some ActionScript idioms compile and do nothing in JS
+(`(date as any).month`). Before writing a helper, check whether the repo already has it under another
+name.
 
 `nitro-api` types that mirror packets (`IUserInfo`, `IRoomUserData`) get optional fields when a
 newer packet adds them, with the slice default set alongside.

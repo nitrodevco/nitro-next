@@ -146,9 +146,7 @@ const config = [
         },
     },
     {
-        // A message that carries nothing still implements `IIncomingPacket.parse(wrapper)`. The
-        // packet tool writes that signature, and `scripts/sync-generated-packets.ts` replaces an
-        // empty stub with the tool's copy, so a renamed parameter would only come back.
+        // A message that carries nothing still implements `IIncomingPacket.parse(wrapper)`.
         files: ['packages/nitro-packets/src/incoming/**/*.ts'],
         rules: {
             '@typescript-eslint/no-unused-vars': ['warn', { args: 'none', varsIgnorePattern: '^_' }],

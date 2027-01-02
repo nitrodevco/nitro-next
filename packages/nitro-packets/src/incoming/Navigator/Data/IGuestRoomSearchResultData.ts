@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IOfficialRoomsAdRoom } from './IOfficialRoomsAdRoom';
 import { IRoomInfo } from './RoomSettingsParser';
 

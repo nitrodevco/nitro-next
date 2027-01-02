@@ -59,8 +59,7 @@ A comment earns its place by saying something the code cannot. If deleting it lo
 - A module gets a header of a line or a few when its name does not say enough. A port's header names
   its Flash class or layout once, as the word to search the reference for.
 - Leave out obfuscated names (`unk_446a53`, `§_-iB§`) and build numbers: they mean nothing without that
-  exact build. The exceptions are the names a check pairs a file by
-  ([staying-in-step](staying-in-step.md)) and the packet marker ([packets](packets.md)).
+  exact build. The exception is a name a check pairs a file by ([staying-in-step](staying-in-step.md)).
 - What a port leaves out goes on its own line, `Not ported: <what>.`, so a search finds every gap.
 
 ### Every file

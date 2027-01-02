@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper, ParseArray, ParseStrings } from '@nitrodevco/nitro-api';
 
 import { AllVariablesInRoomParser } from './AllVariablesInRoomParser';

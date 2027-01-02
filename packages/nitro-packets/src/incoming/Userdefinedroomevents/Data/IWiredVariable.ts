@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { VariableType } from '../Wiredmenu/Data/VariableType';
 import { WiredVariableAvailability } from './WiredVariableAvailability';
 import { WiredVariableTarget } from './WiredVariableTarget';

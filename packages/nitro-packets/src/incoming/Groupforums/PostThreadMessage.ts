@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 // The body: the group id, then the thread.
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 

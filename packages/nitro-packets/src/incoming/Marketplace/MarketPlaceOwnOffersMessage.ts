@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { GetObjectDataForFlags, GetObjectDataFromWrapper, IIncomingPacket, IMessageDataWrapper, IObjectData, ReadLong } from '@nitrodevco/nitro-api';
 
 import { IMarketPlaceOffersOffer } from './Data/IMarketPlaceOffersOffer';

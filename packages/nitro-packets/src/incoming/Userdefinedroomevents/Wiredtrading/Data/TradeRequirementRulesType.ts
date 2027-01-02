@@ -1,5 +1,4 @@
-// Body filled by hand: the packet sync must not replace it.
-/** `wiredtrading.trade.requirements.rules._-GD`; the packet tool calls this `WiredTradeInitiateEnum`. */
+/** `wiredtrading.trade.requirements.rules._-GD`. */
 export enum TradeRequirementRulesType {
     /** `_-h1F`: the rule is met once. */
     Single = 0,

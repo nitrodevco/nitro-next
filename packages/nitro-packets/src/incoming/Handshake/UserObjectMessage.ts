@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { AvatarGenderType, IIncomingPacket, IMessageDataWrapper, IUserInfo } from '@nitrodevco/nitro-api';
 
 export type UserObjectMessageType = {

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { ITradeRequirementRule } from '../../Data/ITradeRequirementRule';
 
 /** The success type that carries a reward. */

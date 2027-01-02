@@ -1,6 +1,5 @@
 import { IIncomingPacket, IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
-// Body filled by hand: the packet sync must not replace it.
 export type EpicPopupMessageType = {
     /** The picture the popup shows. */
     imageUri: string;

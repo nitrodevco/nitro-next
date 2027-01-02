@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 /** The furni picked for the first selection (`stuffIds`). */
 export const FURNI_SOURCE_FURNI_PICKS_1 = 100;
 /** The furni picked for the second selection (`stuffIds2`). */

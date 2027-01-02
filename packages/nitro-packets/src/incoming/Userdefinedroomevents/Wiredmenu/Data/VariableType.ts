@@ -1,7 +1,6 @@
-// Body filled by hand: the packet sync must not replace it.
 /**
  * `_-YB._-ck`: where a wired variable comes from. Only `INTERNAL` keeps its name in the client, so
- * the other members still carry the generator's names; what they are can be read off the variable
+ * the other members have placeholder names; what they are can be read off the variable
  * picker's tabs (`TabButtonConfigs`) and the Turbo server's `WiredVariableType`.
  */
 export enum VariableType {

@@ -54,7 +54,6 @@ the drift checks list each such asset with its reason in `known.REFERENCE_BUILD_
 | --- | --- |
 | [Habbo reference code](#habbo-reference-code) (`scripts/habbo-as3`, `scripts/habbo-js`, `scripts/habbo-js-resources`) | AS3 behavior, the JavaScript port and the client's bundled templates and assets |
 | Hotel external variables and localization data | Feature gating, text keys and configuration values |
-| Packet generator output | Candidate parser/composer bodies; validate against AS3 |
 | Nitro Studio checkout and configured workspace | Import and manage hotel assets, gamedata, localization and versions; see [Nitro Studio workflow](nitro-studio.md) |
 | Turbo checkout and running server | Verify packet exchanges and implement server behavior |
 
@@ -83,10 +82,9 @@ Nitro Studio), several at once, as CI lints; given files, it lints each with its
 Shared check and diagnostic scripts, and the test runner, are in the [tools directory](../tools/); the
 two with written guides are `hotel-view-reference.md` and `profile-visual-check.md`. [Nitro Studio](nitro-studio.md)
 documents its workflow whether or not it is checked out. Scripts and external inputs the topic
-guides name (asset generation, packet synchronization, drift auditing) may be absent from a
-checkout, and a package script does not guarantee its underlying generator is included: check that
-the named script exists before running it, and obtain missing tooling/inputs or report that
-verification was not run.
+guides name (asset generation, drift auditing) may be absent from a checkout, and a package script
+does not guarantee its underlying generator is included: check that the named script exists before
+running it, and obtain missing tooling/inputs or report that verification was not run.
 
 Keep generated captures, reports and task notes under ignored `tmp/`. Use test fixtures without
 personal information when adding shared regression tests. The code gates are in

@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IIncomingPacket } from '@nitrodevco/nitro-api';
 
 /** The packet carries no fields: its arrival is the whole message. */

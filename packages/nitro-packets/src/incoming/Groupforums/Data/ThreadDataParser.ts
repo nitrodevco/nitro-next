@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 import { IMessageDataWrapper } from '@nitrodevco/nitro-api';
 
 /** `state`: 0 and 1 shown, 10 hidden by the group's admin, 20 hidden by staff. */

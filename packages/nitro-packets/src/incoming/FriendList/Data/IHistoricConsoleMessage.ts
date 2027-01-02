@@ -1,4 +1,3 @@
-// Body filled by hand: the packet sync must not replace it.
 export interface IHistoricConsoleMessage {
     readonly senderId: number;
     readonly senderName: string;
