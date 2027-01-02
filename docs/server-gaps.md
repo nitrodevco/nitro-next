@@ -9,8 +9,8 @@ server answer from a client bug.
 [Feature gaps](feature-gaps.md) is the opposite list: what the client has not ported. A feature
 can be in both, the server's half here and the client's there.
 
-As of client revision `WIN63-202609091217-117204808`, checked on 2027-01-01 against Turbo at
-`a157a14ef`: 9 packets sent and 35 listened to. Update the list when a gap is closed on either side.
+As of client revision `WIN63-202609091217-117204808`, checked on 2027-01-02 against Turbo at
+`a21554fe0`: 9 packets sent and 35 listened to. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -87,27 +87,14 @@ are found.
   items, claims) empty, its score, tokens and transfer fee with 0 and its wallets with none.
   Minting, sending an item, buying a token pack and claiming a collection's items have empty
   handlers, so no result comes back.
-- **Highlighting the wireds that use a furni.** `WiredVariablesForObject` names no boxes
-  (`ConfiguredInWireds` is always empty), so the button on the wired menu's inspection tab stays
-  disabled.
 - **Mystery box keys.** `MysteryBoxKeys` is sent once at login with no box or key colour, so
   the tracker (`mysterybox.tracker.active`) never shows one, and Turbo has no mystery box furni
   to open.
-- **The recycler's slots and cost.** Turbo's `Turbo:Catalog:Recycler:NumberOfSlots` and
-  `DucketCost` must equal the client's `recycler.number_of_slots` and `recycler.ducket_cost` (8
-  and 10 in both). Turbo wraps the prize in the box `Turbo:Catalog:Recycler:PrizeBox` names
-  (`ecotron_box`), which `FurnitureEcotronBoxWidget` opens with `PresentOpen` for the box's owner
-  alone, though the card offers Open to the room's owner and to any room's controller.
-- **New catalogue additions.** `CatalogIndex` always says there are none, and
-  `MarkCatalogNewAdditionsPageOpened` has an empty handler, so the catalogue never opens on its
-  `new_additions` page.
 - **Self donation.** Turbo answers it for a player holding `command.giveitem`, up to its
   `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
   allowed. The window still opens only on Habbo's sandbox `environment.id`s.
 - **Friend bar notifications.** Turbo sends `FriendNotification`'s room event, achievement and
   quest types, but not the game ones (3 to 5): nothing in Turbo raises them.
-- **Post-it pads bought before Turbo kept a sheet count.** Their stuff data is empty, which Turbo
-  counts as one sheet and Flash (`int("")`) shows as a count of 0.
 - **The MOD Tools easter egg's badges.** `NewModerationTool` asks for a badge with two codes it
   takes from the hotel alert that opened it (`RequestABadge`). Turbo gives the badge its badge
   directory lists for a code (`GetRequestableBadgeAsync`), and the development hotel lists none for
