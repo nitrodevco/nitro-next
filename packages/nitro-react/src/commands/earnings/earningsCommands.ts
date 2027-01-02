@@ -2,9 +2,6 @@
  * What the vault does (`EarningsController`, `EarningsView`). Each sends its packet and writes
  * `earningsStore`.
  *
- * The reference server (turbo-cloud) answers none of the income reward packets, so the vault shows
- * zeroes until a server does.
- *
  * Not ported: the credit vault's withdraw and shop buttons, which `vault_view.xml` no longer has,
  * and `getCreditVaultStatus`, which the client never calls.
  */

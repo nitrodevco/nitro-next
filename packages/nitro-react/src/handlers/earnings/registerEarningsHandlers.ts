@@ -1,8 +1,6 @@
 /**
  * The income reward packets (`EarningsController`), plus the first status request, sent when the
  * user is known. The purse's earnings dot and the vault window both read what these write.
- *
- * The reference server (turbo-cloud) answers none of the requests, so nothing arrives there yet.
  */
 import { IncomeRewardClaimResponseMessage, IncomeRewardNotificationMessage, IncomeRewardStatusMessage, UserObjectMessage } from '@nitrodevco/nitro-packets';
 
