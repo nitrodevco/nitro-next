@@ -10,7 +10,7 @@ server answer from a client bug.
 can be in both, the server's half here and the client's there.
 
 As of client revision `WIN63-202609091217-117204808`, checked on 2027-01-02 against Turbo at
-`a21554fe0`: 9 packets sent and 35 listened to. Update the list when a gap is closed on either side.
+`c2f0d2813`: 9 packets sent and 29 listened to. Update the list when a gap is closed on either side.
 
 ## How the list is made
 
@@ -57,10 +57,7 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 | Area | Messages | Turbo |
 |---|---|---|
 | Hotel view | `IsUserPartOfCompetition` | never sent |
-| Room: chat | `SpecialSystemChat` | no serializer |
-| Room: furniture | `UseObject` | never sent |
 | Room: mystery boxes | `ShowMysteryBoxWait`, `CancelMysteryBoxWait`, `GotMysteryBoxPrize` | never sent |
-| Room: bots | `BotSkillListUpdate` | never sent |
 | Navigator | `ShowEnforceRoomCategoryDialog` | never sent |
 | Catalogue | `FurniRentOrBuyoutOffer` | never sent |
 | Offer centre | `OfferRewardDelivered` | never sent |
@@ -69,7 +66,6 @@ packets, claimed by name and given a header by the server ([packets](packets.md#
 | Quests | `CitizenshipVipOfferPromoEnabled` | never sent |
 | User and account | `InClientLink` (its serializer writes nothing), `EmailStatusResult` | never sent |
 | Messenger | `MiniMailNew`, `MiniMailUnreadCount` | never sent |
-| Notifications | `RoomMessageNotification`, `ElementPointer` (the hint arrow), `EpicPopup` | never sent |
 | NFT collectibles | `CollectibleMintableItemResult`, `NftBonusItemClaimResult`, `NftRewardItemClaimResult`, `NftTransferAssetsResult` | never sent |
 | NFT collectibles | `NftClaimResult`, `NftStorePurchase`, `RedeemNftLootBoxState`, `RedeemNftLootBoxResult` | no serializer |
 | Trading | `TradeSilverSet`, `TradeSilverFee`, `TradingOtherNotAllowed` (never sent), `TradeNftAssets`, `TradeNftAssetInventory` (no serializer) | |
@@ -93,6 +89,13 @@ are found.
 - **Self donation.** Turbo answers it for a player holding `command.giveitem`, up to its
   `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
   allowed. The window still opens only on Habbo's sandbox `environment.id`s.
+- **Notes left in a room.** Turbo sends `RoomMessageNotification` to a room's owner when someone else
+  leaves a note on its post-it wall. The bubble's text, `notifications.text.room.messages.posted`
+  (`%room_name%`, `%messages_count%`), is in neither Habbo's texts nor the hotel's, so it shows
+  nothing until the hotel adds one.
+- **Messages only a plugin sends.** `UseObject` (a sip of the hand item) and `BotSkillListUpdate`
+  (links and searches in a bot's menu) go out when a plugin calls the hotel API: nothing says what
+  Habbo sends them for.
 - **Friend bar notifications.** Turbo sends `FriendNotification`'s room event, achievement and
   quest types, but not the game ones (3 to 5): nothing in Turbo raises them.
 - **The MOD Tools easter egg's badges.** `NewModerationTool` asks for a badge with two codes it

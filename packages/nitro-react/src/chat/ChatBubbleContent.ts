@@ -43,7 +43,7 @@ export const resolveChatBubbleText = (data: ChatBubbleData, userName: string, lo
         // `:ping`'s round trip in ms, -1 before the first answer. Not localised in Flash either.
         case RoomChatTypeEnum.Ping:
             return (data.extraParam >= 0) ? `Ping: ${data.extraParam} ms` : 'Ping: measuring...';
-        // Only special system type 67 says anything, in plain text; any other is empty.
+        // Only special system type 67 says anything, in its own html; any other is empty.
         case RoomChatTypeEnum.SpecialSystem:
             return (data.extraParam === SPECIAL_SYSTEM_CHAT_67) ? SPECIAL_SYSTEM_CHAT_67_TEXT : '';
         case RoomChatTypeEnum.MuteRemaining: {
@@ -68,13 +68,14 @@ export interface ChatBubbleMarkup {
 }
 
 /**
- * Angle brackets and numeric entities are escaped unless the style allows html. Then come
+ * Angle brackets and numeric entities are escaped unless the style allows html or the text is the
+ * client's own html (a special system chat, which Flash fills in after the escaping). Then come
  * `[b]`/`[red]` markup for notification styles, the `@colour@` prefix, the `<b>name: </b>` prefix
  * (left out when the line hides its speaker's name), bold shouts, italic system lines and links in
  * place of `{n}`.
  */
 export const buildChatBubbleMarkup = (text: string, userName: string, chatType: RoomChatTypeEnum, style: IChatStyle, links: IChatLink[], hideUsername: boolean = false): ChatBubbleMarkup => {
-    if (!style.allowHTML) {
+    if (!style.allowHTML && (chatType !== RoomChatTypeEnum.SpecialSystem)) {
         text = escapeChatMarkup(text);
         // The second pattern takes decimal digits only, as Flash's does, so hex digits past 9
         // survive it.
