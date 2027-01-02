@@ -56,17 +56,25 @@ void test('only a sample of a set is played', () => {
     for (const id of [ 0, 649, 736, 755, -1 ]) assert.equal(isWiredSample(id), false, `${id}`);
 });
 
-void test('a sample is downloaded once, and one started in the last moment is not replayed', async () => {
+void test('a sample is downloaded once, and not replayed within 30 ms of its start', async (t) => {
     const { player, started, loads } = makePlayer();
+    let now = 1000;
+
+    t.mock.method(performance, 'now', () => now);
 
     assert.equal(player.playSample(5), true);
     await settle();
+
+    now += 30;
     assert.equal(player.playSample(5), false);
     assert.equal(player.playSample(6), true);
     await settle();
 
+    now += 1;
+    assert.equal(player.playSample(5), true);
+
     assert.deepEqual(loads, [ 5, 6 ]);
-    assert.deepEqual(started.map(x => x.id), [ 5, 6 ]);
+    assert.deepEqual(started.map(x => x.id), [ 5, 6, 5 ]);
 });
 
 void test('six samples sound at once; a finished one makes room', async () => {
