@@ -6,8 +6,8 @@
  * - Gift receiver not found: the give button works again, and an alert says why (Flash enables the
  *   button once more when that alert closes; it is already enabled here).
  * - The index's `newAdditionsAvailable`, which is cleared with `MarkCatalogNewAdditionsPageOpened`
- *   the next time the window opens (`useCatalogPurchaseFlow`). The rest of the index is
- *   `registerCatalogHandlers`'.
+ *   when the index opens on them (`useCatalogPageRequest`) or the next time the window opens
+ *   (`useCatalogPurchaseFlow`). The rest of the index is `registerCatalogHandlers`'.
  *
  * Window-scoped like the store it writes: `CatalogComponent` registers it.
  */

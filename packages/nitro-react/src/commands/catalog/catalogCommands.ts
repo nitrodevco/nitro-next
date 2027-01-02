@@ -164,19 +164,40 @@ export const initPurchaseFromPurchaseWidget = (store: CatalogStoreApi) => {
     showPurchaseConfirmation(store, purchaseWidgetState.offer, activePage.pageId, purchaseWidgetState.additionalParameters, purchaseWidgetState.quantity, purchaseWidgetState.stuffData);
 };
 
+/** Sends `MarkCatalogNewAdditionsPageOpened` once for the index that had new additions. */
+const markNewAdditionsOpened = (send: Send, store: CatalogStoreApi) => {
+    store.getState().setNewAdditionsAvailable(false);
+    send(new MarkCatalogNewAdditionsPageOpenedComposer({}));
+};
+
+/** The page a new index opens on while it has new additions. */
+export const NEW_ADDITIONS_CATALOG_PAGE = 'new_additions';
+
+/**
+ * Whether the new index opens on its new additions rather than on the front page, which marks them
+ * opened.
+ *
+ * Not ported: the toolbar's "New" label, which Flash shows and hides again within the one packet.
+ */
+export const takeCatalogNewAdditions = (send: Send, store: CatalogStoreApi): boolean => {
+    const { catalogType, newAdditionsAvailable } = store.getState();
+
+    if (!newAdditionsAvailable || (catalogType !== CatalogTypeEnum.Normal)) return false;
+    if (!configBoolean('toolbar.new_additions.notification.enabled') || configBoolean('catalog.new.additions.page.open.disabled')) return false;
+
+    markNewAdditionsOpened(send, store);
+
+    return true;
+};
+
 /**
  * An offer still in the mover is cancelled (unless the mover itself hid or showed the window).
- * Opening the window while there are new additions sends `MarkCatalogNewAdditionsPageOpened` once.
+ * Opening the window marks new additions opened that the index did not open on.
  */
 export const afterCatalogToggle = (send: Send, store: CatalogStoreApi, visible: boolean) => {
     if (!cancelMoverOnCatalogToggle() || !visible) return;
 
-    const { newAdditionsAvailable, setNewAdditionsAvailable } = store.getState();
-
-    if (!newAdditionsAvailable) return;
-
-    setNewAdditionsAvailable(false);
-    send(new MarkCatalogNewAdditionsPageOpenedComposer({}));
+    if (store.getState().newAdditionsAvailable) markNewAdditionsOpened(send, store);
 };
 
 /** The server answers with the offer. */

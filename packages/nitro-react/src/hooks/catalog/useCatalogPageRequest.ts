@@ -1,7 +1,7 @@
 import { CatalogPageRequestType, CatalogRequestedPageUtilities, ICatalogNode, ICatalogRequestedPage } from '@nitrodevco/nitro-api';
 import { useEffect, useRef } from 'react';
 
-import { applyRoomAdExtension } from '#base/commands';
+import { applyRoomAdExtension, NEW_ADDITIONS_CATALOG_PAGE, takeCatalogNewAdditions } from '#base/commands';
 import { getCatalogWindowName, useCatalogActions, useCatalogRootNode, useCatalogStore, useCatalogStoreApi, useCatalogType } from '#base/context/catalog';
 import { useWebSocketContext } from '#base/context/communication';
 import { useWindowParams } from '#base/context/system';
@@ -12,8 +12,9 @@ import { useCatalogNavigation } from './useCatalogNavigation';
 /**
  * Acts on the catalogue window's params: a `pageId`, `pageName` or `offerId` passed to `showWindow`
  * (or a catalogue link) is opened once the window is up and the index is in, then cleared. Each new
- * index first shows its first tab; with nothing requested the front page then loads. A window shown
- * again with a page open stays on it, asking for nothing, as on the live Habbo.
+ * index first shows its first tab; with nothing requested its new additions then open, or the front
+ * page loads. A window shown again with a page open stays on it, asking for nothing, as on the live
+ * Habbo.
  */
 export const useCatalogPageRequest = () => {
     const windowName = getCatalogWindowName(useCatalogType());
@@ -71,7 +72,8 @@ export const useCatalogPageRequest = () => {
                 // the server when the request is cleared, and the front page would replace it.
                 if (!newIndex && activeNodes.length) return;
 
-                loadFrontPage();
+                if (newIndex && takeCatalogNewAdditions(send, store)) openPageByName(NEW_ADDITIONS_CATALOG_PAGE);
+                else loadFrontPage();
 
                 return;
             }

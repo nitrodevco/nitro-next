@@ -29,8 +29,8 @@ type State = {
      */
     searchedFurniture: { floorItems: Record<number, IFurnitureData>; wallItems: Record<number, IFurnitureData> } | undefined;
     /**
-     * `CatalogIndexMessage.newAdditionsAvailable`, cleared the first time the window opens after it,
-     * which is also when `MarkCatalogNewAdditionsPageOpened` is sent.
+     * `CatalogIndexMessage.newAdditionsAvailable`, cleared when the index opens on them or else the
+     * next time the window opens, which is also when `MarkCatalogNewAdditionsPageOpened` is sent.
      */
     newAdditionsAvailable: boolean;
 };

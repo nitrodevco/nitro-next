@@ -98,6 +98,9 @@ are found.
   and 10 in both). Turbo wraps the prize in the box `Turbo:Catalog:Recycler:PrizeBox` names
   (`ecotron_box`), which `FurnitureEcotronBoxWidget` opens with `PresentOpen` for the box's owner
   alone, though the card offers Open to the room's owner and to any room's controller.
+- **New catalogue additions.** `CatalogIndex` always says there are none, and
+  `MarkCatalogNewAdditionsPageOpened` has an empty handler, so the catalogue never opens on its
+  `new_additions` page.
 - **Self donation.** Turbo answers it for a player holding `command.giveitem`, up to its
   `MaxGiveItemCount` (50) a time, where the window allows 500; anyone else is answered not
   allowed. The window still opens only on Habbo's sandbox `environment.id`s.
