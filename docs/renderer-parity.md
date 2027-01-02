@@ -24,9 +24,8 @@ Log in to Turbo as [Nitro and Turbo development](turbo-development.md) describes
 with the affected geometry and furniture. Record the client commit, Turbo revision, renderer
 backend, output resolution and fixture setup.
 
-There are no browser/GPU rendering runners on this branch (`tools/rendering/` was WIP tooling); when
-one is added, its README says what it needs. Without one, report the visual check as not run.
-Reopen diagnostic pages after changes to imported modules.
+The repository has no browser or GPU runner: look at the scene yourself, or report the visual check
+as not run.
 
 ## Live scene checklist
 

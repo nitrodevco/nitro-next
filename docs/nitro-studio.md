@@ -66,10 +66,8 @@ them in `images/`: a hotel serving a workspace needs the addresses of its own la
   by keeping one's own or taking Habbo's. My changes > History lists everything the account did,
   to compare and revert; revert there rather than replacing files wholesale.
 - The drift checks read a workspace's `gamedata/` from disk: point `STUDIO_GAMEDATA` at a local
-  copy (a downloaded workspace, unpacked). The Studio itself keeps workspaces in its database and blob
-  store, not as folders. Without `STUDIO_GAMEDATA` the checks look where it kept one before it had
-  accounts (`workspacePath` in `nitro-studio.settings.json`, else `packages/nitro-studio/workspace`),
-  and report the gamedata missing when that is gone.
+  copy (a downloaded workspace, unpacked), or they report the gamedata missing. The Studio itself
+  keeps workspaces in its database and blob store, not as folders.
 
 ## Integration contracts
 

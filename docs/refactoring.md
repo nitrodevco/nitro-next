@@ -1,11 +1,10 @@
-# Refactoring backlog
+# Refactoring
 
-Refactors worth doing in `nitro-react`, from an October 2026 review of the package against
-[Client code conventions](client-conventions.md), [Layout views](layout-views.md) and
-[Porting gotchas](porting-gotchas.md). Paths are under `packages/nitro-react/src` unless they name
-another package. Give a new item its evidence, the change and its size (S, M, L), and re-check the
-evidence before work starts. When an item lands, move it to Done as the rule it set, or drop it if
-it set none; git history keeps the details.
+Rules that finished refactors of `nitro-react` set and
+[Client code conventions](client-conventions.md) does not state, and what is still open. Paths are
+under `packages/nitro-react/src` unless they name another package. Give a new open item its
+evidence, the change and its size (S, M, L), and re-check the evidence before work starts. When it
+lands, add the rule it set, if any, and drop the item; git history keeps the details.
 
 ## Open
 
@@ -13,9 +12,7 @@ it set none; git history keeps the details.
   warning about a store write during render), wired forms keeping a saved source type their picker
   does not offer, the chat NUX reminder, NFT outfits and the collectibles windows.
 
-## Done
-
-Rules finished refactors set that [Client code conventions](client-conventions.md) does not state:
+## Rules
 
 - Write a ref to the latest handler or value as nitro-theme's `useLatest(value)`, which writes it
   in a layout effect, not `useRef` plus an effect - a room frame, ticker tick or Pixi event between
@@ -24,7 +21,7 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   `ScaledRoomOverlay` and `useRoomObjectBubblePlacement` do.
 - A hook that reads `roomObject.model` while rendering takes
   `hooks/room/useRoomObjectModelVersion.ts`'s version, or nothing re-renders it when the model
-  changes and the React Compiler keeps the stale value (the avatar menu showed a dropped hand item).
+  changes and the React Compiler keeps the stale value.
 - A drag that listens on `window` uses `hooks/useWindowPointerDrag.ts` (listeners, cleanup,
   `pointercancel`, pointer id), and a slider knob `hooks/useSliderKnobDrag.ts`, with its
   `SLIDER_KNOB_BINDING` on a template's `slider_button`, which the theme would drag as well; the
@@ -37,8 +34,6 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
   differently and already flips.
 - Wired forms keep a saved source type their picker does not offer, as Flash does - see
   [Wired](wired.md#a-source-type-the-picker-does-not-offer).
-- The groups copy of the current room id is derived. The other copies (moderation's
-  `currentFlatId`, `roomStore`, the room directory's id) stay, as their timings differ in Flash too.
 - A view's clock is `hooks/useClock.ts` (epoch or monotonic, one shared interval per period, paused
   for a view that runs it only while shown), not its own `setInterval`.
 - The pet figure string comes from nitro-renderer's `petImageValue`; its callers' directions differ
@@ -53,14 +48,11 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 - Read a number the loaded layout holds with `findTemplateChild`, not a constant (`AvatarEditor`,
   `ToolbarView`).
 - A large view keeps its logic in hooks beside it (`useChatInputCompletion`, `useProductPreview`,
-  `useAvatarEditorSave`, ...); the collectibles commands are nine `collectibles*Commands.ts`, one
-  per section.
-- What a Turbo plugin adds to the client is `src/client-modules/`, imported by path: the module
-  runtime, `templates/` (patches, data windows) and `theme/` (the player's theme, live reload).
-  `commands/client-modules` keeps what sends a packet or writes the store
-  (`clientExtensionReports`, `dataWindowCommands`), and `theme/` only reads through it
-  (`useTemplate`, `TemplateWindow`). It has no barrel because `commands/` and it import each
-  other: by path, neither loads the other's whole tree half-way round.
+  `useAvatarEditorSave`, ...), and a feature with many commands splits them by section
+  (`collectibles*Commands.ts`).
+- `client-modules/` has no barrel because `commands/` and it import each other: by path, neither
+  loads the other's whole tree half-way round. `theme/` only reads through it (`useTemplate`,
+  `TemplateWindow`).
 - A module with state is split around the state: its lists in one module that only reads, sets and
   notifies (`client-modules/templates/patches/templatePatchStore.ts`), what was noted while drawing
   in another (`templatePatchRecords.ts`), and the parts importing those one way - no part imports
@@ -96,12 +88,6 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 - Nitro Studio's animation timeline and particle gallery run nitro-renderer's `AnimationData` with its
   frame and sequence classes, and `FurnitureParticleSystemEmitter`, on the same terms
   (`@nitrodevco/nitro-renderer/visualization/...`): those import types, each other and `Vector3d` by file.
-- `Send` is exported once, from `context/communication/WebSocketContext.ts`.
-- The checks that read only the source - `tools/store-access.mjs`, `tools/dead-code.mjs` and
-  `generate-barrels.ts --check` - are committed and run in CI's `conventions` job, so a merged
-  branch cannot bring back what they report; the drift checks that need Habbo's client stay local.
-- The preview host's logic is `src/preview/` and its views `views/preview`: a view fills the
-  stores with samples through `preview/designSamples.ts` and takes actions from the action hooks.
 - A test lives in the `test/` of the package it tests, in its feature's folder, whatever it needs. One
   that needs no stubs is a `.test.ts` that imports the module, and is typechecked. One that does is a
   `.test.mjs` that loads the TypeScript through `tools/load-source.mjs` (esbuild), by its path from
@@ -116,6 +102,8 @@ Rules finished refactors set that [Client code conventions](client-conventions.m
 
 Left as they are, on purpose:
 
+- The copies of the current room id in moderation (`currentFlatId`), `roomStore` and the room
+  directory: their timings differ in Flash too.
 - `useChatAvatarHead`'s cache: a bounded LRU (64) of head-only, chat-direction renders that the
   theme's per-mount texture does not keep across bubbles.
 - `TableView` highlights: each `TextCell` fades on its own timer, as Flash's cells do, and only a

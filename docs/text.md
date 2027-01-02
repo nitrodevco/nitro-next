@@ -7,7 +7,7 @@ All UI text goes through `ThemeText` (and `TextInput`) with a `textStyle` key, a
 one spelling is the key of `HABBO_TEXT_STYLES`, the `textStyle` prop a view passes, and the value of
 a layout's `text_style` var. `TEXT_STYLES` in `nitro-theme/src/utils/textStyles.ts` is derived from
 `HABBO_TEXT_STYLES` rather than listed beside it, adding only the browser-text face each style falls
-back to. There is no second `text-style-*` spelling any more.
+back to.
 
 **A text's format is its style plus the `TextField` vars its layout declares over it**, the way
 `TextController.setTextFormatting` layers them. Three vars have Pixi equivalents and ride in

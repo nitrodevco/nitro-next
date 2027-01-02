@@ -13,8 +13,6 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   `width: '100%'` - as `FillLayout` does; see [Client conventions](client-conventions.md).
 - **`Box` lays out in a row by default.** A bubble with an arrow under it needs
   `flexDirection: 'column'`.
-- **Check the component's props before adding diagnostic labels.** Named-control browser
-  diagnostics need matching UI instrumentation, which may not be in your branch.
 - **A Flash `TextFieldManager` hint is real text**, in the field's normal colour, cleared on focus -
   not a grey `placeholder`. See `NavigatorRoomCreateView`'s name and description fields.
 - **Config booleans go through `useConfigBoolean(key)`** (`configBoolean` outside React), and the key
@@ -35,8 +33,7 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   sizes before suspecting the art.
 - **A `Frame` opens at its layout's position**: pass `defaultPosition` from the layout's root
   container (the messenger's is (120, 120)), or the window opens in the top-left corner.
-- **Check the available scrolling API.** `scrollResetKey` resets to the start. Chat auto-scroll
-  belongs with the messenger implementation; do not assume a WIP branch's props exist.
+- **A changed `scrollResetKey` scrolls a list back to its start.**
 - **A dragged window leaves its box.** A window that drags itself without a frame
   (`draggable_with_mouse` on a container: the trophy, stickie, ecotron card, external image,
   camera, quest tracker) moves inside whatever `Box` the view placed it with. That box's hit area
@@ -85,10 +82,10 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
 - **The decompiler writes some integers in hex** (`new RoomLayout(2, 0x0200, "w")` is 512). A regex
   over AS3 numbers takes `-?(?:0x[0-9a-fA-F]+|\d+)`.
 - **The AS3 often has a legacy and a new path.** The legacy navigator asks `CanCreateRoom` first;
-  the new one opens the window directly. The brief's "Who reaches it" section shows both; port the
-  one the shipped UI reaches.
+  the new one opens the window directly. Trace who calls each, and port the one the shipped UI
+  reaches.
 - **A port comment about Flash is a claim, not a fact.** Re-check one in the AS3 before building on
-  it (the `hasVip` comment was right; others have not been).
+  it.
 
 ## Servers
 
@@ -97,24 +94,16 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
 
 ## Tooling
 
-Local Jev and `live-check` helpers are optional; confirm availability before using these commands.
-
 - **Asset changes need a bundle rebuild.** If the builder or source resources are unavailable,
   obtain them before claiming the change works; do not add a URL fallback for bundled assets to
   work around a missing local tool. See [Asset bundles](asset-bundles.md).
 - **Windows:** Python text mode writes CRLF (`newline=''`); global `yarn` may be v1 (`corepack
   yarn`, or `node scripts/...`); Git Bash heredocs break on backticks and `${}` - write a script
   file, or edit with the editor tools.
-- **`jev.mjs invented` on a shared file** (a `register*Handlers.ts`) reads the other listeners as
-  invention: pass `file:from-to` for your part.
-- **`live-check inject <Packet> '[values]'`** delivers a server packet through the real parser
-  and listeners. The client has no injection hook of its own; without `live-check`, write the frame
-  to the socket as [Server gaps](server-gaps.md#checking-a-client-feature-without-the-server)
-  describes.
+- **The client has no packet injection hook of its own.** Write the frame to the socket as
+  [Server gaps](server-gaps.md#checking-a-client-feature-without-the-server) describes.
 - **Tests that load modules in a `vm`**: arrays and objects from the sandbox are another realm, so
   `deepEqual` fails on identical values - spread them (`[ ...items ]`) before comparing.
-- **Find controls by name, not by screenshot**: `live-check find <name>`, `click --name`,
-  `wait-for --name`, `state <store> <field>`. A screenshot is for how it looks, not where it is.
 
 ## Frame time and hidden pages
 
@@ -146,8 +135,8 @@ are Flash's; the port's camera is nitro-react's `useRoomCamera` over nitro-rende
 - **Following needs initialization and current state.** `RoomEngine.setOwnUserId` assigns the
   camera target; `RoomCamera.targetObjectLoc` copies coordinates. A retained mutable vector hides
   later movement. A React ticker must see the latest committed callback after identity arrives.
-  `useEffectEvent` typechecked but failed at runtime in the Pixi reconciler installed at the time;
-  verify runtime support before adopting it.
+  React's `useEffectEvent` typechecks but throws under the Pixi reconciler; use nitro-theme's
+  `useLatest`.
 - **A reset makes the camera look, not move.** `RoomCamera.reset` sets `geometryUpdateId` to -1,
   which only makes the next `updateRoomCamera` run. The camera sets a target only when the target
   object is outside the active zone or the canvas or room changes size. The Me icon
@@ -160,5 +149,3 @@ are Flash's; the port's camera is nitro-react's `useRoomCamera` over nitro-rende
   scale and uses signed display scale for rendering, culling and inverse mouse coordinates.
   Normalize negative bounding extents; preserve the flip during zoom. Object anchors/bounds and
   the camera pause/reset must agree with that same transform.
-
-These are reference findings, not a statement that every local branch contains the fixes.

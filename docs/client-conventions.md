@@ -222,9 +222,8 @@ never registers packet handlers.
 
 Naming: `*Widget` for a room widget's component, `*Component` for a window's mount, `*View` for
 a view. Sub-views of a window (`FriendListFace`, `AvatarEditorWardrobe`) carry the window's name as
-a prefix. Nothing carries a `Pixi` or `Dom` suffix (a name like `BoxPixi` used to mean it had a
-DOM twin); `Pixi` in a name is the library (`PixiApplicationRoot`, `usePixiTexture`, the
-`Container as PixiContainer` alias), never a target.
+a prefix. Nothing carries a `Pixi` or `Dom` suffix; `Pixi` in a name is the library
+(`PixiApplicationRoot`, `usePixiTexture`, the `Container as PixiContainer` alias), never a target.
 
 A `.tsx` module exports components only. A function or hook that another file imports goes into a
 `.ts` module of its own beside it (`views/moderation/chatlogItems.ts`, `userInfoBindings.ts`), or

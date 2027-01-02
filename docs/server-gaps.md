@@ -82,8 +82,7 @@ are found.
 - **Hotel view requests.** `GetIsUserPartOfCompetition`, `ForwardToACompetitionRoom`,
   `ForwardToRandomCompetitionRoom`, `ForwardToASubmittableRoom` and `GetTalentTrack` are parsed
   and handled by an empty handler: Turbo has no room competitions or talent tracks, so the
-  reception's competition and talents elements get no answer. The daily quest, concurrent users
-  and room hopper widgets are answered.
+  reception's competition and talents elements get no answer.
 - **The collectibles hub.** Turbo answers its lists (collections, shop offers, token packs, mintable
   items, claims) empty, its score, tokens and transfer fee with 0 and its wallets with none.
   Minting, sending an item, buying a token pack and claiming a collection's items have empty

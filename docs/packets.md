@@ -19,7 +19,7 @@ A packet is its **name**. The id it travels under is in
 `IncomingHeader` and `OutgoingHeader` are that file's two maps (`src/PacketManifest.ts`), so
 `IncomingHeader.AuthenticationOKMessage` is typed and reads the manifest. The hello sends the
 manifest's `revision` as its production (`PACKET_REVISION`): `production.version` in the
-configuration no longer reaches the server, and only names the Habbo release the client follows.
+configuration only names the Habbo release the client follows, for bug reports.
 
 The committed file holds the stock ids, the same as Turbo's
 `Turbo.Protocol/default-manifest.json`; `node tools/server-gaps.mjs <turbo checkout>` fails when
@@ -66,21 +66,6 @@ which one keeps while `Turbo:ClientUpdate:ShuffleOnRelease` is off. For one that
 `packet-manifest.json`. That brings its encryption key too. Don't commit it, and do it again after the
 hotel's next deploy.
 
-### After updating to manifest ids
-
-Once, for a checkout or a hotel that predates the manifest:
-
-- **Local drift scripts** (`scripts/drift/packets.py` and others under the git-ignored `scripts/`)
-  that read ids from `IncomingHeader.ts` / `OutgoingHeader.ts` must read
-  `packages/nitro-packets/packet-manifest.json`: the two header files hold no numbers any more.
-- **Client modules** call `api.packets` with names, not headers. A module built against the old
-  signature registers nothing; rebuild it with the current `client-module-sdk`.
-- **The bug report and client errors plugins** on the server must register `bugreport.request`,
-  `bugreport.capture` and `clienterrors.report`; the client no longer has 21000, 21001 and 21100.
-- **`production.version`** in `nitro-config.json` is no longer what the server checks. Leave it as
-  the Habbo release the client follows; bug reports still carry it.
-- **Update client and server together**: Turbo's own packets moved to 19900-19912 in both manifests.
-
 ### Plugin packets have no id in the client
 
 A Turbo plugin's packet is not in the manifest. The server gives it a header when the plugin loads
@@ -101,9 +86,9 @@ Many generated parsers and composers are empty. To complete one:
 2. Put the hand-edit marker at the top of the file with the first hand edit, not at the end:
    `// Body filled by hand: the packet sync must not replace it.` Its first four words are the
    `PRESERVE_MARKER` that `packages/nitro-packets/scripts/sync-generated-packets.ts` looks for.
-   Renaming one `param1` is a hand edit: 44 composers once had real names and no marker, so one
-   `--apply` would have reset them all. If the sync script is unavailable, finish the parser
-   against AS3 manually and report that regeneration safety was not checked.
+   Renaming one `param1` is a hand edit too: without the marker, `--apply` resets it. If the sync
+   script is unavailable, finish the parser against AS3 manually and report that regeneration
+   safety was not checked.
 3. Rename generic parameters (`param2`) to what they mean, using the Flash parser or
    `com/sulake/habbo/session/*` for field meanings.
 4. Register the class in `GetIncomingPackets.ts` / `GetOutgoingPackets.ts` and both barrels
@@ -127,9 +112,8 @@ folder copy. The tool's tree and the repo's have grown apart in ways a copy gets
 
 - The tool moves classes between folders (`Wiredtrading/Chests` -> `Vault`, `Data/` -> per-feature
   `Data/`). The repo keeps its own path; a second copy under the new path is a duplicate export.
-- A header served by an older class name already has its packet: an empty `FigureSetIdsMessage.ts`
-  in `Catalog/` shadowed the registered `FigureSetIdsEventMessage`. Before adding a class, look
-  the header up in `Get*Packets.ts`.
+- A header served by an older class name (`FigureSetIdsEventMessage`) already has its packet. Before
+  adding a class, look the header up in `Get*Packets.ts`.
 - An existing file is only overwritten while it is still an empty stub (`Type = object`). The
   sync lists everything else that differs for a diff by hand; `--force` is for a file you have
   just read both versions of.
@@ -139,17 +123,13 @@ folder copy. The tool's tree and the repo's have grown apart in ways a copy gets
 A parser that reads the wrong thing does not fail - it hands back plausible garbage, and every
 field after the mistake is wrong too. `scripts/drift/wire.py` reduces each filled-in parser to
 the order of its `read*` calls (helpers expanded) and each composer to the number of values it
-writes, and compares them with the tool's. Its first run found fourteen packets out of step,
-among them `BadgesMessage` (two ints per badge never read), `AuthenticationOKMessage` (a skipped
-short array made `identityId` the array's length), the messenger's messages (typed content read
-as a bare string) and `WiredMovementsMessage` (three of its four item layouts). From that:
+writes, and compares them with the tool's.
 
 - Finish a packet against the Flash parser, not against an older Nitro or what the server
   happened to send. When the tool and the repo disagree, the Flash parser decides: the tool gives
   up on some loops (`HeightMapUpdateMessage`) and drops helper calls
   (`WithdrawItemsFromChestComposer`), so it is evidence, not the truth.
-- What Flash reads and throws away still has to be read: `UserChangeMessage` skipped a list of
-  int triples and took the badges rank from the middle of it.
+- What Flash reads and throws away still has to be read.
 - Flash reads fields added to a packet over time only `if (bytesAvailable)`, each with its own
   default. Read them the same way - `AccountPreferencesMessage`'s tail, the chat messages'
   `chatBubbleWidthOverride` - so an older server still parses and a newer one is not cut short.
@@ -190,9 +170,9 @@ there yet (checked 2027-01-01), nor are build 153's three, without which the ava
 offered.
 
 A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it
-parses short, is registered all the same, and goes unnoticed until something consumes it (fifteen
-once sat in the tree). Replace one with the tool's body (and the `Data/` helpers it imports) or
-finish it; `packets.py` now reports any that appear. The tool's output is not lint-clean and
+parses short, is registered all the same, and goes unnoticed until something consumes it. Replace
+one with the tool's body (and the `Data/` helpers it imports) or finish it; `packets.py` reports
+any that appear. The tool's output is not lint-clean and
 carries ActionScript idioms that compile and do nothing in JS (`(date as any).month`), so after
 bringing a body in: run `eslint --fix`, fix what is left by hand, put the marker on, and check
 whether the repo already has the helper under another name before keeping the tool's copy

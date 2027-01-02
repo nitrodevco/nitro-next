@@ -29,7 +29,7 @@ singletons; `resetRoom` clears only what Flash drops with the room. The dialog's
 ## What the server tells the editor
 
 An opened box brings a `WiredContext` (`IWiredContext`), a list of sections the parser reads by
-number. Build 140 added 9 to 13, which the definitions read from the triggerable:
+number. The definitions read 9 to 13 from the triggerable:
 
 | Section | Field | Who uses it |
 |---|---|---|
@@ -39,7 +39,7 @@ number. Build 140 added 9 to 13, which the definitions read from the triggerable
 | 12 | `speechVisibilityEnabled` | The speech visibility effect, which warns while it is off |
 | 13 | `effectIds` | The effect boxes; 0 is no effect |
 
-Two hooks of `WiredElementDefinition` came with those boxes:
+Two hooks of `WiredElementDefinition` serve those boxes:
 
 - `mergedSourceOptions(form, id)` gives exactly the source types a picker offers, where the element
   overrides them.

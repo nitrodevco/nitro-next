@@ -47,6 +47,6 @@
     "Hotel top height desktop height minus 821; gradient top y=-175 and same height; logo x=100 y=0 w=145 h=200",
     "Only a matching schedule changes backgrounds; hidden layers retain URI; absent/empty URI retains previous asset",
     "Editor warning and divider remain hidden; no fabricated welcome panel",
-    "Campaign widgets, moving objects, avatar widget and alternative layouts remain unported; no claim of complete reception parity"
+    "Alternative layouts (landing.view.layoutxml) are not ported"
   ]
 }

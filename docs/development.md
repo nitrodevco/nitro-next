@@ -88,11 +88,6 @@ checkout, and a package script does not guarantee its underlying generator is in
 the named script exists before running it, and obtain missing tooling/inputs or report that
 verification was not run.
 
-`tools/local/` is optional and not covered by `.gitignore`; keep it uncommitted. Its brief
-generators and Jev helpers must not become a requirement for another developer; without them,
-trace AS3 and packet contracts directly. Browser/GPU diagnostics and their runtime instrumentation
-must be present together; work parked on a WIP branch is not part of a clean checkout.
-
 Keep generated captures, reports and task notes under ignored `tmp/`. Use test fixtures without
 personal information when adding shared regression tests. The code gates are in
 [AGENTS.md](../AGENTS.md).
@@ -101,9 +96,7 @@ personal information when adding shared regression tests. The code gates are in
 
 For a feature port, identify the reachable AS3 entry point in `scripts/habbo-as3` and the
 corresponding class in `scripts/habbo-js`. Record the relevant methods, layouts, configuration and
-packet contracts, then start from the nearest existing component/store/handler. Optional brief
-generators and Jev can help locate gaps; AS3 and executable evidence decide behavior. Jev is not a
-pixel-accuracy check.
+packet contracts, then start from the nearest existing component/store/handler.
 
 For UI work, verify visible behavior, interaction, packet handling and state reset against Turbo.
 The dev server is `yarn dev` on port 3000; packets can also be replayed against the client without
