@@ -77,8 +77,9 @@ own (`node test/unit.ts` in its folder) and are left out. It is `tools/run-tests
 the `.test.ts` files with esbuild before they run: `node tools/run-tests.mjs test/wired` runs only
 the test files whose path has `test/wired` in it, and a `--test-*` option goes to `node --test`. A
 package's own `yarn test` is the same runner, kept to that package.
-`corepack yarn lint` is `tools/lint.mjs`: ESLint with a process per package, several at once, as CI lints; given files, it
-lints each with its own package's process (the AGENTS.md gate).
+`corepack yarn lint` is `tools/lint.mjs`: ESLint with a process per package (two for nitro-react and
+Nitro Studio), several at once, as CI lints; given files, it lints each with its own package's process
+(the AGENTS.md gate).
 Shared check and diagnostic scripts, and the test runner, are in the [tools directory](../tools/); the
 two with written guides are `hotel-view-reference.md` and `profile-visual-check.md`. [Nitro Studio](nitro-studio.md)
 documents its workflow whether or not it is checked out. Scripts and external inputs the topic

@@ -1,8 +1,9 @@
 # Profile reference and visual checks
 
 The profile follows `ExtendedProfileWindowCtrl` and `AvatarImageWidget` from
-`WIN63-202609091217-117204808`. Group contents reuse `GroupDetailsCtrl`'s existing
-`GroupDetailsView`, also used by the standalone group window.
+`WIN63-202609091217-117204808`. Group contents follow `GroupDetailsCtrl`
+(`views/groups/useGroupDetailsItem.ts`); the standalone group window has a view of its own
+(`GroupInfoView`).
 
 The XML was extracted from that revision's SWF. Verify these SHA-256 hashes before
 substituting another extraction; similarly named layouts from another build are not interchangeable.
@@ -96,5 +97,5 @@ implementing those flows and appropriate test accounts.
 ## Configuration scope
 
 A development server address, ticket or badge host override belongs in the local launch URL, never in
-the repository's configuration. `image.library.questing.url` uses the official case-sensitive
-`Quests/` asset path for the profile's group-list tiles.
+the repository's configuration. `image.library.questing.url`, for the profile's group-list tiles, is
+`Quests/` in the hotel's image library; the path is case-sensitive, as at Habbo.

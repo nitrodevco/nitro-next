@@ -4,8 +4,8 @@ For a server where you run nginx yourself. Turbo's installer for Linux (`scripts
 Caddy, and then there is nothing to do here.
 
 A Turbo hotel builds the client and [the imager](imager.md) itself, from the repository staff choose on its
-panel's **Client** page (Turbo's `docs/client-releases.md`). It puts the client in a folder and runs the
-imager at `127.0.0.1:3030`. nginx gives both an address:
+panel's **Client** page (Turbo's `docs/client-releases.md`). It puts the client in a folder, and a service
+beside the hotel runs the imager at `127.0.0.1:3030`. nginx gives both an address:
 
 ```
 browser ──https──▶ nginx ─┬─ /          the client's folder
@@ -76,7 +76,10 @@ Then, on the panel's **Client** page:
 
 1. **Targets → Add a target**: protocol **Folder**, remote path `/var/www/play`, public URL
    `https://play.example.com`. Press **Build and deploy**.
-2. Turn the **Imager** on and give it the address `https://play.example.com/imager`.
+2. Have systemd, or what else runs your daemons, keep `node scripts/imager/serve.mjs` running in the
+   server's folder, as the user the hotel runs as: that is the imager's service ("The imager" in Turbo's
+   `docs/client-releases.md`). Then turn the **Imager** on and give it the address
+   `https://play.example.com/imager`.
 
 The hotel's gamedata and websocket need an address too. Those are the server's own: see Turbo's docs.
 
@@ -111,7 +114,7 @@ Then open `https://play.example.com/imager/avatar?figure=hd-180-1.ch-210-66.lg-2
 | Symptom | Look at |
 | --- | --- |
 | `403` or `404` for the client | Nothing is deployed yet, or nginx's user can't read the folder or one above it. |
-| `502` for the imager | It isn't running, or listens at another port (`IMAGER_PORT`). `curl http://127.0.0.1:3030/health` on the server asks it without nginx. |
+| `502` for the imager | Its service isn't running, it is off on the **Client** page, or it listens at another port (`IMAGER_PORT`). `curl http://127.0.0.1:3030/health` on the server asks it without nginx. |
 | Every avatar is `Cache-Control: no-store` | The imager doesn't find its libraries: its log names them. |
 
 ## Behind a CDN

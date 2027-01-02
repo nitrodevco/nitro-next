@@ -133,7 +133,21 @@ level otherwise. Add a new staff-only feature as a gate there, with the Flash le
 the Turbo node behind it - never as a bare `securityLevel` comparison - and register the node in
 Turbo with the same client level.
 
-`client.modules` names the JavaScript modules a server's plugins ship (`TurboClientModulesMessage`), which the client loads and hands its module API: see [Client modules](client-modules.md).
+Three serve the plugins' client modules, see [Client modules](client-modules.md): `client.modules`
+names the JavaScript modules the client loads (`TurboClientModulesMessage`), `client.messages` the
+plugins' own messages and their fields (`TurboPluginMessagesMessage`), and `web.session` gets a token
+for a plugin's web routes (`TurboWebSessionRequestComposer`, `TurboWebSessionMessage`).
+
+The rest are one feature each:
+
+- `starter.rooms`: staff take the picture the new user flow shows for a starter room, with the room
+  camera (`TurboStarterRoomCameraMessage`, `TurboStarterRoomPictureComposer`).
+- `notices.live`: a notice under the purse goes up or down while the client runs
+  (`TurboNoticeMessage`), such as a restart's countdown.
+- `effects.selected`: Habbo's own `AvatarEffectSelected`, the effect the user wears. Turbo sends it
+  only to a client that asks, as the Flash client breaks on it.
+- `bugreport` and `clienterrors`: two Turbo plugins' extensions, a capture of the client for a bug
+  report and the errors the client logs. Their packets go by name (see [Packets](packets.md)).
 
 ## Verify the complete change
 

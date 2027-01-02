@@ -186,7 +186,7 @@ Announcing a feature is a promise about the running server. One that is announce
 its layout gets the plain packet, which misparses: with `avatar_collectibles` the own avatar never
 appears in a room. Restart Turbo with the matching change before loading the client. The hosted
 configuration names build 116's five features; `trax_playlist_machine_id` is ported but not named
-there yet (checked 2026-12-26), nor are build 153's three, without which the avatar switcher is not
+there yet (checked 2027-01-01), nor are build 153's three, without which the avatar switcher is not
 offered.
 
 A packet with a `TODO` or an `undefined as any` field is a generator's unfinished output: it

@@ -49,9 +49,11 @@ The chat styles are a library's bundle too, as the Habbo client reads them from 
 `habbo-free-flow-chat-com` (preloaded - the room's chat needs it), with the bitmaps named as the
 library names them (`habbo-free-flow-chat-com-style_<assetId>_<file>`, and the chat history tray's
 `habbo-free-flow-chat-com-tray_bar`, `-close_x`, `-scrollbar_thumb` ...) and
-`chat-style-definitions.json` beside them. Nitro Studio's chat bubble builder writes it: the styles
-from its chat styles, every other bitmap from the library's `.hab`, which the workspace keeps and
-edits with the template libraries. The renderer's own bitmaps are library bundles too, as the Habbo
+`chat-style-definitions.json` beside them. turbo-admin builds it from the hotel's chat bubbles
+(Appearance > Chat bubbles) on every change there, with the library's other bitmaps; players get it
+with the next publish. Nitro Studio builds the same bundle for a workspace. Who may pick a style
+goes by its flags (`chat/chatStyleAccess.ts`), the same rule as Turbo's `ChatStyles.CanSpeakWith`:
+change both together. The renderer's own bitmaps are library bundles too, as the Habbo
 client keeps them: the Variable FX in `bundled/templates/habbo-room-object-visualization-lib.nitro`
 (loaded by the room engine's `VariableFxAssetLibrary`) with `variable-fx-tables.json` beside them,
 and the avatar additions in `bundled/templates/habbo-avatar-render-lib.nitro` beside the avatar

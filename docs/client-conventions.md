@@ -261,7 +261,7 @@ counts as a new warning at the verification gate.
   and lets the press through to what is drawn beneath.
 - **Every window clips its children.** `WindowModel._clipping` is `true` and `WindowController`
   extends it, so the default is on; `WindowRenderer` intersects each child against the parent's
-  rectangle and clamps a negative offset to 0. The client's layouts write `clipping="false"` 162
+  rectangle and clamps a negative offset to 0. The client's layouts write `clipping="false"` 165
   times - always on a feature's own container, never on a frame's content area. Do not read
   `WindowParser`'s `param1.clipping !== true`, the serialiser's "omit the default" test, as the
   runtime default, or every frame's content moves.
@@ -284,6 +284,13 @@ counts as a new warning at the verification gate.
 - A drop menu with sub menus is the theme's `HierarchicalDropdown` (in a wired dialog,
   `WiredHierarchicalDropdown`): a tree of `HierarchicalOption`s, where an option with `children`
   opens a column beside its row. Use it only where Habbo does, which is the variable FX editor.
+- A window Flash builds on its upper desktop (`buildFromXML(xml, 2)`: alerts, purchase confirmations,
+  the doorbell, the room password) has `onTop` on its `Frame` (in `useTemplateFrame`'s options for a
+  template): it stays over every window without it, whichever was pressed last, and under menus and
+  modal dialogs.
+- A `:word` the client runs itself goes into `chatInputClientCommands.ts` too, with the rights it
+  needs, so that the chat input offers it; one left out is named in
+  `test/chat/chatInputClientCommands.test.ts`, which fails on a command in neither.
 - Every `Frame` stays unrendered until its size and position settle (`useRevealWhenSettled`), so
   a window never flashes small in a corner first. Content that keeps changing still shows after
   12 frames.

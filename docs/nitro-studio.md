@@ -34,9 +34,12 @@ things out the same way:
   Studio's `vite.config.ts` puts them in small chunks of their own, so add one it starts to use there;
 - types come from the packages, never a copy (`import type` costs a page nothing).
 
-A workspace is laid out as the asset host serves it (`gamedata/`, `bundled/<kind>/`, `images/...`;
-the Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). The Studio's pages
-read it at `/cdn/<workspace>/...`; a download is a copy of it for the hotel to serve.
+A workspace is laid out to be served as it is (`gamedata/`, `bundled/<kind>/`, `images/...`; the
+Studio's `shared/layout.ts` maps each folder to its `nitro-config.json` key). The Studio's pages
+read it at `/cdn/<workspace>/...`; a download is a copy of it for the hotel to serve. A Turbo hotel
+keeps the catalog's pictures and icons under `c_images/catalogue/` and the badges under
+`c_images/album1584/`, as this repository's `nitro-config.json` names them, where a workspace has
+them in `images/`: a hotel serving a workspace needs the addresses of its own layout for those keys.
 
 ## Gamedata and localization
 

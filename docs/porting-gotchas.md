@@ -48,6 +48,11 @@ costs you time. Rules with a longer story live in the other guides in `docs/`.
   move and clips it to the list (`arrangedIn` binding, and a clipping slot - `QuestTrackerView`).
   Development builds warn on the first drag of a window that is cut off (`findDragCutOff`, theme
   `drag/dragCutOff.ts`).
+- **A text cut to its placeholder, or a box that does not grow with it, wants `setCaptionAfterBuild`.**
+  A `caption` binding is there while the window is built, when a text resizes before it has a
+  parent, so the box round it keeps the size of the layout's placeholder. Flash code that finds the
+  text with `findChildByName` and sets it resizes the box too: add `setCaptionAfterBuild: true` to
+  that binding (room tags, a doorbell's links, a leaderboard's ranks).
 - **Pixel art goes on whole pixels.** `@pixi/layout` centres a sprite in its box by its
   `objectPosition` unrounded, so an odd difference puts it on a half pixel, and `roundPixels` then
   rounds its two edges apart: some GPUs drop or double a column of the bitmap, a different one

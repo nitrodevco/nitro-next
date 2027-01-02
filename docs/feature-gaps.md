@@ -9,9 +9,9 @@ Checked against the Flash client package by package on 2026-10-25: every text ke
 Flash package uses that the port never names was looked at by hand. Checked again on 2026-12-10
 against the packet coverage, the client's own notes, the code behind each row and Turbo at
 `3d7e16e` (2026-12-10) for what the server answers; the AS3 was not at hand for that pass. The
-packet counts and the live hotel's variables were checked again on 2026-12-26. A gap with no
-packet, text or layout of its own can still be missing from the list. Update it when a gap is
-closed or found.
+packet counts, the live hotel's variables and the notes in the code were checked again on
+2027-01-01. A gap with no packet, text or layout of its own can still be missing from the list.
+Update it when a gap is closed or found.
 
 ## How the list is made
 
@@ -23,9 +23,10 @@ Check each source again after a revision bump or a feature port:
   name appears in the client's source, so a registered listener that does nothing still counts. One
   the manifest names and the port has no class for is not counted at all.
 - **The port's own notes.** Views, stores and handlers state what they leave out; search the
-  client for `not ported` and `Not ported:`. The ones with no row of their own are under
-  [Smaller gaps the code notes](#smaller-gaps-the-code-notes). A note can outlive its gap: check
-  the code it names before trusting it (see [Refactoring](refactoring.md#open)).
+  client for `not ported` and `Not ported:`. Those a player can notice and that have no row of
+  their own are under [Smaller gaps the code notes](#smaller-gaps-the-code-notes); the rest (a
+  tooltip's delay, an event nothing listens to) are only in the code. A note can outlive its gap:
+  check the code it names before trusting it (see [Refactoring](refactoring.md#open)).
 - **The drift checks.** `handlers.py` in the local drift tool (see
   [Staying in step](staying-in-step.md)) names the Flash class that handles each unsubscribed
   packet, and `known.HANDLERS_UNHANDLED` gives the reason for every packet left unhandled on
@@ -54,7 +55,7 @@ variable that does it: porting them changes nothing a live hotel player sees.
 
 | Area | Gap | Where |
 |---|---|---|
-| Room | YouTube playback control from the server (`YoutubeControlVideoMessage`). | `FurnitureYoutubeView` |
+| Room | Videos do not play: the client draws into one Pixi canvas, with no page element to put a player in, so the YouTube and Vimeo windows name the video's id. With no player there is no pausing or continuing, no resizing, and no playback control from the server (`YoutubeControlVideoMessage`). | `FurnitureYoutubeView`, `FurnitureVimeoView` |
 | Room camera | Photo competitions (`PhotoCompetitionComposer`, `CompetitionStatusMessage`), off on the live hotel (`camera.competition.enabled=false`); taking, buying and publishing photos and room thumbnails are ported (`views/room-widgets/camera`, `RoomThumbnailCameraWidget`). | `Camera` |
 | Hotel view | Every widget type and generic widget element is drawn, but not everything their buttons open: the talents promo asks for a talent track no window shows, the Habbo Way and safety quiz promos' buttons open unported windows (`showHabboWay`, `SafetyBookletController`), and nothing reopens the room competition window (`reenableRoomCompetitionWindow`). The avatar image widget has no greyed placeholder while the figure loads, and the handlers' tracking calls (`trackGoogle`, `trackEventLog`) have no receiver. What the widgets wait on from the server is under [Hotel view: Turbo and the admin panel](#hotel-view-turbo-and-the-admin-panel). | `HotelViewWidgets`, `HotelViewGenericWidget` |
 | Notifications | The treasure hunt bubbles (`TreasureHuntUpdateMessage`, `TreasureHuntFailMessage`, `TreasureHuntFirstWinnerMessage`; texts `treasure_hunt.*`), and the failed emerald conversion's (`NftEmeraldConvertResultMessage`; `notification.nft.emerald_convert_failed` and `.not_in_collector`). The port has no class for any of the four, and Turbo sends none of them. | `registerNotificationHandlers` |
@@ -94,7 +95,20 @@ Details a ported view leaves out, with no packet or row of their own.
 | Inventory by room | A room description longer than two lines draws over the owner line: an auto-sized text is not cut at its `height_max`. | nitro-theme's templates |
 | Entering the room the user is in | The chat and the store's other room state start empty, where Flash's room desktop keeps its widgets. | `registerRoomDirectoryHandlers` |
 | Wired menus | A second answer to one click on a user can still open the menu, and a furni menu's answer that comes after another furni was selected is not shown. | `RoomObjectMenuWidget` |
-| Wired setup | An invalid number in a collapsed section is dropped, and the darkness box's variable popups stay open when its shape changes. | `views/wired-setup` |
+| Wired setup | An invalid number in a collapsed section is dropped, the darkness box's variable popups stay open when its shape changes, and the sections left collapsed are not remembered from one edit to the next. | `views/wired-setup`, `wiredCommands` |
+| Jukebox | The playlist editor has no preview, play now or pause buttons, no disk colours, no note icon or author for the song playing, and a double click neither adds nor removes a disk. | `FurniturePlaylistEditorView` |
+| Cursed dragon adoption | The preview of the two dragons. The widget stays hidden without it. | `CursedDragonAdoptionView` |
+| Pet breeding | Placing or picking up a seed from the result window. | `BreedingResultView` |
+| Furni infostand | The rarity overlay (`rarity_item_overlay_widget`), which the theme has no widget for. | `InfostandFurniView` |
+| Photos on a wall | The moderator's copy of the sender's name, and the share area. | `FurnitureExternalImageView` |
+| Placing furni one after another | Each ghost starts at the furni's default direction, where Flash keeps the one the last was placed in. | `infostandPlacementCommands`, `catalogPlacementCommands` |
+| Trading | The preview of a collectible effect, and the larger picture of a furni: its icon shows. | `InventoryTradingItemPopup` |
+| Recycler | The unknown image a deal shows among the prizes. | `CatalogRecyclerPrizesWidgetView` |
+| Alerts | Closing a moderator's caution opens no Habbo Way window, and a login refused for maintenance or a closed hotel has no text of its own once disconnected. | `registerAlertDialogHandlers` |
+| Hotel view | A layout of the hotel's own (`landing.view.layoutxml`): it gets the default one. | `HotelView` |
+| Habbicons | The half-size previews. | `HabbiconAssetsSlice` |
+| Friend bar | The dimmer over the bar during the room entry effect. | `FriendBarView` |
+| Group forum settings | The labels of a disabled choice are not faded. | `GroupForumSettingsView` |
 
 ## Builds 116 to 153 of Habbo's JavaScript client
 
@@ -155,8 +169,9 @@ Many unused packets are protocol the port does not need:
   `CancelEventComposer`: the event settings window's end and cancel handlers are never wired to a
   button. `GetIsOfferGiftableComposer`: `HabboCatalog.checkGiftable` has no caller, and nothing
   listens to `IsOfferGiftableMessageEvent`. `CreditVaultStatusComposer`:
-  `SessionDataManager.getCreditVaultStatus` has no caller. `TradingNotOpenEventMessage`:
-  `TradingModel` only logs it.
+  `SessionDataManager.getCreditVaultStatus` has no caller. `WithdrawCreditVaultComposer`:
+  `vault_view_xml` no longer has the withdraw button. `TradingNotOpenEventMessage`: `TradingModel`
+  only logs it.
 - **Packets of a later revision nothing uses.** `SetFurnitureRegionDataComposer` (nothing in
   WIN63-202610121624 sends it). `UpdateWiredComposer` is the base class the wired update composers
   extend, never sent itself. The WIRED Link window and its `WiredLinkOperationResultMessage` are

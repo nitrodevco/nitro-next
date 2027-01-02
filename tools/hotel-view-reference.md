@@ -37,10 +37,9 @@ Three review items from the layout are resolved:
   The existing ThemeImage/FlashBitmap path preserves their bitmap rules.
 - `hideWarningIfPresent` hides the layout editor's warning unconditionally.
 
-The six added config values follow the hotel's external variables as captured in September
-(a local workbench fixture, not in the repository), with the source image-library URL used for the
-unmodified reception logo (protocol-relative host normalized to HTTPS). They are a snapshot, not
-refreshed from the external variables automatically.
+The `landing.view.*` values in `nitro-config.json` are a snapshot of the hotel's external variables,
+not refreshed from them automatically. Their pictures are named under `${image.library.url}`, the
+hotel's own image library.
 
 ## Verification and limits
 
