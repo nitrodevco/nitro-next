@@ -93,6 +93,9 @@ checks for rendering. Never change reference hashes or approved baselines just t
 Typechecking does not establish visual parity.
 
 Documentation-only edits: check accuracy, local links, whitespace and private information; skip
-code and live-server checks unless an executable example or related code changed. Rerun a passed
-check when an input changed, a failure was fixed or a new case needs proof. Report passed, failed
-and unrun checks plus remaining limitations; results from mixed WIP do not prove an extracted PR works.
+code and live-server checks unless an executable example or related code changed. After renaming or
+deleting a guide or heading, run `node tools/docs-index.mjs`: Turbo's docs site has pages made from them.
+
+Rerun a passed check when an input changed, a failure was fixed or a new case needs proof. Report
+passed, failed and unrun checks plus remaining limitations; results from mixed WIP do not prove an
+extracted PR works.

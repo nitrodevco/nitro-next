@@ -76,6 +76,10 @@ jobs:
       - name: No module, export or window nothing reaches
         run: node tools/dead-code.mjs
 
+      # Read from Turbo's main branch: its docs site does not build without a page its index names.
+      - name: Turbo's docs index finds the guides it links to
+        run: node tools/docs-index.mjs
+
   lint:
     name: lint
     runs-on: ubuntu-latest
