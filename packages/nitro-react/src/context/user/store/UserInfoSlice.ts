@@ -3,8 +3,11 @@ import { StateCreator } from 'zustand';
 
 /** The logged-in user: the user object at login and everything else kept about them. */
 type State = IUserInfo & {
-    /** The own avatar menu opens on its name change page (`use_minimized_own_avatar_menu`). */
-    useMinimizedOwnAvatarMenu: boolean;
+    /**
+     * The own avatar menu opens on its name change page. Undefined until the session sets it, which
+     * leaves it to `use_minimized_own_avatar_menu`.
+     */
+    useMinimizedOwnAvatarMenu: boolean | undefined;
 };
 
 type Actions = {
@@ -35,7 +38,7 @@ export const UserInfoSliceInitialState: State = {
     nameColor: '',
     respectReplenishesLeft: 0,
     maxRespectPerDay: 0,
-    useMinimizedOwnAvatarMenu: false,
+    useMinimizedOwnAvatarMenu: undefined,
 };
 
 export type UserInfoSlice = State & Actions;

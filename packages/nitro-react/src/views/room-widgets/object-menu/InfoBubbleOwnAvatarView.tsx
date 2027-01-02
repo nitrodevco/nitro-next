@@ -18,8 +18,8 @@ import { bindClientModuleMenuRows, useClientModuleMenuButtons } from './useClien
 /**
  * The menu over your own avatar (`OwnAvatarMenuView`, layout `own_avatar_menu`), with client
  * modules' rows (`api.contextMenu`, menu `ownUser`) after the main page's. A user who may change
- * their name, and whose menu the own avatar info opened, gets only that row and `more`, which leads
- * to the main page from then on (`useMinimizedOwnAvatarMenu`).
+ * their name gets only that row and `more`, which leads to the main page from then on, when the
+ * hotel says so or the own avatar info opened the menu (`useMinimizedOwnAvatarMenu`).
  */
 export interface InfoBubbleOwnAvatarViewProps {
     objectData: ISimpleRoomObjectData;
@@ -94,7 +94,8 @@ export const InfoBubbleOwnAvatarView = ({ objectData, onClose }: InfoBubbleOwnAv
     const isRoomOwner = useIsRoomOwner();
     const hasClub = useOwnHasClub();
     const hasVip = clubLevel >= ClubLevelEnum.Vip;
-    const opensOnNameChange = useUserStore(x => x.nameChangeAllowed && x.useMinimizedOwnAvatarMenu);
+    const minimizedByHotel = useConfigBoolean('use_minimized_own_avatar_menu');
+    const opensOnNameChange = useUserStore(x => x.nameChangeAllowed && (x.useMinimizedOwnAvatarMenu ?? minimizedByHotel));
     const { setUseMinimizedOwnAvatarMenu } = useUserInfoActions();
     const [ mode, setMode ] = useState((isDancing && hasClub && !hasEffectOn) ? MODE_CLUB_DANCES : (opensOnNameChange ? MODE_NAME_CHANGE : MODE_NORMAL));
     const [ nameHovered, setNameHovered ] = useState(false);
