@@ -63,6 +63,23 @@ export const MOD_ACTIONS: readonly ModActionDefinition[] = [
     { actionId: 105, name: 'Message', actionType: 6, sanctionTypeId: 0, actionLengthHours: 0 },
 ];
 
+/**
+ * The index in `MOD_ACTIONS` that `cfh.topic_id.to.sanction_type_id` (`topic=actionId,...`) gives a
+ * topic, a topic it lacks taking topic 0's. -1 when that is none either, and `current` when the
+ * action is not in the menu.
+ */
+export const modActionForTopic = (topicId: number, current: number): number => {
+    const entries = configString('cfh.topic_id.to.sanction_type_id').split(',').map(entry => entry.split('=').map(part => parseInt(part, 10)));
+    const actionIdOf = (topic: number) => entries.find(entry => (entry.length === 2) && (entry[0] === topic))?.[1];
+    const actionId = actionIdOf(topicId) || actionIdOf(0);
+
+    if (!actionId) return -1;
+
+    const index = MOD_ACTIONS.findIndex(action => action.actionId === actionId);
+
+    return (index < 0) ? current : index;
+};
+
 /** 0 is caution, 1 caution and kick, 3 message, 4 message and kick. */
 const roomActionType = (caution: boolean, kick: boolean) => (kick ? (caution ? 1 : 4) : (caution ? 0 : 3));
 

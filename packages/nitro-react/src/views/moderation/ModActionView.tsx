@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { giveDefaultSanction, MOD_ACTIONS, requestUserSanction, sendModAction } from '#base/commands';
+import { giveDefaultSanction, MOD_ACTIONS, modActionForTopic, requestUserSanction, sendModAction } from '#base/commands';
 import { useWebSocketContext } from '#base/context/communication';
 import { useHelpStore } from '#base/context/help';
 import { moderationFrame, moderationWindowKey, useModerationActions, useModerationStore } from '#base/context/moderation';
@@ -9,10 +9,10 @@ import { TemplateWindow } from '#base/theme';
 
 /**
  * The mod action window (`ModActionCtrl`, `modact_summary`), opened from the user info: a call for
- * help topic and a sanction are picked. Picking a topic clears the sanction (Flash never fills its
- * topic-to-sanction map) and asks for the account's default sanction, which labels and enables
- * "Default sanction". "Custom sanction" holds alert, ban and kick to the init's permissions and
- * requires a message. Both send the call for help the window was opened from, if any.
+ * help topic and a sanction are picked. Picking a topic picks the sanction the hotel maps it to and
+ * asks for the account's default sanction, which labels and enables "Default sanction". "Custom
+ * sanction" holds alert, ban and kick to the init's permissions and requires a message. Both send
+ * the call for help the window was opened from, if any.
  */
 export const ModActionView = ({ userId, userName, issueId }: { userId: number; userName: string; issueId?: number }) => {
     const { send } = useWebSocketContext();
@@ -33,7 +33,7 @@ export const ModActionView = ({ userId, userName, issueId }: { userId: number; u
 
     const selectTopic = (index: number) => {
         setTopic(index);
-        setAction(-1);
+        setAction(modActionForTopic(topicIds[index], action));
         requestUserSanction(send, userId, topicIds[index]);
     };
 
