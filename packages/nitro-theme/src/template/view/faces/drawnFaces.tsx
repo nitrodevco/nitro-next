@@ -40,7 +40,8 @@ const borderFace: TemplateFace = ({ element, binding, variant, tintColor }) => {
     const fill = (binding?.background ?? element.background) ? flashColor(binding?.color ?? element.color) : undefined;
 
     return drawnOnly(
-        element, (
+        element,
+        (
             <>
                 {fill && (
                     <Region
@@ -64,7 +65,8 @@ const gradientFace: TemplateFace = ({ element }) => {
     const direction = flashString(element.vars.direction);
 
     return drawnOnly(
-        element, (
+        element,
+        (
             <Gradient
                 color1={flashUint(element.vars.color1)}
                 color2={flashUint(element.vars.color2)}
@@ -83,7 +85,8 @@ const shapeFace: TemplateFace = ({ element, binding }) => {
     const kind = flashString(element.vars.shape);
 
     return drawnOnly(
-        element, (
+        element,
+        (
             <Shape
                 shape={(kind && SHAPE_KINDS.has(kind)) ? kind as ShapeKind : undefined}
                 color={(color === undefined) ? undefined : `#${color.toString(16).padStart(8, '0')}`}
@@ -103,7 +106,8 @@ export const plainFace: TemplateFace = ({ element, binding }) => {
 
     return color
         ? drawnOnly(
-                element, (
+                element,
+                (
                     <Region
                         backgroundColor={color.hex}
                         backgroundAlpha={color.alpha}
