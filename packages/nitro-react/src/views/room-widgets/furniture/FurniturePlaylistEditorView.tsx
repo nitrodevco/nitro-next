@@ -8,15 +8,15 @@ import { LayoutImage, Template, TemplateBindings, TemplateItem, TemplateWindow, 
  * The jukebox playlist editor (`MainWindowHandler`, `playlisteditor_main_window`): your own disks on
  * the left, what the jukebox plays on the right. The add button is disabled while the jukebox is
  * full, where Flash sends it and alerts. The splash and status backgrounds come from
- * `image.library.playlist.url`, which the hotel config does not have, so they stay empty. "Playing"
- * is read as a song name being known.
+ * `image.library.playlist.url`, which the hotel config does not have, so they stay empty.
  *
- * Not ported: the preview, play now and pause buttons, the disk colours, the playing entry's
- * `icon_notes_small`, the now playing author, and adding or removing by double click.
+ * Not ported: the disk colours, the playing entry's `icon_notes_small`, the now playing author, and
+ * adding or removing by double click.
  */
 export interface PlaylistEditorSong {
     /** The disk in your inventory, or the slot it occupies in the jukebox. */
     id: number;
+    songId: number;
     songName: string;
     creator: string;
     /** Seconds; zero for a disk whose song is not known yet. */
@@ -30,9 +30,17 @@ export interface FurniturePlaylistEditorViewProps {
     playList: PlaylistEditorSong[];
     /** How many slots the jukebox has, so a full one stops accepting. */
     maxLength: number;
+    isPlaying: boolean;
+    /** The playing song's name; empty until it is known. */
     nowPlaying: string;
+    /** The song you are previewing. */
+    preview: PlaylistEditorSong | undefined;
     onAdd: (diskId: number) => void;
     onRemove: (slotNumber: number) => void;
+    /** Pauses a playing jukebox; a stopped one plays from this place in its list. */
+    onTogglePlay: (position: number) => void;
+    onPreview: (songId: number) => void;
+    onStopPreview: () => void;
     onClose: () => void;
 }
 
@@ -40,6 +48,7 @@ const MAIN_TEMPLATE = 'habbo-room-ui-com/playlisteditor_main_window';
 const INVENTORY_ITEM_TEMPLATE = 'habbo-room-ui-com/playlisteditor_music_inventory_item';
 const PLAYLIST_ITEM_TEMPLATE = 'habbo-room-ui-com/playlisteditor_playlist_item';
 const GET_MORE_MUSIC_TEMPLATE = 'habbo-room-ui-com/playlisteditor_inventory_subwindow_get_more_music';
+const PLAY_PREVIEW_TEMPLATE = 'habbo-room-ui-com/playlisteditor_inventory_subwindow_play_preview';
 const ADD_SONGS_TEMPLATE = 'habbo-room-ui-com/playlisteditor_playlist_subwindow_add_songs';
 const PLAY_NOW_TEMPLATE = 'habbo-room-ui-com/playlisteditor_playlist_subwindow_play_now';
 const NOW_PLAYING_TEMPLATE = 'habbo-room-ui-com/playlisteditor_playlist_subwindow_nowplaying';
@@ -78,24 +87,32 @@ export const FurniturePlaylistEditorView = ({
     inventory,
     playList,
     maxLength,
+    isPlaying,
     nowPlaying,
+    preview,
     onAdd,
     onRemove,
+    onTogglePlay,
+    onPreview,
+    onStopPreview,
     onClose,
 }: FurniturePlaylistEditorViewProps) => {
     const { showWindow } = useWindowActions();
     const inventoryItemTemplate = useTemplate(INVENTORY_ITEM_TEMPLATE);
     const playlistItemTemplate = useTemplate(PLAYLIST_ITEM_TEMPLATE);
     const getMoreMusicTemplate = useTemplate(GET_MORE_MUSIC_TEMPLATE);
+    const playPreviewTemplate = useTemplate(PLAY_PREVIEW_TEMPLATE);
     const addSongsTemplate = useTemplate(ADD_SONGS_TEMPLATE);
     const playNowTemplate = useTemplate(PLAY_NOW_TEMPLATE);
     const nowPlayingTemplate = useTemplate(NOW_PLAYING_TEMPLATE);
     const [ selection, setSelection ] = useState<Selection>(null);
     const isFull = (playList.length >= maxLength);
+    const togglePlay = () => onTogglePlay((selection && ('index' in selection)) ? selection.index : 0);
 
     const inventoryItems: TemplateItem[] = inventoryItemTemplate
         ? inventory.map((song) => {
                 const selected = !!selection && ('diskId' in selection) && (selection.diskId === song.id);
+                const previewed = (preview?.songId === song.songId);
 
                 return {
                     key: String(song.id),
@@ -106,8 +123,15 @@ export const FurniturePlaylistEditorView = ({
                         song_title_text: { caption: song.songName },
                         disk_image: { asset: LayoutImage('habbo-room-ui-com/icon_cd_big.png') },
                         title_fader_bitmap: { asset: LayoutImage('habbo-room-ui-com/title_fader.png') },
-                        button_play_pause: { disabled: true },
-                        image_button_play_pause: { asset: LayoutImage('habbo-room-ui-com/icon_play.png') },
+                        button_play_pause: {
+                            onPointerTap: (event: FederatedPointerEvent) => {
+                                event.stopPropagation();
+
+                                if (previewed) onStopPreview();
+                                else onPreview(song.songId);
+                            },
+                        },
+                        image_button_play_pause: { asset: previewed ? LayoutImage('habbo-room-ui-com/icon_pause.png') : LayoutImage('habbo-room-ui-com/icon_play.png') },
                         button_to_playlist: {
                             disabled: isFull,
                             onPointerTap: (event: FederatedPointerEvent) => {
@@ -153,17 +177,31 @@ export const FurniturePlaylistEditorView = ({
 
     const showsGetMoreMusic = (inventory.length <= SHOW_BUY_MORE_MUSIC_DISK_COUNT);
 
+    let inventoryStatus: TemplateItem[] = [];
+
+    if (preview) {
+        inventoryStatus = statusWindow('play_preview', playPreviewTemplate, {
+            preview_play_track_name: { caption: preview.songName },
+            preview_play_author_name: { caption: preview.creator },
+            stop_preview_button: { onPointerTap: onStopPreview },
+        });
+    } else if (showsGetMoreMusic) {
+        inventoryStatus = statusWindow('get_more_music', getMoreMusicTemplate, {
+            open_catalog_button: { onPointerTap: () => showWindow('catalog', { pageName: SONG_DISK_CATALOGUE_PAGE }) },
+        });
+    }
+
     let playlistStatus: TemplateItem[];
 
-    if (nowPlaying.length) {
+    if (isPlaying) {
         playlistStatus = statusWindow('now_playing', nowPlayingTemplate, {
-            button_pause: { disabled: true },
+            button_pause: { onPointerTap: togglePlay },
             pause_image: { asset: LayoutImage('habbo-room-ui-com/icon_pause_large.png') },
             now_playing_track_name: { caption: nowPlaying },
             now_playing_author_name: { caption: '' },
         });
     } else if (playList.length) {
-        playlistStatus = statusWindow('play_now', playNowTemplate, { play_now_button: { disabled: true } });
+        playlistStatus = statusWindow('play_now', playNowTemplate, { play_now_button: { onPointerTap: togglePlay } });
     } else {
         playlistStatus = statusWindow('add_songs', addSongsTemplate);
     }
@@ -172,12 +210,8 @@ export const FurniturePlaylistEditorView = ({
         music_inventory_itemgrid: { items: inventoryItems },
         music_inventory_scrollbar: { visible: inventory.length > MY_MUSIC_SHOW_SCROLLBAR_ITEM_COUNT_LIMIT },
         preview_play_container: {
-            visible: showsGetMoreMusic,
-            added: showsGetMoreMusic
-                ? statusWindow('get_more_music', getMoreMusicTemplate, {
-                        open_catalog_button: { onPointerTap: () => showWindow('catalog', { pageName: SONG_DISK_CATALOGUE_PAGE }) },
-                    })
-                : [],
+            visible: !!preview || showsGetMoreMusic,
+            added: inventoryStatus,
         },
         playlist_editor_itemlist: { items: playlistItems },
         playlist_scrollbar: { visible: playList.length > PLAYLIST_SHOW_SCROLLBAR_ITEM_COUNT_LIMIT },

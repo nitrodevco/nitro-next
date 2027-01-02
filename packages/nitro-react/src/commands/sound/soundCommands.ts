@@ -1,7 +1,7 @@
 /**
- * What the client's windows ask of the sound manager: the catalogue's song disk preview, and the
- * name of a song the session does not know yet. The preview plays over the room's jukebox or sound
- * machine, which resumes when it ends.
+ * What the client's windows ask of the sound manager: the catalogue's song disk preview, the
+ * jukebox editor's, and the name of a song the session does not know yet. A preview plays over the
+ * room's jukebox or sound machine, which resumes when it ends.
  */
 import { GetSoundManager, HabboMusicPrioritiesEnum } from '#base/sound';
 
@@ -39,3 +39,8 @@ export const requestSongInfoWithoutSamples = (songId: number) => GetSoundManager
 
 /** For the page closing or going away. */
 export const stopSongDiskPreview = () => GetSoundManager().musicController.stop(HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW);
+
+/** The whole song, for you alone; `soundStore.previewSongId` says which while it lasts. */
+export const playSongPreview = (songId: number) => GetSoundManager().musicController.playSong(songId, HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY, 0, 0, 0, 0);
+
+export const stopSongPreview = () => GetSoundManager().musicController.stop(HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY);

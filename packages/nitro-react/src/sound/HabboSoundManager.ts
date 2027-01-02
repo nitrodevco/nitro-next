@@ -3,6 +3,7 @@ import { GetAssetManager } from '@nitrodevco/nitro-renderer';
 
 import { Send } from '#base/context/communication';
 import { notificationStore } from '#base/context/notifications';
+import { soundStore } from '#base/context/sound';
 import { configBoolean, systemStore } from '#base/context/system';
 import { loadTemplateBundle } from '#base/utils';
 
@@ -230,6 +231,11 @@ export class HabboSoundManager {
         if (localizations[key] === undefined) return;
 
         notificationStore.getState().addNotification(getLocalizationValue(key, '', { songname: name, songauthor: creator }), 'soundmachine');
+    }
+
+    /** For the windows that preview a song; undefined once it is over. */
+    public onSongPreviewChanged(songId: number | undefined): void {
+        soundStore.getState().setPreviewSongId(songId);
     }
 
     private addTraxSongForDownload(songId: number, songData: string): TraxSequencer {
