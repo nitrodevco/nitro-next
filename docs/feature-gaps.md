@@ -1,7 +1,7 @@
 # Feature gaps
 
 What the port does not do yet, as of client revision `WIN63-202609091217-117204808` and Habbo's
-JavaScript client build 153: whole systems with no window, and gaps inside otherwise ported
+JavaScript client build 155: whole systems with no window, and gaps inside otherwise ported
 features. Use it to pick work, and to tell a missing feature from a bug before debugging something
 that was never built.
 
@@ -85,7 +85,7 @@ Details a ported view leaves out, with no packet or row of their own.
 | Friend bar | The dimmer over the bar during the room entry effect. | `FriendBarView` |
 | Group forum settings | The labels of a disabled choice are not faded. | `GroupForumSettingsView` |
 
-## Builds 116 to 153 of Habbo's JavaScript client
+## Builds 116 to 155 of Habbo's JavaScript client
 
 The AS3 has none of what these builds added, so the port follows the JavaScript client there. What is
 left out:
@@ -151,8 +151,9 @@ Many unused packets are protocol the port does not need:
 - **What the JavaScript builds have for themselves.** The Canvas 2D fallback and its settings texts
   (`memenu.settings.graphics.*`), the launcher's content security policy and host globals, the old
   navigator's friends-only door mode, the `tile_fxprovider_nfs` variables that can be edited in
-  Habbo's own test environments, and `SelfDonationTool`'s state picker (`wired_donation_view`), which
-  is compiled out.
+  Habbo's own test environments, `SelfDonationTool`'s state picker (`wired_donation_view`), which is
+  compiled out, and the crash and session reports sent to Habbo's own site
+  (`/api/public/crashes/events`), which are all that build 155 changed.
 - **The picnic show** (build 153, `:picnicshow`), a timed show over Habbo's own rooms that ended with
   2026, with the cinematic camera's focus on a point and the room queue window's compact mode for
   spectators, which only it uses.
